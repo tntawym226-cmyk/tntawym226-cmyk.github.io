@@ -524,6 +524,11 @@
 
   function boot() {
     load();
+    try {
+      var q = new URLSearchParams(location.search);
+      var h = parseInt(q.get('half'), 10);
+      if (h >= 8 && h <= 300) S.half = h;   // short halves for a quick test match
+    } catch (e) {}
     try { var l = localStorage.getItem('fbd-lang'); if (l === 'en' || l === 'ar') S.lang = l; } catch (e) {}
     loadLeague();
     applyLang();
