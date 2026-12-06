@@ -461,10 +461,11 @@
     var speed = Math.hypot(b.vx, b.vy);
     var shot = b.shotInfo;
     if (best.isGK && speed > 7 && b.vy * (-best.attackY) > 2 &&
-        shot && shot.team !== best.team && shot.onTarget) {
+        shot && shot.team !== best.team && shot.atGoal) {
       var skill = m.diff.gk;
       if (Math.random() < 0.22 + skill * 0.40) {
         m.stats.saves[best.team]++;
+        if (!shot.counted) { m.stats.onTarget[shot.team]++; shot.counted = true; }
         b.shotInfo = null;
         if (speed < 15) { takeBall(m, best); return; }
         var away = best.x === 0 ? (Math.random() < 0.5 ? -1 : 1) : Math.sign(b.x || 1);
@@ -570,9 +571,10 @@
     kick(m, p, Math.cos(a), Math.sin(a), speed, 0.6 + power * 1.6);
     m.stats.shots[p.team]++;
     var tGoal = (goalY - p.y) / Math.sin(a);
-    var onT = tGoal > 0 && Math.abs(p.x + Math.cos(a) * tGoal) < P.goalW / 2;
-    if (onT) m.stats.onTarget[p.team]++;
-    m.ball.shotInfo = { team: p.team, onTarget: onT, by: p };
+    var atGoal = tGoal > 0 && Math.abs(p.x + Math.cos(a) * tGoal) < P.goalW / 2;
+    // on target is an outcome, not a prediction: a shot is on target when it ends
+    // in a goal or in the keeper's hands, so goals + saves always account for it
+    m.ball.shotInfo = { team: p.team, atGoal: atGoal, counted: false, by: p };
     m.shake = Math.min(1, m.shake + 0.25);
     if (FB.Audio) FB.Audio.kick(1);
   }
@@ -988,6 +990,9 @@
   }
 
   function scoreGoal(m, team) {
+    var shot = m.ball.shotInfo;
+    if (shot && !shot.counted) { m.stats.onTarget[shot.team]++; shot.counted = true; }
+    else { m.stats.shots[team]++; m.stats.onTarget[team]++; }
     var scorer = m.ball.last || null;
     var sName = scorer ? (scorer.name && scorer.name[FB.lang] ? scorer.name[FB.lang] : (scorer.name && scorer.name.ar) || '') : '';
     m.scorers.push({
