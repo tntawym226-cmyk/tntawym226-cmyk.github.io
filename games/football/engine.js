@@ -224,6 +224,7 @@
     for (var i = 0; i < m.players.length; i++) {
       var p = m.players[i];
       p.touchLock = Math.max(0, p.touchLock - dt);
+      p.shield = Math.max(0, (p.shield || 0) - dt);
       p.slide = Math.max(0, p.slide - dt);
       p.dive = Math.max(0, p.dive - dt);
       if (p === m.ctrl) controlledMove(m, p, dt);
@@ -369,6 +370,9 @@
       var ahead = 0.55 + sp * 0.055;
       var tx = p.x + Math.cos(p.dir) * ahead;
       var ty = p.y + Math.sin(p.dir) * ahead;
+      var limY = m.pitch.l / 2 - 0.5, limX = m.pitch.w / 2 - 0.4;
+      if (ty > limY) ty = limY; else if (ty < -limY) ty = -limY;
+      if (tx > limX) tx = limX; else if (tx < -limX) tx = -limX;
       var k = Math.min(1, dt * 15);
       b.x += (tx - b.x) * k; b.y += (ty - b.y) * k;
       b.z = 0; b.vz = 0; b.vx = p.vx; b.vy = p.vy;
@@ -399,8 +403,11 @@
 
   function takeBall(m, p) {
     var b = m.ball;
+    m.passTo = null;
+    p.shield = 0.55;
     b.owner = p; b.vx = 0; b.vy = 0; b.z = 0; b.vz = 0;
     b.last = p; b.lastTeam = p.team;
+    b.shotInfo = null;
     m.poss = p.team;
     p.touchLock = 0.05;
   }
@@ -415,10 +422,11 @@
         p = m.players[i];
         if (p.team === o.team || p.touchLock > 0) continue;
         var d = Math.hypot(p.x - b.x, p.y - b.y);
-        var reach = p.isGK ? 1.7 : (p.slide > 0 ? 1.25 : 0.95);
+        var reach = p.isGK ? 1.7 : (p.slide > 0 ? 1.2 : 0.82);
         if (d > reach) continue;
+        if (o.shield > 0) continue;
         var facing = Math.cos(p.dir) * (b.x - p.x) + Math.sin(p.dir) * (b.y - p.y);
-        var rate = p.isGK ? 2.6 : (p.slide > 0 ? 2.6 : (facing > 0 ? 0.95 : 0.38));
+        var rate = p.isGK ? 2.4 : (p.slide > 0 ? 2.2 : (facing > 0 ? 0.45 : 0.16));
         if (Math.random() < rate * dt) {
           if (p.slide > 0) { b.owner = null; b.vx = Math.cos(p.dir) * 6; b.vy = Math.sin(p.dir) * 6; b.last = p; b.lastTeam = p.team; puff(m, b.x, b.y, 4); }
           else takeBall(m, p);
@@ -437,10 +445,13 @@
     }
     if (!best) return;
     var speed = Math.hypot(b.vx, b.vy);
-    if (best.isGK && speed > 7 && b.vy * (-best.attackY) > 2) {
+    var shot = b.shotInfo;
+    if (best.isGK && speed > 7 && b.vy * (-best.attackY) > 2 &&
+        shot && shot.team !== best.team && shot.onTarget) {
       var skill = m.diff.gk;
-      if (Math.random() < 0.55 + skill * 0.4) {
+      if (Math.random() < 0.22 + skill * 0.40) {
         m.stats.saves[best.team]++;
+        b.shotInfo = null;
         if (speed < 15) { takeBall(m, best); return; }
         var away = best.x === 0 ? (Math.random() < 0.5 ? -1 : 1) : Math.sign(b.x || 1);
         b.vx = away * speed * 0.35; b.vy = (Math.random() < 0.5 ? 1 : -1) * speed * 0.25;
@@ -449,6 +460,9 @@
         puff(m, b.x, b.y, 5);
         return;
       }
+      // beaten: the ball goes past the keeper
+      best.touchLock = 0.4;
+      return;
     }
     takeBall(m, best);
   }
@@ -462,6 +476,7 @@
     b.vx = n.x * speed; b.vy = n.y * speed;
     b.vz = loft || 0; b.z = 0.02;
     b.last = p; b.lastTeam = p.team;
+    b.shotInfo = null;
     p.touchLock = 0.22;
     m.poss = p.team;
     puff(m, b.x, b.y, 3);
@@ -493,7 +508,7 @@
       if (d < 3 || d > 58) continue;
       var nx = dx / d, ny = dy / d;
       var prog = (dy * p.attackY) / d;
-      var s = prog * 2.6 - d * 0.018 - laneRisk(m, p, q) * 2.6;
+      var s = prog * 2.6 - d * 0.016 - laneRisk(m, p, q) * 1.4;
       if (hasAim) s += (nx * aimx + ny * aimy) * 3.4;
       if (through) s += prog * 1.6 + d * 0.01;
       if (q.isGK) s -= 3;
@@ -510,14 +525,18 @@
       kick(m, p, dir.x, dir.y, 22, 4.5);
       return;
     }
-    var lead = through ? 9 : 3.2;
-    var tx = q.x + q.vx * (through ? 0.75 : 0.3) + (through ? 0 : 0);
-    var ty = q.y + q.vy * (through ? 0.75 : 0.3) + (through ? p.attackY * lead : 0);
+    var d0 = Math.hypot(q.x - p.x, q.y - p.y);
+    var speed0 = clamp(d0 * (through ? 1.95 : 1.75) + 7, 10, through ? 32 : 28);
+    var flight = clamp(d0 / speed0, 0.1, 0.95);
+    var tx = q.x + q.vx * flight + (through ? 0 : 0);
+    var ty = q.y + q.vy * flight + (through ? p.attackY * 9 : 0);
     var d = Math.hypot(tx - p.x, ty - p.y);
-    var err = (1 - m.diff.pass) * rand(-0.13, 0.13) + (1 - p.stamina) * rand(-0.05, 0.05);
+    var err = (1 - m.diff.pass) * rand(-0.11, 0.11) + (1 - p.stamina) * rand(-0.04, 0.04);
     var a = Math.atan2(ty - p.y, tx - p.x) + err;
-    var speed = clamp(d * (through ? 1.85 : 1.55) + 5, 9, through ? 30 : 26);
+    var speed = clamp(d * (through ? 1.95 : 1.75) + 7, 10, through ? 32 : 28);
     kick(m, p, Math.cos(a), Math.sin(a), speed, through ? 1.4 : 0);
+    m.passTo = q;
+    m.passT = 1.6;
     m.stats.passes[p.team]++;
   }
   FB.doPass = doPass;
@@ -531,13 +550,15 @@
     var gx = clamp(away * P.goalW * 0.28 + (aimx || 0) * P.goalW * 0.30, -P.goalW * 0.44, P.goalW * 0.44);
     var d = Math.hypot(gx - p.x, goalY - p.y);
     var isHuman = (p === m.ctrl);
-    var acc = (0.055 * (1 - Math.min(1, d / 45)) + 0.02 + (1 - p.stamina) * 0.03) * (isHuman ? 1 : 1.45);
-    var a = Math.atan2(goalY - p.y, gx - p.x) + rand(-acc, acc);
+    var errM = isHuman ? (1.6 + d * 0.045) : (2.4 + d * 0.19 + (1 - p.stamina) * 2.5);
+    var a = Math.atan2(goalY - p.y, gx + rand(-1, 1) * errM - p.x);
     var speed = 19 + power * 15;
     kick(m, p, Math.cos(a), Math.sin(a), speed, 0.6 + power * 1.6);
     m.stats.shots[p.team]++;
     var tGoal = (goalY - p.y) / Math.sin(a);
-    if (tGoal > 0 && Math.abs(p.x + Math.cos(a) * tGoal) < P.goalW / 2) m.stats.onTarget[p.team]++;
+    var onT = tGoal > 0 && Math.abs(p.x + Math.cos(a) * tGoal) < P.goalW / 2;
+    if (onT) m.stats.onTarget[p.team]++;
+    m.ball.shotInfo = { team: p.team, onTarget: onT, by: p };
     m.shake = Math.min(1, m.shake + 0.25);
     if (FB.Audio) FB.Audio.kick(1);
   }
@@ -562,8 +583,14 @@
     var toBall = Math.hypot(b.x - k.x, b.y - k.y);
     var goalX = clamp(b.x * 0.5, -P.goalW * 0.46, P.goalW * 0.46);
     var advance = 0;
-    if (b.owner && b.owner.team !== k.team) advance = clamp((16 - toBall) * 0.28, 0, 4.2);
-    else if (!b.owner) advance = clamp((14 - toBall) * 0.22, 0, 3.2);
+    var threat = Math.hypot(b.x, b.y - ownY);
+    if (b.owner && b.owner.team !== k.team) {
+      advance = clamp((16 - toBall) * 0.28, 0, 4.2);
+      if (threat < 11) advance = Math.max(advance, clamp(11 - threat, 0, 7.5));
+    } else if (!b.owner) {
+      advance = clamp((14 - toBall) * 0.22, 0, 3.2);
+      if (threat < 8) advance = Math.max(advance, clamp(8 - threat, 0, 5));
+    }
     var tx = goalX;
     var ty = ownY + k.attackY * (1.15 + advance);
 
@@ -634,6 +661,12 @@
     var mine = b.owner && b.owner.team === p.team;
     var chase = m.chaser && m.chaser[p.team] === p.i;
 
+    // the player a pass was aimed at goes and meets it
+    if (!b.owner && m.passTo === p) {
+      var lead = clamp(Math.hypot(p.x - b.x, p.y - b.y) / 9, 0, 0.65);
+      return { x: b.x + b.vx * lead, y: b.y + b.vy * lead, sprint: true };
+    }
+
     if (!b.owner) {
       if (chase) {
         var lead = clamp(Math.hypot(p.x - b.x, p.y - b.y) / 11, 0, 0.55);
@@ -660,6 +693,19 @@
     }
 
     // we have it: push up, spread, offer options
+    var carrier0 = b.owner;
+    if (m.support && (m.support[0] === p.i || m.support[1] === p.i) && carrier0) {
+      var sx = carrier0.x + (p.slot.x >= 0 ? 6.5 : -6.5);
+      var sy = carrier0.y + p.attackY * 7.5;
+      var sd = Math.hypot(sx - p.x, sy - p.y);
+      if (sd > 5) {
+        return {
+          x: clamp(sx, -P.w / 2 + 2, P.w / 2 - 2),
+          y: clamp(sy, -P.l / 2 + 1.5, P.l / 2 - 1.5),
+          sprint: sd > 11
+        };
+      }
+    }
     var push = p.slot.y > 0.2 ? 15 : (p.slot.y < -0.45 ? -1 : 7);
     var sp = shapePoint(m, p, push);
     sp.x *= 1.06;
@@ -693,27 +739,33 @@
     var goalY = p.attackY * (P.l / 2);
     var dGoal = Math.hypot(p.x, goalY - p.y);
     var press = pressureDist(m, p);
-    var shootRange = m.fmt === 11 ? 27 : 23;
+    var shootRange = m.fmt === 11 ? 30 : 26;
     p.think -= dt;
+    p.shootCd = Math.max(0, (p.shootCd || 0) - dt);
 
     if (p.think <= 0) {
       p.think = m.diff.think * rand(0.75, 1.3);
-      p.shootCd = Math.max(0, (p.shootCd || 0) - dt);
-      if (dGoal < shootRange && press > 0.9 && p.shootCd <= 0 &&
-          Math.random() < m.diff.shoot * (1.15 - dGoal / shootRange * 0.6)) {
-        p.shootCd = 2.2;
+      if (dGoal < shootRange && p.shootCd <= 0 && Math.random() < 0.85) {
+        p.shootCd = 1.1;
+        doShoot(m, p, rand(0.5, 1), rand(-0.35, 0.35));
+        return;
+      }
+      if (dGoal < shootRange + 9 && p.shootCd <= 0 &&
+          Math.random() < m.diff.shoot * 0.55 * (1 - (dGoal - shootRange) / 9)) {
+        p.shootCd = 2.0;
         doShoot(m, p, rand(0.45, 1), rand(-0.35, 0.35));
         return;
       }
       var res = bestTarget(m, p, 0, 0, false);
-      var needPass = press < 2.6 || res.score > 1.4;
+      var needPass = press < 2.0 || res.score > 1.2;
       if (res.target && needPass && Math.random() < m.diff.pass) {
         doPass(m, p, 0, 0, false);
         return;
       }
       if (res.target && res.score > 0.6 && Math.random() < 0.18) { doPass(m, p, 0, 0, true); return; }
-      if (press < 1.2 && Math.random() < 0.5) {
-        // under pressure: clear it upfield
+      var deep = (p.y * p.attackY) > 12;
+      if (press < 1.2 && deep && Math.random() < 0.5) {
+        // deep in our own third and closed down: clear it
         kick(m, p, rand(-0.25, 0.25), p.attackY, 24, 6);
         return;
       }
@@ -746,10 +798,27 @@
       }
       m.chaser[t] = best ? best.i : -1;
     }
+    // the two nearest teammates of the carrier offer options
+    m.support = [-1, -1];
+    if (b.owner) {
+      var c = b.owner, best2 = [], i2, q;
+      for (i2 = 0; i2 < m.players.length; i2++) {
+        q = m.players[i2];
+        if (q.team !== c.team || q === c || q.isGK) continue;
+        best2.push({ i: q.i, d: Math.hypot(q.x - c.x, q.y - c.y) });
+      }
+      best2.sort(function (a2, b2) { return a2.d - b2.d; });
+      if (best2[0]) m.support[0] = best2[0].i;
+      if (best2[1]) m.support[1] = best2[1].i;
+    }
   }
 
   /* ---------------- rules ---------------- */
   function checkRules(m, dt) {
+    if (m.passT > 0) {
+      m.passT -= dt;
+      if (m.passT <= 0) m.passTo = null;
+    }
     m.assign = (m.assign || 0) - dt;
     if (m.assign <= 0) { assignChasers(m); m.assign = 0.14; }
     if (!m.chaser) assignChasers(m);
