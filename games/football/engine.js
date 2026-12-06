@@ -437,7 +437,7 @@
     }
     if (!best) return;
     var speed = Math.hypot(b.vx, b.vy);
-    if (best.isGK && speed > 7) {
+    if (best.isGK && speed > 7 && b.vy * (-best.attackY) > 2) {
       var skill = m.diff.gk;
       if (Math.random() < 0.55 + skill * 0.4) {
         m.stats.saves[best.team]++;
