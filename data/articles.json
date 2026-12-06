@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "note": "Sample articles written for layout. Replace this file to publish your own. Only articles dated today or earlier appear on the site.",
+  "articles": [
+    {
+      "id": "shipping-routes",
+      "category": "news",
+      "date": "2026-12-06",
+      "sample": true,
+      "title": {
+        "ar": "خطوط الشحن: ليه المسارات بتتغير كل شوية؟",
+        "en": "Shipping routes: why they keep changing"
+      },
+      "summary": {
+        "ar": "نظرة بسيطة على أسباب تغيير شركات الشحن لمساراتها، وإيه اللي بيوصل للمستهلك في الآخر.",
+        "en": "A plain look at why shipping companies change routes, and what actually reaches the buyer."
+      },
+      "body": {
+        "ar": [
+          "لما مسار شحن بحري يتغير، الخبر بيعدي بسرعة، لكن اللي بيفضل مع الناس هو السعر ومدة الانتظار. المسار مش خط على الخريطة بس؛ هو حساب بين الوقت والوقود والميناء اللي بيستقبل.",
+          "الشركات بتغيّر المسار لما التكلفة أو المخاطرة تبقى أعلى من المعتاد. النتيجة إن الرحلة تطول أيام، والحمولة توصل متأخرة، والمخزون يقل في مكان ويزيد في مكان تاني.",
+          "المستهلك مش بيشوف ده كله. بيشوف سعر أعلى أو منتج مش موجود. علشان كده أخبار الشحن بتهم اللي بيشتري، مش بس اللي بيبيع."
+        ],
+        "en": [
+          "When a sea freight route changes, the headline passes quickly, but what stays with people is the price and the wait. A route is not just a line on a map; it is a calculation between time, fuel and the port that receives it.",
+          "Companies change routes when cost or risk runs higher than usual. The result is a voyage that takes extra days, cargo that arrives late, and stock that drops in one place and piles up in another.",
+          "The buyer does not see all of that. They see a higher price or a product that is out of stock. That is why shipping news matters to the person buying, not only the person selling."
+        ]
+      }
+    },
+    {
+      "id": "reading-economic-news",
+      "category": "news",
+      "date": "2026-12-05",
+      "sample": true,
+      "title": {
+        "ar": "إزاي تقرا خبر اقتصادي من غير ما تتلخبط",
+        "en": "How to read an economic story without getting lost"
+      },
+      "summary": {
+        "ar": "الخبر الاقتصادي فيه أرقام كتير. الطريقة الأسهل إنك تسأل سؤالين بس.",
+        "en": "Economic stories are full of numbers. The easy way through is two questions."
+      },
+      "body": {
+        "ar": [
+          "أي خبر اقتصادي تقريبًا بيقول حاجتين: الرقم اتغير إمتى، واتغير بالنسبة لإيه. من غير الجزئيتين دول، الرقم بيبقى مجرد صوت.",
+          "اسأل الأول: مين اللي اتأثر؟ المستهلك، الشركة، ولا الحكومة؟ وبعدين: التغيير ده كبير ولا عادي؟ الرقم اللي بيتبني عليه قرار غير الرقم اللي بيتقال في نشرة.",
+          "الخبر الجيد مش هو اللي فيه أرقام أكتر، هو اللي بيخليك تعرف تعمل إيه بعده."
+        ],
+        "en": [
+          "Almost every economic story says two things: when the number changed, and what it changed against. Without those two parts, the number is just noise.",
+          "Ask first: who was affected? The buyer, the company, or the state? Then: is this change large or ordinary? A number people build a decision on is not the same as a number read out in a bulletin.",
+          "A good story is not the one with more numbers. It is the one that leaves you knowing what to do next."
+        ]
+      }
+    },
+    {
+      "id": "busy-fixture-week",
+      "category": "sport",
+      "date": "2026-12-04",
+      "sample": true,
+      "title": {
+        "ar": "أسبوع مزدحم: إزاي تقرا جدول المباريات",
+        "en": "A crowded week: how to read a fixture list"
+      },
+      "summary": {
+        "ar": "لمّا المباريات تتكدس، القراءة الصح للجدول بتفرق أكتر من التحليل.",
+        "en": "When the games pile up, reading the schedule right matters more than analysis."
+      },
+      "body": {
+        "ar": [
+          "في الأسابيع المزدحمة، الفريق بيلعب أكتر مما بيتمرن. الجدول بيبقى أهم من الخطة، لأن الراحة بتتحول لعامل حقيقي في النتيجة.",
+          "لما تشوف فريق بيلعب كل تلات أيام، بص على مين لعب كامل في الماتش اللي قبله. التبديلات مش دليل على ضعف، أحيانًا هي الفرق بين فوز وخسارة.",
+          "الجدول مش بيقولك مين هيكسب، لكنه بيقولك مين هيبقى عنده طاقة في الدقايق الأخيرة."
+        ],
+        "en": [
+          "In a crowded week, a team plays more than it trains. The schedule becomes more important than the plan, because rest turns into a real factor in the result.",
+          "When a team plays every three days, look at who went the full match before. Rotating is not a sign of weakness; sometimes it is the difference between a win and a loss.",
+          "The fixture list will not tell you who wins. It tells you who still has legs in the last ten minutes."
+        ]
+      }
+    },
+    {
+      "id": "high-fullback",
+      "category": "sport",
+      "date": "2026-12-03",
+      "sample": true,
+      "title": {
+        "ar": "الظهير العالي: ليه الفرق بتحب تلعب بيه؟",
+        "en": "The high full-back: why teams like it"
+      },
+      "summary": {
+        "ar": "فكرة تكتيكية بسيطة: لما الظهير يطلع، المساحة بتتغير في مكان تاني.",
+        "en": "A simple tactical idea: when the full-back pushes up, space opens somewhere else."
+      },
+      "body": {
+        "ar": [
+          "لما الظهير يطلع لفوق، الفريق بيكسب لاعب زيادة في وسط الملعب، بس بيسيب مساحة وراه. كل حاجة في الكورة مقايضة.",
+          "الفريق اللي بيلعب بظهير عالي لازم يكون عنده لاعب وسط يعرف يغطي. من غير التغطية، المساحة اللي ورا الظهير بتبقى أسهل طريق للخصم.",
+          "علشان كده نفس الخطة بتنجح مع فريق وتفشل مع فريق تاني. الخطة مش أسماء على ورق، هي مسؤوليات."
+        ],
+        "en": [
+          "When the full-back pushes high, the team gains an extra player in midfield and leaves space behind. Everything in football is a trade.",
+          "A team playing a high full-back needs a midfielder who knows how to cover. Without that cover, the space behind the full-back becomes the easiest route for the opponent.",
+          "That is why the same idea works for one team and fails for another. A plan is not names on paper. It is responsibilities."
+        ]
+      }
+    },
+    {
+      "id": "cities-water",
+      "category": "world",
+      "date": "2026-12-02",
+      "sample": true,
+      "title": {
+        "ar": "مدن كبيرة ومياه: المشكلة مش في المطر",
+        "en": "Big cities and water: the problem is not the rain"
+      },
+      "summary": {
+        "ar": "إدارة المياه في المدن مسألة تنظيم أكتر منها مسألة طقس.",
+        "en": "Water in cities is a question of management more than weather."
+      },
+      "body": {
+        "ar": [
+          "المدن الكبيرة بتستهلك مياه أكتر مما بيبان. جزء كبير من الاستهلاك مش في البيوت، لكن في الشبكات اللي بتنقل المياه وتفقد جزء منها في الطريق.",
+          "الإصلاح هنا مش مشروع ضخم دايمًا. أحيانًا صيانة الشبكة وتقليل الفاقد بيوفروا أكتر من أي مصدر جديد.",
+          "الموضوع بيخص اللي بيدير المدينة، وبيوصل للمواطن في شكل فاتورة أو انقطاع. علشان كده أخبار المياه أخبار مدن، مش أخبار طقس."
+        ],
+        "en": [
+          "Large cities consume more water than they appear to. A big part of that is not in homes but in the networks that carry it, which lose a share along the way.",
+          "The fix is not always a huge project. Sometimes maintaining the network and cutting losses saves more than any new source.",
+          "That is a matter for whoever runs the city, and it reaches the resident as a bill or a cut-off. Water news is city news, not weather news."
+        ]
+      }
+    },
+    {
+      "id": "extreme-weather-coverage",
+      "category": "world",
+      "date": "2026-12-01",
+      "sample": true,
+      "title": {
+        "ar": "الطقس المتطرف: ليه الأخبار بقت تتكلم عنه أكتر؟",
+        "en": "Extreme weather: why the coverage grew"
+      },
+      "summary": {
+        "ar": "التغطية زادت لأن الأثر بقى أوضح، ولأن البيانات بقت متاحة.",
+        "en": "Coverage grew because the impact is clearer and the data is easier to get."
+      },
+      "body": {
+        "ar": [
+          "قبل كام سنة، خبر الطقس كان خبر حالة جوية. دلوقتي بقى خبر أثر: طرق مقفولة، محاصيل متأثرة، وكهرباء انقطعت.",
+          "البيانات ساعدت في ده. الأقمار الصناعية والمحطات الأرضية بتدي صورة أدق، والإعلام بيقدر يحوّل الرقم لخبر له معنى.",
+          "المشكلة إن التغطية ساعات بتبالغ في لحظة وبتنسى بعدها. الخطر الحقيقي مش في يوم واحد، في نمط بيتكرر."
+        ],
+        "en": [
+          "A few years ago a weather story was about the weather. Now it is a story about impact: closed roads, damaged crops, power cuts.",
+          "Data helped. Satellites and ground stations give a sharper picture, and newsrooms can turn a number into a story with meaning.",
+          "The trouble is that coverage sometimes spikes for a day and then forgets. The real risk is not one day. It is a pattern that repeats."
+        ]
+      }
+    }
+  ]
+}

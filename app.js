@@ -1,0 +1,421 @@
+/* محمد طنطاوي — site behaviour: language, nav, reveal, and the data-driven
+   games / software / articles lists. No dependencies, no tracking. */
+(function () {
+  "use strict";
+
+  var html = document.documentElement;
+  var body = document.body;
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (window.__mtFallback) clearTimeout(window.__mtFallback);
+
+  /* entrance: two frames so the first paint is not animated mid-layout */
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () { html.classList.add("is-ready"); });
+  });
+
+  /* ---------------- language ---------------- */
+  var TITLES = {
+    ar: html.getAttribute("data-title-ar") || "محمد طنطاوي",
+    en: html.getAttribute("data-title-en") || "Mohamed Tantawe"
+  };
+  var DESCS = {
+    ar: html.getAttribute("data-desc-ar") || "",
+    en: html.getAttribute("data-desc-en") || ""
+  };
+
+  function setMeta(sel, attr, value) {
+    var el = document.querySelector(sel);
+    if (el) el.setAttribute(attr, value);
+  }
+
+  function applyLang(lang) {
+    var isEn = lang === "en";
+    html.setAttribute("lang", isEn ? "en" : "ar");
+    html.setAttribute("dir", isEn ? "ltr" : "rtl");
+    document.title = TITLES[isEn ? "en" : "ar"];
+    setMeta('meta[name="description"]', "content", DESCS[isEn ? "en" : "ar"]);
+    setMeta('meta[property="og:title"]', "content", TITLES[isEn ? "en" : "ar"]);
+    setMeta('meta[property="og:description"]', "content", DESCS[isEn ? "en" : "ar"]);
+    setMeta('meta[property="og:locale"]', "content", isEn ? "en_US" : "ar_EG");
+    Array.prototype.forEach.call(document.querySelectorAll(".lang-btn"), function (btn) {
+      var on = btn.getAttribute("data-lang") === (isEn ? "en" : "ar");
+      btn.classList.toggle("is-on", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    try { localStorage.setItem("mt-lang", isEn ? "en" : "ar"); } catch (e) {}
+  }
+
+  var params = new URLSearchParams(window.location.search);
+  var fromUrl = params.get("lang");
+  var stored = null;
+  try { stored = localStorage.getItem("mt-lang"); } catch (e) {}
+  applyLang(fromUrl === "en" || fromUrl === "ar" ? fromUrl : (stored === "en" ? "en" : "ar"));
+
+  Array.prototype.forEach.call(document.querySelectorAll(".lang-btn"), function (btn) {
+    btn.addEventListener("click", function () {
+      var lang = btn.getAttribute("data-lang");
+      if (html.getAttribute("lang") !== lang) applyLang(lang);
+    });
+  });
+
+  /* ---------------- mobile nav ---------------- */
+  var menuBtn = document.getElementById("menuBtn");
+  var nav = document.getElementById("site-nav");
+  function closeNav() {
+    body.classList.remove("nav-open");
+    body.classList.remove("is-locked");
+    if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
+  }
+  if (menuBtn && nav) {
+    menuBtn.addEventListener("click", function () {
+      var open = body.classList.toggle("nav-open");
+      body.classList.toggle("is-locked", open);
+      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    Array.prototype.forEach.call(nav.querySelectorAll("a"), function (a) {
+      a.addEventListener("click", closeNav);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeNav();
+    });
+    window.addEventListener("resize", function () {
+      if (window.innerWidth >= 900) closeNav();
+    });
+  }
+
+  /* ---------------- page transitions ---------------- */
+  if (!reduceMotion) {
+    document.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target && e.target.closest ? e.target.closest("a") : null;
+      if (!a) return;
+      var href = a.getAttribute("href");
+      if (!href || a.target === "_blank" || a.hasAttribute("download")) return;
+      if (href.charAt(0) === "#" || href.indexOf("mailto:") === 0 || href.indexOf("http") === 0) return;
+      if (a.origin && a.origin !== window.location.origin) return;
+      e.preventDefault();
+      var url = a.href;
+      body.classList.add("is-leaving");
+      setTimeout(function () { window.location.href = url; }, 190);
+    });
+  }
+
+  /* ---------------- hero depth ---------------- */
+  var heroMark = document.querySelector(".hero-mark");
+  if (heroMark && !reduceMotion) {
+    var mx = 0, my = 0, sy = 0, queued = false;
+    var paint = function () {
+      heroMark.style.transform = "translate3d(" + mx.toFixed(1) + "px," + (my + sy).toFixed(1) + "px,0)";
+      queued = false;
+    };
+    var queue = function () {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(paint);
+    };
+    window.addEventListener("scroll", function () {
+      sy = Math.min(window.scrollY * 0.05, 44);
+      queue();
+    }, { passive: true });
+    if (window.matchMedia("(pointer: fine)").matches) {
+      window.addEventListener("pointermove", function (e) {
+        mx = (e.clientX / window.innerWidth - 0.5) * 16;
+        my = (e.clientY / window.innerHeight - 0.5) * 10;
+        queue();
+      }, { passive: true });
+    }
+  }
+
+  /* ---------------- header state ---------------- */
+  var head = document.getElementById("head");
+  var ticking = false;
+  function onScroll() {
+    if (ticking || !head) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      head.classList.toggle("is-stuck", window.scrollY > 8);
+      ticking = false;
+    });
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* ---------------- reveal ---------------- */
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var io = null;
+  if (!reduce && "IntersectionObserver" in window) {
+    io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-in");
+        io.unobserve(entry.target);
+      });
+    }, { rootMargin: "0px 0px -6% 0px", threshold: 0.06 });
+  }
+  function watchReveals() {
+    var els = Array.prototype.slice.call(document.querySelectorAll(".reveal:not(.is-in)"));
+    els.forEach(function (el, i) {
+      if (!el.style.getPropertyValue("--d")) el.style.setProperty("--d", Math.min(i * 45, 220) + "ms");
+      if (io) io.observe(el); else el.classList.add("is-in");
+    });
+  }
+  watchReveals();
+
+  /* ---------------- helpers ---------------- */
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function bi(ar, en, tag, cls) {
+    tag = tag || "span";
+    var c = cls ? ' class="' + cls + '"' : "";
+    return "<" + tag + c + ' data-l="ar">' + esc(ar) + "</" + tag + ">" +
+           "<" + tag + c + ' data-l="en">' + esc(en) + "</" + tag + ">";
+  }
+  function todayISO() {
+    var d = new Date();
+    var p = function (n) { return String(n).padStart(2, "0"); };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+  function dateSpans(iso) {
+    var d = new Date(iso + "T12:00:00");
+    var ar, en;
+    try {
+      ar = new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "long", year: "numeric" }).format(d);
+      en = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" }).format(d);
+    } catch (e) {
+      ar = iso; en = iso;
+    }
+    return '<time datetime="' + esc(iso) + '" data-l="ar">' + esc(ar) + "</time>" +
+           '<time datetime="' + esc(iso) + '" data-l="en">' + esc(en) + "</time>";
+  }
+  var CATS = {
+    news: { ar: "أخبار", en: "News" },
+    sport: { ar: "رياضة", en: "Sport" },
+    world: { ar: "عالمي", en: "World" }
+  };
+  function loadJSON(path) {
+    return fetch(path, { cache: "no-cache" }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+  }
+  function failNotice(el, ar, en) {
+    if (!el) return;
+    el.innerHTML = '<div class="notice">' + bi(ar, en, "span") + "</div>";
+  }
+
+  var GAME_MARK = '<span class="card-mark" aria-hidden="true"><svg viewBox="0 0 240 240" fill="none">' +
+    '<g stroke="currentColor" stroke-width="3"><rect x="46" y="46" width="148" height="148"/>' +
+    '<rect x="46" y="46" width="148" height="148" transform="rotate(45 120 120)"/>' +
+    '<circle cx="120" cy="120" r="108"/></g>' +
+    '<path d="M120 110 L130 120 L120 130 L110 120 Z" fill="currentColor"/></svg></span>';
+
+  /* ---------------- games ---------------- */
+  var gamesEl = document.getElementById("games-list");
+  if (gamesEl) {
+    loadJSON("data/games.json").then(function (data) {
+      var games = data.games || [];
+      if (!games.length) { failNotice(gamesEl, "مفيش ألعاب مضافة لسه.", "No games added yet."); return; }
+      var first = games[0];
+      var alt = first.title.ar + " / " + first.title.en;
+
+      if (games.length === 1 && first.phone) {
+        var hl = ((first.highlights && first.highlights.ar) || []).map(function (t, i) {
+          return "<li>" + bi(t, (first.highlights.en || [])[i] || t) + "</li>";
+        }).join("");
+        var shots = (first.screens || []).map(function (s) {
+          var src = typeof s === "string" ? s : s.src;
+          var cap = (s && s.caption) || { ar: "من جوه اللعبة", en: "In the game" };
+          return '<figure><img src="' + esc(src) + '" alt="' + esc(alt) + '" loading="lazy">' +
+                 "<figcaption>" + bi(cap.ar, cap.en) + "</figcaption></figure>";
+        }).join("");
+        gamesEl.className = "feature-wrap";
+        gamesEl.innerHTML =
+          '<div class="feature reveal">' +
+            '<div class="feature-media">' +
+              (first.status ? '<span class="card-status">' + bi(first.status.ar, first.status.en) + "</span>" : "") +
+              '<span class="phone"><img src="' + esc(first.phone) + '" alt="' + esc(alt) + '"></span>' +
+            "</div>" +
+            '<div class="feature-body">' +
+              '<p class="feature-kicker">' + bi(first.kind.ar, first.kind.en) + "</p>" +
+              '<h2 class="feature-title">' + bi(first.title.ar, first.title.en) + "</h2>" +
+              '<p class="feature-desc">' + bi(first.summary.ar, first.summary.en) + "</p>" +
+              (hl ? '<ul class="feature-list">' + hl + "</ul>" : "") +
+              '<div class="feature-cta">' +
+                '<a class="btn btn-solid" href="' + esc(first.url) + '" target="_blank" rel="noopener noreferrer">' +
+                  bi("العب دلوقتي", "Play now") + '<span class="arrow" aria-hidden="true">←</span></a>' +
+                '<span class="feature-note">' + bi("بتفتح على طول في المتصفح", "Opens straight in the browser") + "</span>" +
+              "</div>" +
+            "</div>" +
+          "</div>" +
+          (shots ? '<div class="feature-shots reveal">' + shots + "</div>" : "");
+        watchReveals();
+        return;
+      }
+
+      gamesEl.innerHTML = games.map(function (g) {
+        var tags = (g.tags.ar || []).map(function (t, i) {
+          return bi(t, (g.tags.en || [])[i] || t, "span");
+        }).join("");
+        var galt = g.title.ar + " / " + g.title.en;
+        var cover = g.image
+          ? '<span class="card-cover card-cover--img"><img src="' + esc(g.image) + '" alt="' + esc(galt) + '" loading="lazy">' +
+            (g.status ? '<span class="card-status">' + bi(g.status.ar, g.status.en) + "</span>" : "") + "</span>"
+          : '<span class="card-cover">' + GAME_MARK +
+            (g.status ? '<span class="card-status">' + bi(g.status.ar, g.status.en) + "</span>" : "") + "</span>";
+        return '<a class="card reveal" href="' + esc(g.url) + '" target="_blank" rel="noopener noreferrer">' +
+            cover +
+            '<span class="card-body">' +
+              '<h3 class="card-title">' + bi(g.title.ar, g.title.en) + "</h3>" +
+              '<p class="card-desc">' + bi(g.summary.ar, g.summary.en) + "</p>" +
+              '<span class="card-tags">' + tags + "</span>" +
+              '<span class="card-go">' + bi("افتح اللعبة", "Open the game") + '<i aria-hidden="true">←</i></span>' +
+            "</span>" +
+          "</a>";
+      }).join("");
+      watchReveals();
+    }).catch(function () {
+      failNotice(gamesEl, "تعذر تحميل الألعاب. جرّب تحديث الصفحة.", "Could not load the games. Try reloading the page.");
+    });
+  }
+
+  /* ---------------- software ---------------- */
+  var softEl = document.getElementById("software-list");
+  if (softEl) {
+    loadJSON("data/software.json").then(function (data) {
+      var items = data.software || [];
+      if (!items.length) { failNotice(softEl, "مفيش برامج مضافة لسه.", "Nothing added yet."); return; }
+      softEl.innerHTML = items.map(function (s, i) {
+        var tags = (s.tags.ar || []).map(function (t, k) {
+          return bi(t, (s.tags.en || [])[k] || t, "span");
+        }).join("");
+        return '<a class="row reveal" href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' +
+            '<span class="row-idx" aria-hidden="true">' + String(i + 1).padStart(2, "0") + "</span>" +
+            '<span class="row-main">' +
+              '<span class="row-kicker">' + bi(s.kind.ar, s.kind.en, "span") + "</span>" +
+              '<span class="row-title">' + bi(s.title.ar, s.title.en, "span") + "</span>" +
+              '<span class="row-desc">' + bi(s.summary.ar, s.summary.en, "span") + "</span>" +
+              '<span class="row-tags">' + tags + "</span>" +
+            "</span>" +
+            '<span class="row-go" aria-hidden="true">↗</span>' +
+          "</a>";
+      }).join("");
+      watchReveals();
+    }).catch(function () {
+      failNotice(softEl, "تعذر تحميل البرامج. جرّب تحديث الصفحة.", "Could not load the software list. Try reloading the page.");
+    });
+  }
+
+  /* ---------------- articles ---------------- */
+  function visibleArticles(list) {
+    var today = todayISO();
+    return (list || [])
+      .filter(function (a) { return a && a.date && a.date <= today; })
+      .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+  }
+
+  var articlesEl = document.getElementById("articles-list");
+  if (articlesEl) {
+    var current = "all";
+    loadJSON("data/articles.json").then(function (data) {
+      var all = visibleArticles(data.articles);
+      function render() {
+        var list = current === "all" ? all : all.filter(function (a) { return a.category === current; });
+        if (!list.length) {
+          failNotice(articlesEl, "مفيش مقالات في القسم ده لسه.", "No articles in this section yet.");
+          return;
+        }
+        articlesEl.innerHTML = list.map(function (a) {
+          var cat = CATS[a.category] || { ar: a.category, en: a.category };
+          return '<a class="art reveal" href="article.html?id=' + encodeURIComponent(a.id) + '">' +
+              '<span class="art-meta">' +
+                '<span class="art-cat">' + bi(cat.ar, cat.en, "span") + "</span>" +
+                '<span class="art-sep" aria-hidden="true">·</span>' +
+                dateSpans(a.date) +
+              "</span>" +
+              '<h3 class="art-title">' + bi(a.title.ar, a.title.en, "span") + "</h3>" +
+              '<p class="art-sum">' + bi(a.summary.ar, a.summary.en, "span") + "</p>" +
+              '<span class="art-read">' + bi("اقرا المقال", "Read the article", "span") + '<i aria-hidden="true">←</i></span>' +
+            "</a>";
+        }).join("");
+        watchReveals();
+      }
+      Array.prototype.forEach.call(document.querySelectorAll(".chip"), function (chip) {
+        chip.addEventListener("click", function () {
+          current = chip.getAttribute("data-cat");
+          Array.prototype.forEach.call(document.querySelectorAll(".chip"), function (c) {
+            c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+          });
+          render();
+        });
+      });
+      render();
+    }).catch(function () {
+      failNotice(articlesEl, "تعذر تحميل المقالات. جرّب تحديث الصفحة.", "Could not load the articles. Try reloading the page.");
+    });
+  }
+
+  var latestEl = document.getElementById("latest-articles");
+  if (latestEl) {
+    loadJSON("data/articles.json").then(function (data) {
+      var list = visibleArticles(data.articles).slice(0, 3);
+      if (!list.length) { latestEl.innerHTML = ""; return; }
+      latestEl.innerHTML = list.map(function (a) {
+        var cat = CATS[a.category] || { ar: a.category, en: a.category };
+        return '<a class="art reveal" href="article.html?id=' + encodeURIComponent(a.id) + '">' +
+            '<span class="art-meta">' +
+              '<span class="art-cat">' + bi(cat.ar, cat.en, "span") + "</span>" +
+              '<span class="art-sep" aria-hidden="true">·</span>' +
+              dateSpans(a.date) +
+            "</span>" +
+            '<h3 class="art-title">' + bi(a.title.ar, a.title.en, "span") + "</h3>" +
+            '<p class="art-sum">' + bi(a.summary.ar, a.summary.en, "span") + "</p>" +
+          "</a>";
+      }).join("");
+      watchReveals();
+    }).catch(function () {
+      failNotice(latestEl, "تعذر تحميل المقالات.", "Could not load the articles.");
+    });
+  }
+
+  /* ---------------- single article ---------------- */
+  var articleEl = document.getElementById("article-body");
+  if (articleEl) {
+    var id = params.get("id");
+    loadJSON("data/articles.json").then(function (data) {
+      var visible = visibleArticles(data.articles);
+      var a = visible.filter(function (x) { return x.id === id; })[0];
+      if (!a) {
+        articleEl.innerHTML = '<div class="notice">' +
+          bi("المقال ده مش موجود، أو لسه مش منشور.", "This article does not exist, or is not published yet.") +
+          "</div>";
+        return;
+      }
+      var cat = CATS[a.category] || { ar: a.category, en: a.category };
+      document.getElementById("article-title").innerHTML = bi(a.title.ar, a.title.en, "span");
+      document.getElementById("article-meta").innerHTML =
+        '<span class="art-cat">' + bi(cat.ar, cat.en, "span") + "</span>" +
+        '<span class="art-sep" aria-hidden="true">·</span>' + dateSpans(a.date);
+      var arBody = (a.body.ar || []).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("");
+      var enBody = (a.body.en || []).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("");
+      articleEl.innerHTML = '<div class="prose" data-l="ar">' + arBody + "</div>" +
+                            '<div class="prose" data-l="en">' + enBody + "</div>";
+      TITLES.en = (a.title.en || a.title.ar) + " — TANTAWE";
+      TITLES.ar = (a.title.ar || a.title.en) + " — TANTAWE";
+      DESCS.en = a.summary.en || "";
+      DESCS.ar = a.summary.ar || "";
+      applyLang(html.getAttribute("lang") === "en" ? "en" : "ar");
+    }).catch(function () {
+      articleEl.innerHTML = '<div class="notice">' +
+        bi("تعذر تحميل المقال. جرّب تحديث الصفحة.", "Could not load the article. Try reloading the page.") + "</div>";
+    });
+  }
+
+  /* ---------------- year ---------------- */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-year]"), function (el) {
+    el.textContent = String(new Date().getFullYear());
+  });
+})();

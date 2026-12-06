@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "note": "Add a game by adding an object to this list. image / phone / screens are optional relative paths under images/.",
+  "games": [
+    {
+      "id": "shebin-game",
+      "url": "https://tntawym226-cmyk.github.io/shebin-game/",
+      "kind": {
+        "ar": "لعبة ويب",
+        "en": "Web game"
+      },
+      "status": {
+        "ar": "شغالة دلوقتي",
+        "en": "Live now"
+      },
+      "title": {
+        "ar": "سواقة شبين الكوم",
+        "en": "Shebin El Kom Driving"
+      },
+      "summary": {
+        "ar": "لعبة سواقة ثلاثية الأبعاد في شوارع شبين الكوم الحقيقية: كاميرا من جوه العربية، محلات، وإشارات مرور، وتتثبت على الموبايل كتطبيق.",
+        "en": "A 3D driving game in the real streets of Shebin El Kom: cockpit camera, shopfronts and traffic lights. Installs on your phone like an app."
+      },
+      "image": "images/game-cover.jpg",
+      "phone": "images/game-showroom.jpg",
+      "screens": [
+        {
+          "src": "images/game-cover.jpg",
+          "caption": {
+            "ar": "شوارع شبين الكوم",
+            "en": "Streets of Shebin El Kom"
+          }
+        },
+        {
+          "src": "images/game-town.jpg",
+          "caption": {
+            "ar": "من المدن التانية",
+            "en": "One of the other towns"
+          }
+        }
+      ],
+      "highlights": {
+        "ar": [
+          "١٣ عربية مختلفة، منهم توك توك وميكروباص وموتوسيكل",
+          "شوارع حقيقية من OpenStreetMap لشبين الكوم وست مدن تانية",
+          "إضاءة ليل ومطر، ومحلات وإشارات مرور",
+          "بتتثبت على الموبايل كتطبيق من المتصفح"
+        ],
+        "en": [
+          "13 vehicles, including a tuk-tuk, a microbus and a motorbike",
+          "Real OpenStreetMap roads for Shebin El Kom and six more towns",
+          "Night lighting and rain, with shopfronts and traffic lights",
+          "Installs on your phone as an app, straight from the browser"
+        ]
+      },
+      "tags": {
+        "ar": [
+          "ثلاثية الأبعاد",
+          "PWA",
+          "موبايل"
+        ],
+        "en": [
+          "3D",
+          "PWA",
+          "Mobile"
+        ]
+      }
+    }
+  ]
+}

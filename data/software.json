@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "note": "Software and side projects. Add an object to this list to add a card.",
+  "software": [
+    {
+      "id": "tantawe-erp",
+      "url": "https://tntawym226-cmyk.github.io/tantawe-erp/",
+      "kind": { "ar": "نظام إدارة أعمال", "en": "Business system" },
+      "title": { "ar": "TANTAWE ERP", "en": "TANTAWE ERP" },
+      "summary": {
+        "ar": "نظام إدارة أعمال كامل بالعربي: حسابات، مبيعات، مشتريات، مخازن، وموارد بشرية. كل عملية تتسجل مرة واحدة وتظهر في كل مكان.",
+        "en": "A full business system in Arabic: accounting, sales, purchases, inventory and HR. Every entry is recorded once and shows up everywhere."
+      },
+      "tags": { "ar": ["حسابات", "مخازن", "موارد بشرية"], "en": ["Accounting", "Inventory", "HR"] }
+    },
+    {
+      "id": "comedy-toons",
+      "url": "https://www.youtube.com/@ComedyToonsEG",
+      "kind": { "ar": "ميديا", "en": "Media" },
+      "title": { "ar": "Comedy Toons EG", "en": "Comedy Toons EG" },
+      "summary": {
+        "ar": "قناة كوميديا وأنيميشن كرتوني بالعربي: مواقف من الحياة اليومية بشكل مختلف.",
+        "en": "An Arabic comedy and cartoon animation channel: everyday situations with a twist."
+      },
+      "tags": { "ar": ["أنيميشن", "كوميديا"], "en": ["Animation", "Comedy"] }
+    },
+    {
+      "id": "github",
+      "url": "https://github.com/tntawym226-cmyk",
+      "kind": { "ar": "كود", "en": "Code" },
+      "title": { "ar": "GitHub", "en": "GitHub" },
+      "summary": {
+        "ar": "الكود بتاعي على جيت هب: المشاريع، والنسخ الحية من الشغل اللي على النت.",
+        "en": "My code on GitHub: the projects, and the live versions of what is running on the web."
+      },
+      "tags": { "ar": ["مشاريع", "كود مفتوح"], "en": ["Projects", "Open source"] }
+    }
+  ]
+}
