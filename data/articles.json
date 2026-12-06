@@ -32,6 +32,35 @@
       }
     },
     {
+      "id": "ecuador-floods",
+      "category": "world",
+      "date": "2026-12-06",
+      "title": {
+        "ar": "الإكوادور: أمطار غزيرة وفيضانات وانزلاقات أرضية مع اشتداد إل نينيو",
+        "en": "Ecuador: heavy rain brings floods and landslides as El Nino strengthens"
+      },
+      "summary": {
+        "ar": "أمطار بدأت ليلة الجمعة واشتدت في عطلة الأسبوع خلّت فيضانات وانزلاقات أرضية في الإكوادور. سلطات الطوارئ أعلنت وفاة شخص وفقدان ثلاثة، وتأثر أكثر من مئة منزل.",
+        "en": "Rain that began on Friday night and intensified over the weekend caused floods and landslides in Ecuador. Emergency services reported one dead and three missing, with more than 100 homes affected."
+      },
+      "body": {
+        "ar": [
+          "أمطار غزيرة بدأت ليلة الجمعة واشتدت في عطلة الأسبوع تسببت في فيضانات وانزلاقات أرضية في الإكوادور. خدمات الطوارئ الوطنية قالت يوم السبت إن شخص اتوفى وتلاتة مفقودين على ساحل البلد، وإن الأمطار مرتبطة بظاهرة إل نينيو اللي بيتوقع إنها تبلغ ذروتها في ديسمبر ويناير.",
+          "القوات المسلحة الإكوادورية قالت في منشور على منصة إكس يوم السبت إنها عملت عمليات إجلاء بالقوارب وساعدت أسر متأثرة بالفيضانات والانزلاقات. تقارير أولية بتتكلم عن تأثر أكثر من مئة منزل.",
+          "المنظمة الدولية للهجرة قالت يوم الجمعة إن أكثر من 144 ألف شخص اتأثروا بالأمطار الغزيرة والكوارث المرتبطة بيها من وقت إعلان حالة الطوارئ الحمراء في أغسطس، وإن متوسط المتأثرين الجدد بيزيد بأكثر من أربعة آلاف شخص يوميًا.",
+          "المنظمة العالمية للأرصاد الجوية حذرت يوم الخميس من إن ظاهرة إل نينيو الحالية هي الأقوى من وقت بدء السجلات الحديثة سنة 1950، وإنها شبه مؤكد إنها تستمر لحد مارس 2027. السلطات الإكوادورية كانت قالت في أواخر نوفمبر إن الفيضانات تسببت في وفاة 34 شخص على الأقل من أغسطس.",
+          "المنظمة الدولية للهجرة طالبت باستثمار عاجل في الاستعداد والاستجابة لحماية المجتمعات الأكثر عرضة في أمريكا اللاتينية والكاريبي. خوان فرانسيسكو إسبينوزا، مديرها الإقليمي للأمريكتين، قال إن أسرة بتكافح أصلاً ممكن تفقد كل حاجة تعتمد عليها بسبب محصول فاشل أو فيضان واحد، وإن وقت التحرك بيضيق."
+        ],
+        "en": [
+          "Heavy rain that began on Friday night and intensified over the weekend caused floods and landslides in Ecuador. The national emergency services said on Saturday that one person had died and three were missing on the country's coast, and linked the downpour to El Nino, which is expected to peak in December and January.",
+          "Ecuador's armed forces said in a post on X on Saturday that they had carried out boat evacuations and helped families affected by the flooding and landslides. Reports put the number of homes affected at more than 100.",
+          "The International Organization for Migration said on Friday that more than 144,000 people had been affected by heavy rainfall and related disasters since a red alert was declared in August, with more than 4,000 people newly affected each day on average.",
+          "The World Meteorological Organization warned on Thursday that the current El Nino is the strongest since modern records began in 1950 and is almost certain to persist through March 2027. Ecuadorian authorities said in late November that floods had killed at least 34 people since August.",
+          "The IOM called for urgent investment in preparedness and response to protect vulnerable communities in Latin America and the Caribbean. Its regional director for the Americas, Juan Francisco Espinosa, said one failed harvest or a single flood can cost a struggling family everything it depends on, and that the window for action is closing."
+        ]
+      }
+    },
+    {
       "id": "schumer-retirement",
       "category": "news",
       "date": "2026-12-06",
@@ -57,6 +86,35 @@
           "The decision came days after he was re-elected as party leader for the new Congress, beating a challenge from Maryland Senator Chris Van Hollen. Van Hollen had tried to ride the party's shift to the left, but took 12 votes out of 56. Schumer took 38.",
           "November's midterms put the Democrats back in control of both chambers, with 56 Senate seats, their largest majority in 16 years. Schumer said voters had asked for a new direction and a bold agenda, and that he had planned to retire years ago but stayed on to deal with President Donald Trump.",
           "Trump's second term also ends in January 2029. Schumer said he will spend the next two years building support for a Democratic president in 2028. His career began in the House in 1980, where he served nine terms, before he won a Senate seat in 1998 and was re-elected four times. He has led the Democrats since 2016."
+        ]
+      }
+    },
+    {
+      "id": "wall-street-all-night",
+      "category": "news",
+      "date": "2026-12-06",
+      "title": {
+        "ar": "وول ستريت تبدأ تداول 23 ساعة: خمس بورصات أمريكية بتفتح طول الليل",
+        "en": "Wall Street starts 23-hour trading as five US exchanges open through the night"
+      },
+      "summary": {
+        "ar": "من مساء الأحد، خمس بورصات أمريكية بينها ناسداك هتشتغل 23 ساعة في اليوم خمس أيام في الأسبوع، وجلسة التداول الأساسية هتفضل زي ما هي.",
+        "en": "From Sunday evening, five US exchanges including Nasdaq will trade 23 hours a day, five days a week. The core session keeps its usual hours."
+      },
+      "body": {
+        "ar": [
+          "خمس بورصات أمريكية، بينها ناسداك و«إن واي إس إي أركا» و«كبو إي دي جي إكس» و«ميمكس» و«24إكس»، بتبدأ من مساء الأحد تداول ممتد 23 ساعة في اليوم، خمس أيام في الأسبوع، مع ساعة توقف كل يوم للصيانة.",
+          "البداية الساعة 9 مساءً بتوقيت الساحل الشرقي، يعني 2 فجرًا بتوقيت جرينتش، والاستمرار لحد 8 مساءً يوم الجمعة. جلسة التداول الأساسية اللي بتفتح 9:30 صباحًا وتقفل 4 العصر بتوقيت نيويورك هتفضل زي ما هي، وكذلك مراسم قرع الجرس.",
+          "لين مارتن، رئيسة بورصة نيويورك، قالت لبي بي سي إن الساعات الأطول بتيجي لتلبية طلب المستثمرين الدوليين، وبتزود السيولة وبتقلل التقلب بشكل عام. تشاك ماك، نائب رئيس ناسداك لأسواق أمريكا الشمالية، قال إن سلوك المستثمرين العالمي بيتغير وإنهم بقوا يتوقعوا وصول لأسواق أمريكا في توقيتهم هم.",
+          "فيه كمان تحفظات على الخطوة. سوزانا ستريتر، كبيرة استراتيجيي الاستثمار في «ويلث كلوب»، قالت لبي بي سي إن الساعات الأطول معناها وقت أقل للتفكير، وإن ده ممكن يخلي ناس تاخد قرارات سريعة تندم عليها. وراس مولد، مدير في منصة «إيه جيه بيل»، قال إن التداول لمدة أطول مش بالضرورة يساعد على إدارة المخاطر.",
+          "التداول بعد ساعات العمل الرسمية فيه مخاطر معروفة، منها سيولة أقل لأن عدد المشترين والبائعين بيقل، وده بيصعّب تحديد سعر السهم الحقيقي. منصات زي روبن هود وتشارلز شواب بتسمح لعملائها أصلاً بتداول بعض الأسهم الأمريكية في أي وقت خلال أيام الأسبوع، فالتغيير مش هيبان كبير بالنسبة لهم."
+        ],
+        "en": [
+          "Five US exchanges, including Nasdaq, NYSE Arca, Cboe EDGX, MEMX and 24X, begin 23-hour trading from Sunday evening, five days a week, with a one-hour break each evening for maintenance.",
+          "The session starts at 21:00 ET, which is 0200 GMT, and runs until 20:00 ET on Friday. The core US session, opening at 09:30 and closing at 16:00 ET, keeps its hours, and so do the opening bell ceremonies.",
+          "NYSE president Lynn Martin told the BBC the longer hours meet international demand, increase liquidity and reduce volatility overall. Nasdaq's senior vice president for North American markets, Chuck Mack, said global investor behaviour is changing and investors increasingly expect access to US markets in their own time zones.",
+          "There are reservations. Susannah Streeter, chief investment strategist at Wealth Club, told the BBC that longer hours mean less time to think, which could lead people to make snap decisions they regret. Russ Mould, a director at the investment platform AJ Bell, said longer trading is not necessarily conducive to managing risk.",
+          "Trading outside regular hours carries known risks, including thinner liquidity as the number of buyers and sellers falls, which makes it harder to judge what a share is really worth. Platforms such as Robinhood and Charles Schwab already let customers trade some US equities at any time on weekdays, so for their users the change will make little difference."
         ]
       }
     },
@@ -115,6 +173,64 @@
           "In his second stint a steering problem made it hard to feel the car and control oversteer, but the team had saved a fresh set of soft tyres for the last one. He came out on them and passed Lando Norris and Oscar Piastri, both of whom were one-stopping.",
           "Antonelli said afterwards that he was surprised out of Turn 9 because his battery was empty and Verstappen still had charge, and that this was where he lost the race. Mercedes and Antonelli had a grip on the title from mid-season, On form, had the season started after the summer break, he would have been champion, not Antonelli.",
           "At the end his emotions overwhelmed him. His uncle died this week and he had promised his aunt and cousins he would win for them. He said he could not keep his eyes dry on the in-lap. It was also his last race with race engineer Gianpiero Lambiase, who is moving to McLaren, and Verstappen did not hide what he thought of the car: he is glad he never has to drive it again, and says he will not touch it except to clean it."
+        ]
+      }
+    },
+    {
+      "id": "arsenal-tottenham-derby",
+      "category": "sport",
+      "date": "2026-12-06",
+      "title": {
+        "ar": "توتنهام وأرسنال 1-1: كودوس بمقصية وجابرييل يدرك التعادل",
+        "en": "Tottenham 1-1 Arsenal: Kudus scores an overhead kick, Gabriel levels it"
+      },
+      "summary": {
+        "ar": "محمد كودوس سجل لتوتنهام بمقصية في الشوط الأول، وجابرييل تعادل برأسية في الدقيقة 74، والمباراة انتهت 1-1، وأرسنال فضل متقدم بأربع نقاط على مانشستر سيتي.",
+        "en": "Mohammed Kudus put Tottenham ahead with an overhead kick, Gabriel headed an equaliser in the 74th minute, and the derby finished 1-1 with Arsenal four points clear of Manchester City."
+      },
+      "body": {
+        "ar": [
+          "ديربي شمال لندن انتهى 1-1 على ملعب توتنهام. محمد كودوس سجل لتوتنهام بمقصية في الشوط الأول، وجابرييل ماجالياس رد برأسية في الدقيقة 74 من ركلة حرة نفذها ديكلان رايس.",
+          "النتيجة دي هي التعادل الرابع على التوالي لأرسنال في الدوري، وسابته متقدم بأربع نقاط على مانشستر سيتي وست نقاط على ليفربول، بعد ما الاتنين فقدوا نقاط في عطلة الأسبوع. توتنهام في المركز العاشر.",
+          "توتنهام كان قريب من أول فوز على غريمه من 2022. دافيد رايا حارس أرسنال أبعد تسديدة ساندرو تونالي بقدمه في الدقيقة 36، وبعدها بدقايق جه الهدف: أندي روبرتسون رفع كرة من الجهة اليسرى، وكودوس عدّل جسمه وسجلها بمقصية، وكان ده أول هدف ليه في الدوري من أكتر من سنة.",
+          "في الشوط التاني، ميكل أرتيتا عمل تلات تبديلات قبل نص ساعة من النهاية، ودخل فيكتور جيوكيريس وميكل ميرينو وبيرو هينكابي. جيوكيريس كان قريب من التسجيل، لكن حارس توتنهام أنتونين كينسكي صدها بركبته.",
+          "بعد التعادل، توتنهام كان قريب من التقدم تاني: بيدرو بورو ضرب القائم وبعدها العارضة في نفس الكرة، والمباراة خلصت بنقطة لكل فريق. أندي روبرتسون قال إن الفريق عنده روح جماعية، وإن فيه إحباط لأنهم كانوا متقدمين وقت طويل."
+        ],
+        "en": [
+          "The north London derby finished 1-1 at the Tottenham Hotspur Stadium. Mohammed Kudus put Spurs ahead with an overhead kick in the first half, and Gabriel Magalhaes headed the equaliser in the 74th minute from a Declan Rice free kick.",
+          "It was Arsenal's fourth successive draw in the league and left them four points above Manchester City and six above Liverpool, after both dropped points earlier in the weekend. Tottenham are 10th.",
+          "Spurs came close to a first win over their rivals since 2022. Arsenal goalkeeper David Raya kept out a Sandro Tonali shot with his foot in the 36th minute, and moments later the goal came: Andy Robertson clipped in a cross from the left, Kudus adjusted his body and finished acrobatically for his first Premier League goal in more than a year.",
+          "In the second half Mikel Arteta made three changes with about half an hour to go, bringing on Viktor Gyokeres, Mikel Merino and Piero Hincapie. Gyokeres had a good chance but Spurs goalkeeper Antonin Kinsky saved with his knee.",
+          "Spurs nearly went back in front when Pedro Porro struck the post and then the crossbar from the rebound, and the game ended level. Robertson said there was a togetherness about the side, and that there was disappointment at having led for so long."
+        ]
+      }
+    },
+    {
+      "id": "euro-2028-draw",
+      "category": "sport",
+      "date": "2026-12-06",
+      "title": {
+        "ar": "قرعة يورو 2028: مسار إنجلترا هيتحدد في مارس ومجموعات باقي المنتخبات",
+        "en": "Euro 2028 qualifying draw: England's path is decided in March, the other groups are set"
+      },
+      "summary": {
+        "ar": "القرعة اللي اتسحبت الأحد في بلفاست حددت مجموعات التصفيات، ومسار إنجلترا هيتحدد بعد مواجهة النرويج في ربع نهائي دوري الأمم في مارس.",
+        "en": "The draw in Belfast on Sunday set out the qualifying groups. England's path depends on their Nations League quarter-final against Norway in March."
+      },
+      "body": {
+        "ar": [
+          "قرعة تصفيات يورو 2028 اتسحبت يوم الأحد في بلفاست، وإنجلترا اللي بتستضيف البطولة مع اسكتلندا وويلز وإيرلندا هتعرف مسارها النهائي في مارس، لأن مكانها في المجموعات مرتبط بنتيجة ربع نهائي دوري الأمم.",
+          "لو إنجلترا كسبت النرويج في مارس، هتلعب في المجموعة الخامسة مع السويد ورومانيا وبيلاروسيا. ولو خسرت قدام النرويج، هتلعب في المجموعة الرابعة مع صربيا وإسرائيل وإستونيا.",
+          "اسكتلندا وقعت مع الدنمارك وسويسرا ولاتفيا ومالطا، وويلز مع ألمانيا أو بلجيكا وجورجيا وقبرص، وإيرلندا مع إسبانيا أو فرنسا ومقدونيا الشمالية وأرمينيا، وإيرلندا الشمالية مع هولندا أو البرتغال والجبل الأسود ولوكسمبورج وليتوانيا.",
+          "النظام إن متصدري المجموعات بيتأهلوا للنهائيات، وأفضل ثمانية فرق في المركز التاني بتتأهل هي كمان. المدرب توماس توخيل حضر القرعة مع عدد من المدربين التانيين.",
+          "ست مجموعات تانية غير مجموعة إنجلترا فيها فرق هتشارك في ربع نهائي دوري الأمم، علشان كده التشكيل النهائي لبعض المجموعات هيتحدد بعد مباريات مارس، ومش كل منتخب هيعرف خصومه النهائيين يوم القرعة."
+        ],
+        "en": [
+          "The Euro 2028 qualifying draw was made in Belfast on Sunday. England, who host the tournament with Scotland, Wales and Ireland, will learn their final path in March because their group depends on their Nations League quarter-final.",
+          "If England beat Norway in March they will play in Group E with Sweden, Romania and Belarus. If they lose, they go into Group D with Serbia, Israel and Estonia.",
+          "Scotland were drawn with Denmark, Switzerland, Latvia and Malta. Wales will face Germany or Belgium, plus Georgia and Cyprus. Ireland meet Spain or France, plus North Macedonia and Armenia, and Northern Ireland were drawn with the Netherlands or Portugal, Montenegro, Luxembourg and Lithuania.",
+          "The winners of each group qualify for the finals, along with the best eight runners-up. England head coach Thomas Tuchel attended the draw in Belfast.",
+          "Six other groups contain teams playing in the Nations League quarter-finals, so some groups will not be settled until after the March matches, and not every team learned its final opponents on the day of the draw."
         ]
       }
     }
