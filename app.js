@@ -196,6 +196,72 @@
     sport: { ar: "رياضة", en: "Sport" },
     world: { ar: "عالمي", en: "World" }
   };
+
+  /* ---------------- share ---------------- */
+  /* articles that also have a static, shareable page — written by scripts/build.py */
+  var STATIC_ARTICLES = /* @generated:start */{"gambia-barrow-third-term":1,"ecuador-floods":1,"schumer-retirement":1,"wall-street-all-night":1,"man-city-ruling":1,"verstappen-abu-dhabi":1,"arsenal-tottenham-derby":1,"euro-2028-draw":1}/* @generated:end */;
+  function artHref(a) {
+    return STATIC_ARTICLES[a.id]
+      ? "article-" + encodeURIComponent(a.id) + ".html"
+      : "article.html?id=" + encodeURIComponent(a.id);
+  }
+  function shareRow(url, titleAr, titleEn) {
+    var nets = [
+      ["whatsapp", "واتساب", "WhatsApp", "https://wa.me/?text=" + encodeURIComponent(titleAr + "\n" + url)],
+      ["facebook", "فيسبوك", "Facebook", "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url)],
+      ["telegram", "تيليجرام", "Telegram", "https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(titleAr)]
+    ];
+    var out = '<span class="share-label">' + bi("شارك", "Share", "span") + "</span>";
+    nets.forEach(function (n) {
+      out += '<a class="share-btn" data-net="' + n[0] + '" href="' + esc(n[3]) +
+        '" target="_blank" rel="noopener noreferrer">' + bi(n[1], n[2], "span") + "</a>";
+    });
+    out += '<button type="button" class="share-btn share-copy" data-url="' + esc(url) +
+      '">' + bi("نسخ الرابط", "Copy link", "span") + "</button>";
+    return out;
+  }
+  function legacyCopy(text, done) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); } catch (err) {}
+    document.body.removeChild(ta);
+  }
+  document.addEventListener("click", function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest(".share-copy") : null;
+    if (!btn) return;
+    e.preventDefault();
+    var url = btn.getAttribute("data-url") || window.location.href;
+    var ar = btn.querySelector('[data-l="ar"]');
+    var en = btn.querySelector('[data-l="en"]');
+    var oldAr = ar ? ar.textContent : "";
+    var oldEn = en ? en.textContent : "";
+    var done = function () {
+      btn.classList.add("is-done");
+      if (ar) ar.textContent = "اتنسخ";
+      if (en) en.textContent = "Copied";
+      setTimeout(function () {
+        btn.classList.remove("is-done");
+        if (ar) ar.textContent = oldAr;
+        if (en) en.textContent = oldEn;
+      }, 1800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, function () { legacyCopy(url, done); });
+    } else {
+      legacyCopy(url, done);
+    }
+  });
+  /* share rows written straight into the HTML by the build */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-share]"), function (el) {
+    el.innerHTML = shareRow(el.getAttribute("data-share-url") || window.location.href,
+      el.getAttribute("data-share-title-ar") || document.title,
+      el.getAttribute("data-share-title-en") || document.title);
+  });
   function loadJSON(path) {
     return fetch(path, { cache: "no-cache" }).then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
@@ -253,6 +319,7 @@
                   ? bi("تطبيق أندرويد: ثبّته مرة واحدة، وبعد كده بيتحدّث لوحده من غير ما تنزّله تاني", "Android app: install it once, then it updates itself without reinstalling")
                   : bi("بتفتح على طول في المتصفح", "Opens straight in the browser")) + "</span>" +
               "</div>" +
+              '<div class="share">' + shareRow(first.url, first.title.ar, first.title.en) + "</div>" +
             "</div>" +
           "</div>" +
           (shots ? '<div class="feature-shots reveal">' + shots + "</div>" : "");
@@ -280,6 +347,12 @@
             "</span>" +
           "</a>";
       }).join("");
+      if (games.length > 1) {
+        gamesEl.innerHTML += '<div class="share-strip">' + games.map(function (g) {
+          return '<div class="share share-line">' + bi(g.title.ar, g.title.en, "span") +
+            shareRow(g.url, g.title.ar, g.title.en) + "</div>";
+        }).join("") + "</div>";
+      }
       watchReveals();
     }).catch(function () {
       failNotice(gamesEl, "تعذر تحميل الألعاب. جرّب تحديث الصفحة.", "Could not load the games. Try reloading the page.");
@@ -334,7 +407,7 @@
         }
         articlesEl.innerHTML = list.map(function (a) {
           var cat = CATS[a.category] || { ar: a.category, en: a.category };
-          return '<a class="art reveal" href="article.html?id=' + encodeURIComponent(a.id) + '">' +
+          return '<a class="art reveal" href="' + artHref(a) + '">' +
               '<span class="art-meta">' +
                 '<span class="art-cat">' + bi(cat.ar, cat.en, "span") + "</span>" +
                 '<span class="art-sep" aria-hidden="true">·</span>' +
@@ -369,7 +442,7 @@
       if (!list.length) { latestEl.innerHTML = ""; return; }
       latestEl.innerHTML = list.map(function (a) {
         var cat = CATS[a.category] || { ar: a.category, en: a.category };
-        return '<a class="art reveal" href="article.html?id=' + encodeURIComponent(a.id) + '">' +
+        return '<a class="art reveal" href="' + artHref(a) + '">' +
             '<span class="art-meta">' +
               '<span class="art-cat">' + bi(cat.ar, cat.en, "span") + "</span>" +
               '<span class="art-sep" aria-hidden="true">·</span>' +
@@ -412,6 +485,12 @@
       DESCS.en = a.summary.en || "";
       DESCS.ar = a.summary.ar || "";
       applyLang(html.getAttribute("lang") === "en" ? "en" : "ar");
+      var shareEl = document.getElementById("article-share");
+      if (shareEl) {
+        shareEl.innerHTML = shareRow(STATIC_ARTICLES[a.id]
+          ? location.origin + location.pathname.replace(/[^\/]*$/, "article-" + a.id + ".html")
+          : window.location.href, TITLES.ar, TITLES.en);
+      }
     }).catch(function () {
       articleEl.innerHTML = '<div class="notice">' +
         bi("تعذر تحميل المقال. جرّب تحديث الصفحة.", "Could not load the article. Try reloading the page.") + "</div>";

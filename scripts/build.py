@@ -1,0 +1,453 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""TANTAWE site build.
+
+Generates:
+  og/*.png                1200x630 share cards (site, each game, each software item, each article)
+  article-<id>.html       static, shareable, indexable page per article (real HTML body + OG + JSON-LD)
+  sitemap.xml, robots.txt
+  the SEO <head> block of every hand-written page
+  the STATIC_ARTICLES map inside app.js
+
+Run from anywhere:  python3 scripts/build.py
+Needs python3 + google-chrome (headless, for the PNG cards). pngquant optional.
+Safe to re-run: every output is regenerated from data/*.json.
+"""
+import datetime
+import html
+import json
+import os
+import re
+import subprocess
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = "https://tntawym226-cmyk.github.io"
+OG_DIR = os.path.join(ROOT, "og")
+TODAY = datetime.date.today().isoformat()
+
+CATS = {
+    "news": {"ar": "أخبار", "en": "News"},
+    "sport": {"ar": "رياضة", "en": "Sport"},
+    "world": {"ar": "عالمي", "en": "World"},
+}
+MONTHS_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+             "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
+MONTHS_EN = ["January", "February", "March", "April", "May", "June",
+             "July", "August", "September", "October", "November", "December"]
+AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
+
+
+def e(s):
+    return html.escape(str(s), quote=True)
+
+
+def load(name):
+    with open(os.path.join(ROOT, "data", name), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def read(name):
+    with open(os.path.join(ROOT, name), encoding="utf-8") as f:
+        return f.read()
+
+
+def write(name, text):
+    path = os.path.join(ROOT, name)
+    os.makedirs(os.path.dirname(path), exist_ok=True) if os.path.dirname(name) else None
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+    print("wrote", name)
+
+
+def date_ar(iso):
+    d = datetime.date.fromisoformat(iso)
+    return "%s %s %s" % (str(d.day).translate(AR_DIGITS), MONTHS_AR[d.month - 1], str(d.year).translate(AR_DIGITS))
+
+
+def date_en(iso):
+    d = datetime.date.fromisoformat(iso)
+    return "%s %s %s" % (d.day, MONTHS_EN[d.month - 1], d.year)
+
+
+# --------------------------------------------------------------------------- #
+# share cards
+# --------------------------------------------------------------------------- #
+MARK = ('<svg viewBox="0 0 240 240" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="2">'
+        '<rect x="46" y="46" width="148" height="148"/>'
+        '<rect x="46" y="46" width="148" height="148" transform="rotate(45 120 120)"/>'
+        '<circle cx="120" cy="120" r="108"/>'
+        '<rect x="76" y="76" width="88" height="88" transform="rotate(45 120 120)" opacity=".55"/></g>'
+        '<path d="M120 110.5 L129.5 120 L120 129.5 L110.5 120 Z" fill="currentColor"/></svg>')
+
+CARD_CSS = """
+@font-face{font-family:'Almarai';font-weight:400;src:url('fonts/almarai-400-arabic.woff2') format('woff2')}
+@font-face{font-family:'Almarai';font-weight:700;src:url('fonts/almarai-700-arabic.woff2') format('woff2')}
+@font-face{font-family:'Plex';font-weight:400;src:url('fonts/ibm-plex-sans-arabic-400-arabic.woff2') format('woff2')}
+@font-face{font-family:'Plex';font-weight:500;src:url('fonts/ibm-plex-sans-arabic-500-arabic.woff2') format('woff2')}
+html,body{margin:0;padding:0;width:1200px;height:630px;overflow:hidden}
+body{background:#0A0A0B;color:#F4F1EA;font-family:'Plex',system-ui,sans-serif;position:relative}
+.bg{position:absolute;inset:0;overflow:hidden;z-index:0}
+.photo{position:absolute;left:0;top:0;width:660px;height:630px;background-position:center;
+  background-size:cover;opacity:.40}
+.scrim{position:absolute;inset:0;
+  background:linear-gradient(to left,#0A0A0B 32%,rgba(10,10,11,.88) 60%,rgba(10,10,11,.30) 100%)}
+.glow{position:absolute;right:-180px;top:-220px;width:780px;height:780px;border-radius:50%;
+  background:radial-gradient(circle,rgba(227,168,87,.14),rgba(227,168,87,0) 68%)}
+.wm{position:absolute;left:-80px;bottom:-170px;width:580px;height:580px;color:rgba(227,168,87,.10)}
+.wrap{position:absolute;inset:0;padding:54px 72px 48px;display:flex;flex-direction:column;
+  justify-content:space-between;z-index:2}
+.top{display:flex;align-items:center;gap:14px}
+.top svg{width:30px;height:30px;color:#E3A857;flex:none}
+.brand{font:700 20px/1 'Almarai';letter-spacing:.26em;color:#E3A857}
+.sep{width:5px;height:5px;border-radius:50%;background:rgba(244,241,234,.30)}
+.host{font:400 17px/1 'Plex';color:#9A968D;direction:ltr}
+.kicker{font:500 20px/1.5 'Plex';color:#E3A857}
+.title{font:700 1px/1.30 'Almarai';color:#F4F1EA;margin:14px 0 0;max-width:930px}
+.desc{font:400 25px/1.68 'Plex';color:#CFCBC2;margin:18px 0 0;max-width:880px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bot{display:flex;flex-direction:column;gap:16px}
+.rule{height:2px;background:linear-gradient(to left,rgba(227,168,87,.85),rgba(227,168,87,0))}
+.row{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.foot-en{font:400 18px/1.5 'Plex';color:#9A968D}
+.foot-ar{font:700 18px/1.5 'Almarai';color:#CFCBC2}
+"""
+
+
+def title_size(text):
+    n = len(text)
+    if n <= 15:
+        return 84
+    if n <= 22:
+        return 76
+    if n <= 32:
+        return 66
+    if n <= 44:
+        return 58
+    if n <= 58:
+        return 50
+    return 44
+
+
+def card_html(kicker, title, desc, foot_ar, foot_en, photo=None):
+    photo_html = ('<div class="photo" style="background-image:url(\'%s\')"></div><div class="scrim"></div>' % photo) if photo else ""
+    return ("<!doctype html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><style>"
+            + CARD_CSS +
+            "</style></head><body><div class=\"bg\">" + photo_html +
+            '<div class="glow"></div><div class="wm">' + MARK + "</div></div>"
+            '<div class="wrap">'
+            '<div class="top">' + MARK + '<span class="brand">TANTAWE</span>'
+            '<span class="sep"></span><span class="host">tntawym226-cmyk.github.io</span></div>'
+            '<div><p class="kicker">' + e(kicker) + "</p>"
+            '<p class="title" style="font-size:' + str(title_size(title)) + 'px">' + e(title) + "</p>"
+            '<p class="desc">' + e(desc) + "</p></div>"
+            '<div class="bot"><div class="rule"></div><div class="row">'
+            '<span class="foot-ar">' + e(foot_ar) + "</span>"
+            '<span class="foot-en">' + e(foot_en) + "</span>"
+            "</div></div></div></body></html>")
+
+
+def render_card(html_text, out_path):
+    tmp = os.path.join(ROOT, "_card.tmp.html")
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(html_text)
+    raw = out_path.replace(".png", ".raw.png")
+    cmd = ["google-chrome", "--headless", "--disable-gpu", "--no-sandbox", "--hide-scrollbars",
+           "--force-device-scale-factor=1", "--window-size=1200,630",
+           "--screenshot=" + raw, "--virtual-time-budget=2500", "file://" + tmp]
+    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    os.remove(tmp)
+    if subprocess.run(["sh", "-c", "command -v pngquant"], stdout=subprocess.DEVNULL).returncode == 0:
+        subprocess.run(["pngquant", "--force", "--quality=65-92", "--speed", "1",
+                        "--output", out_path, raw], check=False,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if not os.path.exists(out_path):
+            os.replace(raw, out_path)
+        else:
+            os.remove(raw)
+    else:
+        os.replace(raw, out_path)
+    print("card", os.path.relpath(out_path, ROOT), os.path.getsize(out_path) // 1024, "KB")
+
+
+def build_cards(games, software, articles):
+    os.makedirs(OG_DIR, exist_ok=True)
+    cards = {"site": ("برمجيات · ألعاب · مقالات", "محمد طنطاوي",
+                      "ببني برامج وألعاب بالعربي، وبكتب أخبار ورياضة ومقالات. من شبين الكوم، المنوفية.",
+                      "محمد طنطاوي · TANTAWE", "Software, games and writing", None)}
+    for g in games:
+        cards["game-" + g["id"]] = (
+            "%s · %s" % (g["kind"]["ar"], g["status"]["ar"]) if g.get("status") else g["kind"]["ar"],
+            g["title"]["ar"], g["summary"]["ar"],
+            "العب من المتصفح", g["title"]["en"], g.get("image"))
+    for s in software:
+        cards["software-" + s["id"]] = (s["kind"]["ar"], s["title"]["ar"], s["summary"]["ar"],
+                                        "TANTAWE · البرامج", s["title"]["en"], None)
+    for a in articles:
+        cat = CATS.get(a["category"], {"ar": a["category"], "en": a["category"]})
+        cards["article-" + a["id"]] = ("%s · %s" % (cat["ar"], date_ar(a["date"])), a["title"]["ar"],
+                                       a["summary"]["ar"], "TANTAWE · المقالات",
+                                       a["title"]["en"], None)
+    for name, (kicker, title, desc, foot_ar, foot_en, photo) in cards.items():
+        render_card(card_html(kicker, title, desc, foot_ar, foot_en, photo),
+                    os.path.join(OG_DIR, name + ".png"))
+    return {name: "%s/og/%s.png" % (SITE, name) for name in cards}
+
+
+# --------------------------------------------------------------------------- #
+# <head> block
+# --------------------------------------------------------------------------- #
+def head_block(title, desc, path, image, og_type="website", jsonld=None, alt=None):
+    url = SITE + path
+    ld = ""
+    if jsonld:
+        ld = ('\n<script type="application/ld+json">'
+              + json.dumps(jsonld, ensure_ascii=False, separators=(",", ":")) + "</script>")
+    return (
+        '<title>' + e(title) + "</title>\n"
+        '<meta name="description" content="' + e(desc) + '">\n'
+        '<link rel="canonical" href="' + url + '">\n'
+        '<link rel="alternate" hreflang="ar" href="' + url + '">\n'
+        '<link rel="alternate" hreflang="en" href="' + url + '?lang=en">\n'
+        '<link rel="alternate" hreflang="x-default" href="' + url + '">\n'
+        '<meta name="author" content="Mohamed Tantawe">\n'
+        '<meta name="theme-color" content="#0A0A0B">\n'
+        '<meta name="color-scheme" content="dark">\n'
+        '<meta property="og:type" content="' + og_type + '">\n'
+        '<meta property="og:site_name" content="TANTAWE">\n'
+        '<meta property="og:title" content="' + e(title) + '">\n'
+        '<meta property="og:description" content="' + e(desc) + '">\n'
+        '<meta property="og:url" content="' + url + '">\n'
+        '<meta property="og:image" content="' + image + '">\n'
+        '<meta property="og:image:type" content="image/png">\n'
+        '<meta property="og:image:width" content="1200">\n'
+        '<meta property="og:image:height" content="630">\n'
+        '<meta property="og:image:alt" content="' + e(alt or title) + '">\n'
+        '<meta property="og:locale" content="ar_EG">\n'
+        '<meta property="og:locale:alternate" content="en_US">\n'
+        '<meta name="twitter:card" content="summary_large_image">\n'
+        '<meta name="twitter:title" content="' + e(title) + '">\n'
+        '<meta name="twitter:description" content="' + e(desc) + '">\n'
+        '<meta name="twitter:image" content="' + image + '">' + ld)
+
+
+PERSON = {
+    "@type": "Person", "name": "Mohamed Tantawe", "alternateName": "محمد طنطاوي",
+    "url": SITE + "/", "jobTitle": "Software and game developer",
+    "address": {"@type": "PostalAddress", "addressLocality": "Shebin El Kom",
+                "addressRegion": "Menoufia", "addressCountry": "EG"},
+    "sameAs": ["https://github.com/tntawym226-cmyk", "https://www.youtube.com/@ComedyToonsEG"],
+}
+
+
+def patch_head(page, title, desc, path, image, og_type="website", jsonld=None, alt=None):
+    src = read(page)
+    block = ("<!-- seo:start -->\n" + head_block(title, desc, path, image, og_type, jsonld, alt)
+             + "\n<!-- seo:end -->")
+    pat = (r"<!-- seo:start -->.*?<!-- seo:end -->" if "<!-- seo:start -->" in src
+           else r"<title>.*?<meta property=\"og:locale\" content=\"ar_EG\">")
+    new, n = re.subn(pat, lambda m: block, src, count=1, flags=re.S)
+    if n != 1:
+        raise SystemExit("could not patch head of " + page)
+    write(page, new)
+
+
+# --------------------------------------------------------------------------- #
+# static article pages
+# --------------------------------------------------------------------------- #
+def article_page(template, a, cards):
+    cat = CATS.get(a["category"], {"ar": a["category"], "en": a["category"]})
+    url = SITE + "/article-" + a["id"] + ".html"
+    image = cards["article-" + a["id"]]
+    title = a["title"]["ar"] + " — TANTAWE"
+    desc = a["summary"]["ar"]
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": a["title"]["ar"],
+        "alternativeHeadline": a["title"]["en"],
+        "description": desc,
+        "inLanguage": ["ar", "en"],
+        "datePublished": a["date"],
+        "dateModified": a["date"],
+        "image": [image],
+        "url": url,
+        "mainEntityOfPage": {"@type": "WebPage", "@id": url},
+        "articleSection": cat["ar"],
+        "author": PERSON,
+        "publisher": {"@type": "Organization", "name": "TANTAWE", "url": SITE + "/"},
+    }
+    src = template
+    src = re.sub(r'<html lang="ar" dir="rtl"[^>]*>',
+                 '<html lang="ar" dir="rtl" data-title-ar="' + e(title) +
+                 '" data-title-en="' + e(a["title"]["en"] + " — TANTAWE") +
+                 '" data-desc-ar="' + e(desc) + '" data-desc-en="' + e(a["summary"]["en"]) + '">',
+                 src, count=1)
+    pat = (r"<!-- seo:start -->.*?<!-- seo:end -->" if "<!-- seo:start -->" in src
+           else r"<title>.*?<meta property=\"og:locale\" content=\"ar_EG\">")
+    src = re.sub(pat,
+                 lambda m: ("<!-- seo:start -->\n"
+                            + head_block(title, desc, "/article-" + a["id"] + ".html", image,
+                                         "article", ld, a["title"]["ar"])
+                            + "\n<!-- seo:end -->"), src, count=1, flags=re.S)
+    body_ar = "".join("<p>" + e(p) + "</p>" for p in a["body"]["ar"])
+    body_en = "".join("<p>" + e(p) + "</p>" for p in a["body"]["en"])
+    main = (
+        '<main id="main">\n'
+        '  <div class="article-head">\n    <div class="wrap">\n'
+        '      <p class="article-meta"><a class="back-link" href="articles.html">'
+        '<span data-l="ar">كل المقالات</span><span data-l="en">All articles</span></a>'
+        '<span class="art-sep" aria-hidden="true">·</span>'
+        '<span class="art-cat"><span data-l="ar">' + e(cat["ar"]) + '</span>'
+        '<span data-l="en">' + e(cat["en"]) + '</span></span>'
+        '<span class="art-sep" aria-hidden="true">·</span>'
+        '<time datetime="' + a["date"] + '" data-l="ar">' + e(date_ar(a["date"])) + '</time>'
+        '<time datetime="' + a["date"] + '" data-l="en">' + e(date_en(a["date"])) + '</time></p>\n'
+        '      <h1 class="article-title"><span data-l="ar">' + e(a["title"]["ar"]) + '</span>'
+        '<span data-l="en">' + e(a["title"]["en"]) + '</span></h1>\n'
+        "    </div>\n  </div>\n  <div class=\"wrap\">\n"
+        '    <div class="prose" data-l="ar">' + body_ar + "</div>\n"
+        '    <div class="prose" data-l="en">' + body_en + "</div>\n"
+        '    <div class="share" data-share data-share-url="' + url +
+        '" data-share-title-ar="' + e(a["title"]["ar"]) +
+        '" data-share-title-en="' + e(a["title"]["en"]) + '"></div>\n'
+        '    <p style="padding-bottom:48px"><a class="back-link" href="articles.html">'
+        '<span data-l="ar">ارجع لكل المقالات</span><span data-l="en">Back to all articles</span></a></p>\n'
+        "  </div>\n</main>")
+    src = re.sub(r'<main id="main">.*?</main>', main, src, count=1, flags=re.S)
+    write("article-" + a["id"] + ".html", src)
+
+
+# --------------------------------------------------------------------------- #
+# main
+# --------------------------------------------------------------------------- #
+def main():
+    games = load("games.json")["games"]
+    software = load("software.json")["software"]
+    articles = sorted([a for a in load("articles.json")["articles"] if a.get("date")],
+                      key=lambda a: a["date"], reverse=True)
+    cards = build_cards(games, software, articles)
+
+    site_ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "WebSite", "name": "TANTAWE", "alternateName": "محمد طنطاوي",
+         "url": SITE + "/", "inLanguage": ["ar", "en"], "description":
+         "محمد طنطاوي — برمجيات وألعاب ومقالات. Software, games and writing.",
+         "author": PERSON, "publisher": PERSON},
+        PERSON]}
+
+    patch_head("index.html", "TANTAWE — محمد طنطاوي · برمجيات وألعاب ومقالات",
+               "محمد طنطاوي — ببني برامج وألعاب بالعربي، وبنشر أخبار ورياضة ومقالات. من شبين الكوم، المنوفية.",
+               "/", cards["site"], "website", site_ld,
+               "TANTAWE — بطاقة الموقع")
+
+    games_ld = {"@context": "https://schema.org", "@type": "CollectionPage",
+                "name": "TANTAWE — الألعاب", "url": SITE + "/games.html",
+                "inLanguage": ["ar", "en"], "isPartOf": {"@type": "WebSite", "url": SITE + "/"},
+                "mainEntity": {"@type": "ItemList", "itemListElement": [
+                    {"@type": "ListItem", "position": i + 1, "item": {
+                        "@type": "VideoGame", "name": g["title"]["ar"],
+                        "alternateName": g["title"]["en"], "url": g["url"],
+                        "description": g["summary"]["ar"], "inLanguage": ["ar", "en"],
+                        "genre": g["tags"]["ar"], "applicationCategory": "Game",
+                        "operatingSystem": "Web browser, Android",
+                        "author": {"@type": "Person", "name": "Mohamed Tantawe"},
+                        "image": cards["game-" + g["id"]]}}
+                    for i, g in enumerate(games)]}}
+    patch_head("games.html", "TANTAWE — الألعاب",
+               "ألعاب من صنع محمد طنطاوي، تتلعب من المتصفح على الموبايل والكمبيوتر.",
+               "/games.html", cards["game-" + games[0]["id"]] if games else cards["site"],
+               "website", games_ld, "TANTAWE — الألعاب")
+
+    soft_ld = {"@context": "https://schema.org", "@type": "CollectionPage",
+               "name": "TANTAWE — البرامج", "url": SITE + "/software.html",
+               "inLanguage": ["ar", "en"], "isPartOf": {"@type": "WebSite", "url": SITE + "/"},
+               "mainEntity": {"@type": "ItemList", "itemListElement": [
+                   {"@type": "ListItem", "position": i + 1, "item": {
+                       "@type": "SoftwareApplication", "name": s["title"]["ar"],
+                       "alternateName": s["title"]["en"], "url": s["url"],
+                       "description": s["summary"]["ar"], "inLanguage": ["ar", "en"],
+                       "applicationCategory": s["kind"]["en"],
+                       "operatingSystem": "Web browser",
+                       "author": {"@type": "Person", "name": "Mohamed Tantawe"},
+                       "image": cards["software-" + s["id"]]}}
+                   for i, s in enumerate(software)]}}
+    patch_head("software.html", "TANTAWE — البرامج",
+               "برامج وأنظمة بالعربي من صنع محمد طنطاوي، شغالة على النت.",
+               "/software.html", cards["site"], "website", soft_ld, "TANTAWE — البرامج")
+
+    arts_ld = {"@context": "https://schema.org", "@type": "CollectionPage",
+               "name": "TANTAWE — المقالات", "url": SITE + "/articles.html",
+               "inLanguage": ["ar", "en"], "isPartOf": {"@type": "WebSite", "url": SITE + "/"},
+               "mainEntity": {"@type": "ItemList", "itemListElement": [
+                   {"@type": "ListItem", "position": i + 1, "item": {
+                       "@type": "Article", "headline": a["title"]["ar"],
+                       "alternativeHeadline": a["title"]["en"],
+                       "url": SITE + "/article-" + a["id"] + ".html",
+                       "datePublished": a["date"], "inLanguage": ["ar", "en"],
+                       "author": {"@type": "Person", "name": "Mohamed Tantawe"},
+                       "image": cards["article-" + a["id"]]}}
+                   for i, a in enumerate(articles)]}}
+    patch_head("articles.html", "TANTAWE — المقالات",
+               "أخبار ورياضة وعالمي — مقالات قصيرة ومباشرة، بتتنشر هنا أول بأول.",
+               "/articles.html", cards["site"], "website", arts_ld, "TANTAWE — المقالات")
+
+    patch_head("about.html", "TANTAWE — عني",
+               "محمد طنطاوي، ٢٣ سنة، من المنوفية. برمجيات وألعاب وفيديو.",
+               "/about.html", cards["site"], "profile",
+               {"@context": "https://schema.org", "@type": "ProfilePage",
+                "url": SITE + "/about.html", "inLanguage": ["ar", "en"], "mainEntity": PERSON},
+               "TANTAWE — عني")
+
+    patch_head("contact.html", "TANTAWE — تواصل",
+               "تواصل مع محمد طنطاوي من خلال جيت هب أو يوتيوب.",
+               "/contact.html", cards["site"], "website",
+               {"@context": "https://schema.org", "@type": "ContactPage",
+                "url": SITE + "/contact.html", "inLanguage": ["ar", "en"], "mainEntity": PERSON},
+               "TANTAWE — تواصل")
+
+    patch_head("article.html", "TANTAWE — مقال", "مقال من محمد طنطاوي.",
+               "/article.html", cards["site"], "article",
+               {"@context": "https://schema.org", "@type": "Article",
+                "headline": "TANTAWE — مقال", "inLanguage": ["ar", "en"],
+                "author": PERSON, "image": [cards["site"]],
+                "mainEntityOfPage": {"@type": "WebPage", "@id": SITE + "/article.html"}},
+               "TANTAWE — مقال")
+
+    art = read("article.html")
+    if 'id="article-share"' not in art:
+        art = art.replace("</div>\n    <p style=\"padding-bottom:48px\">",
+                          "</div>\n    <div class=\"share\" id=\"article-share\"></div>\n"
+                          "    <p style=\"padding-bottom:48px\">", 1)
+        write("article.html", art)
+    template = read("article.html")
+    for a in articles:
+        article_page(template, a, cards)
+
+    # sitemap
+    urls = [("/", TODAY, "1.0"), ("/games.html", TODAY, "0.9"), ("/software.html", TODAY, "0.8"),
+            ("/articles.html", TODAY, "0.8"), ("/about.html", TODAY, "0.6"),
+            ("/contact.html", TODAY, "0.5")]
+    urls += [("/article-" + a["id"] + ".html", a["date"], "0.7") for a in articles]
+    sm = ['<?xml version="1.0" encoding="UTF-8"?>',
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for path, lastmod, prio in urls:
+        sm.append("  <url><loc>" + SITE + path + "</loc><lastmod>" + lastmod +
+                  "</lastmod><priority>" + prio + "</priority></url>")
+    sm.append("</urlset>")
+    write("sitemap.xml", "\n".join(sm) + "\n")
+    write("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: " + SITE + "/sitemap.xml\n")
+
+    # app.js: which articles have a static page
+    ids = {a["id"]: 1 for a in articles}
+    app = read("app.js")
+    app2, n = re.subn(r"/\* @generated:start \*/.*?/\* @generated:end \*/",
+                      "/* @generated:start */" + json.dumps(ids, ensure_ascii=False,
+                                                             separators=(",", ":")) +
+                      "/* @generated:end */", app, count=1, flags=re.S)
+    if n != 1:
+        raise SystemExit("app.js: generated marker missing")
+    write("app.js", app2)
+    print("done")
+
+
+if __name__ == "__main__":
+    main()

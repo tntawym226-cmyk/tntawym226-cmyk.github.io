@@ -1209,3 +1209,17 @@ body.is-leaving { opacity: 0; }
   .sec-label::after { transform: scaleX(1) !important; transition: none !important; }
   body { transition: none; }
 }
+
+/* ---------- share buttons ---------- */
+.share { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 22px 0 0; }
+.share-label { font-size: .72rem; letter-spacing: .1em; color: var(--muted); margin-inline-end: 4px; }
+.share-btn {
+  display: inline-flex; align-items: center; padding: 7px 13px; border: 1px solid var(--line-strong);
+  border-radius: 999px; font-size: .78rem; line-height: 1.4; color: var(--ink-soft);
+  transition: color .25s var(--ease), border-color .25s var(--ease), background .25s var(--ease);
+}
+.share-btn:hover { color: var(--ink); border-color: var(--accent-dim); background: var(--accent-wash); }
+.share-btn.is-done { color: var(--accent); border-color: var(--accent-dim); background: var(--accent-wash); }
+.share-strip { display: flex; flex-direction: column; gap: 12px; margin-top: 40px; }
+.share-line { margin: 0; }
+.share-line > span[data-l] { font-size: .9rem; color: var(--ink-soft); }
