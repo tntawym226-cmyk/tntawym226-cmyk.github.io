@@ -589,7 +589,6 @@
     if (FB.Audio) FB.Audio.slide();
   }
   FB.startSlide = startSlide;
-  FB.restartAt = restartAt; // TEMP-TEST-HOOK
 
   /* ---------------- keeper ---------------- */
   function keeperStep(m, k, dt) {

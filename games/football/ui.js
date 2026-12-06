@@ -257,7 +257,6 @@
     });
     match.userHome = userHome;
     match.userTeam = 0;
-    window.__match = match; // TEMP-TEST-HOOK
     FB.Renderer.resize();
     $('hudHomeName').textContent = teamName(0);
     $('hudAwayName').textContent = teamName(1);
