@@ -1,160 +1,120 @@
 {
   "version": 1,
-  "note": "Sample articles written for layout. Replace this file to publish your own. Only articles dated today or earlier appear on the site.",
+  "note": "Articles archive. Only articles dated today or earlier appear on the site.",
   "articles": [
     {
-      "id": "shipping-routes",
-      "category": "news",
-      "date": "2026-12-06",
-      "sample": true,
-      "title": {
-        "ar": "خطوط الشحن: ليه المسارات بتتغير كل شوية؟",
-        "en": "Shipping routes: why they keep changing"
-      },
-      "summary": {
-        "ar": "نظرة بسيطة على أسباب تغيير شركات الشحن لمساراتها، وإيه اللي بيوصل للمستهلك في الآخر.",
-        "en": "A plain look at why shipping companies change routes, and what actually reaches the buyer."
-      },
-      "body": {
-        "ar": [
-          "لما مسار شحن بحري يتغير، الخبر بيعدي بسرعة، لكن اللي بيفضل مع الناس هو السعر ومدة الانتظار. المسار مش خط على الخريطة بس؛ هو حساب بين الوقت والوقود والميناء اللي بيستقبل.",
-          "الشركات بتغيّر المسار لما التكلفة أو المخاطرة تبقى أعلى من المعتاد. النتيجة إن الرحلة تطول أيام، والحمولة توصل متأخرة، والمخزون يقل في مكان ويزيد في مكان تاني.",
-          "المستهلك مش بيشوف ده كله. بيشوف سعر أعلى أو منتج مش موجود. علشان كده أخبار الشحن بتهم اللي بيشتري، مش بس اللي بيبيع."
-        ],
-        "en": [
-          "When a sea freight route changes, the headline passes quickly, but what stays with people is the price and the wait. A route is not just a line on a map; it is a calculation between time, fuel and the port that receives it.",
-          "Companies change routes when cost or risk runs higher than usual. The result is a voyage that takes extra days, cargo that arrives late, and stock that drops in one place and piles up in another.",
-          "The buyer does not see all of that. They see a higher price or a product that is out of stock. That is why shipping news matters to the person buying, not only the person selling."
-        ]
-      }
-    },
-    {
-      "id": "reading-economic-news",
-      "category": "news",
-      "date": "2026-12-05",
-      "sample": true,
-      "title": {
-        "ar": "إزاي تقرا خبر اقتصادي من غير ما تتلخبط",
-        "en": "How to read an economic story without getting lost"
-      },
-      "summary": {
-        "ar": "الخبر الاقتصادي فيه أرقام كتير. الطريقة الأسهل إنك تسأل سؤالين بس.",
-        "en": "Economic stories are full of numbers. The easy way through is two questions."
-      },
-      "body": {
-        "ar": [
-          "أي خبر اقتصادي تقريبًا بيقول حاجتين: الرقم اتغير إمتى، واتغير بالنسبة لإيه. من غير الجزئيتين دول، الرقم بيبقى مجرد صوت.",
-          "اسأل الأول: مين اللي اتأثر؟ المستهلك، الشركة، ولا الحكومة؟ وبعدين: التغيير ده كبير ولا عادي؟ الرقم اللي بيتبني عليه قرار غير الرقم اللي بيتقال في نشرة.",
-          "الخبر الجيد مش هو اللي فيه أرقام أكتر، هو اللي بيخليك تعرف تعمل إيه بعده."
-        ],
-        "en": [
-          "Almost every economic story says two things: when the number changed, and what it changed against. Without those two parts, the number is just noise.",
-          "Ask first: who was affected? The buyer, the company, or the state? Then: is this change large or ordinary? A number people build a decision on is not the same as a number read out in a bulletin.",
-          "A good story is not the one with more numbers. It is the one that leaves you knowing what to do next."
-        ]
-      }
-    },
-    {
-      "id": "busy-fixture-week",
-      "category": "sport",
-      "date": "2026-12-04",
-      "sample": true,
-      "title": {
-        "ar": "أسبوع مزدحم: إزاي تقرا جدول المباريات",
-        "en": "A crowded week: how to read a fixture list"
-      },
-      "summary": {
-        "ar": "لمّا المباريات تتكدس، القراءة الصح للجدول بتفرق أكتر من التحليل.",
-        "en": "When the games pile up, reading the schedule right matters more than analysis."
-      },
-      "body": {
-        "ar": [
-          "في الأسابيع المزدحمة، الفريق بيلعب أكتر مما بيتمرن. الجدول بيبقى أهم من الخطة، لأن الراحة بتتحول لعامل حقيقي في النتيجة.",
-          "لما تشوف فريق بيلعب كل تلات أيام، بص على مين لعب كامل في الماتش اللي قبله. التبديلات مش دليل على ضعف، أحيانًا هي الفرق بين فوز وخسارة.",
-          "الجدول مش بيقولك مين هيكسب، لكنه بيقولك مين هيبقى عنده طاقة في الدقايق الأخيرة."
-        ],
-        "en": [
-          "In a crowded week, a team plays more than it trains. The schedule becomes more important than the plan, because rest turns into a real factor in the result.",
-          "When a team plays every three days, look at who went the full match before. Rotating is not a sign of weakness; sometimes it is the difference between a win and a loss.",
-          "The fixture list will not tell you who wins. It tells you who still has legs in the last ten minutes."
-        ]
-      }
-    },
-    {
-      "id": "high-fullback",
-      "category": "sport",
-      "date": "2026-12-03",
-      "sample": true,
-      "title": {
-        "ar": "الظهير العالي: ليه الفرق بتحب تلعب بيه؟",
-        "en": "The high full-back: why teams like it"
-      },
-      "summary": {
-        "ar": "فكرة تكتيكية بسيطة: لما الظهير يطلع، المساحة بتتغير في مكان تاني.",
-        "en": "A simple tactical idea: when the full-back pushes up, space opens somewhere else."
-      },
-      "body": {
-        "ar": [
-          "لما الظهير يطلع لفوق، الفريق بيكسب لاعب زيادة في وسط الملعب، بس بيسيب مساحة وراه. كل حاجة في الكورة مقايضة.",
-          "الفريق اللي بيلعب بظهير عالي لازم يكون عنده لاعب وسط يعرف يغطي. من غير التغطية، المساحة اللي ورا الظهير بتبقى أسهل طريق للخصم.",
-          "علشان كده نفس الخطة بتنجح مع فريق وتفشل مع فريق تاني. الخطة مش أسماء على ورق، هي مسؤوليات."
-        ],
-        "en": [
-          "When the full-back pushes high, the team gains an extra player in midfield and leaves space behind. Everything in football is a trade.",
-          "A team playing a high full-back needs a midfielder who knows how to cover. Without that cover, the space behind the full-back becomes the easiest route for the opponent.",
-          "That is why the same idea works for one team and fails for another. A plan is not names on paper. It is responsibilities."
-        ]
-      }
-    },
-    {
-      "id": "cities-water",
+      "id": "israel-eisenkot-government",
       "category": "world",
-      "date": "2026-12-02",
-      "sample": true,
+      "date": "2026-12-07",
       "title": {
-        "ar": "مدن كبيرة ومياه: المشكلة مش في المطر",
-        "en": "Big cities and water: the problem is not the rain"
+        "ar": "أيزنكوت بيقول إنه شكّل حكومة طوارئ.. وعهد نتنياهو قرب يخلص",
+        "en": "Eisenkot says he has formed an emergency government, and Netanyahu's run is nearly over"
       },
       "summary": {
-        "ar": "إدارة المياه في المدن مسألة تنظيم أكتر منها مسألة طقس.",
-        "en": "Water in cities is a question of management more than weather."
+        "ar": "قبل ما تنتهي المهلة بساعات، زعيم المعارضة الإسرائيلية جادي أيزنكوت أبلغ الرئيس إنه اتفق على تشكيل حكومة طوارئ، وباقي تصويت الكنيست على الثقة في خلال أسبوع.",
+        "en": "Hours before his deadline ran out, Israeli opposition leader Gadi Eisenkot told the president he had agreed an emergency government. A Knesset confidence vote is due within a week."
       },
       "body": {
         "ar": [
-          "المدن الكبيرة بتستهلك مياه أكتر مما بيبان. جزء كبير من الاستهلاك مش في البيوت، لكن في الشبكات اللي بتنقل المياه وتفقد جزء منها في الطريق.",
-          "الإصلاح هنا مش مشروع ضخم دايمًا. أحيانًا صيانة الشبكة وتقليل الفاقد بيوفروا أكتر من أي مصدر جديد.",
-          "الموضوع بيخص اللي بيدير المدينة، وبيوصل للمواطن في شكل فاتورة أو انقطاع. علشان كده أخبار المياه أخبار مدن، مش أخبار طقس."
+          "الإعلان جه متأخر ليل الأحد، قبل ما تنتهي المهلة اللي حددها الرئيس الإسرائيلي إسحاق هرتسوج بساعات. جادي أيزنكوت، زعيم حزب يشار وقائد المعارضة، قال إنه أبلغ هرتسوج بتشكيل حكومة طوارئ، من غير ما يدخل في تفاصيل التشكيل.",
+          "الحسابات في الكنيست مش سهلة. انتخابات 27 أكتوبر خلت كتلة نتنياهو عندها 53 مقعد من 120، والمعارضة 48، منها 21 لحزب يشار. علشان تشكيل حكومة محتاج 61 صوت. أيزنكوت دلوقتي عنده تأييد مؤكد من 46 عضو، وموقف سبعة أعضاء من حزب يهدوت هتوراة لسه مش واضح.",
+          "قدامه أسبوع واحد يعرض الحكومة على تصويت الثقة في الكنيست. والسؤال المطروح هل هيحتاج أصوات القائمة المشتركة العربية، وده اللي هيحدد شكل الأغلبية. يوسف جبارين، رئيس القائمة المشتركة، رحّب بالخطوة، وقال إن أيزنكوت منع تشكيل حكومة وصفها بأنها حكومة تخلي وتحريض وسفك دماء.",
+          "ردود الفعل جاءت سريعة ومتباينة. بتسلئيل سموتريتش، وزير المالية في حكومة نتنياهو، هاجم الإعلان على منصة إكس، وقال إن أيزنكوت وحلفاءه اختاروا حكومة أقلية بتعتمد على خصوم إسرائيل. في المقابل، يائير لابيد ويائير جولان رحبوا، وقال لابيد إن حزبه ييش عتيد هيساعد الحكومة الجديدة تشتغل.",
+          "نتنياهو كان عايز حكومة وحدة وطنية برئاسة متبادلة تبدأ بأيزنكوت، لكن كتلة التغيير رفضت الفكرة، وأيزنكوت قال إن خيار الوحدة الوطنية مرفوض ومش من عنده. الفترة الجاية هتشهد مفاوضات لتوسيع الحكومة، وباب أيزنكوت مفتوح لليكود، لكن الأكيد إن عهد نتنياهو كرئيس للوزراء قرب يخلص."
         ],
         "en": [
-          "Large cities consume more water than they appear to. A big part of that is not in homes but in the networks that carry it, which lose a share along the way.",
-          "The fix is not always a huge project. Sometimes maintaining the network and cutting losses saves more than any new source.",
-          "That is a matter for whoever runs the city, and it reaches the resident as a bill or a cut-off. Water news is city news, not weather news."
+          "The announcement came late on Sunday, hours before the deadline set by Israeli President Isaac Herzog was due to expire. Gadi Eisenkot, leader of the Yashar party and of the opposition, said he had told Herzog that an emergency government had been formed, without giving details of its makeup.",
+          "The arithmetic in the Knesset is not simple. The 27 October election left Benjamin Netanyahu's bloc with 53 of the 120 seats and the opposition with 48, 21 of them for Yashar. Forming a government needs 61. Eisenkot now has confirmed backing from 46 members, and the position of the seven members of the ultra-Orthodox United Torah Judaism party is still unclear.",
+          "He has one week to put the government to a confidence vote in the Knesset. Whether he needs votes from the Arab-led Joint List is the open question, and it will decide the shape of his majority. Yousef Jabareen, the Joint List's leader, welcomed the move, saying it had blocked a government built on abandonment and incitement.",
+          "Reactions were quick and split. Bezalel Smotrich, finance minister in Netanyahu's government, attacked the announcement on X, saying Eisenkot and his allies had chosen a minority government that leans on Israel's adversaries. Yair Lapid and Yair Golan welcomed it instead, and Lapid said his Yesh Atid party would help the new government work.",
+          "Netanyahu had pushed for a national unity government with a rotating premiership starting with Eisenkot, but the change bloc rejected the idea, and Eisenkot said unity was ruled out, and not by him. The coming period will be taken up with talks to widen the government, and Eisenkot says Likud is welcome to join. What is clear is that Netanyahu's time as prime minister is nearly over."
         ]
       }
     },
     {
-      "id": "extreme-weather-coverage",
-      "category": "world",
-      "date": "2026-12-01",
-      "sample": true,
+      "id": "schumer-retirement",
+      "category": "news",
+      "date": "2026-12-07",
       "title": {
-        "ar": "الطقس المتطرف: ليه الأخبار بقت تتكلم عنه أكتر؟",
-        "en": "Extreme weather: why the coverage grew"
+        "ar": "شومر مش هكمّل: زعيم الديمقراطيين في الشيوخ يعتزل بعد 2028",
+        "en": "Schumer will not run again: the Senate Democratic leader calls it a career after 2028"
       },
       "summary": {
-        "ar": "التغطية زادت لأن الأثر بقى أوضح، ولأن البيانات بقت متاحة.",
-        "en": "Coverage grew because the impact is clearer and the data is easier to get."
+        "ar": "تشاك شومر قال لصحيفة نيويورك تايمز إنه مش هينافس على مقعد جديد في 2028، وده معناه إن مسيرته في الكونجرس تخلص في يناير 2029 بعد قرابة خمسين سنة.",
+        "en": "Chuck Schumer told the New York Times he will not run again in 2028, which means his time in Congress ends in January 2029 after nearly five decades."
       },
       "body": {
         "ar": [
-          "قبل كام سنة، خبر الطقس كان خبر حالة جوية. دلوقتي بقى خبر أثر: طرق مقفولة، محاصيل متأثرة، وكهرباء انقطعت.",
-          "البيانات ساعدت في ده. الأقمار الصناعية والمحطات الأرضية بتدي صورة أدق، والإعلام بيقدر يحوّل الرقم لخبر له معنى.",
-          "المشكلة إن التغطية ساعات بتبالغ في لحظة وبتنسى بعدها. الخطر الحقيقي مش في يوم واحد، في نمط بيتكرر."
+          "تشاك شومر، زعيم الديمقراطيين في مجلس الشيوخ الأمريكي، قال إنه مش هينافس على مقعد جديد في انتخابات 2028. الإعلان جه في مقابلة مع نيويورك تايمز يوم الأحد، وده معناه إن مسيرته في الكونجرس اللي بدأت سنة 1980 هتخلص في يناير 2029.",
+          "شومر عنده 76 سنة، وقال للصحيفة إن الوقت جه لتمرير الشعلة، وإن الخبرة مش بتتسلم بمجرد ما حد يقول لحد خدها. وفي كلمة له قال إن في حياة بعد الشيوخ، وإنه مش ناوي يفضل في المنصب طول عمره.",
+          "القرار جه بعد أيام من إعادة انتخابه زعيم للديمقراطيين في المجلس الجديد، بعد منافسة مع السيناتور كريس فان هولين من ماريلاند. فان هولين كان بيحاول يستغل اتجاه الحزب ناحية اليسار، لكنه أخد 12 صوت بس من 56، وشومر أخد 38.",
+          "انتخابات نوفمبر اللي فاتت رجّعت الديمقراطيين للسيطرة على المجلسين، وفي الشيوخ هيبقى عندهم 56 مقعد، أكبر أغلبية ليهم من 16 سنة. شومر قال إن الناخبين طلبوا اتجاه جديد وأجندة واضحة، وإنه كان مخطط يعتزل من سنين، لكن فضل علشان يتعامل مع ترامب.",
+          "الرئيس ترامب كمان مدته التانية بتنتهي في يناير 2029، وشومر قال إنه هيكرّس السنتين الجايين لتجهيز دعم لرئيس ديمقراطي في 2028. مسيرته بدأت في مجلس النواب سنة 1980 وقعد فيه تسع دورات، وبعدها دخل الشيوخ سنة 1998 واتعاد انتخابه أربع مرات، وبيقود الديمقراطيين من 2016."
         ],
         "en": [
-          "A few years ago a weather story was about the weather. Now it is a story about impact: closed roads, damaged crops, power cuts.",
-          "Data helped. Satellites and ground stations give a sharper picture, and newsrooms can turn a number into a story with meaning.",
-          "The trouble is that coverage sometimes spikes for a day and then forgets. The real risk is not one day. It is a pattern that repeats."
+          "Chuck Schumer, the Democratic leader in the US Senate, will not run for another term in 2028. He announced it in an interview with the New York Times on Sunday, which means his career in Congress, begun in 1980, ends in January 2029.",
+          "Schumer is 76. He told the paper it was time to pass the torch, and that experience is not handed over just by saying here it is, take it. In a speech he said there is life after the Senate and that he never intended to be a lifer.",
+          "The decision came days after he was re-elected as party leader for the new Congress, beating a challenge from Maryland Senator Chris Van Hollen. Van Hollen had tried to ride the party's shift to the left, but took 12 votes out of 56. Schumer took 38.",
+          "November's midterms put the Democrats back in control of both chambers, with 56 Senate seats, their largest majority in 16 years. Schumer said voters had asked for a new direction and a bold agenda, and that he had planned to retire years ago but stayed on to deal with President Donald Trump.",
+          "Trump's second term also ends in January 2029. Schumer said he will spend the next two years building support for a Democratic president in 2028. His career began in the House in 1980, where he served nine terms, before he won a Senate seat in 1998 and was re-elected four times. He has led the Democrats since 2016."
+        ]
+      }
+    },
+    {
+      "id": "man-city-ruling",
+      "category": "sport",
+      "date": "2026-12-07",
+      "title": {
+        "ar": "تقرير من 958 صفحة: مسئولو مانشستر سيتي ضللوا لجنة التحقيق",
+        "en": "A 958-page ruling: Manchester City officials misled the investigation"
+      },
+      "summary": {
+        "ar": "الدوري الإنجليزي نشر قرار اللجنة المستقلة كامل، وقالت اللجنة إن سيمون بيرس وفيران سوريانو ضللوا التحقيق، وإن إيرادات النادي اتضخمت بأكثر من 830 مليون جنيه إسترليني.",
+        "en": "The Premier League published the independent commission's full decision. It says Simon Pearce and Ferran Soriano misled the inquiry, and that the club overstated revenue by more than 830 million pounds."
+      },
+      "body": {
+        "ar": [
+          "الدوري الإنجليزي نشر يوم الأحد القرار الكامل للجنة المستقلة اللي حققت في حسابات مانشستر سيتي: 958 صفحة و37 ملحق. النشر جه بعد أسابيع من إعلان إن النادي مذنب بـ114 مخالفة لقواعد اللعب المالي على مدى تسعة مواسم.",
+          "اللجنة قالت إن النادي استخدم عقود صورية لتضخيم إيراداته. ووفق القرار، كان في نظام تمويل مستتر شغال من موسم 2009-10 لحد 2017-18، فلوس المالك عن طريق شركة أبوظبي للتنمية كانت بتتسجل كإيرادات رعاية تجارية، وده رفع الإيرادات بأكثر من 830 مليون جنيه إسترليني، يعني حوالي 1.1 مليار دولار.",
+          "التقرير حمّل مسئولية كبيرة لأسماء في الإدارة. سيمون بيرس، عضو مجلس الإدارة، وصفته اللجنة بأنه واحد من مهندسي النظام، وإنه مش صادق في كلامه عن معرفته بترتيبات تمويل الرعاية وحاول يضلل اللجنة. والرئيس التنفيذي فيران سوريانو، اللجنة لقت شهادته موثوقة في التسلسل الزمني، لكن مش صادقة في معرفته بتمويل الرعاية.",
+          "اللجنة قالت إنها مقتنعة تمامًا إن رئيس مجلس الإدارة خلدون المبارك وافق على الترتيب، وإنه ماكانش هيمشي من غيره، بينما مالقيتش دليل مباشر إن المالك الشيخ منصور بن زايد كان عارف أو وافق. وكمان التقرير قال إن أجر المدرب السابق روبرتو مانشيني كان أقل من الحقيقة بأكثر من 8 ملايين جنيه، يعني 10.4 مليون دولار، وجزء منه كان بيمشي في صورة عقد استشارة.",
+          "مانشستر سيتي بينكر المخالفات، واستأنف في 1 أكتوبر. النادي قال إن نشر القرار كامل بيقوّي استئنافه، وإن مستندات فيه بتبيّن إن الرعاة في أبوظبي أكدوا إن المالك ماموّلش اتفاقيات الرعاية. الدوري من ناحيته قال إنه بيتوقع النظر في الاستئناف قريب وحسمه في 2027."
+        ],
+        "en": [
+          "The Premier League published the independent commission's full decision on Sunday: 958 pages and 37 appendices. It came weeks after the league announced that City had been found guilty of 114 breaches of its financial rules over nine seasons.",
+          "The commission said the club used sham contracts to inflate its revenue. According to the ruling, a disguised funding scheme ran from 2009-10 to 2017-18, in which money from the owner, routed through Abu Dhabi United Group, was booked as commercial sponsorship revenue. The practice overstated revenue by more than 830 million pounds, about 1.1 billion dollars.",
+          "The report spread blame across the boardroom. Board member Simon Pearce was described as one of the architects of the scheme, and the commission found he was not truthful about his knowledge of the sponsorship arrangements and sought to mislead the panel. Chief executive Ferran Soriano's evidence was found reliable on chronology, but not on his knowledge of sponsorship funding.",
+          "The commission said it had no doubt that chairman Khaldoon Al Mubarak approved the arrangement, and that it could not have operated without his authorisation. It found no direct evidence that owner Sheikh Mansour bin Zayed knew of or approved it. The ruling also found that former manager Roberto Mancini's pay was understated by more than 8 million pounds, 10.4 million dollars, part of it routed through a consultancy arrangement.",
+          "City deny wrongdoing and lodged an appeal on 1 October. The club said publishing the full ruling strengthens its appeal, arguing that documents in it show Abu Dhabi sponsors confirmed the owner did not fund their agreements. The Premier League said it expects the appeal to be heard shortly and resolved in 2027."
+        ]
+      }
+    },
+    {
+      "id": "verstappen-abu-dhabi",
+      "category": "sport",
+      "date": "2026-12-07",
+      "title": {
+        "ar": "فرستابن يقفل الموسم بفوز في أبوظبي.. واللقب عند أنتونيلي",
+        "en": "Verstappen closes the season with a win in Abu Dhabi, with the title already at Antonelli"
+      },
+      "summary": {
+        "ar": "ماكس فرستابن كسب جائزة أبوظبي الكبرى آخر سباقات الموسم بعد ما انطلق من المركز الرابع، وأهدى الفوز لعمه اللي توفي الأسبوع ده، في آخر سباق مع مهندسه جيانبييرو لامبيازي.",
+        "en": "Max Verstappen won the Abu Dhabi Grand Prix from fourth on the grid, dedicated the win to an uncle who died this week, and closed his partnership with race engineer Gianpiero Lambiase."
+      },
+      "body": {
+        "ar": [
+          "ماكس فرستابن كسب جائزة أبوظبي الكبرى، آخر سباقات موسم 2026، في سباق انطلق فيه من المركز الرابع. دي كانت خامسة فوز ليه في آخر ثمانية سباقات، رغم إن اللقب كان حسم لصالح كيمي أنتونيلي سائق مرسيدس.",
+          "فرستابن بنى الفوز من منعطف 12، وهو مكان مش معتاد للتجاوز: منعطف يمين حاد بعد انحناءتين سريعتين، والمتسابق اللي قدامك يقدر يدافع فيه بسهولة. هو اعتمد على إنه يوفر شحنة بطارية زيادة في اللحظة الصح، وعدّى زميله إيساك هاجار في اللفة الأولى، وبعدين جورج راسل وأنتونيلي في نفس المكان.",
+          "في الفترة التانية من السباق عانى من مشكلة في الدركسون خلت صعب عليه يحس بالعربية ويتحكم في انزلاقها الخلفي، لكن الفريق كان محتفظ بمجموعة إطارات سوفت جديدة للفترة الأخيرة. نزل بيها وعدّى لاندو نوريس وأوسكار بياستري، وكانوا الاتنين بيسوقوا بإيقاف واحد.",
+          "أنتونيلي قال بعد السباق إنه اتفاجئ في منعطف 9 لأن بطاريته كانت خلصت وفرستابن كان عنده شحنة زيادة، وإن دي كانت اللحظة اللي خسر فيها السباق. مرسيدس وأنتونيلي كانوا حاطين إيدهم على اللقب من نص الموسم، ومن ناحية المستوى، لو الموسم كان بدأ بعد العطلة الصيفية كان فرستابن هو البطل مش أنتونيلي.",
+          "بعد السباق انهارت قدامه المشاعر. عمه توفي الأسبوع ده، وكان واعد عمته وولادها إنه يكسب السباق ليهم، وقال إنه ماقدرش يمسك دموعه في لفة الخروج. السباق كان كمان الأخير مع مهندسه جيانبييرو لامبيازي اللي هينتقل لماكلارين، وفرستابن ماسكش لسانه على العربية: قال إنه مبسوط إنه مش هيسوقها تاني، وإنه مش هيلمسها غير علشان ينضفها."
+        ],
+        "en": [
+          "Max Verstappen won the Abu Dhabi Grand Prix, the last race of the 2026 season, from fourth on the grid. It was his fifth win in the final eight races, even though the title had already gone to Mercedes driver Kimi Antonelli.",
+          "Verstappen built the win around Turn 12, which is not a normal overtaking spot: a 90-degree right-hander after two flat-out kinks, easy for the car in front to defend. He worked out that saving just enough battery gave him the extra speed to get inside a rival there. He used it on team-mate Isack Hadjar on the first lap, then on George Russell and Antonelli.",
+          "In his second stint a steering problem made it hard to feel the car and control oversteer, but the team had saved a fresh set of soft tyres for the last one. He came out on them and passed Lando Norris and Oscar Piastri, both of whom were one-stopping.",
+          "Antonelli said afterwards that he was surprised out of Turn 9 because his battery was empty and Verstappen still had charge, and that this was where he lost the race. Mercedes and Antonelli had a grip on the title from mid-season, On form, had the season started after the summer break, he would have been champion, not Antonelli.",
+          "At the end his emotions overwhelmed him. His uncle died this week and he had promised his aunt and cousins he would win for them. He said he could not keep his eyes dry on the in-lap. It was also his last race with race engineer Gianpiero Lambiase, who is moving to McLaren, and Verstappen did not hide what he thought of the car: he is glad he never has to drive it again, and says he will not touch it except to clean it."
         ]
       }
     }
