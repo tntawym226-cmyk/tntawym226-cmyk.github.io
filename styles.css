@@ -1220,6 +1220,6 @@ body.is-leaving { opacity: 0; }
 }
 .share-btn:hover { color: var(--ink); border-color: var(--accent-dim); background: var(--accent-wash); }
 .share-btn.is-done { color: var(--accent); border-color: var(--accent-dim); background: var(--accent-wash); }
-.share-strip { display: flex; flex-direction: column; gap: 12px; margin-top: 40px; }
+.share-strip { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; grid-column: 1 / -1; }
 .share-line { margin: 0; }
 .share-line > span[data-l] { font-size: .9rem; color: var(--ink-soft); }

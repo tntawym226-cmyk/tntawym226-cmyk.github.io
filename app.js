@@ -327,6 +327,7 @@
         return;
       }
 
+      gamesEl.className = "cards";
       gamesEl.innerHTML = games.map(function (g) {
         var tags = (g.tags.ar || []).map(function (t, i) {
           return bi(t, (g.tags.en || [])[i] || t, "span");

@@ -354,7 +354,7 @@ def main():
                     for i, g in enumerate(games)]}}
     patch_head("games.html", "TANTAWE — الألعاب",
                "ألعاب من صنع محمد طنطاوي، تتلعب من المتصفح على الموبايل والكمبيوتر.",
-               "/games.html", cards["game-" + games[0]["id"]] if games else cards["site"],
+               "/games.html", cards["site"],
                "website", games_ld, "TANTAWE — الألعاب")
 
     soft_ld = {"@context": "https://schema.org", "@type": "CollectionPage",
