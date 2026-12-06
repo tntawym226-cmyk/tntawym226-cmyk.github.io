@@ -60,6 +60,7 @@
       players: [], teams: [], fx: [], shake: 0, flash: 0,
       ctrl: null, poss: -1, done: false, paused: false, result: null,
       restart: null, celebrate: 0, lastGoalTeam: -1,
+      human: !!o.human, setPiece: null, scorers: [], elapsed: 0, charge: 0,
       stats: {
         shots: [0, 0], onTarget: [0, 0], tackles: [0, 0], saves: [0, 0],
         passes: [0, 0], possFrames: [0, 0]
@@ -177,6 +178,8 @@
 
     if (m.state === 'ended') return;
 
+    if (m.state === 'setpiece') { setPieceStep(m, dt); return; }
+
     if (m.state === 'halftime') {
       m.timer -= dt;
       if (m.timer <= 0) {
@@ -218,6 +221,7 @@
 
     /* ---- live play ---- */
     m.clock += dt;
+    m.elapsed += dt;
     if (m.clock >= m.halfLen) { endHalf(m); return; }
 
     updateControl(m);
@@ -251,7 +255,17 @@
   function endMatch(m) {
     m.state = 'ended'; m.done = true;
     m.ball.owner = null;
-    m.result = { score: m.score.slice(), stats: m.stats, halfLen: m.halfLen };
+    var lineups = [[], []];
+    for (var li = 0; li < m.players.length; li++) {
+      var lp = m.players[li];
+      lineups[lp.team].push({ num: lp.num, name: lp.name, role: lp.role });
+    }
+    lineups[0].sort(function (a, b) { return a.num - b.num; });
+    lineups[1].sort(function (a, b) { return a.num - b.num; });
+    m.result = {
+      score: m.score.slice(), stats: m.stats, halfLen: m.halfLen,
+      scorers: m.scorers.slice(), lineups: lineups
+    };
     m.onEvent('fulltime', m.result);
   }
   FB.endMatch = endMatch;
@@ -839,8 +853,8 @@
     }
 
     // goals
-    if (b.y < -P.l / 2 && Math.abs(b.x) < P.goalW / 2 && b.z < 2.44) { scoreGoal(m, 1); return; }
-    if (b.y > P.l / 2 && Math.abs(b.x) < P.goalW / 2 && b.z < 2.44) { scoreGoal(m, 0); return; }
+    if (b.y < -P.l / 2 && Math.abs(b.x) < P.goalW / 2 && b.z < 2.44) { scoreGoal(m, 0); return; }
+    if (b.y > P.l / 2 && Math.abs(b.x) < P.goalW / 2 && b.z < 2.44) { scoreGoal(m, 1); return; }
 
     // out of play
     if (Math.abs(b.x) > P.w / 2 + 0.1) {
@@ -886,6 +900,50 @@
     }
   }
 
+  function setPieceStep(m, dt) {
+    var sp = m.setPiece, b = m.ball, P = m.pitch, i;
+    if (!sp) { m.state = 'play'; return; }
+    sp.t += dt;
+    for (i = 0; i < m.players.length; i++) aiMove(m, m.players[i], dt, 0.45);
+
+    var taker = sp.player;
+    var gy = taker ? taker.attackY * (P.l / 2) : -P.l / 2;
+    if (!sp.aim) sp.aim = { x: 0, y: gy + (gy > 0 ? -11 : 11) };
+
+    var ix = FB.input.x || 0, iy = FB.input.y || 0;
+    var mag = Math.hypot(ix, iy);
+    if (mag > 0.25) {
+      var reach = sp.type === 'corner' ? 26 : 30;
+      sp.aim = {
+        x: clamp(b.x + (ix / mag) * reach, -P.w / 2 + 1, P.w / 2 - 1),
+        y: clamp(b.y + (iy / mag) * reach, -P.l / 2 + 1, P.l / 2 - 1)
+      };
+    }
+    if (FB.input.shootHeld) sp.charge = Math.min(1, sp.charge + dt * 1.4);
+    m.charge = sp.charge;
+
+    if (taker) {
+      taker.x = b.x; taker.y = b.y;
+      taker.vx = taker.vy = 0;
+      taker.dir = Math.atan2(sp.aim.y - b.y, sp.aim.x - b.x);
+    }
+    if ((sp.charge > 0 && !FB.input.shootHeld) || sp.t > 8) deliverSetPiece(m, sp);
+  }
+
+  function deliverSetPiece(m, sp) {
+    var b = m.ball, taker = sp.player;
+    var power = clamp(0.55 + (sp.charge || 0) * 0.45, 0.55, 1);
+    var a = Math.atan2(sp.aim.y - b.y, sp.aim.x - b.x);
+    m.setPiece = null;
+    m.charge = 0;
+    m.state = 'play';
+    if (taker) {
+      kick(m, taker, Math.cos(a), Math.sin(a), 13 + power * 11, 1.4 + power * 1.6);
+      m.passTo = null;
+    }
+    m.onEvent('play', {});
+  }
+
   function restartAt(m, type, team, x, y) {
     var P = m.pitch;
     m.state = 'restart';
@@ -917,9 +975,27 @@
     }
     m.poss = team;
     m.onEvent('restart', { type: type, team: team });
+
+    if (m.human && team === m.userTeam && best && (type === 'corner' || type === 'freeKick')) {
+      m.state = 'setpiece';
+      m.setPiece = { type: type, team: team, player: best, t: 0, charge: 0, aim: null };
+      m.ball.owner = null;
+      m.ball.x = best.x; m.ball.y = best.y;
+      m.ball.vx = m.ball.vy = m.ball.vz = 0; m.ball.z = 0;
+      m.charge = 0;
+    }
   }
 
   function scoreGoal(m, team) {
+    var scorer = m.ball.last || null;
+    var sName = scorer ? (scorer.name && scorer.name[FB.lang] ? scorer.name[FB.lang] : (scorer.name && scorer.name.ar) || '') : '';
+    m.scorers.push({
+      team: team,
+      name: sName,
+      num: scorer ? scorer.num : 0,
+      og: !scorer || scorer.team !== team,
+      minute: Math.max(1, Math.round(((m.half === 1 ? 0 : m.halfLen) + m.clock) / (m.halfLen * 2) * 90))
+    });
     m.score[team]++;
     m.lastGoalTeam = team;
     m.state = 'goal';

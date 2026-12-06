@@ -152,6 +152,7 @@
         <span class="hud-name" id="hudAwayName"></span>
         <i class="chip" id="hudAwayKit"></i>
       </div>
+      <div class="setpiece-hint" id="setPieceHint" hidden><span data-i18n="setPieceHint"></span></div>
       <button type="button" class="icon-btn" id="btnPause" aria-label="pause">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1"/><rect x="13.4" y="5" width="3.6" height="14" rx="1"/></svg>
       </button>
@@ -200,7 +201,12 @@
         <div class="result-team"><i class="chip chip-lg" id="resAwayKit"></i><span id="resAwayName"></span></div>
       </div>
       <p class="result-line" id="resLine"></p>
+      <div class="result-scorers" id="resScorers"></div>
       <div class="result-stats" id="resStats"></div>
+      <details class="lineups">
+        <summary data-i18n="lineups"></summary>
+        <div class="lineup-grid" id="resLineups"></div>
+      </details>
       <div class="result-actions">
         <button type="button" class="btn-solid" id="btnAgain" data-i18n="playAgain"></button>
         <button type="button" class="btn-ghost" id="btnToTable" data-i18n="viewTable" hidden></button>

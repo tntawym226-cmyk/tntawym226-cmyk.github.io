@@ -253,7 +253,7 @@
     }
     match = FB.createMatch({
       home: home, away: away, format: S.format, difficulty: S.diff,
-      halfLen: S.half, mode: S.mode, onEvent: onEvent
+      halfLen: S.half, mode: S.mode, human: true, onEvent: onEvent
     });
     match.userHome = userHome;
     match.userTeam = 0;
@@ -300,6 +300,8 @@
         if (guard >= 5) acc = 0;
       }
       FB.Renderer.frame(match, dt);
+      var sph = $('setPieceHint');
+      if (sph) sph.hidden = match.state !== 'setpiece';
       var pct = Math.round((match.charge || 0) * 100);
       if (pct !== chargePct) {
         chargePct = pct;
@@ -331,6 +333,24 @@
       [FB.t('statPossession'), possPct + '%'],
       [FB.t('statSaves'), st.saves[0] + ' / ' + st.saves[1]]
     ];
+    var sc = (res.scorers || []).map(function (g) {
+      return '<div class="scorer t' + g.team + '"><b dir="ltr">' + g.minute + "'</b><span>" +
+        (g.name || '') + (g.og ? ' (' + FB.t('ownGoal') + ')' : '') + '</span></div>';
+    }).join('');
+    $('resScorers').innerHTML = sc
+      ? '<p class="mini-title">' + FB.t('scorers') + '</p>' + sc
+      : '<p class="mini-title">' + FB.t('noGoals') + '</p>';
+
+    function lineupHTML(team) {
+      return (res.lineups && res.lineups[team] || []).map(function (pl) {
+        var nm = pl.name && pl.name[FB.lang] ? pl.name[FB.lang] : (pl.name && pl.name.ar) || '';
+        return '<li><b dir="ltr">' + pl.num + '</b><span>' + nm + '</span></li>';
+      }).join('');
+    }
+    $('resLineups').innerHTML =
+      '<div><h4>' + teamName(0) + '</h4><ul>' + lineupHTML(0) + '</ul></div>' +
+      '<div><h4>' + teamName(1) + '</h4><ul>' + lineupHTML(1) + '</ul></div>';
+
     $('resStats').innerHTML = stats.map(function (s) {
       return '<div class="stat"><b dir="ltr">' + s[1] + '</b><span>' + s[0] + '</span></div>';
     }).join('');

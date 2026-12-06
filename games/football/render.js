@@ -202,6 +202,30 @@
     }
   }
 
+  function drawSetPiece(g, m) {
+    var sp = m.setPiece;
+    if (!sp || m.state !== 'setpiece') return;
+    var b = m.ball, aim = sp.aim || b;
+    var power = Math.max(0.18, sp.charge || 0.35);
+    g.save();
+    g.setLineDash([0.9, 0.7]);
+    g.lineWidth = 0.22;
+    g.strokeStyle = 'rgba(227,168,87,' + (0.55 + power * 0.4).toFixed(2) + ')';
+    g.beginPath();
+    g.moveTo(b.x, b.y);
+    g.lineTo(aim.x, aim.y);
+    g.stroke();
+    g.setLineDash([]);
+    g.beginPath();
+    g.arc(aim.x, aim.y, 1.1 + power * 0.9, 0, TAU);
+    g.stroke();
+    g.beginPath();
+    g.arc(aim.x, aim.y, 0.32, 0, TAU);
+    g.fillStyle = 'rgba(227,168,87,.95)';
+    g.fill();
+    g.restore();
+  }
+
   function drawEntities(g, m) {
     var i, p, b = m.ball;
     g.fillStyle = 'rgba(0,0,0,.26)';
@@ -319,6 +343,7 @@
     g.translate(-cam.x, -cam.y);
     g.drawImage(pitchTex.canvas, -pitchTex.wm / 2, -pitchTex.lm / 2, pitchTex.wm, pitchTex.lm);
     drawFx(g, m);
+    drawSetPiece(g, m);
     drawEntities(g, m);
     g.restore();
 
