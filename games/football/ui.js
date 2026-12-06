@@ -139,7 +139,8 @@
       var r = league.table[t.id];
       return { t: t, r: r, pts: r.w * 3 + r.d, gd: r.gf - r.ga };
     }).sort(function (a, b) {
-      return b.pts - a.pts || b.gd - a.gd || b.r.gf - a.r.gf || (a.t.id < b.t.id ? -1 : 1);
+      return b.pts - a.pts || b.gd - a.gd || b.r.gf - a.r.gf ||
+        (FB.TEAMS.indexOf(a.t) - FB.TEAMS.indexOf(b.t));
     });
   }
   function recordResult(home, away, gh, ga) {
@@ -185,7 +186,7 @@
     var fx = userFixture(league.round);
     var line1 = document.createElement('div');
     line1.className = 'row';
-    line1.innerHTML = '<span>' + FB.t('matchday') + ' ' + (league.round + 1) + '</span><b>' + myPos + ' / ' + FB.TEAMS.length + '</b>';
+    line1.innerHTML = '<span>' + FB.t('matchday') + ' ' + (league.round + 1) + '</span><b>#' + myPos + '</b>';
     box.appendChild(line1);
     var line2 = document.createElement('div');
     line2.className = 'row';
@@ -216,7 +217,7 @@
         '<td>' + row.r.gf + '</td><td>' + row.r.ga + '</td><td class="pts">' + row.pts + '</td>';
       body.appendChild(tr);
     });
-    $('seasonNote').textContent = FB.t('matchday') + ' ' + Math.min(league.round + 1, league.fixtures.length) + ' / ' + league.fixtures.length;
+    $('seasonNote').textContent = FB.t('matchday') + ' ' + Math.min(league.round + 1, league.fixtures.length);
     $('tableNote').textContent = FB.t('tableNote');
   }
 
