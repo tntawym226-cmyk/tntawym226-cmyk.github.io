@@ -959,7 +959,7 @@
   }
 
   function draw() {
-    if (!ctx || !BW) return;
+    if (!ctx || !BW || !grid.length) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, BW, BH);
 
@@ -1059,6 +1059,7 @@
   function update(dt) {
     clock += dt;
     var k = Math.min(1, dt * 14), r, c, i;
+    if (!grid.length) return;
     for (r = 0; r < ROWS; r++) {
       for (c = 0; c < COLS; c++) {
         var tl = grid[r][c];
