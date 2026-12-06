@@ -354,9 +354,12 @@ html[lang="ar"] .ov-kicker { letter-spacing: .02em; font-size: .8rem; }
 .result-stats {
   display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 24px 0;
 }
-.stat { padding: 12px 8px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); text-align: center; }
-.stat b { display: block; font-family: var(--display); font-size: 1.2rem; font-weight: 400; }
-.stat span { font-size: .66rem; color: var(--muted); }
+.stat { padding: 12px 10px; border-radius: 12px; background: var(--card); border: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.stat b:first-child { text-align: start; }
+.stat b:last-child { text-align: end; }
+.stat b { font-family: var(--display); font-size: 1.2rem; font-weight: 400; font-variant-numeric: tabular-nums; }
+.stat span { font-size: .62rem; color: var(--muted); text-align: center; flex: 1; }
 .result-actions { display: grid; gap: 10px; }
 
 /* ============================================================

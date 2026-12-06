@@ -329,10 +329,10 @@
     var poss = st.possFrames[0] + st.possFrames[1];
     var possPct = poss > 0 ? Math.round(st.possFrames[0] / poss * 100) : 50;
     var stats = [
-      [FB.t('statShots'), st.shots[0] + ' / ' + st.shots[1]],
-      [FB.t('statOnTarget'), st.onTarget[0] + ' / ' + st.onTarget[1]],
-      [FB.t('statPossession'), possPct + '%'],
-      [FB.t('statSaves'), st.saves[0] + ' / ' + st.saves[1]]
+      [FB.t('statShots'), st.shots[0], st.shots[1]],
+      [FB.t('statOnTarget'), st.onTarget[0], st.onTarget[1]],
+      [FB.t('statPossession'), possPct + '%', (100 - possPct) + '%'],
+      [FB.t('statSaves'), st.saves[0], st.saves[1]]
     ];
     var sc = (res.scorers || []).map(function (g) {
       return '<div class="scorer t' + g.team + '"><b dir="ltr">' + g.minute + "'</b><span>" +
@@ -353,7 +353,7 @@
       '<div><h4>' + teamName(1) + '</h4><ul>' + lineupHTML(1) + '</ul></div>';
 
     $('resStats').innerHTML = stats.map(function (s) {
-      return '<div class="stat"><b>' + s[1] + '</b><span>' + s[0] + '</span></div>';
+      return '<div class="stat"><b>' + s[1] + '</b><span>' + s[0] + '</span><b>' + s[2] + '</b></div>';
     }).join('');
 
     var leagueMode = S.mode === 'league' && league;
