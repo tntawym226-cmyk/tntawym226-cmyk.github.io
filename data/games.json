@@ -3,6 +3,69 @@
   "note": "Add a game by adding an object to this list. image / phone / screens are optional relative paths under images/.",
   "games": [
     {
+      "id": "eldawry",
+      "url": "https://tntawym226-cmyk.github.io/games/football/",
+      "kind": {
+        "ar": "لعبة كورة",
+        "en": "Football game"
+      },
+      "status": {
+        "ar": "شغالة دلوقتي",
+        "en": "Live now"
+      },
+      "title": {
+        "ar": "الدوري",
+        "en": "EL DAWRY"
+      },
+      "summary": {
+        "ar": "لعبة كورة بالدوري المصري: العب بالأهلي والزمالك وبيراميدز وكل فرق الدوري، ماتش ١١ ضد ١١ أو ٧ ضد ٧، باللمس على الموبايل أو بالكيبورد على الكمبيوتر.",
+        "en": "Egyptian league football: play as Al Ahly, Zamalek, Pyramids and the rest of the league, 11-a-side or 7-a-side, touch on your phone or keyboard on desktop."
+      },
+      "image": "images/game-football-cover.jpg",
+      "screens": [
+        {
+          "src": "images/game-football-cover.jpg",
+          "caption": {
+            "ar": "ماتش شغال",
+            "en": "A match in play"
+          }
+        },
+        {
+          "src": "images/game-football-menu.jpg",
+          "caption": {
+            "ar": "اختار فريقك",
+            "en": "Pick your club"
+          }
+        }
+      ],
+      "highlights": {
+        "ar": [
+          "١٠ فرق مصرية بأسماء حقيقية وأطقم من تصميمنا",
+          "تمرير، تسديد بقوة، جري، والتحام، وحارس بيدف",
+          "شوطين بساعة ونتيجة، وموسم دوري بيتحفظ على جهازك",
+          "بتتثبت على الموبايل كتطبيق من المتصفح"
+        ],
+        "en": [
+          "10 Egyptian clubs, real names, our own kit designs",
+          "Pass, power shots, sprint, slide tackles, a keeper who dives",
+          "Two halves with a clock, and a league season saved on your device",
+          "Installs on your phone as an app, straight from the browser"
+        ]
+      },
+      "tags": {
+        "ar": [
+          "كورة",
+          "موبايل",
+          "دوري"
+        ],
+        "en": [
+          "Football",
+          "Mobile",
+          "League"
+        ]
+      }
+    },
+    {
       "id": "halwa",
       "url": "https://tntawym226-cmyk.github.io/games/candy/",
       "kind": {
