@@ -1,5 +1,7 @@
-/* الدوري — EL DAWRY · offline cache. Bump CACHE when shipping a new build. */
-var CACHE = 'eldawry-v1';
+/* الدوري — EL DAWRY · offline cache.
+   Network-first inside the game folder so a new build lands on the next load;
+   the cache is the fallback when the phone is offline. */
+var CACHE = 'eldawry-v2';
 var ASSETS = [
   './', './index.html', './game.css', './data.js', './audio.js',
   './engine.js', './render.js', './ui.js', './manifest.webmanifest',
@@ -24,15 +26,14 @@ self.addEventListener('fetch', function (e) {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.indexOf('/games/football/') !== 0) return;
   e.respondWith(
-    caches.match(req).then(function (hit) {
-      if (hit) return hit;
-      return fetch(req).then(function (res) {
-        if (res && res.status === 200 && res.type === 'basic') {
-          var copy = res.clone();
-          caches.open(CACHE).then(function (c) { c.put(req, copy); });
-        }
-        return res;
-      }).catch(function () { return caches.match('./index.html'); });
+    fetch(req).then(function (res) {
+      if (res && res.status === 200 && res.type === 'basic') {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put(req, copy); });
+      }
+      return res;
+    }).catch(function () {
+      return caches.match(req).then(function (hit) { return hit || caches.match('./index.html'); });
     })
   );
 });
