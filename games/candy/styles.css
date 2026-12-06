@@ -354,3 +354,16 @@ body.is-muted #soundBtn { color: var(--muted); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
+
+/* Android APK download */
+.apk-dl {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin: 16px auto 4px; padding: 12px 18px; max-width: 340px;
+  border: 1px solid var(--gold-dim); border-radius: 14px;
+  background: var(--gold-wash); color: var(--ink-soft);
+  font-size: 12.5px; text-decoration: none;
+  transition: border-color .3s var(--ease), background .3s var(--ease), color .3s var(--ease);
+}
+.apk-dl:hover, .apk-dl:focus-visible { border-color: var(--gold); background: rgba(227,168,87,.18); color: var(--ink); }
+.apk-dl i { font-style: normal; opacity: .7; }
+html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }

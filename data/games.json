@@ -5,6 +5,7 @@
     {
       "id": "eldawry",
       "url": "https://tntawym226-cmyk.github.io/games/football/",
+      "apk": "downloads/el-dawry.apk",
       "kind": {
         "ar": "لعبة كورة",
         "en": "Football game"
@@ -68,6 +69,7 @@
     {
       "id": "halwa",
       "url": "https://tntawym226-cmyk.github.io/games/candy/",
+      "apk": "downloads/halwa.apk",
       "kind": {
         "ar": "لعبة ويب",
         "en": "Web game"

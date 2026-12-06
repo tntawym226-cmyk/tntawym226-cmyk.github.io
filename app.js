@@ -338,15 +338,21 @@
             (g.status ? '<span class="card-status">' + bi(g.status.ar, g.status.en) + "</span>" : "") + "</span>"
           : '<span class="card-cover">' + GAME_MARK +
             (g.status ? '<span class="card-status">' + bi(g.status.ar, g.status.en) + "</span>" : "") + "</span>";
-        return '<a class="card reveal" href="' + esc(g.url) + '" target="_blank" rel="noopener noreferrer">' +
-            cover +
-            '<span class="card-body">' +
-              '<h3 class="card-title">' + bi(g.title.ar, g.title.en) + "</h3>" +
-              '<p class="card-desc">' + bi(g.summary.ar, g.summary.en) + "</p>" +
-              '<span class="card-tags">' + tags + "</span>" +
-              '<span class="card-go">' + bi("افتح اللعبة", "Open the game") + '<i aria-hidden="true">←</i></span>' +
-            "</span>" +
-          "</a>";
+        var apk = g.apk
+          ? '<a class="btn btn-ghost btn-apk card-apk" href="' + esc(g.apk) + '" download>' +
+              bi("نزّل التطبيق APK", "Download the APK") + '<i class="arrow" aria-hidden="true">↓</i></a>'
+          : "";
+        return '<div class="card reveal">' +
+            '<a class="card-main" href="' + esc(g.url) + '" target="_blank" rel="noopener noreferrer">' +
+              cover +
+              '<span class="card-body">' +
+                '<h3 class="card-title">' + bi(g.title.ar, g.title.en) + "</h3>" +
+                '<p class="card-desc">' + bi(g.summary.ar, g.summary.en) + "</p>" +
+                '<span class="card-tags">' + tags + "</span>" +
+                '<span class="card-go">' + bi("افتح اللعبة", "Open the game") + '<i aria-hidden="true">←</i></span>' +
+              "</span>" +
+            "</a>" + apk +
+          "</div>";
       }).join("");
       if (games.length > 1) {
         gamesEl.innerHTML += '<div class="share-strip">' + games.map(function (g) {
