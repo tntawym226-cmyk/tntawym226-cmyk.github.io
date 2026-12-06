@@ -352,7 +352,7 @@
       '<div><h4>' + teamName(1) + '</h4><ul>' + lineupHTML(1) + '</ul></div>';
 
     $('resStats').innerHTML = stats.map(function (s) {
-      return '<div class="stat"><b dir="ltr">' + s[1] + '</b><span>' + s[0] + '</span></div>';
+      return '<div class="stat"><b>' + s[1] + '</b><span>' + s[0] + '</span></div>';
     }).join('');
 
     var leagueMode = S.mode === 'league' && league;
