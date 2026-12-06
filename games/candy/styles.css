@@ -101,21 +101,21 @@ body.is-muted #soundBtn { color: var(--muted); }
 .screen--map { overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 18px; }
 
 .map-hero { text-align: center; padding: 4px 0 14px; }
-.map-logo { display: block; width: 92px; height: 92px; margin: 0 auto 10px; color: var(--gold); filter: drop-shadow(0 10px 30px rgba(227,168,87,.25)); }
+.map-logo { display: block; width: 74px; height: 74px; margin: 0 auto 8px; color: var(--gold); filter: drop-shadow(0 10px 30px rgba(227,168,87,.25)); }
 .map-logo svg { width: 100%; height: 100%; }
-.map-title { margin: 0; font-size: 34px; font-weight: 600; letter-spacing: .01em; }
+.map-title { margin: 0; font-size: 30px; font-weight: 600; letter-spacing: .01em; }
 .map-sub { margin: 2px 0 10px; color: var(--gold); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; }
-.map-intro { margin: 0 auto; max-width: 34ch; color: var(--ink-soft); font-size: 13px; line-height: 1.85; }
+.map-intro { margin: 0 auto; max-width: 32ch; color: var(--ink-soft); font-size: 12.5px; line-height: 1.8; }
 
 .map-progress { display: flex; align-items: center; gap: 10px; margin: 4px 0 14px; }
 .map-progress-bar { flex: 1; height: 4px; border-radius: 99px; background: rgba(244,241,234,.09); overflow: hidden; }
 .map-progress-bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--gold-dim), var(--gold)); transition: width .5s var(--ease); }
-.map-progress-txt { font-size: 11px; color: var(--muted); letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+.map-progress-txt { font-size: 11px; color: var(--muted); letter-spacing: .08em; font-variant-numeric: tabular-nums; direction: ltr; }
 
 .levels {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
 }
 
 .lvl {
@@ -132,7 +132,7 @@ body.is-muted #soundBtn { color: var(--muted); }
   transition: transform .22s var(--ease), border-color .22s, background .22s;
 }
 .lvl:active { transform: scale(.96); }
-.lvl-num { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.lvl-num { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .lvl-stars { display: flex; gap: 3px; height: 10px; }
 .lvl-stars i { width: 9px; height: 9px; display: block; background: rgba(244,241,234,.16); transform: rotate(45deg); border-radius: 2px; }
 .lvl-stars i.on { background: var(--gold); box-shadow: 0 0 8px rgba(227,168,87,.5); }
@@ -143,7 +143,10 @@ body.is-muted #soundBtn { color: var(--muted); }
 .lvl--done .lvl-num { color: var(--ink); }
 .lvl-badge { position: absolute; inset-inline-end: 7px; top: 7px; font-size: 9px; color: var(--gold); letter-spacing: .06em; }
 
-.map-tip { margin: 18px 0 6px; text-align: center; font-size: 11.5px; line-height: 1.9; color: var(--muted); }
+.board-hint { margin: 0; padding: 4px 8px 2px; text-align: center; font-size: 10.5px; line-height: 1.7; color: rgba(154,150,141,.85); }
+.board-hint b { color: var(--gold); font-weight: 600; }
+
+.map-tip { margin: 14px 0 6px; text-align: center; font-size: 11.5px; line-height: 1.9; color: var(--muted); }
 .map-foot { margin: 0; text-align: center; font-size: 10px; letter-spacing: .22em; color: rgba(154,150,141,.6); text-transform: uppercase; }
 
 /* ---------------- game ---------------- */
