@@ -94,7 +94,7 @@
           think: Math.random() * 0.2, slide: 0, dive: 0, diveX: 0, touchLock: 0,
           celebrate: 0, run: 0,
           speed: (isGK ? 4.7 : 5.5) + (quick ? 0.35 : 0) + (slot.r === 'CB' ? -0.15 : 0),
-          accel: isGK ? 12 : 16, controlR: isGK ? 1.5 : 1.05,
+          accel: isGK ? 12 : 16, controlR: isGK ? 1.85 : 1.05,
           mark: null
         });
       }
@@ -305,6 +305,12 @@
     var inp = FB.input;
     var jx = inp.x, jy = inp.y;
     var mag = Math.hypot(jx, jy);
+    if (mag < 0.12 && !inp.pass && !inp.tackle && !inp.shootHeld && !inp.shootPress) {
+      // hands off: the AI plays this player, so an idle match still flows
+      if (m.ball.owner === p) carrierMove(m, p, dt);
+      else aiMove(m, p, dt, 1);
+      return;
+    }
     var sprint = inp.sprint && p.stamina > 0.05;
     if (mag > 0.14) moveTo(m, p, p.x + jx * 8, p.y + jy * 8, dt, sprint);
     else moveTo(m, p, p.x, p.y, dt, false);
@@ -412,7 +418,7 @@
         var reach = p.isGK ? 1.7 : (p.slide > 0 ? 1.25 : 0.95);
         if (d > reach) continue;
         var facing = Math.cos(p.dir) * (b.x - p.x) + Math.sin(p.dir) * (b.y - p.y);
-        var rate = p.isGK ? 3.0 : (p.slide > 0 ? 2.6 : (facing > 0 ? 1.15 : 0.45));
+        var rate = p.isGK ? 2.6 : (p.slide > 0 ? 2.6 : (facing > 0 ? 0.95 : 0.38));
         if (Math.random() < rate * dt) {
           if (p.slide > 0) { b.owner = null; b.vx = Math.cos(p.dir) * 6; b.vy = Math.sin(p.dir) * 6; b.last = p; b.lastTeam = p.team; puff(m, b.x, b.y, 4); }
           else takeBall(m, p);
@@ -426,7 +432,7 @@
       p = m.players[i];
       if (p.touchLock > 0) continue;
       var dd = Math.hypot(p.x - b.x, p.y - b.y);
-      var rr = p.controlR * (b.z > 1.3 ? 0.45 : 1) * (p.slide > 0 ? 1.2 : 1) * (p.dive > 0 ? 1.45 : 1);
+      var rr = p.controlR * (b.z > 1.3 ? 0.45 : 1) * (p.slide > 0 ? 1.2 : 1) * (p.dive > 0 ? 1.75 : 1);
       if (dd < rr && dd < bd) { bd = dd; best = p; }
     }
     if (!best) return;
@@ -524,7 +530,8 @@
     var away = gk ? -Math.sign(gk.x || (Math.random() - 0.5)) : 1;
     var gx = clamp(away * P.goalW * 0.28 + (aimx || 0) * P.goalW * 0.30, -P.goalW * 0.44, P.goalW * 0.44);
     var d = Math.hypot(gx - p.x, goalY - p.y);
-    var acc = 0.055 * (1 - Math.min(1, d / 45)) + 0.02 + (1 - p.stamina) * 0.03;
+    var isHuman = (p === m.ctrl);
+    var acc = (0.055 * (1 - Math.min(1, d / 45)) + 0.02 + (1 - p.stamina) * 0.03) * (isHuman ? 1 : 1.45);
     var a = Math.atan2(goalY - p.y, gx - p.x) + rand(-acc, acc);
     var speed = 19 + power * 15;
     kick(m, p, Math.cos(a), Math.sin(a), speed, 0.6 + power * 1.6);
@@ -653,7 +660,7 @@
     }
 
     // we have it: push up, spread, offer options
-    var push = p.slot.y > 0.2 ? 8 : (p.slot.y < -0.45 ? -1.5 : 3.5);
+    var push = p.slot.y > 0.2 ? 15 : (p.slot.y < -0.45 ? -1 : 7);
     var sp = shapePoint(m, p, push);
     sp.x *= 1.06;
     var carrier = b.owner;
@@ -671,7 +678,7 @@
     var bb = m.ball;
     if (bb.owner && bb.owner.team !== p.team && p.slideCd <= 0 && p.slide <= 0 && scale > 0.8) {
       var dd = Math.hypot(bb.owner.x - p.x, bb.owner.y - p.y);
-      if (dd < 2.1 && Math.random() < m.diff.tackle * dt * 1.8) {
+      if (dd < 2.0 && Math.random() < m.diff.tackle * dt * 1.2) {
         p.dir = Math.atan2(bb.owner.y - p.y, bb.owner.x - p.x);
         startSlide(m, p);
         p.slideCd = 2.6;
@@ -686,13 +693,16 @@
     var goalY = p.attackY * (P.l / 2);
     var dGoal = Math.hypot(p.x, goalY - p.y);
     var press = pressureDist(m, p);
-    var shootRange = m.fmt === 11 ? 25 : 21;
+    var shootRange = m.fmt === 11 ? 27 : 23;
     p.think -= dt;
 
     if (p.think <= 0) {
       p.think = m.diff.think * rand(0.75, 1.3);
-      if (dGoal < shootRange && press > 1.6 && Math.random() < m.diff.shoot * (1.15 - dGoal / shootRange * 0.6)) {
-        doShoot(m, p, rand(0.5, 1), rand(-0.35, 0.35));
+      p.shootCd = Math.max(0, (p.shootCd || 0) - dt);
+      if (dGoal < shootRange && press > 0.9 && p.shootCd <= 0 &&
+          Math.random() < m.diff.shoot * (1.15 - dGoal / shootRange * 0.6)) {
+        p.shootCd = 2.2;
+        doShoot(m, p, rand(0.45, 1), rand(-0.35, 0.35));
         return;
       }
       var res = bestTarget(m, p, 0, 0, false);
