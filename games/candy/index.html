@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>حلاوة — HALWA</title>
+<meta name="description" content="حلاوة — لعبة مطابقة الحلويات: اسحب، طابق ٣ أو أكتر، واعمل قنابل ألوان. ١٥ مستوى.">
+<meta name="author" content="Mohamed Tantawe">
+<meta name="theme-color" content="#0A0A0B">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="حلاوة">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="../../fonts.css">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="bar">
+    <a class="bar-btn bar-back" href="../../games.html" aria-label="TANTAWE" title="TANTAWE">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+    </a>
+
+    <a class="brand" href="./">
+      <span class="brand-logo" id="brandLogo" aria-hidden="true"></span>
+      <span class="brand-text">
+        <span class="brand-name" id="brandName">حلاوة</span>
+        <span class="brand-sub" data-i18n="tagline">لعبة الحلويات</span>
+      </span>
+    </a>
+
+    <div class="bar-tools">
+      <button class="bar-btn" id="langBtn" type="button" aria-label="العربية / English"><span>EN</span></button>
+      <button class="bar-btn" id="soundBtn" type="button" aria-label="الصوت" aria-pressed="true">
+        <svg class="ic-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+        <svg class="ic-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="m16 9.5 5 5m0-5-5 5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="screen screen--map" id="mapScreen">
+    <div class="map-hero">
+      <span class="map-logo" id="mapLogo" aria-hidden="true"></span>
+      <h1 class="map-title" id="mapTitle">حلاوة</h1>
+      <p class="map-sub" data-i18n="tagline">لعبة الحلويات</p>
+      <p class="map-intro" data-i18n="intro">اسحب حلويتين متجاورتين، أو دوس على واحدة وبعدها التانية، عشان تبدّل مكانهم. لازم التبديل يعمل ٣ في صف.</p>
+    </div>
+
+    <div class="map-progress">
+      <span class="map-progress-bar"><i id="mapBar"></i></span>
+      <span class="map-progress-txt" id="mapProgress">0 / 15</span>
+    </div>
+
+    <div class="levels" id="levels" role="list"></div>
+
+    <p class="map-tip" data-i18n="tip">٤ في صف = قاضية صف أو عمود · ٥ في صف = قنبلة ألوان · شكل L أو T = قنبلة</p>
+    <p class="map-foot">TANTAWE · <span id="mapFootName">حلاوة</span></p>
+  </main>
+
+  <main class="screen screen--game" id="gameScreen" hidden>
+    <div class="hud">
+      <div class="hud-cell">
+        <span class="hud-k" data-i18n="level">مستوى</span>
+        <span class="hud-v" id="hudLevel">1</span>
+      </div>
+      <div class="hud-cell hud-cell--moves" id="movesCell">
+        <span class="hud-k" data-i18n="moves">حركات</span>
+        <span class="hud-v" id="hudMoves">24</span>
+      </div>
+      <div class="hud-cell">
+        <span class="hud-k" data-i18n="score">نقط</span>
+        <span class="hud-v" id="hudScore">0</span>
+      </div>
+    </div>
+
+    <div class="goals" id="goals"></div>
+
+    <div class="board-wrap" id="boardWrap">
+      <canvas id="board" width="320" height="320" aria-label="لوحة اللعب"></canvas>
+      <div class="combo" id="combo" aria-hidden="true"></div>
+    </div>
+
+    <div class="toolbar">
+      <button class="tool" id="restartBtn" type="button" data-i18n="restart">من الأول</button>
+      <button class="tool" id="helpBtn" type="button" data-i18n="help">طريقة اللعب</button>
+      <button class="tool" id="mapBtn" type="button" data-i18n="mapShort">المستويات</button>
+    </div>
+  </main>
+
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <div class="ov-card" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
+      <div class="ov-stars" id="ovStars"></div>
+      <h2 class="ov-title" id="ovTitle"></h2>
+      <p class="ov-sub" id="ovSub"></p>
+      <div class="ov-stats" id="ovStats"></div>
+      <div class="ov-actions" id="ovActions"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" aria-live="polite"></div>
+</div>
+
+<script src="brand.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>

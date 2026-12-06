@@ -3,6 +3,38 @@
   "note": "Add a game by adding an object to this list. image / phone / screens are optional relative paths under images/.",
   "games": [
     {
+      "id": "halwa",
+      "url": "https://tntawym226-cmyk.github.io/games/candy/",
+      "kind": {
+        "ar": "لعبة ويب",
+        "en": "Web game"
+      },
+      "status": {
+        "ar": "شغالة دلوقتي",
+        "en": "Live now"
+      },
+      "title": {
+        "ar": "حلاوة",
+        "en": "HALWA"
+      },
+      "summary": {
+        "ar": "لعبة مطابقة الحلويات: اسحب حلويتين وطابق ٣ أو أكتر، واعمل قنابل ألوان وجيلي. ١٥ مستوى بنجوم وحركات محدودة.",
+        "en": "A match-3 sweets game: swipe two sweets, match 3 or more, and build colour bombs and jelly. 15 levels with stars and a move limit."
+      },
+      "tags": {
+        "ar": [
+          "مطابقة ٣",
+          "موبايل",
+          "PWA"
+        ],
+        "en": [
+          "Match 3",
+          "Mobile",
+          "PWA"
+        ]
+      }
+    },
+    {
       "id": "shebin-game",
       "url": "https://tntawym226-cmyk.github.io/shebin-game/",
       "apk": "downloads/shebin-game.apk",
