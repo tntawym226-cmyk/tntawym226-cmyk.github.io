@@ -422,6 +422,6 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
 .lineup-grid ul { list-style: none; margin: 0; padding: 0; }
 .lineup-grid li { display: flex; gap: 6px; font-size: .68rem; color: var(--muted); padding: 1px 0; }
 .lineup-grid li b { color: var(--text); font-weight: 500; min-width: 14px; }
-.setpiece-hint { position: absolute; left: 50%; bottom: 148px; transform: translateX(-50%); z-index: 6;
+.setpiece-hint { position: fixed; left: 50%; bottom: 156px; transform: translateX(-50%); z-index: 20;
   background: rgba(8,10,9,.82); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px;
   font-size: .72rem; color: var(--gold); white-space: nowrap; }
