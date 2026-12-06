@@ -1222,4 +1222,5 @@ body.is-leaving { opacity: 0; }
 .share-btn.is-done { color: var(--accent); border-color: var(--accent-dim); background: var(--accent-wash); }
 .share-strip { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; grid-column: 1 / -1; }
 .share-line { margin: 0; }
-.share-line > span[data-l] { font-size: .9rem; color: var(--ink-soft); }
+.share-line > span[data-l] { font-size: .9rem; color: var(--ink-soft); flex: none; }
+.share-line .share { flex: 1 1 auto; min-width: 0; }
