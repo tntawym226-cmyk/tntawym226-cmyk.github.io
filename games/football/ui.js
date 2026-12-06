@@ -332,7 +332,7 @@
       [FB.t('statSaves'), st.saves[0] + ' / ' + st.saves[1]]
     ];
     $('resStats').innerHTML = stats.map(function (s) {
-      return '<div class="stat"><b>' + s[1] + '</b><span>' + s[0] + '</span></div>';
+      return '<div class="stat"><b dir="ltr">' + s[1] + '</b><span>' + s[0] + '</span></div>';
     }).join('');
 
     var leagueMode = S.mode === 'league' && league;
