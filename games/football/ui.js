@@ -314,7 +314,8 @@
   function finish(res) {
     var mine = 0, theirs = 1;
     var gh = res.score[0], ga = res.score[1];
-    $('resScore').textContent = gh + ' - ' + ga;
+    $('resHomeGoals').textContent = String(gh);
+    $('resAwayGoals').textContent = String(ga);
     $('resHomeName').textContent = teamName(0);
     $('resAwayName').textContent = teamName(1);
     var k0 = kitOf(0), k1 = kitOf(1);

@@ -21,7 +21,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="../../fonts.css">
-<link rel="stylesheet" href="game.css?v=10">
+<link rel="stylesheet" href="game.css?v=11">
 </head>
 <body>
 <div class="app" id="app">
@@ -197,9 +197,15 @@
     <div class="scroll result-scroll">
       <p class="eyebrow"><span class="dot"></span><span data-i18n="fullTime"></span></p>
       <div class="result-board">
-        <div class="result-team"><i class="chip chip-lg" id="resHomeKit"></i><span id="resHomeName"></span></div>
-        <div class="result-score" id="resScore">0 - 0</div>
-        <div class="result-team"><i class="chip chip-lg" id="resAwayKit"></i><span id="resAwayName"></span></div>
+        <div class="result-team">
+          <i class="chip chip-lg" id="resHomeKit"></i><span id="resHomeName"></span>
+          <b class="result-goals" id="resHomeGoals" dir="ltr">0</b>
+        </div>
+        <div class="result-score" aria-hidden="true">-</div>
+        <div class="result-team">
+          <i class="chip chip-lg" id="resAwayKit"></i><span id="resAwayName"></span>
+          <b class="result-goals" id="resAwayGoals" dir="ltr">0</b>
+        </div>
       </div>
       <p class="result-line" id="resLine"></p>
       <div class="result-scorers" id="resScorers"></div>
@@ -240,10 +246,10 @@
 
 </div>
 
-<script src="data.js?v=10"></script>
-<script src="audio.js?v=10"></script>
-<script src="engine.js?v=10"></script>
-<script src="render.js?v=10"></script>
-<script src="ui.js?v=10"></script>
+<script src="data.js?v=11"></script>
+<script src="audio.js?v=11"></script>
+<script src="engine.js?v=11"></script>
+<script src="render.js?v=11"></script>
+<script src="ui.js?v=11"></script>
 </body>
 </html>
