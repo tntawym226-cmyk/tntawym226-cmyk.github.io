@@ -753,7 +753,7 @@
     var goalY = p.attackY * (P.l / 2);
     var dGoal = Math.hypot(p.x, goalY - p.y);
     var press = pressureDist(m, p);
-    var shootRange = m.fmt === 11 ? 30 : 26;
+    var shootRange = m.fmt === 11 ? 30 : 19;
     p.think -= dt;
     p.shootCd = Math.max(0, (p.shootCd || 0) - dt);
 
@@ -764,8 +764,9 @@
         doShoot(m, p, rand(0.5, 1), rand(-0.35, 0.35));
         return;
       }
-      if (dGoal < shootRange + 9 && p.shootCd <= 0 &&
-          Math.random() < m.diff.shoot * 0.55 * (1 - (dGoal - shootRange) / 9)) {
+      var farRange = shootRange + (m.fmt === 11 ? 9 : 5);
+      if (dGoal < farRange && p.shootCd <= 0 &&
+          Math.random() < m.diff.shoot * 0.55 * (1 - (dGoal - shootRange) / (farRange - shootRange))) {
         p.shootCd = 2.0;
         doShoot(m, p, rand(0.45, 1), rand(-0.35, 0.35));
         return;
