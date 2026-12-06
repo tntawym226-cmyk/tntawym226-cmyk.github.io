@@ -144,7 +144,7 @@
 
   function updateCamera(m, dt) {
     var aspect = W / H;
-    var base = m.fmt === 11 ? 35 : 30;
+    var base = m.fmt === 11 ? 29 : 26;
     viewW = aspect > 1 ? Math.min(78, base * aspect * 1.15) : base;
     scale = W / viewW;
     var P = m.pitch;
@@ -185,10 +185,10 @@
       g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 0.08; g.stroke();
       g.restore();
     } else {
-      g.beginPath(); g.arc(p.x, p.y, 0.52, 0, TAU);
+      g.beginPath(); g.arc(p.x, p.y, 0.56, 0, TAU);
       g.fillStyle = p.c1; g.fill();
       g.lineWidth = 0.09; g.strokeStyle = 'rgba(0,0,0,.42)'; g.stroke();
-      g.beginPath(); g.arc(p.x, p.y, 0.40, p.dir + 2.0, p.dir + 4.3);
+      g.beginPath(); g.arc(p.x, p.y, 0.43, p.dir + 2.0, p.dir + 4.3);
       g.strokeStyle = p.c2; g.lineWidth = 0.22; g.stroke();
       g.beginPath();
       g.arc(p.x + Math.cos(p.dir) * 0.26, p.y + Math.sin(p.dir) * 0.26, 0.17, 0, TAU);

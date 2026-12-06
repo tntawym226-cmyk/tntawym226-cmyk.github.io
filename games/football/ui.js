@@ -247,20 +247,15 @@
     var home = S.team, away = oppIdx, userHome = true;
     if (S.mode === 'league' && league) {
       var fx = userFixture(league.round);
-      if (fx) { home = fx[0]; away = fx[1]; userHome = fx[0] === S.team; }
+      if (fx) { userHome = fx[0] === S.team; away = userHome ? fx[1] : fx[0]; }
       if (!fx) { newLeague(S.team); return startMatch(); }
     }
     match = FB.createMatch({
       home: home, away: away, format: S.format, difficulty: S.diff,
       halfLen: S.half, mode: S.mode, onEvent: onEvent
     });
-    match.userTeam = userHome ? 0 : 1;
-    if (!userHome) {
-      // user always controls team 0 in the engine; swap so the user is home side of the sim
-      var t0 = match.teams[0], t1 = match.teams[1];
-      match.teams[0] = t1; match.teams[1] = t0;
-      match.players.forEach(function (p) { p.team = 1 - p.team; });
-    }
+    match.userHome = userHome;
+    match.userTeam = 0;
     FB.Renderer.resize();
     $('hudHomeName').textContent = teamName(0);
     $('hudAwayName').textContent = teamName(1);
@@ -342,7 +337,8 @@
     var leagueMode = S.mode === 'league' && league;
     $('btnToTable').hidden = !leagueMode;
     if (leagueMode) {
-      playLeagueRound(gh, ga);
+      var uh = !match || match.userHome !== false;
+      playLeagueRound(uh ? gh : ga, uh ? ga : gh);
       renderLeagueMini();
       if (league.round >= league.fixtures.length) {
         var rows = tableRows();
