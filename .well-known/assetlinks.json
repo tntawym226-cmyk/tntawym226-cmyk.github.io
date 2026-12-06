@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.tantawe.shebingame",
+        "sha256_cert_fingerprints": ["4A:9E:C3:E8:FE:23:21:4D:0A:77:62:BE:A2:1D:01:17:2A:E2:D9:16:D2:04:24:C3:C4:0E:88:7C:11:77:08:9C"]
+      }
+    }]

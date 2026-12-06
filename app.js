@@ -247,7 +247,11 @@
               '<div class="feature-cta">' +
                 '<a class="btn btn-solid" href="' + esc(first.url) + '" target="_blank" rel="noopener noreferrer">' +
                   bi("العب دلوقتي", "Play now") + '<span class="arrow" aria-hidden="true">←</span></a>' +
-                '<span class="feature-note">' + bi("بتفتح على طول في المتصفح", "Opens straight in the browser") + "</span>" +
+                (first.apk ? '<a class="btn btn-ghost btn-apk" href="' + esc(first.apk) + '" download>' +
+                  bi("نزّل التطبيق APK", "Download the APK") + '<span class="arrow" aria-hidden="true">↓</span></a>' : "") +
+                '<span class="feature-note">' + (first.apk
+                  ? bi("تطبيق أندرويد: ثبّته مرة واحدة، وبعد كده بيتحدّث لوحده من غير ما تنزّله تاني", "Android app: install it once, then it updates itself without reinstalling")
+                  : bi("بتفتح على طول في المتصفح", "Opens straight in the browser")) + "</span>" +
               "</div>" +
             "</div>" +
           "</div>" +

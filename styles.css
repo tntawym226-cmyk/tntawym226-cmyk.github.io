@@ -1023,6 +1023,24 @@ html[lang="en"] .feature-title { letter-spacing: -.02em; }
 .feature-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin-top: 28px; }
 .feature-note { font-size: .78rem; color: var(--muted); }
 
+/* Android APK download */
+.apk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  margin-top: clamp(18px, 3vw, 26px);
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg-card);
+}
+.apk-bar-txt { font-size: .86rem; line-height: 1.7; color: var(--ink-soft); max-width: 54ch; }
+.btn-apk { border-color: var(--accent-dim); color: var(--ink); }
+.btn-apk:hover { background: var(--accent-wash); border-color: var(--accent); color: var(--ink); }
+.btn-apk .arrow { font-style: normal; }
+
 .feature-shots {
   display: grid;
   grid-template-columns: 1fr;
