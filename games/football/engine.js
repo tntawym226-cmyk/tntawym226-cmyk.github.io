@@ -1,0 +1,860 @@
+/* الدوري — EL DAWRY · engine: match state, physics, AI.
+   Part 1/3 — setup. (Appended below: movement, AI, rules.) */
+(function () {
+  'use strict';
+  var FB = window.FB;
+
+  var clamp = FB.clamp = function (v, a, b) { return v < a ? a : (v > b ? b : v); };
+  var dist = FB.dist = function (a, b) { return Math.hypot(a.x - b.x, a.y - b.y); };
+  var dxy = FB.dxy = function (ax, ay, bx, by) { return Math.hypot(ax - bx, ay - by); };
+  var rand = FB.rand = function (a, b) { return a + Math.random() * (b - a); };
+  function norm(x, y) { var d = Math.hypot(x, y) || 1; return { x: x / d, y: y / d, d: d }; }
+
+  FB.PITCH = {
+    11: { w: 68, l: 105, goalW: 7.32, goalD: 2.2, boxW: 40.32, boxD: 16.5, sixW: 18.32, sixD: 5.5, spot: 11, r: 9.15 },
+    7: { w: 50, l: 74, goalW: 5.2, goalD: 1.8, boxW: 30, boxD: 12, sixW: 14, sixD: 4, spot: 8, r: 7 }
+  };
+
+  var DIFF = FB.DIFF = {
+    easy: { think: 0.55, speed: 0.86, pass: 0.52, shoot: 0.52, tackle: 0.28, gk: 0.58, react: 0.30 },
+    normal: { think: 0.34, speed: 0.97, pass: 0.72, shoot: 0.66, tackle: 0.44, gk: 0.72, react: 0.21 },
+    hard: { think: 0.24, speed: 1.03, pass: 0.83, shoot: 0.77, tackle: 0.55, gk: 0.80, react: 0.15 },
+    pro: { think: 0.17, speed: 1.08, pass: 0.90, shoot: 0.86, tackle: 0.65, gk: 0.87, react: 0.11 }
+  };
+
+  function hex2rgb(h) {
+    h = h.replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  function colorGap(a, b) {
+    var x = hex2rgb(a), y = hex2rgb(b);
+    return Math.abs(x[0] - y[0]) + Math.abs(x[1] - y[1]) + Math.abs(x[2] - y[2]);
+  }
+
+  /* ------------------------------------------------------------------ */
+  FB.createMatch = function (o) {
+    var fmt = o.format === 7 ? 7 : 11;
+    var pitch = FB.PITCH[fmt];
+    var home = FB.TEAMS[o.home], away = FB.TEAMS[o.away];
+
+    var kitA = { c1: home.c1, c2: home.c2, ink: home.ink, gk: '#1E6E4C' };
+    var kitB = { c1: away.c1, c2: away.c2, ink: away.ink, gk: '#3A3F8F' };
+    if (colorGap(kitA.c1, kitB.c1) < 110) {
+      kitB.c1 = away.c2;
+      kitB.ink = (colorGap('#FFFFFF', kitB.c1) < 120) ? '#141414' : '#FFFFFF';
+      if (colorGap(kitA.c1, kitB.c1) < 110) { kitB.c1 = '#2C2C31'; kitB.ink = '#F4F1EA'; }
+    }
+    if (colorGap(kitA.c1, kitA.gk) < 110) kitA.gk = '#E3A857';
+    if (colorGap(kitB.c1, kitB.gk) < 110) kitB.gk = '#E3A857';
+
+    var m = {
+      fmt: fmt, pitch: pitch,
+      mode: o.mode || 'quick',
+      diff: DIFF[o.difficulty] || DIFF.normal,
+      diffKey: o.difficulty || 'normal',
+      halfLen: o.halfLen || 180,
+      score: [0, 0], half: 1, clock: 0, elapsed: 0,
+      state: 'kickoff', timer: 1.4,
+      ball: { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, owner: null, last: null, lastTeam: -1, spin: 0 },
+      players: [], teams: [], fx: [], shake: 0, flash: 0,
+      ctrl: null, poss: -1, done: false, paused: false, result: null,
+      restart: null, celebrate: 0, lastGoalTeam: -1,
+      stats: {
+        shots: [0, 0], onTarget: [0, 0], tackles: [0, 0], saves: [0, 0],
+        passes: [0, 0], possFrames: [0, 0]
+      },
+      onEvent: o.onEvent || function () {},
+      userTeam: 0
+    };
+
+    m.teams = [
+      { club: home, side: 0, attackY: -1, kit: kitA, name: FB.name(home) },
+      { club: away, side: 1, attackY: 1, kit: kitB, name: FB.name(away) }
+    ];
+
+    for (var s = 0; s < 2; s++) {
+      var club = m.teams[s].club;
+      var forms = FB.FORMATIONS[fmt];
+      var slots = forms[club.form] || forms[Object.keys(forms)[0]];
+      var names = FB.squad(FB.TEAMS.indexOf(club), slots.length);
+      for (var k = 0; k < slots.length; k++) {
+        var slot = slots[k];
+        var isGK = slot.r === 'GK';
+        var quick = (slot.r === 'ST' || slot.r === 'RW' || slot.r === 'LW' || slot.r === 'RM' || slot.r === 'LM');
+        m.players.push({
+          i: m.players.length, team: s, idx: k, role: slot.r, slot: slot,
+          x: 0, y: 0, vx: 0, vy: 0, dir: 0, want: { x: 0, y: 0 },
+          stamina: 1, isGK: isGK, num: isGK ? 1 : k + 1,
+          name: names[k],
+          c1: isGK ? m.teams[s].kit.gk : m.teams[s].kit.c1,
+          c2: isGK ? '#101010' : m.teams[s].kit.c2,
+          ink: isGK ? '#FFFFFF' : m.teams[s].kit.ink,
+          attackY: m.teams[s].attackY,
+          think: Math.random() * 0.2, slide: 0, dive: 0, diveX: 0, touchLock: 0,
+          celebrate: 0, run: 0,
+          speed: (isGK ? 4.7 : 5.5) + (quick ? 0.35 : 0) + (slot.r === 'CB' ? -0.15 : 0),
+          accel: isGK ? 12 : 16, controlR: isGK ? 1.5 : 1.05,
+          mark: null
+        });
+      }
+    }
+
+    placeFormation(m, true);
+    setKickoff(m, 0, true);
+    return m;
+  };
+
+  /* place everyone on their formation spot (kickoff: own half only) */
+  function placeFormation(m, kickoff) {
+    var P = m.pitch;
+    for (var i = 0; i < m.players.length; i++) {
+      var p = m.players[i], atk = p.attackY;
+      var tx = p.slot.x * P.w * 0.40;
+      var ty = atk * p.slot.y * P.l * 0.46;
+      if (kickoff && (ty * -atk) < 0) ty = (-atk) * P.l * 0.10 * (1 - Math.abs(p.slot.x) * 0.3);
+      if (p.isGK) { tx = 0; ty = (-atk) * (P.l / 2 - 1.6); }
+      p.x = clamp(tx, -P.w / 2 + 2, P.w / 2 - 2);
+      p.y = clamp(ty, -P.l / 2 + 1, P.l / 2 - 1);
+      p.vx = p.vy = 0;
+      p.dir = atk < 0 ? -Math.PI / 2 : Math.PI / 2;
+    }
+  }
+  FB.placeFormation = placeFormation;
+
+  function setKickoff(m, team, instant) {
+    placeFormation(m, true);
+    m.ball.x = 0; m.ball.y = 0; m.ball.z = 0;
+    m.ball.vx = m.ball.vy = m.ball.vz = 0;
+    m.ball.owner = null; m.ball.last = null; m.ball.lastTeam = -1;
+    m.poss = -1;
+    m.restart = null;
+    // the kicking side's most advanced player takes the ball
+    var best = null, bd = 1e9;
+    for (var i = 0; i < m.players.length; i++) {
+      var p = m.players[i];
+      if (p.team !== team || p.isGK) continue;
+      var d = Math.hypot(p.x, p.y - 1.2);
+      if (d < bd) { bd = d; best = p; }
+    }
+    if (best) {
+      best.x = 0; best.y = -best.attackY * 1.1; best.vx = best.vy = 0;
+      m.ball.owner = best;
+      m.ball.x = best.x; m.ball.y = best.y;
+    }
+    m.state = instant ? 'play' : 'kickoff';
+    m.timer = instant ? 0 : 1.1;
+    m.kickoffTeam = team;
+  }
+  FB.setKickoff = setKickoff;
+
+  /* ------------------------------------------------------------------ */
+  FB.step = function (m, dt) {
+    if (m.paused || m.done) return;
+    if (dt > 0.06) dt = 0.06;
+
+    updateFx(m, dt);
+    if (m.shake > 0) m.shake = Math.max(0, m.shake - dt * 3.2);
+    if (m.flash > 0) m.flash = Math.max(0, m.flash - dt * 1.8);
+
+    if (m.state === 'goal') {
+      m.timer -= dt;
+      m.celebrate += dt;
+      for (var g = 0; g < m.players.length; g++) {
+        var gp = m.players[g];
+        if (gp.team === m.lastGoalTeam) {
+          gp.x += Math.cos(gp.dir) * 0.02;
+          gp.dir += Math.sin(m.celebrate * 6 + g) * 0.05;
+        }
+      }
+      if (m.timer <= 0) {
+        var conceded = 1 - m.lastGoalTeam;
+        setKickoff(m, conceded, false);
+        m.onEvent('kickoff', { team: conceded });
+      }
+      return;
+    }
+
+    if (m.state === 'ended') return;
+
+    if (m.state === 'halftime') {
+      m.timer -= dt;
+      if (m.timer <= 0) {
+        m.half = 2; m.clock = 0; m.state = 'kickoff'; m.timer = 1.0;
+        setKickoff(m, 1, false);
+        m.onEvent('secondHalf', {});
+      }
+      return;
+    }
+
+    if (m.state === 'kickoff') {
+      m.timer -= dt;
+      // players drift to shape while the whistle is coming
+      for (var k = 0; k < m.players.length; k++) {
+        var kp = m.players[k];
+        if (m.ball.owner === kp) continue;
+        aiMove(m, kp, dt, 0.5);
+      }
+      if (m.timer <= 0) { m.state = 'play'; m.onEvent('play', {}); }
+      return;
+    }
+
+    if (m.state === 'restart') {
+      m.timer -= dt;
+      for (var r = 0; r < m.players.length; r++) aiMove(m, m.players[r], dt, 0.6);
+      if (m.timer <= 0) {
+        var rs = m.restart;
+        m.restart = null;
+        m.state = 'play';
+        if (rs && rs.player) {
+          m.ball.owner = rs.player;
+          m.ball.x = rs.player.x; m.ball.y = rs.player.y;
+          m.ball.vx = m.ball.vy = 0;
+        }
+        m.onEvent('play', {});
+      }
+      return;
+    }
+
+    /* ---- live play ---- */
+    m.clock += dt;
+    if (m.clock >= m.halfLen) { endHalf(m); return; }
+
+    updateControl(m);
+    for (var i = 0; i < m.players.length; i++) {
+      var p = m.players[i];
+      p.touchLock = Math.max(0, p.touchLock - dt);
+      p.slide = Math.max(0, p.slide - dt);
+      p.dive = Math.max(0, p.dive - dt);
+      if (p === m.ctrl) controlledMove(m, p, dt);
+      else if (m.ball.owner === p) carrierMove(m, p, dt);
+      else aiMove(m, p, dt, 1);
+    }
+
+    ballStep(m, dt);
+    possessionStep(m, dt);
+    checkRules(m, dt);
+
+    if (m.poss >= 0) m.stats.possFrames[m.poss] += dt;
+  };
+
+  function endHalf(m) {
+    if (m.half === 1) {
+      m.state = 'halftime'; m.timer = 2.4;
+      m.onEvent('halftime', { score: m.score.slice() });
+    } else {
+      endMatch(m);
+    }
+  }
+
+  function endMatch(m) {
+    m.state = 'ended'; m.done = true;
+    m.ball.owner = null;
+    m.result = { score: m.score.slice(), stats: m.stats, halfLen: m.halfLen };
+    m.onEvent('fulltime', m.result);
+  }
+  FB.endMatch = endMatch;
+
+  /* ------------------------------------------------------------------ */
+  function updateFx(m, dt) {
+    for (var i = m.fx.length - 1; i >= 0; i--) {
+      var f = m.fx[i];
+      f.x += f.vx * dt; f.y += f.vy * dt;
+      f.vx *= 0.92; f.vy *= 0.92;
+      f.life -= dt;
+      if (f.life <= 0) m.fx.splice(i, 1);
+    }
+  }
+  function puff(m, x, y, n, color) {
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2, s = rand(0.6, 2.6);
+      m.fx.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rand(0.25, 0.6), max: 0.6, c: color || 'rgba(226,239,206,' });
+    }
+  }
+  FB.puff = puff;
+
+  /* ==================================================================
+     Part 2/3 — input, movement, ball, kicks, keeper
+     ================================================================== */
+  FB.input = { x: 0, y: 0, sprint: false, pass: false, tackle: false, shootHeld: false, shootPress: false };
+
+  function angLerp(a, b, t) {
+    var d = b - a;
+    while (d > Math.PI) d -= Math.PI * 2;
+    while (d < -Math.PI) d += Math.PI * 2;
+    return a + d * t;
+  }
+
+  function updateControl(m) {
+    var b = m.ball;
+    if (b.owner && b.owner.team === 0 && !b.owner.isGK) { m.ctrl = b.owner; return; }
+    if (b.owner && b.owner.team === 0 && b.owner.isGK) { m.ctrl = b.owner; return; }
+    // otherwise the closest of my outfield players to the ball
+    var best = null, bd = 1e9;
+    for (var i = 0; i < m.players.length; i++) {
+      var p = m.players[i];
+      if (p.team !== 0) continue;
+      var d = Math.hypot(p.x - b.x, p.y - b.y);
+      if (p.isGK) d += 14;
+      if (d < bd) { bd = d; best = p; }
+    }
+    m.ctrl = best;
+  }
+
+  function controlledMove(m, p, dt) {
+    var inp = FB.input;
+    var jx = inp.x, jy = inp.y;
+    var mag = Math.hypot(jx, jy);
+    var sprint = inp.sprint && p.stamina > 0.05;
+    if (mag > 0.14) moveTo(m, p, p.x + jx * 8, p.y + jy * 8, dt, sprint);
+    else moveTo(m, p, p.x, p.y, dt, false);
+
+    if (inp.pass) {
+      inp.pass = false;
+      if (m.ball.owner === p) doPass(m, p, jx, jy, false);
+      else if (Math.hypot(p.x - m.ball.x, p.y - m.ball.y) < 2.2) takeBall(m, p);
+    }
+    if (inp.tackle) { inp.tackle = false; startSlide(m, p); }
+
+    if (inp.shootPress) { inp.shootPress = false; m.charge = Math.max(m.charge || 0, 0.16); }
+    if (m.ball.owner === p) {
+      if (inp.shootHeld) m.charge = Math.min(1, (m.charge || 0) + dt * 1.25);
+      else if ((m.charge || 0) > 0.05) { doShoot(m, p, m.charge, jx); m.charge = 0; }
+    } else if ((m.charge || 0) > 0) m.charge = 0;
+  }
+
+  function moveTo(m, p, tx, ty, dt, sprint) {
+    if (p.slide > 0) {
+      p.vx *= (1 - 2.1 * dt); p.vy *= (1 - 2.1 * dt);
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      clampPitch(m, p);
+      return;
+    }
+    var dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
+    var base = p.speed * (0.58 + 0.42 * p.stamina);
+    var top = base * (sprint ? 1.32 : 1);
+    var desired = Math.min(top, d * 4.2);
+    var nx = d > 0.001 ? dx / d : 0, ny = d > 0.001 ? dy / d : 0;
+    var tvx = nx * desired, tvy = ny * desired;
+    var acc = p.accel;
+    p.vx += clamp(tvx - p.vx, -acc * dt, acc * dt);
+    p.vy += clamp(tvy - p.vy, -acc * dt, acc * dt);
+    var sp = Math.hypot(p.vx, p.vy);
+    if (sprint && sp > base * 1.02) p.stamina = Math.max(0, p.stamina - 0.0135 * dt);
+    else if (sp < base * 0.55) p.stamina = Math.min(1, p.stamina + 0.020 * dt);
+    else p.stamina = Math.min(1, p.stamina + 0.005 * dt);
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    clampPitch(m, p);
+    if (sp > 0.35) p.dir = angLerp(p.dir, Math.atan2(p.vy, p.vx), Math.min(1, dt * 13));
+  }
+
+  function clampPitch(m, p) {
+    var P = m.pitch;
+    p.x = clamp(p.x, -P.w / 2 - 2.6, P.w / 2 + 2.6);
+    p.y = clamp(p.y, -P.l / 2 - 2.6, P.l / 2 + 2.6);
+  }
+
+  /* ---------------- ball ---------------- */
+  function ballStep(m, dt) {
+    var b = m.ball;
+    if (b.owner) {
+      var p = b.owner;
+      var sp = Math.hypot(p.vx, p.vy);
+      var ahead = 0.55 + sp * 0.055;
+      var tx = p.x + Math.cos(p.dir) * ahead;
+      var ty = p.y + Math.sin(p.dir) * ahead;
+      var k = Math.min(1, dt * 15);
+      b.x += (tx - b.x) * k; b.y += (ty - b.y) * k;
+      b.z = 0; b.vz = 0; b.vx = p.vx; b.vy = p.vy;
+      b.spin += sp * dt * 2.4;
+      return;
+    }
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    if (b.z > 0 || b.vz > 0) {
+      b.vz -= 19 * dt;
+      b.z += b.vz * dt;
+      if (b.z <= 0) {
+        b.z = 0;
+        if (b.vz < -1.4) { b.vz = -b.vz * 0.5; puff(m, b.x, b.y, 3); }
+        else b.vz = 0;
+      }
+    }
+    var sp2 = Math.hypot(b.vx, b.vy);
+    if (b.z <= 0.02) {
+      var dec = 3.0 * dt + sp2 * 1.05 * dt;
+      var f = Math.max(0, sp2 - dec);
+      if (sp2 > 0.0001) { b.vx = b.vx / sp2 * f; b.vy = b.vy / sp2 * f; }
+    } else {
+      b.vx *= (1 - 0.10 * dt); b.vy *= (1 - 0.10 * dt);
+    }
+    b.spin += sp2 * dt * 3.2;
+    if (sp2 > 36) { b.vx = b.vx / sp2 * 36; b.vy = b.vy / sp2 * 36; }
+  }
+
+  function takeBall(m, p) {
+    var b = m.ball;
+    b.owner = p; b.vx = 0; b.vy = 0; b.z = 0; b.vz = 0;
+    b.last = p; b.lastTeam = p.team;
+    m.poss = p.team;
+    p.touchLock = 0.05;
+  }
+  FB.takeBall = takeBall;
+
+  function possessionStep(m, dt) {
+    var b = m.ball, P = m.pitch, i, p;
+    if (b.owner) {
+      var o = b.owner;
+      if (Math.hypot(o.x - b.x, o.y - b.y) > 2.6) { b.owner = null; b.last = o; b.lastTeam = o.team; return; }
+      for (i = 0; i < m.players.length; i++) {
+        p = m.players[i];
+        if (p.team === o.team || p.touchLock > 0) continue;
+        var d = Math.hypot(p.x - b.x, p.y - b.y);
+        var reach = p.isGK ? 1.7 : (p.slide > 0 ? 1.25 : 0.95);
+        if (d > reach) continue;
+        var facing = Math.cos(p.dir) * (b.x - p.x) + Math.sin(p.dir) * (b.y - p.y);
+        var rate = p.isGK ? 3.0 : (p.slide > 0 ? 2.6 : (facing > 0 ? 1.15 : 0.45));
+        if (Math.random() < rate * dt) {
+          if (p.slide > 0) { b.owner = null; b.vx = Math.cos(p.dir) * 6; b.vy = Math.sin(p.dir) * 6; b.last = p; b.lastTeam = p.team; puff(m, b.x, b.y, 4); }
+          else takeBall(m, p);
+          return;
+        }
+      }
+      return;
+    }
+    var best = null, bd = 1e9;
+    for (i = 0; i < m.players.length; i++) {
+      p = m.players[i];
+      if (p.touchLock > 0) continue;
+      var dd = Math.hypot(p.x - b.x, p.y - b.y);
+      var rr = p.controlR * (b.z > 1.3 ? 0.45 : 1) * (p.slide > 0 ? 1.2 : 1) * (p.dive > 0 ? 1.45 : 1);
+      if (dd < rr && dd < bd) { bd = dd; best = p; }
+    }
+    if (!best) return;
+    var speed = Math.hypot(b.vx, b.vy);
+    if (best.isGK && speed > 7) {
+      var skill = m.diff.gk;
+      if (Math.random() < 0.55 + skill * 0.4) {
+        m.stats.saves[best.team]++;
+        if (speed < 15) { takeBall(m, best); return; }
+        var away = best.x === 0 ? (Math.random() < 0.5 ? -1 : 1) : Math.sign(b.x || 1);
+        b.vx = away * speed * 0.35; b.vy = (Math.random() < 0.5 ? 1 : -1) * speed * 0.25;
+        b.vz = 2.5; b.z = 0.2;
+        b.last = best; b.lastTeam = best.team;
+        puff(m, b.x, b.y, 5);
+        return;
+      }
+    }
+    takeBall(m, best);
+  }
+
+  /* ---------------- kicks ---------------- */
+  function kick(m, p, dx, dy, speed, loft) {
+    var b = m.ball;
+    var n = norm(dx, dy);
+    b.owner = null;
+    b.x = p.x + n.x * 0.55; b.y = p.y + n.y * 0.55;
+    b.vx = n.x * speed; b.vy = n.y * speed;
+    b.vz = loft || 0; b.z = 0.02;
+    b.last = p; b.lastTeam = p.team;
+    p.touchLock = 0.22;
+    m.poss = p.team;
+    puff(m, b.x, b.y, 3);
+    if (FB.Audio) FB.Audio.kick(Math.min(1, speed / 30));
+  }
+
+  function laneRisk(m, p, q) {
+    var risk = 0, dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1;
+    var nx = dx / d, ny = dy / d;
+    for (var i = 0; i < m.players.length; i++) {
+      var o = m.players[i];
+      if (o.team === p.team) continue;
+      var ox = o.x - p.x, oy = o.y - p.y;
+      var along = ox * nx + oy * ny;
+      if (along < 0.4 || along > d) continue;
+      var perp = Math.abs(ox * ny - oy * nx);
+      if (perp < 2.2) risk += (1 - perp / 2.2) * (1 - along / (d + 1));
+    }
+    return risk;
+  }
+
+  function bestTarget(m, p, aimx, aimy, through) {
+    var best = null, bestScore = -1e9, hasAim = Math.hypot(aimx, aimy) > 0.28;
+    for (var i = 0; i < m.players.length; i++) {
+      var q = m.players[i];
+      if (q.team !== p.team || q === p) continue;
+      if (q.isGK && !through) continue;
+      var dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy);
+      if (d < 3 || d > 58) continue;
+      var nx = dx / d, ny = dy / d;
+      var prog = (dy * p.attackY) / d;
+      var s = prog * 2.6 - d * 0.018 - laneRisk(m, p, q) * 2.6;
+      if (hasAim) s += (nx * aimx + ny * aimy) * 3.4;
+      if (through) s += prog * 1.6 + d * 0.01;
+      if (q.isGK) s -= 3;
+      if (s > bestScore) { bestScore = s; best = q; }
+    }
+    return { target: best, score: bestScore };
+  }
+
+  function doPass(m, p, aimx, aimy, through) {
+    var res = bestTarget(m, p, aimx, aimy, through);
+    var q = res.target;
+    if (!q) {
+      var dir = Math.hypot(aimx, aimy) > 0.2 ? norm(aimx, aimy) : norm(p.x * 0.2, p.attackY);
+      kick(m, p, dir.x, dir.y, 22, 4.5);
+      return;
+    }
+    var lead = through ? 9 : 3.2;
+    var tx = q.x + q.vx * (through ? 0.75 : 0.3) + (through ? 0 : 0);
+    var ty = q.y + q.vy * (through ? 0.75 : 0.3) + (through ? p.attackY * lead : 0);
+    var d = Math.hypot(tx - p.x, ty - p.y);
+    var err = (1 - m.diff.pass) * rand(-0.13, 0.13) + (1 - p.stamina) * rand(-0.05, 0.05);
+    var a = Math.atan2(ty - p.y, tx - p.x) + err;
+    var speed = clamp(d * (through ? 1.85 : 1.55) + 5, 9, through ? 30 : 26);
+    kick(m, p, Math.cos(a), Math.sin(a), speed, through ? 1.4 : 0);
+    m.stats.passes[p.team]++;
+  }
+  FB.doPass = doPass;
+
+  function doShoot(m, p, power, aimx) {
+    var P = m.pitch;
+    var goalY = p.attackY * (P.l / 2);
+    var gk = null;
+    for (var i = 0; i < m.players.length; i++) if (m.players[i].isGK && m.players[i].team !== p.team) gk = m.players[i];
+    var away = gk ? -Math.sign(gk.x || (Math.random() - 0.5)) : 1;
+    var gx = clamp(away * P.goalW * 0.28 + (aimx || 0) * P.goalW * 0.30, -P.goalW * 0.44, P.goalW * 0.44);
+    var d = Math.hypot(gx - p.x, goalY - p.y);
+    var acc = 0.055 * (1 - Math.min(1, d / 45)) + 0.02 + (1 - p.stamina) * 0.03;
+    var a = Math.atan2(goalY - p.y, gx - p.x) + rand(-acc, acc);
+    var speed = 19 + power * 15;
+    kick(m, p, Math.cos(a), Math.sin(a), speed, 0.6 + power * 1.6);
+    m.stats.shots[p.team]++;
+    var tGoal = (goalY - p.y) / Math.sin(a);
+    if (tGoal > 0 && Math.abs(p.x + Math.cos(a) * tGoal) < P.goalW / 2) m.stats.onTarget[p.team]++;
+    m.shake = Math.min(1, m.shake + 0.25);
+    if (FB.Audio) FB.Audio.kick(1);
+  }
+  FB.doShoot = doShoot;
+
+  function startSlide(m, p) {
+    if (p.slide > 0 || p.stamina < 0.1) return;
+    p.slide = 0.42;
+    p.vx = Math.cos(p.dir) * 8.6;
+    p.vy = Math.sin(p.dir) * 8.6;
+    p.stamina = Math.max(0, p.stamina - 0.07);
+    m.stats.tackles[p.team]++;
+    puff(m, p.x, p.y, 6);
+    if (FB.Audio) FB.Audio.slide();
+  }
+  FB.startSlide = startSlide;
+
+  /* ---------------- keeper ---------------- */
+  function keeperStep(m, k, dt) {
+    var P = m.pitch, b = m.ball;
+    var ownY = -k.attackY * (P.l / 2);
+    var toBall = Math.hypot(b.x - k.x, b.y - k.y);
+    var goalX = clamp(b.x * 0.5, -P.goalW * 0.46, P.goalW * 0.46);
+    var advance = 0;
+    if (b.owner && b.owner.team !== k.team) advance = clamp((16 - toBall) * 0.28, 0, 4.2);
+    else if (!b.owner) advance = clamp((14 - toBall) * 0.22, 0, 3.2);
+    var tx = goalX;
+    var ty = ownY + k.attackY * (1.15 + advance);
+
+    if (!b.owner) {
+      var sp = Math.hypot(b.vx, b.vy);
+      var toward = b.vy * (-k.attackY);
+      if (sp > 8 && toward > 3) {
+        var t = (ownY - b.y) / b.vy;
+        if (t > 0 && t < 1.5) {
+          var crossX = b.x + b.vx * t;
+          if (Math.abs(crossX) < P.goalW / 2 + 2) {
+            if (k.dive <= 0 && Math.random() < 0.9) {
+              k.dive = 0.62; k.diveX = clamp(crossX, -P.goalW * 0.6, P.goalW * 0.6);
+              if (FB.Audio) FB.Audio.dive();
+            }
+          }
+        }
+      }
+    }
+    if (k.dive > 0) {
+      var spd = 7 + m.diff.gk * 5;
+      var dx = k.diveX - k.x;
+      moveTo(m, k, k.x + Math.sign(dx) * 5, k.y, dt, true);
+      k.vx = Math.sign(dx) * Math.min(spd, Math.abs(dx) * 6);
+      k.x += k.vx * dt;
+      k.dir = Math.sign(dx) * Math.PI / 2 + (k.attackY < 0 ? 0 : Math.PI);
+    } else {
+      moveTo(m, k, tx, ty, dt, advance > 1);
+      k.dir = k.attackY < 0 ? Math.PI / 2 : -Math.PI / 2;
+    }
+  }
+  FB.keeperStep = keeperStep;
+
+  /* ==================================================================
+     Part 3/3 — team AI, rules, restarts
+     ================================================================== */
+  function nearestOpponent(m, p, x, y) {
+    var bx = x == null ? p.x : x, by = y == null ? p.y : y;
+    var best = null, bd = 1e9;
+    for (var i = 0; i < m.players.length; i++) {
+      var o = m.players[i];
+      if (o.team === p.team || o.isGK) continue;
+      var d = Math.hypot(o.x - bx, o.y - by);
+      if (d < bd) { bd = d; best = o; }
+    }
+    return best;
+  }
+  function pressureDist(m, p) {
+    var o = nearestOpponent(m, p);
+    return o ? Math.hypot(o.x - p.x, o.y - p.y) : 99;
+  }
+
+  function shapePoint(m, p, push) {
+    var P = m.pitch, b = m.ball, atk = p.attackY;
+    var bx = clamp(b.x, -P.w / 2, P.w / 2), by = clamp(b.y, -P.l / 2, P.l / 2);
+    var baseX = p.slot.x * P.w * 0.42;
+    var baseY = atk * p.slot.y * P.l * 0.44;
+    var tx = baseX * 0.62 + bx * 0.38;
+    var ty = baseY * 0.66 + by * 0.34 + atk * (push || 0);
+    return {
+      x: clamp(tx, -P.w / 2 + 2, P.w / 2 - 2),
+      y: clamp(ty, -P.l / 2 + 1.5, P.l / 2 - 1.5)
+    };
+  }
+
+  function teamTarget(m, p) {
+    var b = m.ball, P = m.pitch;
+    var mine = b.owner && b.owner.team === p.team;
+    var chase = m.chaser && m.chaser[p.team] === p.i;
+
+    if (!b.owner) {
+      if (chase) {
+        var lead = clamp(Math.hypot(p.x - b.x, p.y - b.y) / 11, 0, 0.55);
+        return { x: b.x + b.vx * lead, y: b.y + b.vy * lead, sprint: true };
+      }
+      var s0 = shapePoint(m, p, 0);
+      return { x: s0.x, y: s0.y, sprint: false };
+    }
+
+    if (!mine) {
+      if (chase) {
+        var o = b.owner;
+        var px = o.x - Math.cos(o.dir) * 0.35, py = o.y - Math.sin(o.dir) * 0.35;
+        return { x: px, y: py, sprint: true };
+      }
+      var s = shapePoint(m, p, 0);
+      var mark = nearestOpponent(m, p, s.x, s.y);
+      if (mark && Math.hypot(mark.x - s.x, mark.y - s.y) < 10) {
+        var ownY = -p.attackY * (P.l / 2);
+        s.x = mark.x * 0.72 + s.x * 0.28;
+        s.y = mark.y + Math.sign(ownY - mark.y) * 1.7;
+      }
+      return { x: s.x, y: s.y, sprint: chase };
+    }
+
+    // we have it: push up, spread, offer options
+    var push = p.slot.y > 0.2 ? 8 : (p.slot.y < -0.45 ? -1.5 : 3.5);
+    var sp = shapePoint(m, p, push);
+    sp.x *= 1.06;
+    var carrier = b.owner;
+    var dCar = Math.hypot(carrier.x - p.x, carrier.y - p.y);
+    if (p.slot.y < -0.4 && dCar > 22) {
+      // defenders stay compact behind the ball
+      sp.x = sp.x * 0.8 + carrier.x * 0.2;
+    }
+    return { x: sp.x, y: sp.y, sprint: p.slot.y > 0.25 && dCar < 32 };
+  }
+
+  function aiMove(m, p, dt, scale) {
+    if (p.isGK) { keeperStep(m, p, dt); return; }
+    p.slideCd = Math.max(0, (p.slideCd || 0) - dt);
+    var bb = m.ball;
+    if (bb.owner && bb.owner.team !== p.team && p.slideCd <= 0 && p.slide <= 0 && scale > 0.8) {
+      var dd = Math.hypot(bb.owner.x - p.x, bb.owner.y - p.y);
+      if (dd < 2.1 && Math.random() < m.diff.tackle * dt * 1.8) {
+        p.dir = Math.atan2(bb.owner.y - p.y, bb.owner.x - p.x);
+        startSlide(m, p);
+        p.slideCd = 2.6;
+      }
+    }
+    var t = teamTarget(m, p);
+    moveTo(m, p, t.x, t.y, dt, !!t.sprint && scale > 0.8);
+  }
+
+  function carrierMove(m, p, dt) {
+    var P = m.pitch, b = m.ball;
+    var goalY = p.attackY * (P.l / 2);
+    var dGoal = Math.hypot(p.x, goalY - p.y);
+    var press = pressureDist(m, p);
+    var shootRange = m.fmt === 11 ? 25 : 21;
+    p.think -= dt;
+
+    if (p.think <= 0) {
+      p.think = m.diff.think * rand(0.75, 1.3);
+      if (dGoal < shootRange && press > 1.6 && Math.random() < m.diff.shoot * (1.15 - dGoal / shootRange * 0.6)) {
+        doShoot(m, p, rand(0.5, 1), rand(-0.35, 0.35));
+        return;
+      }
+      var res = bestTarget(m, p, 0, 0, false);
+      var needPass = press < 2.6 || res.score > 1.4;
+      if (res.target && needPass && Math.random() < m.diff.pass) {
+        doPass(m, p, 0, 0, false);
+        return;
+      }
+      if (res.target && res.score > 0.6 && Math.random() < 0.18) { doPass(m, p, 0, 0, true); return; }
+      if (press < 1.2 && Math.random() < 0.5) {
+        // under pressure: clear it upfield
+        kick(m, p, rand(-0.25, 0.25), p.attackY, 24, 6);
+        return;
+      }
+    }
+
+    var n = norm(0 - p.x, goalY - p.y);
+    var ax = n.x, ay = n.y;
+    var opp = nearestOpponent(m, p);
+    if (opp) {
+      var ox = p.x - opp.x, oy = p.y - opp.y, od = Math.hypot(ox, oy) || 1;
+      var w = clamp((4 - od) / 4, 0, 1) * 1.7;
+      ax += (ox / od) * w; ay += (oy / od) * w;
+    }
+    if (Math.abs(p.x) > P.w / 2 - 4) ax += -Math.sign(p.x) * 1.6;
+    moveTo(m, p, p.x + ax * 6, p.y + ay * 6, dt, press > 2.4 && p.stamina > 0.15);
+  }
+
+  function assignChasers(m) {
+    var b = m.ball;
+    if (!m.chaser) m.chaser = [-1, -1];
+    for (var t = 0; t < 2; t++) {
+      var best = null, bd = 1e9;
+      for (var i = 0; i < m.players.length; i++) {
+        var p = m.players[i];
+        if (p.team !== t || p.isGK) continue;
+        if (b.owner === p) { best = p; bd = -1; break; }
+        var d = Math.hypot(p.x - b.x, p.y - b.y);
+        var pen = Math.hypot(p.x - p.slot.x * m.pitch.w * 0.42, p.y - p.attackY * p.slot.y * m.pitch.l * 0.44) * 0.10;
+        if (d + pen < bd) { bd = d + pen; best = p; }
+      }
+      m.chaser[t] = best ? best.i : -1;
+    }
+  }
+
+  /* ---------------- rules ---------------- */
+  function checkRules(m, dt) {
+    m.assign = (m.assign || 0) - dt;
+    if (m.assign <= 0) { assignChasers(m); m.assign = 0.14; }
+    if (!m.chaser) assignChasers(m);
+
+    var b = m.ball, P = m.pitch;
+
+    // posts
+    if (Math.abs(b.y) > P.l / 2 - 0.15) {
+      var ax = Math.abs(b.x);
+      if (ax > P.goalW / 2 - 0.16 && ax < P.goalW / 2 + 0.3 && b.z < 2.5) {
+        if (b.y * Math.sign(b.y) > P.l / 2 - 0.16) {
+          b.y = Math.sign(b.y) * (P.l / 2 - 0.2);
+          b.vy *= -0.62; b.vx *= 0.75;
+          if (FB.Audio) FB.Audio.post();
+          m.shake = Math.min(1, m.shake + 0.4);
+        }
+      }
+    }
+
+    // goals
+    if (b.y < -P.l / 2 && Math.abs(b.x) < P.goalW / 2 && b.z < 2.44) { scoreGoal(m, 1); return; }
+    if (b.y > P.l / 2 && Math.abs(b.x) < P.goalW / 2 && b.z < 2.44) { scoreGoal(m, 0); return; }
+
+    // out of play
+    if (Math.abs(b.x) > P.w / 2 + 0.1) {
+      var team = b.lastTeam === 0 ? 1 : 0;
+      if (b.lastTeam < 0) team = Math.random() < 0.5 ? 0 : 1;
+      var sx = Math.sign(b.x) * (P.w / 2 - 0.35);
+      var sy = clamp(b.y, -P.l / 2 + 2, P.l / 2 - 2);
+      restartAt(m, 'throwIn', team, sx, sy);
+      return;
+    }
+    if (Math.abs(b.y) > P.l / 2 + 0.1) {
+      var att = b.y > 0 ? 0 : 1;          // team attacking that end
+      var def = 1 - att;
+      if (b.lastTeam === def) {
+        // corner for the attacking side
+        var cx = Math.sign(b.x || 1) * (P.w / 2 - 0.4);
+        var cy = Math.sign(b.y) * (P.l / 2 - 0.4);
+        restartAt(m, 'corner', att, cx, cy);
+      } else {
+        var gy = Math.sign(b.y) * (P.l / 2 - 5.5);
+        restartAt(m, 'goalKick', def, 0, gy);
+      }
+      return;
+    }
+
+    // fouls: a sliding player who takes the man, not the ball
+    for (var i = 0; i < m.players.length; i++) {
+      var p = m.players[i];
+      if (p.slide <= 0) continue;
+      for (var j = 0; j < m.players.length; j++) {
+        var q = m.players[j];
+        if (q.team === p.team) continue;
+        if (Math.hypot(q.x - p.x, q.y - p.y) > 1.15) continue;
+        if (Math.hypot(b.x - p.x, b.y - p.y) < 1.25) continue;
+        if (Math.random() < 0.8) {
+          p.slide = 0;
+          restartAt(m, 'freeKick', q.team, q.x, q.y);
+          m.shake = Math.min(1, m.shake + 0.25);
+          if (FB.Audio) FB.Audio.whistle();
+          return;
+        }
+      }
+    }
+  }
+
+  function restartAt(m, type, team, x, y) {
+    var P = m.pitch;
+    m.state = 'restart';
+    m.timer = type === 'goalKick' ? 1.1 : 0.95;
+    m.ball.owner = null;
+    m.ball.x = clamp(x, -P.w / 2 + 0.3, P.w / 2 - 0.3);
+    m.ball.y = clamp(y, -P.l / 2 + 0.3, P.l / 2 - 0.3);
+    m.ball.vx = m.ball.vy = m.ball.vz = 0; m.ball.z = 0;
+    m.ball.lastTeam = 1 - team;
+
+    var best = null, bd = 1e9;
+    for (var i = 0; i < m.players.length; i++) {
+      var p = m.players[i];
+      if (p.team !== team) continue;
+      if (p.isGK && type !== 'goalKick') continue;
+      var d = Math.hypot(p.x - m.ball.x, p.y - m.ball.y);
+      if (d < bd) { bd = d; best = p; }
+    }
+    if (!best) {
+      for (var k = 0; k < m.players.length; k++) if (m.players[k].team === team && m.players[k].isGK) best = m.players[k];
+    }
+    if (best) {
+      var inward = type === 'throwIn' ? -Math.sign(m.ball.x || 1) : 0;
+      best.x = m.ball.x + inward * 0.9;
+      best.y = m.ball.y + (type === 'goalKick' ? -best.attackY * 1.4 : (Math.random() < 0.5 ? -0.4 : 0.4));
+      best.vx = best.vy = 0;
+      best.touchLock = 0;
+      m.restart = { type: type, team: team, player: best };
+    }
+    m.poss = team;
+    m.onEvent('restart', { type: type, team: team });
+  }
+
+  function scoreGoal(m, team) {
+    m.score[team]++;
+    m.lastGoalTeam = team;
+    m.state = 'goal';
+    m.timer = 2.9;
+    m.celebrate = 0;
+    m.shake = 1;
+    m.flash = 1;
+    m.ball.owner = null;
+    m.ball.vx *= 0.2; m.ball.vy *= 0.2;
+    if (FB.Audio) FB.Audio.goal();
+    puff(m, m.ball.x, m.ball.y, 14);
+    m.onEvent('goal', { team: team, score: m.score.slice() });
+  }
+  FB.scoreGoal = scoreGoal;
+
+  FB.startSlide = startSlide;
+})();

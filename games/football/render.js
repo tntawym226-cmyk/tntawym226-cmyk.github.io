@@ -1,0 +1,337 @@
+/* الدوري — EL DAWRY · renderer: canvas pitch, players, ball, radar. */
+(function () {
+  'use strict';
+  var FB = window.FB;
+  var TAU = Math.PI * 2;
+  var clamp = FB.clamp;
+
+  var cv = null, g = null, rd = null, rg = null;
+  var W = 0, H = 0, dpr = 1, scale = 10, viewW = 36;
+  var cam = { x: 0, y: 0 };
+  var pitchTex = null, pitchKey = '';
+  var crowdColors = ['#7C3A3A', '#8A6A3A', '#3E5C7A', '#6E6E6E', '#9A968D', '#5A2E4E', '#2F5A46', '#B9A88C'];
+
+  function mkCanvas(w, h) {
+    var c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    return c;
+  }
+
+  /* ---------------- pitch + stadium texture ---------------- */
+  function buildPitch(m) {
+    var P = m.pitch, S = 10, pad = 17;
+    var wm = P.w + pad * 2, lm = P.l + pad * 2;
+    var c = mkCanvas(Math.round(wm * S), Math.round(lm * S));
+    var x = c.getContext('2d');
+    x.translate(c.width / 2, c.height / 2);
+    x.scale(S, S);
+
+    // apron / stands
+    x.fillStyle = '#0A100E';
+    x.fillRect(-wm / 2, -lm / 2, wm, lm);
+
+    // crowd rows
+    var i, j, row, d;
+    for (var side = 0; side < 4; side++) {
+      for (row = 0; row < 5; row++) {
+        d = 5.5 + row * 2.6;
+        var step = 1.05;
+        if (side === 0 || side === 1) {
+          var yy = (side === 0 ? -1 : 1) * (P.l / 2 + d);
+          for (i = -P.w / 2 - 6; i < P.w / 2 + 6; i += step) {
+            x.fillStyle = crowdColors[(Math.random() * crowdColors.length) | 0];
+            x.globalAlpha = 0.25 + Math.random() * 0.45;
+            x.fillRect(i + Math.random() * 0.4, yy, 0.62, 0.62);
+          }
+        } else {
+          var xx = (side === 2 ? -1 : 1) * (P.w / 2 + d);
+          for (i = -P.l / 2 - 4; i < P.l / 2 + 4; i += step) {
+            x.fillStyle = crowdColors[(Math.random() * crowdColors.length) | 0];
+            x.globalAlpha = 0.25 + Math.random() * 0.45;
+            x.fillRect(xx, i + Math.random() * 0.4, 0.62, 0.62);
+          }
+        }
+      }
+    }
+    x.globalAlpha = 1;
+
+    // grass
+    var stripes = 14;
+    for (i = 0; i < stripes; i++) {
+      x.fillStyle = i % 2 ? '#1D6E3E' : '#1A6337';
+      x.fillRect(-P.w / 2, -P.l / 2 + i * (P.l / stripes), P.w, P.l / stripes + 0.02);
+    }
+    var grd = x.createLinearGradient(0, -P.l / 2, 0, P.l / 2);
+    grd.addColorStop(0, 'rgba(255,255,255,.07)');
+    grd.addColorStop(0.45, 'rgba(255,255,255,0)');
+    grd.addColorStop(1, 'rgba(0,0,0,.12)');
+    x.fillStyle = grd;
+    x.fillRect(-P.w / 2, -P.l / 2, P.w, P.l);
+
+    // markings
+    x.strokeStyle = 'rgba(244,241,234,.66)';
+    x.lineWidth = 0.15;
+    x.lineJoin = 'round';
+    function line(x1, y1, x2, y2) { x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); }
+    function rect(cx, cy, rw, rh) { x.beginPath(); x.rect(cx - rw / 2, cy - rh / 2, rw, rh); x.stroke(); }
+
+    rect(0, 0, P.w, P.l);
+    line(-P.w / 2, 0, P.w / 2, 0);
+    x.beginPath(); x.arc(0, 0, P.r, 0, TAU); x.stroke();
+    x.beginPath(); x.arc(0, 0, 0.22, 0, TAU); x.fillStyle = 'rgba(244,241,234,.66)'; x.fill();
+
+    // boxes, spots, arcs, corners (both ends)
+    [-1, 1].forEach(function (sgn) {
+      var gl = sgn * P.l / 2;
+      rect(0, gl - sgn * P.boxD / 2, P.boxW, P.boxD);
+      rect(0, gl - sgn * P.sixD / 2, P.sixW, P.sixD);
+      x.beginPath(); x.arc(0, gl - sgn * P.spot, 0.22, 0, TAU); x.fill();
+      x.beginPath();
+      x.arc(0, gl - sgn * P.spot, P.r, sgn > 0 ? Math.PI : 0, sgn > 0 ? TAU : Math.PI);
+      x.stroke();
+      x.beginPath(); x.arc(-P.w / 2, gl, 1, 0, TAU); x.stroke();
+      x.beginPath(); x.arc(P.w / 2, gl, 1, 0, TAU); x.stroke();
+    });
+
+    // goals
+    [-1, 1].forEach(function (sgn) {
+      var gl = sgn * P.l / 2;
+      var depth = P.goalD;
+      x.fillStyle = 'rgba(8,14,12,.55)';
+      x.fillRect(-P.goalW / 2, sgn > 0 ? gl : gl - depth, P.goalW, depth);
+      x.strokeStyle = 'rgba(244,241,234,.34)';
+      x.lineWidth = 0.06;
+      for (var k = 1; k < 6; k++) {
+        var nx = -P.goalW / 2 + (P.goalW / 6) * k;
+        line(nx, gl, nx, gl + sgn * depth);
+      }
+      for (var k2 = 1; k2 < 3; k2++) {
+        var ny = gl + sgn * (depth / 3) * k2;
+        line(-P.goalW / 2, ny, P.goalW / 2, ny);
+      }
+      x.strokeStyle = 'rgba(244,241,234,.9)';
+      x.lineWidth = 0.14;
+      line(-P.goalW / 2, gl, -P.goalW / 2, gl + sgn * depth);
+      line(P.goalW / 2, gl, P.goalW / 2, gl + sgn * depth);
+      line(-P.goalW / 2, gl + sgn * depth, P.goalW / 2, gl + sgn * depth);
+    });
+
+    return { canvas: c, wm: wm, lm: lm };
+  }
+
+  /* ---------------- setup ---------------- */
+  function init(canvas, radarCanvas) {
+    cv = canvas; g = cv.getContext('2d');
+    rd = radarCanvas; rg = rd.getContext('2d');
+    resize();
+  }
+
+  function resize() {
+    if (!cv) return;
+    var r = cv.getBoundingClientRect();
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = Math.max(1, r.width); H = Math.max(1, r.height);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  }
+
+  function ensureTex(m) {
+    var key = m.fmt + ':' + m.pitch.w + 'x' + m.pitch.l;
+    if (pitchKey !== key || !pitchTex) {
+      pitchTex = buildPitch(m);
+      pitchKey = key;
+    }
+  }
+
+  function updateCamera(m, dt) {
+    var aspect = W / H;
+    var base = m.fmt === 11 ? 35 : 30;
+    viewW = aspect > 1 ? Math.min(78, base * aspect * 1.15) : base;
+    scale = W / viewW;
+    var P = m.pitch;
+    var viewH = H / scale;
+    var b = m.ball;
+    var tx = b.x + b.vx * 0.10;
+    var ty = b.y + b.vy * 0.10;
+    var limX = Math.max(0, P.w / 2 + 8 - viewW / 2);
+    var limY = Math.max(0, P.l / 2 + 8 - viewH / 2);
+    tx = clamp(tx, -limX, limX);
+    ty = clamp(ty, -limY, limY);
+    if (!m._camInit) { cam.x = tx; cam.y = ty; m._camInit = true; }
+    var k = Math.min(1, dt * 5.5);
+    cam.x += (tx - cam.x) * k;
+    cam.y += (ty - cam.y) * k;
+  }
+
+  FB.Renderer = { init: init, resize: resize };
+
+  function minuteOf(m) {
+    var played = ((m.half - 1) * 45) + (m.clock / m.halfLen) * 45;
+    return Math.min(95, Math.max(1, Math.floor(played) + 1));
+  }
+
+  function drawPlayer(g, p, m) {
+    if (p.slide > 0) {
+      g.save(); g.translate(p.x, p.y); g.rotate(p.dir);
+      g.fillStyle = p.c1;
+      g.beginPath(); g.ellipse(0, 0, 0.9, 0.44, 0, 0, TAU); g.fill();
+      g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 0.08; g.stroke();
+      g.fillStyle = 'rgba(255,255,255,.75)';
+      g.beginPath(); g.arc(0.7, 0, 0.16, 0, TAU); g.fill();
+      g.restore();
+    } else if (p.isGK && p.dive > 0) {
+      g.save(); g.translate(p.x, p.y); g.rotate(p.diveX >= p.x ? 0 : Math.PI);
+      g.fillStyle = p.c1;
+      g.beginPath(); g.ellipse(0, 0, 0.78, 0.44, 0, 0, TAU); g.fill();
+      g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 0.08; g.stroke();
+      g.restore();
+    } else {
+      g.beginPath(); g.arc(p.x, p.y, 0.52, 0, TAU);
+      g.fillStyle = p.c1; g.fill();
+      g.lineWidth = 0.09; g.strokeStyle = 'rgba(0,0,0,.42)'; g.stroke();
+      g.beginPath(); g.arc(p.x, p.y, 0.40, p.dir + 2.0, p.dir + 4.3);
+      g.strokeStyle = p.c2; g.lineWidth = 0.22; g.stroke();
+      g.beginPath();
+      g.arc(p.x + Math.cos(p.dir) * 0.26, p.y + Math.sin(p.dir) * 0.26, 0.17, 0, TAU);
+      g.fillStyle = 'rgba(255,255,255,.92)'; g.fill();
+    }
+    if (p === m.ctrl) {
+      g.beginPath(); g.arc(p.x, p.y, 0.80, 0, TAU);
+      g.strokeStyle = 'rgba(227,168,87,.95)'; g.lineWidth = 0.10; g.stroke();
+      g.beginPath(); g.arc(p.x, p.y, 1.02, 0, TAU);
+      g.strokeStyle = 'rgba(227,168,87,.20)'; g.lineWidth = 0.16; g.stroke();
+    }
+  }
+
+  function drawEntities(g, m) {
+    var i, p, b = m.ball;
+    g.fillStyle = 'rgba(0,0,0,.26)';
+    for (i = 0; i < m.players.length; i++) {
+      p = m.players[i];
+      g.beginPath(); g.ellipse(p.x + 0.14, p.y + 0.30, 0.58, 0.32, 0, 0, TAU); g.fill();
+    }
+    var z = b.z;
+    g.fillStyle = 'rgba(0,0,0,.32)';
+    g.beginPath();
+    g.ellipse(b.x + 0.1, b.y + 0.24 + z * 0.10, 0.34 * (1 + z * 0.05), 0.22 * (1 + z * 0.05), 0, 0, TAU);
+    g.fill();
+
+    for (i = 0; i < m.players.length; i++) drawPlayer(g, m.players[i], m);
+
+    var by = b.y - z * 0.55;
+    g.beginPath(); g.arc(b.x, by, 0.34, 0, TAU);
+    g.fillStyle = '#F8F6F0'; g.fill();
+    g.strokeStyle = 'rgba(0,0,0,.38)'; g.lineWidth = 0.05; g.stroke();
+    g.fillStyle = 'rgba(22,22,24,.72)';
+    for (var k = 0; k < 3; k++) {
+      var a = b.spin * 0.7 + k * TAU / 3;
+      g.beginPath(); g.arc(b.x + Math.cos(a) * 0.15, by + Math.sin(a) * 0.15, 0.072, 0, TAU); g.fill();
+    }
+
+    if (m.charge > 0.02 && m.ctrl) {
+      var c = m.ctrl;
+      g.beginPath();
+      g.arc(c.x, c.y, 0.98, -Math.PI / 2, -Math.PI / 2 + TAU * m.charge);
+      g.strokeStyle = 'rgba(227,168,87,.95)'; g.lineWidth = 0.15; g.stroke();
+    }
+  }
+
+  function drawFx(g, m) {
+    for (var i = 0; i < m.fx.length; i++) {
+      var f = m.fx[i];
+      var a = Math.max(0, f.life / f.max);
+      g.fillStyle = (f.c || 'rgba(226,239,206,') + (a * 0.45) + ')';
+      g.beginPath(); g.arc(f.x, f.y, 0.12 + (1 - a) * 0.22, 0, TAU); g.fill();
+    }
+  }
+
+  function drawNumbers(m) {
+    if (scale < 7) return;
+    var fs = Math.round(clamp(scale * 0.60, 8, 15));
+    g.font = '600 ' + fs + 'px "IBM Plex Sans Arabic", system-ui, sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (var i = 0; i < m.players.length; i++) {
+      var p = m.players[i];
+      var sx = (p.x - cam.x) * scale + W / 2;
+      var sy = (p.y - cam.y) * scale + H / 2;
+      if (sx < -20 || sx > W + 20 || sy < -20 || sy > H + 20) continue;
+      g.fillStyle = 'rgba(0,0,0,.45)';
+      g.fillText(p.num, sx + 1, sy + 1);
+      g.fillStyle = p.ink;
+      g.fillText(p.num, sx, sy);
+    }
+  }
+
+  function drawRadar(m) {
+    if (!rg) return;
+    var w = rd.width, h = rd.height, P = m.pitch;
+    rg.clearRect(0, 0, w, h);
+    var s = Math.min((w - 10) / P.w, (h - 8) / P.l);
+    rg.save();
+    rg.translate(w / 2, h / 2);
+    rg.scale(s, s);
+    rg.fillStyle = 'rgba(23,85,47,.30)';
+    rg.fillRect(-P.w / 2, -P.l / 2, P.w, P.l);
+    rg.strokeStyle = 'rgba(244,241,234,.22)';
+    rg.lineWidth = 0.9 / s;
+    rg.strokeRect(-P.w / 2, -P.l / 2, P.w, P.l);
+    rg.beginPath(); rg.moveTo(-P.w / 2, 0); rg.lineTo(P.w / 2, 0); rg.stroke();
+    for (var i = 0; i < m.players.length; i++) {
+      var p = m.players[i];
+      rg.fillStyle = p.team === 0 ? '#E3A857' : 'rgba(190,205,225,.85)';
+      rg.beginPath(); rg.arc(p.x, p.y, 1.9 / s, 0, TAU); rg.fill();
+    }
+    rg.fillStyle = '#FFFFFF';
+    rg.beginPath(); rg.arc(m.ball.x, m.ball.y, 2.1 / s, 0, TAU); rg.fill();
+    rg.restore();
+  }
+
+  var hudCache = { score: '', clock: '' };
+  function updateHud(m) {
+    var score = m.score[0] + ' - ' + m.score[1];
+    if (score !== hudCache.score) {
+      hudCache.score = score;
+      var el = document.getElementById('hudScore');
+      if (el) el.textContent = score;
+    }
+    var clk = minuteOf(m) + "'";
+    if (clk !== hudCache.clock) {
+      hudCache.clock = clk;
+      var el2 = document.getElementById('hudClock');
+      if (el2) el2.textContent = clk;
+    }
+  }
+
+  function frame(m, dt) {
+    if (!g || !m) return;
+    ensureTex(m);
+    updateCamera(m, dt);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = '#060807';
+    g.fillRect(0, 0, W, H);
+
+    var shake = m.shake || 0;
+    var sx = shake ? (Math.random() - 0.5) * shake * 7 : 0;
+    var sy = shake ? (Math.random() - 0.5) * shake * 7 : 0;
+
+    g.save();
+    g.translate(W / 2 + sx, H / 2 + sy);
+    g.scale(scale, scale);
+    g.translate(-cam.x, -cam.y);
+    g.drawImage(pitchTex.canvas, -pitchTex.wm / 2, -pitchTex.lm / 2, pitchTex.wm, pitchTex.lm);
+    drawFx(g, m);
+    drawEntities(g, m);
+    g.restore();
+
+    drawNumbers(m);
+    if (m.flash > 0) {
+      g.fillStyle = 'rgba(227,168,87,' + (m.flash * 0.16).toFixed(3) + ')';
+      g.fillRect(0, 0, W, H);
+    }
+    drawRadar(m);
+    updateHud(m);
+  }
+
+  FB.Renderer.frame = frame;
+  FB.Renderer.camera = cam;
+  FB.Renderer.metrics = function () { return { scale: scale, w: W, h: H, viewW: viewW }; };
+})();

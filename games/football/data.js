@@ -1,0 +1,300 @@
+/* الدوري — EL DAWRY · data: brand, clubs, squads, formations, strings.
+   RENAME IN ONE PLACE: change BRAND below (and name/short_name in
+   manifest.webmanifest, which is a static file). */
+(function () {
+  'use strict';
+  var FB = (window.FB = window.FB || {});
+
+  FB.BRAND = {
+    ar: 'الدوري',
+    en: 'EL DAWRY',
+    sub: { ar: 'كورة الدوري المصري', en: 'Egyptian league football' },
+    by: 'TANTAWE'
+  };
+
+  /* ---------------------------------------------------------------
+     Clubs. Real names, original kit colours (no crests, no logos).
+     str = 1..10, used by the AI and by simulated league results.
+     --------------------------------------------------------------- */
+  FB.TEAMS = [
+    { id: 'ahly',     ar: 'الأهلي',      en: 'Al Ahly',      sAr: 'الأهلي',    sEn: 'AHL', c1: '#C8102E', c2: '#FFFFFF', c3: '#7C0A1C', ink: '#FFFFFF', str: 10, form: '4-3-3' },
+    { id: 'zamalek',  ar: 'الزمالك',     en: 'Zamalek',      sAr: 'الزمالك',   sEn: 'ZAM', c1: '#F2F0EA', c2: '#C8102E', c3: '#CFCCC3', ink: '#1A1A1A', str: 9,  form: '4-2-3-1' },
+    { id: 'pyramids', ar: 'بيراميدز',    en: 'Pyramids FC',  sAr: 'بيراميدز',  sEn: 'PYR', c1: '#1E7FC2', c2: '#0B2E4F', c3: '#0B2E4F', ink: '#FFFFFF', str: 9,  form: '4-3-3' },
+    { id: 'ismaily',  ar: 'الإسماعيلي',  en: 'Ismaily',      sAr: 'الإسماعيلي',sEn: 'ISM', c1: '#F2C300', c2: '#141414', c3: '#B08C00', ink: '#1A1A1A', str: 7,  form: '4-4-2' },
+    { id: 'masry',    ar: 'المصري',      en: 'Al Masry',     sAr: 'المصري',    sEn: 'MAS', c1: '#0E7A4B', c2: '#FFFFFF', c3: '#095235', ink: '#FFFFFF', str: 7,  form: '4-4-2' },
+    { id: 'enppi',    ar: 'إنبي',        en: 'ENPPI',        sAr: 'إنبي',      sEn: 'ENP', c1: '#16365F', c2: '#E3A857', c3: '#0C1F38', ink: '#FFFFFF', str: 6,  form: '4-2-3-1' },
+    { id: 'ceramica', ar: 'سيراميكا',    en: 'Ceramica',     sAr: 'سيراميكا',  sEn: 'CER', c1: '#12B4C4', c2: '#FFFFFF', c3: '#0A7A86', ink: '#062A2E', str: 6,  form: '4-3-3' },
+    { id: 'ittihad',  ar: 'الاتحاد',     en: 'Al Ittihad',   sAr: 'الاتحاد',   sEn: 'ITT', c1: '#8CC63F', c2: '#1B2A1B', c3: '#5E8C24', ink: '#12200F', str: 5,  form: '3-5-2' },
+    { id: 'farco',    ar: 'فاركو',       en: 'Farco',        sAr: 'فاركو',     sEn: 'FAR', c1: '#F7941D', c2: '#141414', c3: '#B86A0C', ink: '#1A1206', str: 5,  form: '4-4-2' },
+    { id: 'bank',     ar: 'البنك الأهلي',en: 'National Bank',sAr: 'البنك',     sEn: 'NBE', c1: '#E4572E', c2: '#12263A', c3: '#A33A18', ink: '#FFFFFF', str: 5,  form: '4-4-2' }
+  ];
+
+  /* ---------------------------------------------------------------
+     Squads: invented Egyptian names, stable per club.
+     --------------------------------------------------------------- */
+  var FIRST = ['محمد', 'أحمد', 'محمود', 'كريم', 'عمر', 'يوسف', 'مصطفى', 'حسين', 'إسلام', 'شادي',
+    'طارق', 'زياد', 'مروان', 'أيمن', 'رامي', 'سيف', 'أدهم', 'بلال', 'حمزة', 'عمرو',
+    'وليد', 'هاني', 'معاذ', 'فادي', 'نادر', 'خالد', 'إبراهيم', 'عبدالله', 'يحيى', 'سامح'];
+  var LAST = ['عبد الرحمن', 'الشناوي', 'فتحي', 'السعيد', 'حمدي', 'مرسي', 'جابر', 'عادل', 'شعبان', 'صبحي',
+    'حسن', 'علي', 'سالم', 'زكي', 'رشدي', 'لطفي', 'سعيد', 'منصور', 'غالي', 'توفيق',
+    'بدوي', 'الدسوقي', 'العشري', 'الشامي', 'نجيب', 'فهمي', 'حجازي', 'سليمان', 'عوض', 'بركات'];
+  var FIRST_EN = ['Mohamed', 'Ahmed', 'Mahmoud', 'Karim', 'Omar', 'Youssef', 'Mostafa', 'Hussein', 'Islam', 'Shady',
+    'Tarek', 'Ziad', 'Marwan', 'Ayman', 'Ramy', 'Seif', 'Adham', 'Belal', 'Hamza', 'Amr',
+    'Walid', 'Hany', 'Moaz', 'Fady', 'Nader', 'Khaled', 'Ibrahim', 'Abdullah', 'Yahia', 'Sameh'];
+  var LAST_EN = ['Abdelrahman', 'El Shenawy', 'Fathy', 'El Said', 'Hamdy', 'Morsi', 'Gaber', 'Adel', 'Shaban', 'Sobhy',
+    'Hassan', 'Ali', 'Salem', 'Zaki', 'Roshdy', 'Lotfy', 'Said', 'Mansour', 'Ghali', 'Tawfik',
+    'Badawy', 'El Desouky', 'El Ashry', 'El Shamy', 'Naguib', 'Fahmy', 'Hegazy', 'Soliman', 'Awad', 'Barakat'];
+
+  function seeded(seed) {
+    var s = seed % 2147483647;
+    if (s <= 0) s += 2147483646;
+    return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+  }
+  FB.seeded = seeded;
+
+  FB.squad = function (teamIndex, count) {
+    var rnd = seeded(97 + teamIndex * 613);
+    var used = {}, out = [];
+    for (var i = 0; i < count; i++) {
+      var a, b, key, guard = 0;
+      do {
+        a = Math.floor(rnd() * FIRST.length);
+        b = Math.floor(rnd() * LAST.length);
+        key = a + ':' + b;
+        guard++;
+      } while (used[key] && guard < 200);
+      used[key] = 1;
+      out.push({
+        ar: FIRST[a] + ' ' + LAST[b],
+        en: FIRST_EN[a] + ' ' + LAST_EN[b]
+      });
+    }
+    return out;
+  };
+
+  /* ---------------------------------------------------------------
+     Formations. x: -1 (left) .. 1 (right). y: -1 own goal .. 1 opponent goal.
+     --------------------------------------------------------------- */
+  FB.FORMATIONS = {
+    11: {
+      '4-3-3': [
+        { r: 'GK', x: 0, y: -0.96 },
+        { r: 'RB', x: 0.72, y: -0.56 }, { r: 'CB', x: 0.26, y: -0.74 }, { r: 'CB', x: -0.26, y: -0.74 }, { r: 'LB', x: -0.72, y: -0.56 },
+        { r: 'DM', x: 0, y: -0.34 }, { r: 'CM', x: 0.42, y: -0.10 }, { r: 'CM', x: -0.42, y: -0.10 },
+        { r: 'RW', x: 0.78, y: 0.42 }, { r: 'ST', x: 0, y: 0.60 }, { r: 'LW', x: -0.78, y: 0.42 }
+      ],
+      '4-4-2': [
+        { r: 'GK', x: 0, y: -0.96 },
+        { r: 'RB', x: 0.72, y: -0.56 }, { r: 'CB', x: 0.26, y: -0.74 }, { r: 'CB', x: -0.26, y: -0.74 }, { r: 'LB', x: -0.72, y: -0.56 },
+        { r: 'RM', x: 0.74, y: -0.04 }, { r: 'CM', x: 0.25, y: -0.16 }, { r: 'CM', x: -0.25, y: -0.16 }, { r: 'LM', x: -0.74, y: -0.04 },
+        { r: 'ST', x: 0.20, y: 0.56 }, { r: 'ST', x: -0.20, y: 0.56 }
+      ],
+      '4-2-3-1': [
+        { r: 'GK', x: 0, y: -0.96 },
+        { r: 'RB', x: 0.72, y: -0.56 }, { r: 'CB', x: 0.26, y: -0.74 }, { r: 'CB', x: -0.26, y: -0.74 }, { r: 'LB', x: -0.72, y: -0.56 },
+        { r: 'DM', x: 0.20, y: -0.36 }, { r: 'DM', x: -0.20, y: -0.36 },
+        { r: 'RW', x: 0.70, y: 0.16 }, { r: 'AM', x: 0, y: 0.14 }, { r: 'LW', x: -0.70, y: 0.16 },
+        { r: 'ST', x: 0, y: 0.60 }
+      ],
+      '3-5-2': [
+        { r: 'GK', x: 0, y: -0.96 },
+        { r: 'CB', x: 0.50, y: -0.72 }, { r: 'CB', x: 0, y: -0.78 }, { r: 'CB', x: -0.50, y: -0.72 },
+        { r: 'RM', x: 0.84, y: -0.10 }, { r: 'CM', x: 0.38, y: -0.16 }, { r: 'DM', x: 0, y: -0.30 }, { r: 'CM', x: -0.38, y: -0.16 }, { r: 'LM', x: -0.84, y: -0.10 },
+        { r: 'ST', x: 0.20, y: 0.56 }, { r: 'ST', x: -0.20, y: 0.56 }
+      ]
+    },
+    7: {
+      '3-2-1': [
+        { r: 'GK', x: 0, y: -0.94 },
+        { r: 'CB', x: 0.50, y: -0.64 }, { r: 'CB', x: 0, y: -0.74 }, { r: 'CB', x: -0.50, y: -0.64 },
+        { r: 'CM', x: 0.42, y: -0.08 }, { r: 'CM', x: -0.42, y: -0.08 },
+        { r: 'ST', x: 0, y: 0.52 }
+      ],
+      '2-3-1': [
+        { r: 'GK', x: 0, y: -0.94 },
+        { r: 'CB', x: 0.30, y: -0.72 }, { r: 'CB', x: -0.30, y: -0.72 },
+        { r: 'RM', x: 0.78, y: -0.06 }, { r: 'CM', x: 0, y: -0.16 }, { r: 'LM', x: -0.78, y: -0.06 },
+        { r: 'ST', x: 0, y: 0.52 }
+      ]
+    }
+  };
+
+  /* ---------------------------------------------------------------
+     Strings
+     --------------------------------------------------------------- */
+  FB.I18N = {
+    ar: {
+      brandSub: 'كورة الدوري المصري',
+      eyebrow: 'ماتش كورة',
+      heroSub: 'العب بفرق الدوري المصري: تمرير، تسديد بقوة، وجري من غير ما تقف. على الموبايل باللمس، وعلى الكمبيوتر بالكيبورد.',
+      modeQuick: 'ماتش سريع',
+      modeLeague: 'الدوري',
+      pickTeam: 'اختار فريقك',
+      pickOpp: 'الخصم',
+      leagueTitle: 'الدوري',
+      viewTable: 'شوف الترتيب',
+      format: 'الماتش',
+      format11: '١١ ضد ١١',
+      format7: '٧ ضد ٧',
+      difficulty: 'الصعوبة',
+      diffEasy: 'سهل',
+      diffNormal: 'عادي',
+      diffHard: 'صعب',
+      diffPro: 'محترف',
+      halfLen: 'مدة الشوط',
+      half2: 'دقيقتين',
+      half3: '٣ دقايق',
+      half5: '٥ دقايق',
+      sound: 'الصوت',
+      kickOff: 'ابدأ الماتش',
+      continueLeague: 'كمّل الدوري',
+      hintTitle: 'التحكم',
+      hintTouch: 'على الموبايل: الجويستيك للحركة، تمرير، تسديد (اضغط وامسك للقوة)، جري، والتحام.',
+      hintKeys: 'على الكمبيوتر: الأسهم أو WASD للحركة، مسافة أو J للتمرير، K أو X للتسديد (امسك للقوة)، Shift للجري، L أو C للالتحام.',
+      fineprint: 'أسماء الفرق حقيقية، والأطقم والقمصان من تصميمنا. اللعبة شغالة وبتتحسن.',
+      btnPass: 'تمرير',
+      btnShoot: 'تسديد',
+      btnSprint: 'جري',
+      btnTackle: 'التحام',
+      paused: 'اللعبة واقفة',
+      resume: 'كمّل',
+      restart: 'من الأول',
+      quit: 'اخرج للقائمة',
+      fullTime: 'نهاية الماتش',
+      halfTime: 'نهاية الشوط الأول',
+      secondHalf: 'الشوط التاني',
+      goal: 'هدف!',
+      kickoffMsg: 'بداية الماتش',
+      throwIn: 'رمية تماس',
+      corner: 'ضربة ركنية',
+      goalKick: 'ضربة مرمى',
+      freeKick: 'ضربة حرة',
+      penalty: 'بينالتي',
+      playAgain: 'ماتش تاني',
+      backMenu: 'القائمة',
+      thTeam: 'الفريق',
+      thP: 'لعب',
+      thW: 'فاز',
+      thD: 'تعادل',
+      thL: 'خسر',
+      thGF: 'له',
+      thGA: 'عليه',
+      thPts: 'نقاط',
+      yourTeam: 'فريقك',
+      matchday: 'الجولة',
+      nextUp: 'الجاية',
+      noFixtures: 'خلصت مبارياتك في الدوري',
+      champion: 'بطل الدوري',
+      seasonOver: 'الموسم خلص',
+      newSeason: 'موسم جديد',
+      tableNote: 'الترتيب بيتحفظ على جهازك.',
+      teamNote: 'اضغط على فريق',
+      leagueNote: 'موسم كامل، ٩ جولات',
+      win: 'كسبت',
+      draw: 'تعادل',
+      loss: 'خسرت',
+      statShots: 'تسديد',
+      statOnTarget: 'على المرمى',
+      statPossession: 'استحواذ',
+      statTackles: 'التحامات',
+      statSaves: 'تصديات',
+      statPasses: 'تمريرات',
+      goals: 'أهداف',
+      kickerHome: 'على أرضك',
+      kickerAway: 'بره أرضك',
+      tapToStart: 'اضغط للبداية',
+      rateNote: 'اللعبة دي بتتطور. لو حابب حاجة معينة، قولها.'
+    },
+    en: {
+      brandSub: 'Egyptian league football',
+      eyebrow: 'Football',
+      heroSub: 'Play with the Egyptian league clubs: pass, power shots, and sprints that never stop. Touch on your phone, keyboard on desktop.',
+      modeQuick: 'Quick match',
+      modeLeague: 'League',
+      pickTeam: 'Pick your club',
+      pickOpp: 'Opponent',
+      leagueTitle: 'League',
+      viewTable: 'View table',
+      format: 'Match',
+      format11: '11 v 11',
+      format7: '7 v 7',
+      difficulty: 'Difficulty',
+      diffEasy: 'Easy',
+      diffNormal: 'Normal',
+      diffHard: 'Hard',
+      diffPro: 'Pro',
+      halfLen: 'Half length',
+      half2: '2 min',
+      half3: '3 min',
+      half5: '5 min',
+      sound: 'Sound',
+      kickOff: 'Kick off',
+      continueLeague: 'Continue league',
+      hintTitle: 'Controls',
+      hintTouch: 'On phone: joystick to move, pass, shoot (hold for power), sprint, slide tackle.',
+      hintKeys: 'On desktop: arrows or WASD to move, Space or J to pass, K or X to shoot (hold for power), Shift to sprint, L or C to slide.',
+      fineprint: 'Club names are real. Kits and badges are our own design. The game is live and getting better.',
+      btnPass: 'Pass',
+      btnShoot: 'Shoot',
+      btnSprint: 'Sprint',
+      btnTackle: 'Slide',
+      paused: 'Paused',
+      resume: 'Resume',
+      restart: 'Restart',
+      quit: 'Quit to menu',
+      fullTime: 'Full time',
+      halfTime: 'Half time',
+      secondHalf: 'Second half',
+      goal: 'GOAL!',
+      kickoffMsg: 'Kick off',
+      throwIn: 'Throw-in',
+      corner: 'Corner',
+      goalKick: 'Goal kick',
+      freeKick: 'Free kick',
+      penalty: 'Penalty',
+      playAgain: 'Play again',
+      backMenu: 'Menu',
+      thTeam: 'Club',
+      thP: 'P',
+      thW: 'W',
+      thD: 'D',
+      thL: 'L',
+      thGF: 'GF',
+      thGA: 'GA',
+      thPts: 'Pts',
+      yourTeam: 'Your club',
+      matchday: 'Matchday',
+      nextUp: 'Next',
+      noFixtures: 'No fixtures left',
+      champion: 'Champions',
+      seasonOver: 'Season over',
+      newSeason: 'New season',
+      tableNote: 'The table is saved on this device.',
+      teamNote: 'Tap a club',
+      leagueNote: 'A full season, 9 matchdays',
+      win: 'You won',
+      draw: 'Draw',
+      loss: 'You lost',
+      statShots: 'Shots',
+      statOnTarget: 'On target',
+      statPossession: 'Possession',
+      statTackles: 'Tackles',
+      statSaves: 'Saves',
+      statPasses: 'Passes',
+      goals: 'Goals',
+      kickerHome: 'At home',
+      kickerAway: 'Away',
+      tapToStart: 'Tap to start',
+      rateNote: 'This game keeps growing. Tell me what to add.'
+    }
+  };
+
+  FB.lang = 'ar';
+  FB.t = function (key) {
+    var d = FB.I18N[FB.lang] || FB.I18N.ar;
+    return (d[key] != null ? d[key] : (FB.I18N.ar[key] != null ? FB.I18N.ar[key] : key));
+  };
+  FB.name = function (team) { return FB.lang === 'en' ? team.en : team.ar; };
+  FB.shortName = function (team) { return FB.lang === 'en' ? team.sEn : team.sAr; };
+  FB.brand = function () { return FB.BRAND[FB.lang] || FB.BRAND.ar; };
+})();

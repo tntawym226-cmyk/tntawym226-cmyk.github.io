@@ -1,0 +1,565 @@
+/* الدوري — EL DAWRY · ui: menus, controls, league, storage. */
+(function () {
+  'use strict';
+  var FB = window.FB;
+  var $ = function (id) { return document.getElementById(id); };
+  var S = {
+    lang: 'ar', mode: 'quick', team: 0, opp: 1,
+    format: 11, diff: 'normal', half: 180, sound: true
+  };
+  var match = null, raf = 0, lastTs = 0, acc = 0, chargePct = -1;
+  var league = null;
+
+  /* ---------------- storage ---------------- */
+  function load() {
+    try {
+      var raw = localStorage.getItem('fbd-state-v1');
+      if (raw) {
+        var o = JSON.parse(raw);
+        for (var k in o) if (S.hasOwnProperty(k)) S[k] = o[k];
+      }
+    } catch (e) {}
+  }
+  function save() {
+    try { localStorage.setItem('fbd-state-v1', JSON.stringify(S)); } catch (e) {}
+  }
+  function loadLeague() {
+    try {
+      var raw = localStorage.getItem('fbd-league-v1');
+      if (raw) league = JSON.parse(raw);
+    } catch (e) { league = null; }
+  }
+  function saveLeague() {
+    try { localStorage.setItem('fbd-league-v1', JSON.stringify(league)); } catch (e) {}
+  }
+
+  /* ---------------- i18n ---------------- */
+  function applyLang() {
+    FB.lang = S.lang;
+    document.documentElement.lang = S.lang;
+    document.documentElement.dir = S.lang === 'en' ? 'ltr' : 'rtl';
+    var dict = FB.I18N[S.lang] || FB.I18N.ar;
+    var els = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < els.length; i++) {
+      var key = els[i].getAttribute('data-i18n');
+      if (dict[key] != null) els[i].textContent = dict[key];
+    }
+    var opts = document.querySelectorAll('[data-i18n-opt]');
+    for (var j = 0; j < opts.length; j++) {
+      var k2 = opts[j].getAttribute('data-i18n-opt');
+      if (dict[k2] != null) opts[j].textContent = dict[k2];
+    }
+    var brandEls = document.querySelectorAll('[data-brand-name]');
+    for (var b = 0; b < brandEls.length; b++) brandEls[b].textContent = FB.brand();
+    document.title = FB.brand() + (S.lang === 'en' ? ' — TANTAWE' : ' — طنطاوي');
+    var meta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+    if (meta) meta.setAttribute('content', FB.brand());
+    var btn = document.querySelectorAll('.lang-btn[data-lang]');
+    for (var q = 0; q < btn.length; q++) btn[q].classList.toggle('is-on', btn[q].getAttribute('data-lang') === S.lang);
+    try { localStorage.setItem('fbd-lang', S.lang); } catch (e) {}
+  }
+
+  /* ---------------- menus ---------------- */
+  function buildTeams() {
+    var grid = $('teamGrid');
+    grid.innerHTML = '';
+    FB.TEAMS.forEach(function (t, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'team' + (i === S.team ? ' is-on' : '');
+      b.setAttribute('data-team', i);
+      var kit = document.createElement('span');
+      kit.className = 'kit';
+      kit.style.background = 'linear-gradient(100deg,' + t.c1 + ' 0 32%,' + t.c2 + ' 32% 68%,' + t.c1 + ' 68% 100%)';
+      var nm = document.createElement('span');
+      nm.className = 'team-name';
+      var bb = document.createElement('b');
+      bb.textContent = S.lang === 'en' ? t.en : t.ar;
+      var ii = document.createElement('i');
+      ii.textContent = S.lang === 'en' ? t.sEn : '';
+      if (S.lang === 'ar') ii.textContent = '';
+      nm.appendChild(bb); nm.appendChild(ii);
+      b.appendChild(kit); b.appendChild(nm);
+      b.addEventListener('click', function () {
+        S.team = i;
+        if (S.opp === i) S.opp = (i + 1) % FB.TEAMS.length;
+        save(); buildTeams(); buildOpps();
+      });
+      grid.appendChild(b);
+    });
+    $('teamNote').textContent = S.lang === 'en' ? FB.TEAMS[S.team].en : FB.TEAMS[S.team].ar;
+  }
+
+  function buildOpps() {
+    var sel = $('optOpp');
+    sel.innerHTML = '';
+    FB.TEAMS.forEach(function (t, i) {
+      if (i === S.team) return;
+      var o = document.createElement('option');
+      o.value = i;
+      o.textContent = S.lang === 'en' ? t.en : t.ar;
+      if (i === S.opp) o.selected = true;
+      sel.appendChild(o);
+    });
+  }
+
+  function teamName(side) {
+    var t = match ? match.teams[side].club : FB.TEAMS[side === 0 ? S.team : S.opp];
+    return S.lang === 'en' ? t.en : t.ar;
+  }
+  function kitOf(side) {
+    var k = match ? match.teams[side].kit : FB.TEAMS[side === 0 ? S.team : S.opp];
+    return { c1: k.c1, c2: k.c2 };
+  }
+
+  /* ---------------- league ---------------- */
+  function makeFixtures(n) {
+    var ids = [], i;
+    for (i = 0; i < n; i++) ids.push(i);
+    var rounds = [];
+    for (var r = 0; r < n - 1; r++) {
+      var pairs = [];
+      for (i = 0; i < n / 2; i++) {
+        var a = ids[i], b = ids[n - 1 - i];
+        pairs.push(r % 2 ? [b, a] : [a, b]);
+      }
+      rounds.push(pairs);
+      ids.splice(1, 0, ids.pop());
+    }
+    return rounds;
+  }
+  function newLeague(team) {
+    var table = {};
+    FB.TEAMS.forEach(function (t) { table[t.id] = { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0 }; });
+    league = { season: 1, team: team, round: 0, table: table, fixtures: makeFixtures(FB.TEAMS.length) };
+    saveLeague();
+  }
+  function tableRows() {
+    return FB.TEAMS.map(function (t) {
+      var r = league.table[t.id];
+      return { t: t, r: r, pts: r.w * 3 + r.d, gd: r.gf - r.ga };
+    }).sort(function (a, b) {
+      return b.pts - a.pts || b.gd - a.gd || b.r.gf - a.r.gf || (a.t.id < b.t.id ? -1 : 1);
+    });
+  }
+  function recordResult(home, away, gh, ga) {
+    var a = league.table[FB.TEAMS[home].id], b = league.table[FB.TEAMS[away].id];
+    a.p++; b.p++; a.gf += gh; a.ga += ga; b.gf += ga; b.ga += gh;
+    if (gh > ga) { a.w++; b.l++; } else if (gh < ga) { b.w++; a.l++; } else { a.d++; b.d++; }
+  }
+  function pois(l) {
+    var L = Math.exp(-l), k = 0, p = 1;
+    do { k++; p *= Math.random(); } while (p > L);
+    return k - 1;
+  }
+  function simMatch(home, away) {
+    var a = FB.TEAMS[home].str, b = FB.TEAMS[away].str;
+    var ha = 1.35 + (a - b) * 0.11, hb = 1.05 + (b - a) * 0.11;
+    return [Math.min(6, pois(Math.max(0.2, ha))), Math.min(6, pois(Math.max(0.2, hb)))];
+  }
+  function userFixture(round) {
+    var pairs = league.fixtures[round] || [];
+    for (var i = 0; i < pairs.length; i++) {
+      if (pairs[i][0] === league.team || pairs[i][1] === league.team) return pairs[i];
+    }
+    return null;
+  }
+  function playLeagueRound(gh, ga) {
+    var pairs = league.fixtures[league.round] || [];
+    var mine = userFixture(league.round);
+    for (var i = 0; i < pairs.length; i++) {
+      var p = pairs[i];
+      if (mine && p === mine) recordResult(p[0], p[1], gh, ga);
+      else { var s = simMatch(p[0], p[1]); recordResult(p[0], p[1], s[0], s[1]); }
+    }
+    league.round++;
+    saveLeague();
+  }
+  function renderLeagueMini() {
+    var box = $('leagueMini');
+    box.innerHTML = '';
+    if (!league) return;
+    var rows = tableRows();
+    var myPos = 0;
+    rows.forEach(function (r, i) { if (r.t.id === FB.TEAMS[league.team].id) myPos = i + 1; });
+    var fx = userFixture(league.round);
+    var line1 = document.createElement('div');
+    line1.className = 'row';
+    line1.innerHTML = '<span>' + FB.t('matchday') + ' ' + (league.round + 1) + '</span><b>' + myPos + ' / ' + FB.TEAMS.length + '</b>';
+    box.appendChild(line1);
+    var line2 = document.createElement('div');
+    line2.className = 'row';
+    if (fx) {
+      var home = S.lang === 'en' ? FB.TEAMS[fx[0]].en : FB.TEAMS[fx[0]].ar;
+      var away = S.lang === 'en' ? FB.TEAMS[fx[1]].en : FB.TEAMS[fx[1]].ar;
+      line2.innerHTML = '<span>' + home + '</span><b>' + away + '</b>';
+    } else {
+      line2.innerHTML = '<span>' + FB.t('seasonOver') + '</span><b>' + FB.t('newSeason') + '</b>';
+    }
+    box.appendChild(line2);
+    $('leagueNote').textContent = FB.t('leagueNote');
+    $('btnPlayTxt').textContent = league.round >= league.fixtures.length ? FB.t('newSeason') : FB.t('continueLeague');
+  }
+
+  function renderTable() {
+    var body = $('tableBody');
+    body.innerHTML = '';
+    if (!league) return;
+    tableRows().forEach(function (row, i) {
+      var tr = document.createElement('tr');
+      if (row.t.id === FB.TEAMS[league.team].id) tr.className = 'is-me';
+      if (i === 0) tr.className += ' is-top';
+      tr.innerHTML = '<td class="pos">' + (i + 1) + '</td>' +
+        '<td><span class="tname"><i class="chip" style="--k1:' + row.t.c1 + ';--k2:' + row.t.c3 + '"></i>' +
+        (S.lang === 'en' ? row.t.en : row.t.ar) + '</span></td>' +
+        '<td>' + row.r.p + '</td><td>' + row.r.w + '</td><td>' + row.r.d + '</td><td>' + row.r.l + '</td>' +
+        '<td>' + row.r.gf + '</td><td>' + row.r.ga + '</td><td class="pts">' + row.pts + '</td>';
+      body.appendChild(tr);
+    });
+    $('seasonNote').textContent = FB.t('matchday') + ' ' + Math.min(league.round + 1, league.fixtures.length) + ' / ' + league.fixtures.length;
+    $('tableNote').textContent = FB.t('tableNote');
+  }
+
+  /* ---------------- screens ---------------- */
+  function show(id) {
+    var screens = document.querySelectorAll('.screen');
+    for (var i = 0; i < screens.length; i++) screens[i].classList.toggle('is-on', screens[i].id === id);
+    if (id === 's-match') {
+      FB.Renderer.resize();
+      window.scrollTo(0, 0);
+    }
+  }
+
+  var ovTimer = 0;
+  function overlay(kickerKey, title, sub, ms) {
+    var ov = $('ov');
+    $('ovKicker').textContent = kickerKey ? FB.t(kickerKey) : '';
+    $('ovTitle').textContent = title || '';
+    $('ovSub').textContent = sub || '';
+    ov.hidden = false;
+    clearTimeout(ovTimer);
+    ovTimer = setTimeout(function () { ov.hidden = true; }, ms || 1500);
+  }
+
+  /* ---------------- match ---------------- */
+  function startMatch() {
+    var oppIdx = S.opp;
+    var home = S.team, away = oppIdx, userHome = true;
+    if (S.mode === 'league' && league) {
+      var fx = userFixture(league.round);
+      if (fx) { home = fx[0]; away = fx[1]; userHome = fx[0] === S.team; }
+      if (!fx) { newLeague(S.team); return startMatch(); }
+    }
+    match = FB.createMatch({
+      home: home, away: away, format: S.format, difficulty: S.diff,
+      halfLen: S.half, mode: S.mode, onEvent: onEvent
+    });
+    match.userTeam = userHome ? 0 : 1;
+    if (!userHome) {
+      // user always controls team 0 in the engine; swap so the user is home side of the sim
+      var t0 = match.teams[0], t1 = match.teams[1];
+      match.teams[0] = t1; match.teams[1] = t0;
+      match.players.forEach(function (p) { p.team = 1 - p.team; });
+    }
+    FB.Renderer.resize();
+    $('hudHomeName').textContent = teamName(0);
+    $('hudAwayName').textContent = teamName(1);
+    var k0 = kitOf(0), k1 = kitOf(1);
+    $('hudHomeKit').style.setProperty('--k1', k0.c1);
+    $('hudHomeKit').style.setProperty('--k2', k0.c2);
+    $('hudAwayKit').style.setProperty('--k1', k1.c1);
+    $('hudAwayKit').style.setProperty('--k2', k1.c2);
+    $('pause').hidden = true;
+    show('s-match');
+    lastTs = 0; acc = 0;
+    overlay('kickoffMsg', teamName(0) + ' × ' + teamName(1), '', 1500);
+    if (FB.Audio) FB.Audio.init();
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
+
+  function onEvent(type, data) {
+    if (type === 'goal') {
+      overlay('goal', teamName(data.team), data.score[0] + ' - ' + data.score[1], 2600);
+    } else if (type === 'restart') {
+      overlay('', FB.t(data.type), '', 1100);
+    } else if (type === 'halftime') {
+      overlay('halfTime', data.score[0] + ' - ' + data.score[1], '', 2400);
+    } else if (type === 'secondHalf') {
+      overlay('secondHalf', '', '', 1200);
+    } else if (type === 'fulltime') {
+      finish(data);
+    }
+  }
+
+  function loop(ts) {
+    raf = requestAnimationFrame(loop);
+    if (!lastTs) lastTs = ts;
+    var dt = Math.min(0.1, (ts - lastTs) / 1000);
+    lastTs = ts;
+    if (match) {
+      if (!match.paused && !match.done) {
+        acc += dt;
+        var guard = 0;
+        while (acc >= 1 / 60 && guard < 5) { FB.step(match, 1 / 60); acc -= 1 / 60; guard++; }
+        if (guard >= 5) acc = 0;
+      }
+      FB.Renderer.frame(match, dt);
+      var pct = Math.round((match.charge || 0) * 100);
+      if (pct !== chargePct) {
+        chargePct = pct;
+        var ch = $('charge');
+        if (ch) ch.style.height = pct + '%';
+      }
+    }
+  }
+
+  function finish(res) {
+    var mine = 0, theirs = 1;
+    var gh = res.score[0], ga = res.score[1];
+    $('resScore').textContent = gh + ' - ' + ga;
+    $('resHomeName').textContent = teamName(0);
+    $('resAwayName').textContent = teamName(1);
+    var k0 = kitOf(0), k1 = kitOf(1);
+    $('resHomeKit').style.setProperty('--k1', k0.c1);
+    $('resHomeKit').style.setProperty('--k2', k0.c2);
+    $('resAwayKit').style.setProperty('--k1', k1.c1);
+    $('resAwayKit').style.setProperty('--k2', k1.c2);
+    var line = gh > ga ? FB.t('win') : (gh === ga ? FB.t('draw') : FB.t('loss'));
+    $('resLine').textContent = line;
+    var st = res.stats;
+    var poss = st.possFrames[0] + st.possFrames[1];
+    var possPct = poss > 0 ? Math.round(st.possFrames[0] / poss * 100) : 50;
+    var stats = [
+      [FB.t('statShots'), st.shots[0] + ' / ' + st.shots[1]],
+      [FB.t('statOnTarget'), st.onTarget[0] + ' / ' + st.onTarget[1]],
+      [FB.t('statPossession'), possPct + '%'],
+      [FB.t('statSaves'), st.saves[0] + ' / ' + st.saves[1]]
+    ];
+    $('resStats').innerHTML = stats.map(function (s) {
+      return '<div class="stat"><b>' + s[1] + '</b><span>' + s[0] + '</span></div>';
+    }).join('');
+
+    var leagueMode = S.mode === 'league' && league;
+    $('btnToTable').hidden = !leagueMode;
+    if (leagueMode) {
+      playLeagueRound(gh, ga);
+      renderLeagueMini();
+      if (league.round >= league.fixtures.length) {
+        var rows = tableRows();
+        $('resLine').textContent = FB.t('seasonOver') + ' — ' + FB.t('champion') + ': ' + (S.lang === 'en' ? rows[0].t.en : rows[0].t.ar);
+      }
+    }
+    if (FB.Audio) FB.Audio.whistle();
+    show('s-result');
+  }
+
+  /* ---------------- input ---------------- */
+  function resetInput() {
+    FB.input.x = 0; FB.input.y = 0; FB.input.sprint = false;
+    FB.input.pass = false; FB.input.tackle = false;
+    FB.input.shootHeld = false; FB.input.shootPress = false;
+  }
+
+  function bindStick() {
+    var stick = $('stick'), knob = $('knob');
+    var id = null, cx = 0, cy = 0, R = 46;
+    function setKnob(dx, dy) {
+      knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    }
+    stick.addEventListener('pointerdown', function (e) {
+      id = e.pointerId;
+      stick.setPointerCapture(id);
+      var r = stick.getBoundingClientRect();
+      cx = r.left + r.width / 2; cy = r.top + r.height / 2;
+      R = r.width * 0.36;
+      move(e);
+    });
+    function move(e) {
+      if (id === null || e.pointerId !== id) return;
+      var dx = e.clientX - cx, dy = e.clientY - cy;
+      var d = Math.hypot(dx, dy) || 1;
+      var lim = Math.min(d, R);
+      var nx = dx / d * lim, ny = dy / d * lim;
+      setKnob(nx, ny);
+      FB.input.x = nx / R;
+      FB.input.y = ny / R;
+      var m = Math.hypot(FB.input.x, FB.input.y);
+      if (m > 1) { FB.input.x /= m; FB.input.y /= m; }
+    }
+    stick.addEventListener('pointermove', move);
+    function end(e) {
+      if (e.pointerId !== id) return;
+      id = null; setKnob(0, 0);
+      FB.input.x = 0; FB.input.y = 0;
+    }
+    stick.addEventListener('pointerup', end);
+    stick.addEventListener('pointercancel', end);
+    stick.addEventListener('pointerleave', function (e) { if (id !== null && e.buttons === 0) end(e); });
+  }
+
+  function bindButtons() {
+    var btns = document.querySelectorAll('.abtn');
+    for (var i = 0; i < btns.length; i++) {
+      (function (btn) {
+        var act = btn.getAttribute('data-act');
+        btn.addEventListener('pointerdown', function (e) {
+          e.preventDefault();
+          btn.classList.add('is-down');
+          if (act === 'pass') FB.input.pass = true;
+          if (act === 'tackle') FB.input.tackle = true;
+          if (act === 'sprint') FB.input.sprint = true;
+          if (act === 'shoot') { FB.input.shootHeld = true; FB.input.shootPress = true; }
+        });
+        function up(e) {
+          btn.classList.remove('is-down');
+          if (act === 'sprint') FB.input.sprint = false;
+          if (act === 'shoot') FB.input.shootHeld = false;
+        }
+        btn.addEventListener('pointerup', up);
+        btn.addEventListener('pointercancel', up);
+        btn.addEventListener('pointerleave', up);
+      })(btns[i]);
+    }
+  }
+
+  function bindKeys() {
+    var map = {
+      ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+      KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right',
+      Space: 'pass', KeyJ: 'pass', KeyK: 'shoot', KeyX: 'shoot',
+      ShiftLeft: 'sprint', ShiftRight: 'sprint', KeyL: 'tackle', KeyC: 'tackle'
+    };
+    var held = {};
+    function sync() {
+      FB.input.x = (held.right ? 1 : 0) - (held.left ? 1 : 0);
+      FB.input.y = (held.down ? 1 : 0) - (held.up ? 1 : 0);
+      var m = Math.hypot(FB.input.x, FB.input.y);
+      if (m > 1) { FB.input.x /= m; FB.input.y /= m; }
+      FB.input.sprint = !!held.sprint;
+    }
+    window.addEventListener('keydown', function (e) {
+      var k = map[e.code];
+      if (!k) return;
+      if (match && !match.done) e.preventDefault();
+      if (k === 'pass' && !held.pass) FB.input.pass = true;
+      if (k === 'tackle' && !held.tackle) FB.input.tackle = true;
+      if (k === 'shoot' && !held.shoot) { FB.input.shootHeld = true; FB.input.shootPress = true; }
+      held[k] = true;
+      sync();
+    });
+    window.addEventListener('keyup', function (e) {
+      var k = map[e.code];
+      if (!k) return;
+      held[k] = false;
+      if (k === 'shoot') FB.input.shootHeld = false;
+      sync();
+    });
+    window.addEventListener('blur', function () { held = {}; sync(); FB.input.shootHeld = false; });
+  }
+
+  /* ---------------- boot ---------------- */
+  function bindUI() {
+    document.querySelectorAll('.lang-btn[data-lang]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        S.lang = b.getAttribute('data-lang');
+        save(); applyLang(); buildTeams(); buildOpps(); renderLeagueMini();
+        if (league) renderTable();
+      });
+    });
+    document.querySelectorAll('.mode').forEach(function (b) {
+      b.addEventListener('click', function () {
+        S.mode = b.getAttribute('data-mode');
+        document.querySelectorAll('.mode').forEach(function (x) { x.classList.toggle('is-on', x === b); });
+        $('oppBlock').hidden = S.mode === 'league';
+        $('leagueBlock').hidden = S.mode !== 'league';
+        $('btnPlayTxt').textContent = S.mode === 'league' ? FB.t('continueLeague') : FB.t('kickOff');
+        save();
+        if (S.mode === 'league') {
+          if (!league || league.team !== S.team) newLeague(S.team);
+          renderLeagueMini();
+        }
+      });
+    });
+    $('optOpp').addEventListener('change', function () { S.opp = +this.value; save(); });
+    $('optFormat').addEventListener('change', function () { S.format = +this.value; save(); });
+    $('optDiff').addEventListener('change', function () { S.diff = this.value; save(); });
+    $('optHalf').addEventListener('change', function () { S.half = +this.value; save(); });
+    $('optSound').addEventListener('click', function () {
+      S.sound = !S.sound;
+      this.classList.toggle('is-on', S.sound);
+      this.setAttribute('aria-pressed', S.sound ? 'true' : 'false');
+      if (FB.Audio) FB.Audio.setMuted(!S.sound);
+      save();
+    });
+    $('btnPlay').addEventListener('click', function () {
+      if (S.mode === 'league') {
+        if (!league || league.team !== S.team) newLeague(S.team);
+        if (league.round >= league.fixtures.length) newLeague(S.team);
+      }
+      startMatch();
+    });
+    $('btnTable').addEventListener('click', function () { renderTable(); show('s-league'); });
+    $('btnCloseTable').addEventListener('click', function () {
+      show(S.mode === 'league' && !match ? 's-menu' : 's-menu');
+    });
+    $('btnPause').addEventListener('click', function () {
+      if (!match) return;
+      match.paused = true;
+      $('pause').hidden = false;
+    });
+    $('btnResume').addEventListener('click', function () { match.paused = false; $('pause').hidden = true; lastTs = 0; });
+    $('btnRestart').addEventListener('click', function () { $('pause').hidden = true; startMatch(); });
+    $('btnQuit').addEventListener('click', function () {
+      if (match) match.paused = true;
+      $('pause').hidden = true;
+      match = null;
+      show('s-menu');
+      renderLeagueMini();
+    });
+    $('btnAgain').addEventListener('click', function () { startMatch(); });
+    $('btnToTable').addEventListener('click', function () { renderTable(); show('s-league'); });
+    $('btnToMenu').addEventListener('click', function () { match = null; show('s-menu'); renderLeagueMini(); });
+    window.addEventListener('resize', function () { FB.Renderer.resize(); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden && match && !match.done) { match.paused = true; $('pause').hidden = false; }
+    });
+  }
+
+  function boot() {
+    load();
+    try { var l = localStorage.getItem('fbd-lang'); if (l === 'en' || l === 'ar') S.lang = l; } catch (e) {}
+    loadLeague();
+    applyLang();
+    buildTeams();
+    buildOpps();
+    bindUI();
+    bindStick();
+    bindButtons();
+    bindKeys();
+    FB.Renderer.init($('cv'), $('rd'));
+    $('optFormat').value = String(S.format);
+    $('optDiff').value = S.diff;
+    $('optHalf').value = String(S.half);
+    $('optSound').classList.toggle('is-on', S.sound);
+    if (FB.Audio) FB.Audio.setMuted(!S.sound);
+    if (S.mode === 'league') {
+      document.querySelectorAll('.mode').forEach(function (x) { x.classList.toggle('is-on', x.getAttribute('data-mode') === 'league'); });
+      $('oppBlock').hidden = true;
+      $('leagueBlock').hidden = false;
+      if (!league) newLeague(S.team);
+      renderLeagueMini();
+    }
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      });
+    }
+    document.addEventListener('pointerdown', function once() {
+      if (FB.Audio) FB.Audio.init();
+      document.removeEventListener('pointerdown', once);
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
