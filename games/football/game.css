@@ -231,6 +231,7 @@ html[dir="ltr"] .select { padding-right: 32px; background-position: right 12px c
   pointer-events: none;
 }
 .hud-team { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.hud-goals { font-family: var(--display); font-size: 1.32rem; font-weight: 400; line-height: 1; font-variant-numeric: tabular-nums; }
 .hud-team--away { justify-content: flex-end; }
 .hud-name {
   font-size: .72rem; color: var(--ink-soft); white-space: nowrap;

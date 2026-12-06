@@ -311,11 +311,13 @@
 
   var hudCache = { score: '', clock: '' };
   function updateHud(m) {
-    var score = m.score[0] + ' - ' + m.score[1];
+    var score = m.score[0] + '/' + m.score[1];
     if (score !== hudCache.score) {
       hudCache.score = score;
-      var el = document.getElementById('hudScore');
-      if (el) el.textContent = score;
+      var hh = document.getElementById('hudHomeGoals');
+      var ha = document.getElementById('hudAwayGoals');
+      if (hh) hh.textContent = String(m.score[0]);
+      if (ha) ha.textContent = String(m.score[1]);
     }
     var clk = minuteOf(m) + "'";
     if (clk !== hudCache.clock) {
