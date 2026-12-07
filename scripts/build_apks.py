@@ -65,6 +65,8 @@ MANIFEST = """<?xml version="1.0" encoding="utf-8"?>
 
     <uses-sdk android:minSdkVersion="{min_sdk}" android:targetSdkVersion="{target_sdk}" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <!-- only used to look for a newer version; the game itself is inside the app -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:label="@string/app_name"
@@ -109,9 +111,11 @@ JAVA = """package __PKG__;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Message;
+import android.view.Gravity;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.webkit.WebChromeClient;
@@ -119,14 +123,26 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.TextView;
+
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 
 /** The game runs from the APK's own assets; nothing is fetched over the network. */
 public class MainActivity extends Activity {
 
     private static final String START_URL = "file:///android_asset/www/index.html";
     private static final String ASSET_PREFIX = "/android_asset/www/";
+    private static final String VERSION_URL = "__VERSION_URL__";
+    private static final int APP_VERSION_CODE = __VERSION_CODE__;
 
     private WebView web;
+    private FrameLayout root;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -191,6 +207,90 @@ public class MainActivity extends Activity {
             web.restoreState(state);
         } else {
             web.loadUrl(START_URL);
+        }
+        checkForUpdate();
+    }
+
+    /**
+     * Looks for a newer build on the site. Never blocks the game: it runs on its
+     * own thread, gives up quietly when there is no internet, and the worst case
+     * is a small banner that opens the APK link in the phone's browser.
+     */
+    private void checkForUpdate() {
+        Thread t = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                HttpURLConnection conn = null;
+                try {
+                    conn = (HttpURLConnection) new URL(VERSION_URL).openConnection();
+                    conn.setConnectTimeout(8000);
+                    conn.setReadTimeout(8000);
+                    conn.setRequestProperty("Cache-Control", "no-cache");
+                    if (conn.getResponseCode() != 200) {
+                        return;
+                    }
+                    InputStream in = conn.getInputStream();
+                    ByteArrayOutputStream out = new ByteArrayOutputStream();
+                    byte[] buf = new byte[4096];
+                    int n;
+                    while ((n = in.read(buf)) > 0) {
+                        out.write(buf, 0, n);
+                    }
+                    in.close();
+                    JSONObject json = new JSONObject(out.toString("UTF-8"));
+                    final int latest = json.optInt("versionCode", 0);
+                    final String apk = json.optString("apk", "");
+                    if (latest > APP_VERSION_CODE && apk.length() > 0) {
+                        runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                showUpdateBanner(apk);
+                            }
+                        });
+                    }
+                } catch (Throwable ignored) {
+                    // offline, or the site is unreachable: the game still plays
+                } finally {
+                    if (conn != null) {
+                        conn.disconnect();
+                    }
+                }
+            }
+        });
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private void showUpdateBanner(final String apkUrl) {
+        try {
+            if (!(web.getParent() instanceof FrameLayout)) {
+                return;
+            }
+            TextView banner = new TextView(this);
+            banner.setText("\u0641\u064a \u062a\u062d\u062f\u064a\u062b \u062c\u062f\u064a\u062f \u2014 \u0627\u0636\u063a\u0637 \u0647\u0646\u0627");
+            banner.setTextSize(15);
+            banner.setTextColor(Color.parseColor("#0A0A0B"));
+            banner.setBackgroundColor(Color.parseColor("#E8C078"));
+            banner.setGravity(Gravity.CENTER);
+            banner.setPadding(24, 22, 24, 22);
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT);
+            lp.gravity = Gravity.TOP;
+            lp.setMargins(20, 28, 20, 0);
+            banner.setLayoutParams(lp);
+            banner.setOnClickListener(new android.view.View.OnClickListener() {
+                @Override
+                public void onClick(android.view.View v) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl)));
+                    } catch (Exception ignored) {
+                        // no browser: nothing to do
+                    }
+                }
+            });
+            ((FrameLayout) web.getParent()).addView(banner);
+        } catch (Throwable ignored) {
+            // a banner is never worth breaking the game over
         }
     }
 
@@ -379,7 +479,9 @@ def build(game, ks, alias, storepass, keypass, keep=False):
         src_dir = os.path.join(proj, "src", *pkg.split("."))
         os.makedirs(src_dir)
         with open(os.path.join(src_dir, "MainActivity.java"), "w", encoding="utf-8") as f:
-            f.write(JAVA.replace("__PKG__", pkg))
+            f.write(JAVA.replace("__PKG__", pkg)
+                    .replace("__VERSION_URL__", "%s/downloads/apps/%s/version.json" % (bdz.SITE, ident))
+                    .replace("__VERSION_CODE__", str(code)))
 
         compiled = os.path.join(proj, "res.zip")
         run([AAPT2, "compile", "--dir", res, "-o", compiled])
@@ -435,6 +537,21 @@ def build(game, ks, alias, storepass, keypass, keep=False):
         m = re.search(r"SHA-256 digest: ([0-9a-f]+)", verify)
         if m:
             digest = m.group(1).upper()
+        # the manifest the installed app polls for a newer build
+        app_dir = os.path.join(DOWNLOADS, "apps", ident)
+        os.makedirs(app_dir, exist_ok=True)
+        apk_rel = game["apk"].split("downloads/", 1)[-1]
+        manifest = {
+            "versionCode": info.get("versionCode", code),
+            "versionName": info.get("versionName", version_name),
+            "apk": "%s/downloads/%s" % (bdz.SITE, apk_rel),
+            "size": os.path.getsize(out_apk),
+            "sha256": digest,
+        }
+        with open(os.path.join(app_dir, "version.json"), "w", encoding="utf-8") as f:
+            json.dump(manifest, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        log("%-12s manifest %s" % (ident, os.path.join("downloads/apps", ident, "version.json")))
         log("%-12s %-24s v%d (%s)  %5.1f MB  %d assets  perms=%s"
             % (ident, info.get("package", "?"), info.get("versionCode", 0),
                info.get("versionName", "?"), os.path.getsize(out_apk) / 1048576.0,
