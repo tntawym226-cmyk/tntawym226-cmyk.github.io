@@ -279,6 +279,32 @@
     g.restore();
   }
 
+  function drawPenalty(g, m) {
+    var pen = m.pen;
+    if (!pen || m.state !== 'penalty') return;
+    var P = m.pitch, b = m.ball;
+    var human = m.human && pen.team === m.userTeam;
+    var aim = human ? pen.aim : (pen.aiAim || 0);
+    var gx = aim * P.goalW * 0.46;
+    var power = Math.max(0.15, pen.charge || 0);
+    g.save();
+    g.setLineDash([0.8, 0.6]);
+    g.lineWidth = 0.16;
+    g.strokeStyle = 'rgba(227,168,87,' + (0.45 + power * 0.45).toFixed(2) + ')';
+    g.beginPath(); g.moveTo(b.x, b.y); g.lineTo(gx, pen.goalY); g.stroke();
+    g.setLineDash([]);
+    g.beginPath(); g.arc(gx, pen.goalY, 0.7 + power * 0.6, 0, TAU);
+    g.stroke();
+    g.beginPath(); g.arc(gx, pen.goalY, 0.24, 0, TAU);
+    g.fillStyle = 'rgba(227,168,87,.95)'; g.fill();
+    if (pen.taker) {
+      g.beginPath();
+      g.arc(pen.taker.x, pen.taker.y - 0.6, 1.0, -Math.PI / 2, -Math.PI / 2 + TAU * power);
+      g.strokeStyle = 'rgba(227,168,87,.95)'; g.lineWidth = 0.18; g.stroke();
+    }
+    g.restore();
+  }
+
   function drawEntities(g, m) {
     var i, p, b = m.ball;
     g.fillStyle = 'rgba(0,0,0,.26)';
@@ -426,6 +452,7 @@
     g.drawImage(pitchTex.canvas, -pitchTex.wm / 2, -pitchTex.lm / 2, pitchTex.wm, pitchTex.lm);
     drawFx(g, m);
     drawSetPiece(g, m);
+    drawPenalty(g, m);
     drawEntities(g, m);
     g.restore();
 

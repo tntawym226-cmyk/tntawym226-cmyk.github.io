@@ -279,7 +279,7 @@
     if (type === 'goal') {
       var sc = data.scorer; overlay('goal', teamName(data.team), data.score[0] + ' - ' + data.score[1] + (sc && sc.name ? '  ·  ' + sc.name + ' ' + sc.minute + "'" : ''), 2800);
     } else if (type === 'penalty') {
-      overlay('penaltyKick', teamName(data.team), '', 1700);
+      overlay('penaltyKick', '', teamName(data.team), 1500);
       if (FB.Audio && FB.Audio.whistle) FB.Audio.whistle();
     } else if (type === 'restart') {
       overlay('', FB.t(data.type), '', 1100);
