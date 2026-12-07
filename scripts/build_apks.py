@@ -52,9 +52,9 @@ TARGET_SDK = 34
 
 # id -> (package name, app label, screenOrientation)
 PACKAGES = {
-    "eldawry": ("com.tantawe.eldawry", "الدوري — EL DAWRY", "portrait"),
+    "eldawry": ("com.tantawe.eldawry", "الدوري — EL DAWRY", "sensorLandscape"),
     "halwa": ("com.tantawe.halwa", "حلاوة — HALWA", "portrait"),
-    "shebin-game": ("com.tantawe.shebingame", "سواقة شبين الكوم", "sensor"),
+    "shebin-game": ("com.tantawe.shebingame", "سواقة شبين الكوم", "sensorLandscape"),
 }
 
 MANIFEST = """<?xml version="1.0" encoding="utf-8"?>
