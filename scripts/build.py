@@ -247,6 +247,8 @@ def head_block(title, desc, path, image, og_type="website", jsonld=None, alt=Non
         '<link rel="alternate" hreflang="x-default" href="' + url + '">\n'
         '<link rel="alternate" type="application/rss+xml" title="TANTAWE — المقالات" href="' + SITE + '/feed.xml">\n'
         '<meta name="author" content="Mohamed Tantawe">\n'
+        '<link rel="preload" href="/fonts/alexandria-200_700-arabic.woff2" as="font" type="font/woff2" crossorigin>\n'
+        '<link rel="preload" href="/fonts/ibm-plex-sans-arabic-400-arabic.woff2" as="font" type="font/woff2" crossorigin>\n'
         '<meta name="theme-color" content="#0A0A0B">\n'
         '<meta name="color-scheme" content="dark">\n'
         '<meta property="og:type" content="' + og_type + '">\n'
