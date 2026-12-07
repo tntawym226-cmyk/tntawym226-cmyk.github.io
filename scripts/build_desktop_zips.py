@@ -287,6 +287,8 @@ SITE_README = """موقع TANTAWE — نسخة الكمبيوتر
 - لينكات يوتيوب وجيتهاب وتحميل تطبيقات الأندرويد (APK) بتفتح على النت.
 - حفظ اللعبة بيتم في المتصفح اللي بتفتح بيه الملف.
 - لو صفحة طلعت فاضية: اعمل ريفريش (F5) مرة.
+- الصفحة الرئيسية هي index.html اللي في أول فولدر. الألعاب جواها فولدرات، وكل لعبة بتفتح من start.html جوه فولدرها.
+- لو فتحت لعبة وعايز ترجع، فيه زرار «الموقع» جواها.
 """
 
 
@@ -306,7 +308,13 @@ def site_target(url, stage):
     else:
         target = path.lstrip("/")
     if not os.path.exists(os.path.join(stage, target)):
-        return None                      # not shipped here: keep the live link
+        # a game folder ships its entry as start.html, so index.html is the only
+        # one in the zip and the home page cannot be missed by double-clicking
+        alt = target[:-len("index.html")] + "start.html" if target.endswith("index.html") else None
+        if alt and os.path.exists(os.path.join(stage, alt)):
+            target = alt
+        else:
+            return None                  # not shipped here: keep the live link
     return target + suffix
 
 
@@ -434,6 +442,14 @@ def build_site():
                 else:
                     build_shebin_into(shb_src, os.path.join(root, "shebin-game"))
                 break
+
+        # One index.html only, at the root. A game opens from its own folder as
+        # start.html, so opening the wrong file inside the zip is not possible.
+        for game_dir in SITE_GAMES + ["shebin-game"]:
+            entry = os.path.join(root, game_dir, "index.html")
+            if os.path.exists(entry):
+                os.replace(entry, os.path.join(root, game_dir, "start.html"))
+                log("entry           %s/start.html" % game_dir)
 
         write_data_inline(root)
         patch_app_js(root)
