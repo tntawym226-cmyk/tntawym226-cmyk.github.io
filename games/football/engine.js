@@ -313,6 +313,12 @@
       if (p.isGK) d += 14;
       if (d < bd) { bd = d; best = p; }
     }
+    // hysteresis: stay on the current player unless another is clearly closer
+    if (m.ctrl && m.ctrl.team === 0 && !m.ctrl.isGK && best && best !== m.ctrl) {
+      var dc = Math.hypot(m.ctrl.x - b.x, m.ctrl.y - b.y);
+      if (dc < bd + 3.5 && (m.ctrlHold || 0) > 0) { m.ctrlHold -= 1 / 60; return; }
+    }
+    if (best !== m.ctrl) m.ctrlHold = 0.45;
     m.ctrl = best;
   }
 
@@ -436,8 +442,20 @@
         p = m.players[i];
         if (p.team === o.team || p.touchLock > 0) continue;
         var d = Math.hypot(p.x - b.x, p.y - b.y);
-        var reach = p.isGK ? 1.7 : (p.slide > 0 ? 1.2 : 0.82);
+        var reach = p.isGK ? 1.7 : (p.slide > 0 ? 1.35 : 0.82);
         if (d > reach) continue;
+        if (p.slide > 0 && p.slide < 0.34) {
+          // a slide that reaches the ball from the front wins it cleanly: timing, not luck
+          var fr = Math.cos(p.dir) * (b.x - p.x) + Math.sin(p.dir) * (b.y - p.y);
+          if (fr > 0.15 && Math.random() < 0.9) {
+            b.owner = null; b.last = p; b.lastTeam = p.team;
+            b.vx = Math.cos(p.dir) * 7; b.vy = Math.sin(p.dir) * 7; b.vz = 0;
+            o.touchLock = 0.4; p.touchLock = 0; m.poss = p.team;
+            puff(m, b.x, b.y, 5); m.stats.tackles[p.team]++;
+            if (FB.Audio && FB.Audio.slide) FB.Audio.slide();
+            return;
+          }
+        }
         if (o.shield > 0) continue;
         var facing = Math.cos(p.dir) * (b.x - p.x) + Math.sin(p.dir) * (b.y - p.y);
         var rate = p.isGK ? 2.4 : (p.slide > 0 ? 2.2 : (facing > 0 ? 0.45 : 0.16));
@@ -478,6 +496,16 @@
       // beaten: the ball goes past the keeper
       best.touchLock = 0.4;
       return;
+    }
+    if (!best.isGK && speed > 16 && b.z < 1.2 && !(best.teamHeavy)) {
+      // a hard ball is not glued to the foot: first touch can run away from you
+      var touch = best.team === 0 && best === m.ctrl ? 0.22 : 0.34;
+      if (Math.random() < touch * (speed - 14) / 14) {
+        b.vx *= 0.38; b.vy *= 0.38; b.last = best; b.lastTeam = best.team;
+        best.touchLock = 0.3; m.poss = best.team;
+        puff(m, b.x, b.y, 3);
+        return;
+      }
     }
     takeBall(m, best);
   }
@@ -579,6 +607,7 @@
     if (FB.Audio) FB.Audio.kick(1);
   }
   FB.doShoot = doShoot;
+  FB.bestTarget = function (m, p, ax, ay) { return bestTarget(m, p, ax, ay, false).target; };
 
   function startSlide(m, p) {
     if (p.slide > 0 || p.stamina < 0.1) return;
@@ -1013,7 +1042,7 @@
     m.ball.vx *= 0.2; m.ball.vy *= 0.2;
     if (FB.Audio) FB.Audio.goal();
     puff(m, m.ball.x, m.ball.y, 14);
-    m.onEvent('goal', { team: team, score: m.score.slice() });
+    m.onEvent('goal', { team: team, score: m.score.slice(), scorer: m.scorers[m.scorers.length - 1] });
   }
   FB.scoreGoal = scoreGoal;
 

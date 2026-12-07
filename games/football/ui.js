@@ -275,7 +275,7 @@
 
   function onEvent(type, data) {
     if (type === 'goal') {
-      overlay('goal', teamName(data.team), data.score[0] + ' - ' + data.score[1], 2600);
+      var sc = data.scorer; overlay('goal', teamName(data.team), data.score[0] + ' - ' + data.score[1] + (sc && sc.name ? '  ·  ' + sc.name + ' ' + sc.minute + "'" : ''), 2800);
     } else if (type === 'restart') {
       overlay('', FB.t(data.type), '', 1100);
     } else if (type === 'halftime') {

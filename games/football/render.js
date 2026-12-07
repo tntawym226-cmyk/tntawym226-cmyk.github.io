@@ -144,20 +144,20 @@
 
   function updateCamera(m, dt) {
     var aspect = W / H;
-    var base = m.fmt === 11 ? 29 : 26;
+    var base = m.fmt === 11 ? 22 : 20;
     viewW = aspect > 1 ? Math.min(78, base * aspect * 1.15) : base;
     scale = W / viewW;
     var P = m.pitch;
     var viewH = H / scale;
     var b = m.ball;
-    var tx = b.x + b.vx * 0.10;
-    var ty = b.y + b.vy * 0.10;
+    var tx = b.x + b.vx * 0.14;
+    var ty = b.y + b.vy * 0.14 + (m.human ? -4.5 : 0);
     var limX = Math.max(0, P.w / 2 + 8 - viewW / 2);
     var limY = Math.max(0, P.l / 2 + 8 - viewH / 2);
     tx = clamp(tx, -limX, limX);
     ty = clamp(ty, -limY, limY);
     if (!m._camInit) { cam.x = tx; cam.y = ty; m._camInit = true; }
-    var k = Math.min(1, dt * 5.5);
+    var k = Math.min(1, dt * 4.2);
     cam.x += (tx - cam.x) * k;
     cam.y += (ty - cam.y) * k;
   }
@@ -185,19 +185,19 @@
       g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 0.08; g.stroke();
       g.restore();
     } else {
-      g.beginPath(); g.arc(p.x, p.y, 0.56, 0, TAU);
+      g.beginPath(); g.arc(p.x, p.y, 0.72, 0, TAU);
       g.fillStyle = p.c1; g.fill();
       g.lineWidth = 0.09; g.strokeStyle = 'rgba(0,0,0,.42)'; g.stroke();
-      g.beginPath(); g.arc(p.x, p.y, 0.43, p.dir + 2.0, p.dir + 4.3);
-      g.strokeStyle = p.c2; g.lineWidth = 0.22; g.stroke();
+      g.beginPath(); g.arc(p.x, p.y, 0.55, p.dir + 2.0, p.dir + 4.3);
+      g.strokeStyle = p.c2; g.lineWidth = 0.28; g.stroke();
       g.beginPath();
-      g.arc(p.x + Math.cos(p.dir) * 0.26, p.y + Math.sin(p.dir) * 0.26, 0.17, 0, TAU);
+      g.arc(p.x + Math.cos(p.dir) * 0.34, p.y + Math.sin(p.dir) * 0.34, 0.2, 0, TAU);
       g.fillStyle = 'rgba(255,255,255,.92)'; g.fill();
     }
     if (p === m.ctrl) {
-      g.beginPath(); g.arc(p.x, p.y, 0.80, 0, TAU);
+      g.beginPath(); g.arc(p.x, p.y, 1.0, 0, TAU);
       g.strokeStyle = 'rgba(227,168,87,.95)'; g.lineWidth = 0.10; g.stroke();
-      g.beginPath(); g.arc(p.x, p.y, 1.02, 0, TAU);
+      g.beginPath(); g.arc(p.x, p.y, 1.25, 0, TAU);
       g.strokeStyle = 'rgba(227,168,87,.20)'; g.lineWidth = 0.16; g.stroke();
     }
   }
@@ -242,15 +242,29 @@
     for (i = 0; i < m.players.length; i++) drawPlayer(g, m.players[i], m);
 
     var by = b.y - z * 0.55;
-    g.beginPath(); g.arc(b.x, by, 0.34, 0, TAU);
+    g.beginPath(); g.arc(b.x, by, 0.46, 0, TAU);
     g.fillStyle = '#F8F6F0'; g.fill();
-    g.strokeStyle = 'rgba(0,0,0,.38)'; g.lineWidth = 0.05; g.stroke();
-    g.fillStyle = 'rgba(22,22,24,.72)';
+    g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 0.08; g.stroke();
+    g.fillStyle = 'rgba(22,22,24,.78)';
     for (var k = 0; k < 3; k++) {
       var a = b.spin * 0.7 + k * TAU / 3;
-      g.beginPath(); g.arc(b.x + Math.cos(a) * 0.15, by + Math.sin(a) * 0.15, 0.072, 0, TAU); g.fill();
+      g.beginPath(); g.arc(b.x + Math.cos(a) * 0.2, by + Math.sin(a) * 0.2, 0.1, 0, TAU); g.fill();
     }
 
+    if (m.human && m.ctrl && b.owner === m.ctrl && m.state === 'play' && FB.bestTarget) {
+      var tg = FB.bestTarget(m, m.ctrl, FB.input.x, FB.input.y);
+      if (tg) {
+        g.beginPath(); g.arc(tg.x, tg.y, 1.15, 0, TAU);
+        g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 0.12;
+        g.setLineDash([0.35, 0.3]); g.stroke(); g.setLineDash([]);
+      }
+    }
+    if (m.human && m.ctrl && m.state === 'play') {
+      var cp = m.ctrl, st = cp.stamina;
+      g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(cp.x - 0.9, cp.y - 1.75, 1.8, 0.28);
+      g.fillStyle = st > 0.3 ? 'rgba(227,168,87,.95)' : 'rgba(220,90,70,.95)';
+      g.fillRect(cp.x - 0.9, cp.y - 1.75, 1.8 * st, 0.28);
+    }
     if (m.charge > 0.02 && m.ctrl) {
       var c = m.ctrl;
       g.beginPath();
@@ -319,7 +333,7 @@
       if (hh) hh.textContent = String(m.score[0]);
       if (ha) ha.textContent = String(m.score[1]);
     }
-    var clk = minuteOf(m) + "'";
+    var clk = (m.half === 1 ? '1H  ' : '2H  ') + minuteOf(m) + "'";
     if (clk !== hudCache.clock) {
       hudCache.clock = clk;
       var el2 = document.getElementById('hudClock');

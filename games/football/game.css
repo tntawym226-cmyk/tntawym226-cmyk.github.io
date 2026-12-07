@@ -248,7 +248,7 @@ html[dir="ltr"] .select { padding-right: 32px; background-position: right 12px c
 .chip-lg { width: 18px; height: 24px; border-radius: 4px; }
 .hud-mid { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
 .hud-mid b { font-family: var(--display); font-size: 1.05rem; letter-spacing: .04em; }
-.hud-mid span { font-size: .64rem; color: var(--gold); font-variant-numeric: tabular-nums; }
+.hud-mid span { font-size: .8rem; font-weight: 600; letter-spacing: .04em; color: var(--gold); font-variant-numeric: tabular-nums; }
 .icon-btn {
   pointer-events: auto; width: 32px; height: 32px; border-radius: 9px;
   display: grid; place-items: center; color: var(--ink-soft);
