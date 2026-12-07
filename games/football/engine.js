@@ -559,9 +559,17 @@
         if (!shot.counted) { m.stats.onTarget[shot.team]++; shot.counted = true; }
         b.shotInfo = null;
         if (speed < 15) { takeBall(m, best); return; }
+        best.touchLock = 0.5;
         var away = best.x === 0 ? (Math.random() < 0.5 ? -1 : 1) : Math.sign(b.x || 1);
-        b.vx = away * speed * 0.35; b.vy = (Math.random() < 0.5 ? 1 : -1) * speed * 0.25;
-        b.vz = 2.5; b.z = 0.2;
+        if (Math.random() < 0.42) {
+          // fingertips: the ball is tipped over the bar and behind for a corner
+          b.vx = away * speed * 0.16;
+          b.vy = -best.attackY * speed * 1.1;
+          b.vz = 7; b.z = 1.2;
+        } else {
+          b.vx = away * speed * 0.35; b.vy = (Math.random() < 0.5 ? 1 : -1) * speed * 0.25;
+          b.vz = 2.5; b.z = 0.2;
+        }
         b.last = best; b.lastTeam = best.team;
         puff(m, b.x, b.y, 5);
         return;
@@ -569,6 +577,21 @@
       // beaten: the ball goes past the keeper
       best.touchLock = 0.4;
       return;
+    }
+    // a defender throws himself in front of a shot: the block can skid behind for a corner
+    if (!best.isGK && shot && shot.atGoal && shot.team !== best.team && speed > 13 && Math.abs(best.x) > P.goalW * 0.32) {
+      var ownGoalY = -best.attackY * (P.l / 2);
+      if (Math.abs(best.y - ownGoalY) < P.boxD && Math.abs(best.x) < P.boxW / 2 && Math.random() < 0.34) {
+        b.vx = (Math.random() - 0.5) * 3;
+        b.vy = -best.attackY * Math.max(8, speed * 0.6);
+        b.vz = 3.5; b.z = 1.1;
+        b.last = best; b.lastTeam = best.team;
+        best.touchLock = 0.4;
+        m.stats.tackles[best.team]++;
+        puff(m, b.x, b.y, 5);
+        if (FB.Audio && FB.Audio.thud) FB.Audio.thud();
+        return;
+      }
     }
     if (!best.isGK && speed > 16 && b.z < 1.2 && !(best.teamHeavy)) {
       // a hard ball is not glued to the foot: first touch can run away from you
@@ -1101,7 +1124,7 @@
     }
     if (Math.abs(b.y) > P.l / 2 + 0.1) {
       if (b.shotInfo && FB.Audio && FB.Audio.crowdSwell) FB.Audio.crowdSwell(0.45);
-      var att = b.y > 0 ? 0 : 1;          // team attacking that end
+      var att = b.y > 0 ? 1 : 0;          // team attacking that end (team 1 attacks +y)
       var def = 1 - att;
       if (b.lastTeam === def) {
         // corner for the attacking side
@@ -1353,7 +1376,7 @@
     if (best) {
       var inward = type === 'throwIn' ? -Math.sign(m.ball.x || 1) : 0;
       best.x = m.ball.x + inward * 0.9;
-      best.y = m.ball.y + (type === 'goalKick' ? -best.attackY * 1.4 : (Math.random() < 0.5 ? -0.4 : 0.4));
+      best.y = m.ball.y + (type === 'goalKick' ? best.attackY * 1.4 : (Math.random() < 0.5 ? -0.4 : 0.4));
       best.vx = best.vy = 0;
       best.touchLock = 0;
       m.restart = { type: type, team: team, player: best };
