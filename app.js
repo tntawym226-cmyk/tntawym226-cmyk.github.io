@@ -399,7 +399,23 @@
   }
 
   /* ---------------- articles ---------------- */
-  function visibleArticles(list) {
+  function readMins(a) {
+  var ps = (((a.body || {}).ar) || []).concat(((a.body || {}).en) || []);
+  var w = 0;
+  for (var i = 0; i < ps.length; i++) w += String(ps[i]).trim().split(/\s+/).length;
+  return Math.max(1, Math.round(w / 180));
+}
+function arNum(n) {
+  return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; });
+}
+function readLabel(a) {
+  var m = readMins(a);
+  if (m <= 1) return { ar: "قراءة دقيقة", en: "1 min read" };
+  if (m === 2) return { ar: "قراءة دقيقتين", en: "2 min read" };
+  if (m <= 10) return { ar: "قراءة " + arNum(m) + " دقايق", en: m + " min read" };
+  return { ar: "قراءة " + arNum(m) + " دقيقة", en: m + " min read" };
+}
+function visibleArticles(list) {
     var today = todayISO();
     return (list || [])
       .filter(function (a) { return a && a.date && a.date <= today; })
@@ -424,6 +440,8 @@
                 '<span class="art-cat">' + bi(cat.ar, cat.en, "span") + "</span>" +
                 '<span class="art-sep" aria-hidden="true">·</span>' +
                 dateSpans(a.date) +
+                '<span class="art-sep" aria-hidden="true">·</span>' +
+                '<span class="art-mins">' + bi(readLabel(a).ar, readLabel(a).en, "span") + "</span>" +
               "</span>" +
               '<h3 class="art-title">' + bi(a.title.ar, a.title.en, "span") + "</h3>" +
               '<p class="art-sum">' + bi(a.summary.ar, a.summary.en, "span") + "</p>" +
@@ -459,6 +477,8 @@
               '<span class="art-cat">' + bi(cat.ar, cat.en, "span") + "</span>" +
               '<span class="art-sep" aria-hidden="true">·</span>' +
               dateSpans(a.date) +
+            '<span class="art-sep" aria-hidden="true">·</span>' +
+            '<span class="art-mins">' + bi(readLabel(a).ar, readLabel(a).en, "span") + "</span>" +
             "</span>" +
             '<h3 class="art-title">' + bi(a.title.ar, a.title.en, "span") + "</h3>" +
             '<p class="art-sum">' + bi(a.summary.ar, a.summary.en, "span") + "</p>" +

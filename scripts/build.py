@@ -245,6 +245,7 @@ def head_block(title, desc, path, image, og_type="website", jsonld=None, alt=Non
         '<link rel="alternate" hreflang="ar" href="' + url + '">\n'
         '<link rel="alternate" hreflang="en" href="' + url + '?lang=en">\n'
         '<link rel="alternate" hreflang="x-default" href="' + url + '">\n'
+        '<link rel="alternate" type="application/rss+xml" title="TANTAWE — المقالات" href="' + SITE + '/feed.xml">\n'
         '<meta name="author" content="Mohamed Tantawe">\n'
         '<meta name="theme-color" content="#0A0A0B">\n'
         '<meta name="color-scheme" content="dark">\n'
@@ -285,10 +286,64 @@ def patch_head(page, title, desc, path, image, og_type="website", jsonld=None, a
     write(page, new)
 
 
+def ar_read(n):
+    """Arabic reading-time phrase: 1 -> قراءة دقيقة, 2 -> قراءة دقيقتين, 3-10 -> قراءة N دقايق."""
+    if n <= 1:
+        return "قراءة دقيقة"
+    if n == 2:
+        return "قراءة دقيقتين"
+    if n <= 10:
+        return "قراءة " + str(n).translate(AR_DIGITS) + " دقايق"
+    return "قراءة " + str(n).translate(AR_DIGITS) + " دقيقة"
+
+
+def reading_minutes(paragraphs):
+    words = sum(len(re.findall(r"\S+", p)) for p in (paragraphs or []))
+    return max(1, int(round(words / 180.0))) if words else 1
+
+
+def rfc822(iso_date):
+    d = datetime.date.fromisoformat(iso_date)
+    dt = datetime.datetime(d.year, d.month, d.day, 9, 0,
+                           tzinfo=datetime.timezone(datetime.timedelta(hours=2)))
+    return dt.strftime("%a, %d %b %Y %H:%M:%S +0200")
+
+
+def build_feed(articles):
+    items = []
+    for a in articles[:30]:
+        t_ar = a["title"].get("ar") or a["title"].get("en") or ""
+        s_ar = a["summary"].get("ar") or a["summary"].get("en") or ""
+        url = SITE + "/" + page_name(a["id"])
+        cat = CATS.get(a.get("category"), {"ar": a.get("category") or "", "en": ""})["ar"]
+        items.append("    <item>\n"
+                     "      <title>" + e(t_ar) + "</title>\n"
+                     "      <link>" + url + "</link>\n"
+                     '      <guid isPermaLink="true">' + url + "</guid>\n"
+                     "      <pubDate>" + rfc822(a["date"]) + "</pubDate>\n"
+                     "      <category>" + e(cat) + "</category>\n"
+                     "      <description>" + e(s_ar) + "</description>\n"
+                     "    </item>")
+    last = rfc822(articles[0]["date"]) if articles else rfc822(TODAY)
+    feed = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n'
+            "  <channel>\n"
+            "    <title>TANTAWE — المقالات</title>\n"
+            "    <link>" + SITE + "/articles.html</link>\n"
+            '    <atom:link href="' + SITE + '/feed.xml" rel="self" type="application/rss+xml"/>\n'
+            "    <description>أخبار ورياضة وعالمي — مقالات قصيرة ومباشرة من محمد طنطاوي.</description>\n"
+            "    <language>ar</language>\n"
+            "    <lastBuildDate>" + last + "</lastBuildDate>\n"
+            + "\n".join(items) + "\n"
+            "  </channel>\n</rss>\n")
+    write("feed.xml", feed)
+    print("feed.xml", len(items), "items")
+
+
 # --------------------------------------------------------------------------- #
 # static article pages
 # --------------------------------------------------------------------------- #
-def article_page(template, a, cards):
+def article_page(template, a, cards, articles):
     cat = CATS.get(a.get("category"), {"ar": a.get("category") or "", "en": a.get("category") or ""})
     page = page_name(a["id"])
     url = SITE + "/" + page
@@ -317,6 +372,51 @@ def article_page(template, a, cards):
         "author": PERSON,
         "publisher": {"@type": "Organization", "name": "TANTAWE", "url": SITE + "/"},
     }
+    breadcrumb = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "TANTAWE", "item": SITE + "/"},
+        {"@type": "ListItem", "position": 2, "name": "المقالات", "item": SITE + "/articles.html"},
+        {"@type": "ListItem", "position": 3, "name": t_ar, "item": url}]}
+    ld = {"@context": "https://schema.org", "@graph": [ld, breadcrumb]}
+    mins = reading_minutes(body_ar_list)
+
+    def art_title(x):
+        ta = x["title"].get("ar") or x["title"].get("en") or ""
+        return ta, (x["title"].get("en") or ta)
+
+    def pager_item(x, k_ar, k_en, cls):
+        ta, te = art_title(x)
+        return ('<a class="pager-link ' + cls + '" href="' + page_name(x["id"]) + '">'
+                '<span class="pager-kicker"><span data-l="ar">' + k_ar + '</span>'
+                '<span data-l="en">' + k_en + '</span></span>'
+                '<span class="pager-title"><span data-l="ar">' + e(ta) + '</span>'
+                '<span data-l="en">' + e(te) + '</span></span></a>')
+
+    pos = next((i for i, x in enumerate(articles) if x["id"] == a["id"]), None)
+    newer = articles[pos - 1] if pos not in (None, 0) else None
+    older = articles[pos + 1] if pos is not None and pos + 1 < len(articles) else None
+    pager = "".join([
+        pager_item(newer, "أحدث مقال", "Newer article", "pager-newer") if newer else "",
+        pager_item(older, "أقدم مقال", "Older article", "pager-older") if older else ""])
+    pager_html = ('<nav class="art-pager" aria-label="مقالات تانية">' + pager + "</nav>\n") if pager else ""
+
+    rel = [x for x in articles if x.get("category") == a.get("category") and x["id"] != a["id"]][:2]
+    related_html = ""
+    if rel:
+        rows = []
+        for x in rel:
+            ta, te = art_title(x)
+            c = CATS.get(x.get("category"), {"ar": x.get("category") or "", "en": ""})
+            rows.append('<a class="rel-item" href="' + page_name(x["id"]) + '">'
+                        '<span class="rel-cat"><span data-l="ar">' + e(c["ar"]) + '</span>'
+                        '<span data-l="en">' + e(c["en"]) + '</span></span>'
+                        '<span class="rel-title"><span data-l="ar">' + e(ta) + '</span>'
+                        '<span data-l="en">' + e(te) + '</span></span>'
+                        '<span class="rel-date"><span data-l="ar">' + e(date_ar(x["date"])) + '</span>'
+                        '<span data-l="en">' + e(date_en(x["date"])) + '</span></span></a>')
+        related_html = ('<section class="art-related"><h2 class="art-related-title">'
+                        '<span data-l="ar">اقرا كمان</span><span data-l="en">Read next</span></h2>'
+                        '<div class="rel-list">' + "".join(rows) + "</div></section>\n")
+    foot = pager_html + related_html
     src = template
     src = re.sub(r'<html lang="ar" dir="rtl"[^>]*>',
                  '<html lang="ar" dir="rtl" data-title-ar="' + e(title) +
@@ -342,7 +442,10 @@ def article_page(template, a, cards):
         '<span data-l="en">' + e(cat["en"]) + '</span></span>'
         '<span class="art-sep" aria-hidden="true">·</span>'
         '<time datetime="' + a["date"] + '" data-l="ar">' + e(date_ar(a["date"])) + '</time>'
-        '<time datetime="' + a["date"] + '" data-l="en">' + e(date_en(a["date"])) + '</time></p>\n'
+        '<time datetime="' + a["date"] + '" data-l="en">' + e(date_en(a["date"])) + '</time>'
+        '<span class="art-sep" aria-hidden="true">·</span>'
+        '<span class="art-mins"><span data-l="ar">' + ar_read(mins) +
+        '</span><span data-l="en">' + str(mins) + ' min read</span></span></p>\n'
         '      <h1 class="article-title"><span data-l="ar">' + e(t_ar) + '</span>'
         '<span data-l="en">' + e(t_en) + '</span></h1>\n'
         "    </div>\n  </div>\n  <div class=\"wrap\">\n"
@@ -350,7 +453,7 @@ def article_page(template, a, cards):
         '    <div class="prose" data-l="en">' + body_en + "</div>\n"
         '    <div class="share" data-share data-share-url="' + url +
         '" data-share-title-ar="' + e(t_ar) +
-        '" data-share-title-en="' + e(t_en) + '"></div>\n'
+        '" data-share-title-en="' + e(t_en) + '"></div>\n' + foot +
         '    <p style="padding-bottom:48px"><a class="back-link" href="articles.html">'
         '<span data-l="ar">ارجع لكل المقالات</span><span data-l="en">Back to all articles</span></a></p>\n'
         "  </div>\n</main>")
@@ -462,7 +565,9 @@ def main():
         write("article.html", art)
     template = read("article.html")
     for a in articles:
-        article_page(template, a, cards)
+        article_page(template, a, cards, articles)
+
+    build_feed(articles)
 
     # sitemap
     urls = [("/", TODAY, "1.0"), ("/games.html", TODAY, "0.9"), ("/software.html", TODAY, "0.8"),
