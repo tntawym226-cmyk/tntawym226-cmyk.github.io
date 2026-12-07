@@ -198,6 +198,11 @@
     var cd = Math.cos(p.dir), sd = Math.sin(p.dir);
     g.save();
     g.translate(p.x, p.y);
+    // contact shadow, so the player stands on the grass instead of floating over it
+    g.beginPath();
+    g.ellipse(0, 0.08, 0.82, 0.36, 0, 0, TAU);
+    g.fillStyle = 'rgba(0,0,0,.26)';
+    g.fill();
     if (p.slide > 0 || (p.isGK && p.dive > 0)) {
       var ang = p.slide > 0 ? p.dir : (p.diveX >= p.x ? 0 : Math.PI);
       g.rotate(ang);
@@ -211,12 +216,17 @@
       g.restore();
       return;
     }
-    var k = 0.88;
+    var k = 1.0;
     g.scale(k, k);
     var ph = p.run || 0;
     var amp = Math.min(1, sp / 4.2);
-    var sw = Math.sin(ph) * 0.42 * amp;
-    var lift = Math.max(0, Math.sin(ph)) * 0.2 * amp, lift2 = Math.max(0, -Math.sin(ph)) * 0.2 * amp;
+    // lean into the run, and a small bob on every stride so the body is not rigid
+    var lean = Math.min(0.10, sp * 0.016) * (cd >= 0 ? 1 : -1);
+    g.rotate(lean * 0.55);
+    var idle = Math.sin((m.clock || 0) * 2.6 + (p.i || 0)) * 0.025 * (1 - amp);
+    g.translate(0, -Math.abs(Math.sin(ph)) * 0.06 * amp - idle);
+    var sw = Math.sin(ph) * 0.52 * amp;
+    var lift = Math.max(0, Math.sin(ph)) * 0.3 * amp, lift2 = Math.max(0, -Math.sin(ph)) * 0.3 * amp;
     var shorts = p.isGK ? '#101010' : p.c2;
     var sock = p.c1;
     // legs: swing runs along the direction of travel
@@ -225,24 +235,27 @@
     var fx2 = rx - cd * sw, fy2 = -lift2 - sd * sw * 0.55;
     limb(g, lx, -1.0, fx1, fy1 - 0.1, 0.3, skin);
     limb(g, rx, -1.0, fx2, fy2 - 0.1, 0.3, skin);
-    limb(g, fx1, fy1 - 0.5, fx1, fy1 - 0.1, 0.34, sock);
-    limb(g, fx2, fy2 - 0.5, fx2, fy2 - 0.1, 0.34, sock);
+    limb(g, fx1, fy1 - 0.5, fx1 - cd * 0.1 * amp, fy1 - 0.1, 0.34, sock);
+    limb(g, fx2, fy2 - 0.5, fx2 - cd * 0.1 * amp, fy2 - 0.1, 0.34, sock);
     g.fillStyle = '#121212';
     g.beginPath(); g.ellipse(fx1 + cd * 0.08, fy1, 0.22, 0.14, 0, 0, TAU); g.fill();
     g.beginPath(); g.ellipse(fx2 + cd * 0.08, fy2, 0.22, 0.14, 0, 0, TAU); g.fill();
     // shorts
     rr(g, -0.46, -1.34, 0.92, 0.5, 0.18); g.fillStyle = shorts; g.fill();
     // arms swing opposite to the legs
-    var asw = -Math.sin(ph) * 0.4 * amp;
-    var armCol = p.c1;
-    limb(g, -0.5, -1.95, -0.62 + cd * asw, -1.18 + sd * asw * 0.4, 0.26, armCol);
-    limb(g, 0.5, -1.95, 0.62 - cd * asw, -1.18 - sd * asw * 0.4, 0.26, armCol);
+    var asw = -Math.sin(ph) * 0.5 * amp;
+    var armCol = p.isGK ? p.c1 : skin;
+    limb(g, -0.5, -1.95, -0.62 + cd * asw, -1.18 + sd * asw * 0.4, 0.24, armCol);
+    limb(g, 0.5, -1.95, 0.62 - cd * asw, -1.18 - sd * asw * 0.4, 0.24, armCol);
     g.fillStyle = p.isGK ? '#F2C300' : skin;
     g.beginPath(); g.arc(-0.62 + cd * asw, -1.12 + sd * asw * 0.4, 0.15, 0, TAU); g.fill();
     g.beginPath(); g.arc(0.62 - cd * asw, -1.12 - sd * asw * 0.4, 0.15, 0, TAU); g.fill();
     // torso with a trim stripe
     rr(g, -0.58, -2.12, 1.16, 1.0, 0.3); g.fillStyle = p.c1; g.fill();
     g.lineWidth = 0.07; g.strokeStyle = 'rgba(0,0,0,.42)'; g.stroke();
+    // short sleeves over the shoulders, so the shirt reads as a shirt and not a barrel
+    rr(g, -0.78, -2.14, 0.34, 0.46, 0.17); g.fillStyle = p.c1; g.fill(); g.stroke();
+    rr(g, 0.44, -2.14, 0.34, 0.46, 0.17); g.fillStyle = p.c1; g.fill(); g.stroke();
     g.save(); rr(g, -0.58, -2.12, 1.16, 1.0, 0.3); g.clip();
     g.fillStyle = p.c2; g.globalAlpha = p.isGK ? 0.0 : 0.95;
     g.fillRect(-0.58, -2.12, 1.16, 0.2);
