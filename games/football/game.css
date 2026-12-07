@@ -519,3 +519,9 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
   .pause-card { padding: 14px 16px; gap: 7px; }
   .setpiece-hint { top: 46px; }
 }
+@media (orientation: landscape) and (max-height: 520px) {
+  .cp-pane:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; }
+  .cp-row { border-top: 0; }
+  .cp-l { width: 120px; }
+  .overlay { background: radial-gradient(40% 30% at 50% 50%, rgba(6, 8, 7, .6), rgba(6, 8, 7, 0)); }
+}
