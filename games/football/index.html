@@ -21,7 +21,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="../../fonts.css">
-<link rel="stylesheet" href="game.css?v=16">
+<link rel="stylesheet" href="game.css?v=17">
 </head>
 <body>
 <div class="app" id="app">
@@ -114,11 +114,7 @@
         <a class="apk-dl" href="../../downloads/el-dawry-desktop.zip" download="el-dawry-desktop.zip"><span class="apk-dl-ar">نسخة الكمبيوتر</span><span class="apk-dl-en">Desktop version</span><i aria-hidden="true">↓</i></a>
       </div>
 
-      <div class="hints">
-        <p><b data-i18n="hintTitle"></b></p>
-        <p data-i18n="hintTouch"></p>
-        <p data-i18n="hintKeys"></p>
-      </div>
+      <button type="button" class="btn-ghost" id="btnControlsMenu" data-i18n="controlsBtn"></button>
       <p class="fineprint" data-i18n="fineprint"></p>
     </div>
   </section>
@@ -141,6 +137,7 @@
         <span class="hud-name" id="hudAwayName"></span>
         <i class="chip" id="hudAwayKit"></i>
       </div>
+      <button type="button" class="icon-btn icon-btn--help" id="btnHelp" aria-label="controls">?</button>
       <button type="button" class="icon-btn" id="btnPause" aria-label="pause">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1"/><rect x="13.4" y="5" width="3.6" height="14" rx="1"/></svg>
       </button>
@@ -163,6 +160,11 @@
       </div>
     </div>
 
+    <div class="coach" id="coach" hidden>
+      <div class="coach-body"><span class="coach-text" id="coachText"></span><span class="coach-keys" id="coachKeys"></span></div>
+      <button type="button" class="coach-skip" id="coachSkip" data-i18n="coachSkip"></button>
+    </div>
+
     <div class="overlay" id="ov" hidden>
       <div class="ov-inner">
         <p class="ov-kicker" id="ovKicker"></p>
@@ -175,11 +177,33 @@
       <div class="pause-card">
         <h2 data-i18n="paused"></h2>
         <button type="button" class="btn-solid" id="btnResume" data-i18n="resume"></button>
+        <button type="button" class="btn-ghost" id="btnControlsPause" data-i18n="controlsBtn"></button>
         <button type="button" class="btn-ghost" id="btnRestart" data-i18n="restart"></button>
         <button type="button" class="btn-ghost" id="btnQuit" data-i18n="quit"></button>
       </div>
     </div>
   </section>
+
+  <!-- ============ CONTROLS PANEL ============ -->
+  <div class="cp" id="cp" hidden role="dialog" aria-modal="true">
+    <div class="cp-card">
+      <div class="cp-head">
+        <h2 data-i18n="controlsTitle"></h2>
+        <button type="button" class="cp-x" id="cpClose" aria-label="close">×</button>
+      </div>
+      <div class="cp-tabs">
+        <button type="button" class="cp-tab" data-cp="keys" data-i18n="tabKeys"></button>
+        <button type="button" class="cp-tab" data-cp="touch" data-i18n="tabTouch"></button>
+      </div>
+      <div class="cp-pane" id="cpKeys"></div>
+      <div class="cp-pane" id="cpTouch"></div>
+      <p class="cp-note" id="cpIntro" data-i18n="cpIntro" hidden></p>
+      <div class="cp-actions">
+        <button type="button" class="btn-solid" id="cpGo" data-i18n="cpGo"></button>
+        <button type="button" class="btn-ghost" id="cpSkipAll" data-i18n="cpSkipAll" hidden></button>
+      </div>
+    </div>
+  </div>
 
   <!-- ============ RESULT ============ -->
   <section class="screen" id="s-result">
@@ -235,10 +259,11 @@
 
 </div>
 
-<script src="data.js?v=15"></script>
+<script src="data.js?v=16"></script>
 <script src="audio.js?v=14"></script>
-<script src="engine.js?v=14"></script>
-<script src="render.js?v=14"></script>
-<script src="ui.js?v=14"></script>
+<script src="engine.js?v=15"></script>
+<script src="render.js?v=15"></script>
+<script src="coach.js?v=1"></script>
+<script src="ui.js?v=15"></script>
 </body>
 </html>

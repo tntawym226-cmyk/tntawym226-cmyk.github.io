@@ -271,6 +271,7 @@
     overlay('kickoffMsg', teamName(0) + ' × ' + teamName(1), '', 1500);
     if (FB.Audio) FB.Audio.init();
     if (!raf) raf = requestAnimationFrame(loop);
+    if (FB.Coach) FB.Coach.onStart(match);
   }
 
   function onEvent(type, data) {
@@ -300,6 +301,7 @@
         if (guard >= 5) acc = 0;
       }
       FB.Renderer.frame(match, dt);
+      if (FB.Coach) FB.Coach.update(match, dt);
       var sph = $('setPieceHint');
       if (sph) sph.hidden = match.state !== 'setpiece';
       var pct = Math.round((match.charge || 0) * 100);
@@ -422,6 +424,7 @@
         var act = btn.getAttribute('data-act');
         btn.addEventListener('pointerdown', function (e) {
           e.preventDefault();
+          FB.inputType = 'touch';
           btn.classList.add('is-down');
           if (act === 'pass') FB.input.pass = true;
           if (act === 'tackle') FB.input.tackle = true;
@@ -443,9 +446,8 @@
   function bindKeys() {
     var map = {
       ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
-      KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right',
-      Space: 'pass', KeyJ: 'pass', KeyK: 'shoot', KeyX: 'shoot',
-      ShiftLeft: 'sprint', ShiftRight: 'sprint', KeyL: 'tackle', KeyC: 'tackle'
+      KeyX: 'pass', Space: 'pass', KeyA: 'shoot', KeyK: 'shoot',
+      KeyS: 'tackle', KeyL: 'tackle', KeyZ: 'sprint', ShiftLeft: 'sprint', ShiftRight: 'sprint'
     };
     var held = {};
     function sync() {
@@ -458,6 +460,7 @@
     window.addEventListener('keydown', function (e) {
       var k = map[e.code];
       if (!k) return;
+      FB.inputType = 'keys';
       if (match && !match.done) e.preventDefault();
       if (k === 'pass' && !held.pass) FB.input.pass = true;
       if (k === 'tackle' && !held.tackle) FB.input.tackle = true;
@@ -559,6 +562,7 @@
     bindStick();
     bindButtons();
     bindKeys();
+    if (FB.Coach) FB.Coach.init(function () { return match; }, function () { applyLang(); });
     FB.Renderer.init($('cv'), $('rd'));
     $('optFormat').value = String(S.format);
     $('optDiff').value = S.diff;

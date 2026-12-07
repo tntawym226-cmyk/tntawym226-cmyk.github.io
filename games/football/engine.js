@@ -370,6 +370,7 @@
     if (sprint && sp > base * 1.02) p.stamina = Math.max(0, p.stamina - 0.0135 * dt);
     else if (sp < base * 0.55) p.stamina = Math.min(1, p.stamina + 0.020 * dt);
     else p.stamina = Math.min(1, p.stamina + 0.005 * dt);
+    p.run = (p.run || 0) + sp * dt * 1.55;
     p.x += p.vx * dt; p.y += p.vy * dt;
     clampPitch(m, p);
     if (sp > 0.35) p.dir = angLerp(p.dir, Math.atan2(p.vy, p.vx), Math.min(1, dt * 13));
