@@ -1313,7 +1313,8 @@
 
     if (sp.ai) {
       // he waits for his runners, then swings it in
-      sp.charge = sp.t > 2.6 ? clamp((sp.t - 2.6) * 1.6, 0.25, 1) : 0;
+      if (sp.shoot) sp.charge = sp.t > 1.5 ? clamp((sp.t - 1.5) * 2.2, 0.45, 1) : 0;
+      else sp.charge = sp.t > 2.6 ? clamp((sp.t - 2.6) * 1.6, 0.25, 1) : 0;
       if (sp.type === 'corner') sp.target = cornerTarget(m, sp, sp.aim.x, sp.aim.y);
       if (taker) {
         taker.x = b.x; taker.y = b.y;
@@ -1378,6 +1379,13 @@
              (corner ? 17 : 13) + power * (corner ? 8 : 11),
              corner ? (6.5 + power * 2.2) : (1.4 + power * 1.6));
         m.passTo = null;
+        if (sp.shoot) {
+          // a struck free kick is a shot: the keeper can save it and it counts
+          m.ball.curve = rand(-1.6, 1.6);
+          m.ball.shotInfo = { team: taker.team, atGoal: true, counted: false, by: taker };
+          m.stats.shots[taker.team]++;
+          if (FB.Audio && FB.Audio.crowdSwell) FB.Audio.crowdSwell(0.45);
+        }
       }
     }
     m.onEvent('play', {});
@@ -1456,6 +1464,24 @@
       m.ball.vx = m.ball.vy = m.ball.vz = 0; m.ball.z = 0;
       m.charge = 0;
       return;
+    }
+
+    // the AI has a go from a free kick in range, once the wall is set
+    if (type === 'freeKick' && best && !(m.human && team === m.userTeam)) {
+      var fgy = best.attackY * (P.l / 2);
+      var fdist = Math.hypot(best.x, fgy - best.y);
+      if (fdist < 30 && fdist > 9) {
+        m.state = 'setpiece';
+        m.setPiece = {
+          type: type, team: team, player: best, t: 0, charge: 0, ai: true, shoot: true,
+          aim: { x: rand(-P.goalW * 0.45, P.goalW * 0.45), y: fgy }
+        };
+        m.ball.owner = null;
+        m.ball.x = best.x; m.ball.y = best.y;
+        m.ball.vx = m.ball.vy = m.ball.vz = 0; m.ball.z = 0;
+        m.charge = 0;
+        return;
+      }
     }
 
     if (m.human && team === m.userTeam && best && (type === 'corner' || type === 'freeKick')) {
