@@ -26,6 +26,7 @@ no-op build leaves git clean. A failure exits non-zero, so a stale download cann
 sit there unnoticed.
 """
 import argparse
+import base64
 import json
 import os
 import re
@@ -259,11 +260,249 @@ def build_all(only=None):
     return [g["desktop"] for g in games]
 
 
+# --------------------------------------------------------------- whole site
+# One zip with the site itself: the home page at index.html, every page, and
+# the three games, all opening from a folder on disk with no server.
+SITE = "https://tntawym226-cmyk.github.io"
+SITE_ZIP = os.path.join(DOWNLOADS, "tantawe-site-desktop.zip")
+SITE_FOLDER = "TANTAWE-SITE"
+SITE_FILES = ["app.js", "styles.css", "fonts.css", "favicon.svg", "favicon-32.png",
+              "icon-192.png", "icon-512.png", "apple-touch-icon.png", "site.webmanifest"]
+SITE_DIRS = ["fonts", "images", "data"]
+SITE_GAMES = ["games/football", "games/candy"]
+SITE_DATA = ["games.json", "articles.json", "software.json"]
+
+SITE_README = """موقع TANTAWE — نسخة الكمبيوتر
+
+إزاي تفتح الموقع:
+1) فك ضغط الملف ده في أي فولدر عندك.
+2) دوس دبل كليك على index.html، أو على START.bat.
+   لو ويندوز سألك تختار برنامج، اختار أي متصفح (كروم أو إيدج أو فايرفوكس).
+
+الموقع كله جوه الفولدر ده: الصفحة الرئيسية، المقالات، البرامج، والتلات ألعاب.
+كل حاجة بتشتغل من غير إنترنت، ومن غير تسطيب، ومش محتاجة صلاحيات أدمن.
+لو نقلت الفولدر لمكان تاني، الموقع يفضل شغال.
+
+ملحوظات:
+- لينكات يوتيوب وجيتهاب وتحميل تطبيقات الأندرويد (APK) بتفتح على النت.
+- حفظ اللعبة بيتم في المتصفح اللي بتفتح بيه الملف.
+- لو صفحة طلعت فاضية: اعمل ريفريش (F5) مرة.
+"""
+
+
+def site_target(url, stage):
+    """Where a link into the site points inside the zip; None leaves it alone."""
+    rest = url[len(SITE):] if url.startswith(SITE) else url
+    if not rest.startswith("/"):
+        rest = "/" + rest
+    m = re.match(r"^([^?#]*)([?#].*)?$", rest)
+    path, suffix = m.group(1), (m.group(2) or "")
+    if path.startswith("/downloads/"):
+        return None                      # installers stay on the live site
+    if path in ("", "/"):
+        target = "index.html"
+    elif path.endswith("/"):
+        target = path.strip("/") + "/index.html"
+    else:
+        target = path.lstrip("/")
+    if not os.path.exists(os.path.join(stage, target)):
+        return None                      # not shipped here: keep the live link
+    return target + suffix
+
+
+def rel_link(target, page):
+    clean = re.split(r"[?#]", target)[0]
+    base = os.path.dirname(page) or "."
+    return os.path.relpath(clean, base).replace(os.sep, "/") + target[len(clean):]
+
+
+def rewrite_links(html, page, stage):
+    """Same-site links -> relative files; downloads/ -> the live site."""
+    def sub(m):
+        url = m.group(3)
+        if url.startswith(SITE):
+            target = site_target(url, stage)
+            return m.group(0) if target is None else \
+                m.group(1) + m.group(2) + rel_link(target, page) + m.group(2)
+        low = url.lower()
+        if low.startswith(("http:", "https:", "//", "#", "mailto:", "tel:",
+                           "data:", "javascript:", "/")) or not url:
+            return m.group(0)
+        clean = url.split("?")[0].split("#")[0]
+        joined = os.path.normpath(os.path.join(os.path.dirname(page), clean)).replace(os.sep, "/")
+        if joined.startswith("downloads/"):
+            return m.group(1) + m.group(2) + SITE + "/" + joined + m.group(2)
+        return m.group(0)
+
+    return re.sub(r"(\b(?:href|src)=)([\"'])([^\"']*)\2", sub, html)
+
+
+def write_data_inline(stage):
+    """file:// blocks fetch(), so the list pages get their JSON inlined."""
+    data = {}
+    for name in SITE_DATA:
+        path = os.path.join(ROOT, "data", name)
+        if not os.path.exists(path):
+            continue
+        with open(path, encoding="utf-8") as f:
+            payload = json.load(f)
+        data["data/" + name] = payload
+    for game in data.get("data/games.json", {}).get("games", []):
+        for field in ("desktop", "apk"):
+            if game.get(field):
+                game[field] = SITE + "/" + game[field]
+        url = game.get("url") or ""
+        if url.startswith(SITE):
+            target = site_target(url, stage)
+            if target:
+                game["url"] = target
+    with open(os.path.join(stage, "data-inline.js"), "w", encoding="utf-8") as f:
+        f.write("window.__MT_DATA=" +
+                json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";")
+
+
+def inline_fonts(root):
+    """file:// blocks cross-origin @font-face loads, so the woff2 files ride in the CSS."""
+    path = os.path.join(root, "fonts.css")
+    if not os.path.exists(path):
+        return
+    with open(path, encoding="utf-8") as f:
+        css = f.read()
+
+    def sub(m):
+        full = os.path.join(root, m.group(1))
+        if not os.path.exists(full):
+            return m.group(0)
+        with open(full, "rb") as fh:
+            data = base64.b64encode(fh.read()).decode("ascii")
+        return "url(data:font/woff2;base64," + data + ")"
+
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(re.sub(r"url\((fonts/[^)]+)\)", sub, css))
+    shutil.rmtree(os.path.join(root, "fonts"), ignore_errors=True)
+
+
+def patch_app_js(stage):
+    path = os.path.join(stage, "app.js")
+    with open(path, encoding="utf-8") as f:
+        code = f.read()
+    anchor = "function loadJSON(path) {\n    return fetch(path"
+    if anchor not in code:
+        raise SystemExit("app.js loadJSON changed shape; the offline site build needs updating")
+    code = code.replace(
+        anchor,
+        "function loadJSON(path) {\n"
+        "    if (window.__MT_DATA && window.__MT_DATA[path]) {\n"
+        "      return Promise.resolve(window.__MT_DATA[path]);\n"
+        "    }\n"
+        "    return fetch(path", 1)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(code)
+
+
+def build_site():
+    stage = tempfile.mkdtemp(prefix="site-")
+    root = os.path.join(stage, SITE_FOLDER)
+    os.makedirs(root)
+    try:
+        for name in sorted(os.listdir(ROOT)):
+            full = os.path.join(ROOT, name)
+            if os.path.isfile(full) and (name.endswith(".html") or name in SITE_FILES):
+                shutil.copy2(full, os.path.join(root, name))
+        for name in SITE_DIRS:
+            src = os.path.join(ROOT, name)
+            if os.path.isdir(src):
+                shutil.copytree(src, os.path.join(root, name),
+                                ignore=shutil.ignore_patterns("*.zip", "*.aab", "__pycache__"))
+        for name in SITE_GAMES:
+            src = os.path.join(ROOT, name)
+            if os.path.isdir(src):
+                shutil.copytree(src, os.path.join(root, name),
+                                ignore=shutil.ignore_patterns("*.zip", "*.aab"))
+
+        # SHEBIN DRIVE: own repo, ES module + runtime map fetch -> bundle it
+        shb_src = None
+        for game in games_with_desktop():
+            if game.get("id") == "shebin-game":
+                local, repo = source_dir(game)
+                shb_src = local
+                if shb_src is None:
+                    with tempfile.TemporaryDirectory() as tmp:
+                        shb_src = fetch_repo_tarball(repo, tmp)
+                        build_shebin_into(shb_src, os.path.join(root, "shebin-game"))
+                    shb_src = None
+                else:
+                    build_shebin_into(shb_src, os.path.join(root, "shebin-game"))
+                break
+
+        write_data_inline(root)
+        patch_app_js(root)
+
+        for base, _dirs, files in os.walk(root):
+            for name in files:
+                if not name.endswith(".html"):
+                    continue
+                full = os.path.join(base, name)
+                page = os.path.relpath(full, root).replace(os.sep, "/")
+                with open(full, encoding="utf-8") as f:
+                    html = f.read()
+                html = html.replace('<script src="app.js" defer></script>',
+                                    '<script src="data-inline.js"></script>\n'
+                                    '<script src="app.js" defer></script>')
+                html = re.sub(r"\n?<link[^>]+rel=[\"']manifest[\"'][^>]*>", "", html)
+                html = re.sub(r"\n?<link[^>]+rel=[\"']preload[\"'][^>]*as=[\"']font[\"'][^>]*>", "", html)
+                html = rewrite_links(html, page, root)
+                with open(full, "w", encoding="utf-8") as f:
+                    f.write(html)
+
+        inline_fonts(root)
+        with open(os.path.join(root, "README-AR.txt"), "w", encoding="utf-8") as f:
+            f.write(SITE_README)
+        with open(os.path.join(root, "START.bat"), "w", encoding="utf-8", newline="") as f:
+            f.write(start_bat("TANTAWE site"))
+
+        n = write_zip(root, SITE_ZIP, SITE_FOLDER)
+        log("%-14s %-18s %6.0f KB  (%d files)"
+            % ("site", SITE_FOLDER + "/", os.path.getsize(SITE_ZIP) / 1024, n))
+    finally:
+        shutil.rmtree(stage, ignore_errors=True)
+    return SITE_ZIP
+
+
+def build_shebin_into(src, out_dir):
+    """Copy one game folder, bundling it when it is an ES module page."""
+    os.makedirs(out_dir, exist_ok=True)
+    copy_tree(src, out_dir)
+    with open(os.path.join(src, "index.html"), encoding="utf-8") as f:
+        page_html = f.read()
+    has_map = False
+    if '<script type="module"' in page_html:
+        has_map = bundle_shebin(src, out_dir)
+        for dead in ("app.js", "cars.js", "world.js", "map.json", "three.module.min.js"):
+            path = os.path.join(out_dir, dead)
+            if os.path.exists(path):
+                os.remove(path)
+    prepare_page(out_dir, needs_fonts=False, has_map=has_map)
+    page = os.path.join(out_dir, "index.html")
+    with open(page, encoding="utf-8") as f:
+        html = f.read()
+    html = html.replace('href="../../fonts.css"', 'href="../fonts.css"')
+    with open(page, "w", encoding="utf-8") as f:
+        f.write(html)
+
+
 def main():
     ap = argparse.ArgumentParser(description="Rebuild the offline desktop zips.")
     ap.add_argument("--only", action="append", help="game id to rebuild (repeatable)")
+    ap.add_argument("--site", action="store_true", help="only the whole-site zip")
     args = ap.parse_args()
+    if args.site:
+        build_site()
+        log("done")
+        return 0
     build_all(only=set(args.only) if args.only else None)
+    if not args.only:
+        build_site()
     log("done")
     return 0
 
