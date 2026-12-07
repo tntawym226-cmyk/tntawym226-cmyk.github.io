@@ -586,7 +586,6 @@
       spd = 12 + rand(0, 6) + Math.min(6, speed * 0.15);
       loft = 0.5;
       m.stats.shots[p.team]++;
-      m.stats.headers[p.team]++;
       m.ball.shotInfo = { team: p.team, atGoal: true, counted: false, by: p };
       if (FB.Audio && FB.Audio.crowdSwell) FB.Audio.crowdSwell(0.4);
     } else {
@@ -600,6 +599,7 @@
       }
       loft = 2.6;
     }
+    m.stats.headers[p.team]++;
     b.owner = null;
     b.vx = Math.cos(a) * spd; b.vy = Math.sin(a) * spd;
     b.vz = loft; b.z = Math.max(b.z, 1.35);
