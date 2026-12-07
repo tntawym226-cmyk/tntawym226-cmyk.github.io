@@ -566,7 +566,7 @@
       }
     }
     // a ball in the air is headed, not trapped on the chest
-    if (!best.isGK && b.z > 1.05 && speed > 2.5) {
+    if (!best.isGK && b.z > 1.05) {
       headerBall(m, best, speed);
       return;
     }
