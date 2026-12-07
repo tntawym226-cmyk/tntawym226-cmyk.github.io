@@ -222,6 +222,55 @@
   }
 
   /* ---------------- screens ---------------- */
+  /* ---------------- wide screen ----------------
+     The match is built for a landscape phone. Android hands us fullscreen and an
+     orientation lock from the kick-off tap; iOS refuses to lock, so there we ask
+     for the turn with an overlay instead of showing a broken portrait pitch. */
+  function isPhonePortrait() {
+    var w = window.innerWidth, h = window.innerHeight;
+    return h > w && Math.min(w, h) <= 560;
+  }
+  function enterImmersive() {
+    try {
+      var el = document.documentElement;
+      if (el.requestFullscreen && !document.fullscreenElement) {
+        var p = el.requestFullscreen({ navigationUI: 'hide' });
+        if (p && p.catch) p.catch(function () {});
+      }
+    } catch (e) {}
+    try {
+      if (screen.orientation && screen.orientation.lock) {
+        var q = screen.orientation.lock('landscape');
+        if (q && q.catch) q.catch(function () {});
+      }
+    } catch (e) {}
+    updateGate();
+  }
+  function exitImmersive() {
+    try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+    try {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        var p = document.exitFullscreen();
+        if (p && p.catch) p.catch(function () {});
+      }
+    } catch (e) {}
+    updateGate();
+  }
+  function updateGate() {
+    var gate = $('rotateGate');
+    if (!gate) return;
+    var sm = $('s-match');
+    var onMatch = !!(match && !match.done && sm && sm.classList.contains('is-on'));
+    var show = onMatch && isPhonePortrait();
+    gate.hidden = !show;
+    gate.classList.toggle('is-on', show);
+    if (show && match && !match.paused) { match.paused = true; gate.pausedByGate = true; }
+    else if (!show && gate.pausedByGate && match) { match.paused = false; gate.pausedByGate = false; lastTs = 0; }
+    var fsb = $('btnFs');
+    if (fsb) fsb.hidden = !document.fullscreenElement;
+  }
+  FB.updateGate = updateGate;
+
   function show(id) {
     var screens = document.querySelectorAll('.screen');
     for (var i = 0; i < screens.length; i++) screens[i].classList.toggle('is-on', screens[i].id === id);
@@ -229,6 +278,7 @@
       FB.Renderer.resize();
       window.scrollTo(0, 0);
     }
+    if (typeof updateGate === 'function') updateGate();
   }
 
   var ovTimer = 0;
@@ -318,6 +368,7 @@
 
   /* ---------------- match ---------------- */
   function startMatch() {
+    enterImmersive();
     var oppIdx = S.opp;
     var home = S.team, away = oppIdx, userHome = true;
     if (S.mode === 'league' && league) {
@@ -648,6 +699,14 @@
     $('btnCloseTable').addEventListener('click', function () {
       show(S.mode === 'league' && !match ? 's-menu' : 's-menu');
     });
+    var rq = $('rotateQuit');
+    if (rq) rq.addEventListener('click', function () { $('btnQuit').click(); });
+    var fsb = $('btnFs');
+    if (fsb) fsb.addEventListener('click', function () { exitImmersive(); });
+    window.addEventListener('resize', function () { updateGate(); });
+    window.addEventListener('orientationchange', function () { setTimeout(updateGate, 140); });
+    document.addEventListener('fullscreenchange', function () { updateGate(); });
+
     $('btnPause').addEventListener('click', function () {
       if (!match) return;
       match.paused = true;
@@ -664,6 +723,7 @@
       if (match) match.paused = true;
       $('pause').hidden = true;
       match = null;
+      exitImmersive();
       show('s-menu');
       renderLeagueMini();
     });

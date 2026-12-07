@@ -21,7 +21,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="../../fonts.css">
-<link rel="stylesheet" href="game.css?v=29">
+<link rel="stylesheet" href="game.css?v=30">
 </head>
 <body>
 <div class="app" id="app">
@@ -223,6 +223,15 @@
       </div>
     </div>
 
+    <div class="rotate" id="rotateGate" hidden>
+      <div class="rotate-inner">
+        <div class="rotate-phone" aria-hidden="true"><i></i></div>
+        <h2 data-i18n="rotateTitle"></h2>
+        <p data-i18n="rotateSub"></p>
+        <button type="button" class="btn-ghost" id="rotateQuit" data-i18n="rotateQuit"></button>
+      </div>
+    </div>
+
     <div class="pause" id="pause" hidden>
       <div class="pause-card">
         <h2 data-i18n="paused"></h2>
@@ -230,6 +239,7 @@
         <button type="button" class="btn-ghost" id="btnControlsPause" data-i18n="controlsBtn"></button>
         <button type="button" class="btn-ghost" id="btnRestart" data-i18n="restart"></button>
         <button type="button" class="btn-ghost" id="btnQuit" data-i18n="quit"></button>
+        <button type="button" class="btn-ghost" id="btnFs" data-i18n="fsOff" hidden></button>
       </div>
     </div>
   </section>
@@ -309,11 +319,11 @@
 
 </div>
 
-<script src="data.js?v=24"></script>
+<script src="data.js?v=25"></script>
 <script src="audio.js?v=18"></script>
 <script src="engine.js?v=30"></script>
 <script src="render.js?v=23"></script>
 <script src="coach.js?v=5"></script>
-<script src="ui.js?v=29"></script>
+<script src="ui.js?v=30"></script>
 </body>
 </html>

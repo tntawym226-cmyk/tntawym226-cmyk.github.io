@@ -510,9 +510,9 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
   .hud-name { max-width: 150px; font-size: .74rem; }
   .radar-wrap { top: auto; bottom: calc(8px + var(--safe-b)); inset-inline-end: 50%; transform: translateX(50%); width: 68px; opacity: .6; }
   .controls { height: 100%; }
-  .stick { left: calc(20px + env(safe-area-inset-left, 0px)); bottom: calc(10px + var(--safe-b)); width: 92px; height: 92px; }
+  .stick { left: calc(16px + env(safe-area-inset-left, 0px)); bottom: calc(10px + var(--safe-b)); width: 104px; height: 104px; }
   .knob { width: 42px; height: 42px; margin: -21px 0 0 -21px; }
-  .btns { right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(6px + var(--safe-b)); transform: scale(.7); transform-origin: bottom right; }
+  .btns { right: calc(10px + env(safe-area-inset-right, 0px)); bottom: calc(6px + var(--safe-b)); transform: scale(.84); transform-origin: bottom right; }
   .coach { top: 46px; inset-inline: auto; left: 50%; transform: translateX(-50%); width: min(440px, 52vw); padding: 6px 10px; }
   .cp { padding: 8px; }
   .cp-card { width: min(560px, 100%); max-height: 96vh; padding: 12px 14px; }
@@ -528,6 +528,24 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
   .cp-l { width: 120px; }
   .overlay { background: radial-gradient(40% 30% at 50% 50%, rgba(6, 8, 7, .6), rgba(6, 8, 7, 0)); }
 }
+
+/* portrait gate: the match is built for a wide screen, so ask for the turn */
+.rotate {
+  position: fixed; inset: 0; z-index: 60; display: none;
+  align-items: center; justify-content: center; padding: 24px;
+  background: radial-gradient(60% 50% at 50% 40%, rgba(12,16,14,.96), rgba(6,8,7,.99));
+}
+.rotate.is-on { display: flex; }
+.rotate-inner { max-width: 320px; text-align: center; }
+.rotate-phone {
+  width: 74px; height: 126px; margin: 0 auto 18px; border-radius: 14px;
+  border: 2px solid rgba(227,168,87,.8); position: relative;
+  animation: rotateHint 2.6s ease-in-out infinite;
+}
+.rotate-phone i { position: absolute; left: 50%; bottom: 8px; width: 22px; height: 3px; margin-left: -11px; border-radius: 2px; background: rgba(227,168,87,.85); }
+@keyframes rotateHint { 0%, 28% { transform: rotate(0deg); } 55%, 100% { transform: rotate(-90deg); } }
+.rotate h2 { font-family: var(--display); font-size: 1.15rem; margin: 0 0 8px; color: var(--gold); }
+.rotate p { margin: 0 0 16px; font-size: .84rem; line-height: 1.65; color: var(--muted); }
 
 /* broadcast ticker: one short line of commentary under the scoreboard */
 .ticker {
@@ -554,8 +572,12 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
 @keyframes commPulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
 @media (max-width: 430px) { .comm { font-size: .76rem; top: calc(104px + var(--safe-t, 0px)); padding: 6px 11px; } }
 @media (orientation: landscape) and (max-height: 520px) {
-  /* the set-piece hint sits at the top in landscape, so the ticker drops below it */
-  .ticker { top: calc(84px + var(--safe-t, 0px)); font-size: .68rem; padding: 4px 12px; }
+  /* under the HUD: the commentator caption first, the broadcast ticker under it,
+     and the set-piece hint moved down so nothing stacks on the scoreboard */
+  .comm { top: calc(44px + var(--safe-t, 0px)); font-size: .72rem; padding: 5px 11px; max-width: min(70vw, 460px); }
+  .ticker { top: calc(80px + var(--safe-t, 0px)); font-size: .68rem; padding: 4px 12px; }
+  .setpiece-hint { top: auto; bottom: calc(14px + var(--safe-b)); }
+  .rotate-inner { max-width: 420px; }
 }
 
 /* half-time card: the stats you get at the break, and the match waits for you */
