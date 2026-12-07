@@ -464,6 +464,69 @@ def article_page(template, a, cards, articles):
 # --------------------------------------------------------------------------- #
 # main
 # --------------------------------------------------------------------------- #
+def build_projects(games, software):
+    """Fill the projects grid on the about page from the data files."""
+    items = []
+    for s in software:
+        if s["id"] != "tantawe-erp":
+            continue
+        items.append({"url": s["url"], "t_ar": s["title"]["ar"], "t_en": s["title"]["en"],
+                      "sub_ar": s["kind"]["ar"], "sub_en": s["kind"]["en"],
+                      "d_ar": s["summary"]["ar"], "d_en": s["summary"]["en"],
+                      "img": SITE + "/og/software-tantawe-erp.png", "logo": None,
+                      "st_ar": None, "st_en": None, "tags_ar": [], "tags_en": [],
+                      "cta_ar": "افتح النظام", "cta_en": "Open the system"})
+    for g in games:
+        sub = g.get("subtitle") or {}
+        items.append({"url": g["url"], "t_ar": g["title"]["ar"], "t_en": g["title"]["en"],
+                      "sub_ar": sub.get("ar") or "", "sub_en": sub.get("en") or "",
+                      "d_ar": g["summary"]["ar"], "d_en": g["summary"]["en"],
+                      "img": (SITE + "/" + g["image"]) if g.get("image") else None,
+                      "logo": g.get("logo"),
+                      "st_ar": (g.get("status") or {}).get("ar"),
+                      "st_en": (g.get("status") or {}).get("en"),
+                      "tags_ar": g["tags"]["ar"][:3], "tags_en": g["tags"]["en"][:3],
+                      "cta_ar": "العب", "cta_en": "Play"})
+    out = []
+    for it in items:
+        cover = ""
+        if it["img"]:
+            alt = it["t_ar"] if it["t_en"] == it["t_ar"] else it["t_ar"] + " — " + it["t_en"]
+            cover += ('<img src="' + it["img"] + '" alt="' + e(alt) +
+                      '" loading="lazy" width="1200" height="675">')
+        if it["logo"]:
+            cover += ('<span class="card-logo" aria-hidden="true"><img src="' + it["logo"] +
+                      '" alt=""></span>')
+        if it["st_ar"]:
+            cover += ('<span class="card-status"><span data-l="ar">' + e(it["st_ar"]) +
+                      '</span><span data-l="en">' + e(it["st_en"] or it["st_ar"]) + '</span></span>')
+        tags = "".join('<span data-l="ar">' + e(a) + '</span><span data-l="en">' +
+                       e(it["tags_en"][i] if i < len(it["tags_en"]) else a) + '</span>'
+                       for i, a in enumerate(it["tags_ar"]))
+        out.append('<div class="card reveal"><a class="card-main" href="' + it["url"] +
+                   '" target="_blank" rel="noopener noreferrer">'
+                   '<span class="card-cover' + (" card-cover--img" if it["img"] else "") + '">' +
+                   cover + '</span><span class="card-body">'
+                   '<h3 class="card-title"><span data-l="ar">' + e(it["t_ar"]) +
+                   '</span><span data-l="en">' + e(it["t_en"]) + '</span></h3>' +
+                   ('<p class="card-sub"><span data-l="ar">' + e(it["sub_ar"]) +
+                    '</span><span data-l="en">' + e(it["sub_en"]) + '</span></p>' if it["sub_ar"] else "") +
+                   '<p class="card-desc"><span data-l="ar">' + e(it["d_ar"]) +
+                   '</span><span data-l="en">' + e(it["d_en"]) + '</span></p>' +
+                   ('<span class="card-tags">' + tags + '</span>' if tags else "") +
+                   '<span class="card-go"><span data-l="ar">' + it["cta_ar"] +
+                   '</span><span data-l="en">' + it["cta_en"] +
+                   '</span><i aria-hidden="true">←</i></span></span></a></div>')
+    src = read("about.html")
+    new, n = re.subn(r"<!-- projects:start -->.*?<!-- projects:end -->",
+                     "<!-- projects:start -->" + "".join(out) + "<!-- projects:end -->",
+                     src, count=1, flags=re.S)
+    if n != 1:
+        raise SystemExit("about.html: projects markers missing")
+    write("about.html", new)
+    print("projects:", len(out), "cards")
+
+
 def main():
     games = load("games.json")["games"]
     software = load("software.json")["software"]
@@ -541,6 +604,17 @@ def main():
                {"@context": "https://schema.org", "@type": "ProfilePage",
                 "url": SITE + "/about.html", "inLanguage": ["ar", "en"], "mainEntity": PERSON},
                "TANTAWE — عني")
+
+    build_projects(games, software)
+
+    patch_head("404.html", "مش لاقي الصفحة — TANTAWE",
+               "الصفحة المطلوبة مش موجودة على موقع TANTAWE. دي روابط لأحسن حتت تبدأ منها.",
+               "/404.html", cards["site"], "website", None, "TANTAWE — 404")
+    nf = read("404.html")
+    if '<meta name="robots" content="noindex">' not in nf:
+        nf = nf.replace("<!-- seo:end -->",
+                        '<!-- seo:end -->\n<meta name="robots" content="noindex">', 1)
+        write("404.html", nf)
 
     patch_head("contact.html", "TANTAWE — تواصل",
                "تواصل مع محمد طنطاوي من خلال جيت هب أو يوتيوب.",
