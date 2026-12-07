@@ -31,8 +31,8 @@
       row(arrows, t('kMove')) +
       row(cap('X'), t('kSwitch')) +
       row(cap('A') + '<span class="cp-hold">' + t('kHold') + '</span>', t('kShoot')) +
-      row(cap('S'), t('kThrough')) +
-      row(cap('Z'), t('kSprint'));
+      row(cap('D'), t('kThrough')) +
+      row(cap('E'), t('kSprint'));
   }
   function buildTouch() {
     var t = FB.t;
