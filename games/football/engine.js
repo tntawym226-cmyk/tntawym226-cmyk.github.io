@@ -376,20 +376,28 @@
     var inp = FB.input;
     var jx = inp.x, jy = inp.y;
     var mag = Math.hypot(jx, jy);
-    if (mag < 0.12 && !inp.pass && !inp.tackle && !inp.shootHeld && !inp.shootPress) {
+    if (mag < 0.08 && !inp.pass && !inp.tackle && !inp.shootHeld && !inp.shootPress) {
       // hands off: the AI plays this player, so an idle match still flows
       if (m.ball.owner === p) carrierMove(m, p, dt);
       else aiMove(m, p, dt, 1);
       return;
     }
-    var sprint = inp.sprint && p.stamina > 0.05;
-    if (mag > 0.14) moveTo(m, p, p.x + jx * 8, p.y + jy * 8, dt, sprint);
-    else moveTo(m, p, p.x, p.y, dt, false);
+    // analog stick: how far you push is how fast you run. A light push walks the
+    // ball, a full push is top speed, and the curve is shallow at the top so the
+    // last part of the ring still gives finer control.
+    var push = mag <= 0.14 ? 0 : Math.min(1, Math.pow((mag - 0.14) / 0.86, 0.8));
+    var sprint = inp.sprint && p.stamina > 0.05 && push > 0.5;
+    if (push > 0.02) moveTo(m, p, p.x + jx * 8, p.y + jy * 8, dt, sprint, push);
+    else moveTo(m, p, p.x, p.y, dt, false, 0);
+    // with the stick neutral a pass still goes where you are facing, not wherever
+    // the scoring likes best: predictable beats clever
+    var ax = jx, ay = jy;
+    if (Math.hypot(ax, ay) < 0.25) { ax = Math.cos(p.dir) * 0.7; ay = Math.sin(p.dir) * 0.7; }
 
     if (inp.pass) {
       inp.pass = false;
       var owned = m.ball.owner;
-      if (owned === p) doPass(m, p, jx, jy, false);
+      if (owned === p) doPass(m, p, ax, ay, false);
       else if (!owned && Math.hypot(p.x - m.ball.x, p.y - m.ball.y) < 2.2) takeBall(m, p);
       else if (owned && owned.team !== 0) switchPlayer(m, p);   // defending: pick the next man
       else if (!owned && nearestMine(m, p) !== p) switchPlayer(m, p);
@@ -397,12 +405,12 @@
     }
     if ((m.passBuf || 0) > 0) {
       m.passBuf -= dt;
-      if (m.ball.owner === p) { m.passBuf = 0; doPass(m, p, jx, jy, false); }
+      if (m.ball.owner === p) { m.passBuf = 0; doPass(m, p, ax, ay, false); }
     }
     if (inp.tackle) {
       inp.tackle = false;
       // same button does two jobs: through ball on the ball, slide tackle without it
-      if (m.ball.owner === p) doPass(m, p, jx, jy, true);
+      if (m.ball.owner === p) doPass(m, p, ax, ay, true);
       else startSlide(m, p);
     }
 
@@ -413,7 +421,7 @@
     } else if ((m.charge || 0) > 0) m.charge = 0;
   }
 
-  function moveTo(m, p, tx, ty, dt, sprint) {
+  function moveTo(m, p, tx, ty, dt, sprint, speedScale) {
     if (p.slide > 0) {
       p.vx *= (1 - 2.1 * dt); p.vy *= (1 - 2.1 * dt);
       p.x += p.vx * dt; p.y += p.vy * dt;
@@ -422,13 +430,29 @@
     }
     var dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
     var base = p.speed * (0.58 + 0.42 * p.stamina);
-    var top = base * (sprint ? 1.32 : 1);
+    var scale = speedScale == null ? 1 : speedScale;
+    var top = base * (sprint ? 1.32 : 1) * scale;
     var desired = Math.min(top, d * 4.2);
     var nx = d > 0.001 ? dx / d : 0, ny = d > 0.001 ? dy / d : 0;
-    var tvx = nx * desired, tvy = ny * desired;
+    // Split the current velocity into the part along the way we want to go and the
+    // part across it. Speed along the line builds at the normal accel; the across
+    // part is scrubbed off fast, which is what a turn is. Turning this way is
+    // immediate without making the player a hovercraft or a train.
+    var along = p.vx * nx + p.vy * ny;
+    var latx = p.vx - along * nx, laty = p.vy - along * ny;
+    var grip = 1 - Math.min(1, dt * (p.isGK ? 8 : 13));
+    latx *= grip; laty *= grip;
     var acc = p.accel;
-    p.vx += clamp(tvx - p.vx, -acc * dt, acc * dt);
-    p.vy += clamp(tvy - p.vy, -acc * dt, acc * dt);
+    var along2;
+    if (along < 0) {
+      // still travelling against the way you now want to go: brake hard. This is
+      // the half of a turn you actually feel, so it is quicker than speeding up.
+      along2 = Math.min(0, along + acc * 2.6 * dt);
+    } else {
+      along2 = along + clamp(desired - along, -acc * dt, acc * dt);
+    }
+    p.vx = nx * along2 + latx;
+    p.vy = ny * along2 + laty;
     var sp = Math.hypot(p.vx, p.vy);
     if (sprint && sp > base * 1.02) p.stamina = Math.max(0, p.stamina - 0.0135 * dt);
     else if (sp < base * 0.55) p.stamina = Math.min(1, p.stamina + 0.020 * dt);
@@ -438,6 +462,8 @@
     clampPitch(m, p);
     if (sp > 0.35) p.dir = angLerp(p.dir, Math.atan2(p.vy, p.vx), Math.min(1, dt * 19));
   }
+
+  FB.moveTo = moveTo;
 
   function clampPitch(m, p) {
     var P = m.pitch;
