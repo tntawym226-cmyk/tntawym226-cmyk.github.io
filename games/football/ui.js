@@ -242,6 +242,21 @@
     ovTimer = setTimeout(function () { ov.hidden = true; }, ms || 1500);
   }
 
+  /* one line of commentary under the scoreboard, the way a broadcast does it */
+  var tickTimer = 0;
+  function ticker(text) {
+    var el = $('ticker');
+    if (!el || !text) return;
+    var sp = el.querySelector('span');
+    if (sp) sp.textContent = text;
+    el.hidden = false;
+    el.classList.remove('is-in');
+    void el.offsetWidth;
+    el.classList.add('is-in');
+    clearTimeout(tickTimer);
+    tickTimer = setTimeout(function () { el.hidden = true; el.classList.remove('is-in'); }, 2600);
+  }
+
   /* ---------------- match ---------------- */
   function startMatch() {
     var oppIdx = S.opp;
@@ -268,6 +283,8 @@
     $('pause').hidden = true;
     show('s-match');
     lastTs = 0; acc = 0;
+    var tk = $('ticker');
+    if (tk) { tk.hidden = true; tk.classList.remove('is-in'); }
     overlay('kickoffMsg', teamName(0) + ' × ' + teamName(1), '', 1500);
     if (FB.Audio) FB.Audio.init();
     if (location.search.indexOf('debug') >= 0) FB.match = match;   // playtest hook
@@ -278,6 +295,14 @@
   function onEvent(type, data) {
     if (type === 'goal') {
       var sc = data.scorer; overlay('goal', teamName(data.team), data.score[0] + ' - ' + data.score[1] + (sc && sc.name ? '  ·  ' + sc.name + ' ' + sc.minute + "'" : ''), 2800);
+    } else if (type === 'corner') {
+      ticker(FB.t('tickCorner') + ' ' + teamName(data.team));
+    } else if (type === 'foul') {
+      ticker(FB.t('tickFoul') + ' ' + teamName(data.team));
+    } else if (type === 'save') {
+      ticker(FB.t('tickSave'));
+    } else if (type === 'stoppage') {
+      ticker(FB.t('tickStoppage') + '  +' + data.minutes + "'");
     } else if (type === 'penalty') {
       if (FB.Audio && FB.Audio.whistle) FB.Audio.whistle();
     } else if (type === 'restart') {
@@ -358,7 +383,9 @@
       [FB.t('statShots'), st.shots[0], st.shots[1]],
       [FB.t('statOnTarget'), st.onTarget[0], st.onTarget[1]],
       [FB.t('statPossession'), possPct + '%', (100 - possPct) + '%'],
-      [FB.t('statSaves'), st.saves[0], st.saves[1]]
+      [FB.t('statSaves'), st.saves[0], st.saves[1]],
+      [FB.t('statCorners'), st.corners[0], st.corners[1]],
+      [FB.t('statFouls'), st.fouls[0], st.fouls[1]]
     ];
     var sc = (res.scorers || []).map(function (g) {
       return '<div class="scorer t' + g.team + '"><b dir="ltr">' + g.minute + "'</b><span>" +

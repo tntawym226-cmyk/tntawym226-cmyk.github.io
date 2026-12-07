@@ -169,7 +169,12 @@
 
   function minuteOf(m) {
     var played = ((m.half - 1) * 45) + (m.clock / m.halfLen) * 45;
-    return Math.min(95, Math.max(1, Math.floor(played) + 1));
+    return Math.min(m.half === 1 ? 45 : 90, Math.max(1, Math.floor(played) + 1));
+  }
+  function clockText(m) {
+    var half = m.half === 1 ? '1H' : '2H';
+    if (m.extra) return (m.half === 1 ? 45 : 90) + '+' + (m.addedMin[m.half - 1] || 1) + "'  " + half;
+    return minuteOf(m) + "'  " + half;
   }
 
   var SKINS = ['#D9A47A', '#C58B62', '#B8794F', '#E2B28C', '#A8693F'];
@@ -430,7 +435,7 @@
       if (hh) hh.textContent = String(m.score[0]);
       if (ha) ha.textContent = String(m.score[1]);
     }
-    var clk = minuteOf(m) + "'  " + (m.half === 1 ? '1H' : '2H');
+    var clk = clockText(m);
     if (clk !== hudCache.clock) {
       hudCache.clock = clk;
       var el2 = document.getElementById('hudClock');

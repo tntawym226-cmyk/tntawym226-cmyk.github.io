@@ -55,6 +55,7 @@
       diffKey: o.difficulty || 'normal',
       halfLen: o.halfLen || 180,
       score: [0, 0], half: 1, clock: 0, elapsed: 0,
+      extra: 0, extraLeft: 0, addedMin: [0, 0],
       state: 'kickoff', timer: 1.4,
       ball: { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, owner: null, last: null, lastTeam: -1, spin: 0 },
       players: [], teams: [], fx: [], shake: 0, flash: 0,
@@ -63,6 +64,7 @@
       human: !!o.human, setPiece: null, scorers: [], elapsed: 0, charge: 0,
       stats: {
         shots: [0, 0], onTarget: [0, 0], tackles: [0, 0], saves: [0, 0], headers: [0, 0],
+        corners: [0, 0], fouls: [0, 0],
         passes: [0, 0], possFrames: [0, 0]
       },
       onEvent: o.onEvent || function () {},
@@ -169,6 +171,7 @@
         }
       }
       if (m.timer <= 0) {
+        if (m.extra && m.extraLeft <= 0) { endHalf(m); return; }
         var conceded = 1 - m.lastGoalTeam;
         setKickoff(m, conceded, false);
         m.onEvent('kickoff', { team: conceded });
@@ -184,7 +187,7 @@
     if (m.state === 'halftime') {
       m.timer -= dt;
       if (m.timer <= 0) {
-        m.half = 2; m.clock = 0; m.state = 'kickoff'; m.timer = 1.0;
+        m.half = 2; m.clock = 0; m.extra = 0; m.extraLeft = 0; m.state = 'kickoff'; m.timer = 1.0;
         setKickoff(m, 1, false);
         m.onEvent('secondHalf', {});
       }
@@ -223,7 +226,18 @@
     /* ---- live play ---- */
     m.clock += dt;
     m.elapsed += dt;
-    if (m.clock >= m.halfLen) { endHalf(m); return; }
+    if (!m.extra && m.clock >= m.halfLen) {
+      // the referee adds time; the whistle waits for the ball to go dead
+      var add = clamp(m.halfLen * (0.04 + 0.015 * (m.score[0] + m.score[1]) + rand(0, 0.02)), m.halfLen * 0.03, m.halfLen * 0.16);
+      m.extra = add;
+      m.extraLeft = add;
+      m.addedMin[m.half - 1] = Math.max(1, Math.round(add / m.halfLen * 45));
+      m.onEvent('stoppage', { half: m.half, minutes: m.addedMin[m.half - 1] });
+    }
+    if (m.extra) {
+      m.extraLeft -= dt;
+      if (m.extraLeft <= -m.extra * 0.5) { endHalf(m); return; }
+    }
 
     updateControl(m);
     for (var i = 0; i < m.players.length; i++) {
@@ -540,6 +554,7 @@
       var skill = m.diff.gk;
       if (Math.random() < 0.22 + skill * 0.40) {
         m.stats.saves[best.team]++;
+        m.onEvent('save', { team: best.team });
         if (FB.Audio && FB.Audio.crowdSwell) FB.Audio.crowdSwell(0.35);
         if (!shot.counted) { m.stats.onTarget[shot.team]++; shot.counted = true; }
         b.shotInfo = null;
@@ -1092,6 +1107,8 @@
         // corner for the attacking side
         var cx = Math.sign(b.x || 1) * (P.w / 2 - 0.4);
         var cy = Math.sign(b.y) * (P.l / 2 - 0.4);
+        m.stats.corners[att]++;
+        m.onEvent('corner', { team: att });
         restartAt(m, 'corner', att, cx, cy);
       } else {
         var gy = Math.sign(b.y) * (P.l / 2 - 5.5);
@@ -1112,6 +1129,8 @@
         if (Math.random() < 0.8) {
           p.slide = 0;
           m.shake = Math.min(1, m.shake + 0.25);
+          m.stats.fouls[p.team]++;
+          m.onEvent('foul', { team: q.team });
           if (FB.Audio) FB.Audio.whistle();
           // a foul inside the box is a penalty
           var defGoalY = -p.attackY * (P.l / 2);
@@ -1310,6 +1329,7 @@
   }
 
   function restartAt(m, type, team, x, y) {
+    if (m.extra && m.extraLeft <= 0) { endHalf(m); return; }
     var P = m.pitch;
     m.state = 'restart';
     m.timer = type === 'goalKick' ? 1.1 : 0.95;

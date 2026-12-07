@@ -526,3 +526,17 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
   .cp-l { width: 120px; }
   .overlay { background: radial-gradient(40% 30% at 50% 50%, rgba(6, 8, 7, .6), rgba(6, 8, 7, 0)); }
 }
+
+/* broadcast ticker: one short line of commentary under the scoreboard */
+.ticker {
+  position: absolute; left: 50%; top: calc(50px + var(--safe-t, 0px)); transform: translate(-50%, -6px);
+  z-index: 21; max-width: 88%; padding: 5px 14px; border-radius: 999px;
+  background: rgba(8,10,9,.86); border: 1px solid rgba(227,168,87,.5);
+  color: #F4F1EA; font-size: .74rem; font-weight: 600; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+  opacity: 0; transition: opacity .16s ease, transform .16s ease;
+}
+.ticker.is-in { opacity: 1; transform: translate(-50%, 0); }
+@media (orientation: landscape) and (max-height: 520px) {
+  .ticker { top: calc(40px + var(--safe-t, 0px)); font-size: .68rem; padding: 4px 12px; }
+}
