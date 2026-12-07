@@ -199,7 +199,7 @@ def render_card(html_text, out_path):
 def build_cards(games, software, articles):
     os.makedirs(OG_DIR, exist_ok=True)
     cards = {"site": ("برمجيات · ألعاب · مقالات", "محمد طنطاوي",
-                      "ببني برامج وألعاب بالعربي، وبكتب أخبار ورياضة ومقالات. من شبين الكوم، المنوفية.",
+                      "ببني برامج وألعاب بالعربي، وبكتب أخبار ورياضة ومقالات.",
                       "محمد طنطاوي · TANTAWE", "Software, games and writing", None)}
     for g in games:
         cards["game-" + safe_id(g["id"])] = (
@@ -262,8 +262,6 @@ def head_block(title, desc, path, image, og_type="website", jsonld=None, alt=Non
 PERSON = {
     "@type": "Person", "name": "Mohamed Tantawe", "alternateName": "محمد طنطاوي",
     "url": SITE + "/", "jobTitle": "Software and game developer",
-    "address": {"@type": "PostalAddress", "addressLocality": "Shebin El Kom",
-                "addressRegion": "Menoufia", "addressCountry": "EG"},
     "sameAs": ["https://github.com/tntawym226-cmyk", "https://www.youtube.com/@ComedyToonsEG"],
 }
 
@@ -371,7 +369,7 @@ def main():
         PERSON]}
 
     patch_head("index.html", "TANTAWE — محمد طنطاوي · برمجيات وألعاب ومقالات",
-               "محمد طنطاوي — ببني برامج وألعاب بالعربي، وبنشر أخبار ورياضة ومقالات. من شبين الكوم، المنوفية.",
+               "محمد طنطاوي — ببني برامج وألعاب بالعربي، وبنشر أخبار ورياضة ومقالات.",
                "/", cards["site"], "website", site_ld,
                "TANTAWE — بطاقة الموقع")
 
@@ -428,7 +426,7 @@ def main():
                "/articles.html", cards["site"], "website", arts_ld, "TANTAWE — المقالات")
 
     patch_head("about.html", "TANTAWE — عني",
-               "محمد طنطاوي، ٢٣ سنة، من المنوفية. برمجيات وألعاب وفيديو.",
+               "محمد طنطاوي — برمجيات وألعاب وفيديو.",
                "/about.html", cards["site"], "profile",
                {"@context": "https://schema.org", "@type": "ProfilePage",
                 "url": SITE + "/about.html", "inLanguage": ["ar", "en"], "mainEntity": PERSON},
