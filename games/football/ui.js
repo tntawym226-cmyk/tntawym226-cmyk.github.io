@@ -374,7 +374,8 @@
       var sph = $('setPieceHint');
       if (sph) {
         var isPen = match.state === 'penalty';
-        sph.hidden = !(match.state === 'setpiece' || isPen);
+        var mine = isPen || (match.setPiece && match.setPiece.team === match.userTeam);
+        sph.hidden = !((match.state === 'setpiece' || isPen) && mine);
         if (!sph.hidden) {
           var hk = isPen ? 'penHint' : 'setPieceHint';
           if (sph._hk !== hk) {

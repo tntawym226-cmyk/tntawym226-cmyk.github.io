@@ -1284,7 +1284,7 @@
     for (var i = 0; i < m.players.length; i++) {
       var q = m.players[i];
       if (q.team !== sp.team || q.isGK || q === sp.player) continue;
-      if (Math.abs(q.y - gy) > P.boxD + 3 || Math.abs(q.x) > P.boxW / 2 + 3) continue;
+      if (Math.abs(q.y - gy) > P.boxD + 5 || Math.abs(q.x) > P.boxW / 2 + 6) continue;
       var d = Math.hypot(q.x - ax, q.y - ay);
       if (d < bd) { bd = d; best = q; }
     }
@@ -1310,6 +1310,19 @@
     var taker = sp.player;
     var gy = taker ? taker.attackY * (P.l / 2) : -P.l / 2;
     if (!sp.aim) sp.aim = { x: 0, y: gy + (gy > 0 ? -11 : 11) };
+
+    if (sp.ai) {
+      // he waits for his runners, then swings it in
+      sp.charge = sp.t > 2.6 ? clamp((sp.t - 2.6) * 1.6, 0.25, 1) : 0;
+      if (sp.type === 'corner') sp.target = cornerTarget(m, sp, sp.aim.x, sp.aim.y);
+      if (taker) {
+        taker.x = b.x; taker.y = b.y;
+        taker.vx = taker.vy = 0;
+        taker.dir = Math.atan2(sp.aim.y - b.y, sp.aim.x - b.x);
+      }
+      if (sp.charge > 0) deliverSetPiece(m, sp);
+      return;
+    }
 
     var ix = FB.input.x || 0, iy = FB.input.y || 0;
     var mag = Math.hypot(ix, iy);
@@ -1429,6 +1442,21 @@
     }
     m.poss = team;
     m.onEvent('restart', { type: type, team: team });
+
+    // the AI takes its corners properly too: a delivery into the box, not a dribble from the flag
+    if (type === 'corner' && best && !(m.human && team === m.userTeam)) {
+      var agy = best.attackY * (P.l / 2);
+      m.state = 'setpiece';
+      m.setPiece = {
+        type: type, team: team, player: best, t: 0, charge: 0, ai: true,
+        aim: { x: rand(-P.goalW * 0.55, P.goalW * 0.55), y: agy - best.attackY * rand(5, 9) }
+      };
+      m.ball.owner = null;
+      m.ball.x = best.x; m.ball.y = best.y;
+      m.ball.vx = m.ball.vy = m.ball.vz = 0; m.ball.z = 0;
+      m.charge = 0;
+      return;
+    }
 
     if (m.human && team === m.userTeam && best && (type === 'corner' || type === 'freeKick')) {
       m.state = 'setpiece';
