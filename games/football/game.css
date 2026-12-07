@@ -506,10 +506,11 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
   .hud { padding: calc(4px + var(--safe-t)) calc(12px + env(safe-area-inset-right, 0px)) 4px calc(12px + env(safe-area-inset-left, 0px)); }
   .hud-goals { font-size: 1.1rem; }
   .hud-name { max-width: 150px; font-size: .74rem; }
-  .radar-wrap { top: auto; bottom: calc(10px + var(--safe-b)); inset-inline-end: 50%; transform: translateX(50%); width: 84px; opacity: .85; }
+  .radar-wrap { top: auto; bottom: calc(8px + var(--safe-b)); inset-inline-end: 50%; transform: translateX(50%); width: 68px; opacity: .6; }
   .controls { height: 100%; }
-  .stick { left: calc(24px + env(safe-area-inset-left, 0px)); bottom: calc(14px + var(--safe-b)); width: 112px; height: 112px; }
-  .btns { right: calc(14px + env(safe-area-inset-right, 0px)); bottom: calc(8px + var(--safe-b)); transform: scale(.88); transform-origin: bottom right; }
+  .stick { left: calc(20px + env(safe-area-inset-left, 0px)); bottom: calc(10px + var(--safe-b)); width: 92px; height: 92px; }
+  .knob { width: 42px; height: 42px; margin: -21px 0 0 -21px; }
+  .btns { right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(6px + var(--safe-b)); transform: scale(.7); transform-origin: bottom right; }
   .coach { top: 46px; inset-inline: auto; left: 50%; transform: translateX(-50%); width: min(440px, 52vw); padding: 6px 10px; }
   .cp { padding: 8px; }
   .cp-card { width: min(560px, 100%); max-height: 96vh; padding: 12px 14px; }
