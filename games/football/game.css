@@ -304,6 +304,7 @@ html[dir="ltr"] .select { padding-right: 32px; background-position: right 12px c
 .abtn-pass { right: 92px; bottom: 16px; width: 66px; height: 66px; }
 .abtn-sprint { right: 26px; bottom: 96px; width: 60px; height: 60px; }
 .abtn-tackle { right: 106px; bottom: 92px; width: 60px; height: 60px; }
+.abtn-cross { right: 172px; bottom: 30px; width: 58px; height: 58px; }
 .charge {
   position: absolute; inset-inline: 0; bottom: 0; height: 0%;
   background: linear-gradient(180deg, rgba(227, 168, 87, .55), rgba(227, 168, 87, .18));

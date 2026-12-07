@@ -447,7 +447,7 @@
   /* ---------------- input ---------------- */
   function resetInput() {
     FB.input.x = 0; FB.input.y = 0; FB.input.sprint = false;
-    FB.input.pass = false; FB.input.tackle = false;
+    FB.input.pass = false; FB.input.tackle = false; FB.input.cross = false;
     FB.input.shootHeld = false; FB.input.shootPress = false;
   }
 
@@ -499,6 +499,7 @@
           btn.classList.add('is-down');
           if (act === 'pass') FB.input.pass = true;
           if (act === 'tackle') FB.input.tackle = true;
+          if (act === 'cross') FB.input.cross = true;
           if (act === 'sprint') FB.input.sprint = true;
           if (act === 'shoot') { FB.input.shootHeld = true; FB.input.shootPress = true; }
         });
@@ -518,7 +519,7 @@
     var map = {
       ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
       KeyX: 'pass', Space: 'pass', KeyA: 'shoot',
-      KeyD: 'tackle', KeyS: 'tackle',
+      KeyD: 'cross', KeyS: 'tackle',
       KeyE: 'sprint', ShiftLeft: 'sprint', ShiftRight: 'sprint'
     };
     var held = {};
@@ -536,6 +537,7 @@
       if (match && !match.done) e.preventDefault();
       if (k === 'pass' && !held.pass) FB.input.pass = true;
       if (k === 'tackle' && !held.tackle) FB.input.tackle = true;
+      if (k === 'cross' && !held.cross) FB.input.cross = true;
       if (k === 'shoot' && !held.shoot) { FB.input.shootHeld = true; FB.input.shootPress = true; }
       held[k] = true;
       sync();

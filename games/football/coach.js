@@ -31,7 +31,8 @@
       row(arrows, t('kMove')) +
       row(cap('X'), t('kSwitch')) +
       row(cap('A') + '<span class="cp-hold">' + t('kHold') + '</span>', t('kShoot')) +
-      row(cap('D'), t('kThrough')) +
+      row(cap('D'), t('kCross')) +
+      row(cap('S'), t('kThrough')) +
       row(cap('E'), t('kSprint'));
   }
   function buildTouch() {
@@ -39,12 +40,13 @@
     $('cpTouch').innerHTML =
       '<div class="cp-touch-art" dir="ltr">' +
       '<div class="ta-stick"><i></i></div>' +
-      '<div class="ta-btns">' + tbtn(t('btnSprint'), 'ta-sprint') + tbtn(t('btnTackle'), 'ta-tackle') + tbtn(t('btnPass'), 'ta-pass') + tbtn(t('btnShoot'), 'ta-shoot') + '</div>' +
+      '<div class="ta-btns">' + tbtn(t('btnSprint'), 'ta-sprint') + tbtn(t('btnTackle'), 'ta-tackle') + tbtn(t('btnCross'), 'ta-cross') + tbtn(t('btnPass'), 'ta-pass') + tbtn(t('btnShoot'), 'ta-shoot') + '</div>' +
       '</div>' +
       row('<span class="ta-mini ta-mini-stick"><i></i></span>', t('kMove')) +
       row(tbtn(t('btnPass'), 'sm'), t('kSwitch')) +
       row(tbtn(t('btnShoot'), 'sm gold'), t('kShoot')) +
       row(tbtn(t('btnTackle'), 'sm'), t('kThrough')) +
+      row(tbtn(t('btnCross'), 'sm'), t('kCross')) +
       row(tbtn(t('btnSprint'), 'sm'), t('kSprint'));
   }
   function tab(which) {

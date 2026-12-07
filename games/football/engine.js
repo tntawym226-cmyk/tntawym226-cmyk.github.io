@@ -307,7 +307,7 @@
   /* ==================================================================
      Part 2/3 — input, movement, ball, kicks, keeper
      ================================================================== */
-  FB.input = { x: 0, y: 0, sprint: false, pass: false, tackle: false, shootHeld: false, shootPress: false };
+  FB.input = { x: 0, y: 0, sprint: false, pass: false, tackle: false, cross: false, shootHeld: false, shootPress: false };
 
   function angLerp(a, b, t) {
     var d = b - a;
@@ -412,6 +412,13 @@
       // same button does two jobs: through ball on the ball, slide tackle without it
       if (m.ball.owner === p) doPass(m, p, ax, ay, true);
       else startSlide(m, p);
+    }
+
+    if (inp.cross) {
+      inp.cross = false;
+      // a lifted ball into the box, not a pass along the ground
+      if (m.ball.owner === p) doCross(m, p, ax, ay);
+      else if (!m.ball.owner && Math.hypot(p.x - m.ball.x, p.y - m.ball.y) < 2.2) takeBall(m, p);
     }
 
     if (inp.shootPress) { inp.shootPress = false; m.charge = Math.max(m.charge || 0, 0.16); }
@@ -750,6 +757,50 @@
     m.stats.passes[p.team]++;
   }
   FB.doPass = doPass;
+
+  /* a real cross: the ball is lifted, not drilled along the ground, and it is aimed
+     at the man in the box rather than at whoever scores best in open play */
+  function doCross(m, p, aimx, aimy) {
+    var P = m.pitch, boxY = p.attackY * (P.l / 2);
+    var hasAim = Math.hypot(aimx, aimy) > 0.28;
+    var best = null, bestS = -1e9;
+    for (var i = 0; i < m.players.length; i++) {
+      var q = m.players[i];
+      if (q.team !== p.team || q === p || q.isGK) continue;
+      var dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy);
+      if (d < 7 || d > 56) continue;
+      var nx = dx / d, ny = dy / d;
+      // the ball is meant to land in the box, so being near the box is most of the score
+      var inBox = 1 - Math.min(1, Math.abs(q.y - boxY) / 26);
+      var sc = inBox * 3.6 - laneRisk(m, p, q) * 0.5 - d * 0.012;
+      if (hasAim) sc += (nx * aimx + ny * aimy) * 2.2;
+      if (sc > bestS) { bestS = sc; best = q; }
+    }
+    var tx, ty, speed;
+    if (best) {
+      var d0 = Math.hypot(best.x - p.x, best.y - p.y);
+      speed = clamp(d0 * 1.05 + 11, 16, 30);
+      var flight = d0 / speed;
+      tx = best.x + best.vx * flight * 0.7;
+      ty = best.y + best.vy * flight * 0.7;
+      m.passTo = best; m.passT = 2.2;
+    } else {
+      tx = clamp(p.x * 0.35 + (aimx || 0) * 12, -P.goalW * 2, P.goalW * 2);
+      ty = boxY - p.attackY * 9;
+      speed = 22;
+    }
+    // arc it: gravity in ballStep is 19, so a hang time of flight means this lands
+    // on the target with the ball still above head height for the man arriving
+    var dist = Math.hypot(tx - p.x, ty - p.y);
+    var flight = clamp(dist / 25, 0.8, 1.7);
+    speed = clamp(dist / flight, 12, 32);
+    var loft = 19 * flight * 0.5;
+    var a = Math.atan2(ty - p.y, tx - p.x);
+    kick(m, p, Math.cos(a), Math.sin(a), speed, loft);
+    m.ball.curve = clamp((aimx || 0) * 1.6, -1.6, 1.6);
+    m.stats.passes[p.team]++;
+  }
+  FB.doCross = doCross;
 
   function doShoot(m, p, power, aimx) {
     var P = m.pitch;
