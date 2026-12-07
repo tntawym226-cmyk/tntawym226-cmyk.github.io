@@ -1712,3 +1712,67 @@ html.js .cards .reveal.is-in:nth-child(4){animation-delay:.18s}
 .hero-name{line-height:0;margin:0}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 @media (max-width:400px){ .wordmark-sm{width:96px} }
+
+/* ---- grouped navigation ---- */
+.nav-group{position:relative;display:inline-flex;align-items:center}
+.nav-caret{display:inline-block;width:0;height:0;margin-inline-start:5px;border-inline:3.5px solid transparent;border-top:4px solid currentColor;opacity:.55;transform:translateY(1px)}
+.nav-panel{position:absolute;top:calc(100% + 8px);inset-inline-start:-10px;min-width:216px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 16px 40px rgba(15,17,21,.10);padding:7px;display:none;z-index:80}
+.nav-group:hover .nav-panel,.nav-group:focus-within .nav-panel{display:block}
+.nav-panel a{display:block;padding:8px 10px;border-radius:6px;font-size:.85rem;color:var(--ink-soft);white-space:nowrap}
+.nav-panel a:hover{background:var(--bg-soft);color:var(--ink)}
+.nav-panel a::after{display:none}
+
+/* ---- footer sitemap ---- */
+.foot-sitemap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;padding-block:34px 26px;border-top:1px solid var(--line)}
+.foot-col h4{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;font-weight:700}
+.foot-col a{display:block;padding-block:3px;font-size:.84rem;color:var(--ink-soft);line-height:1.55}
+.foot-col a:hover{color:var(--accent)}
+.foot-col .foot-more{color:var(--accent);font-weight:700;margin-top:6px}
+@media (max-width:860px){
+  .foot-sitemap{grid-template-columns:1fr 1fr;gap:20px}
+  .foot-col a{font-size:.8rem}
+  /* mobile menu: panels open inline, groups read as sections */
+  body.nav-open .nav-group{display:block;width:100%}
+  body.nav-open .nav-panel{display:block;position:static;min-width:0;border:0;box-shadow:none;padding:0;margin:2px 0 10px}
+  body.nav-open .nav-panel a{padding:7px 0;color:var(--muted);font-size:.95rem}
+  body.nav-open .nav-caret{display:none}
+}
+
+/* ---- phone menu: solid sheet, grouped, scrollable ---- */
+@media (max-width:899px){
+  body.nav-open .nav{background:#FAF8F3;justify-content:flex-start;overflow-y:auto;gap:0;padding-top:calc(var(--head-h) + 18px)}
+  body.nav-open .nav > a,body.nav-open .nav-group > a{font-size:1.12rem;font-weight:700;padding-block:11px;width:100%;display:flex;align-items:center;justify-content:space-between}
+  body.nav-open .nav-group{display:block;width:100%;border-bottom:1px solid var(--line)}
+  body.nav-open .nav > a{border-bottom:1px solid var(--line)}
+  body.nav-open .nav-panel{display:block;position:static;min-width:0;background:transparent;border:0;box-shadow:none;padding:0 0 10px;margin:0}
+  body.nav-open .nav-panel a{font-size:.95rem;padding-block:6px;color:var(--muted);font-weight:400}
+  body.nav-open .nav-caret{display:none}
+}
+
+/* the header's backdrop-filter makes it a containing block, which traps the fixed
+   mobile menu inside the header bar; release it while the menu is open */
+@media (max-width:899px){
+  body.nav-open .head{-webkit-backdrop-filter:none;backdrop-filter:none;filter:none;transform:none}
+}
+@media (max-width:899px){ body.nav-open .head{background:#FAF8F3;z-index:90} body.nav-open .head-inner{opacity:1} }
+@media (max-width:899px){
+  /* sheet starts under the header so the brand and the close (X) stay usable */
+  body.nav-open .nav{inset:var(--head-h) 0 0 0;padding-top:14px}
+}
+
+/* ---- downloads table, archive counts, plain lists ---- */
+.dl-table-wrap{overflow-x:auto;margin-block:14px 6px}
+.dl-table{width:100%;border-collapse:collapse;font-size:.9rem}
+.dl-table th{text-align:start;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:0 10px 8px;border-bottom:1px solid var(--line)}
+.dl-table td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.dl-table td strong{display:block;font-weight:700}
+.dl-table .num{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink-soft)}
+.dl-sub{display:block;font-size:.78rem;color:var(--muted);margin-top:2px}
+.dl-get{display:inline-block;padding:7px 14px;border-radius:999px;background:var(--accent);color:#fff;font-size:.82rem;font-weight:700;white-space:nowrap}
+.dl-get:hover{background:var(--accent-strong)}
+.dl-note{margin-top:14px;font-size:.85rem;line-height:1.8;color:var(--muted);max-width:70ch}
+.sec-count{font-size:.8rem;color:var(--muted);letter-spacing:.06em}
+.card-meta{margin-top:10px;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.plain-list{margin:6px 0 0;padding-inline-start:18px;line-height:1.9;color:var(--ink-soft);font-size:.95rem}
+.plain-list li{margin-block:8px}
+@media (max-width:560px){ .dl-table{font-size:.82rem} .dl-table td,.dl-table th{padding-inline:6px} }

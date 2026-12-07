@@ -424,7 +424,8 @@ function visibleArticles(list) {
 
   var articlesEl = document.getElementById("articles-list");
   if (articlesEl) {
-    var current = "all";
+    var qs = (location.search.match(/[?&]cat=([a-z]+)/) || [])[1];
+    var current = qs || "all";
     loadJSON("data/articles.json").then(function (data) {
       var all = visibleArticles(data.articles);
       function render() {
@@ -457,6 +458,11 @@ function visibleArticles(list) {
         watchReveals();
       }
       Array.prototype.forEach.call(document.querySelectorAll(".chip"), function (chip) {
+        if (current !== "all" && chip.getAttribute("data-cat") === current) {
+          chip.setAttribute("aria-pressed", "true");
+        } else if (current !== "all") {
+          chip.setAttribute("aria-pressed", "false");
+        }
         chip.addEventListener("click", function () {
           current = chip.getAttribute("data-cat");
           Array.prototype.forEach.call(document.querySelectorAll(".chip"), function (c) {
