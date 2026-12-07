@@ -466,6 +466,18 @@
     else p.stamina = Math.min(1, p.stamina + 0.005 * dt);
     p.run = (p.run || 0) + sp * dt * 1.55;
     p.x += p.vx * dt; p.y += p.vy * dt;
+    // bodies do not overlap: an opponent can press you, he cannot stand inside you.
+    // Without this the chaser converged on the carrier's own position and looked
+    // like he was parked on the shooter's toes.
+    for (var bi = 0; bi < m.players.length; bi++) {
+      var bo = m.players[bi];
+      if (bo === p || bo.slide > 0) continue;
+      var ox = p.x - bo.x, oy = p.y - bo.y, od = Math.hypot(ox, oy);
+      if (od > 0.0001 && od < 0.95) {
+        var push = (0.95 - od) * 0.5;
+        p.x += (ox / od) * push; p.y += (oy / od) * push;
+      }
+    }
     clampPitch(m, p);
     if (sp > 0.35) p.dir = angLerp(p.dir, Math.atan2(p.vy, p.vx), Math.min(1, dt * 19));
   }
@@ -818,6 +830,20 @@
     var speed = 19 + power * 15;
     kick(m, p, Math.cos(a), Math.sin(a), speed, 0.6 + power * 1.6);
     m.ball.curve = bend * 3.4;
+    // if someone is still standing on the strike, the ball starts past him rather
+    // than dying on his shin a frame later
+    var clear = 0;
+    while (clear < 1.2) {
+      var stuck = false;
+      for (var q2 = 0; q2 < m.players.length; q2++) {
+        var opp = m.players[q2];
+        if (opp.team === p.team || opp.isGK) continue;
+        if (Math.hypot(opp.x - m.ball.x, opp.y - m.ball.y) < 0.85) { stuck = true; break; }
+      }
+      if (!stuck) break;
+      m.ball.x += Math.cos(a) * 0.3; m.ball.y += Math.sin(a) * 0.3;
+      clear += 0.3;
+    }
     m.stats.shots[p.team]++;
     var tGoal = (goalY - p.y) / Math.sin(a);
     var atGoal = tGoal > 0 && Math.abs(p.x + Math.cos(a) * tGoal) < P.goalW / 2;
@@ -987,8 +1013,12 @@
       }
       if (chase) {
         var o = b.owner;
-        var px = o.x - Math.cos(o.dir) * 0.35, py = o.y - Math.sin(o.dir) * 0.35;
-        return { x: px, y: py, sprint: true };
+        // close him down goal-side, at a body's length: close enough to tackle,
+        // far enough that he is not standing on top of the man with the ball
+        var gx = 0 - o.x, gy = (-p.attackY * (P.l / 2)) - o.y;
+        var gd = Math.hypot(gx, gy) || 1;
+        var stand = 1.45;
+        return { x: o.x + (gx / gd) * stand, y: o.y + (gy / gd) * stand, sprint: true };
       }
       var s = shapePoint(m, p, 0);
       var mark = nearestOpponent(m, p, s.x, s.y);
@@ -1032,10 +1062,10 @@
     var bb = m.ball;
     if (bb.owner && bb.owner.team !== p.team && p.slideCd <= 0 && p.slide <= 0 && scale > 0.8) {
       var dd = Math.hypot(bb.owner.x - p.x, bb.owner.y - p.y);
-      if (dd < 2.0 && Math.random() < m.diff.tackle * dt * 1.2) {
+      if (dd < 1.7 && Math.random() < m.diff.tackle * dt * 0.75) {
         p.dir = Math.atan2(bb.owner.y - p.y, bb.owner.x - p.x);
         startSlide(m, p);
-        p.slideCd = 2.6;
+        p.slideCd = 3.4;
       }
     }
     var t = teamTarget(m, p);
