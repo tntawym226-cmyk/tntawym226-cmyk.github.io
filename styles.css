@@ -1702,3 +1702,13 @@ html.js .cards .reveal.is-in:nth-child(4){animation-delay:.18s}
   .mark-lg{width:min(82%,300px)}
   .hero-mark svg g{stroke-width:1.15}
 }
+
+/* ---- wordmark (hand-built SVG, not styled text) ---- */
+.wordmark{display:block;height:auto;color:var(--ink);overflow:visible}
+.wordmark-sm{width:clamp(94px,25vw,126px);flex:none}
+.wordmark-lg{width:min(100%,430px)}
+.wordmark .wm-dot{fill:var(--accent)}
+.brand .wordmark{color:var(--ink)}
+.hero-name{line-height:0;margin:0}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+@media (max-width:400px){ .wordmark-sm{width:96px} }

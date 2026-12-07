@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 634 118" width="634" height="118" role="img" aria-label="TANTAWE">
+    <g transform="translate(9,9)" stroke="#0F1115" stroke-width="13" fill="none" stroke-linecap="butt" stroke-linejoin="miter">
+    <path transform="translate(0,0)" d="M0,0 H62 M31,0 V100"/>
+    <path transform="translate(86,0)" d="M0,100 L31,0 L62,100 M13,66 H49"/>
+    <path transform="translate(172,0)" d="M0,100 V0 L62,100 V0"/>
+    <path transform="translate(258,0)" d="M0,0 H62 M31,0 V100"/>
+    <path transform="translate(344,0)" d="M0,100 L31,0 L62,100 M13,66 H49"/>
+    <path transform="translate(430,0)" d="M0,0 L15.5,100 L31,24 L46.5,100 L62,0"/>
+    <path transform="translate(516,0)" d="M62,0 H0 V100 H62 M0,50 H44"/>
+    </g>
+    <path d="M613,38 L625,50 L613,62 L601,50 Z" fill="#1D4ED8"/>
+</svg>
