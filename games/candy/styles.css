@@ -370,3 +370,34 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
 /* download row: APK + desktop side by side */
 .dl-row { display: flex; gap: 8px; margin: 16px auto 4px; max-width: 360px; }
 .dl-row .apk-dl { flex: 1 1 0; min-width: 0; margin: 0; max-width: none; padding: 12px 10px; font-size: 11.5px; text-align: center; }
+
+/* boosters: hammer / shuffle / +3 moves */
+.boosters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; flex: 0 0 auto; }
+.boost {
+  position: relative;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 9px 6px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,.03);
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  transition: border-color .2s, background .2s, color .2s, transform .12s;
+}
+.boost svg { width: 16px; height: 16px; flex: 0 0 auto; }
+.boost:active { transform: scale(.97); }
+.boost:hover { border-color: var(--line-2); color: var(--ink); }
+.boost-k { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.boost-n {
+  position: absolute; top: -6px; inset-inline-end: -4px;
+  min-width: 17px; height: 17px; padding: 0 4px;
+  display: grid; place-items: center;
+  border-radius: 99px;
+  background: var(--gold);
+  color: #1A1206;
+  font-size: 10px; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.boost.is-off { opacity: .38; }
+.boost.is-on { border-color: var(--gold); background: var(--gold-wash); color: var(--gold-light); }
+.goal-dot--ing { background: radial-gradient(circle at 34% 30%, #fff 0 42%, #FDFBF6 42%, #E4483F 46%, #FDFBF6 62%); }

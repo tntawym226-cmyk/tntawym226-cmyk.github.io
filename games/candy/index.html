@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="../../fonts.css">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 <div class="app" id="app">
@@ -92,6 +92,24 @@
 
     <p class="board-hint" data-i18n="tip">٤ في صف = قاضية صف أو عمود · ٥ في صف = قنبلة ألوان · شكل L أو T = قنبلة</p>
 
+    <div class="boosters" id="boosters">
+      <button class="boost" id="bHammer" type="button" aria-label="Hammer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3.5 20.5 10.5 17.5 13.5 10.5 6.5z"/><path d="M11 6 3.5 13.5 10.5 20.5 18 13"/></svg>
+        <span class="boost-k" data-i18n="hammer">مطرقة</span>
+        <b class="boost-n" id="bHammerN">2</b>
+      </button>
+      <button class="boost" id="bShuffle" type="button" aria-label="Shuffle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3.5L14 17h3.5"/><path d="M3 17h3.5L14 7h3.5"/><path d="m15 4 3 3-3 3"/><path d="m15 14 3 3-3 3"/></svg>
+        <span class="boost-k" data-i18n="shuffle">خلط</span>
+        <b class="boost-n" id="bShuffleN">1</b>
+      </button>
+      <button class="boost" id="bMoves" type="button" aria-label="+3 moves">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.8v8.4M7.8 12h8.4"/></svg>
+        <span class="boost-k" data-i18n="addMoves">+3 حركات</span>
+        <b class="boost-n" id="bMovesN">1</b>
+      </button>
+    </div>
+
     <div class="toolbar">
       <button class="tool" id="restartBtn" type="button" data-i18n="restart">من الأول</button>
       <button class="tool" id="helpBtn" type="button" data-i18n="help">طريقة اللعب</button>
@@ -112,7 +130,7 @@
   <div class="toast" id="toast" aria-live="polite"></div>
 </div>
 
-<script src="brand.js?v=3"></script>
-<script src="game.js?v=3"></script>
+<script src="brand.js?v=4"></script>
+<script src="game.js?v=4"></script>
 </body>
 </html>

@@ -30,6 +30,9 @@
       next: "المستوى اللي بعده", retry: "حاول تاني", toMap: "خريطة المستويات", close: "تمام",
       locked: "مقفول", best: "أحسن نتيجة", levelScore: "النقط", movesUsed: "حركات فاضلة",
       reshuffle: "مفيش حركة… بنخلط اللوحة",
+      drop: "شيل", frozen: "دي متجمّدة، فكّها الأول",
+      hammer: "مطرقة", shuffle: "خلط", addMoves: "+٣ حركات",
+      noBoost: "خلصت", pickCell: "دوس على حلوية عشان تشيلها",
       combo: "كومبو",
       helpTitle: "طريقة اللعب",
       h1: "اسحب حلويتين متجاورتين، أو دوس على واحدة وبعدها التانية. التبديل لازم يعمل ٣ على الأقل.",
@@ -51,6 +54,9 @@
       next: "Next level", retry: "Try again", toMap: "Level map", close: "Got it",
       locked: "Locked", best: "Best", levelScore: "Score", movesUsed: "Moves left",
       reshuffle: "No moves left — reshuffling",
+      drop: "Clear", frozen: "That one is frozen — break the ice first",
+      hammer: "Hammer", shuffle: "Shuffle", addMoves: "+3 moves",
+      noBoost: "Used up", pickCell: "Tap a sweet to clear it",
       combo: "combo",
       helpTitle: "How to play",
       h1: "Swipe two neighbouring sweets, or tap one then the other. The swap must make a line of 3.",
@@ -66,23 +72,55 @@
 
   /* ============================ levels ============================ */
   var LEVELS = [
+    /* 1-4 · the basics */
     { moves: 24, goal: { type: "score", target: 2000 } },
     { moves: 22, goal: { type: "score", target: 3500 } },
     { moves: 26, goal: { type: "jelly", pattern: "center", layers: 1 } },
     { moves: 22, goal: { type: "collect", need: { 0: 15 } } },
+    /* 5-8 · a little pressure */
     { moves: 22, goal: { type: "score", target: 5000 } },
     { moves: 28, goal: { type: "jelly", pattern: "checker", layers: 1 } },
     { moves: 26, goal: { type: "collect", need: { 0: 14, 4: 14 } } },
-    { moves: 22, goal: { type: "score", target: 6000 } },
-    { moves: 28, goal: { type: "jelly", pattern: "center", layers: 2 } },
-    { moves: 24, goal: { type: "collect", need: { 2: 18, 5: 18 } } },
-    { moves: 22, goal: { type: "score", target: 7000 } },
+    { moves: 22, goal: { type: "score", target: 6000 }, ice: { pattern: "corners" } },
+    /* 9-12 · ice arrives */
+    { moves: 28, goal: { type: "jelly", pattern: "center", layers: 2 }, ice: { pattern: "ring" } },
+    { moves: 24, goal: { type: "collect", need: { 2: 18, 5: 18 } }, ice: { pattern: "edges" } },
+    { moves: 22, goal: { type: "score", target: 7000 }, ice: { pattern: "corners" } },
     { moves: 30, goal: { type: "jelly", pattern: "border", layers: 1 } },
-    { moves: 22, goal: { type: "collect", need: { 0: 11, 2: 11, 4: 11 } } },
-    { moves: 22, goal: { type: "score", target: 8000 } },
-    { moves: 32, goal: { type: "jelly", pattern: "diamond", layers: 2 } }
+    /* 13-16 · ingredients */
+    { moves: 26, goal: { type: "ingredients", count: 5 } },
+    { moves: 30, goal: { type: "ingredients", count: 6 }, ice: { pattern: "edges" } },
+    { moves: 24, goal: { type: "score", target: 8000 }, ing: 3 },
+    { moves: 32, goal: { type: "ingredients", count: 7 } },
+    /* 17-20 · mixed */
+    { moves: 28, goal: { type: "jelly", pattern: "diamond", layers: 1 }, ice: { pattern: "ring" } },
+    { moves: 24, goal: { type: "collect", need: { 1: 16, 3: 16 } }, ing: 2 },
+    { moves: 30, goal: { type: "ingredients", count: 6 }, ice: { pattern: "corners" } },
+    { moves: 22, goal: { type: "score", target: 9000 }, ice: { pattern: "checker" } },
+    /* 21-26 · the hard middle */
+    { moves: 30, goal: { type: "jelly", pattern: "checker", layers: 2 } },
+    { moves: 26, goal: { type: "collect", need: { 0: 12, 2: 12, 4: 12 } }, ice: { pattern: "edges" } },
+    { moves: 32, goal: { type: "ingredients", count: 7 }, ice: { pattern: "ring" } },
+    { moves: 24, goal: { type: "score", target: 10000 }, ing: 3 },
+    { moves: 30, goal: { type: "jelly", pattern: "border", layers: 2 }, ice: { pattern: "corners" } },
+    { moves: 26, goal: { type: "collect", need: { 1: 18, 5: 18 } }, ing: 2 },
+    /* 27-30 · the last stretch */
+    { moves: 32, goal: { type: "jelly", pattern: "diamond", layers: 2 }, ice: { pattern: "ring" } },
+    { moves: 34, goal: { type: "ingredients", count: 8 }, ice: { pattern: "checker" } },
+    { moves: 24, goal: { type: "score", target: 12000 }, ice: { pattern: "edges" }, ing: 3 },
+    { moves: 32, goal: { type: "jelly", pattern: "center", layers: 2 }, ice: { pattern: "corners" }, ing: 2 }
   ];
 
+
+
+  /* ice: frozen sweets that cannot be swapped. Never on the bottom row,
+     so an ingredient can always reach it. */
+  var ICE = {
+    corners: function (r, c) { return (r < 2 || r > 5) && (c < 2 || c > 5); },
+    ring: function (r, c) { return r === 1 || r === 6; },
+    edges: function (r, c) { return c === 0 || c === COLS - 1; },
+    checker: function (r, c) { return (r + c) % 2 === 0 && r < 4; }
+  };
 
   var PATTERN = {
     center: function (r, c) { return r >= 2 && r <= 5 && c >= 2 && c <= 5; },
@@ -105,6 +143,11 @@
   var canvas, ctx, dpr = 1, CS = 44, BW = 0, BH = 0;
   var sprites = [];
   var grid = [], jelly = [], jellyTotal = 0;
+  var locked = [], iceLeft = 0;
+  var ingredientsLeft = 0, ingredientsTotal = 0;
+  var boosters = { hammer: 2, shuffle: 1, moves: 1 };
+  var flowId = 0;
+  var hammerMode = false, hint = null, idleAt = 0;
   var levelIdx = 0, movesLeft = 0, movesStart = 0, score = 0, collected = {}, goal = null;
   var mode = "map";                 // map | play | over
   var busy = false, selected = -1;
@@ -310,7 +353,7 @@
   function newTile(color, special) {
     return {
       id: uid++, color: color, special: special || null, target: null,
-      gr: 0, gc: 0, px: 0, py: 0, scale: 1, alpha: 1, dying: false
+      gr: 0, gc: 0, px: 0, py: 0, scale: 1, alpha: 1, dying: false, ing: false
     };
   }
 
@@ -340,6 +383,43 @@
     }
     syncTargets();
     if (!hasMove()) fillBoard();
+  }
+
+  function placeIngredients() {
+    if (!ingredientsTotal) return;
+    var placed = 0, guard = 0;
+    while (placed < ingredientsTotal && guard < 400) {
+      guard++;
+      var r = 2 + rnd(4), c = rnd(COLS);
+      if (locked[r] && locked[r][c]) continue;
+      var tl = grid[r][c];
+      if (!tl || tl.ing) continue;
+      tl.ing = true;
+      tl.color = -1;
+      tl.special = null;
+      tl.scale = 0.4;
+      tl.hits = 2;
+      placed++;
+    }
+  }
+
+  function findMove() {
+    for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) {
+      if (locked[r][c]) continue;
+      if (c + 1 < COLS && !locked[r][c + 1]) {
+        swapCells({ r: r, c: c }, { r: r, c: c + 1 });
+        var ok = runs().length > 0;
+        swapCells({ r: r, c: c }, { r: r, c: c + 1 });
+        if (ok) return { a: { r: r, c: c }, b: { r: r, c: c + 1 } };
+      }
+      if (r + 1 < ROWS && !locked[r + 1][c]) {
+        swapCells({ r: r, c: c }, { r: r + 1, c: c });
+        var ok2 = runs().length > 0;
+        swapCells({ r: r, c: c }, { r: r + 1, c: c });
+        if (ok2) return { a: { r: r, c: c }, b: { r: r + 1, c: c } };
+      }
+    }
+    return null;
   }
 
   function syncTargets() {
@@ -504,17 +584,50 @@
     var list = Array.from(set), i;
     var gained = 0, sx = 0, sy = 0, n = 0, hasSpecial = false;
 
+    /* a peppermint beside a cleared sweet is destroyed too */
+    var kill = [];
+    for (i = 0; i < list.length; i++) {
+      var kr = KR(list[i]), kc = KC(list[i]);
+      var sides = [[kr - 1, kc], [kr + 1, kc], [kr, kc - 1], [kr, kc + 1]];
+      for (var si = 0; si < 4; si++) {
+        var pr = sides[si][0], pc = sides[si][1];
+        if (pr < 0 || pr >= ROWS || pc < 0 || pc >= COLS) continue;
+        var pt = grid[pr][pc];
+        if (pt && pt.ing && kill.indexOf(K(pr, pc)) < 0) kill.push(K(pr, pc));
+      }
+    }
+
     for (i = 0; i < list.length; i++) {
       var r = KR(list[i]), c = KC(list[i]);
       var tl = grid[r][c];
-      if (!tl) continue;
+      if (!tl || tl.ing) continue;
       tl.dying = true;
+      if (locked[r] && locked[r][c]) { locked[r][c] = false; iceLeft = Math.max(0, iceLeft - 1); }
       if (tl.special) hasSpecial = true;
       gained += 60;
       if (tl.color >= 0) collected[tl.color] = (collected[tl.color] || 0) + 1;
       if (jelly[r][c] > 0) jelly[r][c] = jelly[r][c] - 1;
       burst(c * CS + CS / 2, r * CS + CS / 2, tl.color);
       sx += c * CS + CS / 2; sy += r * CS + CS / 2; n++;
+    }
+
+    for (i = 0; i < kill.length; i++) {
+      var qr = KR(kill[i]), qc = KC(kill[i]);
+      var qt = grid[qr][qc];
+      if (!qt) continue;
+      if (qt.hits > 1) {
+        qt.hits--;
+        qt.scale = 0.78;
+        burst(qc * CS + CS / 2, qr * CS + CS / 2, 2);
+        sfx("tap");
+        continue;
+      }
+      qt.dying = true;
+      ingredientsLeft = Math.max(0, ingredientsLeft - 1);
+      gained += 300;
+      hasSpecial = true;
+      burst(qc * CS + CS / 2, qr * CS + CS / 2, 2);
+      floats.push({ x: qc * CS + CS / 2, y: qr * CS + CS / 2, text: "+300", life: 1, size: 15 });
     }
 
     var mult = Math.min(8, Math.max(1, combo));
@@ -533,30 +646,81 @@
       var r2 = KR(list[i]), c2 = KC(list[i]);
       if (grid[r2][c2] && grid[r2][c2].dying) grid[r2][c2] = null;
     }
+    for (i = 0; i < kill.length; i++) {
+      var k2 = kill[i];
+      if (grid[KR(k2)][KC(k2)] && grid[KR(k2)][KC(k2)].dying) grid[KR(k2)][KC(k2)] = null;
+    }
   }
 
-  async function fall() {
-    var moved = false, r, c;
-    for (c = 0; c < COLS; c++) {
-      var write = ROWS - 1;
-      for (r = ROWS - 1; r >= 0; r--) {
-        var tl = grid[r][c];
-        if (!tl) continue;
-        if (write !== r) { grid[write][c] = tl; grid[r][c] = null; moved = true; }
-        write--;
+  function fallSegments() {
+    var moved = false;
+    for (var c = 0; c < COLS; c++) {
+      var segs = [], start = -1, r;
+      for (r = 0; r < ROWS; r++) {
+        if (locked[r][c]) {
+          if (start >= 0) { segs.push([start, r - 1]); start = -1; }
+        } else if (start < 0) start = r;
       }
-      var empty = write + 1;
-      for (r = write; r >= 0; r--) {
-        var nt = newTile(rnd(NCOL));
-        nt.px = c * CS;
-        nt.py = (r - empty) * CS;
-        nt.scale = 0.92;
-        grid[r][c] = nt;
-        moved = true;
+      if (start >= 0) segs.push([start, ROWS - 1]);
+
+      for (var si = 0; si < segs.length; si++) {
+        var top = segs[si][0], bot = segs[si][1], write = bot;
+        for (var rr = bot; rr >= top; rr--) {
+          var tl = grid[rr][c];
+          if (!tl) continue;
+          if (write !== rr) { grid[write][c] = tl; grid[rr][c] = null; moved = true; }
+          write--;
+        }
+        var empty = write - top + 1;
+        for (var r2 = write; r2 >= top; r2--) {
+          var nt = newTile(rnd(NCOL));
+          nt.px = c * CS;
+          nt.py = (r2 - empty) * CS;
+          nt.scale = 0.92;
+          grid[r2][c] = nt;
+          moved = true;
+        }
       }
     }
     syncTargets();
+    return moved;
+  }
+
+  function takeIngredients() {
+    if (!ingredientsTotal) return 0;
+    var got = 0, c;
+    for (c = 0; c < COLS; c++) {
+      var tl = grid[ROWS - 1][c];
+      if (tl && tl.ing) {
+        grid[ROWS - 1][c] = null;
+        ingredientsLeft = Math.max(0, ingredientsLeft - 1);
+        got++;
+        floats.push({ x: c * CS + CS / 2, y: (ROWS - 1) * CS + CS / 2, text: "+300", life: 1, size: 16 });
+        burst(c * CS + CS / 2, (ROWS - 1) * CS + CS / 2, 2);
+      }
+    }
+    return got;
+  }
+
+  async function fall() {
+    var moved = fallSegments();
+    var got = takeIngredients();
+    var total = got;
+    var guard = 0;
+    while (got > 0 && guard < 6) {
+      guard++;
+      if (fallSegments()) moved = true;
+      got = takeIngredients();
+      total += got;
+    }
     if (moved) { sfx("fall"); await sleep(280); }
+    if (total > 0) {
+      score += 300 * total;
+      sfx("star");
+      haptic(20);
+      updateHUD();
+      await sleep(160);
+    }
   }
 
   async function resolveBoard(swapKeys) {
@@ -598,14 +762,15 @@
     for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) {
       var tl = grid[r][c];
       if (!tl) continue;
-      if (tl.special) return true;
-      if (c + 1 < COLS) {
+      if (tl.special && !locked[r][c]) return true;
+      if (locked[r][c]) continue;
+      if (c + 1 < COLS && !locked[r][c + 1]) {
         swapCells({ r: r, c: c }, { r: r, c: c + 1 });
         var ok = runs().length > 0;
         swapCells({ r: r, c: c }, { r: r, c: c + 1 });
         if (ok) return true;
       }
-      if (r + 1 < ROWS) {
+      if (r + 1 < ROWS && !locked[r + 1][c]) {
         swapCells({ r: r, c: c }, { r: r + 1, c: c });
         var ok2 = runs().length > 0;
         swapCells({ r: r, c: c }, { r: r + 1, c: c });
@@ -613,6 +778,25 @@
       }
     }
     return false;
+  }
+
+  function reshuffleSync() {
+    var colors = [], r, c, i = 0;
+    for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) {
+      var tl = grid[r][c];
+      if (tl && !tl.ing && !(locked[r] && locked[r][c])) colors.push(tl.color < 0 ? rnd(NCOL) : tl.color);
+    }
+    var guard = 0;
+    do {
+      shuffleArray(colors);
+      i = 0;
+      for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) {
+        var t2 = grid[r][c];
+        if (!t2 || t2.ing || (locked[r] && locked[r][c])) continue;
+        if (t2.color >= 0) t2.color = colors[i++];
+      }
+      guard++;
+    } while (guard < 80 && (runs().length > 0 || !hasMove()));
   }
 
   function shuffleArray(a) {
@@ -694,6 +878,13 @@
     if (Math.abs(a.r - b.r) + Math.abs(a.c - b.c) !== 1) return;
     var t1 = grid[a.r][a.c], t2 = grid[b.r][b.c];
     if (!t1 || !t2) return;
+    if ((locked[a.r] && locked[a.r][a.c]) || (locked[b.r] && locked[b.r][b.c])) {
+      sfx("nope");
+      toast(t("frozen"));
+      return;
+    }
+    idleAt = 0;
+    hint = null;
 
     busy = true;
     selected = -1;
@@ -740,6 +931,7 @@
     if (!goal) return false;
     if (goal.type === "score") return score >= goal.target;
     if (goal.type === "jelly") return countJelly() === 0;
+    if (goal.type === "ingredients") return ingredientsLeft <= 0;
     if (goal.type === "collect") {
       for (var k in goal.need) { if ((collected[k] || 0) < goal.need[k]) return false; }
       return true;
@@ -749,8 +941,14 @@
 
   function afterMove() {
     updateHUD();
-    if (goalMet()) { setTimeout(winLevel, 320); return; }
-    if (movesLeft <= 0) { setTimeout(loseLevel, 320); }
+    var id = flowId;
+    if (goalMet()) {
+      setTimeout(function () { if (id === flowId) winLevel(); }, 320);
+      return;
+    }
+    if (movesLeft <= 0) {
+      setTimeout(function () { if (id === flowId) loseLevel(); }, 320);
+    }
   }
 
   function starsFor() {
@@ -825,6 +1023,9 @@
 
   function tapCell(cell) {
     if (mode !== "play" || busy) return;
+    idleAt = 0;
+    hint = null;
+    if (hammerMode) { useHammer(cell); return; }
     var k = K(cell.r, cell.c);
     if (selected < 0) { selected = k; sfx("tap"); return; }
     if (selected === k) { selected = -1; return; }
@@ -910,6 +1111,47 @@
     ctx.fill();
   }
 
+  function drawIngredient(s, tl) {
+    var r = s * 0.38;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fillStyle = "#FDFBF6";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(8,8,10,.32)";
+    ctx.lineWidth = Math.max(1, s * 0.03);
+    ctx.stroke();
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.strokeStyle = "#E4483F";
+    ctx.lineWidth = s * 0.052;
+    ctx.lineCap = "round";
+    for (var i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.arc(0, 0, r * (0.26 + i * 0.2), i * 0.9 + clock * 0.3, i * 0.9 + 2.1 + clock * 0.3);
+      ctx.stroke();
+    }
+    ctx.restore();
+    ctx.beginPath();
+    ctx.ellipse(-r * 0.3, -r * 0.44, r * 0.32, r * 0.16, -0.5, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,255,255,.8)";
+    ctx.fill();
+    if (tl && tl.hits <= 1) {
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.5, -r * 0.45);
+      ctx.lineTo(-r * 0.08, -r * 0.05);
+      ctx.lineTo(-r * 0.3, r * 0.3);
+      ctx.lineTo(r * 0.1, r * 0.62);
+      ctx.moveTo(-r * 0.08, -r * 0.05);
+      ctx.lineTo(r * 0.45, -r * 0.2);
+      ctx.strokeStyle = "rgba(20,18,16,.55)";
+      ctx.lineWidth = Math.max(1, s * 0.035);
+      ctx.lineJoin = "round";
+      ctx.stroke();
+    }
+  }
+
   function drawTile(tl) {
     var s = CS;
     ctx.save();
@@ -918,6 +1160,11 @@
     if (sc !== 1) ctx.scale(sc, sc);
     if (tl.alpha !== 1) ctx.globalAlpha = tl.alpha;
 
+    if (tl.ing) {
+      drawIngredient(s, tl);
+      ctx.restore();
+      return;
+    }
     if (tl.special === "color") {
       drawRainbow(s, clock * 0.6);
     } else {
@@ -1000,6 +1247,35 @@
       }
     }
 
+    for (r = 0; r < ROWS; r++) {
+      for (c = 0; c < COLS; c++) {
+        if (!locked[r] || !locked[r][c]) continue;
+        var ip = CS * 0.045;
+        rrPath(ctx, c * CS + ip, r * CS + ip, CS - ip * 2, CS - ip * 2, CS * 0.2);
+        ctx.fillStyle = "rgba(150,205,255,.22)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(196,230,255,.6)";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(c * CS + ip + 2, r * CS + CS * 0.62);
+        ctx.lineTo(c * CS + CS * 0.62, r * CS + ip + 2);
+        ctx.strokeStyle = "rgba(255,255,255,.32)";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+    }
+
+    if (hint && !busy && mode === "play") {
+      var hp = 0.35 + Math.sin(clock * 5) * 0.28;
+      [hint.a, hint.b].forEach(function (h) {
+        rrPath(ctx, h.c * CS + 3, h.r * CS + 3, CS - 6, CS - 6, CS * 0.24);
+        ctx.strokeStyle = "rgba(255,255,255," + hp.toFixed(2) + ")";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      });
+    }
+
     if (selected >= 0) {
       var sr = KR(selected), sc = KC(selected);
       var pulse = 0.55 + Math.sin(clock * 6) * 0.25;
@@ -1060,6 +1336,10 @@
     clock += dt;
     var k = Math.min(1, dt * 14), r, c, i;
     if (!grid.length) return;
+    if (mode === "play" && !busy && !overlayOpen && !hammerMode) {
+      idleAt += dt;
+      if (idleAt > 7 && !hint) hint = findMove();
+    }
     for (r = 0; r < ROWS; r++) {
       for (c = 0; c < COLS; c++) {
         var tl = grid[r][c];
@@ -1150,13 +1430,14 @@
     $("hudScore").textContent = score;
     $("movesCell").classList.toggle("is-low", movesLeft <= 3);
     renderGoals();
+    renderBoosters();
   }
 
   function goalChip(kind, label, frac, done) {
     var chip = document.createElement("span");
     chip.className = "goal" + (done ? " is-done" : "");
     var dot = document.createElement("i");
-    dot.className = "goal-dot" + (kind === "jelly" ? " goal-dot--jelly" : kind === "score" ? " goal-dot--score" : "");
+    dot.className = "goal-dot" + (kind === "jelly" ? " goal-dot--jelly" : kind === "score" ? " goal-dot--score" : kind === "ing" ? " goal-dot--ing" : "");
     chip.appendChild(dot);
     var txt = document.createElement("span");
     txt.textContent = label;
@@ -1181,6 +1462,10 @@
       var left = countJelly();
       var done = jellyTotal - left;
       box.appendChild(goalChip("jelly", t("jelly") + " " + done + "/" + jellyTotal, jellyTotal ? done / jellyTotal : 1, left === 0));
+    } else if (goal.type === "ingredients") {
+      var dropped = ingredientsTotal - ingredientsLeft;
+      box.appendChild(goalChip("ing", t("drop") + " " + dropped + "/" + ingredientsTotal,
+        ingredientsTotal ? dropped / ingredientsTotal : 1, ingredientsLeft === 0));
     } else if (goal.type === "collect") {
       Object.keys(goal.need).forEach(function (ck) {
         var need = goal.need[ck], got = Math.min(need, collected[ck] || 0);
@@ -1324,8 +1609,69 @@
     return '<svg viewBox="0 0 24 24" fill="none" stroke="' + gold + '" stroke-width="1.6"><path d="M4 15V9M20 15V9M4 12h16"/><circle cx="12" cy="12" r="3" fill="' + gold + '" stroke="none" opacity=".8"/></svg>';
   }
 
+  /* ============================ boosters ============================ */
+  function renderBoosters() {
+    var ids = { hammer: "bHammer", shuffle: "bShuffle", moves: "bMoves" };
+    var nums = { hammer: "bHammerN", shuffle: "bShuffleN", moves: "bMovesN" };
+    Object.keys(ids).forEach(function (k) {
+      var num = $(nums[k]);
+      if (num) num.textContent = boosters[k];
+      var btn = $(ids[k]);
+      if (btn) {
+        btn.classList.toggle("is-off", !boosters[k]);
+        btn.setAttribute("aria-disabled", boosters[k] ? "false" : "true");
+      }
+    });
+    var hb = $("bHammer");
+    if (hb) hb.classList.toggle("is-on", hammerMode);
+  }
+
+  async function useHammer(cell) {
+    if (boosters.hammer <= 0) return;
+    var tl = grid[cell.r] && grid[cell.r][cell.c];
+    if (!tl || tl.ing) {
+      hammerMode = false;
+      renderBoosters();
+      toast(t("pickCell"));
+      return;
+    }
+    busy = true;
+    boosters.hammer--;
+    hammerMode = false;
+    renderBoosters();
+    sfx("special");
+    shake = 5;
+    await clearSet(expand(new Set([K(cell.r, cell.c)])), 1);
+    await fall();
+    await resolveBoard(null);
+    busy = false;
+    afterMove();
+  }
+
+  async function boosterShuffle() {
+    if (!boosters.shuffle || busy || mode !== "play") return;
+    busy = true;
+    boosters.shuffle--;
+    renderBoosters();
+    await shuffleBoard();
+    await resolveBoard(null);
+    busy = false;
+    afterMove();
+  }
+
+  function boosterMoves() {
+    if (!boosters.moves || busy || mode !== "play") return;
+    boosters.moves--;
+    movesLeft += 3;
+    renderBoosters();
+    updateHUD();
+    sfx("star");
+    toast("+3");
+  }
+
   /* ============================ flow ============================ */
   function startLevel(i) {
+    flowId++;
     levelIdx = clamp(i, 0, LEVELS.length - 1);
     var L = LEVELS[levelIdx];
     goal = L.goal;
@@ -1338,6 +1684,27 @@
     floats = [];
     confetti = [];
     shake = 0;
+
+    locked = [];
+    iceLeft = 0;
+    for (var ri = 0; ri < ROWS; ri++) {
+      var lrow = [];
+      for (var ci = 0; ci < COLS; ci++) {
+        var lock = false;
+        if (L.ice && ICE[L.ice.pattern] && ICE[L.ice.pattern](ri, ci) && ri < ROWS - 1) {
+          lock = true;
+          iceLeft++;
+        }
+        lrow.push(lock);
+      }
+      locked.push(lrow);
+    }
+    ingredientsTotal = goal.type === "ingredients" ? (goal.count || 3) : (L.ing || 0);
+    ingredientsLeft = ingredientsTotal;
+    boosters = { hammer: 2, shuffle: 1, moves: 1 };
+    hammerMode = false;
+    hint = null;
+    idleAt = 0;
 
     jelly = [];
     jellyTotal = 0;
@@ -1358,6 +1725,8 @@
     mode = "play";
     resize();
     fillBoard();
+    placeIngredients();
+    if (!hasMove() || runs().length > 0) reshuffleSync();
     for (var r2 = 0; r2 < ROWS; r2++) {
       for (var c2 = 0; c2 < COLS; c2++) {
         var tl = grid[r2][c2];
@@ -1442,6 +1811,24 @@
 
     $("helpBtn").addEventListener("click", showHelp);
 
+    $("bHammer").addEventListener("click", function () {
+      if (mode !== "play" || busy) return;
+      if (!boosters.hammer) { toast(t("noBoost")); return; }
+      hammerMode = !hammerMode;
+      renderBoosters();
+      if (hammerMode) toast(t("pickCell"));
+    });
+
+    $("bShuffle").addEventListener("click", function () {
+      if (!boosters.shuffle) { toast(t("noBoost")); return; }
+      boosterShuffle();
+    });
+
+    $("bMoves").addEventListener("click", function () {
+      if (!boosters.moves) { toast(t("noBoost")); return; }
+      boosterMoves();
+    });
+
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") {
         if (overlayOpen) hideOverlay();
@@ -1498,6 +1885,9 @@
           return {
             level: levelIdx, moves: movesLeft, score: score, mode: mode,
             jelly: countJelly(), jellyTotal: jellyTotal, collected: collected,
+            ice: iceLeft, ingredientsLeft: ingredientsLeft, ingredientsTotal: ingredientsTotal,
+            boosters: { hammer: boosters.hammer, shuffle: boosters.shuffle, moves: boosters.moves },
+            hint: hint ? 1 : 0,
             goal: goal, goalMet: goalMet(), stars: save.levels[levelIdx] || null,
             unlocked: save.unlocked, busy: busy, selected: selected,
             tiles: (function () {
@@ -1513,13 +1903,14 @@
         allMoves: function () {
           var out = [], r, c;
           for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) {
-            if (c + 1 < COLS) {
+            if (locked[r][c]) continue;
+            if (c + 1 < COLS && !locked[r][c + 1]) {
               swapCells({ r: r, c: c }, { r: r, c: c + 1 });
               var ok = runs().length > 0;
               swapCells({ r: r, c: c }, { r: r, c: c + 1 });
               if (ok) out.push({ a: { r: r, c: c }, b: { r: r, c: c + 1 } });
             }
-            if (r + 1 < ROWS) {
+            if (r + 1 < ROWS && !locked[r + 1][c]) {
               swapCells({ r: r, c: c }, { r: r + 1, c: c });
               var ok2 = runs().length > 0;
               swapCells({ r: r, c: c }, { r: r + 1, c: c });
@@ -1528,6 +1919,10 @@
           }
           return out;
         },
+        hammer: function (r, c) { return useHammer({ r: r, c: c }); },
+        shuffleBoost: function () { return boosterShuffle(); },
+        addMoves: function () { return boosterMoves(); },
+        locked: function () { return locked; },
         findMove: function () {
           var r, c;
           for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) {
