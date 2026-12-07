@@ -26,6 +26,7 @@ import json
 import os
 import re
 import shutil
+from PIL import Image
 import subprocess
 import sys
 import tempfile
@@ -90,6 +91,13 @@ MANIFEST = """<?xml version="1.0" encoding="utf-8"?>
         </activity>
     </application>
 </manifest>
+"""
+
+ADAPTIVE = """<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+</adaptive-icon>
 """
 
 STRINGS = """<?xml version="1.0" encoding="utf-8"?>
@@ -485,7 +493,38 @@ def build(game, ks, alias, storepass, keypass, keep=False, version_code=None):
                     break
         if icon is None:
             raise SystemExit("no icon found in the game folder")
-        shutil.copy2(icon, os.path.join(res, "mipmap-xxxhdpi", "ic_launcher.png"))
+        # launcher icons: one PNG per density for old Android, plus an adaptive icon
+        # (API 26+) whose foreground is the maskable art, so every launcher shape works
+        maskable = None
+        for name in ("icon-maskable-512.png", "icons/icon-maskable-512.png",
+                     "icon-maskable-192.png", "maskable-512.png"):
+            path = os.path.join(proj, "assets", "www", name)
+            if os.path.exists(path):
+                maskable = path
+                break
+        DENS = (("mdpi", 1.0), ("hdpi", 1.5), ("xhdpi", 2.0), ("xxhdpi", 3.0), ("xxxhdpi", 4.0))
+        base_icon = Image.open(icon).convert("RGBA")
+        mask_img = Image.open(maskable).convert("RGBA") if maskable else None
+        for dens, scale in DENS:
+            out_dir = os.path.join(res, "mipmap-" + dens)
+            os.makedirs(out_dir, exist_ok=True)
+            side = int(round(48 * scale))
+            base_icon.resize((side, side), Image.LANCZOS).save(
+                os.path.join(out_dir, "ic_launcher.png"))
+            if mask_img is not None:
+                fside = int(round(108 * scale))
+                mask_img.resize((fside, fside), Image.LANCZOS).save(
+                    os.path.join(out_dir, "ic_launcher_foreground.png"))
+        if mask_img is not None:
+            bg = Image.open(maskable).convert("RGB").getpixel((2, 2))
+            with open(os.path.join(res, "values", "colors.xml"), "w", encoding="utf-8") as f:
+                f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
+                        '    <color name="ic_launcher_background">#%02X%02X%02X</color>\n'
+                        '</resources>\n' % bg)
+            os.makedirs(os.path.join(res, "mipmap-anydpi-v26"), exist_ok=True)
+            with open(os.path.join(res, "mipmap-anydpi-v26", "ic_launcher.xml"), "w",
+                      encoding="utf-8") as f:
+                f.write(ADAPTIVE)
 
         src_dir = os.path.join(proj, "src", *pkg.split("."))
         os.makedirs(src_dir)
