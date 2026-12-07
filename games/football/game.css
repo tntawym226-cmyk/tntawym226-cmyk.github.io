@@ -89,7 +89,7 @@ html[lang="ar"] .brand-txt b { letter-spacing: .02em; }
 /* ---------- hero ---------- */
 .hero { padding: 4px 0 20px; text-align: center; min-width: 0; }
 .hero-logo { width: 84px; margin: 0 auto 14px; }
-.hero-logo svg { width: 100%; height: auto; filter: drop-shadow(0 10px 26px rgba(227, 168, 87, .16)); }
+.hero-logo svg, .hero-logo img { width: 100%; height: auto; display: block; filter: drop-shadow(0 10px 26px rgba(227, 168, 87, .16)); }
 .eyebrow {
   display: inline-flex; align-items: center; gap: 8px;
   font-size: .66rem; letter-spacing: .18em; text-transform: uppercase;
