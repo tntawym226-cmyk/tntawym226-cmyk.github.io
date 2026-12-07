@@ -1,9 +1,9 @@
 /* Direction 1 refined — calm, editorial, app-store cards */
 :root{
  --bg:#FAF8F3;--bg-soft:#F3EFE6;--bg-card:#FFFFFF;--bg-raise:#FFFFFF;
- --ink:#14120E;--ink-soft:#3A362E;--muted:#6F6A5F;
- --line:rgba(20,18,14,.10);--line-strong:rgba(20,18,14,.22);
- --accent:#A8201A;--accent-2:#7E1712;--accent-dim:rgba(168,32,26,.40);--accent-wash:rgba(168,32,26,.05);
+ --ink:#0F1115;--ink-soft:#3A362E;--muted:#6F6A5F;
+ --line:rgba(15,17,21,.10);--line-strong:rgba(15,17,21,.22);
+ --accent:#1D4ED8;--accent-2:#1E40AF;--accent-dim:rgba(29,78,216,.40);--accent-wash:rgba(29,78,216,.06);
  --radius:8px;--radius-sm:6px;
  --fs-xs:.78rem;--fs-sm:.9rem;--fs-base:1.02rem;--fs-lg:1.18rem;--fs-xl:1.5rem;
  --fs-2xl:clamp(1.7rem,2.8vw,2.25rem);--fs-3xl:clamp(2.4rem,5vw,3.9rem);
@@ -24,8 +24,8 @@ body{background:var(--bg);color:var(--ink)}
 .sec-label{color:var(--ink);font-weight:800;letter-spacing:.1em;font-size:.82rem}
 .sec-num{color:var(--accent)}
 /* cards — app store quality */
-.card{background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 1px 2px rgba(20,18,14,.04);overflow:hidden;transition:box-shadow .3s ease,border-color .3s ease,transform .3s ease}
-.card:hover{transform:translateY(-2px);border-color:var(--line-strong);box-shadow:0 14px 30px -22px rgba(20,18,14,.55)}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 1px 2px rgba(15,17,21,.04);overflow:hidden;transition:box-shadow .3s ease,border-color .3s ease,transform .3s ease}
+.card:hover{transform:translateY(-2px);border-color:var(--line-strong);box-shadow:0 14px 30px -22px rgba(15,17,21,.55)}
 .card-cover{border-bottom:1px solid var(--line);background:var(--bg-soft)}
 .card-cover--img img{filter:saturate(.95)}
 .card-status{background:rgba(255,255,255,.92);color:var(--ink);border:1px solid var(--line-strong);font-weight:700;letter-spacing:.02em}
@@ -76,7 +76,7 @@ body{background:var(--bg);color:var(--ink)}
 .feature-title{font-weight:800;letter-spacing:-.02em}
 .foot{border-top:1px solid var(--ink);background:var(--bg-soft);color:var(--ink-soft)}
 .foot a{color:var(--ink)}
-::selection{background:rgba(168,32,26,.14)}
+::selection{background:rgba(29,78,216,.16)}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 /* ---- typography and composition pass ---- */
 :root{--display-ar:"Almarai","IBM Plex Sans Arabic",system-ui,sans-serif;--body-ar:"IBM Plex Sans Arabic","Almarai",system-ui,sans-serif}
