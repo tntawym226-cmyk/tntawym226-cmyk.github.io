@@ -438,7 +438,7 @@ def stage_assets(game, www):
             shutil.rmtree(tmp, ignore_errors=True)
 
 
-def build(game, ks, alias, storepass, keypass, keep=False):
+def build(game, ks, alias, storepass, keypass, keep=False, version_code=None):
     ident = game["id"]
     if ident not in PACKAGES:
         raise SystemExit("no package defined for " + ident)
@@ -449,6 +449,8 @@ def build(game, ks, alias, storepass, keypass, keep=False):
     code = 1
     if os.path.exists(out_apk):
         code = badging(out_apk).get("versionCode", 0) + 1
+    if version_code:
+        code = max(code, int(version_code))
     version_name = "1.0.%d" % code
 
     work = tempfile.mkdtemp(prefix="apk-" + ident + "-")
@@ -555,7 +557,7 @@ def build(game, ks, alias, storepass, keypass, keep=False):
             "versionName": info.get("versionName", version_name),
             "apk": "%s/downloads/%s" % (bdz.SITE, apk_rel),
             "size": os.path.getsize(out_apk),
-            "sha256": digest,
+            "certificate": digest,
         }
         with open(os.path.join(app_dir, "version.json"), "w", encoding="utf-8") as f:
             json.dump(manifest, f, ensure_ascii=False, indent=2)
@@ -591,6 +593,7 @@ def main():
     ap.add_argument("--storepass-file", required=True, help="file holding the store password")
     ap.add_argument("--keypass-file", required=True, help="file holding the key password")
     ap.add_argument("--keep", action="store_true", help="keep the temporary work dir")
+    ap.add_argument("--version-code", type=int, help="force this versionCode (default: existing + 1)")
     args = ap.parse_args()
 
     for path, what in ((AAPT2, "aapt2"), (D8, "d8"), (ZIPALIGN, "zipalign"),
@@ -603,7 +606,8 @@ def main():
     game = next((g for g in games if g["id"] == args.game), None)
     if game is None:
         raise SystemExit("unknown game: " + args.game)
-    build(game, args.ks, args.ks_alias, args.storepass_file, args.keypass_file, keep=args.keep)
+    build(game, args.ks, args.ks_alias, args.storepass_file, args.keypass_file,
+          keep=args.keep, version_code=args.version_code)
     log("done")
     return 0
 
