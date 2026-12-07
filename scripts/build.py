@@ -20,6 +20,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://tntawym226-cmyk.github.io"
@@ -481,6 +482,17 @@ def main():
     if n != 1:
         raise SystemExit("app.js: generated marker missing")
     write("app.js", app2)
+
+    # desktop zips: keep downloads/*-desktop.zip in step with the game code, so a
+    # game update never leaves a stale download behind. Set SKIP_DESKTOP_ZIPS=1 to skip.
+    if os.environ.get("SKIP_DESKTOP_ZIPS") != "1":
+        zip_build = os.path.join(ROOT, "scripts", "build_desktop_zips.py")
+        proc = subprocess.run([sys.executable, zip_build], capture_output=True, text=True)
+        sys.stdout.write(proc.stdout)
+        if proc.returncode != 0:
+            raise SystemExit("desktop zips failed - downloads/*-desktop.zip are stale:\n"
+                             + (proc.stderr or proc.stdout or "")[-800:])
+
     print("done")
 
 

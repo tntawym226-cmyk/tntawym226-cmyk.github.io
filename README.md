@@ -30,6 +30,14 @@
 - الألعاب: `data/games.json` — ضيف كائن جديد في `games`.
 - البرامج: `data/software.json` — ضيف كائن جديد في `software`.
 
+## ملفات التحميل للكمبيوتر (ZIP)
+
+- كل لعبة ليها ملف تحميل بيشتغل من غير إنترنت: `downloads/<اسم>-desktop.zip`. جواه فولدر فيه اللعبة و`index.html` و`README-AR.txt` و`START.bat`.
+- الملفات دي بتتبني من كود اللعبة الحالي: `python3 scripts/build_desktop_zips.py`. و`python3 scripts/build.py` بينادي عليها في الآخر، فمش محتاج تفتكرها.
+- لعبة SHEBIN DRIVE كودها في ريبو تاني (`tntawym226-cmyk/shebin-game`)، والبناء بينزّله ويحوّل الموديولات لملف واحد ويدمج الخريطة جواه، لأن كروم بيمنع الموديولات و`fetch` على `file://`.
+- محتاج node/npx (عشان esbuild)، ونت في بناء SHEBIN بس. لو عايز تبني الموقع من غير الزيب: `SKIP_DESKTOP_ZIPS=1 python3 scripts/build.py`.
+- لو كود اللعبة ما اتغيرش، إعادة البناء بتطلع نفس البايتات بالظبط، فمش بتعمل كوميت فاضي.
+
 ## SEO وبطاقات المشاركة (مجلد `og/`)
 
 - كل صفحة بقى ليها عنوان ووصف خاص بيها، و`canonical`، و`hreflang` للعربي والإنجليزي، ووسوم Open Graph وTwitter، وبيانات منظمة JSON-LD.
