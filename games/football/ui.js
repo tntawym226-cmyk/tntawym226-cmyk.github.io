@@ -257,6 +257,47 @@
     tickTimer = setTimeout(function () { el.hidden = true; el.classList.remove('is-in'); }, 2600);
   }
 
+  /* the commentator. Every line runs as a caption under the scoreboard; if
+     audio/commentary.json exists the same line also plays as bundled audio, so the
+     game is never silent and never needs the network while you play. */
+  var commTimer = 0, commAudio = null, commTried = false;
+  function loadCommAudio() {
+    if (commTried) return;
+    commTried = true;
+    try {
+      fetch('audio/commentary.json', { cache: 'force-cache' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { commAudio = j; })
+        .catch(function () { commAudio = null; });
+    } catch (e) { commAudio = null; }
+  }
+  function say(keys) {
+    var el = $('comm'), tx = $('commText');
+    if (!el || !tx) return;
+    var key = keys && keys.length ? keys[Math.floor(Math.random() * keys.length)] : keys;
+    var line = key ? FB.t(key) : '';
+    if (!line) return;
+    tx.textContent = line;
+    el.hidden = false;
+    el.classList.remove('is-in');
+    void el.offsetWidth;
+    el.classList.add('is-in');
+    clearTimeout(commTimer);
+    commTimer = setTimeout(function () { el.hidden = true; el.classList.remove('is-in'); }, 3400);
+    loadCommAudio();
+    if (commAudio && commAudio[key]) {
+      try {
+        var clips = commAudio[key];
+        var src = clips[Math.floor(Math.random() * clips.length)];
+        var a = new Audio('audio/' + src);
+        a.volume = 0.85;
+        var pr = a.play();
+        if (pr && pr.catch) pr.catch(function () {});
+      } catch (e) {}
+    }
+  }
+  FB.say = say;
+
   /* the same stat rows serve the result card and the half-time card */
   function statsHTML(st) {
     if (!st) return '';
@@ -303,6 +344,8 @@
     lastTs = 0; acc = 0;
     var tk = $('ticker');
     if (tk) { tk.hidden = true; tk.classList.remove('is-in'); }
+    var cm = $('comm');
+    if (cm) { cm.hidden = true; cm.classList.remove('is-in'); }
     var htc = $('htCard');
     if (htc) htc.hidden = true;
     overlay('kickoffMsg', teamName(0) + ' × ' + teamName(1), '', 1500);
@@ -314,25 +357,33 @@
 
   function onEvent(type, data) {
     if (type === 'goal') {
+      say(['commentGoal1', 'commentGoal2', 'commentGoal3']);
       var sc = data.scorer; overlay('goal', teamName(data.team), data.score[0] + ' - ' + data.score[1] + (sc && sc.name ? '  ·  ' + sc.name + ' ' + sc.minute + "'" : ''), 2800);
     } else if (type === 'corner') {
+      say('commentCorner1');
       ticker(FB.t('tickCorner') + ' ' + teamName(data.team));
     } else if (type === 'foul') {
+      say('commentFoul1');
       ticker(FB.t('tickFoul') + ' ' + teamName(data.team));
     } else if (type === 'save') {
+      say(['commentSave1', 'commentSave2']);
       ticker(FB.t('tickSave'));
     } else if (type === 'block') {
+      say('commentBlock1');
       ticker(FB.t('tickBlock'));
     } else if (type === 'stoppage') {
       ticker(FB.t('tickStoppage') + '  +' + data.minutes + "'");
     } else if (type === 'penalty') {
+      say('commentPen1');
       if (FB.Audio && FB.Audio.whistle) FB.Audio.whistle();
     } else if (type === 'restart') {
       // a set piece you are taking already has the aim hint on screen
       if (!match || match.state !== 'setpiece') overlay('', FB.t(data.type), '', 1100);
-    } else if (type === 'play' && FB.Audio && match && match.elapsed < 0.5 && FB.Audio.whistle) {
-      FB.Audio.whistle();
+    } else if (type === 'play' && match && match.elapsed < 0.5) {
+      say(['commentKickoff1', 'commentKickoff2']);
+      if (FB.Audio && FB.Audio.whistle) FB.Audio.whistle();
     } else if (type === 'halftime') {
+      say('commentHalf1');
       if (FB.Audio) FB.Audio.whistle();
       if (match) {
         match.paused = true;

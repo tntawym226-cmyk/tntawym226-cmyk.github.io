@@ -501,6 +501,7 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
 .ta-pass { right: 82px; bottom: 16px; width: 48px; height: 48px; }
 .ta-sprint { right: 24px; bottom: 80px; width: 44px; height: 44px; }
 .ta-tackle { right: 80px; bottom: 74px; width: 44px; height: 44px; }
+.ta-cross { right: 132px; bottom: 34px; width: 44px; height: 44px; }
 
 /* ---------- phone held sideways ---------- */
 @media (orientation: landscape) and (max-height: 520px) {
@@ -538,6 +539,20 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
   opacity: 0; transition: opacity .16s ease, transform .16s ease;
 }
 .ticker.is-in { opacity: 1; transform: translate(-50%, 0); }
+.comm {
+  position: absolute; left: 50%; transform: translate(-50%, 6px); top: calc(112px + var(--safe-t, 0px));
+  max-width: min(92vw, 420px); display: flex; align-items: center; gap: 7px;
+  padding: 7px 14px; border-radius: 999px; z-index: 6;
+  background: linear-gradient(180deg, rgba(24,16,10,.92), rgba(12,8,5,.94));
+  border: 1px solid rgba(227,168,87,.45);
+  box-shadow: 0 10px 26px rgba(0,0,0,.45);
+  color: #FFE9C4; font-size: .82rem; font-weight: 700; line-height: 1.35; text-align: right;
+  opacity: 0; transition: opacity .18s ease, transform .18s ease; pointer-events: none;
+}
+.comm.is-in { opacity: 1; transform: translate(-50%, 0); }
+.comm-mic { width: 8px; height: 8px; border-radius: 50%; background: #E23B2E; box-shadow: 0 0 0 3px rgba(226,59,46,.25); flex: 0 0 auto; animation: commPulse 1.1s ease-in-out infinite; }
+@keyframes commPulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+@media (max-width: 430px) { .comm { font-size: .76rem; top: calc(104px + var(--safe-t, 0px)); padding: 6px 11px; } }
 @media (orientation: landscape) and (max-height: 520px) {
   /* the set-piece hint sits at the top in landscape, so the ticker drops below it */
   .ticker { top: calc(84px + var(--safe-t, 0px)); font-size: .68rem; padding: 4px 12px; }
