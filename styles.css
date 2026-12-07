@@ -1695,3 +1695,10 @@ html.js .cards .reveal.is-in:nth-child(4){animation-delay:.18s}
   .mark-lg{width:min(64%,230px)}
   .hero-foot{margin-top:20px}
 }
+
+/* ---- phone hero mark: readable, not a faint placeholder ---- */
+@media (max-width:560px){
+  .hero-mark{max-width:none;opacity:1;--mark-o:1}
+  .mark-lg{width:min(82%,300px)}
+  .hero-mark svg g{stroke-width:1.15}
+}
