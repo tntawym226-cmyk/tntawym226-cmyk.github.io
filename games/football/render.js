@@ -1,4 +1,4 @@
-/* الدوري — EL DAWRY · renderer: canvas pitch, players, ball, radar. */
+/* EGYPTIAN LEAGUE · الدوري المصري · renderer: canvas pitch, players, ball, radar. */
 (function () {
   'use strict';
   var FB = window.FB;

@@ -1,4 +1,4 @@
-/* الدوري — EL DAWRY · engine: match state, physics, AI.
+/* EGYPTIAN LEAGUE · الدوري المصري · engine: match state, physics, AI.
    Part 1/3 — setup. (Appended below: movement, AI, rules.) */
 (function () {
   'use strict';

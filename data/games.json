@@ -16,9 +16,14 @@
         "en": "Live now"
       },
       "title": {
-        "ar": "الدوري",
-        "en": "EL DAWRY"
+        "ar": "EGYPTIAN LEAGUE",
+        "en": "EGYPTIAN LEAGUE"
       },
+      "subtitle": {
+        "ar": "الدوري المصري",
+        "en": "الدوري المصري"
+      },
+      "logo": "images/logos/egyptian-league.svg",
       "summary": {
         "ar": "لعبة كورة بالدوري المصري: العب بالأهلي والزمالك وبيراميدز وكل فرق الدوري، ماتش ١١ ضد ١١ أو ٧ ضد ٧، باللمس على الموبايل أو بالكيبورد على الكمبيوتر.",
         "en": "Egyptian league football: play as Al Ahly, Zamalek, Pyramids and the rest of the league, 11-a-side or 7-a-side, touch on your phone or keyboard on desktop."
@@ -81,9 +86,14 @@
         "en": "Live now"
       },
       "title": {
-        "ar": "حلاوة",
-        "en": "HALWA"
+        "ar": "SUGARFALL",
+        "en": "SUGARFALL"
       },
+      "subtitle": {
+        "ar": "حلاوة",
+        "en": "حلاوة"
+      },
+      "logo": "images/logos/sugarfall.svg",
       "summary": {
         "ar": "لعبة مطابقة الحلويات: اسحب حلويتين وطابق ٣ أو أكتر، واعمل قنابل ألوان وجيلي. ١٥ مستوى بنجوم وحركات محدودة.",
         "en": "A match-3 sweets game: swipe two sweets, match 3 or more, and build colour bombs and jelly. 15 levels with stars and a move limit."
@@ -116,9 +126,14 @@
         "en": "Live now"
       },
       "title": {
-        "ar": "سواقة شبين الكوم",
-        "en": "Shebin El Kom Driving"
+        "ar": "SHEBIN DRIVE",
+        "en": "SHEBIN DRIVE"
       },
+      "subtitle": {
+        "ar": "سواقة شبين الكوم",
+        "en": "سواقة شبين الكوم"
+      },
+      "logo": "images/logos/shebin-drive.svg",
       "summary": {
         "ar": "لعبة سواقة ثلاثية الأبعاد في شوارع شبين الكوم الحقيقية: كاميرا من جوه العربية، محلات، وإشارات مرور، وتتثبت على الموبايل كتطبيق.",
         "en": "A 3D driving game in the real streets of Shebin El Kom: cockpit camera, shopfronts and traffic lights. Installs on your phone like an app."

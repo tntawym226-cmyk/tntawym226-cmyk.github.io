@@ -1,4 +1,4 @@
-/* الدوري — EL DAWRY · data: brand, clubs, squads, formations, strings.
+/* EGYPTIAN LEAGUE · الدوري المصري · data: brand, clubs, squads, formations, strings.
    RENAME IN ONE PLACE: change BRAND below (and name/short_name in
    manifest.webmanifest, which is a static file). */
 (function () {
@@ -6,8 +6,8 @@
   var FB = (window.FB = window.FB || {});
 
   FB.BRAND = {
-    ar: 'الدوري',
-    en: 'EL DAWRY',
+    ar: 'الدوري المصري',
+    en: 'EGYPTIAN LEAGUE',
     sub: { ar: 'كورة الدوري المصري', en: 'Egyptian league football' },
     by: 'TANTAWE'
   };

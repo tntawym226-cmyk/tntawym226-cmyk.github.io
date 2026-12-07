@@ -379,7 +379,7 @@ def main():
                 "mainEntity": {"@type": "ItemList", "itemListElement": [
                     {"@type": "ListItem", "position": i + 1, "item": {
                         "@type": "VideoGame", "name": g["title"]["ar"],
-                        "alternateName": g["title"]["en"], "url": g["url"],
+                        "alternateName": (g.get("subtitle") or {}).get("ar") or g["title"]["en"], "url": g["url"],
                         "description": g["summary"]["ar"], "inLanguage": ["ar", "en"],
                         "genre": g["tags"]["ar"], "applicationCategory": "Game",
                         "operatingSystem": "Web browser, Android",

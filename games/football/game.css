@@ -1,4 +1,4 @@
-/* الدوري — EL DAWRY
+/* EGYPTIAN LEAGUE · الدوري المصري
    Mohamed Tantawe · game UI. Dark surface, gold accent, Arabic RTL first. */
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -87,7 +87,7 @@ html[lang="ar"] .brand-txt b { letter-spacing: .02em; }
 .lang-btn.is-on { background: var(--gold-wash); color: var(--gold); }
 
 /* ---------- hero ---------- */
-.hero { padding: 4px 0 20px; text-align: center; }
+.hero { padding: 4px 0 20px; text-align: center; min-width: 0; }
 .hero-logo { width: 84px; margin: 0 auto 14px; }
 .hero-logo svg { width: 100%; height: auto; filter: drop-shadow(0 10px 26px rgba(227, 168, 87, .16)); }
 .eyebrow {
@@ -99,8 +99,9 @@ html[lang="ar"] .eyebrow { letter-spacing: .02em; text-transform: none; font-siz
 .eyebrow .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 4px var(--gold-wash); }
 .hero-title {
   font-family: var(--display); font-weight: 400;
-  font-size: clamp(2.6rem, 13vw, 3.6rem); line-height: 1.02;
+  font-size: clamp(1.9rem, 9.4vw, 3.3rem); line-height: 1.08;
   letter-spacing: -.01em;
+  max-width: 100%; white-space: normal; overflow-wrap: anywhere;
   background: linear-gradient(180deg, #FFF8EC 0%, #E3A857 78%, #C98B33 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }

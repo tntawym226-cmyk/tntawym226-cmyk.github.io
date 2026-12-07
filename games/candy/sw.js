@@ -1,6 +1,6 @@
-/* HALWA service worker — versioned cache so a new deploy lands.
+/* SUGARFALL (حلاوة) service worker — versioned cache so a new deploy lands.
    Bump CACHE_VERSION (and the ?v= in index.html) when you ship changes. */
-var CACHE_VERSION = "halwa-v3";
+var CACHE_VERSION = "halwa-v4";
 var ASSETS = [
   "./",
   "./index.html",

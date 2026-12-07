@@ -1,4 +1,4 @@
-/* HALWA — match-3. Original canvas art, no dependencies, no build step.
+/* SUGARFALL (حلاوة) — match-3. Original canvas art, no dependencies, no build step.
    Sections: text · levels · state · audio · art · board · rules · input · draw · ui */
 (function () {
   "use strict";
@@ -1398,7 +1398,7 @@
     var lb = $("langBtn");
     if (lb) lb.firstChild.textContent = LANG === "en" ? "ع" : "EN";
 
-    var nm = BRAND.name ? BRAND.name[LANG] : "HALWA";
+    var nm = BRAND.name ? BRAND.name[LANG] : "SUGARFALL";
     document.title = LANG === "en" ? nm + " — match 3" : nm + " — لعبة الحلويات";
     var md = document.querySelector('meta[name="description"]');
     if (md && BRAND.desc) md.setAttribute("content", BRAND.desc[LANG]);

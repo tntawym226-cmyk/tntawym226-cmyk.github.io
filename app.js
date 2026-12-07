@@ -332,11 +332,13 @@
         var tags = (g.tags.ar || []).map(function (t, i) {
           return bi(t, (g.tags.en || [])[i] || t, "span");
         }).join("");
-        var galt = g.title.ar + " / " + g.title.en;
-        var cover = g.image
-          ? '<span class="card-cover card-cover--img"><img src="' + esc(g.image) + '" alt="' + esc(galt) + '" loading="lazy">' +
-            (g.status ? '<span class="card-status">' + bi(g.status.ar, g.status.en) + "</span>" : "") + "</span>"
-          : '<span class="card-cover">' + GAME_MARK +
+        var galt = g.title.en + " — " + ((g.subtitle && g.subtitle.ar) || g.title.ar);
+        var mark = g.logo
+          ? '<span class="card-logo" aria-hidden="true"><img src="' + esc(g.logo) + '" alt=""></span>'
+          : GAME_MARK;
+        var cover = '<span class="card-cover' + (g.image ? " card-cover--img" : "") + '">' +
+            (g.image ? '<img src="' + esc(g.image) + '" alt="' + esc(galt) + '" loading="lazy">' : "") +
+            mark +
             (g.status ? '<span class="card-status">' + bi(g.status.ar, g.status.en) + "</span>" : "") + "</span>";
         var dl = "";
         if (g.apk) dl += '<a class="btn btn-ghost btn-apk card-apk" href="' + esc(g.apk) + '" download>' +
@@ -349,6 +351,7 @@
               cover +
               '<span class="card-body">' +
                 '<h3 class="card-title">' + bi(g.title.ar, g.title.en) + "</h3>" +
+                (g.subtitle ? '<p class="card-sub">' + esc(g.subtitle.ar) + "</p>" : "") +
                 '<p class="card-desc">' + bi(g.summary.ar, g.summary.en) + "</p>" +
                 '<span class="card-tags">' + tags + "</span>" +
                 '<span class="card-go">' + bi("افتح اللعبة", "Open the game") + '<i aria-hidden="true">←</i></span>' +

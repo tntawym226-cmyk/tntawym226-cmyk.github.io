@@ -1,4 +1,4 @@
-/* الدوري — EL DAWRY · sound: synthesised, no files, no CDN. */
+/* EGYPTIAN LEAGUE · الدوري المصري · sound: synthesised, no files, no CDN. */
 (function () {
   'use strict';
   var FB = (window.FB = window.FB || {});

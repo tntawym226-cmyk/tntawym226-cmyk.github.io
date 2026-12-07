@@ -1,4 +1,4 @@
-/* الدوري — EL DAWRY · ui: menus, controls, league, storage. */
+/* EGYPTIAN LEAGUE · الدوري المصري · ui: menus, controls, league, storage. */
 (function () {
   'use strict';
   var FB = window.FB;
