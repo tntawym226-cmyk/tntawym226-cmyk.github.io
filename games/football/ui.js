@@ -277,6 +277,9 @@
   function onEvent(type, data) {
     if (type === 'goal') {
       var sc = data.scorer; overlay('goal', teamName(data.team), data.score[0] + ' - ' + data.score[1] + (sc && sc.name ? '  ·  ' + sc.name + ' ' + sc.minute + "'" : ''), 2800);
+    } else if (type === 'penalty') {
+      overlay('penaltyKick', teamName(data.team), '', 1700);
+      if (FB.Audio && FB.Audio.whistle) FB.Audio.whistle();
     } else if (type === 'restart') {
       overlay('', FB.t(data.type), '', 1100);
     } else if (type === 'play' && FB.Audio && match && match.elapsed < 0.5 && FB.Audio.whistle) {
@@ -312,7 +315,18 @@
         FB.Audio.tick(Math.max(0, Math.min(1, 1 - near / 30)), dt);
       }
       var sph = $('setPieceHint');
-      if (sph) sph.hidden = match.state !== 'setpiece';
+      if (sph) {
+        var isPen = match.state === 'penalty';
+        sph.hidden = !(match.state === 'setpiece' || isPen);
+        if (!sph.hidden) {
+          var hk = isPen ? 'penHint' : 'setPieceHint';
+          if (sph._hk !== hk) {
+            sph._hk = hk;
+            var spSpan = sph.querySelector('span');
+            if (spSpan) spSpan.textContent = FB.t(hk);
+          }
+        }
+      }
       var pct = Math.round((match.charge || 0) * 100);
       if (pct !== chargePct) {
         chargePct = pct;

@@ -129,6 +129,7 @@
         nextClap = t + 1.7;
       }
     },
+    switchPlayer: function () { noiseBurst(0.05, 0.04, 2600, 1.6); },
     post: function () { tone(420, 0.13, 0.002, 0.35, 'triangle', 260); },
     slide: function () { noiseBurst(0.09, 0.22, 900, 0.6); },
     dive: function () { noiseBurst(0.06, 0.18, 500, 0.8); },

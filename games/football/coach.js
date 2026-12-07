@@ -29,9 +29,9 @@
     var arrows = '<span class="arrowpad">' + cap('↑', 'a-up') + cap('←', 'a-left') + cap('↓', 'a-down') + cap('→', 'a-right') + '</span>';
     $('cpKeys').innerHTML =
       row(arrows, t('kMove')) +
-      row(cap('X'), t('kPass')) +
+      row(cap('X'), t('kSwitch')) +
       row(cap('A') + '<span class="cp-hold">' + t('kHold') + '</span>', t('kShoot')) +
-      row(cap('S'), t('kTackle')) +
+      row(cap('S'), t('kThrough')) +
       row(cap('Z'), t('kSprint'));
   }
   function buildTouch() {
@@ -42,9 +42,9 @@
       '<div class="ta-btns">' + tbtn(t('btnSprint'), 'ta-sprint') + tbtn(t('btnTackle'), 'ta-tackle') + tbtn(t('btnPass'), 'ta-pass') + tbtn(t('btnShoot'), 'ta-shoot') + '</div>' +
       '</div>' +
       row('<span class="ta-mini ta-mini-stick"><i></i></span>', t('kMove')) +
-      row(tbtn(t('btnPass'), 'sm'), t('kPass')) +
+      row(tbtn(t('btnPass'), 'sm'), t('kSwitch')) +
       row(tbtn(t('btnShoot'), 'sm gold'), t('kShoot')) +
-      row(tbtn(t('btnTackle'), 'sm'), t('kTackle')) +
+      row(tbtn(t('btnTackle'), 'sm'), t('kThrough')) +
       row(tbtn(t('btnSprint'), 'sm'), t('kSprint'));
   }
   function tab(which) {
@@ -97,10 +97,21 @@
         var o = m.ball.owner; if (!o || o.team !== 0 || o.isGK || m.state !== 'play') return false;
         return Math.hypot(o.x, o.attackY * m.pitch.l / 2 - o.y) < (m.fmt === 11 ? 32 : 22); },
       done: function (m) { return m.stats.shots[0] > (m._s0 || 0); } },
+    { id: 'switch', key: 'pass', text: 'hSwitch', when: function (m) {
+        var o = m.ball.owner; return m.state === 'play' && o && o.team === 1 && m.ctrl && Math.hypot(o.x - m.ctrl.x, o.y - m.ctrl.y) > 9; },
+      done: function (m) { return (m.ctrlLock || 0) > 0.9; } },
     { id: 'tackle', key: 'tackle', text: 'hTackle', when: function (m) {
         var o = m.ball.owner; if (!o || o.team !== 1 || !m.ctrl || m.state !== 'play') return false;
         return Math.hypot(o.x - m.ctrl.x, o.y - m.ctrl.y) < 7; },
       done: function (m) { return m.stats.tackles[0] > (m._t0 || 0); } },
+    { id: 'through', key: 'tackle', text: 'hThrough', when: function (m) {
+        var o = m.ball.owner; if (!o || o.team !== 0 || o.isGK || m.state !== 'play') return false;
+        for (var i = 0; i < m.players.length; i++) {
+          var q = m.players[i];
+          if (q.team === 0 && !q.isGK && q !== o && (q.y * q.attackY) > (o.y * o.attackY) + 5) return true;
+        }
+        return false; },
+      done: function (m) { return m.stats.passes[0] > (m._p0 || 0); } },
     { id: 'set', key: 'shoot', text: 'hSet', when: function (m) { return m.state === 'setpiece'; }, done: function (m) { return m.state !== 'setpiece'; } },
     { id: 'low', key: 'sprint', text: 'hLow', when: function (m) { return m.state === 'play' && m.ctrl && m.ctrl.stamina < 0.2 && FB.input.sprint; }, done: function () { return !FB.input.sprint; } }
   ];
