@@ -509,6 +509,19 @@
     });
   }
 
+  /* ---------------- installable ---------------- */
+  /* A worker is what turns "add to home screen" into a real app icon for the
+     site: Android then opens site.webmanifest's start_url (the home page) every
+     time, instead of a shortcut to whichever page was open when it was added.
+     Pages inside a game folder belong to that game's own worker, so this only
+     runs on the site's own pages, and only over https (the offline zip is not). */
+  if ("serviceWorker" in navigator && location.protocol === "https:" &&
+      !/^\/(games|shebin-game)\//.test(location.pathname)) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("/sw.js").catch(function () {});
+    });
+  }
+
   /* ---------------- year ---------------- */
   Array.prototype.forEach.call(document.querySelectorAll("[data-year]"), function (el) {
     el.textContent = String(new Date().getFullYear());

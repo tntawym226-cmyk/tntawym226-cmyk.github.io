@@ -177,13 +177,19 @@ def render_card(html_text, out_path):
             break
     os.remove(tmp)
     if not ok:
-        fallback = os.path.join(OG_DIR, "site.png")
-        if os.path.exists(fallback) and os.path.abspath(out_path) != os.path.abspath(fallback):
-            shutil.copyfile(fallback, out_path)
-            print("WARNING: no headless Chrome here; reused the site card for",
-                  os.path.basename(out_path))
-        else:
-            raise SystemExit("headless Chrome could not render " + os.path.basename(out_path))
+        # Replacing a game's or an article's card with the site card would look
+        # fine in a diff and ship a wrong share image, so this is an error
+        # unless whoever runs the build asks for that on purpose.
+        if os.environ.get("ALLOW_CARD_FALLBACK") == "1":
+            fallback = os.path.join(OG_DIR, "site.png")
+            if os.path.exists(fallback) and os.path.abspath(out_path) != os.path.abspath(fallback):
+                shutil.copyfile(fallback, out_path)
+                print("WARNING: no headless Chrome here; reused the site card for",
+                      os.path.basename(out_path))
+                return
+        raise SystemExit("headless Chrome could not render " + os.path.basename(out_path)
+                         + " - install google-chrome/chromium, or set ALLOW_CARD_FALLBACK=1 "
+                           "to ship the site card instead")
     if subprocess.run(["sh", "-c", "command -v pngquant"], stdout=subprocess.DEVNULL).returncode == 0:
         subprocess.run(["pngquant", "--force", "--quality=65-92", "--speed", "1",
                         "--output", out_path, raw], check=False,
@@ -492,6 +498,19 @@ def main():
         if proc.returncode != 0:
             raise SystemExit("desktop zips failed - downloads/*-desktop.zip are stale:\n"
                              + (proc.stderr or proc.stdout or "")[-800:])
+
+    # The APKs are Trusted Web Activity shells: they open the game's live URL, so
+    # a game update reaches them with no rebuild. What must not drift is the
+    # shell - the URL it opens, the path it claims, and the signing certificate
+    # assetlinks.json lists. Fail the build when one of them stops matching, so a
+    # renamed game or a moved URL cannot ship with an APK that points elsewhere.
+    if os.environ.get("SKIP_APK_CHECK") != "1":
+        apk_check = os.path.join(ROOT, "scripts", "check_apks.py")
+        proc = subprocess.run([sys.executable, apk_check], capture_output=True, text=True)
+        sys.stdout.write(proc.stdout)
+        if proc.returncode != 0:
+            raise SystemExit("APK check failed - a download no longer matches the site:\n"
+                             + (proc.stderr or proc.stdout or "")[-1200:])
 
     print("done")
 
