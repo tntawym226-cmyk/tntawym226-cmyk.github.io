@@ -600,3 +600,6 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
   .htcard .stat { padding: 7px 8px; }
   .htcard .stat b { font-size: 1rem; }
 }
+
+/* league crest badge in the table header */
+.brand .crest { width: 26px; height: 26px; flex: none; }

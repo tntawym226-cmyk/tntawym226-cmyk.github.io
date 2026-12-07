@@ -1,11 +1,11 @@
 /* EGYPTIAN LEAGUE · الدوري المصري · offline cache.
    Network-first inside the game folder so a new build lands on the next load;
    the cache is the fallback when the phone is offline. */
-var CACHE = 'eldawry-v41';
+var CACHE = 'eldawry-v42';
 var ASSETS = [
   './', './index.html', './game.css', './data.js', './audio.js',
   './engine.js', './render.js', './coach.js', './ui.js', './manifest.webmanifest',
-  './icon-192.png', './icon-512.png', './favicon.svg',
+  './icon-192.png', './icon-512.png', './favicon.svg', './league-crest.svg',
   './audio/block-1a.mp3', './audio/commentary.json', './audio/corner-1a.mp3', './audio/foul-1a.mp3', './audio/goal-1a.mp3', './audio/goal-2a.mp3', './audio/goal-3a.mp3', './audio/half-1a.mp3', './audio/kickoff-1a.mp3', './audio/kickoff-2a.mp3', './audio/pen-1a.mp3', './audio/save-1a.mp3', './audio/save-2a.mp3'
 ];
 
