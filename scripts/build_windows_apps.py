@@ -162,9 +162,13 @@ def write_project(game, stage, icon):
         shutil.copy2(icon, os.path.join(stage, "icon.png"))
     else:
         raise SystemExit("%s: no icon found at %r" % (game["id"], icon))
-    modules = os.path.join(SHELL, "node_modules")
+    # The toolchain may live outside the repository (TANTAWE_WINDOWS_MODULES),
+    # which keeps a 500 MB node_modules - or a symlink to it - out of the tree
+    # that Pages publishes.
+    modules = os.environ.get("TANTAWE_WINDOWS_MODULES") or os.path.join(SHELL, "node_modules")
     if not os.path.isdir(modules):
-        raise SystemExit("scripts/windows_app/node_modules is missing - run `npm install` there")
+        raise SystemExit("no electron toolchain: run `npm install` in scripts/windows_app "
+                         "or point TANTAWE_WINDOWS_MODULES at an installed node_modules")
     link = os.path.join(stage, "node_modules")
     if os.path.islink(link) or os.path.exists(link):
         os.remove(link) if os.path.islink(link) else shutil.rmtree(link)
