@@ -473,7 +473,8 @@ def build_projects(games, software):
         items.append({"url": s["url"], "t_ar": s["title"]["ar"], "t_en": s["title"]["en"],
                       "sub_ar": s["kind"]["ar"], "sub_en": s["kind"]["en"],
                       "d_ar": s["summary"]["ar"], "d_en": s["summary"]["en"],
-                      "img": SITE + "/og/software-tantawe-erp.png", "logo": None,
+                      "img": (SITE + "/" + s["image"]) if s.get("image")
+                             else SITE + "/og/software-tantawe-erp.png", "logo": None,
                       "st_ar": None, "st_en": None, "tags_ar": [], "tags_en": [],
                       "cta_ar": "افتح النظام", "cta_en": "Open the system"})
     for g in games:
