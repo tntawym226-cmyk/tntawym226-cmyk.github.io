@@ -538,5 +538,6 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
 }
 .ticker.is-in { opacity: 1; transform: translate(-50%, 0); }
 @media (orientation: landscape) and (max-height: 520px) {
-  .ticker { top: calc(40px + var(--safe-t, 0px)); font-size: .68rem; padding: 4px 12px; }
+  /* the set-piece hint sits at the top in landscape, so the ticker drops below it */
+  .ticker { top: calc(84px + var(--safe-t, 0px)); font-size: .68rem; padding: 4px 12px; }
 }
