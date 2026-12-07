@@ -3,6 +3,209 @@
   "note": "Articles archive. Only articles dated today or earlier appear on the site.",
   "articles": [
     {
+      "id": "mh370-search-resumes",
+      "category": "world",
+      "date": "2026-12-07",
+      "title": {
+        "ar": "البحث عن طائرة MH370 يبدأ من جديد وعائلات الضحايا لسه عندها أمل",
+        "en": "The search for flight MH370 resumes, and the families still hope"
+      },
+      "summary": {
+        "ar": "شركة Ocean Infinity استأنفت البحث عن الطائرة الماليزية المفقودة يوم الأحد، والمساحة المتفق عليها 15 ألف كيلومتر مربع في جنوب المحيط الهندي.",
+        "en": "Ocean Infinity restarted the search for the missing Malaysia Airlines jet on Sunday, covering 15,000 sq km of the southern Indian Ocean."
+      },
+      "body": {
+        "ar": [
+          "البحث عن طائرة الخطوط الماليزية MH370 بدأ من جديد يوم الأحد، حسب ما قالت عائلات الضحايا في بيان. الرحلة كانت من كوالالمبور لبكين سنة 2014، وكان على متنها 239 شخص، واختفاؤها لسه واحد من أشهر الألغاز في تاريخ الطيران.",
+          "البحث الجديد بتقوده شركة Ocean Infinity المتخصصة في الاستكشاف البحري، والمساحة المتفق عليها 15 ألف كيلومتر مربع في جنوب المحيط الهندي. ماليزيا أدت الشركة مهلة لحد 30 يونيو 2027 تخلص فيها البحث.",
+          "الاتفاق بين الطرفين، اللي اتعمل سنة 2025، من نوع «لو ملقيناش مفيش فلوس»: الشركة بتاخد 70 مليون دولار، يعني حوالي 56 مليون جنيه إسترليني، لو لقيت حطام الطائرة.",
+          "العائلات قالت في بيان إنها لسه عندها أمل إن البحث الجديد يقرّبها من إجابات مستنياها من سنين. ووكالة رويترز نقلت عن كيلفن شين، اللي كانت مراته على الطائرة، إنه أخد إيميل من الخطوط الماليزية يوم 4 ديسمبر بيأكد إن البحث هيرجع تاني.",
+          "المحاولات السابقة مالقيتش حاجة: عملية بحث دولية شارك فيها 60 سفينة و50 طيارة من 26 دولة انتهت سنة 2017، ومحاولة تانية من Ocean Infinity سنة 2018 خلصت بعد تلات شهور."
+        ],
+        "en": [
+          "The search for Malaysia Airlines flight MH370 resumed on Sunday, according to a statement from the families of those on board. The Boeing 777 was carrying 239 people when it disappeared in 2014 on a flight from Kuala Lumpur to Beijing, and it remains one of aviation's great unsolved mysteries.",
+          "The new search is led by the exploration firm Ocean Infinity and covers 15,000 sq km of the southern Indian Ocean. Malaysia has given the company until 30 June 2027 to finish.",
+          "The deal agreed in 2025 is a no-find, no-fee arrangement: Ocean Infinity receives 70 million dollars, about 56 million pounds, if it finds the wreckage.",
+          "The families said in their statement that they remain hopeful the renewed effort will bring them closer to answers they have waited years for. Reuters reported that Kelvin Shin, whose wife was on board, received an email from Malaysia Airlines on 4 December confirming the search would restart.",
+          "Earlier attempts found nothing. A multinational search involving 60 ships and 50 aircraft from 26 countries ended in 2017, and an earlier Ocean Infinity effort in 2018 ended after three months."
+        ]
+      }
+    },
+    {
+      "id": "brazil-court-bolsonaro-law",
+      "category": "world",
+      "date": "2026-12-07",
+      "title": {
+        "ar": "المحكمة العليا في البرازيل تؤيد قانون قد يخفض حكم بولسونارو",
+        "en": "Brazil's Supreme Court upholds a law that could cut Bolsonaro's sentence"
+      },
+      "summary": {
+        "ar": "ستة من عشرة قضاة في المحكمة العليا صوتوا لصالح دستورية قانون يغيّر طريقة حساب العقوبات، وده ممكن يخفف حكم الرئيس السابق جايير بولسونارو.",
+        "en": "Six of ten Supreme Court justices voted to uphold the constitutionality of a law changing how sentences are calculated, which could reduce former president Jair Bolsonaro's term."
+      },
+      "body": {
+        "ar": [
+          "أغلبية في المحكمة العليا البرازيلية صوتت يوم الأحد لصالح دستورية قانون بيغيّر طريقة حساب العقوبات في الجرائم ضد الديمقراطية، وده ممكن يخفف حكم الرئيس السابق جايير بولسونارو.",
+          "ستة من عشرة قضاة صوتوا مع القانون، وأربعة لسه ما حكموش، والمهلة المحددة للقرار النهائي 15 ديسمبر. القاضي فلافيو دينو كان الصوت السادس الحاسم، وقال إن القانون فيه عيوب، وإنه ممكن يتراجع في قضايا مستقبلية.",
+          "القانون اتعمل بعد هجوم أنصار بولسونارو على مباني الحكومة في برازيليا يوم 8 يناير 2023، وبيسمح بتخفيف عقوبات الجرائم الأقل خطورة بدل ما تتجمع العقوبات فوق بعض.",
+          "بولسونارو، 71 سنة، بيقضي حكم 27 سنة في الإقامة الجبرية بعد إدانته في خمس تهم، منها التخطيط لانقلاب. المحكمة اللي أدانته كانت برئاسة ألكساندرو دي مورايس، وهو واحد من القضاة اللي صوتوا مع القانون.",
+          "لسه مش واضح إذا كان القانون هيقصّر حكم بولسونارو فعلاً. دي مورايس قال إن تخفيف العقوبات هيتحدد قضية بقضية، ومحامو بولسونارو من زمان بيقولوا إن الملاحقات بعد يناير 2023 كانت بدوافع سياسية."
+        ],
+        "en": [
+          "A majority on Brazil's Supreme Court voted on Sunday to uphold the constitutionality of a law that changes how sentences are calculated for crimes against democracy, a decision that could reduce former president Jair Bolsonaro's prison term.",
+          "Six of the court's ten justices voted in favour, four have yet to rule, and a 15 December deadline has been set for final decisions. Justice Flavio Dino cast the decisive sixth vote, saying the law had flaws and could be revisited in future cases.",
+          "The law was passed in reaction to the 8 January 2023 attack, when Bolsonaro supporters stormed government buildings in Brasilia. It allows sentences for less serious offences to be reduced rather than stacked on top of a main conviction.",
+          "Bolsonaro, 71, is serving a 27-year sentence under house arrest after being convicted on five counts, including plotting a coup. The court that convicted him was presided over by Alexandre de Moraes, who is among the justices who backed the law.",
+          "It is still unclear whether the law will shorten Bolsonaro's sentence. De Moraes has said reductions would be decided case by case, and Bolsonaro's lawyers have long argued that the prosecutions after January 2023 were politically motivated."
+        ]
+      }
+    },
+    {
+      "id": "trump-fed-rate-cut",
+      "category": "news",
+      "date": "2026-12-07",
+      "title": {
+        "ar": "ترامب يطالب الفيدرالي بخفض «عملاق» للفائدة قبل اجتماعه الأخير في 2026",
+        "en": "Trump calls for a 'giant' rate cut before the Fed's last meeting of 2026"
+      },
+      "summary": {
+        "ar": "الرئيس الأمريكي طالب مجلس الاحتياطي الفيدرالي بخفض كبير للفائدة، في وقت بيتوقع فيه إن البنك المركزي يرفع الفائدة في اجتماعه يوم الثلاثاء.",
+        "en": "The US president called on the Federal Reserve to cut rates sharply, just as the central bank is expected to raise them at its meeting on Tuesday."
+      },
+      "body": {
+        "ar": [
+          "الرئيس الأمريكي دونالد ترامب طالب مجلس الاحتياطي الفيدرالي بخفض «عملاق» لسعر الفائدة، وكتب في منشور يوم الأحد إن البلد محتاج خفض كبير مش صغير.",
+          "الطلب جه قبل الاجتماع الأخير للفيدرالي في 2026، اللي بيبدأ الثلاثاء وقرار الفائدة متوقع يوم الأربعاء. التضخم في أمريكا لسه عند حوالي 3.7%، أعلى من هدف البنك المركزي اللي هو 2%.",
+          "ترامب من زمان بيطالب بفائدة قريبة من 1%، وبيقول إن الفائدة العالية بتضر الشركات والأفراد اللي بيحتاجوا قروض. الفيدرالي من ناحيته بيرفع الفائدة علشان يقلل الطلب ويكبح التضخم.",
+          "خبراء شايفين إن الطلب مش هيغيّر قرار الفيدرالي. شريف عثمان، الرئيس التنفيذي لشركة «بواز إنفستمنت أدفايزرز» في ماريلاند، قال للجزيرة إن ترامب عارف ده كويس، وإنه ممكن يكون بيحاول يخلي الزيادة 25 نقطة أساس زي المتوقع، مش 50.",
+          "عثمان أضاف إن ترامب ممكن يكون بيحاول كمان يأثر على الاجتماعات الجاية، وأولها اجتماع 27 يناير، علشان ما يرفعوش الفائدة تاني. رئيس الفيدرالي الحالي هو كيفن وارش."
+        ],
+        "en": [
+          "US President Donald Trump has urged the Federal Reserve to deliver a giant interest rate cut, writing in a post on Sunday that the country needs a big cut rather than a small one.",
+          "The demand came before the Fed's final meeting of 2026, which begins on Tuesday with a rate decision expected on Wednesday. US inflation is running at about 3.7%, well above the central bank's 2% target.",
+          "Trump has long called for rates close to 1%, arguing that high rates hurt businesses and individuals who rely on loans. The Fed, for its part, raises rates to cool demand and curb inflation.",
+          "Analysts doubt the call will change the decision. Sherif Othman, chief executive of Maryland-based Poise Investment Advisors, told Al Jazeera that Trump knows this well and may be trying to keep any increase to the 25 basis points widely expected rather than 50.",
+          "Othman added that Trump may also be trying to influence later meetings, starting with 27 January, so that rates are not raised again. The Fed chair is Kevin Warsh."
+        ]
+      }
+    },
+    {
+      "id": "openai-anthropic-encryption",
+      "category": "news",
+      "date": "2026-12-07",
+      "title": {
+        "ar": "أوبن إيه آي وأنثروبيك: اكتشافنا دفع وكالة الأمن القومي لتحذير من التشفير",
+        "en": "OpenAI and Anthropic say their discovery prompted a US encryption warning"
+      },
+      "summary": {
+        "ar": "الشركتان قالتا إنهما اكتشفتا ضعف في أنظمة تشفير أثناء اختبار نماذج غير منشورة، ووكالة الأمن القومي الأمريكية حذرت الأربعاء، وثماني شركات تقنية طالبت بتحديث الأنظمة بسرعة.",
+        "en": "The two companies said they found weaknesses in encryption systems while testing unreleased models. The US National Security Agency issued a warning on Wednesday and eight tech firms urged organisations to update quickly."
+      },
+      "body": {
+        "ar": [
+          "شركتا أوبن إيه آي وأنثروبيك قالتا في بيان مشترك إنهما اكتشفتا، كل واحدة على حدة، ضعف في بعض الأنظمة اللي بتحمي البيانات الحساسة، وإن وكالة الأمن القومي الأمريكية أصدرت تحذيرًا الأربعاء بناءً على ده.",
+          "الوكالة قالت إن الضعف ده ممكن يشكل تهديدًا كبيرًا لأمن الإنترنت، لكنها شددت على إنه مفيش تهديد فوري وواسع النطاق. ثماني شركات تقنية كبيرة طالبت المؤسسات تحدّث أنظمتها في أسرع وقت.",
+          "الشركتان ما كشفوش إزاي ممكن التشفير الحالي يتكسر، لكنهما قالتا إن الضعف اتكتشف أثناء اختبار نماذج ذكاء اصطناعي لسه ما اتنشرتش، وإن المشكلة في الرياضيات الأساسية وإنها موجودة من زمان.",
+          "التشفير الحالي مهدد من زمان بفكرة الحواسيب الكمية، اللي ممكن تبقى قوية كفاية تكسر تشفير تحويلات البنوك ومحادثات واتساب. ووكالة الأمن القومي بتنصح المؤسسات من سنين بالانتقال لتشفير مقاوم للحواسيب الكمية.",
+          "الشركتان قالتا إنهما بتدعمان تسريع الانتقال ده، وإن المعايير الجديدة مش فيها الضعف اللي اتكشف، وإنهما قدّموا موعد التحول للنص الأول من 2027 وقللوا الوصول لنتايج البحث. الحكومة البريطانية من ناحيتها قالت إن مفيش خطر وشيك وإن دفاعاتها قوية."
+        ],
+        "en": [
+          "OpenAI and Anthropic said in a joint statement that they separately identified weaknesses in some of the systems that protect sensitive data, and that the US National Security Agency issued a warning on Wednesday as a result.",
+          "The agency said the weaknesses could pose a significant threat to online security, but stressed there was no immediate and widespread threat. Eight major tech firms urged organisations to update their systems as soon as possible.",
+          "The two companies did not reveal how existing encryption could be undermined, but said the weaknesses were found while testing unreleased AI models, that they lie in the underlying mathematics, and that they have always existed.",
+          "Current encryption has long faced the prospect of quantum computers powerful enough to break the protection around bank transfers and WhatsApp conversations. The NSA has advised organisations for several years to move to post-quantum cryptography.",
+          "The companies said they support accelerating that shift, that the new standards do not share the weaknesses found, and that they have brought their own migration forward to the first half of 2027 and restricted access to their findings. The UK government said there was no imminent risk and that its defences are strong."
+        ]
+      }
+    },
+    {
+      "id": "trump-uk-championship",
+      "category": "sport",
+      "date": "2026-12-07",
+      "title": {
+        "ar": "جاد ترامب يهزم وو ييزي ويكسب بطولة المملكة المتحدة للمرة التالتة",
+        "en": "Judd Trump beats Wu Yize to win the UK Championship for the third time"
+      },
+      "summary": {
+        "ar": "ترامب كسب النهائي 10-6 في يورك، وخد جائزة قيمتها 312,500 جنيه إسترليني، ووو ييزي بقى رقم واحد في العالم لأول مرة رغم الخسارة.",
+        "en": "Trump won the final 10-6 in York and took a record 312,500 pound prize, while Wu Yize became world number one for the first time despite losing."
+      },
+      "body": {
+        "ar": [
+          "جاد ترامب كسب بطولة المملكة المتحدة للسنوكر للمرة التالتة بعد فوزه على بطل العالم وو ييزي 10-6 في النهائي اللي اتلعب في قاعة يورك باربيكان.",
+          "دي كانت النهائي الخمسين في تاريخ البطولة. ترامب عنده 37 سنة، وأول مرة كسب البطولة كانت سنة 2011 وهو عنده 22 سنة.",
+          "الفوز جابله جائزة قيمتها 312,500 جنيه إسترليني، وهي أعلى جائزة في تاريخ البطولة، ورفع عدد ألقابه في التصنيف لـ32 لقب، وستة ألقاب في البطولات الثلاث الكبرى.",
+          "وو ييزي، 23 سنة، خسر النهائي لكنه بقى رقم واحد في تصنيف العالم لأول مرة في مسيرته، وتالت أصغر لاعب يوصل للمركز ده بعد ستيفن هندري وجون هيجينز.",
+          "المباراة كانت متقدمة لصالح ترامب 6-2 في أول الجلسة، ووو قلل الفارق لـ8-6 بثلاث جولات متتالية، لكن ترامب حسم الجولة 16 ببريك 66 وكسب اللقب."
+        ],
+        "en": [
+          "Judd Trump won the UK Championship for the third time, beating world champion Wu Yize 10-6 in the final at the York Barbican.",
+          "It was the 50th final in the event's history. Trump, 37, first won the title in 2011 at the age of 22.",
+          "The win brought a record first prize of 312,500 pounds and took his tally of ranking titles to 32, with six Triple Crown titles.",
+          "Wu, 23, lost the final but became world number one for the first time, the third-youngest player to reach the top after Stephen Hendry and John Higgins.",
+          "Trump led 6-2 after the first session, Wu cut the gap to 8-6 with three frames in a row, and Trump sealed the title with a break of 66 in the 16th frame."
+        ]
+      }
+    },
+    {
+      "id": "woods-hero-return",
+      "category": "sport",
+      "date": "2026-12-07",
+      "title": {
+        "ar": "وودز يرجع للمنافسة بعد أكتر من سنتين وينهي البطولة في المركز الأخير",
+        "en": "Woods returns after more than two years and finishes last"
+      },
+      "summary": {
+        "ar": "تايجَر وودز لعب أول بطولة ليه من 2024 في «هيرو وورلد تشالنج» في الباهاما، وخلص في المركز 19 والأخير بفارق 34 ضربة عن الفائز سكوتي شيفلر.",
+        "en": "Tiger Woods played his first tournament since 2024 at the Hero World Challenge in the Bahamas and finished 19th and last, 34 shots behind winner Scottie Scheffler."
+      },
+      "body": {
+        "ar": [
+          "تايجَر وودز رجع للمنافسة في الجولف بعد غياب أكتر من سنتين، وأنهى بطولة «هيرو وورلد تشالنج» في الباهاما في المركز الأخير.",
+          "وودز، 50 سنة، لعب جولته الأخيرة يوم الأحد بـ75 ضربة، يعني تلات ضربات فوق المعدل، وخلص البطولة بـ12 ضربة فوق المعدل في المركز 19 والأخير، بفارق 34 ضربة عن الفائز سكوتي شيفلر.",
+          "شيفلر، رقم واحد في العالم، لعب 64 ضربة في الجولة الأخيرة وخلص بـ22 تحت المعدل، بفارق ضربتين عن كاميرون يونج.",
+          "وودز قال بعد البطولة إن الرجوع مش بيحصل مرة واحدة، وإنه بيتحسن حاجة حاجة، وإنه مبسوط إن بعض اللي اشتغل عليه في البيت ظهر هنا، ومش مبسوط إن حاجات زي التسديد القصير والباتينج ما ظهرتش.",
+          "آخر مرة لعب فيها وودز كانت في «ذا أوبن» سنة 2024 وما تجاوزش القطع. وقال إنه رغم المركز الأخير، الأسبوع كان مفيد ليه كلاعب، وإنه محتاج شغل على اللياقة والتجهيز."
+        ],
+        "en": [
+          "Tiger Woods returned to competitive golf after more than two years away and finished last at the Hero World Challenge in the Bahamas.",
+          "Woods, 50, shot a three-over-par 75 in his final round on Sunday to finish 12 over for the tournament, in 19th and last place, 34 shots behind winner Scottie Scheffler.",
+          "Scheffler, the world number one, shot 64 to finish 22 under par, two shots clear of Cameron Young.",
+          "Woods said a comeback does not happen at once and comes piece by piece. He was pleased that some of what he worked on at home carried over, and not pleased that other parts, especially chipping and putting, did not.",
+          "His last tournament was The Open in 2024, where he missed the cut. He said that finishing last mattered little next to the experience of competing again, and that he needs work on overall conditioning."
+        ]
+      }
+    },
+    {
+      "id": "real-madrid-athletic",
+      "category": "sport",
+      "date": "2026-12-07",
+      "title": {
+        "ar": "ريال مدريد يتعادل 1-1 مع أتلتيك بلباو وهو بعشرة لاعبين",
+        "en": "Real Madrid draw 1-1 at Athletic Club with ten men"
+      },
+      "summary": {
+        "ar": "ريال مدريد لعب أكتر من ساعة بعشرة لاعبين بعد طرد تشواميني، والمباراة انتهت 1-1 في سان ماميس، وريال فضل ثماني نقاط ورا برشلونة.",
+        "en": "Real Madrid played more than an hour with ten men after Tchouameni was sent off, drew 1-1 at San Mames, and stayed eight points behind Barcelona."
+      },
+      "body": {
+        "ar": [
+          "ريال مدريد خلص مباراته مع أتلتيك بلباو في سان ماميس بالتعادل 1-1، بعد ما لعب أكتر من ساعة بعشرة لاعبين.",
+          "أوريلين تشواميني اتطرد في الدقيقة 33 بعد مراجعة الفيديو، بسبب تدخل بقدم مرفوعة على بينات جيرينابارينا.",
+          "أييمريك لابورت سجل لأتلتيك برأسية من ركلة ركنية نفذها أليكس بيرينجير في الدقيقة 51، وبعدها بخمس دقايق تعادل دين هويسن بتسديدة منخفضة بعد ما الحارس أوناي سيمون صد كرة عرضية من أردا جولر.",
+          "النتيجة سابت ريال مدريد ثماني نقاط ورا برشلونة المتصدر، اللي كسب سيلتا فيجو 4-1 يوم السبت. المباراة حضرها 51,575 متفرج.",
+          "الشوط الأول كان متقطع بسبب الأخطاء، وكل فريق عنده تسديدة واحدة على المرمى. أتلتيك كان قريب من استغلال النقص العددي، لكنه ما قدرش يسجل الهدف التاني."
+        ],
+        "en": [
+          "Real Madrid drew 1-1 at Athletic Club at San Mames after playing more than an hour with ten men.",
+          "Aurelien Tchouameni was sent off in the 33rd minute after a video review, for a studs-up tackle on Benat Gerenabarrena.",
+          "Aymeric Laporte headed Athletic ahead in the 51st minute from an Alex Berenguer corner, and Dean Huijsen equalised five minutes later with a low strike after goalkeeper Unai Simon pushed out a cross from Arda Guler.",
+          "The result left Real Madrid eight points behind leaders Barcelona, who beat Celta Vigo 4-1 on Saturday. The attendance was 51,575.",
+          "The first half was scrappy and each side had one shot on target. Athletic could not turn the extra man into a second goal."
+        ]
+      }
+    },
+    {
       "id": "gambia-barrow-third-term",
       "category": "world",
       "date": "2026-12-06",
