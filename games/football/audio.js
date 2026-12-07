@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   var FB = (window.FB = window.FB || {});
+  var crowdBase = 0, nextClap = 0;
   var ctx = null, master = null, crowdGain = null, crowdFilter = null, muted = false, ready = false;
 
   function makeNoise(sec) {
@@ -106,11 +107,27 @@
         crowdGain.gain.setValueAtTime(crowdGain.gain.value, t);
         crowdGain.gain.linearRampToValueAtTime(0.34, t + 0.18);
         crowdGain.gain.linearRampToValueAtTime(0.055, t + 4.2);
+        crowdBase = 0;
       }
       noiseBurst(0.22, 0.7, 900, 0.7);
       [523.25, 659.25, 783.99].forEach(function (f, i) {
         setTimeout(function () { tone(f, 0.10, 0.02, 0.9, 'triangle'); }, i * 90);
       });
+    },
+    thud: function () { tone(95, 0.15, 0.003, 0.12, 'sine', 55); noiseBurst(0.07, 0.07, 500, 0.9); },
+    bounce: function (v) { tone(150 + 60 * (v || 0.5), 0.07 * (0.4 + (v || 0.5)), 0.002, 0.08, 'sine', 90); },
+    /* crowd follows the game: louder and brighter near a goal, with clapping when it heats up */
+    tick: function (excite, dt) {
+      if (!ready || !crowdGain || muted) return;
+      var t = ctx.currentTime;
+      var target = 0.05 + excite * 0.09;
+      crowdGain.gain.setTargetAtTime(Math.max(target, crowdBase), t, 0.4);
+      if (crowdFilter) crowdFilter.frequency.setTargetAtTime(520 + excite * 520, t, 0.5);
+      if (excite > 0.55 && t > nextClap) {
+        var n = 3, k;
+        for (k = 0; k < n; k++) setTimeout(function () { noiseBurst(0.03 + excite * 0.03, 0.05, 2400, 1.4); }, k * 190);
+        nextClap = t + 1.7;
+      }
     },
     post: function () { tone(420, 0.13, 0.002, 0.35, 'triangle', 260); },
     slide: function () { noiseBurst(0.09, 0.22, 900, 0.6); },

@@ -500,3 +500,22 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
 .ta-pass { right: 82px; bottom: 16px; width: 48px; height: 48px; }
 .ta-sprint { right: 24px; bottom: 80px; width: 44px; height: 44px; }
 .ta-tackle { right: 80px; bottom: 74px; width: 44px; height: 44px; }
+
+/* ---------- phone held sideways ---------- */
+@media (orientation: landscape) and (max-height: 520px) {
+  .hud { padding: calc(4px + var(--safe-t)) calc(12px + env(safe-area-inset-right, 0px)) 4px calc(12px + env(safe-area-inset-left, 0px)); }
+  .hud-goals { font-size: 1.1rem; }
+  .hud-name { max-width: 150px; font-size: .74rem; }
+  .radar-wrap { top: auto; bottom: calc(10px + var(--safe-b)); inset-inline-end: 50%; transform: translateX(50%); width: 84px; opacity: .85; }
+  .controls { height: 100%; }
+  .stick { left: calc(24px + env(safe-area-inset-left, 0px)); bottom: calc(14px + var(--safe-b)); width: 112px; height: 112px; }
+  .btns { right: calc(14px + env(safe-area-inset-right, 0px)); bottom: calc(8px + var(--safe-b)); transform: scale(.88); transform-origin: bottom right; }
+  .coach { top: 46px; inset-inline: auto; left: 50%; transform: translateX(-50%); width: min(440px, 52vw); padding: 6px 10px; }
+  .cp { padding: 8px; }
+  .cp-card { width: min(560px, 100%); max-height: 96vh; padding: 12px 14px; }
+  .cp-row { padding: 5px 0; }
+  .cp-touch-art { display: none; }
+  .ov-title { font-size: clamp(1.8rem, 9vh, 2.6rem); }
+  .pause-card { padding: 14px 16px; gap: 7px; }
+  .setpiece-hint { top: 46px; }
+}

@@ -145,8 +145,11 @@
   function updateCamera(m, dt) {
     var aspect = W / H;
     var base = m.fmt === 11 ? 22 : 20;
-    viewW = aspect > 1 ? Math.min(78, base * aspect * 1.15) : base;
-    scale = W / viewW;
+    if (aspect > 1) {
+      // landscape: fix the vertical span so you see enough pitch up and down the pitch
+      var vh = m.fmt === 11 ? 31 : 26;
+      scale = H / vh; viewW = W / scale;
+    } else { viewW = base; scale = W / viewW; }
     var P = m.pitch;
     var viewH = H / scale;
     var b = m.ball;
