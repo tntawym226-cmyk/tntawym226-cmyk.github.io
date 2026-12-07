@@ -1,5 +1,5 @@
 // TANTAWE desktop game shell: one window, the game's own files, no browser chrome.
-const { app, BrowserWindow, Menu, shell } = require('electron')
+const { app, BrowserWindow, Menu, shell, session } = require('electron')
 const path = require('path')
 const fs = require('fs')
 const { fileURLToPath } = require('url')
@@ -63,5 +63,17 @@ function createWindow() {
   })
 }
 
-app.whenReady().then(createWindow)
+app.whenReady().then(async () => {
+  // The games register a service worker. Left behind, it intercepts the bundled
+  // file:// page on the next launch and the load dies with ERR_FAILED, so clear
+  // it every time: these apps read their own files and need no worker.
+  try {
+    await session.defaultSession.clearStorageData({
+      storages: ['serviceworkers', 'cachestorage'],
+    })
+  } catch (err) {
+    // nothing to clear on a first run
+  }
+  createWindow()
+})
 app.on('window-all-closed', () => app.quit())
