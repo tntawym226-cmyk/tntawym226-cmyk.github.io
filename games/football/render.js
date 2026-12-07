@@ -396,7 +396,7 @@
       if (hh) hh.textContent = String(m.score[0]);
       if (ha) ha.textContent = String(m.score[1]);
     }
-    var clk = (m.half === 1 ? '1H  ' : '2H  ') + minuteOf(m) + "'";
+    var clk = minuteOf(m) + "'  " + (m.half === 1 ? '1H' : '2H');
     if (clk !== hudCache.clock) {
       hudCache.clock = clk;
       var el2 = document.getElementById('hudClock');

@@ -438,7 +438,7 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
 /* ---------- coach, controls panel ---------- */
 .icon-btn--help { font-weight: 700; font-size: .95rem; margin-inline-end: 6px; }
 .coach {
-  position: absolute; inset-inline: 12px; top: 64px; z-index: 6;
+  position: absolute; inset-inline: 12px; top: 126px; z-index: 6;
   display: flex; align-items: center; gap: 10px; padding: 9px 12px;
   border-radius: 14px; border: 1px solid var(--gold-dim);
   background: rgba(10, 12, 11, .86); backdrop-filter: blur(6px);
