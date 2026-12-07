@@ -430,3 +430,6 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
 .setpiece-hint { position: absolute; left: 50%; bottom: 176px; transform: translateX(-50%); z-index: 20;
   background: rgba(8,10,9,.82); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px;
   font-size: .72rem; color: var(--gold); white-space: nowrap; }
+/* download row: APK + desktop side by side */
+.dl-row { display: flex; gap: 8px; margin: 12px 0 0; }
+.dl-row .apk-dl { flex: 1 1 0; min-width: 0; margin: 0; padding: 12px 10px; font-size: .78rem; text-align: center; }

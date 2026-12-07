@@ -367,3 +367,6 @@ body.is-muted #soundBtn { color: var(--muted); }
 .apk-dl:hover, .apk-dl:focus-visible { border-color: var(--gold); background: rgba(227,168,87,.18); color: var(--ink); }
 .apk-dl i { font-style: normal; opacity: .7; }
 html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
+/* download row: APK + desktop side by side */
+.dl-row { display: flex; gap: 8px; margin: 16px auto 4px; max-width: 360px; }
+.dl-row .apk-dl { flex: 1 1 0; min-width: 0; margin: 0; max-width: none; padding: 12px 10px; font-size: 11.5px; text-align: center; }

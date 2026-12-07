@@ -313,6 +313,8 @@
                   bi("العب دلوقتي", "Play now") + '<span class="arrow" aria-hidden="true">←</span></a>' +
                 (first.apk ? '<a class="btn btn-ghost btn-apk" href="' + esc(first.apk) + '" download>' +
                   bi("نزّل التطبيق APK", "Download the APK") + '<span class="arrow" aria-hidden="true">↓</span></a>' : "") +
+                (first.desktop ? '<a class="btn btn-ghost btn-apk" href="' + esc(first.desktop) + '" download>' +
+                  bi("نسخة الكمبيوتر ZIP", "Desktop ZIP") + '<span class="arrow" aria-hidden="true">↓</span></a>' : "") +
                 '<span class="feature-note">' + (first.apk
                   ? bi("تطبيق أندرويد: ثبّته مرة واحدة، وبعد كده بيتحدّث لوحده من غير ما تنزّله تاني", "Android app: install it once, then it updates itself without reinstalling")
                   : bi("بتفتح على طول في المتصفح", "Opens straight in the browser")) + "</span>" +
@@ -336,10 +338,12 @@
             (g.status ? '<span class="card-status">' + bi(g.status.ar, g.status.en) + "</span>" : "") + "</span>"
           : '<span class="card-cover">' + GAME_MARK +
             (g.status ? '<span class="card-status">' + bi(g.status.ar, g.status.en) + "</span>" : "") + "</span>";
-        var apk = g.apk
-          ? '<a class="btn btn-ghost btn-apk card-apk" href="' + esc(g.apk) + '" download>' +
-              bi("نزّل التطبيق APK", "Download the APK") + '<i class="arrow" aria-hidden="true">↓</i></a>'
-          : "";
+        var dl = "";
+        if (g.apk) dl += '<a class="btn btn-ghost btn-apk card-apk" href="' + esc(g.apk) + '" download>' +
+              bi("نزّل التطبيق APK", "Download the APK") + '<i class="arrow" aria-hidden="true">↓</i></a>';
+        if (g.desktop) dl += '<a class="btn btn-ghost btn-apk card-apk" href="' + esc(g.desktop) + '" download>' +
+              bi("نسخة الكمبيوتر ZIP", "Desktop ZIP") + '<i class="arrow" aria-hidden="true">↓</i></a>';
+        dl = dl ? '<div class="card-dls">' + dl + '</div>' : "";
         return '<div class="card reveal">' +
             '<a class="card-main" href="' + esc(g.url) + '" target="_blank" rel="noopener noreferrer">' +
               cover +
@@ -349,7 +353,7 @@
                 '<span class="card-tags">' + tags + "</span>" +
                 '<span class="card-go">' + bi("افتح اللعبة", "Open the game") + '<i aria-hidden="true">←</i></span>' +
               "</span>" +
-            "</a>" + apk +
+            "</a>" + dl +
           "</div>";
       }).join("");
       if (games.length > 1) {

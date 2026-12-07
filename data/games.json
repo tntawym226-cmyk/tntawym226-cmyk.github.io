@@ -5,6 +5,7 @@
     {
       "id": "eldawry",
       "url": "https://tntawym226-cmyk.github.io/games/football/",
+      "desktop": "downloads/el-dawry-desktop.zip",
       "apk": "downloads/el-dawry.apk",
       "kind": {
         "ar": "لعبة كورة",
@@ -69,6 +70,7 @@
     {
       "id": "halwa",
       "url": "https://tntawym226-cmyk.github.io/games/candy/",
+      "desktop": "downloads/halwa-desktop.zip",
       "apk": "downloads/halwa.apk",
       "kind": {
         "ar": "لعبة ويب",
@@ -103,6 +105,7 @@
     {
       "id": "shebin-game",
       "url": "https://tntawym226-cmyk.github.io/shebin-game/",
+      "desktop": "downloads/shebin-game-desktop.zip",
       "apk": "downloads/shebin-game.apk",
       "kind": {
         "ar": "لعبة ويب",

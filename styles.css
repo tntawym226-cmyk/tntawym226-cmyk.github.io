@@ -519,6 +519,8 @@ html[lang="en"] .sec-title { letter-spacing: -.02em; line-height: 1.15; }
 }
 .card:hover { border-color: var(--accent-dim); transform: translateY(-3px); background: #131316; }
 .card-main { display: flex; flex-direction: column; flex: 1; min-width: 0; color: inherit; text-decoration: none; }
+.card-dls { display: flex; gap: 8px; margin: 0 18px 18px; }
+.card-dls .card-apk { flex: 1; margin: 0; }
 .card-apk { margin: 0 18px 18px; justify-content: center; font-size: .82rem; padding: 11px 18px; }
 .card-apk .arrow { font-style: normal; }
 
