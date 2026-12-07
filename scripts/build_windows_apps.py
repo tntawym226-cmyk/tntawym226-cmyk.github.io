@@ -110,7 +110,7 @@ def stage_game(game, stage):
                 shutil.copy2(s, os.path.join(game_root, "games", name))
         return os.path.join(src, "icon-512.png")
 
-    rel = game["entry"].split("/", 1)[1]
+    rel = os.path.dirname(game["entry"])          # e.g. "games/candy"
     copy_tree(game["source"], os.path.join(game_root, rel))
     for name in FONTS:
         s = os.path.join(ROOT, name)
