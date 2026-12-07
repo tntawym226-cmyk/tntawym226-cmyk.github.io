@@ -62,7 +62,7 @@
       restart: null, celebrate: 0, lastGoalTeam: -1,
       human: !!o.human, setPiece: null, scorers: [], elapsed: 0, charge: 0,
       stats: {
-        shots: [0, 0], onTarget: [0, 0], tackles: [0, 0], saves: [0, 0],
+        shots: [0, 0], onTarget: [0, 0], tackles: [0, 0], saves: [0, 0], headers: [0, 0],
         passes: [0, 0], possFrames: [0, 0]
       },
       onEvent: o.onEvent || function () {},
@@ -565,8 +565,51 @@
         return;
       }
     }
+    // a ball in the air is headed, not trapped on the chest
+    if (!best.isGK && b.z > 1.05 && speed > 2.5) {
+      headerBall(m, best, speed);
+      return;
+    }
     takeBall(m, best);
   }
+
+  /* ---------------- heading ---------------- */
+  function headerBall(m, p, speed) {
+    var P = m.pitch, b = m.ball;
+    var goalY = p.attackY * (P.l / 2);
+    var dGoal = Math.hypot(p.x, goalY - p.y);
+    var a, spd, loft;
+    if (dGoal < 19 && Math.random() < 0.78) {
+      var err = (p === m.ctrl ? 0.13 : 0.2) + (1 - p.stamina) * 0.18;
+      var gx = rand(-1, 1) * P.goalW * 0.42;
+      a = Math.atan2(goalY - b.y, gx - b.x) + rand(-1, 1) * err;
+      spd = 12 + rand(0, 6) + Math.min(6, speed * 0.15);
+      loft = 0.5;
+      m.stats.shots[p.team]++;
+      m.stats.headers[p.team]++;
+      m.ball.shotInfo = { team: p.team, atGoal: true, counted: false, by: p };
+      if (FB.Audio && FB.Audio.crowdSwell) FB.Audio.crowdSwell(0.4);
+    } else {
+      var tgt = bestTarget(m, p, 0, 0, false).target;
+      if (tgt) {
+        a = Math.atan2(tgt.y - b.y, tgt.x - b.x) + rand(-0.18, 0.18);
+        spd = clamp(Math.hypot(tgt.x - b.x, tgt.y - b.y) * 1.2 + 6, 10, 22);
+      } else {
+        a = p.attackY > 0 ? Math.PI / 2 : -Math.PI / 2;
+        spd = 16;
+      }
+      loft = 2.6;
+    }
+    b.owner = null;
+    b.vx = Math.cos(a) * spd; b.vy = Math.sin(a) * spd;
+    b.vz = loft; b.z = Math.max(b.z, 1.35);
+    b.curve = 0;
+    b.last = p; b.lastTeam = p.team;
+    p.touchLock = 0.4;
+    m.poss = p.team;
+    if (FB.Audio && FB.Audio.head) FB.Audio.head();
+  }
+  FB.headerBall = headerBall;
 
   /* ---------------- kicks ---------------- */
   function kick(m, p, dx, dy, speed, loft) {
@@ -1210,6 +1253,33 @@
       best.touchLock = 0;
       m.restart = { type: type, team: team, player: best };
     }
+    // a free kick near goal gets a wall
+    if (type === 'freeKick') {
+      var dTeam = 1 - team;
+      var dGoalY = -m.teams[dTeam].attackY * (P.l / 2);
+      var dxg = 0 - m.ball.x, dyg = dGoalY - m.ball.y;
+      var dist = Math.hypot(dxg, dyg);
+      if (dist < 34 && dist > 6) {
+        var ux = dxg / dist, uy = dyg / dist;
+        var px2 = -uy, py2 = ux;
+        var wallX = m.ball.x + ux * 9.15, wallY = m.ball.y + uy * 9.15;
+        var cand = [];
+        for (var w = 0; w < m.players.length; w++) {
+          var wp = m.players[w];
+          if (wp.team !== dTeam || wp.isGK || wp === best) continue;
+          cand.push({ p: wp, d: Math.hypot(wp.x - wallX, wp.y - wallY) });
+        }
+        cand.sort(function (a2, b2) { return a2.d - b2.d; });
+        for (var wi = 0; wi < Math.min(3, cand.length); wi++) {
+          var wq = cand[wi].p;
+          var off = (wi - 1) * 0.85;
+          wq.x = wallX + px2 * off;
+          wq.y = wallY + py2 * off;
+          wq.vx = wq.vy = 0;
+          wq.dir = Math.atan2(-uy, -ux);
+        }
+      }
+    }
     m.poss = team;
     m.onEvent('restart', { type: type, team: team });
 
@@ -1222,6 +1292,8 @@
       m.charge = 0;
     }
   }
+
+  FB.restartAt = restartAt;
 
   function scoreGoal(m, team) {
     var shot = m.ball.shotInfo;

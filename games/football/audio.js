@@ -114,6 +114,7 @@
         setTimeout(function () { tone(f, 0.10, 0.02, 0.9, 'triangle'); }, i * 90);
       });
     },
+    head: function () { tone(190, 0.13, 0.003, 0.09, 'sine', 105); noiseBurst(0.07, 0.05, 800, 1.2); },
     thud: function () { tone(95, 0.15, 0.003, 0.12, 'sine', 55); noiseBurst(0.07, 0.07, 500, 0.9); },
     bounce: function (v) { tone(150 + 60 * (v || 0.5), 0.07 * (0.4 + (v || 0.5)), 0.002, 0.08, 'sine', 90); },
     /* crowd follows the game: louder and brighter near a goal, with clapping when it heats up */
