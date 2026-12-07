@@ -1488,3 +1488,61 @@ html[lang="en"] body { line-height: 1.7; }
 .gpa-del { background:none; border:1px solid var(--line-strong); border-radius:10px; color:var(--muted); height:42px; cursor:pointer; font-size:1rem; }
 .gpa-del:hover { color:var(--ink); border-color:var(--accent-dim); }
 @media (max-width:620px){ .gpa-row { grid-template-columns:1fr 62px 84px 34px; gap:6px; } }
+
+/* ============================================================
+   v3 — one palette, one scale (2026-12-07)
+   Tokens first, then refinements that use them. Loaded last.
+   ============================================================ */
+:root {
+  --bg: #0A0A0B;
+  --bg-soft: #0E0E11;
+  --bg-card: #121216;
+  --bg-raise: #17171C;
+  --ink: #F4F1E9;
+  --ink-soft: #CFCABE;
+  --muted: #948F85;
+  --line: rgba(244, 241, 233, .09);
+  --line-strong: rgba(244, 241, 233, .18);
+  --accent: #E3A857;
+  --accent-2: #F0BC72;
+  --accent-dim: rgba(227, 168, 87, .45);
+  --accent-wash: rgba(227, 168, 87, .09);
+  --radius: 16px;
+  --radius-sm: 12px;
+  --radius-pill: 999px;
+  --s-1: 8px; --s-2: 12px; --s-3: 18px; --s-4: 28px; --s-5: 44px; --s-6: 72px;
+  --fs-xs: .76rem;
+  --fs-sm: .87rem;
+  --fs-base: 1rem;
+  --fs-lg: 1.12rem;
+  --fs-xl: 1.38rem;
+  --fs-2xl: clamp(1.55rem, 2.8vw, 2.1rem);
+  --fs-3xl: clamp(2.25rem, 5.2vw, 3.7rem);
+  --shadow-1: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 18px 40px -30px rgba(0, 0, 0, .9);
+}
+body { background: var(--bg); color: var(--ink); font-size: var(--fs-base); }
+.page-title { font-size: var(--fs-3xl); line-height: 1.12; letter-spacing: -.02em; }
+.feature-title, .prose h2 { font-size: var(--fs-2xl); line-height: 1.22; letter-spacing: -.01em; }
+.card-title { font-size: var(--fs-lg); }
+.page-sub { font-size: var(--fs-lg); color: var(--ink-soft); line-height: 1.7; }
+.eyebrow { font-size: var(--fs-xs); letter-spacing: .14em; }
+.prose { font-size: var(--fs-base); line-height: 1.95; color: var(--ink-soft); }
+.prose h2 { margin: var(--s-5) 0 var(--s-2); color: var(--ink); }
+.prose h2:first-child { margin-top: 0; }
+.prose li { margin-bottom: var(--s-1); }
+.section { padding-block: clamp(44px, 6vw, 72px); }
+.btn { min-height: 46px; padding: 0 22px; border-radius: var(--radius-pill); font-size: var(--fs-sm); }
+.card { border-radius: var(--radius); box-shadow: var(--shadow-1); }
+.card-title { letter-spacing: .02em; }
+.tool { border-radius: var(--radius); box-shadow: var(--shadow-1); }
+.field input, .field select, .tool textarea { min-height: 46px; border-radius: var(--radius-sm); }
+.tool-out { border-radius: var(--radius-sm); }
+.chip { min-height: 38px; padding: 0 16px; border-radius: var(--radius-pill); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px;
+}
+.field input:focus-visible, .field select:focus-visible, .tool textarea:focus-visible { outline-offset: 0; }
+@media (max-width: 620px) {
+  .page-title { letter-spacing: -.01em; }
+  .prose { line-height: 1.9; }
+}
