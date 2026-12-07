@@ -8,10 +8,14 @@ a game update reaches the APK with no rebuild. What can drift is the shell itsel
   - the URL the app opens            (data/games.json "url")        -> build fails
   - the path the app claims, so it never hijacks the rest of the site -> build fails
   - the signing certificate that .well-known/assetlinks.json lists  -> build fails
-  - the screen orientation the app pins, and the name it shows      -> warns
+  - the orientation the game's own web manifest declares           -> build fails
+    when it disagrees with the APK: the app and the page must want the
+    same screen, or one of them rotates and the other does not
+  - a screen the app or the web manifest pins, and the name it shows -> warns
 
-The first three break the app, so they fail the build. The last two only make it
-look stale until someone rebuilds the APK, so they are printed every time.
+The first four break the app, so they fail the build. The rest only make it
+look stale (or leave the page and the app asking for different screens), so
+they are printed every time for someone to decide.
 
 Run:   python3 scripts/check_apks.py
 Needs: python3; keytool (ships with a JDK) for the certificate fingerprint.
@@ -236,6 +240,39 @@ def load_assetlinks():
         return json.load(f)
 
 
+def web_manifest(game):
+    """Find the game's own web manifest, and the orientation it declares.
+
+    Returns (orientation or None, path or None). A game served from its own
+    repository (SHEBIN DRIVE) has no copy in this tree, so a clone that sits
+    next to this one is checked as well; when no file is found the orientation
+    comparison is skipped and said so, never silently passed.
+    """
+    url = game.get("url") or ""
+    candidates = []
+    if SITE_HOST in url:
+        rel = url.split(SITE_HOST, 1)[1].strip("/")
+        if rel:
+            candidates.append(os.path.join(ROOT, rel, "manifest.webmanifest"))
+    candidates.append(os.path.join(os.path.dirname(ROOT), "shebin-game",
+                                   "manifest.webmanifest"))
+    shebin_src = os.environ.get("SHEBIN_GAME_DIR")
+    if shebin_src:
+        candidates.append(os.path.join(shebin_src, "manifest.webmanifest"))
+    for path in candidates:
+        if not os.path.exists(path):
+            continue
+        try:
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+        except (OSError, ValueError) as err:
+            print("apk check: %s: the web manifest could not be read (%s)"
+                  % (os.path.relpath(path, ROOT), err))
+            return None, path
+        return data.get("orientation"), path
+    return None, None
+
+
 def main():
     with open(os.path.join(ROOT, "data", "games.json"), encoding="utf-8") as f:
         games = [g for g in json.load(f)["games"] if g.get("apk")]
@@ -296,10 +333,28 @@ def main():
             problems.append("%s: signing certificate %s is not the one assetlinks.json lists for %s"
                             % (rel, fp, facts["package"]))
 
-        # These two only look stale until the APK is rebuilt, so they warn.
-        if facts["orientation"] not in (None, "any", "unspecified"):
+        # The app and the page must ask for the same screen. When they disagree
+        # one of them rotates and the other stays put, so that fails.
+        web_orientation, web_path = web_manifest(game)
+        free = (None, "", "any", "unspecified")
+        apk_pin = None if facts["orientation"] in free else facts["orientation"]
+        web_pin = None if (web_orientation or "").lower() in free else web_orientation
+        if web_path is None:
+            print("apk check: %s: no web manifest found in this tree, the orientation "
+                  "was not compared" % rel)
+        elif apk_pin and web_pin and apk_pin.lower() != web_pin.lower():
+            problems.append("%s: the app pins the screen to %s but the game's web manifest "
+                            "says %s - the page and the app must want the same screen"
+                            % (rel, apk_pin, web_pin))
+
+        # These only look stale until the APK is rebuilt, so they warn.
+        if apk_pin and not web_pin:
             warnings.append("%s: the app pins the screen to %s while the game now adapts to both "
-                            "- rebuild the APK to let it rotate" % (rel, facts["orientation"]))
+                            "- rebuild the APK to let it rotate" % (rel, apk_pin))
+        if web_pin:
+            warnings.append("%s: the game's web manifest pins the screen to %s, so the page "
+                            "installs as a %s-only app - change it to any once the page lays "
+                            "out in both" % (rel, web_pin, web_pin))
 
         names = [str(game.get("title", {}).get(k) or "") for k in ("ar", "en")]
         names = [n for n in names if n]
@@ -308,9 +363,9 @@ def main():
             warnings.append("%s: the app calls itself %r, the site calls it %s - rebuild the APK "
                             "to carry the new name" % (rel, facts["label"], " / ".join(names)))
 
-        print("apk check: %-24s %-26s v%s  opens %s  screen %s  name %r"
+        print("apk check: %-24s %-26s v%s  opens %s  screen apk=%s web=%s  name %r"
               % (rel, facts["package"], facts["version_name"], facts["default_url"],
-                 facts["orientation"], facts["label"]))
+                 facts["orientation"], web_orientation or "(no manifest)", facts["label"]))
 
     for w in warnings:
         print("apk check: WARNING " + w)
