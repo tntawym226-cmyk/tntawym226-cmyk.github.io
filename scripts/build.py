@@ -650,6 +650,9 @@ def main():
     urls = [("/", TODAY, "1.0"), ("/games.html", TODAY, "0.9"), ("/software.html", TODAY, "0.8"),
             ("/articles.html", TODAY, "0.8"), ("/about.html", TODAY, "0.6"),
             ("/contact.html", TODAY, "0.5")]
+    # same host, separate repos/deployments: the games and the ERP
+    for extra in ("/games/candy/", "/games/football/", "/shebin-game/", "/tantawe-erp/"):
+        urls.append((extra, TODAY, "0.7"))
     urls += [("/" + page_name(a["id"]), a["date"], "0.7") for a in articles]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
