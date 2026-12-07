@@ -529,7 +529,7 @@
       p = m.players[i];
       if (p.touchLock > 0) continue;
       var dd = Math.hypot(p.x - b.x, p.y - b.y);
-      var rr = p.controlR * (b.z > 1.3 ? 0.45 : 1) * (p.slide > 0 ? 1.2 : 1) * (p.dive > 0 ? 1.75 : 1);
+      var rr = p.controlR * (b.z > 1.05 ? 1.15 : 1) * (p.slide > 0 ? 1.2 : 1) * (p.dive > 0 ? 1.75 : 1);
       if (dd < rr && dd < bd) { bd = dd; best = p; }
     }
     if (!best) return;
@@ -929,7 +929,7 @@
           var crossY = p.attackY * (P.l / 2 - 9);
           var cd2 = Math.hypot(crossX - p.x, crossY - p.y);
           var ca = Math.atan2(crossY - p.y, crossX - p.x);
-          kick(m, p, Math.cos(ca), Math.sin(ca), clamp(cd2 * 1.35 + 6, 14, 30), 4.4);
+          kick(m, p, Math.cos(ca), Math.sin(ca), clamp(cd2 * 1.35 + 6, 14, 30), 7.2);
           m.passTo = ct; m.passT = 2.0;
           m.stats.passes[p.team]++;
           return;
@@ -1184,7 +1184,17 @@
     var sp = m.setPiece, b = m.ball, P = m.pitch, i;
     if (!sp) { m.state = 'play'; return; }
     sp.t += dt;
-    for (i = 0; i < m.players.length; i++) aiMove(m, m.players[i], dt, 0.45);
+    for (i = 0; i < m.players.length; i++) {
+      var cp = m.players[i];
+      if (sp.type === 'corner' && cp.team === sp.team && !cp.isGK && cp !== sp.player && cp.slot.y > 0.02) {
+        var gy2 = cp.attackY * (P.l / 2);
+        var bx2 = clamp(cp.slot.x * P.w * 0.55, -P.goalW * 1.7, P.goalW * 1.7);
+        var by2 = gy2 - cp.attackY * (5 + cp.slot.y * 7);
+        moveTo(m, cp, bx2, by2, dt, true);
+        continue;
+      }
+      aiMove(m, cp, dt, 0.45);
+    }
 
     var taker = sp.player;
     var gy = taker ? taker.attackY * (P.l / 2) : -P.l / 2;
@@ -1218,7 +1228,10 @@
     m.charge = 0;
     m.state = 'play';
     if (taker) {
-      kick(m, taker, Math.cos(a), Math.sin(a), 13 + power * 11, 1.4 + power * 1.6);
+      var corner = sp.type === 'corner';
+      kick(m, taker, Math.cos(a), Math.sin(a),
+           (corner ? 17 : 13) + power * (corner ? 8 : 11),
+           corner ? (6.5 + power * 2.2) : (1.4 + power * 1.6));
       m.passTo = null;
     }
     m.onEvent('play', {});

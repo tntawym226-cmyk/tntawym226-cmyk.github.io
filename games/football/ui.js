@@ -281,7 +281,8 @@
     } else if (type === 'penalty') {
       if (FB.Audio && FB.Audio.whistle) FB.Audio.whistle();
     } else if (type === 'restart') {
-      overlay('', FB.t(data.type), '', 1100);
+      // a set piece you are taking already has the aim hint on screen
+      if (!match || match.state !== 'setpiece') overlay('', FB.t(data.type), '', 1100);
     } else if (type === 'play' && FB.Audio && match && match.elapsed < 0.5 && FB.Audio.whistle) {
       FB.Audio.whistle();
     } else if (type === 'halftime') {
