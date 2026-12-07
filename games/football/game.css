@@ -550,7 +550,9 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
   box-shadow: 0 18px 40px rgba(0,0,0,.55);
 }
 .htcard-title { margin: 0 0 4px; font-size: .7rem; letter-spacing: .05em; color: var(--muted); text-align: center; }
-.htcard-score { font-family: var(--display); font-size: 1.5rem; text-align: center; margin-bottom: 12px; color: var(--gold); }
+.htcard-score { display: flex; align-items: center; justify-content: center; gap: 10px; font-family: var(--display); font-size: 1.15rem; margin-bottom: 12px; color: var(--gold); }
+.htcard-score span { font-size: .82rem; color: var(--ink); opacity: .9; }
+.htcard-score b { font-size: 1.45rem; font-variant-numeric: tabular-nums; }
 .htcard-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
 .htcard .btn-solid { width: 100%; }
 @media (orientation: landscape) and (max-height: 520px) {

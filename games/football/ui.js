@@ -336,7 +336,11 @@
       if (FB.Audio) FB.Audio.whistle();
       if (match) {
         match.paused = true;
-        $('htScore').textContent = data.score[0] + ' - ' + data.score[1];
+        // the card is the only thing on screen at the break
+        var co = $('coach'); if (co) co.hidden = true;
+        var tkc = $('ticker'); if (tkc) { tkc.hidden = true; tkc.classList.remove('is-in'); }
+        $('htScore').innerHTML = '<span>' + teamName(0) + '</span><b dir="ltr">' +
+          data.score[0] + ' - ' + data.score[1] + '</b><span>' + teamName(1) + '</span>';
         $('htStats').innerHTML = statsHTML(match.stats);
         $('htCard').hidden = false;
       }
@@ -361,7 +365,7 @@
         if (guard >= 5) acc = 0;
       }
       FB.Renderer.frame(match, dt);
-      if (FB.Coach) FB.Coach.update(match, dt);
+      if (FB.Coach && !match.paused) FB.Coach.update(match, dt);
       if (FB.Audio && FB.Audio.tick && match.state === 'play') {
         var gy = match.pitch.l / 2, bb = match.ball;
         var near = Math.min(Math.abs(bb.y - gy), Math.abs(bb.y + gy));
