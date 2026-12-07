@@ -859,7 +859,7 @@
     var atGoal = tGoal > 0 && Math.abs(p.x + Math.cos(a) * tGoal) < P.goalW / 2;
     // on target is an outcome, not a prediction: a shot is on target when it ends
     // in a goal or in the keeper's hands, so goals + saves always account for it
-    m.ball.shotInfo = { team: p.team, atGoal: atGoal, counted: false, by: p };
+    m.ball.shotInfo = { team: p.team, atGoal: atGoal, counted: false, by: p, t: m.elapsed };
     // defenders standing in the lane throw themselves in front of the shot
     var bb = m.ball, ux = Math.cos(a), uy = Math.sin(a);
     for (var di = 0; di < m.players.length; di++) {
@@ -1241,6 +1241,7 @@
           b.vy *= -0.62; b.vx *= 0.75;
           if (FB.Audio) { FB.Audio.post(); if (FB.Audio.crowdSwell) FB.Audio.crowdSwell(0.8); }
           m.shake = Math.min(1, m.shake + 0.4);
+          if (b.shotInfo && !b.shotInfo.wood) { b.shotInfo.wood = true; m.onEvent('post', { team: b.shotInfo.team }); }
         }
       }
     }
@@ -1271,6 +1272,11 @@
         restartAt(m, 'corner', att, cx, cy);
       } else {
         var gy = Math.sign(b.y) * (P.l / 2 - 5.5);
+        // a shot that goes wide and behind: the attacking side put it out
+        if (b.shotInfo && b.shotInfo.team === att && !b.shotInfo.wood &&
+            m.elapsed - b.shotInfo.t < 6) {
+          m.onEvent('miss', { team: att });
+        }
         restartAt(m, 'goalKick', def, 0, gy);
       }
       return;

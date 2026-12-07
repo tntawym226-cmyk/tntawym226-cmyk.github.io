@@ -310,7 +310,7 @@
   /* the commentator. Every line runs as a caption under the scoreboard; if
      audio/commentary.json exists the same line also plays as bundled audio, so the
      game is never silent and never needs the network while you play. */
-  var commTimer = 0, commAudio = null, commTried = false;
+  var commTimer = 0, commAudio = null, commTried = false, commLastAt = 0, commPlaying = null;
   function loadCommAudio() {
     if (commTried) return;
     commTried = true;
@@ -327,6 +327,10 @@
     var key = keys && keys.length ? keys[Math.floor(Math.random() * keys.length)] : keys;
     var line = key ? FB.t(key) : '';
     if (!line) return;
+    // a goal always wins; every other line keeps a gap so two lines never step on each other
+    var nowMs = Date.now();
+    if (!/^commentGoal/.test(key) && nowMs - commLastAt < 4200) return;
+    commLastAt = nowMs;
     tx.textContent = line;
     el.hidden = false;
     el.classList.remove('is-in');
@@ -339,8 +343,10 @@
       try {
         var clips = commAudio[key];
         var src = clips[Math.floor(Math.random() * clips.length)];
+        if (commPlaying) { try { commPlaying.pause(); } catch (e2) {} commPlaying = null; }
         var a = new Audio('audio/' + src);
         a.volume = 0.85;
+        commPlaying = a;
         var pr = a.play();
         if (pr && pr.catch) pr.catch(function () {});
       } catch (e) {}
@@ -411,17 +417,23 @@
       say(['commentGoal1', 'commentGoal2', 'commentGoal3']);
       var sc = data.scorer; overlay('goal', teamName(data.team), data.score[0] + ' - ' + data.score[1] + (sc && sc.name ? '  ·  ' + sc.name + ' ' + sc.minute + "'" : ''), 2800);
     } else if (type === 'corner') {
-      say('commentCorner1');
+      say(['commentCorner1', 'commentCorner2']);
       ticker(FB.t('tickCorner') + ' ' + teamName(data.team));
     } else if (type === 'foul') {
-      say('commentFoul1');
+      say(['commentFoul1', 'commentFoul2']);
       ticker(FB.t('tickFoul') + ' ' + teamName(data.team));
     } else if (type === 'save') {
-      say(['commentSave1', 'commentSave2']);
+      say(['commentSave1', 'commentSave2', 'commentSave3']);
       ticker(FB.t('tickSave'));
     } else if (type === 'block') {
       say('commentBlock1');
       ticker(FB.t('tickBlock'));
+    } else if (type === 'miss') {
+      say(['commentMiss1', 'commentMiss2', 'commentMiss3']);
+      ticker(FB.t('tickMiss'));
+    } else if (type === 'post') {
+      say(['commentPost1', 'commentPost2']);
+      ticker(FB.t('tickPost'));
     } else if (type === 'stoppage') {
       ticker(FB.t('tickStoppage') + '  +' + data.minutes + "'");
     } else if (type === 'penalty') {
@@ -431,10 +443,10 @@
       // a set piece you are taking already has the aim hint on screen
       if (!match || match.state !== 'setpiece') overlay('', FB.t(data.type), '', 1100);
     } else if (type === 'play' && match && match.elapsed < 0.5) {
-      say(['commentKickoff1', 'commentKickoff2']);
+      say(['commentKickoff1', 'commentKickoff2', 'commentKickoff3']);
       if (FB.Audio && FB.Audio.whistle) FB.Audio.whistle();
     } else if (type === 'halftime') {
-      say('commentHalf1');
+      say(['commentHalf1', 'commentHalf2']);
       if (FB.Audio) FB.Audio.whistle();
       if (match) {
         match.paused = true;
@@ -449,6 +461,7 @@
     } else if (type === 'secondHalf') {
       overlay('secondHalf', '', '', 1200);
     } else if (type === 'fulltime') {
+      say(['commentFull1', 'commentFull2']);
       if (FB.Audio) FB.Audio.whistle();
       finish(data);
     }
@@ -468,6 +481,25 @@
       }
       FB.Renderer.frame(match, dt);
       if (FB.Coach && !match.paused) FB.Coach.update(match, dt);
+      if (match.state === 'play' && !match.paused && !match.done) {
+        // closing minutes, once per match
+        if (!match._lateSaid && match.half === 2 && match.clock > match.halfLen - 5) {
+          match._lateSaid = true;
+          say(['commentLate1', 'commentLate2']);
+        }
+        // sustained possession: one side keeps the ball for nine seconds
+        var own = match.ball.owner;
+        if (own) {
+          if (match._possTeam !== own.team) { match._possTeam = own.team; match._possT = 0; match._possSaid = false; }
+          match._possT = (match._possT || 0) + dt;
+          if (!match._possSaid && match._possT > 9) {
+            match._possSaid = true;
+            say(['commentPoss1', 'commentPoss2', 'commentPoss3']);
+          }
+        } else {
+          match._possT = 0;
+        }
+      }
       if (FB.Audio && FB.Audio.tick && match.state === 'play') {
         var gy = match.pitch.l / 2, bb = match.ball;
         var near = Math.min(Math.abs(bb.y - gy), Math.abs(bb.y + gy));
