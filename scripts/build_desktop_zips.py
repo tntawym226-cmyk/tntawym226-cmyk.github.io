@@ -52,7 +52,9 @@ def log(msg):
 
 
 def readme_ar(name_ar, name_en):
-    return """لعبة {ar} — {en}
+    title = name_en if name_ar.strip() == name_en.strip() else "{ar} — {en}".format(
+        ar=name_ar, en=name_en)
+    return """لعبة {title}
 نسخة الكمبيوتر
 
 إزاي تشغّل اللعبة:
@@ -64,7 +66,7 @@ def readme_ar(name_ar, name_en):
 كل حاجة جوه الفولدر ده: لو نقلت الفولدر لمكان تاني، اللعبة تفضل شغالة.
 
 لو الصفحة فتحت وطلعت فاضية: اعمل ريفريش (F5) مرة.
-""".format(ar=name_ar, en=name_en)
+""".format(title=title)
 
 
 def start_bat(name_en):
