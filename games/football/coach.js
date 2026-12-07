@@ -80,7 +80,7 @@
       var map = { pass: 'btnPass', shoot: 'btnShoot', tackle: 'btnTackle', sprint: 'btnSprint' };
       return map[id] ? tbtn(FB.t(map[id]), 'sm' + (id === 'shoot' ? ' gold' : '')) : '';
     }
-    var k = { pass: 'X', shoot: 'A', tackle: 'S', sprint: 'Z' }[id];
+    var k = { pass: 'X', shoot: 'A', tackle: 'D', sprint: 'E' }[id];
     if (id === 'move') return '<span class="arrowpad sm">' + cap('↑') + cap('←') + cap('↓') + cap('→') + '</span>';
     return k ? cap(k) : '';
   }

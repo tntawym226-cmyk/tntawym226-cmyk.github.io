@@ -517,8 +517,9 @@
   function bindKeys() {
     var map = {
       ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
-      KeyX: 'pass', Space: 'pass', KeyA: 'shoot', KeyK: 'shoot',
-      KeyS: 'tackle', KeyL: 'tackle', KeyZ: 'sprint', ShiftLeft: 'sprint', ShiftRight: 'sprint'
+      KeyX: 'pass', Space: 'pass', KeyA: 'shoot',
+      KeyD: 'tackle', KeyS: 'tackle',
+      KeyE: 'sprint', ShiftLeft: 'sprint', ShiftRight: 'sprint'
     };
     var held = {};
     function sync() {

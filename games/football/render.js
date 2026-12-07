@@ -247,6 +247,15 @@
     g.fillStyle = p.c2; g.globalAlpha = p.isGK ? 0.0 : 0.95;
     g.fillRect(-0.58, -2.12, 1.16, 0.2);
     g.globalAlpha = 1; g.restore();
+    // squad number on the shirt
+    if (p.num) {
+      g.font = '700 0.9px system-ui, -apple-system, Segoe UI, sans-serif';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = p.ink || '#FFFFFF';
+      g.globalAlpha = 0.9;
+      g.fillText(String(p.num), 0, -1.62);
+      g.globalAlpha = 1;
+    }
     // head: face shows when looking down the pitch, hair when looking away
     var hx = cd * 0.07, hy = -2.5 + sd * 0.05;
     g.beginPath(); g.arc(hx, hy, 0.37, 0, TAU); g.fillStyle = skin; g.fill();
@@ -341,6 +350,22 @@
       var cc = m.ctrl;
       g.beginPath(); g.moveTo(cc.x - 0.5, cc.y - 3.55); g.lineTo(cc.x + 0.5, cc.y - 3.55); g.lineTo(cc.x, cc.y - 2.95); g.closePath();
       g.fillStyle = 'rgba(227,168,87,.98)'; g.fill();
+    }
+
+    // every player carries his name above his head
+    var fs = Math.max(0.7, Math.min(1.6, 9.5 / (scale || 10)));
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '600 ' + fs.toFixed(2) + 'px system-ui, -apple-system, Segoe UI, sans-serif';
+    for (i = 0; i < m.players.length; i++) {
+      p = m.players[i];
+      var nm = p.name && p.name[FB.lang] ? p.name[FB.lang] : (p.name && p.name.ar) || '';
+      if (!nm) continue;
+      var ly = p.y - 3.35;
+      g.lineWidth = fs * 0.5;
+      g.strokeStyle = 'rgba(6,8,7,.88)';
+      g.strokeText(nm, p.x, ly);
+      g.fillStyle = (p === m.ctrl) ? '#F7C877' : (p.team === m.userTeam ? 'rgba(246,243,236,.96)' : 'rgba(214,222,232,.72)');
+      g.fillText(nm, p.x, ly);
     }
 
     var by = b.y - z * 0.55;
