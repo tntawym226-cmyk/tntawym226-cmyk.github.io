@@ -21,7 +21,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="../../fonts.css">
-<link rel="stylesheet" href="game.css?v=25">
+<link rel="stylesheet" href="game.css?v=26">
 </head>
 <body>
 <div class="app" id="app">
@@ -185,6 +185,13 @@
       <div class="setpiece-hint" id="setPieceHint" hidden><span data-i18n="setPieceHint"></span></div>
       <div class="ticker" id="ticker" hidden><span></span></div>
 
+      <div class="htcard" id="htCard" hidden>
+        <p class="htcard-title" data-i18n="htStatsTitle"></p>
+        <div class="htcard-score" id="htScore" dir="ltr">0 - 0</div>
+        <div class="htcard-stats" id="htStats"></div>
+        <button type="button" class="btn-solid" id="btnHtGo" data-i18n="htContinue"></button>
+      </div>
+
 
     <div class="radar-wrap"><canvas id="rd" width="150" height="104"></canvas></div>
 
@@ -300,11 +307,11 @@
 
 </div>
 
-<script src="data.js?v=20"></script>
+<script src="data.js?v=21"></script>
 <script src="audio.js?v=18"></script>
 <script src="engine.js?v=26"></script>
 <script src="render.js?v=20"></script>
 <script src="coach.js?v=2"></script>
-<script src="ui.js?v=23"></script>
+<script src="ui.js?v=24"></script>
 </body>
 </html>

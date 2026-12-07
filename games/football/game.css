@@ -541,3 +541,22 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
   /* the set-piece hint sits at the top in landscape, so the ticker drops below it */
   .ticker { top: calc(84px + var(--safe-t, 0px)); font-size: .68rem; padding: 4px 12px; }
 }
+
+/* half-time card: the stats you get at the break, and the match waits for you */
+.htcard {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  z-index: 30; width: min(420px, 88%); padding: 16px 16px 14px;
+  background: rgba(10,12,14,.95); border: 1px solid var(--line); border-radius: 16px;
+  box-shadow: 0 18px 40px rgba(0,0,0,.55);
+}
+.htcard-title { margin: 0 0 4px; font-size: .7rem; letter-spacing: .05em; color: var(--muted); text-align: center; }
+.htcard-score { font-family: var(--display); font-size: 1.5rem; text-align: center; margin-bottom: 12px; color: var(--gold); }
+.htcard-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+.htcard .btn-solid { width: 100%; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .htcard { width: min(600px, 88%); padding: 12px 14px 12px; }
+  .htcard-stats { grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+  .htcard-score { font-size: 1.25rem; margin-bottom: 8px; }
+  .htcard .stat { padding: 7px 8px; }
+  .htcard .stat b { font-size: 1rem; }
+}

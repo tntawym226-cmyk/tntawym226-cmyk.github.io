@@ -257,6 +257,24 @@
     tickTimer = setTimeout(function () { el.hidden = true; el.classList.remove('is-in'); }, 2600);
   }
 
+  /* the same stat rows serve the result card and the half-time card */
+  function statsHTML(st) {
+    if (!st) return '';
+    var poss = st.possFrames[0] + st.possFrames[1];
+    var possPct = poss > 0 ? Math.round(st.possFrames[0] / poss * 100) : 50;
+    var rows = [
+      [FB.t('statShots'), st.shots[0], st.shots[1]],
+      [FB.t('statOnTarget'), st.onTarget[0], st.onTarget[1]],
+      [FB.t('statPossession'), possPct + '%', (100 - possPct) + '%'],
+      [FB.t('statSaves'), st.saves[0], st.saves[1]],
+      [FB.t('statCorners'), st.corners[0], st.corners[1]],
+      [FB.t('statFouls'), st.fouls[0], st.fouls[1]]
+    ];
+    return rows.map(function (s) {
+      return '<div class="stat"><b>' + s[1] + '</b><span>' + s[0] + '</span><b>' + s[2] + '</b></div>';
+    }).join('');
+  }
+
   /* ---------------- match ---------------- */
   function startMatch() {
     var oppIdx = S.opp;
@@ -285,6 +303,8 @@
     lastTs = 0; acc = 0;
     var tk = $('ticker');
     if (tk) { tk.hidden = true; tk.classList.remove('is-in'); }
+    var htc = $('htCard');
+    if (htc) htc.hidden = true;
     overlay('kickoffMsg', teamName(0) + ' × ' + teamName(1), '', 1500);
     if (FB.Audio) FB.Audio.init();
     if (location.search.indexOf('debug') >= 0) FB.match = match;   // playtest hook
@@ -314,7 +334,12 @@
       FB.Audio.whistle();
     } else if (type === 'halftime') {
       if (FB.Audio) FB.Audio.whistle();
-      overlay('halfTime', data.score[0] + ' - ' + data.score[1], '', 2400);
+      if (match) {
+        match.paused = true;
+        $('htScore').textContent = data.score[0] + ' - ' + data.score[1];
+        $('htStats').innerHTML = statsHTML(match.stats);
+        $('htCard').hidden = false;
+      }
     } else if (type === 'secondHalf') {
       overlay('secondHalf', '', '', 1200);
     } else if (type === 'fulltime') {
@@ -379,16 +404,6 @@
     var line = gh > ga ? FB.t('win') : (gh === ga ? FB.t('draw') : FB.t('loss'));
     $('resLine').textContent = line;
     var st = res.stats;
-    var poss = st.possFrames[0] + st.possFrames[1];
-    var possPct = poss > 0 ? Math.round(st.possFrames[0] / poss * 100) : 50;
-    var stats = [
-      [FB.t('statShots'), st.shots[0], st.shots[1]],
-      [FB.t('statOnTarget'), st.onTarget[0], st.onTarget[1]],
-      [FB.t('statPossession'), possPct + '%', (100 - possPct) + '%'],
-      [FB.t('statSaves'), st.saves[0], st.saves[1]],
-      [FB.t('statCorners'), st.corners[0], st.corners[1]],
-      [FB.t('statFouls'), st.fouls[0], st.fouls[1]]
-    ];
     var sc = (res.scorers || []).map(function (g) {
       return '<div class="scorer t' + g.team + '"><b dir="ltr">' + g.minute + "'</b><span>" +
         (g.name || '') + (g.og ? ' (' + FB.t('ownGoal') + ')' : '') + '</span></div>';
@@ -407,9 +422,7 @@
       '<div><h4>' + teamName(0) + '</h4><ul>' + lineupHTML(0) + '</ul></div>' +
       '<div><h4>' + teamName(1) + '</h4><ul>' + lineupHTML(1) + '</ul></div>';
 
-    $('resStats').innerHTML = stats.map(function (s) {
-      return '<div class="stat"><b>' + s[1] + '</b><span>' + s[0] + '</span><b>' + s[2] + '</b></div>';
-    }).join('');
+    $('resStats').innerHTML = statsHTML(st);
 
     var leagueMode = S.mode === 'league' && league;
     $('btnToTable').hidden = !leagueMode;
@@ -582,6 +595,11 @@
       $('pause').hidden = false;
     });
     $('btnResume').addEventListener('click', function () { match.paused = false; $('pause').hidden = true; lastTs = 0; });
+    $('btnHtGo').addEventListener('click', function () {
+      $('htCard').hidden = true;
+      if (match) match.paused = false;
+      lastTs = 0;
+    });
     $('btnRestart').addEventListener('click', function () { $('pause').hidden = true; startMatch(); });
     $('btnQuit').addEventListener('click', function () {
       if (match) match.paused = true;
