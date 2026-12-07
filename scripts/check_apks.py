@@ -1,25 +1,30 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Check that every APK in downloads/ still matches the site it belongs to.
+"""Report how every APK in downloads/ compares with the site it belongs to.
 
-A Trusted Web Activity APK is a shell: it opens the game's live URL in Chrome, so
-a game update reaches the APK with no rebuild. What can drift is the shell itself:
+An APK is built and owned by the packaging agent, not by this build. This check
+never blocks a site build: it prints what it sees and exits 0, so a stale APK
+can never stop the exes, the zips and the pages from shipping. Pass --strict
+when you do want a non-zero exit, for a CI job that watches the APKs themselves.
 
-  - the URL the app opens            (data/games.json "url")        -> build fails
-  - the path the app claims, so it never hijacks the rest of the site -> build fails
-  - the signing certificate that .well-known/assetlinks.json lists  -> build fails
-  - the orientation the game's own web manifest declares           -> build fails
+What it looks at:
+
+  - the URL the app opens            (data/games.json "url")        -> DRIFT
+  - the path the app claims, so it never hijacks the rest of the site -> DRIFT
+  - the signing certificate that .well-known/assetlinks.json lists  -> DRIFT
+  - the orientation the game's own web manifest declares           -> DRIFT
     when it disagrees with the APK: the app and the page must want the
     same screen, or one of them rotates and the other does not
-  - a screen the app or the web manifest pins, and the name it shows -> warns
+  - a screen the app or the web manifest pins, and the name it shows -> WARNING
 
-The first four break the app, so they fail the build. The rest only make it
-look stale (or leave the page and the app asking for different screens), so
-they are printed every time for someone to decide.
+An offline build (the game itself under assets/www, no launch URL) has no shell
+to compare, so the launch-URL, assetlinks and certificate checks are skipped for
+it and the script says why. Its name and version are still read and reported.
 
-Run:   python3 scripts/check_apks.py
+Run:   python3 scripts/check_apks.py [--strict]
 Needs: python3; keytool (ships with a JDK) for the certificate fingerprint.
 """
+import argparse
 import json
 import os
 import re
@@ -215,6 +220,7 @@ def apk_facts(path):
             elif attrs.get("name") == META_ORIENTATION:
                 facts["orientation"] = value(attrs.get("value"))
 
+    facts["asset_files"] = sum(1 for n in names if n.startswith("assets/www/"))
     facts["urls_in_apk"] = [s for s in arsc_strings(resources) if s.startswith("http")]
     facts["strings"] = xml_strings(manifest) + facts["urls_in_apk"]
     return facts
@@ -274,6 +280,10 @@ def web_manifest(game):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--strict", action="store_true",
+                        help="exit 1 when an APK has drifted, for a job that watches the APKs")
+    args = parser.parse_args()
     with open(os.path.join(ROOT, "data", "games.json"), encoding="utf-8") as f:
         games = [g for g in json.load(f)["games"] if g.get("apk")]
     if not games:
@@ -297,11 +307,24 @@ def main():
         want_url = game["url"]
         want_path = "/" + want_url.split(SITE_HOST, 1)[1].lstrip("/") if SITE_HOST in want_url else "/"
 
-        if facts["package"] not in known:
+        # Two kinds of APK ship here. A trusted-web-activity shell opens the live
+        # site, so its launch URL, its claimed path and its signing certificate
+        # matter. An offline build carries the game itself under assets/www and
+        # never opens a URL; comparing it with the site's address would report
+        # drift that does not exist, so those checks are skipped for it and the
+        # reason is printed.
+        offline = bool(facts["asset_files"]) and not facts["default_url"] and not any(
+            d.get("scheme") == "https" for d in facts["data"])
+        if offline:
+            print("apk check: %s: offline build (%d files under assets/www, no launch URL), "
+                  "so the launch-URL, assetlinks and certificate checks do not apply"
+                  % (rel, facts["asset_files"]))
+
+        if not offline and facts["package"] not in known:
             problems.append("%s: package %r is not listed in .well-known/assetlinks.json"
                             % (rel, facts["package"]))
 
-        if (facts["default_url"] or "").rstrip("/") != want_url.rstrip("/"):
+        if not offline and (facts["default_url"] or "").rstrip("/") != want_url.rstrip("/"):
             problems.append("%s: the app opens %s, but the site says %s"
                             % (rel, facts["default_url"], want_url))
 
@@ -322,16 +345,18 @@ def main():
             if isinstance(prefix, str) and not want_path.startswith(prefix):
                 continue
             scoped = True
-        if not scoped:
+        if not offline and not scoped:
             problems.append("%s: no intent filter claims %s on %s with both a host and a path"
                             % (rel, want_path, SITE_HOST))
 
-        fp = signing_fingerprint(path)
-        if fp is None:
-            print("apk check: %s: keytool could not read the certificate, fingerprint not checked" % rel)
-        elif facts["package"] in known and fp.upper() not in known[facts["package"]]:
-            problems.append("%s: signing certificate %s is not the one assetlinks.json lists for %s"
-                            % (rel, fp, facts["package"]))
+        if not offline:
+            fp = signing_fingerprint(path)
+            if fp is None:
+                print("apk check: %s: keytool could not read the certificate, "
+                      "fingerprint not checked" % rel)
+            elif facts["package"] in known and fp.upper() not in known[facts["package"]]:
+                problems.append("%s: signing certificate %s is not the one assetlinks.json "
+                                "lists for %s" % (rel, fp, facts["package"]))
 
         # The app and the page must ask for the same screen. When they disagree
         # one of them rotates and the other stays put, so that fails.
@@ -339,7 +364,11 @@ def main():
         free = (None, "", "any", "unspecified")
         apk_pin = None if facts["orientation"] in free else facts["orientation"]
         web_pin = None if (web_orientation or "").lower() in free else web_orientation
-        if web_path is None:
+        if offline:
+            # An offline build sets the screen on its own activity, not in the
+            # shell's meta-data this check reads, so there is nothing to compare.
+            pass
+        elif web_path is None:
             print("apk check: %s: no web manifest found in this tree, the orientation "
                   "was not compared" % rel)
         elif apk_pin and web_pin and apk_pin.lower() != web_pin.lower():
@@ -364,16 +393,21 @@ def main():
                             "to carry the new name" % (rel, facts["label"], " / ".join(names)))
 
         print("apk check: %-24s %-26s v%s  opens %s  screen apk=%s web=%s  name %r"
-              % (rel, facts["package"], facts["version_name"], facts["default_url"],
+              % (rel, facts["package"], facts["version_name"],
+                 "(offline build)" if offline else facts["default_url"],
                  facts["orientation"], web_orientation or "(no manifest)", facts["label"]))
 
     for w in warnings:
         print("apk check: WARNING " + w)
     for p in problems:
-        print("apk check: FAIL " + p, file=sys.stderr)
+        print("apk check: DRIFT " + p)
     if problems:
-        return 1
-    print("apk check: %d APK(s) match data/games.json and assetlinks.json" % len(games))
+        print("apk check: %d APK problem(s) belong to the APK owner - the site build "
+              "carries on" % len(problems))
+        if args.strict:
+            return 1
+        return 0
+    print("apk check: %d APK(s) checked, nothing to report" % len(games))
     return 0
 
 

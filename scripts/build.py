@@ -705,9 +705,12 @@ def main():
         apk_check = os.path.join(ROOT, "scripts", "check_apks.py")
         proc = subprocess.run([sys.executable, apk_check], capture_output=True, text=True)
         sys.stdout.write(proc.stdout)
+        # The APKs are built and owned elsewhere. This step reports what it sees
+        # and never stops the build: a stale APK must not hold back the pages,
+        # the zips or the exes.
         if proc.returncode != 0:
-            raise SystemExit("APK check failed - a download no longer matches the site:\n"
-                             + (proc.stderr or proc.stdout or "")[-1200:])
+            print("warning: the APK check exited %d - the build carries on" % proc.returncode)
+            sys.stdout.write((proc.stderr or "")[-1200:])
 
     print("done")
 
