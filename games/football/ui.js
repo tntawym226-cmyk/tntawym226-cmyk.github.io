@@ -270,6 +270,7 @@
     lastTs = 0; acc = 0;
     overlay('kickoffMsg', teamName(0) + ' × ' + teamName(1), '', 1500);
     if (FB.Audio) FB.Audio.init();
+    if (location.search.indexOf('debug') >= 0) FB.match = match;   // playtest hook
     if (!raf) raf = requestAnimationFrame(loop);
     if (FB.Coach) FB.Coach.onStart(match);
   }
