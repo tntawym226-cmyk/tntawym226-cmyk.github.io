@@ -1,0 +1,12 @@
+{
+  "name": "tantawe-windows-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shared Electron shell for the TANTAWE games' Windows apps",
+  "author": "TANTAWE",
+  "main": "main.js",
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8"
+  }
+}

@@ -681,6 +681,18 @@ def main():
             raise SystemExit("desktop zips failed - downloads/*-desktop.zip are stale:\n"
                              + (proc.stderr or proc.stdout or "")[-800:])
 
+    # The Windows apps bundle the same game files, so a game change has to reach
+    # them too. electron-builder needs wine and about 2 GB of RAM per build, so
+    # this step is the slow one; SKIP_WINDOWS_APP=1 skips it on a machine that
+    # cannot build Windows binaries.
+    if os.environ.get("SKIP_WINDOWS_APP") != "1":
+        win_build = os.path.join(ROOT, "scripts", "build_windows_apps.py")
+        proc = subprocess.run([sys.executable, win_build], capture_output=True, text=True)
+        sys.stdout.write(proc.stdout)
+        if proc.returncode != 0:
+            raise SystemExit("Windows app build failed - downloads/*-windows.exe are stale:\n"
+                             + (proc.stderr or proc.stdout or "")[-1200:])
+
     # The APKs are Trusted Web Activity shells: they open the game's live URL, so
     # a game update reaches them with no rebuild. What must not drift is the
     # shell - the URL it opens, the path it claims, and the signing certificate
