@@ -108,7 +108,11 @@ def stage_game(game, stage):
                 shutil.copytree(s, os.path.join(game_root, "games", name), dirs_exist_ok=True)
             elif os.path.exists(s):
                 shutil.copy2(s, os.path.join(game_root, "games", name))
-        return os.path.join(src, "icon-512.png")
+        for rel in ("icons/icon-512.png", "icon-512.png", "icon-512x512.png"):
+            icon = os.path.join(src, rel)
+            if os.path.exists(icon):
+                return icon
+        return os.path.join(src, "icons", "icon-512.png")
 
     rel = os.path.dirname(game["entry"])          # e.g. "games/candy"
     copy_tree(game["source"], os.path.join(game_root, rel))
