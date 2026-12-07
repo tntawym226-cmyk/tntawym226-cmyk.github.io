@@ -30,8 +30,145 @@
   ];
 
   /* ---------------------------------------------------------------
-     Squads: invented Egyptian names, stable per club.
+     Squads: real current squads, taken from each club's Wikipedia
+     "Current squad" table (sources in SQUAD_SRC below). One list per
+     club in formation slot order: GK, defenders, midfielders, forwards.
+     A null entry (or a missing slot) falls back to the generator below.
      --------------------------------------------------------------- */
+  var SQUADS = {
+    ahly: [
+      { no: 1,  ar: 'محمد الشناوي', en: 'Mohamed El Shenawy' },
+      { no: 30, ar: 'محمد هاني', en: 'Mohamed Hany' },
+      { no: 6,  ar: 'ياسر إبراهيم', en: 'Yasser Ibrahim' },
+      { no: 3,  ar: 'أشرف داري', en: 'Achraf Dari' },
+      { no: 11, ar: 'كريم الدبيس', en: 'Karim El Debes' },
+      { no: 13, ar: 'مروان عطية', en: 'Marwan Attia' },
+      { no: 22, ar: 'إمام عاشور', en: 'Emam Ashour' },
+      { no: 8,  ar: 'أحمد رضا', en: 'Ahmed Reda Hashem' },
+      { no: 14, ar: 'حسين الشحات', en: 'Hussein El Shahat' },
+      { no: 10, ar: 'منصف بكرار', en: 'Monsef Bakrar' },
+      { no: 25, ar: 'زيزو', en: 'Zizo' }
+    ],
+    zamalek: [
+      { no: 16, ar: 'محمد صبحي', en: 'Mohamed Sobhy' },
+      { no: 4,  ar: 'عمر جابر', en: 'Omar Gaber' },
+      { no: 28, ar: 'محمود حمدي', en: 'Mahmoud Hamdy' },
+      { no: 24, ar: 'محمد إسماعيل', en: 'Mohamed Ismail' },
+      { no: 13, ar: 'أحمد أبو الفتوح', en: 'Ahmed Abou El Fotouh' },
+      { no: 6,  ar: 'محمود جهاد', en: 'Mahmoud Gehad' },
+      { no: 12, ar: 'أحمد ربيع', en: 'Ahmed Rabie' },
+      { no: 19, ar: 'عبدالله السعيد', en: 'Abdallah El Said' },
+      { no: 17, ar: 'محمد شحاتة', en: 'Mohamed Shehata' },
+      { no: 14, ar: 'سيف جعفر', en: 'Seif Gaafar' },
+      { no: 9,  ar: 'ناصر منسي', en: 'Nasser Mansi' }
+    ],
+    pyramids: [
+      { no: 1,  ar: 'أحمد الشناوي', en: 'Ahmed El Shenawy' },
+      { no: 15, ar: 'محمد شيبي', en: 'Mohamed Chibi' },
+      { no: 5,  ar: 'علي جبر', en: 'Ali Gabr' },
+      { no: 4,  ar: 'أحمد سامي', en: 'Ahmed Samy' },
+      { no: 29, ar: 'كريم حافظ', en: 'Karim Hafez' },
+      { no: 14, ar: 'مهند لاشين', en: 'Mohanad Lasheen' },
+      { no: 18, ar: 'وليد الكرتي', en: 'Walid El Karti' },
+      { no: 8,  ar: 'محمود صابر', en: 'Mahmoud Saber' },
+      { no: 11, ar: 'مصطفى فتحي', en: 'Mostafa Fathi' },
+      { no: 13, ar: 'نذير بن بوعلي', en: 'Nadhir Benbouali' },
+      { no: 7,  ar: 'يوسف أوباما', en: 'Youssef Obama' }
+    ],
+    ismaily: [
+      { no: 1,  ar: 'أحمد عادل عبد المنعم', en: 'Ahmed Adel Abdel Moneam' },
+      { no: 2,  ar: 'محمد نصر', en: 'Mohamed Nasr' },
+      { no: 4,  ar: 'محمد عمار', en: 'Mohamed Ammar' },
+      { no: 5,  ar: 'عبدالله محمد', en: 'Abdallah Mohamed' },
+      { no: 3,  ar: 'حاتم سكر', en: 'Hatem Sukar' },
+      { no: 6,  ar: 'محمد حسن', en: 'Mohamed Hassan' },
+      { no: 8,  ar: 'إريك تراوري', en: 'Eric Traoré' },
+      { no: 15, ar: 'نادر فرج', en: 'Nader Farag' },
+      { no: 17, ar: 'محمد وجدي', en: 'Mohamed Wagdi' },
+      { no: 9,  ar: 'مروان حمدي', en: 'Marwan Hamdi' },
+      { no: 10, ar: 'محمد عبد السميع', en: 'Mohamed Abdelsamia' }
+    ],
+    masry: [
+      null,
+      { no: 2,  ar: 'باهر المحمدي', en: 'Baher El Mohamady' },
+      { no: 5,  ar: 'خالد صبحي', en: 'Khaled Sobhi' },
+      { no: 29, ar: 'محمد هاشم', en: 'Mohamed Hashem' },
+      { no: 33, ar: 'مصطفى العش', en: 'Mostafa El Aash' },
+      { no: 4,  ar: 'ياسين الملاح', en: 'Yassin El Mallah' },
+      { no: 6,  ar: 'محمد مخلوف', en: 'Mohamed Makhlouf' },
+      { no: 12, ar: 'مصطفى أبو الخير', en: 'Mostafa Aboul-Kheir' },
+      { no: 15, ar: 'أحمد العرموطي', en: 'Ahmed El Armouty' },
+      { no: 11, ar: 'محمد الشامي', en: 'Mohammed Al Shamy' },
+      { no: 21, ar: 'علي سليمان', en: 'Ali Sulieman' }
+    ],
+    enppi: [
+      { no: 1,  ar: 'عبدالرحمن سمير', en: 'Abdelrahman Samir' },
+      { no: 3,  ar: 'مروان داود', en: 'Marwan Dawoud' },
+      { no: 4,  ar: 'أحمد كلوشة', en: 'Ahmed Kalosha' },
+      { no: 5,  ar: 'أحمد صبيحة', en: 'Ahmed Sabeha' },
+      { no: 15, ar: 'مهاب سامي', en: 'Mohab Samy' },
+      { no: 12, ar: 'علي محمود', en: 'Ali Mahmoud' },
+      { no: 14, ar: 'عماد ميهوب', en: 'Emad Mayhoub' },
+      { no: 13, ar: 'أحمد كوفتا', en: 'Ahmed Kofta' },
+      { no: 17, ar: 'مودي ناصر', en: 'Mody Naser' },
+      { no: 22, ar: 'أحمد العجوز', en: 'Ahmed El Agouz' },
+      { no: 10, ar: 'كهربا', en: 'Kahraba' }
+    ],
+    ceramica: [
+      { no: 18, ar: 'محمد بسام', en: 'Mohamed Bassam' },
+      { no: 2,  ar: 'أحمد هاني', en: 'Ahmed Hany' },
+      { no: 6,  ar: 'سعد سمير', en: 'Saad Samir' },
+      { no: 5,  ar: 'رجب نبيل', en: 'Ragab Nabil' },
+      { no: 27, ar: 'حسين السيد', en: 'Hussein El Sayed' },
+      { no: 17, ar: 'عمرو السولية', en: 'Amr El Solia' },
+      { no: 4,  ar: 'كريم نيدفيد', en: 'Karim Nedved' },
+      { no: 20, ar: 'محمد صادق', en: 'Mohamed Sadek' },
+      { no: 7,  ar: 'إسلام عيسى', en: 'Islam Issa' },
+      { no: 10, ar: 'أحمد بلحاجي', en: 'Ahmed Belhadji' },
+      { no: 19, ar: 'أيمن مكة', en: 'Ayman Mukka' }
+    ],
+    ittihad: [
+      { no: 1,  ar: 'صبحي سليمان', en: 'Sobhi Soliman' },
+      { no: 4,  ar: 'إسلام عبدالله', en: 'Islam Abdellah' },
+      { no: 5,  ar: 'مصطفى إبراهيم', en: 'Mostafa Ibrahim' },
+      { no: 24, ar: 'مؤمن عوض', en: 'Momen Awad' },
+      { no: 8,  ar: 'محمد توني', en: 'Mohamed Tony' },
+      { no: 14, ar: 'محمد فخري', en: 'Mohamed Fakhri' },
+      { no: 19, ar: 'أحمد السيد', en: 'Ahmed El Sayed' },
+      { no: 21, ar: 'أحمد حمدي', en: 'Ahmed Hamdi' },
+      { no: 25, ar: 'محمود عماد', en: 'Mahmoud Emad' },
+      { no: 10, ar: 'حسام حسن', en: 'Hossam Hassan' },
+      { no: 18, ar: 'جون إيبوكا', en: 'John Ebuka' }
+    ],
+    bank: [
+      { no: 1,  ar: 'أحمد صبحي', en: 'Ahmed Sobhi' },
+      { no: 2,  ar: 'محمد نصر', en: 'Mohamed Nasr' },
+      { no: 6,  ar: 'محمود الجزار', en: 'Mahmoud El-Gazzar' },
+      { no: 7,  ar: 'هشام صلاح', en: 'Hesham Salah' },
+      { no: 12, ar: 'أحمد متعب', en: 'Ahmed Meteb' },
+      { no: 8,  ar: 'رشاد المتولي', en: 'Rashad El Metwaly' },
+      { no: 14, ar: 'علي حمدي', en: 'Ali Hamdi' },
+      { no: 15, ar: 'صلاح بوشامة', en: 'Salah Bouchama' },
+      { no: 17, ar: 'مودي ناصر', en: 'Mody Naser' },
+      { no: 9,  ar: 'أسامة فيصل', en: 'Osama Faisal' },
+      { no: 29, ar: 'أحمد ياسر ريان', en: 'Ahmed Yasser Rayyan' }
+    ]
+  };
+
+  /* Where each squad came from ("Current squad" table, English Wikipedia). */
+  FB.SQUAD_SRC = {
+    ahly:     'https://en.wikipedia.org/wiki/Al_Ahly_SC',
+    zamalek:  'https://en.wikipedia.org/wiki/Zamalek_SC',
+    pyramids: 'https://en.wikipedia.org/wiki/Pyramids_FC',
+    ismaily:  'https://en.wikipedia.org/wiki/Ismaily_SC',
+    masry:    'https://en.wikipedia.org/wiki/Al_Masry_SC',
+    enppi:    'https://en.wikipedia.org/wiki/ENPPI_SC',
+    ceramica: 'https://en.wikipedia.org/wiki/Ceramica_Cleopatra_FC',
+    ittihad:  'https://en.wikipedia.org/wiki/Al_Ittihad_Alexandria_Club',
+    bank:     'https://en.wikipedia.org/wiki/National_Bank_of_Egypt_SC'
+  };
+
+  /* Fallback names, used only for slots a real squad does not cover. */
   var FIRST = ['محمد', 'أحمد', 'محمود', 'كريم', 'عمر', 'يوسف', 'مصطفى', 'حسين', 'إسلام', 'شادي',
     'طارق', 'زياد', 'مروان', 'أيمن', 'رامي', 'سيف', 'أدهم', 'بلال', 'حمزة', 'عمرو',
     'وليد', 'هاني', 'معاذ', 'فادي', 'نادر', 'خالد', 'إبراهيم', 'عبدالله', 'يحيى', 'سامح'];
@@ -53,9 +190,15 @@
   FB.seeded = seeded;
 
   FB.squad = function (teamIndex, count) {
+    var club = FB.TEAMS[teamIndex] || {};
+    var real = SQUADS[club.id] || [];
     var rnd = seeded(97 + teamIndex * 613);
     var used = {}, out = [];
     for (var i = 0; i < count; i++) {
+      if (real[i]) {
+        out.push({ ar: real[i].ar, en: real[i].en, no: real[i].no || 0, real: true });
+        continue;
+      }
       var a, b, key, guard = 0;
       do {
         a = Math.floor(rnd() * FIRST.length);
@@ -66,7 +209,8 @@
       used[key] = 1;
       out.push({
         ar: FIRST[a] + ' ' + LAST[b],
-        en: FIRST_EN[a] + ' ' + LAST_EN[b]
+        en: FIRST_EN[a] + ' ' + LAST_EN[b],
+        real: false
       });
     }
     return out;
