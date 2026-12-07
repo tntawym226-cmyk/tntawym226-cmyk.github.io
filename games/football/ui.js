@@ -301,6 +301,8 @@
       ticker(FB.t('tickFoul') + ' ' + teamName(data.team));
     } else if (type === 'save') {
       ticker(FB.t('tickSave'));
+    } else if (type === 'block') {
+      ticker(FB.t('tickBlock'));
     } else if (type === 'stoppage') {
       ticker(FB.t('tickStoppage') + '  +' + data.minutes + "'");
     } else if (type === 'penalty') {

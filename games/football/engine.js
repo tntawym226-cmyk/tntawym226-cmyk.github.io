@@ -94,7 +94,7 @@
           c2: isGK ? '#101010' : m.teams[s].kit.c2,
           ink: isGK ? '#FFFFFF' : m.teams[s].kit.ink,
           attackY: m.teams[s].attackY,
-          think: Math.random() * 0.2, slide: 0, dive: 0, diveX: 0, touchLock: 0,
+          think: Math.random() * 0.2, slide: 0, dive: 0, diveX: 0, touchLock: 0, blockT: 0,
           celebrate: 0, run: 0,
           speed: ((isGK ? 4.7 : 5.5) + (quick ? 0.35 : 0) + (slot.r === 'CB' ? -0.15 : 0)) * (s === 1 ? (DIFF[o.difficulty] || DIFF.normal).speed : 1),
           accel: isGK ? 12 : 24, controlR: isGK ? 1.85 : 1.05,
@@ -248,6 +248,7 @@
       p.dive = Math.max(0, p.dive - dt);
       if (p === m.ctrl) controlledMove(m, p, dt);
       else if (m.ball.owner === p) carrierMove(m, p, dt);
+      else if (p.blockT > 0) blockMove(m, p, dt);
       else aiMove(m, p, dt, 1);
     }
 
@@ -579,19 +580,20 @@
       return;
     }
     // a defender throws himself in front of a shot: the block can skid behind for a corner
-    if (!best.isGK && shot && shot.atGoal && shot.team !== best.team && speed > 13 && Math.abs(best.x) > P.goalW * 0.32) {
-      var ownGoalY = -best.attackY * (P.l / 2);
-      if (Math.abs(best.y - ownGoalY) < P.boxD && Math.abs(best.x) < P.boxW / 2 && Math.random() < 0.34) {
-        b.vx = (Math.random() - 0.5) * 3;
-        b.vy = -best.attackY * Math.max(8, speed * 0.6);
-        b.vz = 3.5; b.z = 1.1;
-        b.last = best; b.lastTeam = best.team;
-        best.touchLock = 0.4;
-        m.stats.tackles[best.team]++;
-        puff(m, b.x, b.y, 5);
-        if (FB.Audio && FB.Audio.thud) FB.Audio.thud();
-        return;
-      }
+    if (!best.isGK && shot && shot.team !== best.team && speed > 13 && Math.random() < 0.4) {
+      // he got his body in the way: the ball ricochets back off him
+      var backY = -best.attackY * Math.max(8, speed * 0.55);
+      b.vx = (Math.random() - 0.5) * 4;
+      b.vy = backY;
+      b.vz = 3.2; b.z = 1.1;
+      b.last = best; b.lastTeam = best.team;
+      b.shotInfo = null;
+      best.touchLock = 0.4;
+      m.stats.tackles[best.team]++;
+      m.onEvent('block', { team: best.team });
+      puff(m, b.x, b.y, 5);
+      if (FB.Audio && FB.Audio.thud) FB.Audio.thud();
+      return;
     }
     if (!best.isGK && speed > 16 && b.z < 1.2 && !(best.teamHeavy)) {
       // a hard ball is not glued to the foot: first touch can run away from you
@@ -745,6 +747,16 @@
     // on target is an outcome, not a prediction: a shot is on target when it ends
     // in a goal or in the keeper's hands, so goals + saves always account for it
     m.ball.shotInfo = { team: p.team, atGoal: atGoal, counted: false, by: p };
+    // defenders standing in the lane throw themselves in front of the shot
+    var bb = m.ball, ux = Math.cos(a), uy = Math.sin(a);
+    for (var di = 0; di < m.players.length; di++) {
+      var d = m.players[di];
+      if (d.team === p.team || d.isGK || d.blockT > 0) continue;
+      var rx = d.x - bb.x, ry = d.y - bb.y;
+      var along = rx * ux + ry * uy;
+      var lat = Math.abs(-rx * uy + ry * ux);
+      if (along > 0.4 && along < 9 && lat < 2.4 && Math.random() < 0.6) d.blockT = 0.45;
+    }
     m.shake = Math.min(1, m.shake + 0.25);
     if (FB.Audio) { FB.Audio.kick(1); if (atGoal && FB.Audio.crowdSwell) FB.Audio.crowdSwell(0.55); }
   }
@@ -832,6 +844,13 @@
   /* ==================================================================
      Part 3/3 — team AI, rules, restarts
      ================================================================== */
+  /* a defender in the shooting lane throws himself at the ball */
+  function blockMove(m, p, dt) {
+    p.blockT -= dt;
+    var b = m.ball;
+    moveTo(m, p, b.x + b.vx * 0.12, b.y + b.vy * 0.12, dt, true);
+  }
+
   function nearestOpponent(m, p, x, y) {
     var bx = x == null ? p.x : x, by = y == null ? p.y : y;
     var best = null, bd = 1e9;
