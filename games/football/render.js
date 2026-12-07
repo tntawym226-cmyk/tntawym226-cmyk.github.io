@@ -356,16 +356,33 @@
     var fs = Math.max(0.7, Math.min(1.6, 9.5 / (scale || 10)));
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = '600 ' + fs.toFixed(2) + 'px system-ui, -apple-system, Segoe UI, sans-serif';
+    // the ball carrier, your man and your team get the space first, then anyone with room left
+    var names = [];
     for (i = 0; i < m.players.length; i++) {
       p = m.players[i];
       var nm = p.name && p.name[FB.lang] ? p.name[FB.lang] : (p.name && p.name.ar) || '';
       if (!nm) continue;
-      var ly = p.y - 3.35;
+      var prio = (p === m.ctrl ? 0 : 1) + (p.team === m.userTeam ? 0 : 2) + (m.ball.owner === p ? -0.5 : 0);
+      names.push({ p: p, t: nm, pr: prio });
+    }
+    names.sort(function (a, b) { return a.pr - b.pr; });
+    var boxes = [];
+    for (i = 0; i < names.length; i++) {
+      var it = names[i], w = g.measureText(it.t).width, ly = it.p.y - 3.35;
+      var x0 = it.p.x - w / 2 - 0.15, x1 = it.p.x + w / 2 + 0.15;
+      var y0 = ly - fs * 0.6, y1 = ly + fs * 0.6;
+      var clash = false;
+      for (var bi = 0; bi < boxes.length; bi++) {
+        var bx = boxes[bi];
+        if (x0 < bx[2] && x1 > bx[0] && y0 < bx[3] && y1 > bx[1]) { clash = true; break; }
+      }
+      if (clash) continue;
+      boxes.push([x0, y0, x1, y1]);
       g.lineWidth = fs * 0.5;
       g.strokeStyle = 'rgba(6,8,7,.88)';
-      g.strokeText(nm, p.x, ly);
-      g.fillStyle = (p === m.ctrl) ? '#F7C877' : (p.team === m.userTeam ? 'rgba(246,243,236,.96)' : 'rgba(214,222,232,.72)');
-      g.fillText(nm, p.x, ly);
+      g.strokeText(it.t, it.p.x, ly);
+      g.fillStyle = (it.p === m.ctrl) ? '#F7C877' : (it.p.team === m.userTeam ? 'rgba(246,243,236,.96)' : 'rgba(214,222,232,.72)');
+      g.fillText(it.t, it.p.x, ly);
     }
 
     var by = b.y - z * 0.55;
