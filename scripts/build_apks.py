@@ -467,11 +467,20 @@ def build(game, ks, alias, storepass, keypass, keep=False):
         with open(os.path.join(res, "values", "styles.xml"), "w", encoding="utf-8") as f:
             f.write(STYLES)
         icon = None
-        for name in ("icon-512.png", "icon-192.png", "apple-touch-icon.png"):
+        for name in ("icon-512.png", "icons/icon-512.png", "icon-192.png", "icons/icon-192.png",
+                     "apple-touch-icon.png", "icons/apple-touch-icon.png"):
             path = os.path.join(proj, "assets", "www", name)
             if os.path.exists(path):
                 icon = path
                 break
+        if icon is None:
+            for base, _dirs, files in os.walk(os.path.join(proj, "assets", "www")):
+                for name in sorted(files):
+                    if name.endswith(".png") and "icon" in name.lower():
+                        icon = os.path.join(base, name)
+                        break
+                if icon:
+                    break
         if icon is None:
             raise SystemExit("no icon found in the game folder")
         shutil.copy2(icon, os.path.join(res, "mipmap-xxxhdpi", "ic_launcher.png"))
