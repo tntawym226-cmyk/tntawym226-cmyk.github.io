@@ -576,6 +576,7 @@
 
   function countJelly() {
     var n = 0, r, c;
+    if (!jelly || !jelly.length) return 0;
     for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) if (jelly[r][c] > 0) n++;
     return n;
   }
@@ -1892,6 +1893,7 @@
             unlocked: save.unlocked, busy: busy, selected: selected,
             tiles: (function () {
               var out = [], r, c;
+              if (!grid.length) return out;
               for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) {
                 var tl = grid[r][c];
                 out.push(tl ? (tl.special ? tl.special : tl.color) : null);
