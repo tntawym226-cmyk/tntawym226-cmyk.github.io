@@ -18,6 +18,7 @@ import html
 import json
 import os
 import re
+import shutil
 import subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -39,6 +40,16 @@ AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 
 def e(s):
     return html.escape(str(s), quote=True)
+
+
+def safe_id(ident):
+    """File-name-safe form of an id, whatever characters it contains."""
+    out = re.sub(r"[^\w\-]+", "-", str(ident)).strip("-")
+    return out or "item"
+
+
+def page_name(ident):
+    return "article-" + safe_id(ident) + ".html"
 
 
 def load(name):
@@ -151,11 +162,27 @@ def render_card(html_text, out_path):
     with open(tmp, "w", encoding="utf-8") as f:
         f.write(html_text)
     raw = out_path.replace(".png", ".raw.png")
-    cmd = ["google-chrome", "--headless", "--disable-gpu", "--no-sandbox", "--hide-scrollbars",
-           "--force-device-scale-factor=1", "--window-size=1200,630",
-           "--screenshot=" + raw, "--virtual-time-budget=2500", "file://" + tmp]
-    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    tail = ["--disable-gpu", "--no-sandbox", "--hide-scrollbars", "--force-device-scale-factor=1",
+            "--window-size=1200,630", "--screenshot=" + raw, "--virtual-time-budget=3000",
+            "file://" + tmp]
+    ok = False
+    for mode in ("--headless", "--headless=new", "--headless=old"):
+        if os.path.exists(raw):
+            os.remove(raw)
+        subprocess.run(["google-chrome", mode] + tail,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if os.path.exists(raw) and os.path.getsize(raw) > 5000:
+            ok = True
+            break
     os.remove(tmp)
+    if not ok:
+        fallback = os.path.join(OG_DIR, "site.png")
+        if os.path.exists(fallback) and os.path.abspath(out_path) != os.path.abspath(fallback):
+            shutil.copyfile(fallback, out_path)
+            print("WARNING: no headless Chrome here; reused the site card for",
+                  os.path.basename(out_path))
+        else:
+            raise SystemExit("headless Chrome could not render " + os.path.basename(out_path))
     if subprocess.run(["sh", "-c", "command -v pngquant"], stdout=subprocess.DEVNULL).returncode == 0:
         subprocess.run(["pngquant", "--force", "--quality=65-92", "--speed", "1",
                         "--output", out_path, raw], check=False,
@@ -175,18 +202,20 @@ def build_cards(games, software, articles):
                       "ببني برامج وألعاب بالعربي، وبكتب أخبار ورياضة ومقالات. من شبين الكوم، المنوفية.",
                       "محمد طنطاوي · TANTAWE", "Software, games and writing", None)}
     for g in games:
-        cards["game-" + g["id"]] = (
+        cards["game-" + safe_id(g["id"])] = (
             "%s · %s" % (g["kind"]["ar"], g["status"]["ar"]) if g.get("status") else g["kind"]["ar"],
             g["title"]["ar"], g["summary"]["ar"],
             "العب من المتصفح", g["title"]["en"], g.get("image"))
     for s in software:
-        cards["software-" + s["id"]] = (s["kind"]["ar"], s["title"]["ar"], s["summary"]["ar"],
+        cards["software-" + safe_id(s["id"])] = (s["kind"]["ar"], s["title"]["ar"], s["summary"]["ar"],
                                         "TANTAWE · البرامج", s["title"]["en"], None)
     for a in articles:
-        cat = CATS.get(a["category"], {"ar": a["category"], "en": a["category"]})
-        cards["article-" + a["id"]] = ("%s · %s" % (cat["ar"], date_ar(a["date"])), a["title"]["ar"],
-                                       a["summary"]["ar"], "TANTAWE · المقالات",
-                                       a["title"]["en"], None)
+        cat = CATS.get(a.get("category"), {"ar": a.get("category") or "", "en": a.get("category") or ""})
+        t_ar = a["title"].get("ar") or a["title"].get("en") or str(a["id"])
+        cards["article-" + safe_id(a["id"])] = (
+            "%s · %s" % (cat["ar"], date_ar(a["date"])), t_ar,
+            a["summary"].get("ar") or a["summary"].get("en") or "",
+            "TANTAWE · المقالات", a["title"].get("en") or t_ar, None)
     for name, (kicker, title, desc, foot_ar, foot_en, photo) in cards.items():
         render_card(card_html(kicker, title, desc, foot_ar, foot_en, photo),
                     os.path.join(OG_DIR, name + ".png"))
@@ -255,16 +284,23 @@ def patch_head(page, title, desc, path, image, og_type="website", jsonld=None, a
 # static article pages
 # --------------------------------------------------------------------------- #
 def article_page(template, a, cards):
-    cat = CATS.get(a["category"], {"ar": a["category"], "en": a["category"]})
-    url = SITE + "/article-" + a["id"] + ".html"
-    image = cards["article-" + a["id"]]
-    title = a["title"]["ar"] + " — TANTAWE"
-    desc = a["summary"]["ar"]
+    cat = CATS.get(a.get("category"), {"ar": a.get("category") or "", "en": a.get("category") or ""})
+    page = page_name(a["id"])
+    url = SITE + "/" + page
+    image = cards["article-" + safe_id(a["id"])]
+    t_ar = a["title"].get("ar") or a["title"].get("en") or str(a["id"])
+    t_en = a["title"].get("en") or t_ar
+    s_ar = a["summary"].get("ar") or a["summary"].get("en") or ""
+    s_en = a["summary"].get("en") or s_ar
+    body_ar_list = (a.get("body") or {}).get("ar") or []
+    body_en_list = (a.get("body") or {}).get("en") or []
+    title = t_ar + " — TANTAWE"
+    desc = s_ar
     ld = {
         "@context": "https://schema.org",
         "@type": "Article",
-        "headline": a["title"]["ar"],
-        "alternativeHeadline": a["title"]["en"],
+        "headline": t_ar,
+        "alternativeHeadline": t_en,
         "description": desc,
         "inLanguage": ["ar", "en"],
         "datePublished": a["date"],
@@ -279,18 +315,18 @@ def article_page(template, a, cards):
     src = template
     src = re.sub(r'<html lang="ar" dir="rtl"[^>]*>',
                  '<html lang="ar" dir="rtl" data-title-ar="' + e(title) +
-                 '" data-title-en="' + e(a["title"]["en"] + " — TANTAWE") +
-                 '" data-desc-ar="' + e(desc) + '" data-desc-en="' + e(a["summary"]["en"]) + '">',
+                 '" data-title-en="' + e(t_en + " — TANTAWE") +
+                 '" data-desc-ar="' + e(desc) + '" data-desc-en="' + e(s_en) + '">',
                  src, count=1)
     pat = (r"<!-- seo:start -->.*?<!-- seo:end -->" if "<!-- seo:start -->" in src
            else r"<title>.*?<meta property=\"og:locale\" content=\"ar_EG\">")
     src = re.sub(pat,
                  lambda m: ("<!-- seo:start -->\n"
-                            + head_block(title, desc, "/article-" + a["id"] + ".html", image,
-                                         "article", ld, a["title"]["ar"])
+                            + head_block(title, desc, "/" + page, image,
+                                         "article", ld, t_ar)
                             + "\n<!-- seo:end -->"), src, count=1, flags=re.S)
-    body_ar = "".join("<p>" + e(p) + "</p>" for p in a["body"]["ar"])
-    body_en = "".join("<p>" + e(p) + "</p>" for p in a["body"]["en"])
+    body_ar = "".join("<p>" + e(p) + "</p>" for p in body_ar_list)
+    body_en = "".join("<p>" + e(p) + "</p>" for p in body_en_list)
     main = (
         '<main id="main">\n'
         '  <div class="article-head">\n    <div class="wrap">\n'
@@ -302,19 +338,19 @@ def article_page(template, a, cards):
         '<span class="art-sep" aria-hidden="true">·</span>'
         '<time datetime="' + a["date"] + '" data-l="ar">' + e(date_ar(a["date"])) + '</time>'
         '<time datetime="' + a["date"] + '" data-l="en">' + e(date_en(a["date"])) + '</time></p>\n'
-        '      <h1 class="article-title"><span data-l="ar">' + e(a["title"]["ar"]) + '</span>'
-        '<span data-l="en">' + e(a["title"]["en"]) + '</span></h1>\n'
+        '      <h1 class="article-title"><span data-l="ar">' + e(t_ar) + '</span>'
+        '<span data-l="en">' + e(t_en) + '</span></h1>\n'
         "    </div>\n  </div>\n  <div class=\"wrap\">\n"
         '    <div class="prose" data-l="ar">' + body_ar + "</div>\n"
         '    <div class="prose" data-l="en">' + body_en + "</div>\n"
         '    <div class="share" data-share data-share-url="' + url +
-        '" data-share-title-ar="' + e(a["title"]["ar"]) +
-        '" data-share-title-en="' + e(a["title"]["en"]) + '"></div>\n'
+        '" data-share-title-ar="' + e(t_ar) +
+        '" data-share-title-en="' + e(t_en) + '"></div>\n'
         '    <p style="padding-bottom:48px"><a class="back-link" href="articles.html">'
         '<span data-l="ar">ارجع لكل المقالات</span><span data-l="en">Back to all articles</span></a></p>\n'
         "  </div>\n</main>")
     src = re.sub(r'<main id="main">.*?</main>', main, src, count=1, flags=re.S)
-    write("article-" + a["id"] + ".html", src)
+    write(page, src)
 
 
 # --------------------------------------------------------------------------- #
@@ -350,7 +386,7 @@ def main():
                         "genre": g["tags"]["ar"], "applicationCategory": "Game",
                         "operatingSystem": "Web browser, Android",
                         "author": {"@type": "Person", "name": "Mohamed Tantawe"},
-                        "image": cards["game-" + g["id"]]}}
+                        "image": cards["game-" + safe_id(g["id"])]}}
                     for i, g in enumerate(games)]}}
     patch_head("games.html", "TANTAWE — الألعاب",
                "ألعاب من صنع محمد طنطاوي، تتلعب من المتصفح على الموبايل والكمبيوتر.",
@@ -368,7 +404,7 @@ def main():
                        "applicationCategory": s["kind"]["en"],
                        "operatingSystem": "Web browser",
                        "author": {"@type": "Person", "name": "Mohamed Tantawe"},
-                       "image": cards["software-" + s["id"]]}}
+                       "image": cards["software-" + safe_id(s["id"])]}}
                    for i, s in enumerate(software)]}}
     patch_head("software.html", "TANTAWE — البرامج",
                "برامج وأنظمة بالعربي من صنع محمد طنطاوي، شغالة على النت.",
@@ -379,12 +415,13 @@ def main():
                "inLanguage": ["ar", "en"], "isPartOf": {"@type": "WebSite", "url": SITE + "/"},
                "mainEntity": {"@type": "ItemList", "itemListElement": [
                    {"@type": "ListItem", "position": i + 1, "item": {
-                       "@type": "Article", "headline": a["title"]["ar"],
-                       "alternativeHeadline": a["title"]["en"],
-                       "url": SITE + "/article-" + a["id"] + ".html",
+                       "@type": "Article",
+                       "headline": a["title"].get("ar") or a["title"].get("en"),
+                       "alternativeHeadline": a["title"].get("en") or a["title"].get("ar"),
+                       "url": SITE + "/" + page_name(a["id"]),
                        "datePublished": a["date"], "inLanguage": ["ar", "en"],
                        "author": {"@type": "Person", "name": "Mohamed Tantawe"},
-                       "image": cards["article-" + a["id"]]}}
+                       "image": cards["article-" + safe_id(a["id"])]}}
                    for i, a in enumerate(articles)]}}
     patch_head("articles.html", "TANTAWE — المقالات",
                "أخبار ورياضة وعالمي — مقالات قصيرة ومباشرة، بتتنشر هنا أول بأول.",
@@ -426,7 +463,7 @@ def main():
     urls = [("/", TODAY, "1.0"), ("/games.html", TODAY, "0.9"), ("/software.html", TODAY, "0.8"),
             ("/articles.html", TODAY, "0.8"), ("/about.html", TODAY, "0.6"),
             ("/contact.html", TODAY, "0.5")]
-    urls += [("/article-" + a["id"] + ".html", a["date"], "0.7") for a in articles]
+    urls += [("/" + page_name(a["id"]), a["date"], "0.7") for a in articles]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for path, lastmod, prio in urls:
@@ -437,7 +474,7 @@ def main():
     write("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: " + SITE + "/sitemap.xml\n")
 
     # app.js: which articles have a static page
-    ids = {a["id"]: 1 for a in articles}
+    ids = {a["id"]: page_name(a["id"]) for a in articles}
     app = read("app.js")
     app2, n = re.subn(r"/\* @generated:start \*/.*?/\* @generated:end \*/",
                       "/* @generated:start */" + json.dumps(ids, ensure_ascii=False,

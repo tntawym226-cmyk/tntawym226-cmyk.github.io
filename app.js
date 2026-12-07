@@ -199,11 +199,9 @@
 
   /* ---------------- share ---------------- */
   /* articles that also have a static, shareable page — written by scripts/build.py */
-  var STATIC_ARTICLES = /* @generated:start */{"gambia-barrow-third-term":1,"ecuador-floods":1,"schumer-retirement":1,"wall-street-all-night":1,"man-city-ruling":1,"verstappen-abu-dhabi":1,"arsenal-tottenham-derby":1,"euro-2028-draw":1}/* @generated:end */;
+  var STATIC_ARTICLES = /* @generated:start */{"mh370-search-resumes":"article-mh370-search-resumes.html","brazil-court-bolsonaro-law":"article-brazil-court-bolsonaro-law.html","trump-fed-rate-cut":"article-trump-fed-rate-cut.html","openai-anthropic-encryption":"article-openai-anthropic-encryption.html","trump-uk-championship":"article-trump-uk-championship.html","woods-hero-return":"article-woods-hero-return.html","real-madrid-athletic":"article-real-madrid-athletic.html","gambia-barrow-third-term":"article-gambia-barrow-third-term.html","ecuador-floods":"article-ecuador-floods.html","schumer-retirement":"article-schumer-retirement.html","wall-street-all-night":"article-wall-street-all-night.html","man-city-ruling":"article-man-city-ruling.html","verstappen-abu-dhabi":"article-verstappen-abu-dhabi.html","arsenal-tottenham-derby":"article-arsenal-tottenham-derby.html","euro-2028-draw":"article-euro-2028-draw.html"}/* @generated:end */;
   function artHref(a) {
-    return STATIC_ARTICLES[a.id]
-      ? "article-" + encodeURIComponent(a.id) + ".html"
-      : "article.html?id=" + encodeURIComponent(a.id);
+    return STATIC_ARTICLES[a.id] || ("article.html?id=" + encodeURIComponent(a.id));
   }
   function shareRow(url, titleAr, titleEn) {
     var nets = [
@@ -495,7 +493,7 @@
       var shareEl = document.getElementById("article-share");
       if (shareEl) {
         shareEl.innerHTML = shareRow(STATIC_ARTICLES[a.id]
-          ? location.origin + location.pathname.replace(/[^\/]*$/, "article-" + a.id + ".html")
+          ? location.origin + location.pathname.replace(/[^\/]*$/, STATIC_ARTICLES[a.id])
           : window.location.href, TITLES.ar, TITLES.en);
       }
     }).catch(function () {
