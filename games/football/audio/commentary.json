@@ -1,0 +1,14 @@
+{
+  "commentKickoff1": ["kickoff-1a.mp3"],
+  "commentKickoff2": ["kickoff-2a.mp3"],
+  "commentGoal1": ["goal-1a.mp3"],
+  "commentGoal2": ["goal-2a.mp3"],
+  "commentGoal3": ["goal-3a.mp3"],
+  "commentSave1": ["save-1a.mp3"],
+  "commentSave2": ["save-2a.mp3"],
+  "commentCorner1": ["corner-1a.mp3"],
+  "commentFoul1": ["foul-1a.mp3"],
+  "commentPen1": ["pen-1a.mp3"],
+  "commentBlock1": ["block-1a.mp3"],
+  "commentHalf1": ["half-1a.mp3"]
+}
