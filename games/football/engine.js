@@ -483,7 +483,7 @@
     p.shield = 0.55;
     b.owner = p; b.vx = 0; b.vy = 0; b.z = 0; b.vz = 0;
     b.last = p; b.lastTeam = p.team;
-    b.shotInfo = null; b.curve = 0;
+    b.shotInfo = null; b.curve = 0; b._kc = 0;
     m.poss = p.team;
     p.touchLock = 0.05;
   }
@@ -620,7 +620,7 @@
     b.vx = n.x * speed; b.vy = n.y * speed;
     b.vz = loft || 0; b.z = 0.02;
     b.last = p; b.lastTeam = p.team;
-    b.shotInfo = null; b.curve = 0;
+    b.shotInfo = null; b.curve = 0; b._kc = 0;
     p.touchLock = 0.22;
     m.poss = p.team;
     puff(m, b.x, b.y, 3);
@@ -742,6 +742,24 @@
     }
     var tx = goalX;
     var ty = ownY + k.attackY * (1.15 + advance);
+
+    // come and claim a ball hanging in the box
+    if (!b.owner && b.z > 1.1 && b.vy * (-k.attackY) > 1) {
+      var tl = (b.vz + Math.sqrt(Math.max(0, b.vz * b.vz + 2 * 19 * b.z))) / 19;
+      var lx = b.x + b.vx * tl, ly = b.y + b.vy * tl;
+      if (tl < 2.4 && Math.abs(lx) < P.sixW / 2 + 2.5 && Math.abs(ly - ownY) < P.sixD + 3) {
+        if (!b._kc) b._kc = Math.random() < clamp(0.35 + m.diff.gk * 0.5, 0.35, 0.85) ? 1 : -1;
+        if (b._kc === 1) {
+          moveTo(m, k, lx, ly, dt, true);
+          if (Math.hypot(k.x - b.x, k.y - b.y) < 1.6 && b.z < 2.4) {
+            takeBall(m, k);
+            k.hold = 0;
+            if (FB.Audio && FB.Audio.catchBall) FB.Audio.catchBall();
+          }
+          return;
+        }
+      }
+    }
 
     if (!b.owner) {
       var sp = Math.hypot(b.vx, b.vy);
@@ -892,6 +910,24 @@
 
   function carrierMove(m, p, dt) {
     var P = m.pitch, b = m.ball;
+    if (p.isGK) {
+      // hold it a beat, then throw it upfield to a teammate
+      p.hold = (p.hold || 0) + dt;
+      moveTo(m, p, p.x, p.y, dt, false);
+      if (p.hold > 0.8) {
+        p.hold = 0;
+        var gt = bestTarget(m, p, 0, 0, false).target;
+        if (gt) {
+          var ga = Math.atan2(gt.y - p.y, gt.x - p.x);
+          kick(m, p, Math.cos(ga), Math.sin(ga), clamp(Math.hypot(gt.x - p.x, gt.y - p.y) * 1.3 + 6, 12, 30), 5.5);
+          m.passTo = gt; m.passT = 2.0;
+        } else {
+          kick(m, p, rand(-0.3, 0.3), p.attackY, 28, 6);
+        }
+        m.stats.passes[p.team]++;
+      }
+      return;
+    }
     var goalY = p.attackY * (P.l / 2);
     var dGoal = Math.hypot(p.x, goalY - p.y);
     var press = pressureDist(m, p);
@@ -1180,6 +1216,20 @@
     m.onEvent('play', {});
   }
 
+  /* the attacker in the box nearest the aim: the corner is delivered to him, not to a patch of grass */
+  function cornerTarget(m, sp, ax, ay) {
+    var P = m.pitch, best = null, bd = 1e9;
+    var gy = sp.player ? sp.player.attackY * (P.l / 2) : -P.l / 2;
+    for (var i = 0; i < m.players.length; i++) {
+      var q = m.players[i];
+      if (q.team !== sp.team || q.isGK || q === sp.player) continue;
+      if (Math.abs(q.y - gy) > P.boxD + 3 || Math.abs(q.x) > P.boxW / 2 + 3) continue;
+      var d = Math.hypot(q.x - ax, q.y - ay);
+      if (d < bd) { bd = d; best = q; }
+    }
+    return best;
+  }
+
   function setPieceStep(m, dt) {
     var sp = m.setPiece, b = m.ball, P = m.pitch, i;
     if (!sp) { m.state = 'play'; return; }
@@ -1209,6 +1259,7 @@
         y: clamp(b.y + (iy / mag) * reach, -P.l / 2 + 1, P.l / 2 - 1)
       };
     }
+    if (sp.type === 'corner') sp.target = cornerTarget(m, sp, sp.aim.x, sp.aim.y);
     if (FB.input.shootHeld) sp.charge = Math.min(1, sp.charge + dt * 1.4);
     m.charge = sp.charge;
 
@@ -1221,18 +1272,39 @@
   }
 
   function deliverSetPiece(m, sp) {
-    var b = m.ball, taker = sp.player;
+    var b = m.ball, taker = sp.player, P = m.pitch;
     var power = clamp(0.55 + (sp.charge || 0) * 0.45, 0.55, 1);
     var a = Math.atan2(sp.aim.y - b.y, sp.aim.x - b.x);
+    var corner = sp.type === 'corner';
     m.setPiece = null;
     m.charge = 0;
     m.state = 'play';
     if (taker) {
-      var corner = sp.type === 'corner';
-      kick(m, taker, Math.cos(a), Math.sin(a),
-           (corner ? 17 : 13) + power * (corner ? 8 : 11),
-           corner ? (6.5 + power * 2.2) : (1.4 + power * 1.6));
-      m.passTo = null;
+      if (corner && sp.target) {
+        // ballistic delivery onto the target's head, leading his run a little
+        var T = clamp(0.6 + Math.hypot(sp.target.x - b.x, sp.target.y - b.y) * 0.030, 0.7, 1.6);
+        var tx = clamp(sp.target.x + sp.target.vx * T * 0.5, -P.w / 2 + 1, P.w / 2 - 1);
+        var ty = clamp(sp.target.y + sp.target.vy * T * 0.5, -P.l / 2 + 1, P.l / 2 - 1);
+        b.owner = null;
+        b.vx = (tx - b.x) / T;
+        b.vy = (ty - b.y) / T;
+        b.z = 0.02;
+        b.vz = (1.75 - b.z + 0.5 * 19 * T * T) / T;
+        b.curve = 0;
+        b.shotInfo = null;
+        b._kc = 0;
+        b.last = taker; b.lastTeam = taker.team;
+        taker.touchLock = 0.25;
+        m.poss = taker.team;
+        m.passTo = sp.target; m.passT = 2.0;
+        puff(m, b.x, b.y, 3);
+        if (FB.Audio) FB.Audio.kick(0.75);
+      } else {
+        kick(m, taker, Math.cos(a), Math.sin(a),
+             (corner ? 17 : 13) + power * (corner ? 8 : 11),
+             corner ? (6.5 + power * 2.2) : (1.4 + power * 1.6));
+        m.passTo = null;
+      }
     }
     m.onEvent('play', {});
   }

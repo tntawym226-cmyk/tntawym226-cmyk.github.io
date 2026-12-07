@@ -259,6 +259,7 @@
     var sp = m.setPiece;
     if (!sp || m.state !== 'setpiece') return;
     var b = m.ball, aim = sp.aim || b;
+    if (sp.type === 'corner' && sp.target) aim = { x: sp.target.x, y: sp.target.y };
     var power = Math.max(0.18, sp.charge || 0.35);
     g.save();
     g.setLineDash([0.9, 0.7]);
@@ -276,6 +277,10 @@
     g.arc(aim.x, aim.y, 0.32, 0, TAU);
     g.fillStyle = 'rgba(227,168,87,.95)';
     g.fill();
+    if (sp.type === 'corner' && sp.target) {
+      g.beginPath(); g.arc(aim.x, aim.y, 1.5, 0, TAU);
+      g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 0.16; g.stroke();
+    }
     g.restore();
   }
 
