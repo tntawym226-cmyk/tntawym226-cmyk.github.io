@@ -433,7 +433,7 @@ function visibleArticles(list) {
           failNotice(articlesEl, "مفيش مقالات في القسم ده لسه.", "No articles in this section yet.");
           return;
         }
-        articlesEl.innerHTML = list.map(function (a) {
+        var rows = list.map(function (a) {
           var cat = CATS[a.category] || { ar: a.category, en: a.category };
           return '<a class="art reveal" href="' + artHref(a) + '">' +
               '<span class="art-meta">' +
@@ -447,7 +447,13 @@ function visibleArticles(list) {
               '<p class="art-sum">' + bi(a.summary.ar, a.summary.en, "span") + "</p>" +
               '<span class="art-read">' + bi("اقرا المقال", "Read the article", "span") + '<i aria-hidden="true">←</i></span>' +
             "</a>";
-        }).join("");
+        });
+        var adBanner = '<div class="ad-slot ad-slot--banner" data-ad="banner">' +
+          '<span data-l="ar">\u0645\u0633\u0627\u062d\u0629 \u0625\u0639\u0644\u0627\u0646</span>' +
+          '<span data-l="en">Ad space</span></div>';
+        if (rows.length > 3) rows.splice(3, 0, adBanner);
+        articlesEl.innerHTML = rows.join("");
+        if (window.TANTAWE_ADS_RENDER) window.TANTAWE_ADS_RENDER();
         watchReveals();
       }
       Array.prototype.forEach.call(document.querySelectorAll(".chip"), function (chip) {
