@@ -585,15 +585,20 @@
       return;
     }
     var best = null, bd = 1e9;
+    var bspd = Math.hypot(b.vx, b.vy);
     for (i = 0; i < m.players.length; i++) {
       p = m.players[i];
       if (p.touchLock > 0) continue;
       var dd = Math.hypot(p.x - b.x, p.y - b.y);
       var rr = p.controlR * (b.z > 1.05 ? 1.15 : 1) * (p.slide > 0 ? 1.2 : 1) * (p.dive > 0 ? 1.75 : 1);
+      // a struck ball is only ever touched by a body, not caught in a control zone:
+      // without this, a shot passing a body's width from any defender was vacuumed
+      // up the frame it entered his radius, whatever its speed
+      if (!p.isGK && bspd > 13 && b.shotInfo && b.shotInfo.team !== p.team) rr = Math.min(rr, 0.85);
       if (dd < rr && dd < bd) { bd = dd; best = p; }
     }
     if (!best) return;
-    var speed = Math.hypot(b.vx, b.vy);
+    var speed = bspd;
     var shot = b.shotInfo;
     if (best.isGK && speed > 7 && b.vy * (-best.attackY) > 2 &&
         shot && shot.team !== best.team && shot.atGoal) {
@@ -625,19 +630,24 @@
       return;
     }
     // a defender throws himself in front of a shot: the block can skid behind for a corner
-    if (!best.isGK && shot && shot.team !== best.team && speed > 13 && Math.random() < 0.4) {
-      // he got his body in the way: the ball ricochets back off him
-      var backY = -best.attackY * Math.max(8, speed * 0.55);
-      b.vx = (Math.random() - 0.5) * 4;
-      b.vy = backY;
-      b.vz = 3.2; b.z = 1.1;
-      b.last = best; b.lastTeam = best.team;
-      b.shotInfo = null;
-      best.touchLock = 0.4;
-      m.stats.tackles[best.team]++;
-      m.onEvent('block', { team: best.team });
-      puff(m, b.x, b.y, 5);
-      if (FB.Audio && FB.Audio.thud) FB.Audio.thud();
+    if (!best.isGK && shot && shot.team !== best.team && speed > 13) {
+      if (Math.random() < 0.62) {
+        // he got his body in the way: the ball ricochets back off him
+        var backY = -best.attackY * Math.max(8, speed * 0.55);
+        b.vx = (Math.random() - 0.5) * 4;
+        b.vy = backY;
+        b.vz = 3.2; b.z = 1.1;
+        b.last = best; b.lastTeam = best.team;
+        b.shotInfo = null;
+        best.touchLock = 0.4;
+        m.stats.tackles[best.team]++;
+        m.onEvent('block', { team: best.team });
+        puff(m, b.x, b.y, 5);
+        if (FB.Audio && FB.Audio.thud) FB.Audio.thud();
+        return;
+      }
+      // beaten by the pace of it: the ball carries on past him
+      best.touchLock = 0.35;
       return;
     }
     if (!best.isGK && speed > 16 && b.z < 1.2 && !(best.teamHeavy)) {
@@ -838,7 +848,7 @@
       for (var q2 = 0; q2 < m.players.length; q2++) {
         var opp = m.players[q2];
         if (opp.team === p.team || opp.isGK) continue;
-        if (Math.hypot(opp.x - m.ball.x, opp.y - m.ball.y) < 0.85) { stuck = true; break; }
+        if (Math.hypot(opp.x - m.ball.x, opp.y - m.ball.y) < 0.55) { stuck = true; break; }
       }
       if (!stuck) break;
       m.ball.x += Math.cos(a) * 0.3; m.ball.y += Math.sin(a) * 0.3;
