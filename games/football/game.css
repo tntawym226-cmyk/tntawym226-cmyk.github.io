@@ -745,6 +745,8 @@ button.mkt-row:active { transform: scale(.995); }
 .mkt-mini.is-on { border-color: var(--gold); color: var(--gold-hi); background: rgba(227,168,87,.12); }
 .mkt-empty { color: var(--ink-dim); font-size: .78rem; text-align: center; padding: 18px 8px; }
 .mkt-foot { margin: 10px 0 4px; display: flex; justify-content: center; }
+.mkt-foot-note { text-align: center; font-size: .7rem; color: var(--ink-dim); margin: 10px 0 4px; }
+.mkt-foot-note.is-open { color: var(--gold-hi); }
 .mkt-sheet { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; background: rgba(6,8,7,.96);
   border-top: 1px solid var(--line-2); padding: 10px 12px calc(12px + var(--safe-b)); }
 .mkt-sheet-in { max-width: 620px; margin: 0 auto; }

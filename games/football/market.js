@@ -7,6 +7,7 @@
   var FB = (window.FB = window.FB || {});
   var KEY = 'fb-market-v1';
   var BUDGET0 = 30;              /* default budget for every club, million EGP */
+  var WIN_OPEN = 2, WIN_SHUT = 2; /* rounds the window stays open, then shut */
   var BASE_N = 16, MIN_SQ = 13, MAX_SQ = 22;
   var origSquad = FB.squad;
   var st = null, tab = 'buy', filterClub = '', sheet = null, q = '', posF = '';
@@ -68,7 +69,8 @@
       var val = r2(0.30 * Math.exp((ovr - 52) / 8.5) * (age && age <= 23 ? 1.35 : (age && age >= 31 ? 0.62 : 1)));
       out.push({
         pid: club.id + '-' + i, name: { ar: nm.ar, en: nm.en }, pos: pos,
-        age: age, bd: nm.bd || '', real: real, ovr: ovr, val: val, wage: Math.round(val * 6 + 5), no: nm.no || 0
+        age: age, bd: nm.bd || '', real: real, ovr: ovr, val: val,
+        wage: Math.round(val * 6 + 5), yrs: 1 + Math.floor(rnd() * 4), no: nm.no || 0
       });
     }
     baseCache[key] = out;
@@ -110,7 +112,8 @@
   function fresh() {
     var b = {};
     allClubs().forEach(function (c) { b[c.id] = BUDGET0; });
-    return { team: myId(), budget: b, moves: [], listed: {}, offers: [], open: false, round: 0, log: [], news: [] };
+    return { team: myId(), budget: b, moves: [], listed: {}, offers: [], open: true, round: 0,
+      left: WIN_OPEN, reopen: 0, log: [], news: [] };
   }
   function load() {
     try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { st = null; }
@@ -168,15 +171,26 @@
   function afterRound(round) {
     load();
     st.round = round == null ? (st.round + 1) : round;
-    st.open = true;
-    // the squad gets paid every round, and the rest of the league keeps trading
+    /* the window runs on the calendar: two rounds open, two rounds shut */
+    var phase = st.round % (WIN_OPEN + WIN_SHUT);
+    var wasOpen = !!st.open;
+    st.open = phase < WIN_OPEN;
+    st.left = st.open ? (WIN_OPEN - phase) : 0;
+    st.reopen = st.open ? 0 : ((WIN_OPEN + WIN_SHUT) - phase);
+    // the squad gets paid every round, open window or not
     var bill = wageBill();
     if (bill > 0) {
       st.budget[myId()] = r2(budget() - bill);
       st.log.push({ k: 'wages:' + st.round, round: st.round, amount: bill });
     }
-    aiToAi();
-    genBids();
+    if (st.open) {
+      if (!wasOpen) st.news.unshift({ round: st.round, open: true });
+      aiToAi();
+      genBids();
+    } else if (wasOpen) {
+      st.news.unshift({ round: st.round, shut: true });
+    }
+    st.news = st.news.slice(0, 6);
     save();
     paintBadge();
     return st.offers.length;
@@ -207,6 +221,7 @@
 
   /* ---------------- buying ---------------- */
   function offerFor(pid, amount) {
+    if (!st.open) return { res: 'closed' };
     var f = findPlayer(pid);
     if (!f) return { res: 'reject' };
     var p = f.p;
@@ -230,6 +245,7 @@
     var p = f.p;
     st.budget[myId()] = r2(budget() - amount);
     st.budget[f.cid] = r2((st.budget[f.cid] || BUDGET0) + amount);
+    p.yrs = 3;
     st.moves.push({ pid: p.pid, from: f.cid, to: myId(), fee: amount, player: p });
     delete st.listed[p.pid];
     st.offers = st.offers.filter(function (o) { return o.pid !== p.pid; });
@@ -284,7 +300,7 @@
     var on = !!st.listed[p.pid];
     return '<div class="mkt-row is-sq">' +
       '<span class="mkt-nm">' + esc(nameOf(p)) + '<i>' + (p.age ? p.age + ' ' + t('mktYear') + ' · ' : '') +
-        money(p.wage) + ' ' + t('mktThousand') + '/' + t('mktWeek') + '</i></span>' +
+        money(p.wage) + ' ' + t('mktThousand') + '/' + t('mktWeek') + ' · ' + t('mktContract') + ' ' + p.yrs + ' ' + t('mktYears') + '</i></span>' +
       '<span class="mkt-pos p' + p.pos + '">' + posLabel(p.pos) + '</span>' +
       '<span class="mkt-ovr">' + p.ovr + '</span>' +
       '<span class="mkt-val">' + money(p.val) + '</span>' +
@@ -307,7 +323,9 @@
     if (strip) {
       strip.innerHTML =
         '<div><i>' + t('mktBudget') + '</i><b dir="ltr">' + money(budget()) + '</b></div>' +
-        '<div><i>' + t('mktWindow') + '</i><b>' + (st.open ? t('mktOpen') : t('mktClosed')) + '</b></div>' +
+        '<div><i>' + t('mktWindow') + '</i><b>' + (st.open
+          ? t('mktOpen') + ' · ' + t('mktClosesIn') + ' ' + st.left
+          : t('mktClosed') + ' · ' + t('mktOpensIn') + ' ' + st.reopen) + '</b></div>' +
         '<div><i>' + t('mktSquadTab') + '</i><b>' + myRoster().length + '</b></div>' +
         '<div><i>' + t('mktWages') + '</i><b dir="ltr">' + money(wageBill()) + '</b></div>';
     }
@@ -343,6 +361,13 @@
   }
 
   function renderList() {
+    var foot = document.getElementById('mktFoot');
+    if (foot) {
+      foot.textContent = st.open
+        ? t('mktWindowOpenMsg') + ' · ' + t('mktClosesIn') + ' ' + st.left + ' ' + t('mktRound')
+        : t('mktWindowShutMsg') + ' · ' + t('mktOpensIn') + ' ' + st.reopen + ' ' + t('mktRound');
+      foot.className = 'mkt-foot-note' + (st.open ? ' is-open' : '');
+    }
     var list = document.getElementById('mktList');
     if (!list) return;
     var html = '';
@@ -372,6 +397,8 @@
       html = st.offers.length ? st.offers.map(rowOffer).join('') : '<p class="mkt-empty">' + t('mktNoOffers') + '</p>';
       if (st.news && st.news.length) {
         html += '<p class="mkt-newsh">' + t('mktNews') + '</p>' + st.news.map(function (n) {
+          if (n.open) return '<div class="mkt-news"><b>' + t('mktWinOpenNews') + '</b><i>' + t('mktRound') + ' ' + n.round + '</i></div>';
+          if (n.shut) return '<div class="mkt-news"><b>' + t('mktWinShutNews') + '</b><i>' + t('mktRound') + ' ' + n.round + '</i></div>';
           var pn = FB.lang === 'en' ? (n.name.en || n.name.ar) : (n.name.ar || n.name.en);
           return '<div class="mkt-news"><b>' + esc(pn) + '</b><i>' +
             (FB.lang === 'en'
@@ -405,7 +432,8 @@
       (p.age ? ' · ' + p.age + ' ' + t('mktYear') : '') + '</span></div>' +
       '<div class="mkt-sh-nums"><span><i>' + t('mktValue') + '</i><b dir="ltr">' + money(p.val) + '</b></span>' +
       '<span><i>' + t('mktOvr') + '</i><b>' + p.ovr + '</b></span>' +
-      '<span><i>' + t('mktWage') + '</i><b dir="ltr">' + p.wage + ' ' + t('mktThousand') + '</b></span></div>' +
+      '<span><i>' + t('mktWage') + '</i><b dir="ltr">' + p.wage + ' ' + t('mktThousand') + '</b></span>' +
+      '<span><i>' + t('mktContract') + '</i><b>' + p.yrs + ' ' + t('mktYears') + '</b></span></div>' +
       (msg ? '<p class="mkt-msg">' + msg + '</p>' : '') +
       (counter
         ? '<div class="mkt-sh-act"><button type="button" class="btn-solid" data-pay="' + counter + '">' + t('mktAccept') + ' ' + money(counter) + '</button>' +
@@ -425,6 +453,8 @@
       setTimeout(function () { sheet = null; drawSheet(); }, 1400);
     } else if (res.res === 'counter') {
       drawSheet(t('mktCounter') + ' ' + money(res.amount), res.amount);
+    } else if (res.res === 'closed') {
+      drawSheet('<b class="bad">' + t('mktShut') + '</b>');
     } else if (res.res === 'money') {
       drawSheet('<b class="bad">' + t('mktNoMoney') + '</b>');
     } else if (res.res === 'full') {
@@ -449,7 +479,7 @@
       var el = e.target.closest ? e.target.closest('[data-tab],[data-posf],[data-offer],[data-list],[data-accept],[data-reject],[data-step],[data-bid],[data-pay],[data-close],#btnCloseMarket,#btnCloseWindow') : null;
       if (!el) return;
       if (el.id === 'btnCloseMarket') { sheet = null; drawSheet(); if (FB.show) FB.show('s-league'); return; }
-      if (el.id === 'btnCloseWindow') { closeWindow(); return; }
+      if (el.id === 'btnCloseWindow') { closeWindow(); return; }   /* kept for older markup */
       if (el.hasAttribute('data-tab')) { tab = el.getAttribute('data-tab'); render(); return; }
       if (el.hasAttribute('data-posf')) { posF = el.getAttribute('data-posf'); renderTools(); renderList(); return; }
       if (el.hasAttribute('data-offer')) { openSheet(el.getAttribute('data-offer')); return; }

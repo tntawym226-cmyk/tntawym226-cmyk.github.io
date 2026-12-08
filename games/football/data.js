@@ -567,7 +567,10 @@
       mktAccepted: 'تم الاتفاق', mktCounter: 'طلبوا', mktBought: 'انضم لفريقك',
       mktNoOffers: 'مفيش عروض دلوقتي. العروض بتوصل بين جولات الدوري.',
       mktNoMoney: 'الميزانية مش كفاية', mktFull: 'قايمة الفريق مليانة',
-      mktBidLbl: 'عرض', mktValueLbl: 'قيمة', mktWages: 'أجور/جولة', mktNews: 'أخبار السوق', mktMillion: 'مليون', mktThousand: 'ألف', mktWeek: 'أسبوع', mktYear: 'سنة',
+      mktBidLbl: 'عرض', mktValueLbl: 'قيمة', mktWages: 'أجور/جولة', mktNews: 'أخبار السوق', mktRound: 'جولة', mktContract: 'عقد', mktYears: 'سنين',
+      mktClosesIn: 'تقفل بعد', mktOpensIn: 'تفتح بعد', mktWindowOpenMsg: 'السوق مفتوح',
+      mktWindowShutMsg: 'السوق مقفول', mktShut: 'السوق مقفول، استنى النافذة الجاية',
+      mktWinOpenNews: 'فتحت نافذة الانتقالات', mktWinShutNews: 'قفلت نافذة الانتقالات', mktMillion: 'مليون', mktThousand: 'ألف', mktWeek: 'أسبوع', mktYear: 'سنة',
       mktAll: 'كل الأندية', mktAllPos: 'كل المراكز', mktSearch: 'دور على لاعب', mktNoHit: 'مفيش لاعب بالاسم ده', mktCloseWindow: 'اقفل النافذة', mktMarketBtn: 'السوق',
       mktPosGK: 'حراسة', mktPosDF: 'دفاع', mktPosMF: 'وسط', mktPosFW: 'هجوم',
 
@@ -796,7 +799,10 @@
       mktAccepted: 'Agreed', mktCounter: 'They want', mktBought: 'joins your squad',
       mktNoOffers: 'No offers right now. Offers arrive between league rounds.',
       mktNoMoney: 'Not enough budget', mktFull: 'Squad is full',
-      mktBidLbl: 'bid', mktValueLbl: 'value', mktWages: 'Wages/round', mktNews: 'Market news', mktMillion: 'M', mktThousand: 'k', mktWeek: 'week', mktYear: 'y',
+      mktBidLbl: 'bid', mktValueLbl: 'value', mktWages: 'Wages/round', mktNews: 'Market news', mktRound: 'rounds', mktContract: 'Contract', mktYears: 'yrs',
+      mktClosesIn: 'closes in', mktOpensIn: 'opens in', mktWindowOpenMsg: 'The window is open',
+      mktWindowShutMsg: 'The window is shut', mktShut: 'The window is shut, wait for the next one',
+      mktWinOpenNews: 'The transfer window opened', mktWinShutNews: 'The transfer window shut', mktMillion: 'M', mktThousand: 'k', mktWeek: 'week', mktYear: 'y',
       mktAll: 'All clubs', mktAllPos: 'All positions', mktSearch: 'Search a player', mktNoHit: 'No player by that name', mktCloseWindow: 'Close window', mktMarketBtn: 'Market',
       mktPosGK: 'GK', mktPosDF: 'DF', mktPosMF: 'MF', mktPosFW: 'FW',
 
