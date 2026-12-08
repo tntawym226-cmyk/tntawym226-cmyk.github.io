@@ -174,7 +174,7 @@
       { no: 11, ar: 'محمد الشامي', en: 'Mohammed Al Shamy', pos: 'FW' },
       { no: 21, ar: 'علي سليمان', en: 'Ali Sulieman', pos: 'FW', bd: '2000-09-12' },    ],
     enppi: [
-      { no: 1, ar: 'عبدالرحمن سمير', en: 'Abdelrahman Samir', pos: 'GK' },
+      { no: 1, ar: 'عبد الرحمن سمير', en: 'Abdelrahman Samir', pos: 'GK' },
       { no: 3, ar: 'مروان داود', en: 'Marwan Dawoud', pos: 'DF', bd: '1997-08-27' },
       { no: 4, ar: 'أحمد كلوشة', en: 'Ahmed Kalosha', pos: 'DF' },
       { no: 5, ar: 'أحمد صبيحة', en: 'Ahmed Sabeha', pos: 'DF' },
