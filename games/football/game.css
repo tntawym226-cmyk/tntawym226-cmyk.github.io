@@ -499,6 +499,9 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
 /* item 12: a full squad is long, so the card scrolls inside itself */
 .pause-card--subs { max-height: 92vh; display: flex; flex-direction: column; }
 #squadBody { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+#squadSheet { z-index: 70; }
+#squadSheet .pause-card { background: #15180f; }
+#squadSheet .subs-row { background: rgba(255,255,255,.05); }
 .subs-row { display: flex; align-items: center; gap: 8px; justify-content: space-between;
   background: rgba(244, 241, 234, .05); border: 1px solid rgba(244, 241, 234, .12);
   border-radius: 10px; padding: 8px 10px; font-size: .82rem; }
