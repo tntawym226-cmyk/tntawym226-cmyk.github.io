@@ -9,7 +9,9 @@
   var W = 0, H = 0, dpr = 1, scale = 10, viewW = 36;
   var cam = { x: 0, y: 0 };
   var pitchTex = null, pitchKey = '';
-  var crowdColors = ['#7C3A3A', '#8A6A3A', '#3E5C7A', '#6E6E6E', '#9A968D', '#5A2E4E', '#2F5A46', '#B9A88C'];
+  /* a stand seen from a phone camera is a dark mass with faint heads in it, not a
+     confetti of colours: three muted tones, low alpha, so it reads as background */
+  var crowdColors = ['#4A3A34', '#3C3A44', '#52413A'];
 
   function mkCanvas(w, h) {
     var c = document.createElement('canvas');
@@ -30,7 +32,7 @@
     x.fillStyle = '#1A241F';
     x.fillRect(-wm / 2, -lm / 2, wm, lm);
     // running track around the pitch, with lane lines, so the ground does not stop at the line
-    x.fillStyle = '#5C3A2E';
+    x.fillStyle = '#3E2F28';
     x.fillRect(-P.w / 2 - 7.5, -P.l / 2 - 7.5, P.w + 15, P.l + 15);
     x.strokeStyle = 'rgba(255,255,255,.14)';
     x.lineWidth = 0.18;
@@ -39,7 +41,7 @@
       x.strokeRect(-P.w / 2 - off, -P.l / 2 - off, P.w + off * 2, P.l + off * 2);
     }
     // ad boards hugging the touchline and the goal lines
-    var boardCols = ['#123A5A', '#8C1D2E', '#1D4B2E', '#3A2C6B', '#7A5A12'];
+    var boardCols = ['#16304A', '#5E1A24'];
     var bd = 0;
     for (var bx = -P.w / 2 - 6; bx < P.w / 2 + 6; bx += 4) {
       x.fillStyle = boardCols[(bd++) % boardCols.length];
@@ -62,14 +64,14 @@
           var yy = (side === 0 ? -1 : 1) * (P.l / 2 + d);
           for (i = -P.w / 2 - 6; i < P.w / 2 + 6; i += step) {
             x.fillStyle = crowdColors[(Math.random() * crowdColors.length) | 0];
-            x.globalAlpha = 0.45 + Math.random() * 0.5;
+            x.globalAlpha = 0.22 + Math.random() * 0.26;
             x.fillRect(i + Math.random() * 0.4, yy, 0.7, 0.7);
           }
         } else {
           var xx = (side === 2 ? -1 : 1) * (P.w / 2 + d);
           for (i = -P.l / 2 - 4; i < P.l / 2 + 4; i += step) {
             x.fillStyle = crowdColors[(Math.random() * crowdColors.length) | 0];
-            x.globalAlpha = 0.45 + Math.random() * 0.5;
+            x.globalAlpha = 0.22 + Math.random() * 0.26;
             x.fillRect(xx, i + Math.random() * 0.4, 0.7, 0.7);
           }
         }
@@ -175,7 +177,10 @@
     var type = c.type === 'tele' ? 'tele' : 'tv';
     var hgt = clamp(typeof c.height === 'number' ? c.height : 75, 70, 80);
     var zoom = clamp(typeof c.zoom === 'number' ? c.zoom : 35, 30, 40);
-    var baseW = type === 'tele' ? 54 : 62;
+    /* the default framing is a phone game's, not a broadcast wide shot: 46 metres
+       across is close enough that a shirt number reads at 720p, and the zoom
+       setting still moves 13 metres either side of it */
+    var baseW = type === 'tele' ? 40 : 46;
     var perZoom = type === 'tele' ? 1.2 : 1.6;
     return { type: type, hgt: hgt, zoom: zoom, width: baseW - (zoom - 35) * perZoom,
              lead: 4.5 + (75 - hgt) * 0.2 };
