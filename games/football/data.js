@@ -685,6 +685,51 @@
     }
   };
 
+  /* ---------------------------------------------------------------
+     Season qualification. One season feeds the next: where a club finishes
+     decides which African competition it walks into. Pure data in, pure data out,
+     so it can be checked without playing a ball.
+     rows: league table rows in order, best first: [{ id, pts, gf, ga }]
+     cupWinner: club id of the Egypt Cup winner, or null if the cup was not played
+     --------------------------------------------------------------- */
+  FB.qualify = function (rows, cupWinner) {
+    var order = (rows || []).slice().sort(function (a, b) {
+      if (b.pts !== a.pts) return b.pts - a.pts;
+      var dg = (b.gf - b.ga) - (a.gf - a.ga);
+      if (dg) return dg;
+      return (b.gf || 0) - (a.gf || 0);
+    });
+    var ids = order.map(function (r) { return r.id; });
+    var out = {
+      champions: [],        // CAF Champions League
+      confederation: [],    // CAF Confederation Cup
+      egyptSuper: [],       // Egyptian Super Cup: league champion against cup winner
+      cafSuper: []          // African Super Cup: filled in by the two African finals
+    };
+    out.champions = ids.slice(0, 2);
+    out.confederation = ids.slice(2, 4);
+    // the cup winner takes a Champions League place if he is not already in it,
+    // and pushes the last Confederation place down one
+    if (cupWinner) {
+      if (out.champions.indexOf(cupWinner) < 0) {
+        // he won the cup without a league place: he takes a Champions League spot
+        out.champions.push(cupWinner);
+        if (out.confederation.indexOf(cupWinner) >= 0) {
+          out.confederation = out.confederation.filter(function (x) { return x !== cupWinner; });
+        }
+      } else {
+        // already in Africa through the league, so the cup's extra place goes to the
+        // next club in the table, on what he achieved
+        if (out.confederation.indexOf(cupWinner) >= 0) out.confederation = ids.slice(3, 5);
+        else if (out.confederation.indexOf(ids[4]) < 0) out.confederation.push(ids[4]);
+      }
+      out.egyptSuper = [ids[0], cupWinner === ids[0] ? ids[1] : cupWinner];
+    } else {
+      out.egyptSuper = [ids[0], ids[1]];
+    }
+    return out;
+  };
+
   FB.lang = 'ar';
   FB.t = function (key) {
     var d = FB.I18N[FB.lang] || FB.I18N.ar;
