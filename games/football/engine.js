@@ -685,7 +685,7 @@
         p = m.players[i];
         if (p.team === o.team || p.touchLock > 0 || p.off) continue;
         var d = Math.hypot(p.x - b.x, p.y - b.y);
-        var reach = p.isGK ? 1.7 : (p.slide > 0 ? 1.45 : (p === m.ctrl ? 1.4 : 0.9));
+        var reach = p.isGK ? 1.7 : (p.slide > 0 ? 1.65 : (p === m.ctrl ? 2.0 : 1.15));
         if (d > reach) continue;
         if (p.slide > 0 && p.slide < 0.34) {
           // a slide that reaches the ball from the front wins it cleanly: timing, not luck
@@ -704,7 +704,7 @@
         if (o.shield > 0) continue;
         var facing = Math.cos(p.dir) * (b.x - p.x) + Math.sin(p.dir) * (b.y - p.y);
         // your man wins it more often than the AI does: pressing tackle should feel like it works
-        var rate = p.isGK ? 2.4 : (p.slide > 0 ? 2.6 : (facing > 0 ? (p === m.ctrl ? 2.1 : 0.55) : (p === m.ctrl ? 0.9 : 0.18)));
+        var rate = p.isGK ? 2.4 : (p.slide > 0 ? 2.6 : (facing > 0 ? (p === m.ctrl ? 2.7 : 0.75) : (p === m.ctrl ? 1.3 : 0.22)));
         if (Math.random() < rate * dt) {
           if (p.slide > 0) { b.owner = null; b.vx = Math.cos(p.dir) * 6; b.vy = Math.sin(p.dir) * 6; b.last = p; b.lastTeam = p.team; puff(m, b.x, b.y, 4); }
           else { takeBall(m, p); wonIt(m, p); }

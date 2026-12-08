@@ -164,12 +164,18 @@
     }
   }
 
+  var vhCur = 0;
   function updateCamera(m, dt) {
     var aspect = W / H;
     var base = m.fmt === 11 ? 22 : 20;
+    var sp0 = m.state === 'setpiece' ? m.setPiece : null;
+    var atCorner = !!(sp0 && (sp0.type === 'corner' || sp0.type === 'freeKick'));
     if (aspect > 1) {
       // landscape: fix the vertical span so you see enough pitch up and down the pitch
-      var vh = m.fmt === 11 ? 24 : 20;
+      var vhT = (m.fmt === 11 ? 24 : 20) * (atCorner ? 1.4 : 1);
+      if (!vhCur) vhCur = vhT;
+      vhCur += (vhT - vhCur) * Math.min(1, dt * 3.5);
+      var vh = vhCur;
       scale = H / vh; viewW = W / scale;
     } else { viewW = base; scale = W / viewW; }
     var P = m.pitch;
@@ -177,6 +183,12 @@
     var b = m.ball;
     var tx = b.x + b.vx * 0.14;
     var ty = b.y + b.vy * 0.14 + (m.human ? -4.5 : 0);
+    if (atCorner) {
+      // at a set piece the ball is at the flag: pull the view towards the box so you can see the runners
+      var atk0 = m.teams[sp0.team].attackY, gy0 = atk0 * (P.l / 2);
+      tx = b.x * 0.40;
+      ty = b.y * 0.45 + (gy0 - atk0 * 9) * 0.55;
+    }
     var limX = Math.max(0, P.w / 2 + 8 - viewW / 2);
     var limY = Math.max(0, P.l / 2 + 8 - viewH / 2);
     tx = clamp(tx, -limX, limX);
