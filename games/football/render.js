@@ -472,6 +472,7 @@
     var names = [];
     for (i = 0; i < m.players.length; i++) {
       p = m.players[i];
+      if (p.off) continue;   // a sent-off man keeps no name over a body that is not there
       var nm = p.name && p.name[FB.lang] ? p.name[FB.lang] : (p.name && p.name.ar) || '';
       if (!nm) continue;
       // a packed box turns into a pile of names: at a set piece only the taker (on the ball)
