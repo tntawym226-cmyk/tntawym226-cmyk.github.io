@@ -760,7 +760,7 @@
     }
     // a defender throws himself in front of a shot: the block can skid behind for a corner
     if (!best.isGK && shot && shot.team !== best.team && speed > 13) {
-      if (Math.random() < 0.62) {
+      if (Math.random() < 0.45) {
         // he got his body in the way: the ball ricochets back off him
         var backY = -best.attackY * Math.max(8, speed * 0.55);
         b.vx = (Math.random() - 0.5) * 4;
@@ -1423,14 +1423,19 @@
         if (q.team === p.team) continue;
         if (Math.hypot(q.x - p.x, q.y - p.y) > 1.15) continue;
         if (Math.hypot(b.x - p.x, b.y - p.y) < 1.25) continue;
-        if (Math.random() < 0.8) {
+        if (Math.random() < 0.62) {
           p.slide = 0;
           m.shake = Math.min(1, m.shake + 0.25);
           m.stats.fouls[p.team]++;
           m.onEvent('foul', { team: q.team, player: q });
-          // cards: most fouls are nothing, some are yellow, and a second yellow is a red
+          // cards are rare: most fouls are nothing, a few are yellow, and a red is either a
+          // second yellow or the last man taking a man who was through on goal
           var roll = Math.random();
-          if (roll < 0.02 || (q.yellow && roll < 0.35)) {
+          var dgy = -p.attackY * (P.l / 2);
+          var lastMan = Math.abs(q.y - dgy) < 24 && m.players.every(function (z) {
+            return z.team !== p.team || z.isGK || z === p || Math.abs(z.y - dgy) >= Math.abs(q.y - dgy);
+          });
+          if ((q.yellow && roll < 0.05) || (lastMan && roll < 0.15)) {
             q.off = true; q.slide = 0; q.dive = 0; q.vx = q.vy = 0;
             q.cardShow = { color: 'red', t: 2.6 };
             m.onEvent('card', { team: q.team, player: q, color: 'red' });
@@ -1439,14 +1444,14 @@
             reshape(m, q.team);
             if (m.ctrl === q) switchPlayer(m, q);
             if (m.ctrl === q) m.ctrl = null;
-          } else if (roll < 0.34) {
+          } else if (roll < 0.13) {
             q.yellow = (q.yellow || 0) + 1;
             q.cardShow = { color: 'yellow', t: 2.2 };
             m.onEvent('card', { team: q.team, player: q, color: 'yellow' });
           }
           if (FB.Audio) FB.Audio.whistle();
           // a foul inside the box is a penalty
-          var defGoalY = -p.attackY * (P.l / 2);
+          var defGoalY = dgy;
           if (Math.abs(q.y - defGoalY) < P.boxD && Math.abs(q.x) < P.boxW / 2) {
             startPenalty(m, q.team, defGoalY);
             return;
