@@ -543,9 +543,19 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
   .setpiece-hint { top: 46px; bottom: auto; }
 }
 @media (orientation: landscape) and (max-height: 520px) {
-  .cp-pane:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; }
-  .cp-row { border-top: 0; }
-  .cp-l { width: 120px; }
+  /* one row per line: two columns forced the descriptions onto two lines */
+  .cp-pane:not([hidden]) { display: block; }
+  .cp-row { border-top: 1px solid rgba(244,241,234,.06); padding: 2px 0; gap: 10px; }
+  .cp-l { width: auto; min-width: 96px; }
+  .cp-r { font-size: .78rem; line-height: 1.22; }
+  .cp-head { margin-bottom: 6px; }
+  .cp-tabs { margin-bottom: 8px; }
+  .cp-tab { padding: 6px; }
+  .cp-actions { margin-top: 8px; }
+  .keycap { min-width: 26px; height: 26px; padding: 0 6px; font-size: .82rem; margin: 1px; }
+  /* the arrow keypad lies flat in the sheet, so the panel fits a 390px-high phone without scrolling */
+  .arrowpad { display: inline-flex; gap: 2px; }
+  .arrowpad .keycap { width: 28px; height: 26px; grid-column: auto !important; grid-row: auto !important; }
   .overlay { background: radial-gradient(40% 30% at 50% 50%, rgba(6, 8, 7, .6), rgba(6, 8, 7, 0)); }
 }
 
@@ -623,3 +633,7 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
 
 /* league crest badge in the table header */
 .brand .crest { width: 26px; height: 26px; flex: none; }
+
+.scorer-group { margin-top: 4px; }
+.scorer-group h5 { font-size: .72rem; color: var(--gold); margin: 0 0 2px; font-weight: 600; letter-spacing: .02em; }
+.scorer-group.t1 h5 { color: #9FB4D8; }

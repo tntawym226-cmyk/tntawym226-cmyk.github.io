@@ -643,9 +643,16 @@
     var line = gh > ga ? FB.t('win') : (gh === ga ? FB.t('draw') : FB.t('loss'));
     $('resLine').textContent = line;
     var st = res.stats;
-    var sc = (res.scorers || []).map(function (g) {
-      return '<div class="scorer t' + g.team + '"><b dir="ltr">' + g.minute + "'</b><span>" +
-        (g.name || '') + (g.og ? ' (' + FB.t('ownGoal') + ')' : '') + '</span></div>';
+    // scorers split by team, so the list says who scored for whom
+    var allSc = (res.scorers || []).slice().sort(function (a, b) { return a.minute - b.minute; });
+    var sc = [0, 1].map(function (t) {
+      var list = allSc.filter(function (g) { return g.team === t; });
+      if (!list.length) return '';
+      return '<div class="scorer-group t' + t + '"><h5>' + teamName(t) + '</h5>' +
+        list.map(function (g) {
+          return '<div class="scorer"><b dir="ltr">' + g.minute + "'</b><span>" +
+            (g.name || '') + (g.og ? ' (' + FB.t('ownGoal') + ')' : '') + '</span></div>';
+        }).join('') + '</div>';
     }).join('');
     $('resScorers').innerHTML = sc
       ? '<p class="mini-title">' + FB.t('scorers') + '</p>' + sc
