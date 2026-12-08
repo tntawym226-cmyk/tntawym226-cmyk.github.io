@@ -140,6 +140,8 @@
       p.x = clamp(tx, -P.w / 2 + 2, P.w / 2 - 2);
       p.y = clamp(ty, -P.l / 2 + 1, P.l / 2 - 1);
       p.vx = p.vy = 0;
+      p.celeb = null;
+      p.neutralT = 0;
       p.dir = atk < 0 ? -Math.PI / 2 : Math.PI / 2;
     }
   }
@@ -183,11 +185,27 @@
     if (m.state === 'goal') {
       m.timer -= dt;
       m.celebrate += dt;
+      var scor = m.lastScorer || null;
       for (var g = 0; g < m.players.length; g++) {
         var gp = m.players[g];
-        if (gp.team === m.lastGoalTeam) {
+        if (gp.team !== m.lastGoalTeam || gp.off) continue;
+        // the scorer slides, the rest of the side runs to him with their arms up:
+        // a goal has to look like one from the first second
+        if (!gp.celeb) gp.celeb = { type: gp === scor ? 'slide' : (gp.isGK ? 'arms' : (g % 2 ? 'jump' : 'arms')), t: 2.7 };
+        if (scor && gp !== scor) {
+          var cdx = scor.x - gp.x, cdy = scor.y - gp.y, cdd = Math.hypot(cdx, cdy) || 1;
+          if (cdd > 2.6) {
+            var step = Math.min(cdd - 2.6, 6.4 * dt);
+            gp.x += (cdx / cdd) * step; gp.y += (cdy / cdd) * step;
+            gp.dir = Math.atan2(cdy, cdx);
+            gp.celeb = { type: 'arms', t: 2.7 };
+          } else {
+            gp.dir = Math.atan2(cdy, cdx);
+            gp.celeb = { type: 'jump', t: 2.7 };
+          }
+        } else if (scor) {
+          gp.dir = Math.atan2(m.ball.y - gp.y, m.ball.x - gp.x);
           gp.x += Math.cos(gp.dir) * 0.02;
-          gp.dir += Math.sin(m.celebrate * 6 + g) * 0.05;
         }
       }
       if (m.timer <= 0) {
@@ -490,11 +508,23 @@
     var jx = inp.x, jy = inp.y;
     var mag = Math.hypot(jx, jy);
     if (mag < 0.08 && !inp.pass && !inp.tackle && !inp.shootHeld && !inp.shootPress) {
-      // hands off: the AI plays this player, so an idle match still flows
+      // hands off is a stop, not a handover: for a third of a second he brakes where he
+      // is, then the AI takes him so an idle match still flows. Before this the AI got
+      // him the instant the stick centred and he skated on for metres.
+      p.neutralT = (p.neutralT || 0) + dt;
+      if (p.neutralT < 1.2) {
+        var damp = Math.max(0, 1 - dt * 14);
+        p.vx *= damp; p.vy *= damp;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        p.run = (p.run || 0) + Math.hypot(p.vx, p.vy) * dt * 1.55;
+        clampPitch(m, p);
+        return;
+      }
       if (m.ball.owner === p) carrierMove(m, p, dt);
       else aiMove(m, p, dt, 1);
       return;
     }
+    p.neutralT = 0;
     // analog stick: how far you push is how fast you run. A light push walks the
     // ball, a full push is top speed, and the curve is shallow at the top so the
     // last part of the ring still gives finer control.
@@ -1975,6 +2005,7 @@
       og: !scorer || scorer.team !== team,
       minute: Math.max(1, Math.round(((m.half === 1 ? 0 : m.halfLen) + m.clock) / (m.halfLen * 2) * 90))
     });
+    m.lastScorer = scorer || null;
     // he celebrates his own goal: a knee slide, arms wide, or a jump
     if (scorer) {
       var celType = ['slide', 'arms', 'jump'][Math.floor(Math.random() * 3)];
