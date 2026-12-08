@@ -277,7 +277,7 @@
     // the man on the ball carries a ring at his feet, so two players in a heap still read as two
     if (m && m.ball && m.ball.owner === p) {
       g.beginPath(); g.ellipse(0, 0.1, 1.02, 0.46, 0, 0, TAU);
-      g.strokeStyle = 'rgba(255,255,255,.92)'; g.lineWidth = 0.15; g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,.62)'; g.lineWidth = 0.15; g.stroke();
     }
     var celSlide = p.celeb && p.celeb.type === 'slide';
     if (p.slide > 0 || celSlide || (p.isGK && p.dive > 0)) {
@@ -818,6 +818,48 @@
       g.drawImage(tex.canvas, 0, Math.min(s0, s1), tex.canvas.width, sh,
                   W / 2 - w / 2, top, w, Math.max(1, bot - top));
     }
+    /* the ad boards: flat colour in the texture, so here they are drawn as standing panels
+       on the goal line, with a frame and a light strip where a logo would be */
+    var boardCols = ['#123A5A', '#8C1D2E', '#1D4B2E', '#3A2C6B', '#7A5A12'];
+    var bY = gs * (L / 2 + 2.6), bd = 0;
+    for (var bx = -PW / 2 - 6; bx < PW / 2 + 6; bx += 4) {
+      var c0 = pr.pj(bx, bY, 0), c1 = pr.pj(bx + 3.7, bY, 0);
+      var c2 = pr.pj(bx + 3.7, bY, 0.95), c3 = pr.pj(bx, bY, 0.95);
+      if (!c0 || !c1 || !c2 || !c3) { bd++; continue; }
+      g.beginPath();
+      g.moveTo(c0.x, c0.y); g.lineTo(c1.x, c1.y); g.lineTo(c2.x, c2.y); g.lineTo(c3.x, c3.y);
+      g.closePath();
+      g.fillStyle = boardCols[bd % boardCols.length]; g.fill();
+      g.lineWidth = 1; g.strokeStyle = 'rgba(255,255,255,.35)'; g.stroke();
+      var ly = (c0.y + c3.y) / 2, lh = Math.max(1.5, Math.abs(c0.y - c3.y) * 0.28);
+      g.fillStyle = 'rgba(240,244,238,.55)';
+      g.fillRect(Math.min(c0.x, c1.x) + Math.abs(c1.x - c0.x) * 0.22, ly - lh / 2,
+                 Math.abs(c1.x - c0.x) * 0.56, lh);
+      bd++;
+    }
+    /* the surround behind the goal: tiers of seats instead of the texture's confetti.
+       The band runs from the edge of the track to the edge of the texture, and it is the
+       nearest ground the camera sees, so it sits at the bottom of the frame. */
+    var tA = pr.pj(0, gs * (L / 2 + 7.5), 0), tB = pr.pj(0, gs * (L / 2 + 21.5), 0);
+    if (tA && tB) {
+      var sTop = Math.min(tA.y, tB.y), sBot = Math.max(tA.y, tB.y);
+      var rows = 7;
+      for (var rr = 0; rr < rows; rr++) {
+        var ya2 = L / 2 + 7.5 + (14 * rr) / rows, yb2 = L / 2 + 7.5 + (14 * (rr + 1)) / rows;
+        var qa = pr.pj(0, gs * ya2, 0), qb = pr.pj(0, gs * yb2, 0);
+        if (!qa || !qb) continue;
+        var r0 = Math.min(qa.y, qb.y), r1 = Math.max(qa.y, qb.y);
+        g.fillStyle = rr % 2 ? '#20272a' : '#1a2124';
+        g.fillRect(0, r0, W, Math.max(1, r1 - r0));
+        var kk = (qa.k + qb.k) / 2, step = Math.max(5, 0.95 * kk);
+        for (var sxp = (rr % 2) * step * 0.5; sxp < W; sxp += step) {
+          g.fillStyle = 'rgba(196,208,200,.16)';
+          g.fillRect(sxp, r0 + (r1 - r0) * 0.4, Math.max(2, step * 0.4), Math.max(2, (r1 - r0) * 0.4));
+        }
+      }
+      g.fillStyle = 'rgba(0,0,0,.35)';
+      g.fillRect(0, sBot, W, Math.max(0, H - sBot));
+    }
     // the men, far ones first so a near man stands in front of a far one
     var list = [];
     for (i = 0; i < m.players.length; i++) {
@@ -864,7 +906,7 @@
     var gy = gs * (L / 2), netY = gy + gs * netD, i;
     g.save();
     g.lineWidth = 1.1;
-    g.strokeStyle = 'rgba(236,242,238,.40)';
+    g.strokeStyle = 'rgba(255,255,255,.62)';
     for (i = 0; i <= 12; i++) {
       var xx = -halfW + (2 * halfW * i) / 12;
       var a1 = pr.pj(xx, netY, 0), a2 = pr.pj(xx, netY, gh);
