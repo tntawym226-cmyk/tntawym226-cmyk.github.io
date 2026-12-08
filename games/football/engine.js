@@ -704,7 +704,11 @@
         if (o.shield > 0) continue;
         var facing = Math.cos(p.dir) * (b.x - p.x) + Math.sin(p.dir) * (b.y - p.y);
         // your man wins it more often than the AI does: pressing tackle should feel like it works
-        var rate = p.isGK ? 2.4 : (p.slide > 0 ? 2.6 : (facing > 0 ? (p === m.ctrl ? 2.7 : 0.75) : (p === m.ctrl ? 1.3 : 0.22)));
+        // the human's man wins it more often only while the human is actually driving him;
+        // a stationary ctrl player is no better than anyone else, and the away side is not
+        // handicapped just because its challengers are never the controlled man
+        var driven = p === m.ctrl && m.human && (Math.hypot(FB.input.x || 0, FB.input.y || 0) > 0.2 || FB.input.tackle);
+        var rate = p.isGK ? 2.4 : (p.slide > 0 ? 2.6 : (facing > 0 ? (driven ? 2.7 : 0.75) : (driven ? 1.3 : 0.22)));
         if (Math.random() < rate * dt) {
           if (p.slide > 0) { b.owner = null; b.vx = Math.cos(p.dir) * 6; b.vy = Math.sin(p.dir) * 6; b.last = p; b.lastTeam = p.team; puff(m, b.x, b.y, 4); }
           else { takeBall(m, p); wonIt(m, p); }
