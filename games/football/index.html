@@ -21,7 +21,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="../../fonts.css">
-<link rel="stylesheet" href="game.css?v=55">
+<link rel="stylesheet" href="game.css?v=56">
 </head>
 <body>
 <div class="app" id="app">
@@ -214,6 +214,18 @@
         <button type="button" class="btn-ghost" id="btnControlsPause" data-i18n="controlsBtn"></button>
         <button type="button" class="btn-ghost" id="btnRestart" data-i18n="restart"></button>
         <button type="button" class="btn-ghost" id="btnQuit" data-i18n="quit"></button>
+        <div class="cam-set" id="camSet">
+          <p class="cam-set-title" data-i18n="camTitle"></p>
+          <label class="cam-row"><span data-i18n="camType"></span>
+            <select id="camType"><option value="tv">TV</option><option value="tele">Tele Broadcast</option></select>
+          </label>
+          <label class="cam-row"><span data-i18n="camHeight"></span>
+            <input type="range" id="camHeight" min="70" max="80" step="1" value="75"><b id="camHeightV" dir="ltr">75</b>
+          </label>
+          <label class="cam-row"><span data-i18n="camZoom"></span>
+            <input type="range" id="camZoom" min="30" max="40" step="1" value="35"><b id="camZoomV" dir="ltr">35</b>
+          </label>
+        </div>
         <button type="button" class="btn-ghost" id="btnFs" data-i18n="fsOff" hidden></button>
       </div>
     </div>
@@ -313,12 +325,12 @@
 
 </div>
 
-<script src="data.js?v=43"></script>
+<script src="data.js?v=44"></script>
 <script src="audio.js?v=18"></script>
 <script src="engine.js?v=63"></script>
-<script src="render.js?v=44"></script>
+<script src="render.js?v=45"></script>
 <script src="coach.js?v=5"></script>
 <script src="market.js?v=8"></script>
-<script src="ui.js?v=55"></script>
+<script src="ui.js?v=56"></script>
 </body>
 </html>

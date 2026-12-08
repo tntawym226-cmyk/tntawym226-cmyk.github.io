@@ -166,26 +166,46 @@
 
   var vhCur = 0;
   function P0w(m) { return m.pitch ? m.pitch.w : 74; }
+  /* The camera is a setting, not a constant: the three controls are type, height and zoom.
+     DLS publishes no mapping from those numbers to metres, so the mapping below is ours,
+     anchored so the default (TV, height 75, zoom 35) is exactly the framing this build
+     shipped before, and the other values move away from it. */
+  function camSettings() {
+    var c = FB.cam || {};
+    var type = c.type === 'tele' ? 'tele' : 'tv';
+    var hgt = clamp(typeof c.height === 'number' ? c.height : 75, 70, 80);
+    var zoom = clamp(typeof c.zoom === 'number' ? c.zoom : 35, 30, 40);
+    var baseW = type === 'tele' ? 54 : 62;
+    var perZoom = type === 'tele' ? 1.2 : 1.6;
+    return { type: type, hgt: hgt, zoom: zoom, width: baseW - (zoom - 35) * perZoom,
+             lead: 4.5 + (75 - hgt) * 0.2 };
+  }
+  FB.camSettings = camSettings;
+
   function updateCamera(m, dt) {
     var aspect = W / H;
     var base = m.fmt === 11 ? 22 : 20;
     var sp0 = m.state === 'setpiece' ? m.setPiece : null;
     var atCorner = !!(sp0 && (sp0.type === 'corner' || sp0.type === 'freeKick'));
+    var cs = camSettings();
+    // a goal is its own shot: cut in on the scorer instead of drifting with the ball
+    var cut = !!(m.state === 'goal' && m.lastScorer);
+    var cutK = cut ? 1.32 : 1;
     if (aspect > 1) {
-      // landscape: fix the vertical span so you see enough pitch up and down the pitch
-      var vhT = (m.fmt === 11 ? 24 : 20) * (atCorner ? 1.4 : 1);
-      // the pitch is wider than the frame at phone size: pull back to show most of the width
-      var fitW = W / (P0w(m) * 0.84);
+      // landscape: the setting decides how many metres of pitch you see across
+      var visW = cs.width * (P0w(m) / 74) / cutK;
+      var fitW = W / visW;
+      var vhT = (visW / aspect) * (atCorner ? 1.4 : 1);
       if (!vhCur) vhCur = vhT;
       vhCur += (vhT - vhCur) * Math.min(1, dt * 3.5);
-      var vh = vhCur;
-      scale = Math.min(H / vh, fitW); viewW = W / scale;
-    } else { viewW = base; scale = W / viewW; }
+      scale = Math.min(H / vhCur, fitW); viewW = W / scale;
+    } else { viewW = base * (62 / cs.width); scale = W / viewW; }
     var P = m.pitch;
     var viewH = H / scale;
     var b = m.ball;
     var tx = b.x + b.vx * 0.14;
-    var ty = b.y + b.vy * 0.14 + (m.human ? -4.5 : 0);
+    var ty = b.y + b.vy * 0.14 + (m.human ? -cs.lead : 0);
+    if (cut) { tx = m.lastScorer.x; ty = m.lastScorer.y; }
     if (atCorner) {
       // at a set piece the ball is at the flag: pull the view towards the box so you can see the runners
       var atk0 = m.teams[sp0.team].attackY, gy0 = atk0 * (P.l / 2);
@@ -197,13 +217,15 @@
     tx = clamp(tx, -limX, limX);
     ty = clamp(ty, -limY, limY);
     if (!m._camInit) { cam.x = tx; cam.y = ty; m._camInit = true; }
-    var k = Math.min(1, dt * 4.2);
+    // a cut is a cut: it lands on the new shot in one frame, everything else drifts
+    var k = cut && !m._camCut ? 1 : Math.min(1, dt * 4.2);
+    m._camCut = cut;
     cam.x += (tx - cam.x) * k;
     cam.y += (ty - cam.y) * k;
   }
 
   FB.localDigits = localDigits;
-  FB.Renderer = { init: init, resize: resize, view: function () { return { scale: scale, width: W / scale, height: H / scale, w: W, h: H }; } };
+  FB.Renderer = { init: init, resize: resize, view: function () { return { scale: scale, width: W / scale, height: H / scale, w: W, h: H, camX: cam.x, camY: cam.y }; } };
 
   function minuteOf(m) {
     var played = ((m.half - 1) * 45) + (m.clock / m.halfLen) * 45;

@@ -8,6 +8,7 @@
     format: 11, diff: 'normal', half: 180, sound: true
   };
   var match = null, raf = 0, lastTs = 0, acc = 0, chargePct = -1;
+  var fpsBox = null, fpsAcc = 0, fpsUpd = 0, fpsRnd = 0, fpsN = 0, fpsLast = 0;
   var league = null;
 
   /* ---------------- storage ---------------- */
@@ -733,13 +734,17 @@
     var dt = Math.min(0.1, (ts - lastTs) / 1000);
     lastTs = ts;
     if (match) {
+      var tA = performance.now();
       if (!match.paused && !match.done) {
         acc += dt;
         var guard = 0;
         while (acc >= 1 / 60 && guard < 5) { FB.step(match, 1 / 60); acc -= 1 / 60; guard++; }
         if (guard >= 5) acc = 0;
       }
+      var tB = performance.now();
       FB.Renderer.frame(match, dt);
+      var tC = performance.now();
+      if (fpsBox) { fpsAcc += dt; fpsUpd += tB - tA; fpsRnd += tC - tB; fpsN++; fpsLast = dt; }
       if (FB.Coach && !match.paused) FB.Coach.update(match, dt);
       if (match.state === 'play' && !match.paused && !match.done) {
         // the running commentary: a line every few seconds while the ball is live
@@ -1065,6 +1070,32 @@
         if (c) { c.hidden = true; c.classList.remove('is-in'); }
       }
     });
+    /* camera settings: type, height and zoom, the three controls DLS exposes */
+    function loadCam() {
+      var c = { type: 'tv', height: 75, zoom: 35 };
+      try {
+        var s = JSON.parse(localStorage.getItem('fb.cam') || 'null');
+        if (s && s.type) c = { type: s.type === 'tele' ? 'tele' : 'tv',
+          height: Math.max(70, Math.min(80, +s.height || 75)),
+          zoom: Math.max(30, Math.min(40, +s.zoom || 35)) };
+      } catch (e) {}
+      FB.cam = c;
+      return c;
+    }
+    function paintCam() {
+      var c = FB.cam || loadCam();
+      if ($('camType')) $('camType').value = c.type;
+      if ($('camHeight')) { $('camHeight').value = c.height; $('camHeightV').textContent = c.height; }
+      if ($('camZoom')) { $('camZoom').value = c.zoom; $('camZoomV').textContent = c.zoom; }
+    }
+    function saveCam() { try { localStorage.setItem('fb.cam', JSON.stringify(FB.cam)); } catch (e) {} }
+    loadCam();
+    if ($('camType')) {
+      $('camType').addEventListener('change', function () { FB.cam.type = this.value === 'tele' ? 'tele' : 'tv'; saveCam(); paintCam(); });
+      $('camHeight').addEventListener('input', function () { FB.cam.height = +this.value; saveCam(); paintCam(); });
+      $('camZoom').addEventListener('input', function () { FB.cam.zoom = +this.value; saveCam(); paintCam(); });
+      paintCam();
+    }
     $('btnPause').addEventListener('click', function () {
       if (!match) return;
       match.paused = true;
@@ -1096,6 +1127,24 @@
 
   function boot() {
     load();
+    try {
+      if (new URLSearchParams(location.search).get('fps') === '1') {
+        fpsBox = document.createElement('div');
+        fpsBox.id = 'fpsBox';
+        fpsBox.setAttribute('dir', 'ltr');
+        document.body.appendChild(fpsBox);
+        // the readout is written on its own timer so a stalled loop still says so
+        setInterval(function () {
+          if (!fpsBox) return;
+          if (!fpsN) { fpsBox.textContent = 'frame -   (no frames yet)'; return; }
+          var avgMs = (fpsAcc / fpsN) * 1000;
+          fpsBox.textContent = 'frame ' + (fpsLast * 1000).toFixed(1) + ' ms   ' + (avgMs > 0 ? (1000 / avgMs).toFixed(0) : '-') + ' fps\n' +
+            'avg   ' + avgMs.toFixed(1) + ' ms over ' + fpsN + ' frames\n' +
+            'update ' + (fpsUpd / fpsN).toFixed(1) + ' ms   render ' + (fpsRnd / fpsN).toFixed(1) + ' ms';
+          fpsAcc = 0; fpsUpd = 0; fpsRnd = 0; fpsN = 0;
+        }, 250);
+      }
+    } catch (e) {}
     try {
       var q = new URLSearchParams(location.search);
       var h = parseInt(q.get('half'), 10);
