@@ -1921,6 +1921,10 @@
     else { m.stats.shots[team]++; m.stats.onTarget[team]++; }
     // the man who struck it gets the goal even if the keeper got a hand to it on the way in
     var scorer = (shot && shot.by && shot.by.team === team) ? shot.by : (m.ball.last || null);
+    // a keeper who pushes a shot into his own net has not scored: the man who struck it has
+    if (scorer && scorer.team !== team && scorer.isGK && shot && shot.by && shot.by.team === team) {
+      scorer = shot.by;
+    }
     var sName = scorer ? (scorer.name && scorer.name[FB.lang] ? scorer.name[FB.lang] : (scorer.name && scorer.name.ar) || '') : '';
     m.scorers.push({
       team: team,
