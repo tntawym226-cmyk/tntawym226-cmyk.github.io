@@ -1084,6 +1084,7 @@
           height: Math.max(70, Math.min(80, +s.height || 75)),
           zoom: Math.max(30, Math.min(40, +s.zoom || 35)) };
       } catch (e) {}
+      try { FB.autoReplay = localStorage.getItem('fb.autoreplay') !== '0'; } catch (e2) { FB.autoReplay = true; }
       FB.cam = c;
       return c;
     }
@@ -1092,6 +1093,7 @@
       if ($('camType')) $('camType').value = c.type;
       if ($('camHeight')) { $('camHeight').value = c.height; $('camHeightV').textContent = c.height; }
       if ($('camZoom')) { $('camZoom').value = c.zoom; $('camZoomV').textContent = c.zoom; }
+      if ($('autoReplay')) $('autoReplay').checked = FB.autoReplay !== false;
     }
     function saveCam() { try { localStorage.setItem('fb.cam', JSON.stringify(FB.cam)); } catch (e) {} }
     loadCam();
@@ -1099,6 +1101,10 @@
       $('camType').addEventListener('change', function () { FB.cam.type = this.value === 'tele' ? 'tele' : 'tv'; saveCam(); paintCam(); });
       $('camHeight').addEventListener('input', function () { FB.cam.height = +this.value; saveCam(); paintCam(); });
       $('camZoom').addEventListener('input', function () { FB.cam.zoom = +this.value; saveCam(); paintCam(); });
+      if ($('autoReplay')) $('autoReplay').addEventListener('change', function () {
+        FB.autoReplay = !!this.checked;
+        try { localStorage.setItem('fb.autoreplay', FB.autoReplay ? '1' : '0'); } catch (e) {}
+      });
       paintCam();
     }
     $('btnPause').addEventListener('click', function () {

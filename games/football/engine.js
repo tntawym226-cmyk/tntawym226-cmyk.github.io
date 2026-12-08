@@ -166,6 +166,7 @@
   FB.placeFormation = placeFormation;
 
   function setKickoff(m, team, instant) {
+    m.rec = { t: 0, frames: [] };
     placeFormation(m, true);
     m.ball.x = 0; m.ball.y = 0; m.ball.z = 0;
     m.ball.vx = m.ball.vy = m.ball.vz = 0;
@@ -206,6 +207,35 @@
     if (m.shake > 0) m.shake = Math.max(0, m.shake - dt * 3.2);
     if (m.flash > 0) m.flash = Math.max(0, m.flash - dt * 1.8);
 
+    /* item 6: a goal is shown again, so the last three seconds are kept while the ball is live */
+    if (!m.paused && (m.state === 'play' || m.state === 'setpiece' || m.state === 'penalty')) {
+      if (!m.rec) m.rec = { t: 0, frames: [] };
+      m.rec.t += dt;
+      if (m.rec.t >= 1 / 30) {
+        m.rec.t = 0;
+        var rc = [m.ball.x, m.ball.y, m.ball.z, m.ball.vx, m.ball.vy];
+        for (var rk = 0; rk < m.players.length; rk++) {
+          var rq = m.players[rk];
+          rc.push(rq.x, rq.y, rq.dir, rq.celeb ? 1 : 0);
+        }
+        m.rec.frames.push(rc);
+        if (m.rec.frames.length > 90) m.rec.frames.shift();
+      }
+    }
+    if (m.state === 'replay') {
+      var rv = m.replay;
+      if (!rv || !rv.frames || !rv.frames.length) { setKickoff(m, 1 - m.lastGoalTeam, false); return; }
+      rv.t += dt * 0.8;
+      var ridx = Math.min(rv.frames.length - 1, Math.floor(rv.t * 30));
+      var fr = rv.frames[ridx];
+      m.ball.x = fr[0]; m.ball.y = fr[1]; m.ball.z = fr[2]; m.ball.vx = fr[3]; m.ball.vy = fr[4];
+      for (var rj = 0; rj < m.players.length; rj++) {
+        var rpl = m.players[rj], ro = 5 + rj * 4;
+        if (ro + 2 < fr.length) { rpl.x = fr[ro]; rpl.y = fr[ro + 1]; rpl.dir = fr[ro + 2]; rpl.celeb = null; }
+      }
+      if (rv.t >= rv.dur) setKickoff(m, 1 - m.lastGoalTeam, false);
+      return;
+    }
     if (m.state === 'goal') {
       m.timer -= dt;
       m.celebrate += dt;
@@ -235,6 +265,13 @@
       if (m.timer <= 0) {
         if (m.extra && m.extraLeft <= 0) { endHalf(m); return; }
         var conceded = 1 - m.lastGoalTeam;
+        /* Auto Replay is a setting: with it off the celebration goes straight to the kickoff */
+        if (m.replay && FB.autoReplay !== false) {
+          m.state = 'replay';
+          m.replay.t = 0;
+          m.timer = 0;
+          return;
+        }
         setKickoff(m, conceded, false);
       }
       return;
@@ -899,7 +936,7 @@
       spd = 12 + rand(0, 6) + Math.min(6, speed * 0.15);
       loft = 0.5;
       m.stats.shots[p.team]++;
-      m.ball.shotInfo = { team: p.team, atGoal: true, counted: false, by: p };
+      m.ball.shotInfo = { team: p.team, atGoal: true, counted: false, by: p, from: { x: m.ball.x, y: m.ball.y } };
       if (FB.Audio && FB.Audio.crowdSwell) FB.Audio.crowdSwell(0.4);
     } else {
       var tgt = bestTarget(m, p, 0, 0, false).target;
@@ -1078,7 +1115,7 @@
     var atGoal = tGoal > 0 && Math.abs(p.x + Math.cos(a) * tGoal) < P.goalW / 2;
     // on target is an outcome, not a prediction: a shot is on target when it ends
     // in a goal or in the keeper's hands, so goals + saves always account for it
-    m.ball.shotInfo = { team: p.team, atGoal: atGoal, counted: false, by: p, t: m.elapsed };
+    m.ball.shotInfo = { team: p.team, atGoal: atGoal, counted: false, by: p, t: m.elapsed, from: { x: m.ball.x, y: m.ball.y } };
     // defenders standing in the lane throw themselves in front of the shot
     var bb = m.ball, ux = Math.cos(a), uy = Math.sin(a);
     for (var di = 0; di < m.players.length; di++) {
@@ -2057,6 +2094,20 @@
     if (scorer) {
       var celType = ['slide', 'arms', 'jump'][Math.floor(Math.random() * 3)];
       scorer.celeb = { type: celType, t: 2.6 };
+    }
+    /* item 6: keep what just happened, and play it back after the celebration */
+    var recs = (m.rec && m.rec.frames) ? m.rec.frames.slice(0) : [];
+    m.replay = null;
+    if (recs.length > 6) {
+      var peak = 0;
+      for (var fi = 0; fi < recs.length; fi++) {
+        var fsp = Math.hypot(recs[fi][3], recs[fi][4]);
+        if (fsp > peak) peak = fsp;
+      }
+      var fo = (shot && shot.from) ? shot.from : { x: recs[0][0], y: recs[0][1] };
+      var gy2 = team === 0 ? -m.pitch.l / 2 : m.pitch.l / 2;
+      m.replay = { frames: recs, t: 0, dur: recs.length / 30,
+                   dist: Math.hypot(m.ball.x - fo.x, gy2 - fo.y), speed: peak * 3.6 };
     }
     m.score[team]++;
     m.lastGoalTeam = team;

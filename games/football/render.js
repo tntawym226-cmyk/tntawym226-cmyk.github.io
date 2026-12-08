@@ -189,8 +189,9 @@
     var atCorner = !!(sp0 && (sp0.type === 'corner' || sp0.type === 'freeKick'));
     var cs = camSettings();
     // a goal is its own shot: cut in on the scorer instead of drifting with the ball
+    var rep6 = m.state === 'replay';
     var cut = !!(m.state === 'goal' && m.lastScorer);
-    var cutK = cut ? 1.32 : 1;
+    var cutK = rep6 ? 1.6 : (cut ? 1.32 : 1);
     if (aspect > 1) {
       // landscape: the setting decides how many metres of pitch you see across
       var visW = cs.width * (P0w(m) / 74) / cutK;
@@ -755,7 +756,28 @@
       g.fillRect(0, 0, W, H);
     }
     drawRadar(m);
+    drawReplayChip(m);
     updateHud(m);
+  }
+
+  /* the replay reads as its own shot: no HUD furniture, a badge and the numbers DLS shows */
+  function drawReplayChip(m) {
+    if (m.state !== 'replay' || !m.replay) return;
+    var rp = m.replay, ar = FB.lang === 'ar';
+    var label = ar ? 'إعادة' : 'REPLAY';
+    var num = Math.round(rp.dist) + ' m  ·  ' + Math.round(rp.speed) + ' km/h';
+    g.save();
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    var bw = 178, bh = 44, cx = W / 2, top = 8;
+    g.fillStyle = 'rgba(10,18,14,.80)';
+    g.fillRect(cx - bw / 2, top, bw, bh);
+    g.fillStyle = '#e3a857'; g.font = '700 14px system-ui, sans-serif';
+    g.fillText(label, cx, top + 14);
+    g.fillStyle = '#eef2ee'; g.font = '600 12px system-ui, sans-serif';
+    g.direction = 'ltr';
+    g.fillText(num, cx, top + 32);
+    g.direction = 'inherit';
+    g.restore();
   }
 
   FB.Renderer.frame = frame;
