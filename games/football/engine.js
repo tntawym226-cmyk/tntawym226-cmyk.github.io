@@ -946,7 +946,7 @@
     if (best.isGK && speed > 7 && b.vy * (-best.attackY) > 2 &&
         shot && shot.team !== best.team && shot.atGoal) {
       var skill = m.diff.gk;
-      if (Math.random() < 0.22 + skill * 0.40) {
+      if (Math.random() < 0.34 + skill * 0.48) {
         m.stats.saves[best.team]++;
         if (best.player) best.player.nSave = (best.player.nSave || 0) + 1;
         m.onEvent('save', { team: best.team, player: best });
@@ -1458,22 +1458,22 @@
     var goalY = p.attackY * (P.l / 2);
     var dGoal = Math.hypot(p.x, goalY - p.y);
     var press = pressureDist(m, p);
-    var shootRange = m.fmt === 11 ? 24 : 18;
+    var shootRange = m.fmt === 11 ? 26 : 19;
     p.think -= dt;
     p.shootCd = Math.max(0, (p.shootCd || 0) - dt);
 
     if (p.think <= 0) {
       p.think = m.diff.think * rand(0.75, 1.3);
       // he only pulls the trigger from range when he has a look at it, not every time he crosses the line
-      if (dGoal < shootRange && p.shootCd <= 0 && press > 1.6 && Math.random() < 0.6) {
-        p.shootCd = 1.6;
+      if (dGoal < shootRange && p.shootCd <= 0 && press > 1.15 && Math.random() < 1.0) {
+        p.shootCd = 1.0;
         doShoot(m, p, rand(0.5, 1), rand(-0.35, 0.35));
         return;
       }
       var farRange = shootRange + (m.fmt === 11 ? 6 : 4);
       if (dGoal < farRange && p.shootCd <= 0 &&
-          Math.random() < m.diff.shoot * 0.42 * (1 - (dGoal - shootRange) / (farRange - shootRange))) {
-        p.shootCd = 2.6;
+          Math.random() < m.diff.shoot * 0.75 * (1 - (dGoal - shootRange) / (farRange - shootRange))) {
+        p.shootCd = 2.0;
         doShoot(m, p, rand(0.45, 1), rand(-0.35, 0.35));
         return;
       }
