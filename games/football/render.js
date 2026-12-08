@@ -147,7 +147,7 @@
     var base = m.fmt === 11 ? 22 : 20;
     if (aspect > 1) {
       // landscape: fix the vertical span so you see enough pitch up and down the pitch
-      var vh = m.fmt === 11 ? 21 : 18.5;
+      var vh = m.fmt === 11 ? 24 : 20;
       scale = H / vh; viewW = W / scale;
     } else { viewW = base; scale = W / viewW; }
     var P = m.pitch;
@@ -217,7 +217,7 @@
       g.restore();
       return;
     }
-    var k = 1.0;
+    var k = 1.08;   // the figure is drawn a touch larger than the collision circle so it reads on a phone
     g.scale(k, k);
     var ph = p.run || 0;
     var amp = Math.min(1, sp / 4.2);

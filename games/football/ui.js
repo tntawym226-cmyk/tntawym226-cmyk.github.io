@@ -311,6 +311,15 @@
      audio/commentary.json exists the same line also plays as bundled audio, so the
      game is never silent and never needs the network while you play. */
   var commTimer = 0, commAudio = null, commTried = false, commLastAt = 0, commPlaying = null, commRecent = [];
+  // the commentary switch lives in the HUD and remembers the answer between matches
+  var commOn = true;
+  try { commOn = localStorage.getItem('fb.comm') !== '0'; } catch (e) { commOn = true; }
+  function paintComm() {
+    var b = $('btnComm');
+    if (!b) return;
+    b.classList.toggle('is-off', !commOn);
+    b.setAttribute('aria-pressed', commOn ? 'true' : 'false');
+  }
   function loadCommAudio() {
     if (commTried) return;
     commTried = true;
@@ -322,6 +331,7 @@
     } catch (e) { commAudio = null; }
   }
   function say(keys) {
+    if (!commOn) return;
     var el = $('comm'), tx = $('commText');
     if (!el || !tx) return;
     var pick = keys && keys.length ? keys : [keys];
@@ -773,6 +783,17 @@
     window.addEventListener('orientationchange', function () { setTimeout(updateGate, 140); });
     document.addEventListener('fullscreenchange', function () { updateGate(); });
 
+    paintComm();
+    $('btnComm').addEventListener('click', function () {
+      commOn = !commOn;
+      try { localStorage.setItem('fb.comm', commOn ? '1' : '0'); } catch (e) {}
+      paintComm();
+      if (!commOn) {
+        if (commPlaying) { try { commPlaying.pause(); } catch (e) {} commPlaying = null; }
+        var c = $('comm');
+        if (c) { c.hidden = true; c.classList.remove('is-in'); }
+      }
+    });
     $('btnPause').addEventListener('click', function () {
       if (!match) return;
       match.paused = true;

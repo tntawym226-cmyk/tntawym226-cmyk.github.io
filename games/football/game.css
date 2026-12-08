@@ -472,6 +472,8 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
 .tbtn.sm { width: 46px; height: 46px; }
 .tbtn.gold { border-color: rgba(227,168,87,.7); color: var(--gold-hi); }
 .abtn.hint-pulse { animation: hintpulse 1s ease-in-out infinite; border-color: var(--gold); }
+.icon-btn--comm.is-off { opacity: .38; }
+.icon-btn--comm.is-off::after { content: ''; position: absolute; left: 22%; right: 22%; top: 50%; height: 2px; background: currentColor; transform: rotate(-45deg); }
 @keyframes hintpulse { 0%,100% { box-shadow: 0 0 0 0 rgba(227,168,87,.6); } 50% { box-shadow: 0 0 0 10px rgba(227,168,87,0); } }
 
 .cp { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(6, 8, 7, .84); backdrop-filter: blur(6px); padding: 14px; }

@@ -11,7 +11,7 @@
   function norm(x, y) { var d = Math.hypot(x, y) || 1; return { x: x / d, y: y / d, d: d }; }
 
   FB.PITCH = {
-    11: { w: 68, l: 105, goalW: 7.32, goalD: 2.2, boxW: 40.32, boxD: 16.5, sixW: 18.32, sixD: 5.5, spot: 11, r: 9.15 },
+    11: { w: 74, l: 112, goalW: 7.32, goalD: 2.2, boxW: 42.32, boxD: 17.5, sixW: 18.32, sixD: 5.5, spot: 11, r: 9.15 },
     7: { w: 50, l: 74, goalW: 5.2, goalD: 1.8, boxW: 30, boxD: 12, sixW: 14, sixD: 4, spot: 8, r: 7 }
   };
 
