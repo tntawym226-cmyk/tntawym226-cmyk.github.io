@@ -3,6 +3,238 @@
   "note": "Articles archive. Only articles dated today or earlier appear on the site.",
   "articles": [
     {
+      "id": "roman-telescope-first-images",
+      "category": "news",
+      "date": "2026-12-08",
+      "title": {
+        "ar": "ناسا تنشر أول صور من تلسكوب رومان الجديد",
+        "en": "Nasa publishes the first images from its new Roman telescope"
+      },
+      "summary": {
+        "ar": "تلسكوب نانسي جريس رومان بعت أول صوره بعد 100 يوم من الإطلاق، ومنها بانوراما لسحابة كارينا فيها حوالي 2.5 مليون نجم.",
+        "en": "The Nancy Grace Roman telescope has sent back its first images, 100 days after launch, including a Carina Nebula panorama with about 2.5 million stars."
+      },
+      "body": {
+        "ar": [
+          "ناسا نشرت أول صور من تلسكوبها الجديد «نانسي جريس رومان»، اللي وصل لنقطة المراقبة الأولى بعد 100 يوم من إطلاقه في 30 أغسطس، ومهمته خمس سنين.",
+          "مدير ناسا جاريد إيزاكمان قال إن التلسكوب قدر يلتقط «أكتر من أي حاجة بعتناها للفضاء قبل كده»، وإن الصور فيها تفاصيل كبيرة لدرجة إن مفيش شاشة على الأرض تقدر تعرضها بالدقة الكاملة.",
+          "من الصور اللي اتنشرت بانوراما لسحابة كارينا فيها حوالي 2.5 مليون نجم، وصورة لسحابة ماجلان الكبرى اللي تبعد 163 ألف سنة ضوئية. نيكي فوكس، المسؤولة في ناسا، قالت إن الرصد خد حوالي 24 ساعة، وإن التلسكوبات القديمة كانت هتحتاج سنين تعمل نفس الحاجة.",
+          "الكاميرا واسعة المجال في التلسكوب مجال رؤيتها أكبر 100 مرة من تلسكوبي جيمس ويب وهابل، والعلماء متوقعين إنه يقدر يقيس ضوء حوالي مليار مجرة ويكتشف أكتر من 100 ألف كوكب خارج المجموعة الشمسية.",
+          "هدف المهمة إنها تفهم ليه الكون بيتمدد وتدوّر على كواكب تانية ممكن يكون فيها حياة. التلسكوب بيرصد الأشعة تحت الحمرا، اللي بتظهر الأجسام المستخبية ورا الغبار في الفضاء."
+        ],
+        "en": [
+          "Nasa has released the first images from its new Nancy Grace Roman Space Telescope, which reached its first vantage point 100 days into a five-year mission. The observatory launched on 30 August.",
+          "Nasa Administrator Jared Isaacman said the telescope can capture \"more of the universe than anything we've ever put into space before\", and that the pictures are so large in detail that no screen on Earth can show them at full resolution.",
+          "The images include a Carina Nebula panorama with about 2.5 million stars and a view of the Large Magellanic Cloud, our nearest neighbouring galaxy, 163,000 light years away. Nasa associate administrator Nicky Fox said the observation took about 24 hours, work that would have taken earlier telescopes years.",
+          "The telescope's wide field imager covers 100 times more sky than both James Webb and Hubble, according to Nasa. Scientists expect it to measure light from a billion galaxies and to find more than 100,000 planets beyond our Solar System.",
+          "The mission is built to study why the universe is expanding and to look for worlds that could hold life. Roman observes infrared light, which reveals objects hidden behind clouds of space dust."
+        ]
+      }
+    },
+    {
+      "id": "uk-under16-social-media-ban",
+      "category": "news",
+      "date": "2026-12-08",
+      "title": {
+        "ar": "بريطانيا: منع السوشيال ميديا لأقل من 16 سنة من 26 مايو",
+        "en": "UK to bar under-16s from social media from 26 May"
+      },
+      "summary": {
+        "ar": "الحكومة البريطانية أكدت إن الأطفال أقل من 16 سنة مش هيكون لهم حسابات سوشيال ميديا من الأربع 26 مايو، بس لسه مسمّتش المنصات بالاسم.",
+        "en": "The UK government has confirmed under-16s will be barred from social media accounts from Wednesday 26 May, but has not yet named the platforms that must comply."
+      },
+      "body": {
+        "ar": [
+          "الحكومة البريطانية أكدت إن الأطفال أقل من 16 سنة مش هيكون مسموح لهم بحسابات سوشيال ميديا من يوم الأربع 26 مايو.",
+          "وزارة الثقافة والإعلام والرياضة قالت إنها متوقعة إن يوتيوب وإكس وفيسبوك وإنستجرام وسناب شات وتيك توك وريديت وديسكورد وتويتش وبينترست وثريدز يكونوا داخلين في القرار، وإن حوالي 200 خدمة ممكن تنطبق عليها الشروط.",
+          "الشروط منها إن المنصة يكون عندها أكتر من مليون مستخدم شهري، أو ميزات زي التمرير اللانهائي، أو إمكانية رفع ومشاركة محتوى المستخدمين. ولو المنصة شالت الميزات دي مش هتكون مشمولة. منصات الألعاب وخدمات الموسيقى والبودكاست والنشر الإخباري والتجارة الإلكترونية مستثناة، وكذلك تطبيقات الرسايل زي واتساب وسيجنال.",
+          "الشركات هتكون مسؤولة تحدد بنفسها إذا كانت داخلة في القرار قبل آخر أبريل، وهيئة تنظيم الاتصالات Ofcom هي اللي هتراقب التنفيذ. الغرامات زي اللي في قانون السلامة الإلكترونية: لحد 18 مليون جنيه إسترليني أو 10% من الإيرادات العالمية، وممكن توصل لحجب الموقع في بريطانيا.",
+          "الأهل والأطفال مش هيتعاقبوا ومش هيتسجل عليهم حاجة لو طفل أقل من 16 سنة فضل على السوشيال ميديا. الحكومة قالت إن تفاصيل زيادة هتتعلن السنة الجاية، منها حظر ليلي افتراضي لحسابات 16 و17 سنة، وإن المنصات هيكون عليها واجب قانوني تراقب محاولات الأطفال استخدام VPN."
+        ],
+        "en": [
+          "Children under 16 in the UK will be barred from having social media accounts from Wednesday 26 May, the government has confirmed.",
+          "The Department for Culture, Media and Sport says it expects YouTube, X, Facebook, Instagram, Snapchat, TikTok, Reddit, Discord, Twitch, Pinterest and Threads to be covered. It estimates around 200 services in total could meet its criteria.",
+          "The criteria include more than one million monthly active users, features such as infinite scroll, or the ability to upload and share user-generated content. Services that remove those features fall outside the ban. Gaming platforms, music and podcast streamers, news publishers and e-commerce sites are exempt, and messaging apps such as WhatsApp and Signal are not in scope.",
+          "Ministers have not named the platforms. Companies must work out themselves whether they fall in scope by the end of April, and the regulator Ofcom will oversee the ban. Penalties mirror the Online Safety Act: fines of up to £18m or 10% of global revenue, and the power to block a site in the UK.",
+          "Parents and children will not be penalised or get a criminal record if an under-16 stays on social media. The government says further rules will be announced next year, likely including age gates for messaging on gaming platforms and a default overnight curfew for 16 and 17-year-olds. Platforms will also have a legal duty to watch for children using VPNs to get around the ban."
+        ]
+      }
+    },
+    {
+      "id": "tesla-spacex-merger-called-off",
+      "category": "news",
+      "date": "2026-12-08",
+      "title": {
+        "ar": "تسلا وسبيس إكس يوقفوا محادثات الاندماج",
+        "en": "Tesla and SpaceX call off talks over a merger"
+      },
+      "summary": {
+        "ar": "الشركتين اللي بيقودهم إيلون ماسك قالوا إنهم مش قادرين يتفقوا على شروط الصفقة، ومنها التقييم، وسهم تسلا نزل 11.8%.",
+        "en": "The two companies led by Elon Musk said they could not agree terms, including on valuation. Tesla shares fell 11.8%."
+      },
+      "body": {
+        "ar": [
+          "تسلا وسبيس إكس، والاتنين بيقودهم إيلون ماسك، أوقفوا محادثات الاندماج بعد ما فشلوا يتفقوا على شروط الصفقة.",
+          "ماسك كان قال في أكتوبر إن الشركتين عملوا لجان خاصة تدرس الدمج. ويوم الاثنين الشركتين أعلنوا إنهم «مش قادرين يوصلوا لاتفاق على الشروط، ومنها التقييم».",
+          "الاندماج كان هيكون واحد من أكبر الاندماجات في التاريخ، لأن قيمة كل شركة من الاتنين أكتر من تريليون دولار. بعد الإعلان سهم تسلا نزل 11.8%، وسهم سبيس إكس فتح أعلى وبعدين نزل.",
+          "ماسك، اللي هو أكبر مساهم في الشركتين، كان قال قبل كده إنه مش مشارك في المناقشات لأنه «طرف متعارض»، ووصّف الكلام عن الدمج بأنه زي «الرقص في أرض مليانة ألغام».",
+          "محللين قالوا إن الصفقة منطقية على الورق بس معقدة جدًا، وإن الاتفاق على السعر كان دايمًا هيبقى صعب. جيل لوريا من شركة DA Davidson قال إن المبادرة جت من سبيس إكس، وإن لجنة تسلا اللي بتتفاوض قدرت ترفض الدمج عشان تركز على شغلها الحالي."
+        ],
+        "en": [
+          "Tesla and SpaceX, both led by Elon Musk, have ended merger talks after failing to agree terms for a deal.",
+          "Musk said in October that the two firms had set up special committees to explore a tie-up. On Monday the companies said they \"have been unable to reach agreement on the terms, including among other things, with respect to valuation\".",
+          "A combination would have been one of the largest mergers in history, with each company worth more than $1 trillion. Tesla's share price fell 11.8% after the announcement. SpaceX's shares opened higher and then fell back.",
+          "Musk, the biggest shareholder in both companies, had said he was not involved in the discussions because he is a \"conflicted party\", describing comment on a possible deal as like \"tap dancing through a minefield\".",
+          "Analysts said a deal made sense on paper but would be complex, and that agreeing a price was always going to be hard. Gil Luria of DA Davidson said the initiative came from SpaceX, and that Tesla's negotiating committee was able to reject it and focus on its existing business."
+        ]
+      }
+    },
+    {
+      "id": "australia-spy-arrest-china",
+      "category": "world",
+      "date": "2026-12-08",
+      "title": {
+        "ar": "أستراليا: القبض على محاسب متهم بالتجسس لصالح الصين",
+        "en": "Australia arrests accountant accused of spying for China"
+      },
+      "summary": {
+        "ar": "الشرطة الأسترالية قالت إن الرجل، 40 سنة، متهم بجمع معلومات عن ناشط من هونج كونج وعن شخصيات دينية ورسمية، ومتوقع يتهم بجرائم تدخل أجنبي.",
+        "en": "Australian police say the 40-year-old is accused of gathering information on a Hong Kong activist and on religious and official figures, and is expected to be charged with foreign interference."
+      },
+      "body": {
+        "ar": [
+          "الشرطة الأسترالية قبضت على محاسب مواطن أسترالي عنده 40 سنة في وسط سيدني يوم التلات، على خلفية الاشتباه في تجسسه لصالح الصين، ومتوقع إنه يتهم بجرائم تدخل أجنبي.",
+          "نائبة المفوض في الشرطة الفيدرالية هيلدا سيريك قالت للصحفيين إن الرجل، حسب التحقيق، «رتب تواصل بنفسه» مع وزارة أمن الدولة الصينية، وإنه يعتقد إنه جمع ملفات عن شخصيات منها قادة دينيين ومسؤولين حكوميين باستخدام معلومات متاحة للعامة.",
+          "سيريك قالت إن المعلومات اللي اتجمعت عن ناشط ديمقراطي من هونج كونج شملت عناوينه ومهنته وتفاصيل حساباته البنكية وأصوله ومعارفه، وإن التحقيق بدأ في أغسطس 2025 ومفيش تهديد للأشخاص اللي اتجمعت عنهم المعلومات.",
+          "المسؤولة الأسترالية رفضت التعليق على دوافع الرجل أو أي مقابل مادي، وقالت إنه الشخص الوحيد المتهم في القضية دي، وإن التحقيق لسه مكمل.",
+          "القضية واحدة من حالات مشابهة في أستراليا في السنين الأخيرة. تلات مواطنين صينيين اتقبض عليهم واتهموا في كانبيرا من السنة اللي فاتت بجمع معلومات عن جماعة بوذية محظورة في الصين، ورجل أعمال أسترالي اتأدب في مارس بتهمة التدخل الأجنبي المتهور."
+        ],
+        "en": [
+          "Australian police have arrested a 40-year-old Australian citizen in central Sydney on suspicion of spying for China. He is expected to be charged with foreign interference offences.",
+          "Hilda Sirec, federal police deputy commissioner for national security, told reporters the man had \"proactively arranged contact\" with China's Ministry of State Security. Police believe he compiled dossiers on targets including religious leaders, Australian high office holders and other government officials, using open-source material.",
+          "Sirec said the information gathered on a Hong Kong pro-democracy activist included addresses, occupation, bank details, assets and associates. The investigation began in August 2025, she said, and there was no threat to the people whose details were compiled.",
+          "She declined to comment on his motives or on any payment, and said he was the only person accused of foreign interference in the case.",
+          "The arrest follows other recent cases in Australia. Three Chinese nationals have been arrested and charged in Canberra since last year over allegedly collecting information about the Buddhist group Guan Yin Citta, which is banned in China, and an Australian businessman was found guilty in March of reckless foreign interference."
+        ]
+      }
+    },
+    {
+      "id": "brazil-largest-marine-forest",
+      "category": "world",
+      "date": "2026-12-08",
+      "title": {
+        "ar": "علماء برازيليون يرصدون أكبر غابة بحرية استوائية في العالم",
+        "en": "Brazilian scientists map what they call the world's largest tropical marine forest"
+      },
+      "summary": {
+        "ar": "دراسة في مجلة Current Biology قالت إن الغابة بتمتد على 14,500 كيلومتر مربع على الأقل قبالة سواحل البرازيل، وممكن تكون أكبر من كده.",
+        "en": "A study in Current Biology says the forest covers at least 14,500 sq km off Brazil's coast, and could be larger still."
+      },
+      "body": {
+        "ar": [
+          "علماء في البرازيل رسموا خريطة لأكبر غابة بحرية استوائية في العالم حسب وصفهم، ومساحتها 14,500 كيلومتر مربع على الأقل قبالة الساحل.",
+          "الدراسة اتنشرت يوم الاثنين في مجلة Current Biology، وقالت إن المساحة حوالي 19 ضعف مساحة مدينة نيويورك، وهي في المياه قبالة سواحل جنوب باهيا وشمال إسبيريتو سانتو.",
+          "الفريق، من جامعة ريو دي جانيرو الفيدرالية والجامعة الكاثوليكية في ريو وجامعة إسبيريتو سانتو الفيدرالية، خد حوالي عشر سنين يرسم الخريطة. والعلماء قالوا إن الغابة ممكن توصل 20,000 كيلومتر مربع، لأن حدودها الشمالية لسه ما اترسمتش بالكامل.",
+          "رودريجو مورا، أستاذ الأحياء البحرية ومنسق الدراسة، قال إن الغابة بتلعب دور مهم في امتصاص الكربون، وإن لازم نعرف الأنظمة اللي بتشيل الكربون الناتج من انبعاثات البشر ونحميها.",
+          "الدراسة بتوسع المعرفة اللي كانت مركزة على غابات الكيلب في المياه الباردة والمعتدلة، وبتيجي بعد عشر سنين من وصف العلماء لشعاب الأمازون البحرية قبالة الساحل الشمالي للبرازيل."
+        ],
+        "en": [
+          "Brazilian scientists have mapped what they say is the world's largest tropical marine forest, an underwater ecosystem covering at least 14,500 sq km (5,598 sq miles) off the country's coast.",
+          "The study, published on Monday in the journal Current Biology, found an area about 19 times the size of New York City, off southern Bahia and northern Espirito Santo states.",
+          "Researchers from the Federal University of Rio de Janeiro, PUC-Rio and the Federal University of Espirito Santo took nearly a decade to map the ecosystem. They say it could reach 20,000 sq km, because its northern limits have not been fully mapped.",
+          "Rodrigo Moura, a marine biology professor who coordinated the study, said the forest plays a vital role in capturing carbon emissions. \"It is essential that we identify the systems that play the role of removing the carbon generated by human emissions, and that we protect these systems,\" he said.",
+          "The work widens knowledge that had been concentrated on kelp forests in temperate and cold waters. It comes a decade after Brazilian scientists described the Amazon reef system off the country's northern coast."
+        ]
+      }
+    },
+    {
+      "id": "liverpool-bezos-stake-approved",
+      "category": "sport",
+      "date": "2026-12-08",
+      "title": {
+        "ar": "موافقة رسمية على شراء تحالف بيزوس حصة في ليفربول",
+        "en": "Bezos consortium wins approval to buy a stake in Liverpool"
+      },
+      "summary": {
+        "ar": "الهيئة المستقلة لكرة القدم والدوري الإنجليزي وافقوا على استثمار 1892 هولدنجز اللي بيملك حوالي 38% من النادي، والصفقة بتقيّم النادي بين 5 و6 مليار جنيه إسترليني.",
+        "en": "The Independent Football Regulator and the Premier League approved 1892 Holdings' investment of about 38% in the club, in a deal valuing Liverpool at between £5bn and £6bn."
+      },
+      "body": {
+        "ar": [
+          "تحالف بيضم مؤسس أمازون جيف بيزوس أخد موافقة الجهات الرقابية يشتري حوالي 40% من ليفربول من ملاكه Fenway Sports Group. الاتفاق كان اتعلن في أغسطس واتختم دلوقتي.",
+          "الهيئة المستقلة لكرة القدم والدوري الإنجليزي ودوري السوبر للسيدات وافقوا على استثمار شركة 1892 هولدنجز، اللي بيديها حوالي 38% من النادي.",
+          "الصفقة بتقيّم النادي بين 5 و6 مليار جنيه إسترليني، وFSG هتفضل الأغلبية ومسيطرة على الإدارة. في خيار إن المجموعة تشتري حصة مسيطرة خلال 12 شهر، بس من غير التزام رسمي بده.",
+          "1892 هولدنجز — الاسم من سنة تأسيس النادي — فيها بيزوس وإدواردو سافيرين الشريك المؤسس لفيسبوك، وبيقودها رجل الأعمال أميت بهاتيا اللي هيبقى نائب رئيس النادي وينضم لمجلس إدارة موسع.",
+          "بهاتيا قال إن الموافقات خطوة مهمة وإنهم مبسوطين بالخطوة الجديدة في الشراكة مع النادي، ورئيس FSG مايك جوردون قال إنهم مبسوطين يرحبوا بأميت والمجموعة كشركاء في ليفربول."
+        ],
+        "en": [
+          "A consortium including Amazon founder Jeff Bezos has been approved by regulators to buy close to 40% of Liverpool from owners Fenway Sports Group. An agreement was announced in August and has now been rubber-stamped.",
+          "The Independent Football Regulator, the Premier League and the Women's Super League approved 1892 Holdings' investment, which gives it about 38% of the club.",
+          "The deal is understood to value Liverpool between £5bn and £6bn. FSG keeps majority ownership and control of operations, and the group has an option to buy a controlling stake within 12 months, without a formal commitment to do so.",
+          "1892 Holdings, named after the year Liverpool was founded, includes Bezos and billionaire Facebook co-founder Eduardo Saverin, and is led by British-Indian businessman Amit Bhatia, who is set to become vice-chairman and join an expanded board.",
+          "Bhatia called the approvals an important milestone, and FSG president Mike Gordon said the club was pleased to formally welcome Amit and the consortium as partners."
+        ]
+      }
+    },
+    {
+      "id": "fa-cup-third-round-draw",
+      "category": "sport",
+      "date": "2026-12-08",
+      "title": {
+        "ar": "كأس الاتحاد: مان يونايتد خارج الديار أمام تشيلسي في الدور التالت",
+        "en": "FA Cup: Manchester United drawn away to Chelsea in the third round"
+      },
+      "summary": {
+        "ar": "القرعة وقّعت يونايتد مع تشيلسي في واحدة من ست مواجهات بين فرق البريميرليج، وحامل اللقب مان سيتي هيلعب خارج الديار مع إكسيتر من الدرجة الرابعة.",
+        "en": "United meet Chelsea in one of six all-Premier League ties, while holders Manchester City travel to League Two Exeter City."
+      },
+      "body": {
+        "ar": [
+          "مانشستر يونايتد هيلعب خارج الديار أمام تشيلسي في الدور التالت لكأس الاتحاد الإنجليزي، في واحدة من ست مواجهات بين فرق البريميرليج.",
+          "المباراة هتشوف المدرب ماوريسيو بوكيتينو راجع ستامفورد بريدج أول مرة بعد ما ساب تشيلسي في مايو 2024.",
+          "حامل اللقب مانشستر سيتي هيلعب خارج الديار مع إكسيتر سيتي من الدرجة الرابعة، وآرسنال صاحب الـ14 لقب هيروح برادفورد سيتي من الدرجة التالتة. نوتنجهام فورست هيستضيف ليفربول، وبلاكبيرن روفرز من التشامبيونشيب هيلاقي نيوكاسل في إيوود بارك، وتوتنهام هيلعب خارج الديار مع مانسفيلد تاون من الدرجة الأولى.",
+          "بارو من الدوري الوطني هيلعب خارج الديار مع كوفنتري سيتي بطل 1987، وجيزلي من الدرجة السابعة هيروح كرو ألكسندرا لو عدى نوتس كاونتي في الدور التاني. سندرلاند هيستضيف ميدلسبره، وفي مواجهة ويلزية خالصة نيوبورت كاونتي في البيت مع سوانزي سيتي.",
+          "مباريات الدور التالت هتتلعب حوالي ويك إند 9 يناير."
+        ],
+        "en": [
+          "Manchester United have been drawn away to Chelsea in the third round of the FA Cup, one of six all-Premier League ties.",
+          "The match takes United boss Mauricio Pochettino back to Stamford Bridge for the first time since he left Chelsea in May 2024.",
+          "Holders Manchester City face a trip to League Two Exeter City, while record 14-time winners Arsenal go to third-tier Bradford City. Nottingham Forest host Liverpool, Championship side Blackburn Rovers meet Newcastle United at Ewood Park, and Tottenham travel to League One Mansfield Town.",
+          "Non-league Barrow, seventh in the National League, were drawn away to 1987 winners Coventry City. Seventh-tier Guiseley go to Crewe Alexandra if they beat Notts County in their second-round tie. Sunderland host Middlesbrough, and Newport County are at home to Swansea City in an all-Welsh tie.",
+          "The third-round ties will be played around the weekend of 9 January."
+        ]
+      }
+    },
+    {
+      "id": "fury-joshua-fight-week",
+      "category": "sport",
+      "date": "2026-12-08",
+      "title": {
+        "ar": "فيوري وجوشوا: المباراة اللي مستنياها بريطانيا من عشر سنين",
+        "en": "Fury and Joshua finally meet in Cardiff after a decade of waiting"
+      },
+      "summary": {
+        "ar": "تايسون فيوري وأنتوني جوشوا هيتلاقوا في استاد برينسيباليتي في كارديف فجر السبت 12 ديسمبر، وأكتر من 70 ألف متفرج متوقعين.",
+        "en": "Tyson Fury and Anthony Joshua meet at Cardiff's Principality Stadium in the early hours of Saturday 12 December, with more than 70,000 fans expected."
+      },
+      "body": {
+        "ar": [
+          "تايسون فيوري وأنتوني جوشوا هيتلاقوا أخيرًا في واحدة من أكبر مباريات الملاكمة في تاريخ بريطانيا، في استاد برينسيباليتي في كارديف فجر السبت 12 ديسمبر.",
+          "الاتنين سيطروا على الوزن الثقيل في بريطانيا معظم العشر سنين اللي فاتوا، كسبوا ألقاب عالمية وملّوا استادات، بس عمرهم ما اتلاقوا كمحترفين.",
+          "فيوري عنده 38 سنة وسجله 36 فوز، منهم 25 بالضربة القاضية، وخسارتين وتعادل. جوشوا عنده 37 سنة وسجله 30 فوز، منهم 27 بالضربة القاضية، وأربع خساير.",
+          "أكتر من 70 ألف متفرج متوقعين في كارديف، والمباراة هتتذاع عالميًا على نيتفليكس. البث النصي على بي بي سي سبورت هيبدأ حوالي الساعة 23:00 بتوقيت جرينتش يوم الجمعة 11 ديسمبر.",
+          "المباراة جاية بعد سنين من التحديات والتصريحات والمفاوضات اللي فشلت، وفي ناس شايفة إنها كان لازم تحصل من خمس سنين وقت ما الاتنين كانوا في القمة."
+        ],
+        "en": [
+          "Tyson Fury and Anthony Joshua will finally meet in one of the biggest fights in British boxing history, at Cardiff's Principality Stadium in the early hours of Saturday 12 December.",
+          "The two heavyweights have dominated the British scene for much of the past decade, winning world titles and selling out stadiums, but they have never fought each other as professionals.",
+          "Fury, 38, has 36 wins, 25 of them by knockout, two defeats and one draw. Joshua, 37, has 30 wins, 27 by knockout, and four defeats.",
+          "More than 70,000 fans are expected in Cardiff, and the fight will be shown globally on Netflix. BBC Sport's live text commentary starts at about 23:00 GMT on Friday 11 December.",
+          "The fight comes after years of call-outs, failed negotiations and moments when it seemed it would never happen. Some argue it should have been made five years ago, when both men were at their peak."
+        ]
+      }
+    },
+    {
       "id": "mh370-search-resumes",
       "category": "world",
       "date": "2026-12-07",
