@@ -1,0 +1,945 @@
+[
+ {
+  "club": "Abou Qir",
+  "template": null,
+  "source": null,
+  "players": []
+ },
+ {
+  "club": "Al Ahly",
+  "template": "Template:Al Ahly SC squad",
+  "source": "https://en.wikipedia.org/wiki/Template:Al_Ahly_SC_squad",
+  "players": [
+   {
+    "no": 1,
+    "name": "Mohamed El Shenawy"
+   },
+   {
+    "no": 2,
+    "name": "Yassin Marei"
+   },
+   {
+    "no": 3,
+    "name": "Achraf Dari"
+   },
+   {
+    "no": 4,
+    "name": "Ahmed Eid (footballer)"
+   },
+   {
+    "no": 5,
+    "name": "Hady Reyad"
+   },
+   {
+    "no": 6,
+    "name": "Yasser Ibrahim"
+   },
+   {
+    "no": 7,
+    "name": "Taher Mohamed"
+   },
+   {
+    "no": 8,
+    "name": "Ahmed Reda Hashem"
+   },
+   {
+    "no": 9,
+    "name": "Soufiane Benjdida"
+   },
+   {
+    "no": 10,
+    "name": "Monsef Bakrar"
+   },
+   {
+    "no": 11,
+    "name": "Karim El Debes"
+   },
+   {
+    "no": 12,
+    "name": "Akram Tawfik"
+   },
+   {
+    "no": 13,
+    "name": "Marwan Attia"
+   },
+   {
+    "no": 14,
+    "name": "Hussein El Shahat"
+   },
+   {
+    "no": 15,
+    "name": "Omar El Saaiy"
+   },
+   {
+    "no": 17,
+    "name": "Achraf Bencharki"
+   },
+   {
+    "no": 18,
+    "name": "Omar Moawad"
+   },
+   {
+    "no": 19,
+    "name": "Mohamed Magdy"
+   },
+   {
+    "no": 21,
+    "name": "Ali Mahmoud (footballer)"
+   },
+   {
+    "no": 22,
+    "name": "Emam Ashour"
+   },
+   {
+    "no": 24,
+    "name": "Tawfik Mohamed"
+   },
+   {
+    "no": 25,
+    "name": "Zizo"
+   },
+   {
+    "no": 26,
+    "name": "Amr El Gazar"
+   },
+   {
+    "no": 27,
+    "name": "Aqtay Abdallah"
+   },
+   {
+    "no": 28,
+    "name": "Karim Fouad"
+   },
+   {
+    "no": 29,
+    "name": "Reda Slim"
+   },
+   {
+    "no": 30,
+    "name": "Mohamed Hany"
+   },
+   {
+    "no": 31,
+    "name": "Mostafa Shobeir"
+   },
+   {
+    "no": 32,
+    "name": "Mohamed Raafat"
+   },
+   {
+    "no": 33,
+    "name": "Hamza Alaa"
+   },
+   {
+    "no": 35,
+    "name": "Ahmed Khaled"
+   },
+   {
+    "no": 36,
+    "name": "Ahmed Nabil Koka"
+   },
+   {
+    "no": 38,
+    "name": "Mohamed Abdallah El Hadad"
+   },
+   {
+    "no": 39,
+    "name": "Mahmoud Salah (footballer, born 2007)"
+   }
+  ]
+ },
+ {
+  "club": "Al Mokawloon Al Arab",
+  "template": null,
+  "source": null,
+  "players": []
+ },
+ {
+  "club": "Asyut Petroleum",
+  "template": null,
+  "source": null,
+  "players": []
+ },
+ {
+  "club": "Ceramica Cleopatra",
+  "template": null,
+  "source": null,
+  "players": []
+ },
+ {
+  "club": "El Sharkia Enppi",
+  "template": null,
+  "source": null,
+  "players": []
+ },
+ {
+  "club": "El Qanah",
+  "template": null,
+  "source": null,
+  "players": []
+ },
+ {
+  "club": "Ghazl El Mahalla",
+  "template": null,
+  "source": null,
+  "players": []
+ },
+ {
+  "club": "El Gouna",
+  "template": "Template:El Gouna FC squad",
+  "source": "https://en.wikipedia.org/wiki/Template:El_Gouna_FC_squad",
+  "players": [
+   {
+    "no": 1,
+    "name": "Mahmoud El Gharabawy"
+   },
+   {
+    "no": 2,
+    "name": "Islam Gaber (footballer, born 1995)"
+   },
+   {
+    "no": 3,
+    "name": "Khaled Sobhi"
+   },
+   {
+    "no": 4,
+    "name": "Ahmed Said (footballer)"
+   },
+   {
+    "no": 5,
+    "name": "Louay Wael"
+   },
+   {
+    "no": 7,
+    "name": "Mahmoud Shabrawy"
+   },
+   {
+    "no": 8,
+    "name": "Ousseynou Boye"
+   },
+   {
+    "no": 9,
+    "name": "Ahmed Hassan Mekky"
+   },
+   {
+    "no": 10,
+    "name": "Islam Roshdi"
+   },
+   {
+    "no": 11,
+    "name": "Hossam Zein"
+   },
+   {
+    "no": 12,
+    "name": "Ahmed Ali (footballer, born 1988)"
+   },
+   {
+    "no": 13,
+    "name": "Jonathan Ngwem"
+   },
+   {
+    "no": 14,
+    "name": "Ahmed Eid Abdel Malek"
+   },
+   {
+    "no": 15,
+    "name": "Gedo (footballer)"
+   },
+   {
+    "no": 16,
+    "name": "Sherif Dabo"
+   },
+   {
+    "no": 17,
+    "name": "Mohamed Nadi"
+   },
+   {
+    "no": 18,
+    "name": "Ahmed Magdy (footballer, born 1989)"
+   },
+   {
+    "no": 19,
+    "name": "Mohamed Abdel Gawad"
+   },
+   {
+    "no": 20,
+    "name": "Ahmed El Alfi"
+   },
+   {
+    "no": 22,
+    "name": "Mohamed Mohsen Leila"
+   },
+   {
+    "no": 23,
+    "name": "Mohamed Alaa"
+   },
+   {
+    "no": 25,
+    "name": "Gatoch Panom"
+   },
+   {
+    "no": 27,
+    "name": "Islam Abdel Naim"
+   },
+   {
+    "no": 28,
+    "name": "Serge Arnaud Aka"
+   },
+   {
+    "no": 29,
+    "name": "Salah Khattab"
+   },
+   {
+    "no": 31,
+    "name": "Akram Tawfik"
+   },
+   {
+    "no": 33,
+    "name": "Amr Saadawy"
+   },
+   {
+    "no": 34,
+    "name": "Ahmed Abaza"
+   },
+   {
+    "no": 39,
+    "name": "Ahmed Yasser Rayyan"
+   },
+   {
+    "no": 42,
+    "name": "Mahmoud El Gazzar"
+   },
+   {
+    "no": 70,
+    "name": "Ahmed Hamdy (footballer)"
+   },
+   {
+    "no": 99,
+    "name": "Omar Radwan"
+   }
+  ]
+ },
+ {
+  "club": "Al Ittihad",
+  "template": "Template:Al-Ittihad squad",
+  "source": "https://en.wikipedia.org/wiki/Template:Al-Ittihad_squad",
+  "players": [
+   {
+    "no": 1,
+    "name": "Predrag Rajković"
+   },
+   {
+    "no": 2,
+    "name": "Danilo Pereira"
+   },
+   {
+    "no": 4,
+    "name": "Jan-Carlo Simić"
+   },
+   {
+    "no": 5,
+    "name": "Richard Ríos"
+   },
+   {
+    "no": 6,
+    "name": "Saad Al-Mousa"
+   },
+   {
+    "no": 7,
+    "name": "Roger Fernandes"
+   },
+   {
+    "no": 8,
+    "name": "Mukhtar Ali"
+   },
+   {
+    "no": 9,
+    "name": "George Ilenikhena"
+   },
+   {
+    "no": 10,
+    "name": "Houssem Aouar"
+   },
+   {
+    "no": 11,
+    "name": "Saleh Al-Shehri"
+   },
+   {
+    "no": 13,
+    "name": "Muhannad Al-Shanqeeti"
+   },
+   {
+    "no": 15,
+    "name": "Hassan Kadesh"
+   },
+   {
+    "no": 17,
+    "name": "Mahamadou Doumbia"
+   },
+   {
+    "no": 20,
+    "name": "Ahmed Sharahili"
+   },
+   {
+    "no": 21,
+    "name": "Youssef En-Nesyri"
+   },
+   {
+    "no": 22,
+    "name": "Marwan Al-Sahafi"
+   },
+   {
+    "no": 23,
+    "name": "Nawaf Al-Jadaani"
+   },
+   {
+    "no": 25,
+    "name": "Faris Abdi"
+   },
+   {
+    "no": 27,
+    "name": "Ahmed Al-Ghamdi (footballer)"
+   },
+   {
+    "no": 29,
+    "name": "Farhah Al-Shamrani"
+   },
+   {
+    "no": 30,
+    "name": "Dion Lopy"
+   },
+   {
+    "no": 32,
+    "name": "Ahmed Al-Julaydan"
+   },
+   {
+    "no": 34,
+    "name": "Steven Bergwijn"
+   },
+   {
+    "no": 42,
+    "name": "Muath Faqeehi"
+   },
+   {
+    "no": 50,
+    "name": "Mohammed Al-Absi"
+   },
+   {
+    "no": 60,
+    "name": "Rakan Kaabi"
+   },
+   {
+    "no": 66,
+    "name": "Mohammed Barnawi"
+   },
+   {
+    "no": 80,
+    "name": "Hamed Al-Ghamdi"
+   },
+   {
+    "no": 87,
+    "name": "Yaseen Al-Jaber"
+   },
+   {
+    "no": 88,
+    "name": "Osama Al-Mermesh"
+   },
+   {
+    "no": 90,
+    "name": "Talal Haji"
+   }
+  ]
+ },
+ {
+  "club": "Al Masry",
+  "template": null,
+  "source": null,
+  "players": []
+ },
+ {
+  "club": "Modern Sport",
+  "template": "Template:Modern Sport FC squad",
+  "source": "https://en.wikipedia.org/wiki/Template:Modern_Sport_FC_squad",
+  "players": [
+   {
+    "no": 1,
+    "name": "Mahmoud Hamdy (footballer, born 1993)"
+   },
+   {
+    "no": 2,
+    "name": "Basem Ali"
+   },
+   {
+    "no": 3,
+    "name": "Hadji Barry"
+   },
+   {
+    "no": 4,
+    "name": "Mahmoud Rizk"
+   },
+   {
+    "no": 6,
+    "name": "Ali El Fil"
+   },
+   {
+    "no": 7,
+    "name": "Amr El Sisi"
+   },
+   {
+    "no": 9,
+    "name": "Marwan Mohsen"
+   },
+   {
+    "no": 11,
+    "name": "Tarek Taha"
+   },
+   {
+    "no": 12,
+    "name": "Mohamed Nosseir"
+   },
+   {
+    "no": 13,
+    "name": "Jonathan Ngwem"
+   },
+   {
+    "no": 14,
+    "name": "Mohamed Mahmoud (footballer, born 1998)"
+   },
+   {
+    "no": 15,
+    "name": "Abdallah Mohamed (footballer)"
+   },
+   {
+    "no": 17,
+    "name": "Mohamed Farouk (footballer, born 1989)"
+   },
+   {
+    "no": 19,
+    "name": "Ali Zazaa"
+   },
+   {
+    "no": 21,
+    "name": "Mahmoud Shaaban"
+   },
+   {
+    "no": 22,
+    "name": "Abdelkabir El Ouadi"
+   },
+   {
+    "no": 23,
+    "name": "Ahmed Yehia"
+   },
+   {
+    "no": 24,
+    "name": "Khaled Reda"
+   },
+   {
+    "no": 25,
+    "name": "Mohamed Tarek (footballer)"
+   },
+   {
+    "no": 26,
+    "name": "Mohamed Rabia (footballer, born 1996)"
+   },
+   {
+    "no": 27,
+    "name": "Ghanam Mohamed"
+   },
+   {
+    "no": 28,
+    "name": "Mohamed Sadek (footballer, born 1997)"
+   },
+   {
+    "no": 29,
+    "name": "Hesham Balaha"
+   },
+   {
+    "no": 30,
+    "name": "Ahmed Atef (footballer, born 1998)"
+   },
+   {
+    "no": 31,
+    "name": "Bello Martins"
+   },
+   {
+    "no": 32,
+    "name": "Abdelrahaman Mano"
+   },
+   {
+    "no": 34,
+    "name": "Ahmed Khaled"
+   },
+   {
+    "no": 36,
+    "name": "Ali Yasser (footballer)"
+   },
+   {
+    "no": 37,
+    "name": "Abdelrahman Rashdan"
+   },
+   {
+    "no": 38,
+    "name": "Arnold Eba"
+   },
+   {
+    "no": 39,
+    "name": "Mohamed Zaalouk"
+   },
+   {
+    "no": 40,
+    "name": "Omar Feshawy"
+   }
+  ]
+ },
+ {
+  "club": "National Bank of Egypt",
+  "template": null,
+  "source": null,
+  "players": []
+ },
+ {
+  "club": "Montakhab El Suez Petrojet",
+  "template": null,
+  "source": null,
+  "players": []
+ },
+ {
+  "club": "Pyramids",
+  "template": "Template:Pyramids FC squad",
+  "source": "https://en.wikipedia.org/wiki/Template:Pyramids_FC_squad",
+  "players": [
+   {
+    "no": 1,
+    "name": "Ahmed El Shenawy"
+   },
+   {
+    "no": 2,
+    "name": "Ahmed Ayman Mansour"
+   },
+   {
+    "no": 3,
+    "name": "Mahmoud Marei (footballer)"
+   },
+   {
+    "no": 4,
+    "name": "Omar Gaber"
+   },
+   {
+    "no": 5,
+    "name": "Ali Gabr"
+   },
+   {
+    "no": 7,
+    "name": "Blati Touré"
+   },
+   {
+    "no": 8,
+    "name": "Islam Issa (footballer)"
+   },
+   {
+    "no": 9,
+    "name": "Fiston Mayele"
+   },
+   {
+    "no": 10,
+    "name": "Ramadan Sobhi"
+   },
+   {
+    "no": 11,
+    "name": "Tarek Taha"
+   },
+   {
+    "no": 12,
+    "name": "Ahmed Tawfik"
+   },
+   {
+    "no": 13,
+    "name": "Mahmoud Wadi"
+   },
+   {
+    "no": 14,
+    "name": "Nabil Emad"
+   },
+   {
+    "no": 15,
+    "name": "Mahmoud Hamada"
+   },
+   {
+    "no": 17,
+    "name": "Mohamed Farouk (footballer, born 1989)"
+   },
+   {
+    "no": 18,
+    "name": "Ibrahim Hassan (footballer, born 1991)"
+   },
+   {
+    "no": 19,
+    "name": "Abdallah El Said"
+   },
+   {
+    "no": 21,
+    "name": "Mohamed Hamdy (footballer, born 1995)"
+   },
+   {
+    "no": 22,
+    "name": "Sherif Ekramy"
+   },
+   {
+    "no": 23,
+    "name": "Ahmed El Sheikh (footballer, born 1992)"
+   },
+   {
+    "no": 24,
+    "name": "Ahmed Fathy"
+   },
+   {
+    "no": 25,
+    "name": "Ahmed Samy"
+   },
+   {
+    "no": 26,
+    "name": "Mohamed El Gabbas"
+   },
+   {
+    "no": 27,
+    "name": "Osama Galal"
+   },
+   {
+    "no": 28,
+    "name": "Diego Rolán"
+   },
+   {
+    "no": 29,
+    "name": "Karim Hafez"
+   },
+   {
+    "no": 30,
+    "name": "Mostafa Ziko"
+   },
+   {
+    "no": 33,
+    "name": "Mahmoud Abdel Kader (footballer)"
+   },
+   {
+    "no": 35,
+    "name": "Abdel Rahman Ayman"
+   },
+   {
+    "no": 66,
+    "name": "Mostafa Fathi"
+   }
+  ]
+ },
+ {
+  "club": "Smouha",
+  "template": null,
+  "source": null,
+  "players": []
+ },
+ {
+  "club": "Tala'ea El Gaish",
+  "template": null,
+  "source": null,
+  "players": []
+ },
+ {
+  "club": "Wadi Degla SC",
+  "template": "Template:Wadi Degla SC squad",
+  "source": "https://en.wikipedia.org/wiki/Template:Wadi_Degla_SC_squad",
+  "players": [
+   {
+    "no": 5,
+    "name": "William Mensah"
+   },
+   {
+    "no": 7,
+    "name": "Abdel Rahman Ramadan"
+   },
+   {
+    "no": 10,
+    "name": "Abdul Fattah Al Agha"
+   },
+   {
+    "no": 16,
+    "name": "Essam Mahmoud"
+   },
+   {
+    "no": 19,
+    "name": "Youssef Gamal"
+   },
+   {
+    "no": 20,
+    "name": "Mohamed Abdel Wahed"
+   },
+   {
+    "no": 22,
+    "name": "Saladin Said"
+   },
+   {
+    "no": 23,
+    "name": "Mostafa Shebeita"
+   }
+  ]
+ },
+ {
+  "club": "Zamalek",
+  "template": "Template:Zamalek SC squad",
+  "source": "https://en.wikipedia.org/wiki/Template:Zamalek_SC_squad",
+  "players": [
+   {
+    "no": 1,
+    "name": "Mohamed Awad (Egyptian footballer)"
+   },
+   {
+    "no": 2,
+    "name": "Ahmad Hossam"
+   },
+   {
+    "no": 3,
+    "name": "Mahmoud Bentayg"
+   },
+   {
+    "no": 4,
+    "name": "Omar Gaber"
+   },
+   {
+    "no": 5,
+    "name": "Hossam Abdelmaguid"
+   },
+   {
+    "no": 6,
+    "name": "Mostafa El Zenary"
+   },
+   {
+    "no": 7,
+    "name": "Mostafa Shalaby"
+   },
+   {
+    "no": 8,
+    "name": "Nabil Emad"
+   },
+   {
+    "no": 9,
+    "name": "Nasser Mansi"
+   },
+   {
+    "no": 11,
+    "name": "Ahmed Jafeli"
+   },
+   {
+    "no": 12,
+    "name": "Mohamed Ashraf Roqa"
+   },
+   {
+    "no": 13,
+    "name": "Ahmed Fatouh"
+   },
+   {
+    "no": 14,
+    "name": "Ahmed Hamdi (footballer)"
+   },
+   {
+    "no": 15,
+    "name": "Seifeddine Jaziri"
+   },
+   {
+    "no": 16,
+    "name": "Mohamed Sobhy (footballer, born 1999)"
+   },
+   {
+    "no": 17,
+    "name": "Mohamed Shehata (footballer)"
+   },
+   {
+    "no": 18,
+    "name": "Mahmoud Gehad"
+   },
+   {
+    "no": 19,
+    "name": "Abdallah El Said"
+   },
+   {
+    "no": 20,
+    "name": "Hossam Ashraf"
+   },
+   {
+    "no": 22,
+    "name": "Nasser Maher"
+   },
+   {
+    "no": 24,
+    "name": "Mohamed Ismail (footballer)"
+   },
+   {
+    "no": 25,
+    "name": "Ahmed Sayed"
+   },
+   {
+    "no": 26,
+    "name": "Mohab Yaser"
+   },
+   {
+    "no": 27,
+    "name": "Mohamed Atef"
+   },
+   {
+    "no": 28,
+    "name": "Mahmoud Hamdy"
+   },
+   {
+    "no": 29,
+    "name": "Ahmed Abou El Fotouh"
+   },
+   {
+    "no": 30,
+    "name": "Seifeddine Jaziri"
+   },
+   {
+    "no": 31,
+    "name": "Ahmed Abdel Rahim"
+   },
+   {
+    "no": 32,
+    "name": "Mahmoud El Shenawy"
+   },
+   {
+    "no": 33,
+    "name": "Ahmed Mahmoud Ahmed"
+   },
+   {
+    "no": 34,
+    "name": "Omar AbdulAziz"
+   },
+   {
+    "no": 36,
+    "name": "Hossam Abdul-Majeed"
+   },
+   {
+    "no": 39,
+    "name": "Mohamed El Sayed (footballer, born 2005)"
+   },
+   {
+    "no": 40,
+    "name": "Sayf Farouk"
+   },
+   {
+    "no": 42,
+    "name": "Muhammad Tarek"
+   },
+   {
+    "no": 47,
+    "name": "Mohamed Hamdy (footballer, born 2003)"
+   },
+   {
+    "no": 14,
+    "name": "Youssef Obama"
+   }
+  ]
+ },
+ {
+  "club": "ZED",
+  "template": null,
+  "source": null,
+  "players": []
+ }
+]

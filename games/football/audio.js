@@ -246,6 +246,9 @@
       try { localStorage.setItem('fb.vol', JSON.stringify(vol)); } catch (e) {}
     },
     volumes: function () { return { crowd: vol.crowd, sfx: vol.sfx, music: vol.music }; },
+    /* the mix can be tapped for a recording: the master bus is connected to whatever node is passed */
+    tap: function (node) { if (master && node) { try { master.connect(node); return true; } catch (e) { return false; } } return false; },
+    ctxOf: function () { return ctx; },
     /* the level of each bus, for the mix reading: rms of what is actually going out */
     meter: function () {
       if (!ready) return null;
