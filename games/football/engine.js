@@ -939,7 +939,7 @@
     var gx = clamp(away * P.goalW * 0.28 + (aimx || 0) * P.goalW * 0.30, -P.goalW * 0.44, P.goalW * 0.44);
     var d = Math.hypot(gx - p.x, goalY - p.y);
     var isHuman = (p === m.ctrl);
-    var errM = isHuman ? (1.6 + d * 0.045) : (2.4 + d * 0.19 + (1 - p.stamina) * 2.5);
+    var errM = isHuman ? (1.6 + d * 0.045) : (3.1 + d * 0.26 + (1 - p.stamina) * 2.8);
     // aim bends the shot: the ball starts off-line and swerves onto the target
     var bend = isHuman ? clamp(aimx || 0, -1, 1) * 1.5 * (0.35 + power * 0.65) : rand(-0.6, 0.6);
     // the ball leaves along the line you are shown; the swerve only shapes it
@@ -1213,21 +1213,22 @@
     var goalY = p.attackY * (P.l / 2);
     var dGoal = Math.hypot(p.x, goalY - p.y);
     var press = pressureDist(m, p);
-    var shootRange = m.fmt === 11 ? 30 : 19;
+    var shootRange = m.fmt === 11 ? 24 : 18;
     p.think -= dt;
     p.shootCd = Math.max(0, (p.shootCd || 0) - dt);
 
     if (p.think <= 0) {
       p.think = m.diff.think * rand(0.75, 1.3);
-      if (dGoal < shootRange && p.shootCd <= 0 && Math.random() < 0.85) {
-        p.shootCd = 1.1;
+      // he only pulls the trigger from range when he has a look at it, not every time he crosses the line
+      if (dGoal < shootRange && p.shootCd <= 0 && press > 1.6 && Math.random() < 0.6) {
+        p.shootCd = 1.6;
         doShoot(m, p, rand(0.5, 1), rand(-0.35, 0.35));
         return;
       }
-      var farRange = shootRange + (m.fmt === 11 ? 9 : 5);
+      var farRange = shootRange + (m.fmt === 11 ? 6 : 4);
       if (dGoal < farRange && p.shootCd <= 0 &&
-          Math.random() < m.diff.shoot * 0.55 * (1 - (dGoal - shootRange) / (farRange - shootRange))) {
-        p.shootCd = 2.0;
+          Math.random() < m.diff.shoot * 0.42 * (1 - (dGoal - shootRange) / (farRange - shootRange))) {
+        p.shootCd = 2.6;
         doShoot(m, p, rand(0.45, 1), rand(-0.35, 0.35));
         return;
       }
