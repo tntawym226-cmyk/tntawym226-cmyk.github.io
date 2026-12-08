@@ -31,6 +31,12 @@
       if (raw) league = JSON.parse(raw);
     } catch (e) { league = null; }
     if (league && league.divs) applyDivFlags(league.divs);
+    if (league && !league.divIds) {
+      league.div = league.div || 0;
+      league.divIds = {};
+      league.divIds[league.div] = divIdx(league.div);
+      league.divIds[league.div ? 0 : 1] = divIdx(league.div ? 0 : 1);
+    }
     if (league && !league.fixtures2) {           // a save from before the two divisions
       var oids = divIdx((league.div || 0) ? 0 : 1);
       league.div = league.div || 0;
@@ -167,6 +173,7 @@
       team: team, div: div, round: 0,
       table: newTable(ids), fixtures: makeFixtures(ids),
       table2: newTable(oids), fixtures2: makeFixtures(oids),
+      divIds: (function () { var o = {}; o[div] = ids; o[other] = oids; return o; })(),
       results: [], results2: []
     };
     if (flags) { league.divs = flags; applyDivFlags(flags); }
@@ -174,10 +181,12 @@
   }
   /* the bottom two of the top flight swap with the top two of the second */
   function applyPromotion() {
+    var ids0 = league.divIds ? league.divIds[0] : divIdx(0);
+    var ids1 = league.divIds ? league.divIds[1] : divIdx(1);
     var t1 = league.div ? league.table2 : league.table;
     var t2 = league.div ? league.table : league.table2;
-    var down = tableRows(t1, divIdx(0)).slice(-2).map(function (x) { return x.t; });
-    var up = tableRows(t2, divIdx(1)).slice(0, 2).map(function (x) { return x.t; });
+    var down = tableRows(t1, ids0).slice(-2).map(function (x) { return x.t; });
+    var up = tableRows(t2, ids1).slice(0, 2).map(function (x) { return x.t; });
     down.forEach(function (t) { t.div = 1; });
     up.forEach(function (t) { t.div = 0; });
     var flags = {};
@@ -193,7 +202,7 @@
   }
   function tableRows(tbl, ids) {
     tbl = tbl || league.table;
-    ids = ids || divIdx(league.div || 0);
+    ids = ids || (league.divIds ? league.divIds[league.div || 0] : divIdx(league.div || 0));
     return ids.map(function (i) {
       var t = FB.TEAMS[i], r = tbl[t.id] || { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0 };
       return { t: t, r: r, pts: r.w * 3 + r.d, gd: r.gf - r.ga };
@@ -469,8 +478,15 @@
       if (i >= rows.length - 2) tr.classList.add('is-down');
     });
     $('seasonNote').textContent = FB.t('matchday') + ' ' + Math.min(league.round + 1, league.fixtures.length);
-    $('tableNote').textContent = (S.lang === 'en' ? 'Division ' + (league.div ? 2 : 1)
-      : 'القسم ' + FB.dig(league.div ? 2 : 1)) + ' · ' + FB.t('tableNote');
+    if ($('divHead')) {
+      $('divHead').textContent = S.lang === 'en'
+        ? (league.div ? 'Second division' : 'Premier division')
+        : (league.div ? 'القسم الثاني' : 'القسم الأول');
+    }
+    var legend = S.lang === 'en'
+      ? (league.div ? 'Green: promoted · Red: bottom two' : 'Green: top two · Red: relegated')
+      : (league.div ? 'الأخضر: تصعيد · الأحمر: آخر موضعين' : 'الأخضر: أول موضعين · الأحمر: هبوط');
+    $('tableNote').textContent = legend + ' · ' + FB.t('tableNote');
   }
 
   /* ---------------- screens ---------------- */

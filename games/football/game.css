@@ -876,3 +876,8 @@ button.mkt-row:active { transform: scale(.995); }
 /* a lone ٠ reads as a stray bullet at stat size, so the stat digits sit at full white
    and a touch heavier: the numeral stays Arabic-Indic, it just stops looking accidental */
 .stat b { color: #fff; font-weight: 600; }
+
+/* division heading over the league table and the two ends of it */
+.div-head { margin: 6px 14px 2px; font-size: 15px; font-weight: 700; letter-spacing: .01em; color: #F2F0EA; }
+.table tbody tr.is-up > td:first-child { border-inline-start: 3px solid #4ADE80; }
+.table tbody tr.is-down > td:first-child { border-inline-start: 3px solid #F87171; }
