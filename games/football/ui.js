@@ -914,8 +914,13 @@
   function finish(res) {
     var mine = 0, theirs = 1;
     var gh = res.score[0], ga = res.score[1];
-    $('resHomeGoals').textContent = ld(gh);
-    $('resAwayGoals').textContent = ld(ga);
+    /* the Arabic-Indic zero is a dot glyph, so on its own it reads as a speck next
+       to a full-size digit; the zero gets its own span and a size nudge */
+    function scoreDigits(n) {
+      return ld(n).replace(/٠/g, '<span class="z0">٠</span>');
+    }
+    $('resHomeGoals').innerHTML = scoreDigits(gh);
+    $('resAwayGoals').innerHTML = scoreDigits(ga);
     $('resHomeName').textContent = teamName(0);
     $('resAwayName').textContent = teamName(1);
     var k0 = kitOf(0), k1 = kitOf(1);
@@ -985,8 +990,10 @@
     var motm = rated[0];
     function nm2(pl) { return pl.name && pl.name[FB.lang] ? pl.name[FB.lang] : (pl.name && pl.name.ar) || ''; }
     if (motm && $('resMotm')) {
-      var cells = [[FB.t('goals'), motm.g || 0], [FB.t('statShots'), motm.sh || 0],
-                   [FB.t('statPasses'), motm.pa || 0], [FB.t('statTackles'), motm.tk || 0]];
+      /* only counters the match actually records go on this row: shots, passes and
+         tackles are not tracked per player yet, so showing them as zero told the
+         reader the man of the match had no shots in a match he scored in */
+      var cells = [[FB.t('goals'), motm.g || 0]];
       if (motm.sv) cells.push([FB.t('statSaves'), motm.sv]);
       $('resMotm').innerHTML = '<p class="mini-title">' + FB.t('motm') + '</p>' +
         '<div class="motm"><div class="motm-who"><b dir="ltr">' + ld(motm.num) + '</b><span>' + nm2(motm) + '</span>' +

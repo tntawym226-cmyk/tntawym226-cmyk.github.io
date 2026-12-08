@@ -869,3 +869,6 @@ button.mkt-row:active { transform: scale(.995); }
 .hub-next b { color: #fff; font-weight: 600; }
 .hub-next span { font-size: 11px; color: rgba(255,255,255,.55); }
 .cap-btn.is-cap-btn, .btn-solid.is-cap-btn { opacity: .55; cursor: default; }
+
+/* the Arabic-Indic zero is a dot, so it needs to be larger than the other digits to read as part of a score */
+.result-score .z0 { font-size: 1.55em; line-height: 0; }
