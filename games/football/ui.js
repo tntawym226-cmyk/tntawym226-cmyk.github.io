@@ -591,7 +591,7 @@
       [FB.t('statFouls'), st.fouls[0], st.fouls[1]]
     ];
     return rows.map(function (s) {
-      return '<div class="stat"><b>' + s[1] + '</b><span>' + s[0] + '</span><b>' + s[2] + '</b></div>';
+      return '<div class="stat"><b>' + ld(s[1]) + '</b><span>' + s[0] + '</span><b>' + ld(s[2]) + '</b></div>';
     }).join('');
   }
 
@@ -645,12 +645,15 @@
     return !!(commOn && el && !el.hidden);
   }
 
+  // every number on an Arabic screen is Arabic-Indic
+  function ld(v) { return FB.localDigits ? FB.localDigits(String(v)) : String(v); }
+
   function onEvent(type, data) {
     if (type === 'goal') {
       sayThenName(['commentGoal1', 'commentGoal2', 'commentGoal3'], data && data.scorer);
       var sc = data.scorer;
       // the score is the headline and reads left to right; the team and the scorer sit under it
-      var scoreTxt = '\u2066' + data.score[0] + ' - ' + data.score[1] + '\u2069';
+      var scoreTxt = '\u2066' + ld(data.score[0]) + ' - ' + ld(data.score[1]) + '\u2069';
       overlay('goal', scoreTxt, teamName(data.team) + (sc && sc.name ? '  ·  ' + sc.name + ' ' + sc.minute + "'" : ''), 2800);
     } else if (type === 'corner') {
       say(['commentCorner1', 'commentCorner2']);
@@ -701,7 +704,7 @@
         var co = $('coach'); if (co) co.hidden = true;
         var tkc = $('ticker'); if (tkc) { tkc.hidden = true; tkc.classList.remove('is-in'); }
         $('htScore').innerHTML = '<span>' + teamName(0) + '</span><b dir="ltr">' +
-          data.score[0] + ' - ' + data.score[1] + '</b><span>' + teamName(1) + '</span>';
+          ld(data.score[0]) + ' - ' + ld(data.score[1]) + '</b><span>' + teamName(1) + '</span>';
         $('htStats').innerHTML = statsHTML(match.stats);
         $('htCard').hidden = false;
       }
@@ -794,8 +797,8 @@
   function finish(res) {
     var mine = 0, theirs = 1;
     var gh = res.score[0], ga = res.score[1];
-    $('resHomeGoals').textContent = String(gh);
-    $('resAwayGoals').textContent = String(ga);
+    $('resHomeGoals').textContent = ld(gh);
+    $('resAwayGoals').textContent = ld(ga);
     $('resHomeName').textContent = teamName(0);
     $('resAwayName').textContent = teamName(1);
     var k0 = kitOf(0), k1 = kitOf(1);
@@ -815,7 +818,7 @@
       if (!list.length) return '';
       return '<div class="scorer-group t' + t + '"><h5>' + teamName(t) + '</h5>' +
         list.map(function (g) {
-          return '<div class="scorer"><b dir="ltr">' + g.minute + "'</b><span>" +
+          return '<div class="scorer"><b dir="ltr">' + ld(g.minute) + "'</b><span>" +
             (g.name || '') + (g.og ? ' (' + FB.t('ownGoal') + ')' : '') + '</span></div>';
         }).join('') + '</div>';
     }).join('');
@@ -826,7 +829,7 @@
     function lineupHTML(team) {
       return (res.lineups && res.lineups[team] || []).map(function (pl) {
         var nm = pl.name && pl.name[FB.lang] ? pl.name[FB.lang] : (pl.name && pl.name.ar) || '';
-        return '<li><b dir="ltr">' + pl.num + '</b><span>' + nm + '</span></li>';
+        return '<li><b dir="ltr">' + ld(pl.num) + '</b><span>' + nm + '</span></li>';
       }).join('');
     }
     $('resLineups').innerHTML =

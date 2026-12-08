@@ -202,6 +202,7 @@
     cam.y += (ty - cam.y) * k;
   }
 
+  FB.localDigits = localDigits;
   FB.Renderer = { init: init, resize: resize, view: function () { return { scale: scale, width: W / scale, height: H / scale, w: W, h: H }; } };
 
   function minuteOf(m) {
@@ -613,8 +614,8 @@
       hudCache.score = score;
       var hh = document.getElementById('hudHomeGoals');
       var ha = document.getElementById('hudAwayGoals');
-      if (hh) hh.textContent = String(m.score[0]);
-      if (ha) ha.textContent = String(m.score[1]);
+      if (hh) hh.textContent = localDigits(String(m.score[0]));
+      if (ha) ha.textContent = localDigits(String(m.score[1]));
     }
     var clk = clockText(m);
     if (clk !== hudCache.clock) {
