@@ -165,6 +165,7 @@
   }
 
   var vhCur = 0;
+  function P0w(m) { return m.pitch ? m.pitch.w : 74; }
   function updateCamera(m, dt) {
     var aspect = W / H;
     var base = m.fmt === 11 ? 22 : 20;
@@ -173,10 +174,12 @@
     if (aspect > 1) {
       // landscape: fix the vertical span so you see enough pitch up and down the pitch
       var vhT = (m.fmt === 11 ? 24 : 20) * (atCorner ? 1.4 : 1);
+      // the pitch is wider than the frame at phone size: pull back to show most of the width
+      var fitW = W / (P0w(m) * 0.84);
       if (!vhCur) vhCur = vhT;
       vhCur += (vhT - vhCur) * Math.min(1, dt * 3.5);
       var vh = vhCur;
-      scale = H / vh; viewW = W / scale;
+      scale = Math.min(H / vh, fitW); viewW = W / scale;
     } else { viewW = base; scale = W / viewW; }
     var P = m.pitch;
     var viewH = H / scale;
@@ -199,7 +202,7 @@
     cam.y += (ty - cam.y) * k;
   }
 
-  FB.Renderer = { init: init, resize: resize };
+  FB.Renderer = { init: init, resize: resize, view: function () { return { scale: scale, width: W / scale, height: H / scale, w: W, h: H }; } };
 
   function minuteOf(m) {
     var played = ((m.half - 1) * 45) + (m.clock / m.halfLen) * 45;

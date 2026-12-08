@@ -639,6 +639,12 @@
     if (FB.Coach) FB.Coach.onStart(match);
   }
 
+  // the caption already said it: a second box under it repeating the same foul reads as a bug
+  function captionLive() {
+    var el = $('comm');
+    return !!(commOn && el && !el.hidden);
+  }
+
   function onEvent(type, data) {
     if (type === 'goal') {
       sayThenName(['commentGoal1', 'commentGoal2', 'commentGoal3'], data && data.scorer);
@@ -648,16 +654,16 @@
       overlay('goal', scoreTxt, teamName(data.team) + (sc && sc.name ? '  ·  ' + sc.name + ' ' + sc.minute + "'" : ''), 2800);
     } else if (type === 'corner') {
       say(['commentCorner1', 'commentCorner2']);
-      ticker(FB.t('tickCorner') + ' ' + teamName(data.team));
+      if (!captionLive()) ticker(FB.t('tickCorner') + ' ' + teamName(data.team));
     } else if (type === 'foul') {
       sayThenName(['commentFoul1', 'commentFoul2'], data && data.player);
-      ticker(FB.t('tickFoul') + ' ' + teamName(data.team));
+      if (!captionLive()) ticker(FB.t('tickFoul') + ' ' + teamName(data.team));
     } else if (type === 'save') {
       sayThenName(['commentSave1', 'commentSave2', 'commentSave3'], data && data.player);
-      ticker(FB.t('tickSave'));
+      if (!captionLive()) ticker(FB.t('tickSave'));
     } else if (type === 'block') {
       say('commentBlock1');
-      ticker(FB.t('tickBlock'));
+      if (!captionLive()) ticker(FB.t('tickBlock'));
     } else if (type === 'miss') {
       say(['commentMiss1', 'commentMiss2', 'commentMiss3']);
       ticker(FB.t('tickMiss'));
