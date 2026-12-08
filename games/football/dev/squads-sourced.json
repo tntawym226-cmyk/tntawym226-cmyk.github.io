@@ -1,596 +1,2724 @@
 {
- "ahly": [],
- "enppi": [
-  {
-   "no": 1,
-   "pos": "GK",
-   "en": "Abdelrahman Samir"
+ "note": "English lists come from the current-squad section of each English Wikipedia club page (2026). Arabic lists come from the Arabic Wikipedia squad section, which several clubs have not updated since 2022, so they do not line up with the English names.",
+ "clubs": {
+  "ahly": {
+   "en": [
+    {
+     "no": "1",
+     "pos": "GK",
+     "en": "Mohamed El Shenawy"
+    },
+    {
+     "no": "2",
+     "pos": "DF",
+     "en": "Yassin Marei"
+    },
+    {
+     "no": "3",
+     "pos": "DF",
+     "en": "Achraf Dari"
+    },
+    {
+     "no": "4",
+     "pos": "DF",
+     "en": "Ahmed Eid (footballer)"
+    },
+    {
+     "no": "5",
+     "pos": "DF",
+     "en": "Hady Reyad"
+    },
+    {
+     "no": "6",
+     "pos": "DF",
+     "en": "Yasser Ibrahim"
+    },
+    {
+     "no": "7",
+     "pos": "FW",
+     "en": "Taher Mohamed"
+    },
+    {
+     "no": "8",
+     "pos": "MF",
+     "en": "Ahmed Reda Hashem"
+    },
+    {
+     "no": "9",
+     "pos": "FW",
+     "en": "Soufiane Benjdida"
+    },
+    {
+     "no": "10",
+     "pos": "FW",
+     "en": "Monsef Bakrar"
+    },
+    {
+     "no": "11",
+     "pos": "DF",
+     "en": "Karim El Debes"
+    },
+    {
+     "no": "12",
+     "pos": "MF",
+     "en": "Akram Tawfik"
+    },
+    {
+     "no": "13",
+     "pos": "MF",
+     "en": "Marwan Attia"
+    },
+    {
+     "no": "14",
+     "pos": "FW",
+     "en": "Hussein El Shahat"
+    },
+    {
+     "no": "15",
+     "pos": "MF",
+     "en": "Omar El Saaiy"
+    },
+    {
+     "no": "17",
+     "pos": "FW",
+     "en": "Achraf Bencharki"
+    },
+    {
+     "no": "18",
+     "pos": "FW",
+     "en": "Omar Moawad"
+    },
+    {
+     "no": "19",
+     "pos": "FW",
+     "en": "Mohamed Magdy"
+    },
+    {
+     "no": "20",
+     "pos": "DF",
+     "en": "Youssef Belammari"
+    },
+    {
+     "no": "21",
+     "pos": "MF",
+     "en": "Ali Mahmoud (footballer)"
+    },
+    {
+     "no": "22",
+     "pos": "MF",
+     "en": "Emam Ashour"
+    },
+    {
+     "no": "24",
+     "pos": "DF",
+     "en": "Tawfik Mohamed"
+    },
+    {
+     "no": "25",
+     "pos": "FW",
+     "en": "Zizo (footballer)"
+    },
+    {
+     "no": "26",
+     "pos": "DF",
+     "en": "Amr El Gazar"
+    },
+    {
+     "no": "27",
+     "pos": "FW",
+     "en": "Aqtay Abdallah"
+    },
+    {
+     "no": "28",
+     "pos": "FW",
+     "en": "Karim Fouad"
+    },
+    {
+     "no": "29",
+     "pos": "FW",
+     "en": "Reda Slim"
+    },
+    {
+     "no": "30",
+     "pos": "DF",
+     "en": "Mohamed Hany"
+    },
+    {
+     "no": "31",
+     "pos": "GK",
+     "en": "Mostafa Shobeir"
+    },
+    {
+     "no": "32",
+     "pos": "FW",
+     "en": "Mohamed Raafat"
+    },
+    {
+     "no": "33",
+     "pos": "GK",
+     "en": "Hamza Alaa"
+    },
+    {
+     "no": "34",
+     "pos": "MF",
+     "en": "Ahmed Khaled"
+    },
+    {
+     "no": "36",
+     "pos": "MF",
+     "en": "Ahmed Nabil Koka"
+    },
+    {
+     "no": "38",
+     "pos": "FW",
+     "en": "Mohamed Abdallah El Hadad"
+    },
+    {
+     "no": "39",
+     "pos": "FW",
+     "en": "Mahmoud Salah (footballer, born 2007)"
+    },
+    {
+     "no": "49",
+     "pos": "DF",
+     "en": "Ibrahim El Asyuti"
+    }
+   ],
+   "ar": [
+    {
+     "no": "1",
+     "pos": "حارس",
+     "ar": "محمد الشناوي"
+    },
+    {
+     "no": "2",
+     "pos": "دفاع",
+     "ar": "ياسين مرعي"
+    },
+    {
+     "no": "3",
+     "pos": "دفاع",
+     "ar": "عمر كمال عبد الواحد"
+    },
+    {
+     "no": "4",
+     "pos": "دفاع",
+     "ar": "أحمد رمضان"
+    },
+    {
+     "no": "5",
+     "pos": "وسط",
+     "ar": "محمد علي بن رمضان"
+    },
+    {
+     "no": "6",
+     "pos": "دفاع",
+     "ar": "ياسر إبراهيم"
+    },
+    {
+     "no": "7",
+     "pos": "هجوم",
+     "ar": "محمود تريزيجيه"
+    },
+    {
+     "no": "8",
+     "pos": "وسط",
+     "ar": "أحمد رضا هاشم"
+    },
+    {
+     "no": "9",
+     "pos": "هجوم",
+     "ar": "نيتس غراديشار"
+    },
+    {
+     "no": "10",
+     "pos": "هجوم",
+     "ar": "محمد شريف"
+    },
+    {
+     "no": "11",
+     "pos": "هجوم",
+     "ar": "أحمد عبد القادر (لاعب كرة قدم)"
+    },
+    {
+     "no": "12",
+     "pos": "دفاع",
+     "ar": "محمد شكري (لاعب كرة قدم)"
+    },
+    {
+     "no": "13",
+     "pos": "وسط",
+     "ar": "مروان عطية"
+    },
+    {
+     "no": "14",
+     "pos": "هجوم",
+     "ar": "حسين الشحات"
+    },
+    {
+     "no": "15",
+     "pos": "دفاع",
+     "ar": "أشرف داري"
+    },
+    {
+     "no": "17",
+     "pos": "هجوم",
+     "ar": "أشرف بن شرقي"
+    },
+    {
+     "no": "19",
+     "pos": "وسط",
+     "ar": "محمد مجدي قفشة"
+    },
+    {
+     "no": "20",
+     "pos": "دفاع",
+     "ar": "مصطفى العش"
+    },
+    {
+     "no": "22",
+     "pos": "وسط",
+     "ar": "إمام عاشور"
+    },
+    {
+     "no": "23",
+     "pos": "وسط",
+     "ar": "أليو ديانغ"
+    },
+    {
+     "no": "25",
+     "pos": "هجوم",
+     "ar": "أحمد مصطفى (زيزو)"
+    },
+    {
+     "no": "26",
+     "pos": "حارس",
+     "ar": "محمد سيحا"
+    },
+    {
+     "no": "28",
+     "pos": "دفاع",
+     "ar": "كريم فؤاد"
+    },
+    {
+     "no": "29",
+     "pos": "هجوم",
+     "ar": "طاهر محمد طاهر"
+    },
+    {
+     "no": "30",
+     "pos": "دفاع",
+     "ar": "محمد هاني"
+    },
+    {
+     "no": "31",
+     "pos": "حارس",
+     "ar": "مصطفى شوبير"
+    },
+    {
+     "no": "36",
+     "pos": "وسط",
+     "ar": "أحمد نبيل كوكا"
+    }
+   ]
   },
-  {
-   "no": 3,
-   "pos": "DF",
-   "en": "Marwan Dawoud"
+  "zamalek": {
+   "en": [
+    {
+     "no": "3",
+     "pos": "DF",
+     "en": "Mahmoud Bentayg"
+    },
+    {
+     "no": "4",
+     "pos": "DF",
+     "en": "Omar Gaber"
+    },
+    {
+     "no": "5",
+     "pos": "DF",
+     "en": "Ahmed Hossam (footballer, born 2001)"
+    },
+    {
+     "no": "6",
+     "pos": "MF",
+     "en": "Mahmoud Gehad"
+    },
+    {
+     "no": "7",
+     "pos": "FW",
+     "en": "Hossam Ashraf"
+    },
+    {
+     "no": "9",
+     "pos": "FW",
+     "en": "Nasser Mansi"
+    },
+    {
+     "no": "11",
+     "pos": "FW",
+     "en": "Ahmed Abdel Rahim"
+    },
+    {
+     "no": "12",
+     "pos": "MF",
+     "en": "Ahmed Rabie"
+    },
+    {
+     "no": "13",
+     "pos": "DF",
+     "en": "Ahmed Abou El Fotouh"
+    },
+    {
+     "no": "14",
+     "pos": "MF",
+     "en": "Seif Gaafar"
+    },
+    {
+     "no": "16",
+     "pos": "GK",
+     "en": "Mohamed Sobhy (footballer, born 1999)"
+    },
+    {
+     "no": "17",
+     "pos": "MF",
+     "en": "Mohamed Shehata (footballer)"
+    },
+    {
+     "no": "18",
+     "pos": "MF",
+     "en": "Adam Kaied"
+    },
+    {
+     "no": "20",
+     "pos": "DF",
+     "en": "Mostafa El Zenary"
+    },
+    {
+     "no": "19",
+     "pos": "MF",
+     "en": "Abdallah El Said"
+    },
+    {
+     "no": "21",
+     "pos": "FW",
+     "en": "Ahmed Jafeli"
+    },
+    {
+     "no": "24",
+     "pos": "DF",
+     "en": "Mohamed Ismail (footballer)"
+    },
+    {
+     "no": "28",
+     "pos": "DF",
+     "en": "Mahmoud Hamdy"
+    },
+    {
+     "no": "31",
+     "pos": "FW",
+     "en": "Ahmed Sherif"
+    },
+    {
+     "no": "37",
+     "pos": "GK",
+     "en": "El Mahdy Soliman"
+    },
+    {
+     "no": "38",
+     "pos": "GK",
+     "en": "Omar AbdulAziz"
+    },
+    {
+     "no": "39",
+     "pos": "MF",
+     "en": "Mohamed El Sayed (footballer, born 2006)"
+    },
+    {
+     "no": "43",
+     "pos": "DF",
+     "en": "El Sayed Osama"
+    },
+    {
+     "no": "44",
+     "pos": "MF",
+     "en": "Youssef Wael"
+    },
+    {
+     "no": "46",
+     "pos": "GK",
+     "en": "Mahmoud Ashraf"
+    },
+    {
+     "no": "52",
+     "pos": "DF",
+     "en": "Mohamed Ibrahim (footballer, born 2005)"
+    },
+    {
+     "no": "55",
+     "pos": "MF",
+     "en": "Mohamed Hamad (footballer, born 2008)"
+    },
+    {
+     "no": "56",
+     "pos": "MF",
+     "en": "Ahmed Safwat (footballer)"
+    },
+    {
+     "no": "57",
+     "pos": "FW",
+     "en": "Adham Hasseib"
+    },
+    {
+     "no": "58",
+     "pos": "DF",
+     "en": "Mohamed Farag (footballer)"
+    },
+    {
+     "no": "81",
+     "pos": "FW",
+     "en": "Chico Banza"
+    },
+    {
+     "no": "90",
+     "pos": "FW",
+     "en": "Amr Nasser"
+    },
+    {
+     "no": "97",
+     "pos": "DF",
+     "en": "Ahmed Alkhoudary"
+    },
+    {
+     "no": "98",
+     "pos": "FW",
+     "en": "Oday Dabbagh"
+    },
+    {
+     "no": "99",
+     "pos": "GK",
+     "en": "Mohamed Awad (Egyptian footballer)"
+    }
+   ],
+   "ar": [
+    {
+     "no": "38",
+     "pos": "حارس",
+     "ar": "عمر عبد العزيز (لاعب كرة قدم)"
+    },
+    {
+     "no": "",
+     "pos": "حارس",
+     "ar": "محمد عبد الفتاح (لاعب كرة قدم)"
+    },
+    {
+     "no": "",
+     "pos": "دفاع",
+     "ar": "أحمد مجدي (لاعب كرة قدم)"
+    },
+    {
+     "no": "",
+     "pos": "حارس",
+     "ar": "محمد عبد الفتاح (لاعب كرة قدم مواليد 2005)"
+    },
+    {
+     "no": "",
+     "pos": "وسط",
+     "ar": "يوسف أحمد حسن"
+    },
+    {
+     "no": "",
+     "pos": "وسط",
+     "ar": "عبد الله محمد (لاعب كرة قدم)"
+    },
+    {
+     "no": "",
+     "pos": "وسط",
+     "ar": "عمار ياسر"
+    },
+    {
+     "no": "",
+     "pos": "هجوم",
+     "ar": "عمر فرج"
+    }
+   ]
   },
-  {
-   "no": 4,
-   "pos": "DF",
-   "en": "Ahmed Kalosha"
+  "ceramica": {
+   "en": [
+    {
+     "no": "1",
+     "pos": "GK",
+     "en": "Mohamed Koko"
+    },
+    {
+     "no": "2",
+     "pos": "DF",
+     "en": "Ahmed Hany"
+    },
+    {
+     "no": "3",
+     "pos": "DF",
+     "en": "Omar Kamal"
+    },
+    {
+     "no": "4",
+     "pos": "MF",
+     "en": "Karim Nedved"
+    },
+    {
+     "no": "5",
+     "pos": "DF",
+     "en": "Ragab Nabil"
+    },
+    {
+     "no": "6",
+     "pos": "DF",
+     "en": "Saad Samir"
+    },
+    {
+     "no": "7",
+     "pos": "FW",
+     "en": "Islam Issa (footballer)"
+    },
+    {
+     "no": "8",
+     "pos": "MF",
+     "en": "Abdallah Magdy"
+    },
+    {
+     "no": "9",
+     "pos": "FW",
+     "en": "Nejc Gradišar"
+    },
+    {
+     "no": "10",
+     "pos": "MF",
+     "en": "Ahmed Belhadji"
+    },
+    {
+     "no": "11",
+     "pos": "FW",
+     "en": "Peter Gwargis"
+    },
+    {
+     "no": "13",
+     "pos": "GK",
+     "en": "Mohamed Tarek"
+    },
+    {
+     "no": "14",
+     "pos": "MF",
+     "en": "Hema Mohamed"
+    },
+    {
+     "no": "15",
+     "pos": "FW",
+     "en": "Samir El Eraki"
+    },
+    {
+     "no": "16",
+     "pos": "GK",
+     "en": "Islam Reisha"
+    },
+    {
+     "no": "17",
+     "pos": "MF",
+     "en": "Amr El Solia"
+    },
+    {
+     "no": "18",
+     "pos": "GK",
+     "en": "Mohamed Bassam"
+    },
+    {
+     "no": "19",
+     "pos": "FW",
+     "en": "Ayman Mukka"
+    },
+    {
+     "no": "20",
+     "pos": "MF",
+     "en": "Mohamed Sadek (footballer, born 1997)"
+    },
+    {
+     "no": "21",
+     "pos": "DF",
+     "en": "Ahmed Moaz"
+    },
+    {
+     "no": "22",
+     "pos": "FW",
+     "en": "Khaled Al-Nabris"
+    },
+    {
+     "no": "24",
+     "pos": "MF",
+     "en": "Justice Arthur"
+    },
+    {
+     "no": "25",
+     "pos": "FW",
+     "en": "Mohamed \"Shika\" Ibrahim"
+    },
+    {
+     "no": "27",
+     "pos": "DF",
+     "en": "Hussein El Sayed"
+    },
+    {
+     "no": "28",
+     "pos": "MF",
+     "en": "Amr Kalawa"
+    },
+    {
+     "no": "33",
+     "pos": "DF",
+     "en": "Karim El Debes"
+    },
+    {
+     "no": "34",
+     "pos": "DF",
+     "en": "Ahmed Abdin"
+    },
+    {
+     "no": "35",
+     "pos": "FW",
+     "en": "Ashour Shika"
+    },
+    {
+     "no": "37",
+     "pos": "MF",
+     "en": "Mohamed Abdallah"
+    },
+    {
+     "no": "41",
+     "pos": "FW",
+     "en": "Umar Abdulrauf"
+    },
+    {
+     "no": "66",
+     "pos": "DF",
+     "en": "Mohamed El Maghrabi"
+    },
+    {
+     "no": "77",
+     "pos": "FW",
+     "en": "Mohamed Reda (footballer)"
+    },
+    {
+     "no": "97",
+     "pos": "FW",
+     "en": "Ahmed Samir (footballer, born 1994)"
+    }
+   ],
+   "ar": [
+    {
+     "no": "1",
+     "pos": "حارس",
+     "ar": "محمد بسام"
+    },
+    {
+     "no": "2",
+     "pos": "مدافع",
+     "ar": "أحمد هاني"
+    },
+    {
+     "no": "3",
+     "pos": "مدافع",
+     "ar": "محمد شكري (لاعب كرة قدم)"
+    },
+    {
+     "no": "4",
+     "pos": "مدافع",
+     "ar": "محمود البدري"
+    },
+    {
+     "no": "5",
+     "pos": "مدافع",
+     "ar": "رجب نبيل"
+    },
+    {
+     "no": "6",
+     "pos": "مدافع",
+     "ar": "مصعب البطاط"
+    },
+    {
+     "no": "8",
+     "pos": "وسط",
+     "ar": "محمود نبيل"
+    },
+    {
+     "no": "9",
+     "pos": "مهاجم",
+     "ar": "أحمد ياسر ريان"
+    },
+    {
+     "no": "10",
+     "pos": "وسط",
+     "ar": "شريف دابو"
+    },
+    {
+     "no": "11",
+     "pos": "مدافع",
+     "ar": "محمد ناصف"
+    },
+    {
+     "no": "14",
+     "pos": "وسط",
+     "ar": "محمد توني"
+    },
+    {
+     "no": "15",
+     "pos": "وسط",
+     "ar": "محمود عبد الحفيظ زلاكة"
+    },
+    {
+     "no": "16",
+     "pos": "حارس",
+     "ar": "عامر عامر"
+    },
+    {
+     "no": "17",
+     "pos": "مدافع",
+     "ar": "أحمد رمضان"
+    },
+    {
+     "no": "18",
+     "pos": "مهاجم",
+     "ar": "جون أوكويي إيبوكا"
+    },
+    {
+     "no": "19",
+     "pos": "وسط",
+     "ar": "محمد متولي كناريا"
+    },
+    {
+     "no": "20",
+     "pos": "وسط",
+     "ar": "محمد إبراهيم (لاعب كرة قدم)"
+    },
+    {
+     "no": "21",
+     "pos": "وسط",
+     "ar": "محمد عادل (لاعب كرة قدم مواليد 1995)"
+    },
+    {
+     "no": "22",
+     "pos": "وسط",
+     "ar": "عبد الرحمن بودي"
+    },
+    {
+     "no": "25",
+     "pos": "وسط",
+     "ar": "أحمد القرموطي"
+    },
+    {
+     "no": "26",
+     "pos": "مدافع",
+     "ar": "جوستيك أرثر"
+    },
+    {
+     "no": "27",
+     "pos": "وسط",
+     "ar": "ميدو جابر"
+    },
+    {
+     "no": "28",
+     "pos": "مدافع",
+     "ar": "سيف تيكا"
+    },
+    {
+     "no": "29",
+     "pos": "وسط",
+     "ar": "صلاح محسن"
+    },
+    {
+     "no": "30",
+     "pos": "وسط",
+     "ar": "عمرو قلاوة"
+    },
+    {
+     "no": "35",
+     "pos": "مهاجم",
+     "ar": "حمزة مجدي"
+    },
+    {
+     "no": "40",
+     "pos": "وسط",
+     "ar": "صامويل امادي"
+    },
+    {
+     "no": "40",
+     "pos": "وسط",
+     "ar": "حسام محمد"
+    }
+   ]
   },
-  {
-   "no": 5,
-   "pos": "DF",
-   "en": "Ahmed Sabeha"
+  "bank": {
+   "en": [
+    {
+     "no": "1",
+     "pos": "GK",
+     "en": "Ahmed Sobhi"
+    },
+    {
+     "no": "2",
+     "pos": "DF",
+     "en": "Mohamed Nasr"
+    },
+    {
+     "no": "6",
+     "pos": "DF",
+     "en": "Mahmoud El-Gazzar"
+    },
+    {
+     "no": "7",
+     "pos": "DF",
+     "en": "Hesham Salah"
+    },
+    {
+     "no": "8",
+     "pos": "MF",
+     "en": "Rashad El Metwaly"
+    },
+    {
+     "no": "9",
+     "pos": "FW",
+     "en": "Osama Faisal"
+    },
+    {
+     "no": "10",
+     "pos": "FW",
+     "en": "Sayed Abdallah"
+    },
+    {
+     "no": "11",
+     "pos": "FW",
+     "en": "Mostafa Shalaby"
+    },
+    {
+     "no": "12",
+     "pos": "DF",
+     "en": "Ahmed Meteb"
+    },
+    {
+     "no": "13",
+     "pos": "DF",
+     "en": "Shefo"
+    },
+    {
+     "no": "14",
+     "pos": "MF",
+     "en": "Ali Hamdi"
+    },
+    {
+     "no": "15",
+     "pos": "MF",
+     "en": "Salah Bouchama"
+    },
+    {
+     "no": "17",
+     "pos": "MF",
+     "en": "Mody Naser"
+    },
+    {
+     "no": "18",
+     "pos": "FW",
+     "en": "Karim Hamed"
+    },
+    {
+     "no": "20",
+     "pos": "DF",
+     "en": "Amir Medhat"
+    },
+    {
+     "no": "21",
+     "pos": "MF",
+     "en": "Ahmed Madbouly"
+    },
+    {
+     "no": "22",
+     "pos": "FW",
+     "en": "Anderson Ceará"
+    },
+    {
+     "no": "23",
+     "pos": "FW",
+     "en": "Oufa"
+    },
+    {
+     "no": "24",
+     "pos": "MF",
+     "en": "Mostafa Dowidar"
+    },
+    {
+     "no": "25",
+     "pos": "MF",
+     "en": "Bencharki"
+    },
+    {
+     "no": "27",
+     "pos": "GK",
+     "en": "Abdelaziz El Balouti"
+    },
+    {
+     "no": "28",
+     "pos": "DF",
+     "en": "Hatem Sukar"
+    },
+    {
+     "no": "29",
+     "pos": "FW",
+     "en": "Ahmed Yasser Rayyan"
+    },
+    {
+     "no": "30",
+     "pos": "FW",
+     "en": "Yaw Annor"
+    },
+    {
+     "no": "31",
+     "pos": "GK",
+     "en": "Ahmed Tarek Soliman"
+    },
+    {
+     "no": "33",
+     "pos": "DF",
+     "en": "Cyril Dao"
+    },
+    {
+     "no": "70",
+     "pos": "MF",
+     "en": "Mohamed Reda"
+    },
+    {
+     "no": "77",
+     "pos": "MF",
+     "en": "Mohamed Gamal"
+    }
+   ],
+   "ar": [
+    {
+     "no": "1",
+     "pos": "حارس",
+     "ar": "أحمد صبحي عفيفي"
+    },
+    {
+     "no": "3",
+     "pos": "مدافع",
+     "ar": "أحمد العش"
+    },
+    {
+     "no": "4",
+     "pos": "وسط",
+     "ar": "أحمد توفيق"
+    },
+    {
+     "no": "5",
+     "pos": "وسط",
+     "ar": "محمد فتحي محمد"
+    },
+    {
+     "no": "6",
+     "pos": "مدافع",
+     "ar": "محمود الجزار"
+    },
+    {
+     "no": "7",
+     "pos": "وسط",
+     "ar": "محمود قاعود"
+    },
+    {
+     "no": "8",
+     "pos": "وسط",
+     "ar": "محمود سيد"
+    },
+    {
+     "no": "9",
+     "pos": "مهاجم",
+     "ar": "ناصر منسي"
+    },
+    {
+     "no": "10",
+     "pos": "وسط",
+     "ar": "كريم بامبو"
+    },
+    {
+     "no": "11",
+     "pos": "مدافع",
+     "ar": "اساهاكى ياكوبو"
+    },
+    {
+     "no": "12",
+     "pos": "مدافع",
+     "ar": "عاصم صلاح"
+    },
+    {
+     "no": "14",
+     "pos": "وسط",
+     "ar": "محمد أحمد لعبة"
+    },
+    {
+     "no": "15",
+     "pos": "مهاجم",
+     "ar": "رزاق سيسيه"
+    },
+    {
+     "no": "16",
+     "pos": "حارس",
+     "ar": "محمد أبو جبل"
+    },
+    {
+     "no": "17",
+     "pos": "وسط",
+     "ar": "أحمد سعيد محمد"
+    },
+    {
+     "no": "18",
+     "pos": "حارس",
+     "ar": "محمود الزنفلي"
+    },
+    {
+     "no": "20",
+     "pos": "مدافع",
+     "ar": "أمير مدحت"
+    },
+    {
+     "no": "21",
+     "pos": "وسط",
+     "ar": "حسام الصانع"
+    },
+    {
+     "no": "22",
+     "pos": "وسط",
+     "ar": "إسلام جابر"
+    },
+    {
+     "no": "23",
+     "pos": "وسط",
+     "ar": "موسى دياوارا"
+    },
+    {
+     "no": "24",
+     "pos": "مدافع",
+     "ar": "أسامة إبراهيم"
+    },
+    {
+     "no": "25",
+     "pos": "وسط",
+     "ar": "محمد هلال (لاعب كرة قدم مصري)"
+    },
+    {
+     "no": "28",
+     "pos": "وسط",
+     "ar": "حمدي علاء"
+    },
+    {
+     "no": "29",
+     "pos": "مدافع",
+     "ar": "أحمد ياسين (لاعب كرة قدم مصري)"
+    },
+    {
+     "no": "30",
+     "pos": "وسط",
+     "ar": "محمد حامد (لاعب كرة قدم مواليد 1996)"
+    },
+    {
+     "no": "31",
+     "pos": "وسط",
+     "ar": "إبراهيم السيد"
+    },
+    {
+     "no": "37",
+     "pos": "مهاجم",
+     "ar": "أسامة فيصل"
+    },
+    {
+     "no": "40",
+     "pos": "وسط",
+     "ar": "محمد مصطفى إيفا"
+    },
+    {
+     "no": "44",
+     "pos": "وسط",
+     "ar": "أدهم حامد"
+    }
+   ]
   },
-  {
-   "no": 7,
-   "pos": "FW",
-   "en": "Rafik Kabou"
+  "pyramids": {
+   "en": [
+    {
+     "no": "1",
+     "pos": "GK",
+     "en": "Ahmed El Shenawy"
+    },
+    {
+     "no": "3",
+     "pos": "DF",
+     "en": "Mahmoud Marei (footballer)"
+    },
+    {
+     "no": "4",
+     "pos": "DF",
+     "en": "Ahmed Samy"
+    },
+    {
+     "no": "5",
+     "pos": "DF",
+     "en": "Ali Gabr"
+    },
+    {
+     "no": "6",
+     "pos": "DF",
+     "en": "Osama Galal"
+    },
+    {
+     "no": "7",
+     "pos": "MF",
+     "en": "Youssef Obama"
+    },
+    {
+     "no": "8",
+     "pos": "MF",
+     "en": "Mahmoud Saber"
+    },
+    {
+     "no": "9",
+     "pos": "FW",
+     "en": "Ahmed Abdel Kader"
+    },
+    {
+     "no": "11",
+     "pos": "FW",
+     "en": "Mostafa Fathi"
+    },
+    {
+     "no": "12",
+     "pos": "DF",
+     "en": "Ahmed Tawfik"
+    },
+    {
+     "no": "13",
+     "pos": "FW",
+     "en": "Nadhir Benbouali"
+    },
+    {
+     "no": "14",
+     "pos": "MF",
+     "en": "Mohanad Lasheen"
+    },
+    {
+     "no": "15",
+     "pos": "DF",
+     "en": "Mohamed Chibi"
+    },
+    {
+     "no": "17",
+     "pos": "MF",
+     "en": "Zalaka"
+    },
+    {
+     "no": "18",
+     "pos": "MF",
+     "en": "Walid El Karti"
+    },
+    {
+     "no": "20",
+     "pos": "FW",
+     "en": "Abdel Rahman Magdy"
+    },
+    {
+     "no": "21",
+     "pos": "DF",
+     "en": "Mohamed Hamdy (footballer, born 1995)"
+    },
+    {
+     "no": "23",
+     "pos": "MF",
+     "en": "Ahmed Atef (footballer, born 2002)"
+    },
+    {
+     "no": "25",
+     "pos": "FW",
+     "en": "Odeh Al-Fakhouri"
+    },
+    {
+     "no": "26",
+     "pos": "FW",
+     "en": "Mohamed El Gabbas"
+    },
+    {
+     "no": "27",
+     "pos": "MF",
+     "en": "Nasser Maher"
+    },
+    {
+     "no": "28",
+     "pos": "GK",
+     "en": "Mahmoud Gad"
+    },
+    {
+     "no": "29",
+     "pos": "DF",
+     "en": "Karim Hafez"
+    },
+    {
+     "no": "30",
+     "pos": "FW",
+     "en": "Mostafa Ziko"
+    },
+    {
+     "no": "31",
+     "pos": "GK",
+     "en": "Hazem Gamal"
+    },
+    {
+     "no": "32",
+     "pos": "MF",
+     "en": "Ewerton (footballer, born 1996)"
+    },
+    {
+     "no": "34",
+     "pos": "DF",
+     "en": "Eyad El Askalany"
+    },
+    {
+     "no": "35",
+     "pos": "MF",
+     "en": "Ahmed Fawzi"
+    },
+    {
+     "no": "37",
+     "pos": "MF",
+     "en": "Hassan Tarek"
+    },
+    {
+     "no": "38",
+     "pos": "FW",
+     "en": "Ali Hamouda"
+    },
+    {
+     "no": "39",
+     "pos": "FW",
+     "en": "Mesho"
+    },
+    {
+     "no": "40",
+     "pos": "MF",
+     "en": "Ziad Saoudi"
+    }
+   ],
+   "ar": [
+    {
+     "no": "1",
+     "pos": "حارس",
+     "ar": "أحمد الشناوي"
+    },
+    {
+     "no": "3",
+     "pos": "مدافع",
+     "ar": "محمود مرعي عبد الفضيل"
+    },
+    {
+     "no": "4",
+     "pos": "مدافع",
+     "ar": "أحمد سامي (لاعب كرة قدم)"
+    },
+    {
+     "no": "5",
+     "pos": "مدافع",
+     "ar": "علي جبر"
+    },
+    {
+     "no": "6",
+     "pos": "مدافع",
+     "ar": "أسامة جلال"
+    },
+    {
+     "no": "7",
+     "pos": "وسط",
+     "ar": "إبراهيم توريه (لاعب كرة قدم مواليد 1994)"
+    },
+    {
+     "no": "8",
+     "pos": "وسط",
+     "ar": "إسلام عيسى (لاعب كرة قدم)"
+    },
+    {
+     "no": "9",
+     "pos": "مهاجم",
+     "ar": "فيستون كالالا مايلي"
+    },
+    {
+     "no": "10",
+     "pos": "وسط",
+     "ar": "رمضان صبحي"
+    },
+    {
+     "no": "11",
+     "pos": "وسط",
+     "ar": "مصطفى فتحي"
+    },
+    {
+     "no": "12",
+     "pos": "وسط",
+     "ar": "أحمد توفيق (لاعب كرة قدم)"
+    },
+    {
+     "no": "13",
+     "pos": "وسط",
+     "ar": "محمود عبد العاطي"
+    },
+    {
+     "no": "",
+     "pos": "",
+     "ar": ""
+    },
+    {
+     "no": "15",
+     "pos": "مدافع",
+     "ar": "محمد الشيبي"
+    },
+    {
+     "no": "17",
+     "pos": "وسط",
+     "ar": "محمد رضا بوبو"
+    },
+    {
+     "no": "18",
+     "pos": "وسط",
+     "ar": "وليد الكرتي"
+    },
+    {
+     "no": "",
+     "pos": "",
+     "ar": ""
+    },
+    {
+     "no": "20",
+     "pos": "وسط",
+     "ar": "سيف فاروق جعفر"
+    },
+    {
+     "no": "21",
+     "pos": "مدافع",
+     "ar": "محمد حمدي شرف"
+    },
+    {
+     "no": "22",
+     "pos": "حارس",
+     "ar": "شريف إكرامي"
+    },
+    {
+     "no": "23",
+     "pos": "مهاجم",
+     "ar": "فاجري لاكاي"
+    },
+    {
+     "no": "24",
+     "pos": "مدافع",
+     "ar": "أحمد فتحي (لاعب كرة قدم مصري)"
+    },
+    {
+     "no": "25",
+     "pos": "وسط",
+     "ar": "يوسف أسامة نبيه"
+    },
+    {
+     "no": "26",
+     "pos": "مهاجم",
+     "ar": "محمد الجباس"
+    },
+    {
+     "no": "27",
+     "pos": "مهاجم",
+     "ar": "كريم الطيب"
+    },
+    {
+     "no": "28",
+     "pos": "مهاجم",
+     "ar": "فخر الدين بن يوسف"
+    },
+    {
+     "no": "29",
+     "pos": "مدافع",
+     "ar": "كريم حافظ"
+    },
+    {
+     "no": "30",
+     "pos": "وسط",
+     "ar": "إبراهيم عادل"
+    },
+    {
+     "no": "31",
+     "pos": "حارس",
+     "ar": "يوسف نادر"
+    },
+    {
+     "no": "32",
+     "pos": "مهاجم",
+     "ar": "أوجو صامويل"
+    },
+    {
+     "no": "36",
+     "pos": "مدافع",
+     "ar": "محمد سامي (لاعب كرة قدم مواليد 2001)"
+    },
+    {
+     "no": "37",
+     "pos": "وسط",
+     "ar": "محمود العربي أوكا"
+    }
+   ]
   },
-  {
-   "no": 8,
-   "pos": "DF",
-   "en": "Hesham Adel"
+  "ismaily": {
+   "en": [
+    {
+     "no": "1",
+     "pos": "GK",
+     "en": "Ahmed Adel Abdel Moneam"
+    },
+    {
+     "no": "2",
+     "pos": "DF",
+     "en": "Mohamed Nasr"
+    },
+    {
+     "no": "3",
+     "pos": "DF",
+     "en": "Hatem Sukar"
+    },
+    {
+     "no": "4",
+     "pos": "DF",
+     "en": "Mohamed Ammar"
+    },
+    {
+     "no": "5",
+     "pos": "DF",
+     "en": "Abdallah Mohamed"
+    },
+    {
+     "no": "6",
+     "pos": "MF",
+     "en": "Mohamed Hassan (footballer, born 1993)"
+    },
+    {
+     "no": "8",
+     "pos": "MF",
+     "en": "Eric Traoré"
+    },
+    {
+     "no": "9",
+     "pos": "FW",
+     "en": "Marwan Hamdi"
+    },
+    {
+     "no": "10",
+     "pos": "FW",
+     "en": "Mohamed Abdelsamia"
+    },
+    {
+     "no": "11",
+     "pos": "FW",
+     "en": "Mohamed Zidan"
+    },
+    {
+     "no": "13",
+     "pos": "GK",
+     "en": "Abdelrahman Mahrous"
+    },
+    {
+     "no": "15",
+     "pos": "MF",
+     "en": "Nader Farag"
+    },
+    {
+     "no": "17",
+     "pos": "MF",
+     "en": "Mohamed Wagdi"
+    },
+    {
+     "no": "18",
+     "pos": "MF",
+     "en": "Mahmoud Otaka"
+    },
+    {
+     "no": "19",
+     "pos": "MF",
+     "en": "Abdelrahman El Dah"
+    },
+    {
+     "no": "21",
+     "pos": "DF",
+     "en": "Mohamed Ehab"
+    },
+    {
+     "no": "22",
+     "pos": "DF",
+     "en": "Ali El Malawany"
+    },
+    {
+     "no": "25",
+     "pos": "DF",
+     "en": "Hassan Mansour"
+    },
+    {
+     "no": "29",
+     "pos": "FW",
+     "en": "Mohamed El Behiry"
+    },
+    {
+     "no": "31",
+     "pos": "GK",
+     "en": "Abdallah Gamal"
+    },
+    {
+     "no": "32",
+     "pos": "MF",
+     "en": "Mohamed Khatary"
+    },
+    {
+     "no": "33",
+     "pos": "MF",
+     "en": "Abdelrahman Katkot"
+    },
+    {
+     "no": "34",
+     "pos": "DF",
+     "en": "Abdelkarim Mostafa"
+    },
+    {
+     "no": "40",
+     "pos": "FW",
+     "en": "Anwar Abdelsalam"
+    },
+    {
+     "no": "80",
+     "pos": "MF",
+     "en": "Konta"
+    }
+   ],
+   "ar": [
+    {
+     "no": "1",
+     "pos": "حارس",
+     "ar": "محمد فوزي (لاعب كرة قدم مواليد 1993)"
+    },
+    {
+     "no": "2",
+     "pos": "مدافع",
+     "ar": "باهر المحمدي"
+    },
+    {
+     "no": "3",
+     "pos": "مدافع",
+     "ar": "محمد الدسوقي (لاعب كرة قدم)"
+    },
+    {
+     "no": "4",
+     "pos": "وسط",
+     "ar": "عماد حمدي (لاعب كرة قدم)"
+    },
+    {
+     "no": "5",
+     "pos": "وسط",
+     "ar": "محمد بن خماسة"
+    },
+    {
+     "no": "6",
+     "pos": "مدافع",
+     "ar": "محمد نصر"
+    },
+    {
+     "no": "7",
+     "pos": "وسط",
+     "ar": "أحمد الشيخ (لاعب كرة قدم مواليد 1992)"
+    },
+    {
+     "no": "8",
+     "pos": "وسط",
+     "ar": "عمر الوحش"
+    },
+    {
+     "no": "9",
+     "pos": "مهاجم",
+     "ar": "باسم مرسي"
+    },
+    {
+     "no": "10",
+     "pos": "وسط",
+     "ar": "عبد الرحمن مجدي"
+    },
+    {
+     "no": "11",
+     "pos": "وسط",
+     "ar": "محمد الشامي (لاعب كرة قدم مواليد 1996)"
+    },
+    {
+     "no": "12",
+     "pos": "مدافع",
+     "ar": "أحمد محسن"
+    },
+    {
+     "no": "13",
+     "pos": "حارس",
+     "ar": "أحمد عادل عبد المنعم"
+    },
+    {
+     "no": "14",
+     "pos": "وسط",
+     "ar": "صالح جمعة"
+    },
+    {
+     "no": "15",
+     "pos": "مدافع",
+     "ar": "حمدي النقاز"
+    },
+    {
+     "no": "16",
+     "pos": "حارس",
+     "ar": "محمد كوكو"
+    },
+    {
+     "no": "17",
+     "pos": "وسط",
+     "ar": "محمد مخلوف (لاعب كرة قدم)"
+    },
+    {
+     "no": "18",
+     "pos": "وسط",
+     "ar": "محمد حسن عبد الحفيظ"
+    },
+    {
+     "no": "19",
+     "pos": "مهاجم",
+     "ar": "حازم مرسي"
+    },
+    {
+     "no": "20",
+     "pos": "وسط",
+     "ar": "محمد عبدالسميع"
+    },
+    {
+     "no": "21",
+     "pos": "وسط",
+     "ar": "أحمد مدبولي"
+    },
+    {
+     "no": "22",
+     "pos": "مدافع",
+     "ar": "عصام صبحي"
+    },
+    {
+     "no": "23",
+     "pos": "مدافع",
+     "ar": "محمد عمار (لاعب كرة قدم مواليد 1999)"
+    },
+    {
+     "no": "24",
+     "pos": "مدافع",
+     "ar": "كريم عرفات"
+    },
+    {
+     "no": "25",
+     "pos": "وسط",
+     "ar": "محمد خليفة"
+    },
+    {
+     "no": "26",
+     "pos": "مدافع",
+     "ar": "نور الزمان الزموري"
+    },
+    {
+     "no": "27",
+     "pos": "وسط",
+     "ar": "مصطفى فارس (لاعب كرة قدم)"
+    },
+    {
+     "no": "28",
+     "pos": "مهاجم",
+     "ar": "فراس شواط"
+    },
+    {
+     "no": "29",
+     "pos": "مدافع",
+     "ar": "محمد هاشم (لاعب كرة قدم)"
+    },
+    {
+     "no": "30",
+     "pos": "وسط",
+     "ar": "ياو أنور"
+    },
+    {
+     "no": "33",
+     "pos": "وسط",
+     "ar": "محمد بيومي محمد"
+    },
+    {
+     "no": "34",
+     "pos": "مدافع",
+     "ar": "إياد العسقلاني"
+    },
+    {
+     "no": "37",
+     "pos": "حارس",
+     "ar": "عبد الله جمال"
+    },
+    {
+     "no": "39",
+     "pos": "وسط",
+     "ar": "عمر الساعي"
+    },
+    {
+     "no": "40",
+     "pos": "وسط",
+     "ar": "مروان حمدي (لاعب كرة قدم مواليد 2001)"
+    },
+    {
+     "no": "45",
+     "pos": "مهاجم",
+     "ar": "عبد القادر كوليبالي"
+    },
+    {
+     "no": "77",
+     "pos": "مهاجم",
+     "ar": "خالد النبريص"
+    }
+   ]
   },
-  {
-   "no": 9,
-   "pos": "FW",
-   "en": "Ahmed Zaki"
+  "ittihad": {
+   "en": [
+    {
+     "no": "1",
+     "pos": "GK",
+     "en": "Sobhi Soliman"
+    },
+    {
+     "no": "4",
+     "pos": "DF",
+     "en": "Islam Abdellah"
+    },
+    {
+     "no": "5",
+     "pos": "DF",
+     "en": "Mostafa Ibrahim"
+    },
+    {
+     "no": "7",
+     "pos": "DF",
+     "en": "Mido Mostafa"
+    },
+    {
+     "no": "",
+     "pos": "DF",
+     "en": "Mazen Osama"
+    },
+    {
+     "no": "8",
+     "pos": "MF",
+     "en": "Mohamed Tony"
+    },
+    {
+     "no": "",
+     "pos": "DF",
+     "en": "Abdo Hesham"
+    },
+    {
+     "no": "10",
+     "pos": "FW",
+     "en": "Hossam Hassan (footballer, born 1993)"
+    },
+    {
+     "no": "11",
+     "pos": "FW",
+     "en": "Youssry Wahid"
+    },
+    {
+     "no": "12",
+     "pos": "DF",
+     "en": "Moamen Sherif"
+    },
+    {
+     "no": "",
+     "pos": "MF",
+     "en": "Anas Wael"
+    },
+    {
+     "no": "14",
+     "pos": "MF",
+     "en": "Mohamed Fakhri"
+    },
+    {
+     "no": "16",
+     "pos": "GK",
+     "en": "Ahmed El Arabi"
+    },
+    {
+     "no": "18",
+     "pos": "FW",
+     "en": "John Ebuka"
+    },
+    {
+     "no": "19",
+     "pos": "MF",
+     "en": "Ahmed El Sayed"
+    },
+    {
+     "no": "21",
+     "pos": "MF",
+     "en": "Ahmed Hamdi (footballer)"
+    },
+    {
+     "no": "22",
+     "pos": "FW",
+     "en": "Nour Alaa"
+    },
+    {
+     "no": "23",
+     "pos": "MF",
+     "en": "Saviour Isaac"
+    },
+    {
+     "no": "24",
+     "pos": "DF",
+     "en": "Momen Awad"
+    },
+    {
+     "no": "25",
+     "pos": "MF",
+     "en": "Mahmoud Emad"
+    },
+    {
+     "no": "30",
+     "pos": "DF",
+     "en": "Khaled Mosaad"
+    },
+    {
+     "no": "31",
+     "pos": "GK",
+     "en": "Ali El Gabry"
+    },
+    {
+     "no": "35",
+     "pos": "FW",
+     "en": "Pascal Phiri"
+    },
+    {
+     "no": "37",
+     "pos": "MF",
+     "en": "Ahmed Atef"
+    },
+    {
+     "no": "44",
+     "pos": "MF",
+     "en": "Kenneth Semakula"
+    },
+    {
+     "no": "47",
+     "pos": "DF",
+     "en": "Mostafa Moawad"
+    },
+    {
+     "no": "77",
+     "pos": "MF",
+     "en": "Ahmed Eid"
+    },
+    {
+     "no": "80",
+     "pos": "FW",
+     "en": "Joseph Arumala"
+    }
+   ],
+   "ar": [
+    {
+     "no": "1",
+     "pos": "حارس",
+     "ar": "مهدي سليمان"
+    },
+    {
+     "no": "2",
+     "pos": "وسط",
+     "ar": "إبراهيم حسن (لاعب كرة قدم، مواليد 1991)"
+    },
+    {
+     "no": "3",
+     "pos": "مدافع",
+     "ar": "عبد الله نصيب"
+    },
+    {
+     "no": "4",
+     "pos": "مدافع",
+     "ar": "محمود علاء"
+    },
+    {
+     "no": "5",
+     "pos": "مدافع",
+     "ar": "محمد صالح (لاعب كرة قدم فلسطيني)"
+    },
+    {
+     "no": "6",
+     "pos": "مدافع",
+     "ar": "صبري رحيل"
+    },
+    {
+     "no": "7",
+     "pos": "وسط",
+     "ar": "هشام صلاح"
+    },
+    {
+     "no": "8",
+     "pos": "وسط",
+     "ar": "ناصر ناصر"
+    },
+    {
+     "no": "9",
+     "pos": "مهاجم",
+     "ar": "مابولولو"
+    },
+    {
+     "no": "10",
+     "pos": "وسط",
+     "ar": "خالد متولي الغندور"
+    },
+    {
+     "no": "11",
+     "pos": "وسط",
+     "ar": "فوزي الحناوي"
+    },
+    {
+     "no": "12",
+     "pos": "وسط",
+     "ar": "محمود عبد العزيز (لاعب كرة قدم)"
+    },
+    {
+     "no": "13",
+     "pos": "مدافع",
+     "ar": "السيد سالم"
+    },
+    {
+     "no": "14",
+     "pos": "وسط",
+     "ar": "أحمد عادل ميسي"
+    },
+    {
+     "no": "15",
+     "pos": "مهاجم",
+     "ar": "أوستين أموتو"
+    },
+    {
+     "no": "16",
+     "pos": "حارس",
+     "ar": "صبحي سليمان (لاعب كرة قدم مواليد 1999)"
+    },
+    {
+     "no": "17",
+     "pos": "وسط",
+     "ar": "كريم الديب"
+    },
+    {
+     "no": "18",
+     "pos": "وسط",
+     "ar": "مورو ساليفو"
+    },
+    {
+     "no": "19",
+     "pos": "وسط",
+     "ar": "محمد الصباحي"
+    },
+    {
+     "no": "20",
+     "pos": "وسط",
+     "ar": "مروان عطية"
+    },
+    {
+     "no": "21",
+     "pos": "مدافع",
+     "ar": "خالد صبحي"
+    },
+    {
+     "no": "22",
+     "pos": "وسط",
+     "ar": "إسلام عبد النعيم"
+    },
+    {
+     "no": "23",
+     "pos": "حارس",
+     "ar": "عمرو خليل"
+    },
+    {
+     "no": "28",
+     "pos": "وسط",
+     "ar": "سعيدو سيمبوري"
+    },
+    {
+     "no": "32",
+     "pos": "مدافع",
+     "ar": "مصطفى إبراهيم (لاعب كرة قدم)"
+    },
+    {
+     "no": "33",
+     "pos": "وسط",
+     "ar": "أحمد عيد (لاعب كرة قدم مواليد 1999)"
+    },
+    {
+     "no": "37",
+     "pos": "وسط",
+     "ar": "بلال السيد"
+    },
+    {
+     "no": "",
+     "pos": "حارس",
+     "ar": "فارس السيد"
+    },
+    {
+     "no": "39",
+     "pos": "وسط",
+     "ar": "عادل بدر (لاعب كرة قدم مواليد 2001)"
+    },
+    {
+     "no": "",
+     "pos": "مهاجم",
+     "ar": "أحمد سيد غريب"
+    },
+    {
+     "no": "34",
+     "pos": "وسط",
+     "ar": "عبد الغني محمد"
+    },
+    {
+     "no": "38",
+     "pos": "مدافع",
+     "ar": "جافين كيزيتو"
+    }
+   ]
   },
-  {
-   "no": 10,
-   "pos": "FW",
-   "en": "Kahraba"
+  "enppi": {
+   "en": [
+    {
+     "no": "1",
+     "pos": "GK",
+     "en": "Abdelrahman Samir"
+    },
+    {
+     "no": "3",
+     "pos": "DF",
+     "en": "Marwan Dawoud"
+    },
+    {
+     "no": "4",
+     "pos": "DF",
+     "en": "Ahmed Kalosha"
+    },
+    {
+     "no": "5",
+     "pos": "DF",
+     "en": "Ahmed Sabeha"
+    },
+    {
+     "no": "7",
+     "pos": "FW",
+     "en": "Rafik Kabou"
+    },
+    {
+     "no": "8",
+     "pos": "DF",
+     "en": "Hesham Adel"
+    },
+    {
+     "no": "9",
+     "pos": "FW",
+     "en": "Ahmed Zaki"
+    },
+    {
+     "no": "10",
+     "pos": "FW",
+     "en": "Kahraba (footballer)"
+    },
+    {
+     "no": "11",
+     "pos": "FW",
+     "en": "Mohamed Hathout"
+    },
+    {
+     "no": "12",
+     "pos": "MF",
+     "en": "Ali Mahmoud"
+    },
+    {
+     "no": "13",
+     "pos": "MF",
+     "en": "Ahmed Kofta"
+    },
+    {
+     "no": "14",
+     "pos": "MF",
+     "en": "Emad Mayhoub"
+    },
+    {
+     "no": "15",
+     "pos": "DF",
+     "en": "Mohab Samy"
+    },
+    {
+     "no": "16",
+     "pos": "GK",
+     "en": "Reda El Sayed"
+    },
+    {
+     "no": "17",
+     "pos": "MF",
+     "en": "Mody Naser"
+    },
+    {
+     "no": "18",
+     "pos": "FW",
+     "en": "Youssef Oubaba"
+    },
+    {
+     "no": "19",
+     "pos": "FW",
+     "en": "Ali Ehab"
+    },
+    {
+     "no": "20",
+     "pos": "DF",
+     "en": "Mohamed Samir"
+    },
+    {
+     "no": "21",
+     "pos": "FW",
+     "en": "Ahmed Ismail"
+    },
+    {
+     "no": "22",
+     "pos": "MF",
+     "en": "Ahmed El Agouz"
+    },
+    {
+     "no": "23",
+     "pos": "DF",
+     "en": "Abdallah Adel"
+    },
+    {
+     "no": "26",
+     "pos": "DF",
+     "en": "Mohamed Samir"
+    },
+    {
+     "no": "27",
+     "pos": "FW",
+     "en": "Salah Zayed"
+    },
+    {
+     "no": "28",
+     "pos": "MF",
+     "en": "Hamed Abdallah"
+    },
+    {
+     "no": "29",
+     "pos": "GK",
+     "en": "Ramadan Mostafa"
+    },
+    {
+     "no": "30",
+     "pos": "FW",
+     "en": "Aqtay Abdallah"
+    },
+    {
+     "no": "32",
+     "pos": "DF",
+     "en": "Hazem Temsah"
+    },
+    {
+     "no": "35",
+     "pos": "FW",
+     "en": "Ousseynou Bodian"
+    },
+    {
+     "no": "38",
+     "pos": "FW",
+     "en": "Arafat Masoud"
+    },
+    {
+     "no": "39",
+     "pos": "MF",
+     "en": "Suleiman Kirki"
+    },
+    {
+     "no": "99",
+     "pos": "FW",
+     "en": "Hossam Ghanem"
+    }
+   ],
+   "ar": [
+    {
+     "no": "1",
+     "pos": "حارس",
+     "ar": "عبد العزيز البلعوطي"
+    },
+    {
+     "no": "2",
+     "pos": "مدافع",
+     "ar": "علي فوزي"
+    },
+    {
+     "no": "3",
+     "pos": "وسط",
+     "ar": "أحمد يوسف"
+    },
+    {
+     "no": "4",
+     "pos": "مدافع",
+     "ar": "خالد رضا"
+    },
+    {
+     "no": "5",
+     "pos": "مدافع",
+     "ar": "مروان صحراوي"
+    },
+    {
+     "no": "6",
+     "pos": "مدافع",
+     "ar": "محمد إسماعيل حامد"
+    },
+    {
+     "no": "7",
+     "pos": "وسط",
+     "ar": "حسام عرفات (لاعب كرة قدم)"
+    },
+    {
+     "no": "8",
+     "pos": "مدافع",
+     "ar": "هشام عادل"
+    },
+    {
+     "no": "8",
+     "pos": "وسط",
+     "ar": "ديان ميليج"
+    },
+    {
+     "no": "9",
+     "pos": "مهاجم",
+     "ar": "إبراهيم جلال (لاعب كرة قدم)"
+    },
+    {
+     "no": "10",
+     "pos": "وسط",
+     "ar": "محمد مرسي (لاعب كرة قدم)"
+    },
+    {
+     "no": "11",
+     "pos": "وسط",
+     "ar": "شيمليس بيكيلي"
+    },
+    {
+     "no": "12",
+     "pos": "وسط",
+     "ar": "مؤمن راضي"
+    },
+    {
+     "no": "13",
+     "pos": "مدافع",
+     "ar": "أحمد صبيحة"
+    },
+    {
+     "no": "14",
+     "pos": "وسط",
+     "ar": "مصطفى شكشك"
+    },
+    {
+     "no": "16",
+     "pos": "حارس",
+     "ar": "عبد الرحمن سمير (لاعب كرة قدم)"
+    },
+    {
+     "no": "17",
+     "pos": "مدافع",
+     "ar": "محمد إسماعيل محمد"
+    },
+    {
+     "no": "18",
+     "pos": "مدافع",
+     "ar": "مروان داود"
+    },
+    {
+     "no": "22",
+     "pos": "وسط",
+     "ar": "أحمد العجوز (لاعب كرة قدم)"
+    },
+    {
+     "no": "23",
+     "pos": "حارس",
+     "ar": "رمضان مصطفى"
+    },
+    {
+     "no": "24",
+     "pos": "مدافع",
+     "ar": "أحمد خليل كالوشا"
+    },
+    {
+     "no": "26",
+     "pos": "مدافع",
+     "ar": "سيف الخشاب"
+    },
+    {
+     "no": "27",
+     "pos": "وسط",
+     "ar": "رفيق كابو"
+    },
+    {
+     "no": "",
+     "pos": "وسط",
+     "ar": "جرجس مجدي"
+    },
+    {
+     "no": "30",
+     "pos": "وسط",
+     "ar": "مصطفى دويدار"
+    },
+    {
+     "no": "31",
+     "pos": "وسط",
+     "ar": "إيريك تراوري (لاعب كرة قدم)"
+    },
+    {
+     "no": "31",
+     "pos": "وسط",
+     "ar": "عبد الرحمن عماد"
+    },
+    {
+     "no": "32",
+     "pos": "وسط",
+     "ar": "صلاح زايد"
+    },
+    {
+     "no": "22",
+     "pos": "مهاجم",
+     "ar": "كريم الطيب"
+    },
+    {
+     "no": "35",
+     "pos": "وسط",
+     "ar": "محمد عبد العاطي (لاعب كرة قدم مواليد 1995)"
+    },
+    {
+     "no": "35",
+     "pos": "وسط",
+     "ar": "أحمد قاسم (لاعب كرة قدم)"
+    },
+    {
+     "no": "36",
+     "pos": "وسط",
+     "ar": "زياد كمال"
+    },
+    {
+     "no": "37",
+     "pos": "مدافع",
+     "ar": "عبد الله عادل"
+    },
+    {
+     "no": "38",
+     "pos": "وسط",
+     "ar": "محمد ناصر (لاعب كرة قدم مواليد 2001)"
+    },
+    {
+     "no": "39",
+     "pos": "وسط",
+     "ar": "عماد ميهوب"
+    },
+    {
+     "no": "44",
+     "pos": "وسط",
+     "ar": "يوسف لبيب"
+    },
+    {
+     "no": "47",
+     "pos": "وسط",
+     "ar": "محمد حمدي (لاعب كرة قدم مواليد 2003)"
+    },
+    {
+     "no": "",
+     "pos": "مدافع",
+     "ar": "فتحي السيد"
+    },
+    {
+     "no": "",
+     "pos": "مهاجم",
+     "ar": "أحمد أمين أوفا"
+    },
+    {
+     "no": "",
+     "pos": "وسط",
+     "ar": "أتولا جوزيف"
+    },
+    {
+     "no": "",
+     "pos": "مدافع",
+     "ar": "أحمد عيد (لاعب كرة قدم)"
+    },
+    {
+     "no": "",
+     "pos": "وسط",
+     "ar": "علي أبو طالب أوسكار"
+    }
+   ]
   },
-  {
-   "no": 11,
-   "pos": "FW",
-   "en": "Mohamed Hathout"
-  },
-  {
-   "no": 12,
-   "pos": "MF",
-   "en": "Ali Mahmoud"
-  },
-  {
-   "no": 13,
-   "pos": "MF",
-   "en": "Ahmed Kofta"
-  },
-  {
-   "no": 14,
-   "pos": "MF",
-   "en": "Emad Mayhoub"
-  },
-  {
-   "no": 15,
-   "pos": "DF",
-   "en": "Mohab Samy"
-  },
-  {
-   "no": 16,
-   "pos": "GK",
-   "en": "Reda El Sayed"
-  },
-  {
-   "no": 17,
-   "pos": "MF",
-   "en": "Mody Naser"
-  },
-  {
-   "no": 18,
-   "pos": "FW",
-   "en": "Youssef Oubaba"
-  },
-  {
-   "no": 19,
-   "pos": "FW",
-   "en": "Ali Ehab"
-  },
-  {
-   "no": 20,
-   "pos": "DF",
-   "en": "Mohamed Samir"
-  },
-  {
-   "no": 21,
-   "pos": "FW",
-   "en": "Ahmed Ismail"
-  },
-  {
-   "no": 22,
-   "pos": "MF",
-   "en": "Ahmed El Agouz (Vice-captain)"
-  },
-  {
-   "no": 23,
-   "pos": "DF",
-   "en": "Abdallah Adel"
-  },
-  {
-   "no": 26,
-   "pos": "DF",
-   "en": "Mohamed Samir"
-  },
-  {
-   "no": 27,
-   "pos": "FW",
-   "en": "Salah Zayed"
-  },
-  {
-   "no": 28,
-   "pos": "MF",
-   "en": "Hamed Abdallah"
-  },
-  {
-   "no": 29,
-   "pos": "GK",
-   "en": "Ramadan Mostafa"
-  },
-  {
-   "no": 30,
-   "pos": "FW",
-   "en": "Aqtay Abdallah"
-  },
-  {
-   "no": 32,
-   "pos": "DF",
-   "en": "Hazem Temsah"
-  },
-  {
-   "no": 35,
-   "pos": "FW",
-   "en": "Ousseynou Bodian"
-  },
-  {
-   "no": 38,
-   "pos": "FW",
-   "en": "Arafat Masoud"
-  },
-  {
-   "no": 39,
-   "pos": "MF",
-   "en": "Suleiman Kirki"
-  },
-  {
-   "no": 99,
-   "pos": "FW",
-   "en": "Hossam Ghanem"
+  "masry": {
+   "en": [
+    {
+     "no": "1",
+     "pos": "GK",
+     "en": "Essam Tharwat"
+    },
+    {
+     "no": "2",
+     "pos": "DF",
+     "en": "Baher El Mohamady"
+    },
+    {
+     "no": "3",
+     "pos": "DF",
+     "en": "Mohamed Shokry"
+    },
+    {
+     "no": "4",
+     "pos": "MF",
+     "en": "Yassin El Mallah"
+    },
+    {
+     "no": "5",
+     "pos": "DF",
+     "en": "Khaled Sobhi"
+    },
+    {
+     "no": "6",
+     "pos": "MF",
+     "en": "Mohamed Makhlouf"
+    },
+    {
+     "no": "7",
+     "pos": "DF",
+     "en": "Karim El Eraki"
+    },
+    {
+     "no": "8",
+     "pos": "MF",
+     "en": "Hassan Ali"
+    },
+    {
+     "no": "9",
+     "pos": "FW",
+     "en": "Salah Mohsen"
+    },
+    {
+     "no": "10",
+     "pos": "FW",
+     "en": "Karim Bambo"
+    },
+    {
+     "no": "11",
+     "pos": "FW",
+     "en": "Mohammed Al Shamy"
+    },
+    {
+     "no": "12",
+     "pos": "MF",
+     "en": "Mostafa Aboul-Kheir"
+    },
+    {
+     "no": "13",
+     "pos": "DF",
+     "en": "Amr El Saadawy"
+    },
+    {
+     "no": "14",
+     "pos": "MF",
+     "en": "Mahmoud Hamada"
+    },
+    {
+     "no": "15",
+     "pos": "MF",
+     "en": "Ahmed El Armouty"
+    },
+    {
+     "no": "16",
+     "pos": "GK",
+     "en": "Mahmoud Hamdy"
+    },
+    {
+     "no": "17",
+     "pos": "MF",
+     "en": "Youssef El Gohary"
+    },
+    {
+     "no": "18",
+     "pos": "MF",
+     "en": "Ameed Sawafta"
+    },
+    {
+     "no": "20",
+     "pos": "MF",
+     "en": "Kheireddine Toual"
+    },
+    {
+     "no": "21",
+     "pos": "FW",
+     "en": "Ali Sulieman"
+    },
+    {
+     "no": "24",
+     "pos": "MF",
+     "en": "Moustafa Zeidan"
+    },
+    {
+     "no": "25",
+     "pos": "FW",
+     "en": "Mounder Temine"
+    },
+    {
+     "no": "26",
+     "pos": "GK",
+     "en": "Mohamed Seha"
+    },
+    {
+     "no": "27",
+     "pos": "FW",
+     "en": "Abdellah Ziani"
+    },
+    {
+     "no": "29",
+     "pos": "DF",
+     "en": "Mohamed Hashem"
+    },
+    {
+     "no": "30",
+     "pos": "MF",
+     "en": "Abderrahim Deghmoum"
+    },
+    {
+     "no": "31",
+     "pos": "GK",
+     "en": "Mohamed Shehata"
+    },
+    {
+     "no": "33",
+     "pos": "DF",
+     "en": "Mostafa El Aash"
+    },
+    {
+     "no": "34",
+     "pos": "FW",
+     "en": "Hossam Hassan"
+    },
+    {
+     "no": "36",
+     "pos": "DF",
+     "en": "Abdo Nader"
+    },
+    {
+     "no": "37",
+     "pos": "FW",
+     "en": "Ahmed Ashraf"
+    },
+    {
+     "no": "39",
+     "pos": "GK",
+     "en": "Ahmed Wahp"
+    }
+   ],
+   "ar": [
+    {
+     "no": "1",
+     "pos": "حارس",
+     "ar": "عصام ثروت"
+    },
+    {
+     "no": "3",
+     "pos": "دفاع",
+     "ar": "عماد الدين بوبكر"
+    },
+    {
+     "no": "4",
+     "pos": "دفاع",
+     "ar": "محمد دبش"
+    },
+    {
+     "no": "5",
+     "pos": "وسط",
+     "ar": "فريد شوقي (لاعب كرة قدم)"
+    },
+    {
+     "no": "7",
+     "pos": "دفاع",
+     "ar": "كريم العراقي (لاعب كرة قدم)"
+    },
+    {
+     "no": "8",
+     "pos": "وسط",
+     "ar": "عمرو موسى (لاعب كرة قدم)"
+    },
+    {
+     "no": "9",
+     "pos": "وسط",
+     "ar": "رجب عمران"
+    },
+    {
+     "no": "10",
+     "pos": "دفاع",
+     "ar": "حسن علي (لاعب كرة قدم مصري)"
+    },
+    {
+     "no": "12",
+     "pos": "مهاجم",
+     "ar": "عبده يحيى"
+    },
+    {
+     "no": "13",
+     "pos": "دفاع",
+     "ar": "عمرو السعداوي"
+    },
+    {
+     "no": "14",
+     "pos": "مهاجم",
+     "ar": "إلياس الجلاصي"
+    },
+    {
+     "no": "15",
+     "pos": "وسط",
+     "ar": "إسلام عطية"
+    },
+    {
+     "no": "17",
+     "pos": "هجوم",
+     "ar": "حسين السيد (لاعب كرة قدم مواليد 1991)"
+    },
+    {
+     "no": "20",
+     "pos": "وسط",
+     "ar": "إيميكا ايزي"
+    },
+    {
+     "no": "21",
+     "pos": "وسط",
+     "ar": "محمد عبد اللطيف جريندو"
+    },
+    {
+     "no": "30",
+     "pos": "دفاع",
+     "ar": "إسلام أبو سليمة"
+    },
+    {
+     "no": "31",
+     "pos": "حارس",
+     "ar": "محمد شحاتة"
+    },
+    {
+     "no": "37",
+     "pos": "مهاجم",
+     "ar": "فرانك إتوجا"
+    }
+   ]
   }
- ],
- "ceramica": [
-  {
-   "no": 1,
-   "pos": "GK",
-   "en": "Mohamed Koko"
-  },
-  {
-   "no": 2,
-   "pos": "DF",
-   "en": "Ahmed Hany"
-  },
-  {
-   "no": 3,
-   "pos": "DF",
-   "en": "Omar Kamal"
-  },
-  {
-   "no": 4,
-   "pos": "MF",
-   "en": "Karim Nedved"
-  },
-  {
-   "no": 5,
-   "pos": "DF",
-   "en": "Ragab Nabil"
-  },
-  {
-   "no": 6,
-   "pos": "DF",
-   "en": "Saad Samir"
-  },
-  {
-   "no": 7,
-   "pos": "FW",
-   "en": "Islam Issa"
-  },
-  {
-   "no": 8,
-   "pos": "MF",
-   "en": "Abdallah Magdy"
-  },
-  {
-   "no": 9,
-   "pos": "FW",
-   "en": "Nejc Gradišar"
-  },
-  {
-   "no": 10,
-   "pos": "MF",
-   "en": "Ahmed Belhadji"
-  },
-  {
-   "no": 11,
-   "pos": "FW",
-   "en": "Peter Gwargis"
-  },
-  {
-   "no": 13,
-   "pos": "GK",
-   "en": "Mohamed Tarek"
-  },
-  {
-   "no": 14,
-   "pos": "MF",
-   "en": "Hema Mohamed"
-  },
-  {
-   "no": 15,
-   "pos": "FW",
-   "en": "Samir El Eraki"
-  },
-  {
-   "no": 16,
-   "pos": "GK",
-   "en": "Islam Reisha"
-  },
-  {
-   "no": 17,
-   "pos": "MF",
-   "en": "Amr El Solia"
-  },
-  {
-   "no": 18,
-   "pos": "GK",
-   "en": "Mohamed Bassam"
-  },
-  {
-   "no": 19,
-   "pos": "FW",
-   "en": "Ayman Mukka"
-  },
-  {
-   "no": 20,
-   "pos": "MF",
-   "en": "Mohamed Sadek"
-  },
-  {
-   "no": 21,
-   "pos": "DF",
-   "en": "Ahmed Moaz"
-  },
-  {
-   "no": 22,
-   "pos": "FW",
-   "en": "Khaled Al-Nabris"
-  },
-  {
-   "no": 24,
-   "pos": "MF",
-   "en": "Justice Arthur"
-  },
-  {
-   "no": 25,
-   "pos": "FW",
-   "en": "Mohamed \"Shika\" Ibrahim"
-  },
-  {
-   "no": 27,
-   "pos": "DF",
-   "en": "Hussein El Sayed"
-  },
-  {
-   "no": 28,
-   "pos": "MF",
-   "en": "Amr Kalawa"
-  },
-  {
-   "no": 33,
-   "pos": "DF",
-   "en": "Karim El Debes"
-  },
-  {
-   "no": 34,
-   "pos": "DF",
-   "en": "Ahmed Abdin"
-  },
-  {
-   "no": 35,
-   "pos": "FW",
-   "en": "Ashour Shika"
-  },
-  {
-   "no": 37,
-   "pos": "MF",
-   "en": "Mohamed Abdallah"
-  },
-  {
-   "no": 41,
-   "pos": "FW",
-   "en": "Umar Abdulrauf"
-  },
-  {
-   "no": 66,
-   "pos": "DF",
-   "en": "Mohamed El Maghrabi"
-  },
-  {
-   "no": 77,
-   "pos": "FW",
-   "en": "Bobo"
-  },
-  {
-   "no": 97,
-   "pos": "FW",
-   "en": "Ahmed Samir"
-  }
- ],
- "ittihad": [
-  {
-   "no": 1,
-   "pos": "GK",
-   "en": "Sobhi Soliman"
-  },
-  {
-   "no": 4,
-   "pos": "DF",
-   "en": "Islam Abdellah"
-  },
-  {
-   "no": 5,
-   "pos": "DF",
-   "en": "Mostafa Ibrahim"
-  },
-  {
-   "no": 7,
-   "pos": "DF",
-   "en": "Mido Mostafa"
-  },
-  {
-   "no": 8,
-   "pos": "MF",
-   "en": "Mohamed Tony"
-  },
-  {
-   "no": 10,
-   "pos": "FW",
-   "en": "Hossam Hassan"
-  },
-  {
-   "no": 11,
-   "pos": "FW",
-   "en": "Youssry Wahid"
-  },
-  {
-   "no": 12,
-   "pos": "DF",
-   "en": "Moamen Sherif"
-  },
-  {
-   "no": 14,
-   "pos": "MF",
-   "en": "Mohamed Fakhri"
-  },
-  {
-   "no": 16,
-   "pos": "GK",
-   "en": "Ahmed El Arabi"
-  },
-  {
-   "no": 18,
-   "pos": "FW",
-   "en": "John Ebuka"
-  },
-  {
-   "no": 19,
-   "pos": "MF",
-   "en": "Ahmed El Sayed"
-  },
-  {
-   "no": 21,
-   "pos": "MF",
-   "en": "Ahmed Hamdi"
-  },
-  {
-   "no": 22,
-   "pos": "FW",
-   "en": "Nour Alaa"
-  },
-  {
-   "no": 23,
-   "pos": "MF",
-   "en": "Saviour Isaac"
-  },
-  {
-   "no": 24,
-   "pos": "DF",
-   "en": "Momen Awad"
-  },
-  {
-   "no": 25,
-   "pos": "MF",
-   "en": "Mahmoud Emad"
-  },
-  {
-   "no": 30,
-   "pos": "DF",
-   "en": "Khaled Mosaad"
-  },
-  {
-   "no": 31,
-   "pos": "GK",
-   "en": "Ali El Gabry"
-  },
-  {
-   "no": 35,
-   "pos": "FW",
-   "en": "Pascal Phiri"
-  },
-  {
-   "no": 37,
-   "pos": "MF",
-   "en": "Ahmed Atef"
-  },
-  {
-   "no": 44,
-   "pos": "MF",
-   "en": "Kenneth Semakula"
-  },
-  {
-   "no": 47,
-   "pos": "DF",
-   "en": "Mostafa Moawad"
-  },
-  {
-   "no": 77,
-   "pos": "MF",
-   "en": "Ahmed Eid"
-  },
-  {
-   "no": 80,
-   "pos": "FW",
-   "en": "Joseph Arumala"
-  }
- ],
- "bank": [
-  {
-   "no": 1,
-   "pos": "GK",
-   "en": "Ahmed Sobhi"
-  },
-  {
-   "no": 2,
-   "pos": "DF",
-   "en": "Mohamed Nasr"
-  },
-  {
-   "no": 6,
-   "pos": "DF",
-   "en": "Mahmoud El-Gazzar"
-  },
-  {
-   "no": 7,
-   "pos": "DF",
-   "en": "Hesham Salah"
-  },
-  {
-   "no": 8,
-   "pos": "MF",
-   "en": "Rashad El Metwaly"
-  },
-  {
-   "no": 9,
-   "pos": "FW",
-   "en": "Osama Faisal"
-  },
-  {
-   "no": 10,
-   "pos": "FW",
-   "en": "Sayed Abdallah"
-  },
-  {
-   "no": 11,
-   "pos": "FW",
-   "en": "Mostafa Shalaby"
-  },
-  {
-   "no": 12,
-   "pos": "DF",
-   "en": "Ahmed Meteb"
-  },
-  {
-   "no": 13,
-   "pos": "DF",
-   "en": "Shefo"
-  },
-  {
-   "no": 14,
-   "pos": "MF",
-   "en": "Ali Hamdi"
-  },
-  {
-   "no": 15,
-   "pos": "MF",
-   "en": "Salah Bouchama"
-  },
-  {
-   "no": 17,
-   "pos": "MF",
-   "en": "Mody Naser"
-  },
-  {
-   "no": 18,
-   "pos": "FW",
-   "en": "Karim Hamed"
-  },
-  {
-   "no": 20,
-   "pos": "DF",
-   "en": "Amir Medhat"
-  },
-  {
-   "no": 21,
-   "pos": "MF",
-   "en": "Ahmed Madbouly"
-  },
-  {
-   "no": 22,
-   "pos": "FW",
-   "en": "Anderson Ceará"
-  },
-  {
-   "no": 23,
-   "pos": "FW",
-   "en": "Oufa"
-  },
-  {
-   "no": 24,
-   "pos": "MF",
-   "en": "Mostafa Dowidar"
-  },
-  {
-   "no": 25,
-   "pos": "MF",
-   "en": "Bencharki"
-  },
-  {
-   "no": 27,
-   "pos": "GK",
-   "en": "Abdelaziz El Balouti"
-  },
-  {
-   "no": 28,
-   "pos": "DF",
-   "en": "Hatem Sukar"
-  },
-  {
-   "no": 29,
-   "pos": "FW",
-   "en": "Ahmed Yasser Rayyan"
-  },
-  {
-   "no": 30,
-   "pos": "FW",
-   "en": "Yaw Annor"
-  },
-  {
-   "no": 31,
-   "pos": "GK",
-   "en": "Ahmed Tarek Soliman"
-  },
-  {
-   "no": 33,
-   "pos": "DF",
-   "en": "Cyril Dao"
-  },
-  {
-   "no": 70,
-   "pos": "MF",
-   "en": "Mohamed Reda"
-  },
-  {
-   "no": 77,
-   "pos": "MF",
-   "en": "Mohamed Gamal"
-  }
- ]
+ }
 }
