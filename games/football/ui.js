@@ -517,7 +517,7 @@
     if (!commOn) return;
     var el = $('comm'), tx = $('commText');
     if (!el || !tx) return;
-    var pick = keys && keys.length ? keys : [keys];
+    var pick = Array.isArray(keys) ? keys : (keys == null ? [] : [keys]);
     var nowPick = Date.now();
     var fresh = pick.filter(function (k) { return commRecent.indexOf(k) < 0; });
     if (!fresh.length) fresh = pick;
