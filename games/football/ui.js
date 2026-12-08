@@ -205,7 +205,18 @@
   function renderTable() {
     var body = $('tableBody');
     body.innerHTML = '';
-    if (!league) return;
+    if (!league) {
+      // an empty table with no explanation looks broken, so offer the season right here
+      var er = document.createElement('tr');
+      er.innerHTML = '<td colspan="9" class="table-empty"><button type="button" class="btn-solid" id="btnStartSeason">' +
+        FB.t('startSeason') + '</button><small>' + FB.t('noSeasonYet') + '</small></td>';
+      body.appendChild(er);
+      var sb = $('btnStartSeason');
+      if (sb) sb.addEventListener('click', function () { newLeague(S.team); renderTable(); });
+      $('seasonNote').textContent = '';
+      $('tableNote').textContent = '';
+      return;
+    }
     tableRows().forEach(function (row, i) {
       var tr = document.createElement('tr');
       if (row.t.id === FB.TEAMS[league.team].id) tr.className = 'is-me';

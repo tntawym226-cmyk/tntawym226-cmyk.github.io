@@ -473,6 +473,8 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
 .tbtn.gold { border-color: rgba(227,168,87,.7); color: var(--gold-hi); }
 .abtn.hint-pulse { animation: hintpulse 1s ease-in-out infinite; border-color: var(--gold); }
 .icon-btn--subs { position: relative; }
+.table-empty { text-align: center; padding: 26px 10px; opacity: .92; }
+.table-empty small { display: block; margin-top: 10px; opacity: .7; font-size: .78rem; }
 .subs-body { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
 .subs-row { display: flex; align-items: center; gap: 8px; justify-content: space-between;
   background: rgba(244, 241, 234, .05); border: 1px solid rgba(244, 241, 234, .12);
