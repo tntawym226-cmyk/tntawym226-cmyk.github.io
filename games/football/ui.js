@@ -310,7 +310,7 @@
   /* the commentator. Every line runs as a caption under the scoreboard; if
      audio/commentary.json exists the same line also plays as bundled audio, so the
      game is never silent and never needs the network while you play. */
-  var commTimer = 0, commAudio = null, commTried = false, commLastAt = 0, commPlaying = null;
+  var commTimer = 0, commAudio = null, commTried = false, commLastAt = 0, commPlaying = null, commRecent = [];
   function loadCommAudio() {
     if (commTried) return;
     commTried = true;
@@ -324,13 +324,18 @@
   function say(keys) {
     var el = $('comm'), tx = $('commText');
     if (!el || !tx) return;
-    var key = keys && keys.length ? keys[Math.floor(Math.random() * keys.length)] : keys;
+    var pick = keys && keys.length ? keys : [keys];
+    var fresh = pick.filter(function (k) { return commRecent.indexOf(k) < 0; });
+    if (!fresh.length) fresh = pick;
+    var key = fresh[Math.floor(Math.random() * fresh.length)];
     var line = key ? FB.t(key) : '';
     if (!line) return;
     // a goal always wins; every other line keeps a gap so two lines never step on each other
     var nowMs = Date.now();
     if (!/^commentGoal/.test(key) && nowMs - commLastAt < 4200) return;
     commLastAt = nowMs;
+    commRecent.push(key);
+    if (commRecent.length > 5) commRecent.shift();
     tx.textContent = line;
     el.hidden = false;
     el.classList.remove('is-in');

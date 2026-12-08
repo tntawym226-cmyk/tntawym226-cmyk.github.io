@@ -208,7 +208,15 @@
 
     if (m.state === 'restart') {
       m.timer -= dt;
-      for (var r = 0; r < m.players.length; r++) aiMove(m, m.players[r], dt, 0.6);
+      for (var r = 0; r < m.players.length; r++) {
+        var rp = m.players[r];
+        if (m.restart && rp === m.restart.player) {
+          // he waits over the ball instead of wandering off it
+          rp.x = m.ball.x; rp.y = m.ball.y; rp.vx = rp.vy = 0;
+          continue;
+        }
+        aiMove(m, rp, dt, 0.6);
+      }
       if (m.timer <= 0) {
         var rs = m.restart;
         m.restart = null;
@@ -449,12 +457,12 @@
     var latx = p.vx - along * nx, laty = p.vy - along * ny;
     var grip = 1 - Math.min(1, dt * (p.isGK ? 8 : 13));
     latx *= grip; laty *= grip;
-    var acc = p.accel;
+    var acc = p.accel * (p === m.ctrl ? 2.3 : 1);
     var along2;
     if (along < 0) {
       // still travelling against the way you now want to go: brake hard. This is
       // the half of a turn you actually feel, so it is quicker than speeding up.
-      along2 = Math.min(0, along + acc * 2.6 * dt);
+      along2 = Math.min(0, along + acc * (p === m.ctrl ? 4.2 : 2.6) * dt);
     } else {
       along2 = along + clamp(desired - along, -acc * dt, acc * dt);
     }
@@ -836,10 +844,11 @@
     var errM = isHuman ? (1.6 + d * 0.045) : (2.4 + d * 0.19 + (1 - p.stamina) * 2.5);
     // aim bends the shot: the ball starts off-line and swerves onto the target
     var bend = isHuman ? clamp(aimx || 0, -1, 1) * 1.5 * (0.35 + power * 0.65) : rand(-0.6, 0.6);
-    var a = Math.atan2(goalY - p.y, gx - bend + rand(-1, 1) * errM - p.x);
+    // the ball leaves along the line you are shown; the swerve only shapes it
+    var a = Math.atan2(goalY - p.y, gx + rand(-1, 1) * errM - p.x);
     var speed = 19 + power * 15;
     kick(m, p, Math.cos(a), Math.sin(a), speed, 0.6 + power * 1.6);
-    m.ball.curve = bend * 3.4;
+    m.ball.curve = bend * 1.1;
     // if someone is still standing on the strike, the ball starts past him rather
     // than dying on his shin a frame later
     var clear = 0;
@@ -1303,7 +1312,7 @@
             startPenalty(m, q.team, defGoalY);
             return;
           }
-          restartAt(m, 'freeKick', q.team, q.x, q.y);
+          restartAt(m, 'freeKick', q.team, q.x, q.y, q);
           return;
         }
       }
@@ -1514,7 +1523,7 @@
     m.onEvent('play', {});
   }
 
-  function restartAt(m, type, team, x, y) {
+  function restartAt(m, type, team, x, y, preferred) {
     if (m.extra && m.extraLeft <= 0) { endHalf(m); return; }
     var P = m.pitch;
     m.state = 'restart';
@@ -1536,10 +1545,20 @@
     if (!best) {
       for (var k = 0; k < m.players.length; k++) if (m.players[k].team === team && m.players[k].isGK) best = m.players[k];
     }
+    // the man who was fouled takes his own free kick when he is close enough
+    if (type === 'freeKick' && preferred && preferred.team === team && !preferred.isGK &&
+        Math.hypot(preferred.x - m.ball.x, preferred.y - m.ball.y) < 9) {
+      best = preferred;
+    }
     if (best) {
       var inward = type === 'throwIn' ? -Math.sign(m.ball.x || 1) : 0;
-      best.x = m.ball.x + inward * 0.9;
-      best.y = m.ball.y + (type === 'goalKick' ? best.attackY * 1.4 : (Math.random() < 0.5 ? -0.4 : 0.4));
+      if (type === 'freeKick') {
+        // standing on it, not beside it: the ball and the taker are the same spot
+        best.x = m.ball.x; best.y = m.ball.y;
+      } else {
+        best.x = m.ball.x + inward * 0.9;
+        best.y = m.ball.y + (type === 'goalKick' ? best.attackY * 1.4 : (Math.random() < 0.5 ? -0.4 : 0.4));
+      }
       best.vx = best.vy = 0;
       best.touchLock = 0;
       m.restart = { type: type, team: team, player: best };

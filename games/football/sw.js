@@ -1,7 +1,7 @@
 /* EGYPTIAN LEAGUE · الدوري المصري · offline cache.
    Network-first inside the game folder so a new build lands on the next load;
    the cache is the fallback when the phone is offline. */
-var CACHE = 'eldawry-v44';
+var CACHE = 'eldawry-v45';
 var ASSETS = [
   './', './index.html', './game.css', './data.js', './audio.js',
   './engine.js', './render.js', './coach.js', './ui.js', './manifest.webmanifest',
