@@ -1837,6 +1837,7 @@
       m.ball.x = best.x; m.ball.y = best.y;
       m.ball.vx = m.ball.vy = m.ball.vz = 0; m.ball.z = 0;
       m.charge = 0;
+      placeCorner(m, team);
       return;
     }
 
@@ -1865,10 +1866,49 @@
       m.ball.x = best.x; m.ball.y = best.y;
       m.ball.vx = m.ball.vy = m.ball.vz = 0; m.ball.z = 0;
       m.charge = 0;
+      if (type === 'corner') placeCorner(m, team);
     }
   }
 
   FB.restartAt = restartAt;
+
+
+  /* a corner is set up, not jogged to: the box is packed the moment the kick is given */
+  function placeCorner(m, team) {
+    var P = m.pitch, atk = m.teams[team].attackY, gy = atk * (P.l / 2);
+    var spots = [[P.goalW * 0.55, 4.0], [-P.goalW * 0.55, 5.0], [0, 9.0],
+                 [P.goalW * 0.2, 13.0], [-P.goalW * 0.75, 11.0]];
+    var taker = m.restart && m.restart.player;
+    var mine = m.players.filter(function (p) { return p.team === team && !p.isGK && !p.off && p !== taker; });
+    var i, j;
+    for (i = 0; i < mine.length && i < spots.length; i++) {
+      var p = mine[i];
+      p.x = clamp(spots[i][0], -P.w / 2 + 1, P.w / 2 - 1);
+      p.y = gy - atk * spots[i][1];
+      p.vx = p.vy = 0;
+      p.dir = Math.atan2(-(0 - p.x), -(gy - p.y));
+    }
+    for (j = spots.length; j < mine.length; j++) {
+      var q = mine[j];
+      q.x = clamp(q.slot.x * P.w * 0.35, -P.goalW * 2, P.goalW * 2);
+      q.y = gy - atk * 26;
+      q.vx = q.vy = 0;
+    }
+    var def = m.players.filter(function (p) { return p.team !== team && !p.isGK && !p.off; });
+    for (i = 0; i < def.length && i < spots.length + 2; i++) {
+      var d = def[i];
+      if (i < spots.length && mine[i]) {
+        d.x = mine[i].x * 0.72;
+        d.y = gy - atk * (spots[i][1] - 1.7);
+      } else {
+        d.x = (i % 2 ? -1 : 1) * P.goalW * 0.8;
+        d.y = gy - atk * 0.9;
+      }
+      d.vx = d.vy = 0;
+    }
+    var gk = m.players.filter(function (p) { return p.team !== team && p.isGK; })[0];
+    if (gk) { gk.x = 0; gk.y = gy - atk * 0.8; gk.vx = gk.vy = 0; }
+  }
 
   function scoreGoal(m, team) {
     var shot = m.ball.shotInfo;
