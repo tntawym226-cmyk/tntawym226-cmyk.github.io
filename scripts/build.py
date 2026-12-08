@@ -311,6 +311,38 @@ def rfc822(iso_date):
     return dt.strftime("%a, %d %b %Y %H:%M:%S +0200")
 
 
+NAV_COUNT = re.compile(
+    r'(<a href="/articles\.html\?cat=(news|sport|world)"[^>]*>'
+    r'<span data-l="ar">)([^<]*)(</span><span data-l="en">)([^<]*)(</span></a>)')
+
+
+def sync_nav_counts(articles):
+    """The header nav shows a count beside each category link. Derive those
+    numbers from data/articles.json so they always match what the site lists
+    and nobody has to bump them by hand."""
+    counts = {}
+    for a in articles:
+        if a.get("date") and a["date"] <= TODAY and a.get("category"):
+            counts[a["category"]] = counts.get(a["category"], 0) + 1
+    changed = 0
+    for name in sorted(os.listdir(ROOT)):
+        if not name.endswith(".html"):
+            continue
+        path = os.path.join(ROOT, name)
+        src = read(name)
+        def repl(m):
+            cat = m.group(2)
+            n = str(counts.get(cat, 0))
+            ar = CATS.get(cat, {}).get("ar", cat) + " (" + n + ")"
+            en = CATS.get(cat, {}).get("en", cat) + " (" + n + ")"
+            return m.group(1) + ar + m.group(4) + en + m.group(6)
+        new = NAV_COUNT.sub(repl, src)
+        if new != src:
+            write(name, new)
+            changed += 1
+    print("nav counts:", ", ".join("%s %d" % (c, counts.get(c, 0)) for c in ("news", "sport", "world")),
+          "| pages updated:", changed)
+
 def build_feed(articles):
     items = []
     for a in articles[:30]:
@@ -712,6 +744,7 @@ def main():
             print("warning: the APK check exited %d - the build carries on" % proc.returncode)
             sys.stdout.write((proc.stderr or "")[-1200:])
 
+    sync_nav_counts(articles)
     print("done")
 
 
