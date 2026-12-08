@@ -265,6 +265,7 @@
     for (var ci = 0; ci < m.players.length; ci++) {
       var cpi = m.players[ci];
       if (cpi.cardShow) { cpi.cardShow.t -= dt; if (cpi.cardShow.t <= 0) cpi.cardShow = null; }
+      if (m.tackleCd) m.tackleCd = Math.max(0, m.tackleCd - dt);
     }
     for (var i = 0; i < m.players.length; i++) {
       var p = m.players[i];
@@ -645,6 +646,13 @@
   }
   FB.takeBall = takeBall;
 
+  /* your side takes the ball off them: the commentator notices, but not every single time */
+  function wonIt(m, p) {
+    if (p.team !== m.userTeam || (m.tackleCd || 0) > 0) return;
+    m.tackleCd = 7;
+    m.onEvent('tackle', { team: p.team });
+  }
+
   function possessionStep(m, dt) {
     var b = m.ball, P = m.pitch, i, p;
     if (b.owner) {
@@ -666,6 +674,7 @@
             puff(m, b.x, b.y, 5); m.stats.tackles[p.team]++;
             if (FB.Audio && FB.Audio.thud) FB.Audio.thud();
             if (FB.Audio && FB.Audio.slide) FB.Audio.slide();
+            wonIt(m, p);
             return;
           }
         }
@@ -675,7 +684,7 @@
         var rate = p.isGK ? 2.4 : (p.slide > 0 ? 2.2 : (facing > 0 ? (p === m.ctrl ? 1.0 : 0.45) : (p === m.ctrl ? 0.42 : 0.16)));
         if (Math.random() < rate * dt) {
           if (p.slide > 0) { b.owner = null; b.vx = Math.cos(p.dir) * 6; b.vy = Math.sin(p.dir) * 6; b.last = p; b.lastTeam = p.team; puff(m, b.x, b.y, 4); }
-          else takeBall(m, p);
+          else { takeBall(m, p); wonIt(m, p); }
           return;
         }
       }

@@ -495,7 +495,10 @@
   function onEvent(type, data) {
     if (type === 'goal') {
       sayThenName(['commentGoal1', 'commentGoal2', 'commentGoal3'], data && data.scorer);
-      var sc = data.scorer; overlay('goal', teamName(data.team), data.score[0] + ' - ' + data.score[1] + (sc && sc.name ? '  ·  ' + sc.name + ' ' + sc.minute + "'" : ''), 2800);
+      var sc = data.scorer;
+      // the score is the headline and reads left to right; the team and the scorer sit under it
+      var scoreTxt = '\u2066' + data.score[0] + ' - ' + data.score[1] + '\u2069';
+      overlay('goal', scoreTxt, teamName(data.team) + (sc && sc.name ? '  ·  ' + sc.name + ' ' + sc.minute + "'" : ''), 2800);
     } else if (type === 'corner') {
       say(['commentCorner1', 'commentCorner2']);
       ticker(FB.t('tickCorner') + ' ' + teamName(data.team));
@@ -522,6 +525,8 @@
       var pn = data && data.player && data.player.name ? (data.player.name[FB.lang] || data.player.name.ar) : '';
       ticker((isRed ? '🟥 ' : '🟨 ') + pn);
       if (FB.Audio && FB.Audio.whistle) FB.Audio.whistle();
+    } else if (type === 'tackle') {
+      say(['commentTackle1', 'commentTackle2', 'commentTackle3']);
     } else if (type === 'penalty') {
       say('commentPen1');
       if (FB.Audio && FB.Audio.whistle) FB.Audio.whistle();
