@@ -1,0 +1,596 @@
+{
+ "ahly": [],
+ "enppi": [
+  {
+   "no": 1,
+   "pos": "GK",
+   "en": "Abdelrahman Samir"
+  },
+  {
+   "no": 3,
+   "pos": "DF",
+   "en": "Marwan Dawoud"
+  },
+  {
+   "no": 4,
+   "pos": "DF",
+   "en": "Ahmed Kalosha"
+  },
+  {
+   "no": 5,
+   "pos": "DF",
+   "en": "Ahmed Sabeha"
+  },
+  {
+   "no": 7,
+   "pos": "FW",
+   "en": "Rafik Kabou"
+  },
+  {
+   "no": 8,
+   "pos": "DF",
+   "en": "Hesham Adel"
+  },
+  {
+   "no": 9,
+   "pos": "FW",
+   "en": "Ahmed Zaki"
+  },
+  {
+   "no": 10,
+   "pos": "FW",
+   "en": "Kahraba"
+  },
+  {
+   "no": 11,
+   "pos": "FW",
+   "en": "Mohamed Hathout"
+  },
+  {
+   "no": 12,
+   "pos": "MF",
+   "en": "Ali Mahmoud"
+  },
+  {
+   "no": 13,
+   "pos": "MF",
+   "en": "Ahmed Kofta"
+  },
+  {
+   "no": 14,
+   "pos": "MF",
+   "en": "Emad Mayhoub"
+  },
+  {
+   "no": 15,
+   "pos": "DF",
+   "en": "Mohab Samy"
+  },
+  {
+   "no": 16,
+   "pos": "GK",
+   "en": "Reda El Sayed"
+  },
+  {
+   "no": 17,
+   "pos": "MF",
+   "en": "Mody Naser"
+  },
+  {
+   "no": 18,
+   "pos": "FW",
+   "en": "Youssef Oubaba"
+  },
+  {
+   "no": 19,
+   "pos": "FW",
+   "en": "Ali Ehab"
+  },
+  {
+   "no": 20,
+   "pos": "DF",
+   "en": "Mohamed Samir"
+  },
+  {
+   "no": 21,
+   "pos": "FW",
+   "en": "Ahmed Ismail"
+  },
+  {
+   "no": 22,
+   "pos": "MF",
+   "en": "Ahmed El Agouz (Vice-captain)"
+  },
+  {
+   "no": 23,
+   "pos": "DF",
+   "en": "Abdallah Adel"
+  },
+  {
+   "no": 26,
+   "pos": "DF",
+   "en": "Mohamed Samir"
+  },
+  {
+   "no": 27,
+   "pos": "FW",
+   "en": "Salah Zayed"
+  },
+  {
+   "no": 28,
+   "pos": "MF",
+   "en": "Hamed Abdallah"
+  },
+  {
+   "no": 29,
+   "pos": "GK",
+   "en": "Ramadan Mostafa"
+  },
+  {
+   "no": 30,
+   "pos": "FW",
+   "en": "Aqtay Abdallah"
+  },
+  {
+   "no": 32,
+   "pos": "DF",
+   "en": "Hazem Temsah"
+  },
+  {
+   "no": 35,
+   "pos": "FW",
+   "en": "Ousseynou Bodian"
+  },
+  {
+   "no": 38,
+   "pos": "FW",
+   "en": "Arafat Masoud"
+  },
+  {
+   "no": 39,
+   "pos": "MF",
+   "en": "Suleiman Kirki"
+  },
+  {
+   "no": 99,
+   "pos": "FW",
+   "en": "Hossam Ghanem"
+  }
+ ],
+ "ceramica": [
+  {
+   "no": 1,
+   "pos": "GK",
+   "en": "Mohamed Koko"
+  },
+  {
+   "no": 2,
+   "pos": "DF",
+   "en": "Ahmed Hany"
+  },
+  {
+   "no": 3,
+   "pos": "DF",
+   "en": "Omar Kamal"
+  },
+  {
+   "no": 4,
+   "pos": "MF",
+   "en": "Karim Nedved"
+  },
+  {
+   "no": 5,
+   "pos": "DF",
+   "en": "Ragab Nabil"
+  },
+  {
+   "no": 6,
+   "pos": "DF",
+   "en": "Saad Samir"
+  },
+  {
+   "no": 7,
+   "pos": "FW",
+   "en": "Islam Issa"
+  },
+  {
+   "no": 8,
+   "pos": "MF",
+   "en": "Abdallah Magdy"
+  },
+  {
+   "no": 9,
+   "pos": "FW",
+   "en": "Nejc Gradišar"
+  },
+  {
+   "no": 10,
+   "pos": "MF",
+   "en": "Ahmed Belhadji"
+  },
+  {
+   "no": 11,
+   "pos": "FW",
+   "en": "Peter Gwargis"
+  },
+  {
+   "no": 13,
+   "pos": "GK",
+   "en": "Mohamed Tarek"
+  },
+  {
+   "no": 14,
+   "pos": "MF",
+   "en": "Hema Mohamed"
+  },
+  {
+   "no": 15,
+   "pos": "FW",
+   "en": "Samir El Eraki"
+  },
+  {
+   "no": 16,
+   "pos": "GK",
+   "en": "Islam Reisha"
+  },
+  {
+   "no": 17,
+   "pos": "MF",
+   "en": "Amr El Solia"
+  },
+  {
+   "no": 18,
+   "pos": "GK",
+   "en": "Mohamed Bassam"
+  },
+  {
+   "no": 19,
+   "pos": "FW",
+   "en": "Ayman Mukka"
+  },
+  {
+   "no": 20,
+   "pos": "MF",
+   "en": "Mohamed Sadek"
+  },
+  {
+   "no": 21,
+   "pos": "DF",
+   "en": "Ahmed Moaz"
+  },
+  {
+   "no": 22,
+   "pos": "FW",
+   "en": "Khaled Al-Nabris"
+  },
+  {
+   "no": 24,
+   "pos": "MF",
+   "en": "Justice Arthur"
+  },
+  {
+   "no": 25,
+   "pos": "FW",
+   "en": "Mohamed \"Shika\" Ibrahim"
+  },
+  {
+   "no": 27,
+   "pos": "DF",
+   "en": "Hussein El Sayed"
+  },
+  {
+   "no": 28,
+   "pos": "MF",
+   "en": "Amr Kalawa"
+  },
+  {
+   "no": 33,
+   "pos": "DF",
+   "en": "Karim El Debes"
+  },
+  {
+   "no": 34,
+   "pos": "DF",
+   "en": "Ahmed Abdin"
+  },
+  {
+   "no": 35,
+   "pos": "FW",
+   "en": "Ashour Shika"
+  },
+  {
+   "no": 37,
+   "pos": "MF",
+   "en": "Mohamed Abdallah"
+  },
+  {
+   "no": 41,
+   "pos": "FW",
+   "en": "Umar Abdulrauf"
+  },
+  {
+   "no": 66,
+   "pos": "DF",
+   "en": "Mohamed El Maghrabi"
+  },
+  {
+   "no": 77,
+   "pos": "FW",
+   "en": "Bobo"
+  },
+  {
+   "no": 97,
+   "pos": "FW",
+   "en": "Ahmed Samir"
+  }
+ ],
+ "ittihad": [
+  {
+   "no": 1,
+   "pos": "GK",
+   "en": "Sobhi Soliman"
+  },
+  {
+   "no": 4,
+   "pos": "DF",
+   "en": "Islam Abdellah"
+  },
+  {
+   "no": 5,
+   "pos": "DF",
+   "en": "Mostafa Ibrahim"
+  },
+  {
+   "no": 7,
+   "pos": "DF",
+   "en": "Mido Mostafa"
+  },
+  {
+   "no": 8,
+   "pos": "MF",
+   "en": "Mohamed Tony"
+  },
+  {
+   "no": 10,
+   "pos": "FW",
+   "en": "Hossam Hassan"
+  },
+  {
+   "no": 11,
+   "pos": "FW",
+   "en": "Youssry Wahid"
+  },
+  {
+   "no": 12,
+   "pos": "DF",
+   "en": "Moamen Sherif"
+  },
+  {
+   "no": 14,
+   "pos": "MF",
+   "en": "Mohamed Fakhri"
+  },
+  {
+   "no": 16,
+   "pos": "GK",
+   "en": "Ahmed El Arabi"
+  },
+  {
+   "no": 18,
+   "pos": "FW",
+   "en": "John Ebuka"
+  },
+  {
+   "no": 19,
+   "pos": "MF",
+   "en": "Ahmed El Sayed"
+  },
+  {
+   "no": 21,
+   "pos": "MF",
+   "en": "Ahmed Hamdi"
+  },
+  {
+   "no": 22,
+   "pos": "FW",
+   "en": "Nour Alaa"
+  },
+  {
+   "no": 23,
+   "pos": "MF",
+   "en": "Saviour Isaac"
+  },
+  {
+   "no": 24,
+   "pos": "DF",
+   "en": "Momen Awad"
+  },
+  {
+   "no": 25,
+   "pos": "MF",
+   "en": "Mahmoud Emad"
+  },
+  {
+   "no": 30,
+   "pos": "DF",
+   "en": "Khaled Mosaad"
+  },
+  {
+   "no": 31,
+   "pos": "GK",
+   "en": "Ali El Gabry"
+  },
+  {
+   "no": 35,
+   "pos": "FW",
+   "en": "Pascal Phiri"
+  },
+  {
+   "no": 37,
+   "pos": "MF",
+   "en": "Ahmed Atef"
+  },
+  {
+   "no": 44,
+   "pos": "MF",
+   "en": "Kenneth Semakula"
+  },
+  {
+   "no": 47,
+   "pos": "DF",
+   "en": "Mostafa Moawad"
+  },
+  {
+   "no": 77,
+   "pos": "MF",
+   "en": "Ahmed Eid"
+  },
+  {
+   "no": 80,
+   "pos": "FW",
+   "en": "Joseph Arumala"
+  }
+ ],
+ "bank": [
+  {
+   "no": 1,
+   "pos": "GK",
+   "en": "Ahmed Sobhi"
+  },
+  {
+   "no": 2,
+   "pos": "DF",
+   "en": "Mohamed Nasr"
+  },
+  {
+   "no": 6,
+   "pos": "DF",
+   "en": "Mahmoud El-Gazzar"
+  },
+  {
+   "no": 7,
+   "pos": "DF",
+   "en": "Hesham Salah"
+  },
+  {
+   "no": 8,
+   "pos": "MF",
+   "en": "Rashad El Metwaly"
+  },
+  {
+   "no": 9,
+   "pos": "FW",
+   "en": "Osama Faisal"
+  },
+  {
+   "no": 10,
+   "pos": "FW",
+   "en": "Sayed Abdallah"
+  },
+  {
+   "no": 11,
+   "pos": "FW",
+   "en": "Mostafa Shalaby"
+  },
+  {
+   "no": 12,
+   "pos": "DF",
+   "en": "Ahmed Meteb"
+  },
+  {
+   "no": 13,
+   "pos": "DF",
+   "en": "Shefo"
+  },
+  {
+   "no": 14,
+   "pos": "MF",
+   "en": "Ali Hamdi"
+  },
+  {
+   "no": 15,
+   "pos": "MF",
+   "en": "Salah Bouchama"
+  },
+  {
+   "no": 17,
+   "pos": "MF",
+   "en": "Mody Naser"
+  },
+  {
+   "no": 18,
+   "pos": "FW",
+   "en": "Karim Hamed"
+  },
+  {
+   "no": 20,
+   "pos": "DF",
+   "en": "Amir Medhat"
+  },
+  {
+   "no": 21,
+   "pos": "MF",
+   "en": "Ahmed Madbouly"
+  },
+  {
+   "no": 22,
+   "pos": "FW",
+   "en": "Anderson Ceará"
+  },
+  {
+   "no": 23,
+   "pos": "FW",
+   "en": "Oufa"
+  },
+  {
+   "no": 24,
+   "pos": "MF",
+   "en": "Mostafa Dowidar"
+  },
+  {
+   "no": 25,
+   "pos": "MF",
+   "en": "Bencharki"
+  },
+  {
+   "no": 27,
+   "pos": "GK",
+   "en": "Abdelaziz El Balouti"
+  },
+  {
+   "no": 28,
+   "pos": "DF",
+   "en": "Hatem Sukar"
+  },
+  {
+   "no": 29,
+   "pos": "FW",
+   "en": "Ahmed Yasser Rayyan"
+  },
+  {
+   "no": 30,
+   "pos": "FW",
+   "en": "Yaw Annor"
+  },
+  {
+   "no": 31,
+   "pos": "GK",
+   "en": "Ahmed Tarek Soliman"
+  },
+  {
+   "no": 33,
+   "pos": "DF",
+   "en": "Cyril Dao"
+  },
+  {
+   "no": 70,
+   "pos": "MF",
+   "en": "Mohamed Reda"
+  },
+  {
+   "no": 77,
+   "pos": "MF",
+   "en": "Mohamed Gamal"
+  }
+ ]
+}
