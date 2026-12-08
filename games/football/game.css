@@ -380,7 +380,9 @@ html[lang="ar"] .ov-kicker { letter-spacing: .02em; font-size: .8rem; }
 .stat b:first-child { text-align: start; }
 .stat b:last-child { text-align: end; }
 .stat b { font-family: var(--display); font-size: 1.2rem; font-weight: 400; font-variant-numeric: tabular-nums; }
-.stat span { font-size: .62rem; color: var(--muted); text-align: center; flex: 1; }
+.stat span { font-size: .72rem; color: var(--ink-soft); text-align: center; flex: 1; }
+/* the stat labels were 9.9px, and three of them were read wrong off a screenshot because of it */
+
 .result-actions { display: grid; gap: 10px; }
 
 /* ============================================================
