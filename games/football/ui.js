@@ -687,15 +687,20 @@
     } else if (type === 'penalty') {
       say('commentPen1');
       if (FB.Audio && FB.Audio.whistle) FB.Audio.whistle();
+    } else if (type === 'kickoff') {
+      // every kickoff gets the whistle and the line, not only the first one of the match
+      if (FB.Audio && FB.Audio.whistle) FB.Audio.whistle();
+      say(['commentKickoff1', 'commentKickoff2', 'commentKickoff3']);
     } else if (type === 'restart') {
+      if (FB.Audio && FB.Audio.whistle) FB.Audio.whistle();
       if (data && data.type === 'throwIn') say(['commentThrow1', 'commentThrow2']);
+      else if (data && data.type === 'corner') say(['commentCorner1', 'commentCorner2']);
       else if (data && data.type === 'goalKick') say(['commentGoalKick1', 'commentGoalKick2']);
       else if (data && data.type === 'freeKick') say(['commentFoul1', 'commentFoul2']);
       // a set piece you are taking already has the aim hint on screen
       if (!match || match.state !== 'setpiece') overlay('', FB.t(data.type), '', 1100);
     } else if (type === 'play' && match && match.elapsed < 0.5) {
-      say(['commentKickoff1', 'commentKickoff2', 'commentKickoff3']);
-      if (FB.Audio && FB.Audio.whistle) FB.Audio.whistle();
+      // the kickoff event owns the whistle and the line: nothing repeated here
     } else if (type === 'halftime') {
       say(['commentHalf1', 'commentHalf2']);
       if (FB.Audio) FB.Audio.whistle();

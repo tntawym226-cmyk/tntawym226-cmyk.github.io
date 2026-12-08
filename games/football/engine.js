@@ -163,13 +163,19 @@
       if (d < bd) { bd = d; best = p; }
     }
     if (best) {
-      best.x = 0; best.y = -best.attackY * 1.1; best.vx = best.vy = 0;
-      m.ball.owner = best;
-      m.ball.x = best.x; m.ball.y = best.y;
+      // the ball stays on the centre spot and he stands over it: the whistle starts the
+      // game, not the placement
+      best.x = 0; best.y = -best.attackY * 0.6; best.vx = best.vy = 0;
+      best.dir = best.attackY < 0 ? -Math.PI / 2 : Math.PI / 2;
+      m.kickoffTaker = best;
     }
+    m.ball.owner = null;
+    m.ball.x = 0; m.ball.y = 0;
     m.state = instant ? 'play' : 'kickoff';
     m.timer = instant ? 0 : 1.1;
     m.kickoffTeam = team;
+    // every kickoff gets the whistle and the line, including the first one of the match
+    m.onEvent('kickoff', { team: team, half: m.half || 1 });
   }
   FB.setKickoff = setKickoff;
 
@@ -212,7 +218,6 @@
         if (m.extra && m.extraLeft <= 0) { endHalf(m); return; }
         var conceded = 1 - m.lastGoalTeam;
         setKickoff(m, conceded, false);
-        m.onEvent('kickoff', { team: conceded });
       }
       return;
     }
@@ -238,9 +243,24 @@
       for (var k = 0; k < m.players.length; k++) {
         var kp = m.players[k];
         if (m.ball.owner === kp) continue;
+        if (kp === m.kickoffTaker) {
+          // the taker stays over the ball through the countdown, not walking back to shape
+          kp.x = m.ball.x; kp.y = m.ball.y - (kp.attackY || 0) * 0.6;
+          kp.vx = kp.vy = 0;
+          kp.dir = (kp.attackY || 1) > 0 ? 0 : Math.PI;
+          continue;
+        }
         aiMove(m, kp, dt, 0.5);
       }
-      if (m.timer <= 0) { m.state = 'play'; m.onEvent('play', {}); }
+      if (m.timer <= 0) {
+        // the whistle: the taker gets the ball where he stands over the spot
+        if (m.kickoffTaker && !m.kickoffTaker.off && !m.ball.owner) {
+          // he may have drifted a step off the spot while the whistle was coming: he still
+          // takes it, and the ball goes to his feet
+          m.ball.owner = m.kickoffTaker;
+        }
+        m.state = 'play'; m.onEvent('play', {});
+      }
       return;
     }
 
