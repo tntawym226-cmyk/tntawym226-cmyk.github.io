@@ -362,8 +362,10 @@
     g.fillStyle = p.c2; g.globalAlpha = p.isGK ? 0.0 : 0.95;
     g.fillRect(-0.58, -2.12, 1.16, 0.2);
     g.globalAlpha = 1; g.restore();
-    // squad number on the shirt
-    if (p.num) {
+    // squad number on the shirt. Item 7: not for a man who has been sent off, not even in the
+    // two seconds where the card is held up over him, because a number on the pitch is a label
+    // like any other and his has to be gone the moment the card is.
+    if (p.num && !p.off) {
       g.font = '700 0.78px system-ui, -apple-system, Segoe UI, sans-serif';
       g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillStyle = p.ink || '#FFFFFF';
@@ -479,7 +481,7 @@
     }
     var order = m.players.slice().sort(function (a, c) { return a.y - c.y; });
     var ballDrawn = false;
-    for (i = 0; i < order.length; i++) { if (order[i].off && !order[i].cardShow) continue; drawPlayer(g, order[i], m); }
+    for (i = 0; i < order.length; i++) { if (!FB.shown(order[i])) continue; drawPlayer(g, order[i], m); }
     if (m.ctrl) {
       var cc = m.ctrl;
       g.beginPath(); g.moveTo(cc.x - 0.5, cc.y - 3.55); g.lineTo(cc.x + 0.5, cc.y - 3.55); g.lineTo(cc.x, cc.y - 2.95); g.closePath();
@@ -497,7 +499,7 @@
     var cands = [];
     for (i = 0; i < m.players.length; i++) {
       p = m.players[i];
-      if (p.off) continue;   // a sent-off man keeps no name over a body that is not there
+      if (!FB.onPitch(p)) continue;   // a sent-off man keeps no name over a body that is not there
       var nm = p.name && p.name[FB.lang] ? p.name[FB.lang] : (p.name && p.name.ar) || '';
       if (!nm) continue;
       // a man who is not on the screen gets no label: a name floating at the edge with no
@@ -516,7 +518,7 @@
     var bodies = [];
     for (i = 0; i < m.players.length; i++) {
       var bp = m.players[i];
-      if (bp.off && !bp.cardShow) continue;
+      if (!FB.shown(bp)) continue;
       bodies.push([(bp.x - 0.85 - cam.x) * scale + W / 2, (bp.y - 2.95 - cam.y) * scale + H / 2,
                    (bp.x + 0.85 - cam.x) * scale + W / 2, (bp.y + 0.25 - cam.y) * scale + H / 2, bp.i]);
     }
@@ -664,6 +666,7 @@
     g.textAlign = 'center'; g.textBaseline = 'middle';
     for (var i = 0; i < m.players.length; i++) {
       var p = m.players[i];
+      if (!FB.onPitch(p)) continue;   // item 7: no number over a man who is not there, card or no card
       var sx = (p.x - cam.x) * scale + W / 2;
       var sy = (p.y - cam.y) * scale + H / 2 - (p.slide > 0 ? 0 : 1.6 * 0.88 * scale);
       if (sx < -20 || sx > W + 20 || sy < -20 || sy > H + 20) continue;
@@ -695,7 +698,7 @@
     rg.beginPath(); rg.arc(0, 0, 9.15, 0, TAU); rg.stroke();
     for (var i = 0; i < m.players.length; i++) {
       var p = m.players[i];
-      if (p.off) continue;
+      if (!FB.onPitch(p)) continue;
       // a dark rim under every dot keeps it readable on the dark pitch
       rg.fillStyle = 'rgba(0,0,0,.85)';
       rg.beginPath(); rg.arc(p.x, p.y, 3.6 / s, 0, TAU); rg.fill();
@@ -732,6 +735,19 @@
       hudCache.clock = clk;
       var el2 = document.getElementById('hudClock');
       if (el2) el2.textContent = clk;
+    }
+    /* item 7: a side that is a man down carries the card on the scoreboard, next to its goals */
+    var men = [0, 0];
+    for (var mi = 0; mi < m.players.length; mi++) {
+      var mp = m.players[mi];
+      if (FB.onPitch(mp)) men[mp.team]++;
+    }
+    var menKey = men[0] + '/' + men[1];
+    if (menKey !== hudCache.men) {
+      hudCache.men = menKey;
+      var hc0 = document.getElementById('hudHomeCard'), hc1 = document.getElementById('hudAwayCard');
+      if (hc0) hc0.hidden = men[0] >= 11;
+      if (hc1) hc1.hidden = men[1] >= 11;
     }
   }
 
@@ -847,7 +863,7 @@
     var list = [];
     for (i = 0; i < m.players.length; i++) {
       var p = m.players[i];
-      if (p.off && !p.cardShow) continue;
+      if (!FB.shown(p)) continue;
       var q = pr.pj(p.x, p.y, 0);
       if (!q) continue;
       list.push({ p: p, q: q });
@@ -946,7 +962,7 @@
       }
       for (var i = 0; i < m.players.length; i++) {
         var p = m.players[i];
-        if (p.off && !p.cardShow) continue;
+        if (!FB.shown(p)) continue;
         var bb = bodyBox(p);
         if (x < bb[2] && x + bw > bb[0] && y < bb[3] && y + bh > bb[1]) return false;
       }

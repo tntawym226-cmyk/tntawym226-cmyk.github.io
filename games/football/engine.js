@@ -198,6 +198,15 @@
   }
   FB.setKickoff = setKickoff;
 
+  /* item 7: one answer to "is this man on the pitch". The renderer, the name loop, the
+     number loop, the radar, the substitution list, the lineup card and the HUD count all
+     read these two functions, so a sent-off man cannot survive in one list and vanish from
+     another. shown() is the single exception: for the two seconds the card is held up he is
+     still drawn, because that is the sending-off being presented, but onPitch() is already
+     false for him, so nothing that counts men counts him. */
+  FB.onPitch = function (p) { return !!p && !p.off; };
+  FB.shown = function (p) { return !!p && (!p.off || !!p.cardShow); };
+
   /* ------------------------------------------------------------------ */
   FB.step = function (m, dt) {
     if (m.paused || m.done) return;
@@ -401,7 +410,7 @@
     var lineups = [[], []];
     for (var li = 0; li < m.players.length; li++) {
       var lp = m.players[li];
-      lineups[lp.team].push({ num: lp.num, name: lp.name, role: lp.role });
+      lineups[lp.team].push({ num: lp.num, name: lp.name, role: lp.role, off: !!lp.off, card: lp.off ? 'red' : null });
     }
     lineups[0].sort(function (a, b) { return a.num - b.num; });
     lineups[1].sort(function (a, b) { return a.num - b.num; });
@@ -412,6 +421,20 @@
     m.onEvent('fulltime', m.result);
   }
   FB.endMatch = endMatch;
+
+  /* item 7: the sending-off in one place. The foul path calls this and so does the test
+     harness, so what is proven is the code that actually runs in a match. He leaves the
+     pitch, his side closes ranks, and if he was yours you take the next man. */
+  function sendOff(m, q) {
+    q.off = true; q.slide = 0; q.dive = 0; q.vx = q.vy = 0;
+    q.cardShow = { color: 'red', t: 2.6 };
+    m.onEvent('card', { team: q.team, player: q, color: 'red' });
+    if (m.ball.owner === q) { m.ball.owner = null; m.ball.vx = m.ball.vy = 0; }
+    reshape(m, q.team);
+    if (m.ctrl === q) switchPlayer(m, q);
+    if (m.ctrl === q) m.ctrl = null;
+  }
+  FB.sendOff = sendOff;
 
   /* ------------------------------------------------------------------ */
   function updateFx(m, dt) {
@@ -1564,14 +1587,7 @@
             return z.team !== p.team || z.isGK || z === p || Math.abs(z.y - dgy) >= Math.abs(q.y - dgy);
           });
           if ((q.yellow && roll < 0.05) || (lastMan && roll < 0.15)) {
-            q.off = true; q.slide = 0; q.dive = 0; q.vx = q.vy = 0;
-            q.cardShow = { color: 'red', t: 2.6 };
-            m.onEvent('card', { team: q.team, player: q, color: 'red' });
-            if (m.ball.owner === q) { m.ball.owner = null; m.ball.vx = m.ball.vy = 0; }
-            // ten men: the rest close ranks, and you take the next man if it was yours
-            reshape(m, q.team);
-            if (m.ctrl === q) switchPlayer(m, q);
-            if (m.ctrl === q) m.ctrl = null;
+            sendOff(m, q);
           } else if (roll < 0.13) {
             q.yellow = (q.yellow || 0) + 1;
             q.cardShow = { color: 'yellow', t: 2.2 };

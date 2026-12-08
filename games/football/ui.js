@@ -836,15 +836,27 @@
       ? '<p class="mini-title">' + FB.t('scorers') + '</p>' + sc
       : '<p class="mini-title">' + FB.t('noGoals') + '</p>';
 
+    /* item 7: at full time a sent-off man is listed with the card that took him off, not
+       as one of the eleven, and the header says how many men finished the match */
     function lineupHTML(team) {
-      return (res.lineups && res.lineups[team] || []).map(function (pl) {
-        var nm = pl.name && pl.name[FB.lang] ? pl.name[FB.lang] : (pl.name && pl.name.ar) || '';
-        return '<li><b dir="ltr">' + ld(pl.num) + '</b><span>' + nm + '</span></li>';
+      var list = (res.lineups && res.lineups[team] || []);
+      function nm(pl) { return pl.name && pl.name[FB.lang] ? pl.name[FB.lang] : (pl.name && pl.name.ar) || ''; }
+      var on = list.filter(function (pl) { return !pl.off; }).map(function (pl) {
+        return '<li><b dir="ltr">' + ld(pl.num) + '</b><span>' + nm(pl) + '</span></li>';
       }).join('');
+      var gone = list.filter(function (pl) { return pl.off; }).map(function (pl) {
+        return '<li class="sent-off"><i class="card-red" aria-hidden="true"></i><b dir="ltr">' + ld(pl.num) + '</b><span>' + nm(pl) + '</span></li>';
+      }).join('');
+      return on + gone;
+    }
+    function menTag(team) {
+      var list = (res.lineups && res.lineups[team] || []);
+      var on = list.filter(function (pl) { return !pl.off; }).length;
+      return on < 11 ? ' <small class="men-down">' + ld(on) + ' ' + (FB.lang === 'ar' ? 'لاعبين' : 'men') + '</small>' : '';
     }
     $('resLineups').innerHTML =
-      '<div><h4>' + teamName(0) + '</h4><ul>' + lineupHTML(0) + '</ul></div>' +
-      '<div><h4>' + teamName(1) + '</h4><ul>' + lineupHTML(1) + '</ul></div>';
+      '<div><h4>' + teamName(0) + menTag(0) + '</h4><ul>' + lineupHTML(0) + '</ul></div>' +
+      '<div><h4>' + teamName(1) + menTag(1) + '</h4><ul>' + lineupHTML(1) + '</ul></div>';
 
     $('resStats').innerHTML = statsHTML(st);
 
