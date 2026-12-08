@@ -101,8 +101,15 @@
         if (list.length < BASE_N && !away[p.pid] && !seen[p.pid]) { seen[p.pid] = 1; list.push(p); }
       });
     }
+    /* one keeper starts: a club with two real keepers puts the second on the bench, or he
+       would be handed a defender's slot on the pitch */
+    var gkOrd = {}, gkSeen = 0;
+    list.forEach(function (p) { gkOrd[p.pid] = (p.pos === 'GK' && p.real && gkSeen++ === 0) ? 0 : (p.pos === 'GK' ? 1 : 0); });
     list.sort(function (a, b) {
-      return (PORD[a.pos] - PORD[b.pos]) || ((b.real ? 1 : 0) - (a.real ? 1 : 0)) || (b.ovr - a.ovr);
+      /* real men come first: the eleven on the pitch are the club's own players, and only
+         then by position, so the keeper still leads and the formation order still holds */
+      return ((b.real ? 1 : 0) - (a.real ? 1 : 0)) || ((gkOrd[a.pid] || 0) - (gkOrd[b.pid] || 0)) ||
+             (PORD[a.pos] - PORD[b.pos]) || (b.ovr - a.ovr);
     });
     return list;
   }
@@ -112,7 +119,7 @@
     var r = roster(FB.TEAMS[teamIndex]), fallback = null, out = [];
     for (var i = 0; i < count; i++) {
       var p = r[i];
-      if (p) out.push({ ar: p.name.ar, en: p.name.en, no: p.no || 0, real: true });
+      if (p) out.push({ ar: p.name.ar, en: p.name.en, no: p.no || 0, real: !!p.real });
       else { fallback = fallback || origSquad(teamIndex, count); out.push(fallback[i] || { ar: 'لاعب', en: 'Player' }); }
     }
     return out;

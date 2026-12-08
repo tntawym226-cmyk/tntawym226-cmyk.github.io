@@ -492,13 +492,17 @@
     var fs = Math.max(0.7, Math.min(1.6, 9.5 / (scale || 10)));
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = '600 ' + fs.toFixed(2) + 'px system-ui, -apple-system, Segoe UI, sans-serif';
-    var LABEL_MAX = 5, LABEL_R = 11, topBand = 62, padX = 6, padY = 4;
+    var LABEL_MAX = (window.__labelMax || 6), LABEL_R = (window.__labelR || 14), topBand = 62, padX = 6, padY = 6;
     var cands = [];
     for (i = 0; i < m.players.length; i++) {
       p = m.players[i];
       if (p.off) continue;   // a sent-off man keeps no name over a body that is not there
       var nm = p.name && p.name[FB.lang] ? p.name[FB.lang] : (p.name && p.name.ar) || '';
       if (!nm) continue;
+      // a man who is not on the screen gets no label: a name floating at the edge with no
+      // body under it is worse than no name at all
+      var sxP = (p.x - cam.x) * scale + W / 2, syP = (p.y - cam.y) * scale + H / 2;
+      if (sxP < -24 || sxP > W + 24 || syP < topBand - 4 || syP > H - 2) continue;
       var isMine = (p === m.ctrl), onBall = (m.ball.owner === p);
       var dd = Math.hypot(p.x - m.ball.x, p.y - m.ball.y);
       if (!isMine && !onBall && dd > LABEL_R) continue;
@@ -507,13 +511,20 @@
     }
     cands.sort(function (a2, b2) { return (a2.pr - b2.pr) || (a2.d - b2.d); });
     var viewHalf = W / (2 * scale);
-    var loW = cam.y + (topBand + fs - H / 2) / scale, hiW = cam.y + (H - padY - fs * 0.72 - H / 2) / scale;
+    // the world heights between which a label's box stays fully inside the frame
+
     var draws = [], clashN = 0, edgeN = 0, ctrlDrawn = false;
     function overlaps(a2, b2) { return a2[0] < b2[2] + 2 && a2[2] + 2 > b2[0] && a2[1] < b2[3] && a2[3] > b2[1]; }
     for (i = 0; i < cands.length; i++) {
       if (draws.length >= LABEL_MAX && !cands[i].must) continue;
       var it = cands[i];
-      var w = g.measureText(it.t).width;
+      // the real glyph box, measured, so a label is never cut and never guessed at
+      var mm = g.measureText(it.t);
+      var w = mm.width;
+      var asc = (mm.actualBoundingBoxAscent || fs * 0.85) + 0.06;
+      var desc = (mm.actualBoundingBoxDescent || fs * 0.25) + 0.06;
+      var loW = cam.y + (topBand - H / 2) / scale + asc;
+      var hiW = cam.y + (H - padY - H / 2) / scale - desc;
       var halfWorld = w / 2 + 0.2;
       var edgePad = padX / scale;
       var minX = cam.x - viewHalf + halfWorld + edgePad;
@@ -526,8 +537,8 @@
       for (var ti = 0; ti < tries.length && !placed; ti++) {
         var ly = tries[ti];
         var sy = (ly - cam.y) * scale + H / 2;
-        var sy0 = (ly - fs * 0.72 - cam.y) * scale + H / 2;
-        var sy1 = (ly + fs * 0.72 - cam.y) * scale + H / 2;
+        var sy0 = (ly - asc - cam.y) * scale + H / 2;
+        var sy1 = (ly + desc - cam.y) * scale + H / 2;
         if (sy < topBand + fs || sy0 < topBand || sy1 > H - padY) { edgeN++; continue; }
         var box = [(tx - w / 2 - cam.x) * scale + W / 2, sy0, (tx + w / 2 - cam.x) * scale + W / 2, sy1];
         var hit = -1;
@@ -536,10 +547,10 @@
         draws.push({ t: it.t, tx: tx, ly: ly, mine: it.mine, team: it.p.team, box: box });
         placed = true;
       }
-      if (!placed && it.must) {
+      if (!placed && it.must && hiW > loW) {
         // last resort: the nearest legal height, and if another label is in the way that one
         // gives way, because the man you are controlling is never the one left nameless
-        var ly3 = clamp(it.p.y - 4.05, Math.min(loW, hiW), Math.max(loW, hiW));
+        var ly3 = clamp(it.p.y - 4.05, loW, hiW);
         var bx3 = [Math.max(0, (tx - w / 2 - cam.x) * scale + W / 2),
                    Math.max(0, (ly3 - fs * 0.72 - cam.y) * scale + H / 2),
                    Math.min(W, (tx + w / 2 - cam.x) * scale + W / 2),

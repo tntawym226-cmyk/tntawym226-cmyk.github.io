@@ -95,6 +95,7 @@
           i: m.players.length, team: s, idx: k, role: slot.r, slot: slot,
           x: 0, y: 0, vx: 0, vy: 0, dir: 0, want: { x: 0, y: 0 },
           stamina: 1, isGK: isGK, num: (names[k] && names[k].no) ? names[k].no : (isGK ? 1 : k + 1),
+          real: !!(names[k] && names[k].real),
           name: names[k],
           c1: isGK ? m.teams[s].kit.gk : m.teams[s].kit.c1,
           c2: isGK ? '#101010' : m.teams[s].kit.c2,
