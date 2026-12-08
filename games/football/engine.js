@@ -1592,7 +1592,7 @@
       if (taker) {
         if (sp.type === 'throwIn') {
           taker.x = b.x + (b.x > 0 ? 0.45 : -0.45); taker.y = b.y;
-          b.z = 1.15;
+          b.z = 2.2;
         } else { taker.x = b.x; taker.y = b.y; }
         taker.vx = taker.vy = 0;
         taker.dir = Math.atan2(sp.aim.y - b.y, sp.aim.x - b.x);
@@ -1617,7 +1617,7 @@
     if (taker) {
       if (sp.type === 'throwIn') {
         taker.x = b.x + (b.x > 0 ? 0.45 : -0.45); taker.y = b.y;
-        b.z = 1.15;
+        b.z = 2.2;
       } else { taker.x = b.x; taker.y = b.y; }
       taker.vx = taker.vy = 0;
       taker.dir = Math.atan2(sp.aim.y - b.y, sp.aim.x - b.x);
@@ -1644,7 +1644,7 @@
       b.owner = null;
       b.vx = (tx2 - b.x) / T2;
       b.vy = (ty2 - b.y) / T2;
-      b.z = 1.15;
+      b.z = 2.2;
       b.vz = (1.1 - b.z + 0.5 * 19 * T2 * T2) / T2;
       b.curve = 0;
       b.shotInfo = null;
@@ -1773,7 +1773,7 @@
       };
       m.ball.owner = null;
       m.ball.vx = m.ball.vy = m.ball.vz = 0;
-      m.ball.z = 1.15;
+      m.ball.z = 2.2;
       m.charge = 0;
       return;
     }

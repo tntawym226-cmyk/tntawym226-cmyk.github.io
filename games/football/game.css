@@ -282,9 +282,11 @@ html[dir="ltr"] .select { padding-right: 32px; background-position: right 12px c
   border: 1px dashed rgba(244, 241, 234, .10);
 }
 .knob {
-  position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px;
-  border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFF3DC, #E3A857 60%, #B87F2C);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 255, 255, .25) inset;
+  position: absolute; left: 50%; top: 50%; width: 42px; height: 42px; margin: -21px 0 0 -21px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .30), rgba(244, 241, 234, .10) 62%, rgba(10, 12, 11, .5));
+  border: 1px solid rgba(227, 168, 87, .8);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 255, 255, .10) inset;
   transition: transform .04s linear;
 }
 .btns { position: absolute; right: 16px; bottom: calc(14px + var(--safe-b)); width: 186px; height: 178px; }
@@ -526,7 +528,7 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
   .hud { padding: calc(4px + var(--safe-t)) calc(12px + env(safe-area-inset-right, 0px)) 4px calc(12px + env(safe-area-inset-left, 0px)); }
   .hud-goals { font-size: 1.1rem; }
   .hud-name { max-width: 150px; font-size: .74rem; }
-  .radar-wrap { top: auto; bottom: calc(8px + var(--safe-b)); inset-inline-end: 50%; transform: translateX(50%); width: 68px; opacity: .6; }
+  .radar-wrap { top: auto; bottom: calc(52px + var(--safe-b)); inset-inline-end: 50%; transform: translateX(50%); width: 94px; opacity: .92; }
   .controls { height: 100%; }
   .stick { left: calc(16px + env(safe-area-inset-left, 0px)); bottom: calc(10px + var(--safe-b)); width: 104px; height: 104px; }
   .knob { width: 42px; height: 42px; margin: -21px 0 0 -21px; }

@@ -420,8 +420,13 @@
       // a name that would land under the scoreboard is dropped, not stacked on top of it
       var nameScreenY = (ly - cam.y) * scale + H / 2;
       if (nameScreenY < 62) continue;
-      var x0 = it.p.x - w / 2 - 0.15, x1 = it.p.x + w / 2 + 0.15;
-      var y0 = ly - fs * 0.6, y1 = ly + fs * 0.6;
+      // keep the whole name inside the screen, so a man on the touchline keeps his name
+      var halfW = w / 2 + 0.2;
+      var minX = (halfW + 6 - W / 2) / scale + cam.x;
+      var maxX = (W / 2 - halfW - 6) / scale + cam.x;
+      var tx = clamp(it.p.x, minX, maxX);
+      var x0 = tx - w / 2 - 0.15, x1 = tx + w / 2 + 0.15;
+      var y0 = ly - fs * 0.72, y1 = ly + fs * 0.72;
       var clash = false;
       for (var bi = 0; bi < boxes.length; bi++) {
         var bx = boxes[bi];
@@ -431,19 +436,24 @@
       boxes.push([x0, y0, x1, y1]);
       g.lineWidth = fs * 0.5;
       g.strokeStyle = 'rgba(6,8,7,.88)';
-      g.strokeText(it.t, it.p.x, ly);
+      g.strokeText(it.t, tx, ly);
       g.fillStyle = (it.p === m.ctrl) ? '#F7C877' : (it.p.team === m.userTeam ? 'rgba(246,243,236,.96)' : 'rgba(214,222,232,.72)');
-      g.fillText(it.t, it.p.x, ly);
+      g.fillText(it.t, tx, ly);
     }
 
-    var by = b.y - z * 0.2;
-    g.beginPath(); g.arc(b.x, by, 0.3, 0, TAU);
-    g.fillStyle = '#F8F6F0'; g.fill();
-    g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 0.08; g.stroke();
+    var by = b.y - z * 0.4;   // height reads: a lob looks high, a throw sits in his hands
+    // shadow on the grass under it, so height reads and it never vanishes into a shirt
+    g.beginPath();
+    g.ellipse(b.x, b.y, 0.34, 0.2, 0, 0, TAU);
+    g.fillStyle = 'rgba(0,0,0,' + (0.28 - Math.min(0.18, z * 0.05)).toFixed(2) + ')';
+    g.fill();
+    g.beginPath(); g.arc(b.x, by, 0.37, 0, TAU);
+    g.fillStyle = '#FFFFFF'; g.fill();
+    g.strokeStyle = 'rgba(10,12,10,.85)'; g.lineWidth = 0.12; g.stroke();
     g.fillStyle = 'rgba(22,22,24,.78)';
     for (var k = 0; k < 3; k++) {
       var a = b.spin * 0.7 + k * TAU / 3;
-      g.beginPath(); g.arc(b.x + Math.cos(a) * 0.13, by + Math.sin(a) * 0.13, 0.065, 0, TAU); g.fill();
+      g.beginPath(); g.arc(b.x + Math.cos(a) * 0.16, by + Math.sin(a) * 0.16, 0.075, 0, TAU); g.fill();
     }
 
     if (m.human && m.ctrl && b.owner === m.ctrl && m.state === 'play' && FB.bestTarget) {
@@ -502,19 +512,26 @@
     rg.save();
     rg.translate(w / 2, h / 2);
     rg.scale(s, s);
-    rg.fillStyle = 'rgba(23,85,47,.30)';
+    rg.fillStyle = 'rgba(14,46,28,.86)';
     rg.fillRect(-P.w / 2, -P.l / 2, P.w, P.l);
-    rg.strokeStyle = 'rgba(244,241,234,.22)';
-    rg.lineWidth = 0.9 / s;
+    rg.strokeStyle = 'rgba(244,241,234,.5)';
+    rg.lineWidth = 1.2 / s;
     rg.strokeRect(-P.w / 2, -P.l / 2, P.w, P.l);
     rg.beginPath(); rg.moveTo(-P.w / 2, 0); rg.lineTo(P.w / 2, 0); rg.stroke();
+    // both boxes, so the radar says where on the pitch the danger is
+    rg.strokeStyle = 'rgba(244,241,234,.34)';
+    rg.strokeRect(-P.boxW / 2, -P.l / 2, P.boxW, P.boxD);
+    rg.strokeRect(-P.boxW / 2, P.l / 2 - P.boxD, P.boxW, P.boxD);
+    rg.beginPath(); rg.arc(0, 0, 9.15, 0, TAU); rg.stroke();
     for (var i = 0; i < m.players.length; i++) {
       var p = m.players[i];
-      rg.fillStyle = p.team === 0 ? '#E3A857' : 'rgba(190,205,225,.85)';
-      rg.beginPath(); rg.arc(p.x, p.y, 1.9 / s, 0, TAU); rg.fill();
+      if (p.off) continue;
+      rg.fillStyle = p.team === 0 ? '#F2B457' : '#DCE6F2';
+      rg.beginPath(); rg.arc(p.x, p.y, 2.3 / s, 0, TAU); rg.fill();
     }
     rg.fillStyle = '#FFFFFF';
-    rg.beginPath(); rg.arc(m.ball.x, m.ball.y, 2.1 / s, 0, TAU); rg.fill();
+    rg.strokeStyle = 'rgba(0,0,0,.8)'; rg.lineWidth = 1 / s;
+    rg.beginPath(); rg.arc(m.ball.x, m.ball.y, 2.4 / s, 0, TAU); rg.fill(); rg.stroke();
     rg.restore();
   }
 
