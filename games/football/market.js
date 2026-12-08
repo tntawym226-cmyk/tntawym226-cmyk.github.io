@@ -12,6 +12,14 @@
   var st = null, tab = 'buy', filterClub = '', sheet = null;
 
   function r2(n) { return Math.round(n * 10) / 10; }
+  function ageOf(bd) {
+    var p = String(bd || '').split('-');
+    if (p.length < 3) return null;
+    var y = +p[0], m = +p[1] - 1, d = +p[2], now = new Date();
+    var a = now.getFullYear() - y;
+    if (now.getMonth() < m || (now.getMonth() === m && now.getDate() < d)) a--;
+    return a > 14 && a < 50 ? a : null;
+  }
   function posOf(i) { return i < 2 ? 'GK' : i < 7 ? 'DF' : i < 12 ? 'MF' : 'FW'; }
   var PORD = { GK: 0, DF: 1, MF: 2, FW: 3 };
   function myIdx() { return FB.getTeam ? FB.getTeam() : 0; }
@@ -23,8 +31,9 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
   function nameOf(p) { return FB.lang === 'en' ? (p.name.en || p.name.ar) : (p.name.ar || p.name.en); }
   function clubName(id) {
-    var c = FB.TEAMS.filter(function (x) { return x.id === id; })[0];
-    return c ? (FB.lang === 'en' ? c.en : c.ar) : id;
+    var c = clubById(id);
+    if (!c) return id;
+    return FB.lang === 'en' ? (c.en || c.ar) : (c.ar || c.en);
   }
 
   /* ---------------- squads and their numbers ---------------- */
@@ -49,12 +58,17 @@
       /* the real position from the club's squad table; invented men fill the gaps */
       var pos = nm.pos || spare();
       counts[pos] = (counts[pos] || 0) + 1;
-      var age = 19 + Math.floor(rnd() * 15);
-      var ovr = Math.round(46 + club.str * 2.6 + rnd() * 12 - (age > 30 ? (age - 30) * 1.4 : 0));
-      var val = r2(0.30 * Math.exp((ovr - 52) / 8.5) * (age <= 23 ? 1.35 : (age >= 31 ? 0.62 : 1)));
+      /* a real player's age comes from his birth date; if we could not find one
+         he is shown without an age rather than with an invented one */
+      var real = !!nm.pos;
+      var age = nm.bd ? ageOf(nm.bd) : (real ? null : 19 + Math.floor(rnd() * 15));
+      /* the men who start are the club's best; age costs a little, not everything */
+      var ovr = Math.round(46 + club.str * 2.6 + rnd() * 10 + (i < 11 ? 6 : 0)
+        - (age && age > 32 ? (age - 32) * 0.8 : 0) - (real ? 0 : 5));
+      var val = r2(0.30 * Math.exp((ovr - 52) / 8.5) * (age && age <= 23 ? 1.35 : (age && age >= 31 ? 0.62 : 1)));
       out.push({
         pid: club.id + '-' + i, name: { ar: nm.ar, en: nm.en }, pos: pos,
-        age: age, ovr: ovr, val: val, wage: Math.round(val * 6 + 5), no: nm.no || 0
+        age: age, bd: nm.bd || '', real: real, ovr: ovr, val: val, wage: Math.round(val * 6 + 5), no: nm.no || 0
       });
     }
     baseCache[key] = out;
@@ -75,7 +89,9 @@
         if (list.length < BASE_N && !away[p.pid] && !seen[p.pid]) { seen[p.pid] = 1; list.push(p); }
       });
     }
-    list.sort(function (a, b) { return (PORD[a.pos] - PORD[b.pos]) || (b.ovr - a.ovr); });
+    list.sort(function (a, b) {
+      return (PORD[a.pos] - PORD[b.pos]) || ((b.real ? 1 : 0) - (a.real ? 1 : 0)) || (b.ovr - a.ovr);
+    });
     return list;
   }
   /* the engine asks for names, and gets the market's squads */
@@ -267,7 +283,8 @@
   function rowSquad(p) {
     var on = !!st.listed[p.pid];
     return '<div class="mkt-row is-sq">' +
-      '<span class="mkt-nm">' + esc(nameOf(p)) + '<i>' + p.age + ' ' + t('mktYear') + ' · ' + money(p.wage) + ' ' + t('mktThousand') + '/' + t('mktWeek') + '</i></span>' +
+      '<span class="mkt-nm">' + esc(nameOf(p)) + '<i>' + (p.age ? p.age + ' ' + t('mktYear') + ' · ' : '') +
+        money(p.wage) + ' ' + t('mktThousand') + '/' + t('mktWeek') + '</i></span>' +
       '<span class="mkt-pos p' + p.pos + '">' + posLabel(p.pos) + '</span>' +
       '<span class="mkt-ovr">' + p.ovr + '</span>' +
       '<span class="mkt-val">' + money(p.val) + '</span>' +
@@ -330,8 +347,12 @@
       html = st.offers.length ? st.offers.map(rowOffer).join('') : '<p class="mkt-empty">' + t('mktNoOffers') + '</p>';
       if (st.news && st.news.length) {
         html += '<p class="mkt-newsh">' + t('mktNews') + '</p>' + st.news.map(function (n) {
-          return '<div class="mkt-news">' + esc(FB.lang === 'en' ? (n.name.en || n.name.ar) : (n.name.ar || n.name.en)) +
-            '<i>' + (FB.lang === 'en' ? clubName(n.from) + ' to ' + clubName(n.to) : 'من ' + clubName(n.from) + ' إلى ' + clubName(n.to)) + ' · ' + money(n.fee) + '</i></div>';
+          var pn = FB.lang === 'en' ? (n.name.en || n.name.ar) : (n.name.ar || n.name.en);
+          return '<div class="mkt-news"><b>' + esc(pn) + '</b><i>' +
+            (FB.lang === 'en'
+              ? 'from ' + clubName(n.from) + ' to ' + clubName(n.to)
+              : 'انتقل من ' + clubName(n.from) + ' إلى ' + clubName(n.to)) +
+            ' · ' + money(n.fee) + '</i></div>';
         }).join('');
       }
     }
@@ -355,7 +376,8 @@
     box.hidden = false;
     box.innerHTML =
       '<div class="mkt-sheet-in">' +
-      '<div class="mkt-sh-head"><b>' + esc(nameOf(p)) + '</b><span>' + clubName(f.cid) + ' · ' + posLabel(p.pos) + ' · ' + p.age + ' ' + t('mktYear') + '</span></div>' +
+      '<div class="mkt-sh-head"><b>' + esc(nameOf(p)) + '</b><span>' + clubName(f.cid) + ' · ' + posLabel(p.pos) +
+      (p.age ? ' · ' + p.age + ' ' + t('mktYear') : '') + '</span></div>' +
       '<div class="mkt-sh-nums"><span><i>' + t('mktValue') + '</i><b dir="ltr">' + money(p.val) + '</b></span>' +
       '<span><i>' + t('mktOvr') + '</i><b>' + p.ovr + '</b></span>' +
       '<span><i>' + t('mktWage') + '</i><b dir="ltr">' + p.wage + ' ' + t('mktThousand') + '</b></span></div>' +
