@@ -80,7 +80,7 @@
       var club = m.teams[s].club;
       var forms = FB.FORMATIONS[fmt];
       var slots = forms[club.form] || forms[Object.keys(forms)[0]];
-      var names = FB.squad(FB.TEAMS.indexOf(club), slots.length);
+      var names = FB.squad(FB.TEAMS.indexOf(club), slots.length + 5);
       for (var k = 0; k < slots.length; k++) {
         var slot = slots[k];
         var isGK = slot.r === 'GK';
@@ -105,6 +105,20 @@
 
     placeFormation(m, true);
     setKickoff(m, 0, true);
+    // the bench: five men per side, clones of the shape with their own name and legs
+    m.bench = [[], []];
+    for (var bs = 0; bs < 2; bs++) {
+      var bnames = FB.squad(FB.TEAMS.indexOf(m.teams[bs].club), 16).slice(11, 16);
+      var pool = m.players.filter(function (q) { return q.team === bs && !q.isGK; });
+      for (var bj = 0; bj < bnames.length; bj++) {
+        var base = pool[bj % pool.length], q2 = {};
+        for (var kk in base) q2[kk] = base[kk];
+        q2.name = bnames[bj]; q2.num = 12 + bj; q2.stamina = 1; q2.isBench = true;
+        q2.want = { x: 0, y: 0 }; q2.vx = q2.vy = 0; q2.slide = 0; q2.touchLock = 0;
+        m.bench[bs].push(q2);
+      }
+    }
+    m.subsLeft = [3, 3];
     return m;
   };
 
@@ -379,6 +393,45 @@
     if (FB.Audio && FB.Audio.switchPlayer) FB.Audio.switchPlayer();
   }
   FB.switchPlayer = switchPlayer;
+
+  /* who needs to come off, and who is the best man on the bench for him */
+  FB.suggestSub = function (m) {
+    if (!m || !m.bench) return [];
+    var mine = m.players.filter(function (p) { return p.team === m.userTeam && !p.isGK; });
+    mine.sort(function (a, b) { return a.stamina - b.stamina; });
+    var bench = m.bench[m.userTeam] || [], list = [], i, j;
+    for (i = 0; i < mine.length && list.length < 3; i++) {
+      var p = mine[i];
+      if (p.stamina > 0.42) continue;
+      var cand = null, bd = -1;
+      for (j = 0; j < bench.length; j++) {
+        var b = bench[j];
+        if (!b.name) continue;
+        var score = (b.role === p.role ? 2 : 0) + (b.speed || 5);
+        if (score > bd) { bd = score; cand = b; }
+      }
+      if (!cand) continue;
+      list.push({ out: p, into: cand, reason: p.stamina < 0.2 ? 'خلصان خالص، مبقى يجري' : 'تعبان، سرعته قلت' });
+    }
+    return list;
+  };
+
+  FB.makeSub = function (m, outP, inP) {
+    if (!m || !m.bench || !outP || !inP) return false;
+    var i = m.players.indexOf(outP);
+    var bench = m.bench[m.userTeam] || [];
+    var j = bench.indexOf(inP);
+    if (i < 0 || j < 0) return false;
+    inP.x = outP.x; inP.y = outP.y; inP.dir = outP.dir; inP.slot = outP.slot;
+    inP.role = outP.role; inP.attackY = outP.attackY; inP.team = outP.team;
+    inP.i = outP.i; inP.idx = outP.idx; inP.isBench = false;
+    inP.stamina = 1; inP.vx = inP.vy = 0; inP.want = { x: outP.x, y: outP.y };
+    m.players[i] = inP;
+    bench[j] = outP; outP.isBench = true;
+    if (m.ctrl === outP) m.ctrl = inP;
+    if (m.subsLeft) m.subsLeft[m.userTeam] = Math.max(0, (m.subsLeft[m.userTeam] || 0) - 1);
+    return true;
+  };
 
   function controlledMove(m, p, dt) {
     var inp = FB.input;

@@ -21,7 +21,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="../../fonts.css">
-<link rel="stylesheet" href="game.css?v=34">
+<link rel="stylesheet" href="game.css?v=35">
 </head>
 <body>
 <div class="app" id="app">
@@ -141,6 +141,9 @@
       <button type="button" class="icon-btn icon-btn--comm" id="btnComm" aria-label="commentary" aria-pressed="true">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9.4h3.3L12 5.4v13.2l-4.7-4H4z"/><path d="M15.1 8.5a4.7 4.7 0 0 1 0 7l-1.1-1.1a3.1 3.1 0 0 0 0-4.8z"/><path d="M17.6 6.1a7.9 7.9 0 0 1 0 11.8l-1.1-1.1a6.3 6.3 0 0 0 0-9.6z"/></svg>
       </button>
+      <button type="button" class="icon-btn icon-btn--subs" id="btnSubs" aria-label="substitutions">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 4.5 2.5 8.5l4 4V10H13V7H6.5z"/><path d="M17.5 19.5l4-4-4-4V14H11v3h6.5z"/></svg>
+      </button>
       <button type="button" class="icon-btn" id="btnPause" aria-label="pause">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1"/><rect x="13.4" y="5" width="3.6" height="14" rx="1"/></svg>
       </button>
@@ -196,6 +199,13 @@
       </div>
     </div>
 
+    <div class="pause" id="subs" hidden>
+      <div class="pause-card pause-card--subs">
+        <h2 data-i18n="subsTitle"></h2>
+        <div class="subs-body" id="subsBody"></div>
+        <button type="button" class="btn-ghost" id="btnSubsClose" data-i18n="resume"></button>
+      </div>
+    </div>
     <div class="pause" id="pause" hidden>
       <div class="pause-card">
         <h2 data-i18n="paused"></h2>
@@ -283,11 +293,11 @@
 
 </div>
 
-<script src="data.js?v=28"></script>
+<script src="data.js?v=29"></script>
 <script src="audio.js?v=18"></script>
-<script src="engine.js?v=37"></script>
+<script src="engine.js?v=38"></script>
 <script src="render.js?v=27"></script>
 <script src="coach.js?v=5"></script>
-<script src="ui.js?v=34"></script>
+<script src="ui.js?v=35"></script>
 </body>
 </html>

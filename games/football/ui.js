@@ -784,6 +784,40 @@
     document.addEventListener('fullscreenchange', function () { updateGate(); });
 
     paintComm();
+    function pname(p) { return p && p.name ? (p.name[FB.lang] || p.name.ar) : ''; }
+    function openSubs() {
+      if (!match) return;
+      var box = $('subsBody');
+      var list = FB.suggestSub ? FB.suggestSub(match) : [];
+      if (!list.length) { box.innerHTML = '<div class="subs-row"><span>' + FB.t('subsNone') + '</span></div>'; }
+      else {
+        box.innerHTML = '';
+        for (var i = 0; i < list.length; i++) {
+          (function (row) {
+            var el = document.createElement('div');
+            el.className = 'subs-row';
+            el.innerHTML = '<span><b>' + pname(row.into) + '</b> \u2190 ' + pname(row.out) +
+              '<small>' + row.reason + '</small></span>';
+            var b2 = document.createElement('button');
+            b2.type = 'button'; b2.className = 'btn-solid'; b2.textContent = FB.t('subsDo');
+            b2.addEventListener('click', function () {
+              FB.makeSub(match, row.out, row.into);
+              openSubs();
+            });
+            el.appendChild(b2);
+            box.appendChild(el);
+          })(list[i]);
+        }
+      }
+      match.paused = true;
+      $('subs').hidden = false;
+    }
+    $('btnSubs').addEventListener('click', openSubs);
+    $('btnSubsClose').addEventListener('click', function () {
+      $('subs').hidden = true;
+      if (match) match.paused = false;
+      lastTs = 0;
+    });
     $('btnComm').addEventListener('click', function () {
       commOn = !commOn;
       try { localStorage.setItem('fb.comm', commOn ? '1' : '0'); } catch (e) {}

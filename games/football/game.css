@@ -472,6 +472,14 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
 .tbtn.sm { width: 46px; height: 46px; }
 .tbtn.gold { border-color: rgba(227,168,87,.7); color: var(--gold-hi); }
 .abtn.hint-pulse { animation: hintpulse 1s ease-in-out infinite; border-color: var(--gold); }
+.icon-btn--subs { position: relative; }
+.subs-body { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+.subs-row { display: flex; align-items: center; gap: 8px; justify-content: space-between;
+  background: rgba(244, 241, 234, .05); border: 1px solid rgba(244, 241, 234, .12);
+  border-radius: 10px; padding: 8px 10px; font-size: .82rem; }
+.subs-row b { color: var(--gold); font-weight: 600; }
+.subs-row small { display: block; opacity: .7; font-size: .72rem; }
+.subs-row button { flex: 0 0 auto; }
 .icon-btn--comm.is-off { opacity: .38; }
 .icon-btn--comm.is-off::after { content: ''; position: absolute; left: 22%; right: 22%; top: 50%; height: 2px; background: currentColor; transform: rotate(-45deg); }
 @keyframes hintpulse { 0%,100% { box-shadow: 0 0 0 0 rgba(227,168,87,.6); } 50% { box-shadow: 0 0 0 10px rgba(227,168,87,0); } }
