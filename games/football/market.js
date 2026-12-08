@@ -56,21 +56,26 @@
     }
     for (var i = 0; i < BASE_N; i++) {
       var nm = names[i] || { ar: 'لاعب', en: 'Player' };
+      /* every player rolls from his own fixed seed, so his age, rating, value,
+         wage and contract never change between builds */
+      var pid0 = club.id + '-' + i, h0 = 0;
+      for (var hc = 0; hc < pid0.length; hc++) h0 = (h0 * 31 + pid0.charCodeAt(hc)) >>> 0;
+      var pr = FB.seeded((h0 % 2147483640) + 3);
       /* the real position from the club's squad table; invented men fill the gaps */
       var pos = nm.pos || spare();
       counts[pos] = (counts[pos] || 0) + 1;
       /* a real player's age comes from his birth date; if we could not find one
          he is shown without an age rather than with an invented one */
       var real = !!nm.pos;
-      var age = nm.bd ? ageOf(nm.bd) : (real ? null : 19 + Math.floor(rnd() * 15));
+      var age = nm.bd ? ageOf(nm.bd) : (real ? null : 19 + Math.floor(pr() * 15));
       /* the men who start are the club's best; age costs a little, not everything */
-      var ovr = Math.round(46 + club.str * 2.6 + rnd() * 10 + (i < 11 ? 6 : 0)
+      var ovr = Math.round(46 + club.str * 2.6 + pr() * 10 + (i < 11 ? 6 : 0)
         - (age && age > 32 ? (age - 32) * 0.8 : 0) - (real ? 0 : 5));
       var val = r2(0.30 * Math.exp((ovr - 52) / 8.5) * (age && age <= 23 ? 1.35 : (age && age >= 31 ? 0.62 : 1)));
       out.push({
         pid: club.id + '-' + i, name: { ar: nm.ar, en: nm.en }, pos: pos,
         age: age, bd: nm.bd || '', real: real, ovr: ovr, val: val,
-        wage: Math.round(val * 6 + 5), yrs: 1 + Math.floor(rnd() * 4), no: nm.no || 0
+        wage: Math.round(val * 6 + 5), yrs: 1 + Math.floor(pr() * 4), no: nm.no || 0
       });
     }
     baseCache[key] = out;
@@ -300,7 +305,7 @@
     var on = !!st.listed[p.pid];
     return '<div class="mkt-row is-sq">' +
       '<span class="mkt-nm">' + esc(nameOf(p)) + '<i>' + (p.age ? p.age + ' ' + t('mktYear') + ' · ' : '') +
-        money(p.wage) + ' ' + t('mktThousand') + '/' + t('mktWeek') + ' · ' + t('mktContract') + ' ' + p.yrs + ' ' + t('mktYears') + '</i></span>' +
+        p.wage + ' ' + t('mktThousand') + '/' + t('mktWeek') + ' · ' + t('mktContract') + ' ' + p.yrs + ' ' + t('mktYears') + '</i></span>' +
       '<span class="mkt-pos p' + p.pos + '">' + posLabel(p.pos) + '</span>' +
       '<span class="mkt-ovr">' + p.ovr + '</span>' +
       '<span class="mkt-val">' + money(p.val) + '</span>' +
