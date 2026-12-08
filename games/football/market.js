@@ -39,6 +39,8 @@
 
   /* ---------------- squads and their numbers ---------------- */
   var baseCache = {};
+  /* the generator's first draw barely moves with the seed, so warm it up before use */
+  function warm(seed) { var r = FB.seeded(seed); for (var k = 0; k < 6; k++) r(); return r; }
   function base(club) {
     var key = club.id;
     if (baseCache[key]) return baseCache[key];
@@ -60,7 +62,7 @@
          wage and contract never change between builds */
       var pid0 = club.id + '-' + i, h0 = 0;
       for (var hc = 0; hc < pid0.length; hc++) h0 = (h0 * 31 + pid0.charCodeAt(hc)) >>> 0;
-      var pr = FB.seeded((h0 % 2147483640) + 3);
+      var pr = warm((h0 % 2147483640) + 3), pr2 = warm((h0 % 2147483630) + 7919);
       /* the real position from the club's squad table; invented men fill the gaps */
       var pos = nm.pos || spare();
       counts[pos] = (counts[pos] || 0) + 1;
@@ -71,7 +73,10 @@
       /* the men who start are the club's best; age costs a little, not everything */
       var ovr = Math.round(46 + club.str * 2.6 + pr() * 10 + (i < 11 ? 6 : 0)
         - (age && age > 32 ? (age - 32) * 0.8 : 0) - (real ? 0 : 5));
-      var val = r2(0.30 * Math.exp((ovr - 52) / 8.5) * (age && age <= 23 ? 1.35 : (age && age >= 31 ? 0.62 : 1)));
+      /* the rating is a whole number, so two men can share it; the value keeps a
+         small fixed wobble of its own so a squad never shows one price five times */
+      var val = r2(0.30 * Math.exp((ovr - 52) / 8.5) *
+        (age && age <= 23 ? 1.35 : (age && age >= 31 ? 0.62 : 1)) * (0.94 + pr2() * 0.12));
       out.push({
         pid: club.id + '-' + i, name: { ar: nm.ar, en: nm.en }, pos: pos,
         age: age, bd: nm.bd || '', real: real, ovr: ovr, val: val,
