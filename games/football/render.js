@@ -793,8 +793,10 @@
     return { pj: pj };
   }
 
+  var replayBoxes = [];
   function drawReplayScene(g, m) {
     var pr = replayProjector(m);
+    replayBoxes = [];
     var L = m.pitch.l, PW = m.pitch.w, tex = pitchTex;
     g.fillStyle = '#0d1a12';
     g.fillRect(0, 0, W, H);
@@ -820,6 +822,7 @@
       var q = pr.pj(p.x, p.y, 0);
       if (!q) continue;
       list.push({ p: p, q: q });
+      replayBoxes.push([q.x - 0.85 * q.k, q.y - 2.95 * q.k, q.x + 0.85 * q.k, q.y + 0.25 * q.k]);
     }
     list.sort(function (a2, b2) { return a2.q.y - b2.q.y; });
     for (i = 0; i < list.length; i++) {
@@ -859,6 +862,13 @@
       return [sx - 0.85 * sc, sy - 2.95 * sc, sx + 0.85 * sc, sy + 0.25 * sc];
     }
     function clearAt(x, y) {
+      if (replayBoxes.length) {
+        for (var j = 0; j < replayBoxes.length; j++) {
+          var rb = replayBoxes[j];
+          if (x < rb[2] && x + bw > rb[0] && y < rb[3] && y + bh > rb[1]) return false;
+        }
+        return true;
+      }
       for (var i = 0; i < m.players.length; i++) {
         var p = m.players[i];
         if (p.off && !p.cardShow) continue;
