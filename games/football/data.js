@@ -626,7 +626,7 @@
       mktPosGK: 'حراسة', mktPosDF: 'دفاع', mktPosMF: 'وسط', mktPosFW: 'هجوم',
 
       lineups: 'التشكيل',
-      squadTitle: 'قائمة الفريق', squadOpen: 'شوف القائمة', squadOwn: 'الأسماء دي من اللعبة، مفيش مصدر خارجي',
+      squadTitle: 'قائمة الفريق', squadOpen: 'شوف القائمة', capPick: 'خليه كابتن', capMark: 'الكابتن', squadOwn: 'الأسماء دي من اللعبة، مفيش مصدر خارجي',
       squadSource: 'المصدر', squadFrom: 'من', squadReal: 'لاعب بمصدر', squadMade: 'من اللعبة',
       ownGoal: 'في مرماه',
       setPieceHint: 'حرّك الجويستيك للتصويب، وامسك زرار التسديد للقوة',
@@ -878,7 +878,7 @@
       mktPosGK: 'GK', mktPosDF: 'DF', mktPosMF: 'MF', mktPosFW: 'FW',
 
       lineups: 'Line-ups',
-      squadTitle: 'Squad', squadOpen: 'View squad', squadOwn: 'These names are the game\'s own, not from a source',
+      squadTitle: 'Squad', squadOpen: 'View squad', capPick: 'Make captain', capMark: 'Captain', squadOwn: 'These names are the game\'s own, not from a source',
       squadSource: 'Source', squadFrom: 'from', squadReal: 'sourced players', squadMade: 'the game\'s own',
       ownGoal: 'own goal',
       setPieceHint: 'Aim with the stick, hold shoot for power',

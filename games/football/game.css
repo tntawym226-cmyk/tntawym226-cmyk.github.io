@@ -841,3 +841,13 @@ button.mkt-row:active { transform: scale(.995); }
 .motm-nums i b { font-size: .95rem; color: #FFE9C4; }
 .motm-nums i.motm-rating b { color: #7CE38B; }
 .lineups li .rate { margin-inline-start: auto; font-style: normal; font-size: .68rem; opacity: .8; }
+
+/* item 15: the captain wears the band, and the row that holds him says so */
+.cap-band {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 15px; height: 15px; margin-inline-start: 5px;
+  border-radius: 3px; background: #d9a441; color: #1a1408;
+  font-size: 10px; font-style: normal; font-weight: 700; line-height: 1;
+  vertical-align: 1px;
+}
+.subs-row.is-cap { border-color: #d9a441; }
