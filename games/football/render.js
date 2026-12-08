@@ -837,29 +837,12 @@
                  Math.abs(c1.x - c0.x) * 0.56, lh);
       bd++;
     }
-    /* the surround behind the goal: tiers of seats instead of the texture's confetti.
-       The band runs from the edge of the track to the edge of the texture, and it is the
-       nearest ground the camera sees, so it sits at the bottom of the frame. */
-    var tA = pr.pj(0, gs * (L / 2 + 7.5), 0), tB = pr.pj(0, gs * (L / 2 + 21.5), 0);
-    if (tA && tB) {
-      var sTop = Math.min(tA.y, tB.y), sBot = Math.max(tA.y, tB.y);
-      var rows = 7;
-      for (var rr = 0; rr < rows; rr++) {
-        var ya2 = L / 2 + 7.5 + (14 * rr) / rows, yb2 = L / 2 + 7.5 + (14 * (rr + 1)) / rows;
-        var qa = pr.pj(0, gs * ya2, 0), qb = pr.pj(0, gs * yb2, 0);
-        if (!qa || !qb) continue;
-        var r0 = Math.min(qa.y, qb.y), r1 = Math.max(qa.y, qb.y);
-        g.fillStyle = rr % 2 ? '#20272a' : '#1a2124';
-        g.fillRect(0, r0, W, Math.max(1, r1 - r0));
-        var kk = (qa.k + qb.k) / 2, step = Math.max(5, 0.95 * kk);
-        for (var sxp = (rr % 2) * step * 0.5; sxp < W; sxp += step) {
-          g.fillStyle = 'rgba(196,208,200,.16)';
-          g.fillRect(sxp, r0 + (r1 - r0) * 0.4, Math.max(2, step * 0.4), Math.max(2, (r1 - r0) * 0.4));
-        }
-      }
-      g.fillStyle = 'rgba(0,0,0,.35)';
-      g.fillRect(0, sBot, W, Math.max(0, H - sBot));
-    }
+    /* the stand behind the goal is NOT drawn here, and that is deliberate: this camera sits
+       17 m behind the goal line, 14 m up, tilted 0.50 rad, so the nearest ground the lens
+       catches is 14.7 m out, i.e. 2.3 m beyond the goal line. The stand starts 7.5 m beyond
+       the line, 5 m of ground below the bottom edge of the frame. Drawing it there paints
+       off-screen. To put seats in this shot the camera has to look down harder or sit
+       further back, and both change the angle that was signed off. */
     // the men, far ones first so a near man stands in front of a far one
     var list = [];
     for (i = 0; i < m.players.length; i++) {
