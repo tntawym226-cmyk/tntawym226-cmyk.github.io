@@ -305,6 +305,7 @@ html[dir="ltr"] .select { padding-right: 32px; background-position: right 12px c
 .abtn-sprint { right: 26px; bottom: 96px; width: 60px; height: 60px; }
 .abtn-tackle { right: 106px; bottom: 92px; width: 60px; height: 60px; }
 .abtn-cross { right: 172px; bottom: 30px; width: 58px; height: 58px; }
+.abtn-switch { left: 152px; bottom: calc(24px + var(--safe-b)); width: 64px; height: 64px; font-size: .66rem; }
 .charge {
   position: absolute; inset-inline: 0; bottom: 0; height: 0%;
   background: linear-gradient(180deg, rgba(227, 168, 87, .55), rgba(227, 168, 87, .18));

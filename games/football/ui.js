@@ -357,6 +357,25 @@
       } catch (e) {}
     }
   }
+  /* the match does not go quiet: every few seconds the commentator says what he sees,
+     picked from the part of the pitch the ball is in, never a line used in the last five */
+  function ambientLine() {
+    var b = match.ball, P = match.pitch, gk = null, i;
+    for (i = 0; i < match.players.length; i++) {
+      var q = match.players[i];
+      if (q.team === match.userTeam && q.isGK) { gk = q; break; }
+    }
+    var dir = gk && gk.y ? -Math.sign(gk.y) : 1;
+    var prog = (b.y * dir) / (P.l / 2);
+    var theirs = !!(b.owner && b.owner.team !== match.userTeam);
+    if (prog < -0.3) {
+      return theirs ? ['commentTense1', 'commentTense2', 'commentTense3']
+                    : ['commentOwn1', 'commentOwn2', 'commentOwn3', 'commentOwn4', 'commentOwn5'];
+    }
+    if (prog < 0.25) return ['commentMid1', 'commentMid2', 'commentMid3', 'commentMid4', 'commentMid5', 'commentMid6'];
+    if (prog < 0.68) return ['commentAtt1', 'commentAtt2', 'commentAtt3', 'commentAtt4', 'commentAtt5', 'commentAtt6'];
+    return ['commentBox1', 'commentBox2', 'commentBox3', 'commentBox4'];
+  }
   FB.say = say;
 
   /* the same stat rows serve the result card and the half-time card */
@@ -445,6 +464,9 @@
       say('commentPen1');
       if (FB.Audio && FB.Audio.whistle) FB.Audio.whistle();
     } else if (type === 'restart') {
+      if (data && data.type === 'throwIn') say(['commentThrow1', 'commentThrow2']);
+      else if (data && data.type === 'goalKick') say(['commentGoalKick1', 'commentGoalKick2']);
+      else if (data && data.type === 'freeKick') say(['commentFoul1', 'commentFoul2']);
       // a set piece you are taking already has the aim hint on screen
       if (!match || match.state !== 'setpiece') overlay('', FB.t(data.type), '', 1100);
     } else if (type === 'play' && match && match.elapsed < 0.5) {
@@ -487,6 +509,12 @@
       FB.Renderer.frame(match, dt);
       if (FB.Coach && !match.paused) FB.Coach.update(match, dt);
       if (match.state === 'play' && !match.paused && !match.done) {
+        // the running commentary: a line every few seconds while the ball is live
+        match._beat = (match._beat || 0) + dt;
+        if (match._beat > 6.5 && Date.now() - commLastAt > 6200) {
+          match._beat = 0;
+          say(ambientLine());
+        }
         // closing minutes, once per match
         if (!match._lateSaid && match.half === 2 && match.clock > match.halfLen - 5) {
           match._lateSaid = true;
@@ -641,6 +669,7 @@
           if (act === 'cross') FB.input.cross = true;
           if (act === 'sprint') FB.input.sprint = true;
           if (act === 'shoot') { FB.input.shootHeld = true; FB.input.shootPress = true; }
+          if (act === 'switch' && match && FB.switchPlayer) FB.switchPlayer(match, match.ctrl);
         });
         function up(e) {
           btn.classList.remove('is-down');
