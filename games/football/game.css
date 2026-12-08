@@ -637,3 +637,9 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
 .scorer-group { margin-top: 4px; }
 .scorer-group h5 { font-size: .72rem; color: var(--gold); margin: 0 0 2px; font-weight: 600; letter-spacing: .02em; }
 .scorer-group.t1 h5 { color: #9FB4D8; }
+
+/* club badges replace the flat colour chips */
+.chip.has-badge, .kit.has-badge { background: none !important; width: auto; height: auto; border-radius: 0; overflow: visible; }
+.chip.has-badge::after { display: none; }
+.badge { display: block; }
+.table .tname .chip.has-badge { width: 15px; height: 15px; }

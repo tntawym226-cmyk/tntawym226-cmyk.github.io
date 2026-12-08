@@ -70,7 +70,8 @@
       b.setAttribute('data-team', i);
       var kit = document.createElement('span');
       kit.className = 'kit';
-      kit.style.background = 'linear-gradient(100deg,' + t.c1 + ' 0 32%,' + t.c2 + ' 32% 68%,' + t.c1 + ' 68% 100%)';
+      if (FB.badgeSVG) { kit.innerHTML = FB.badgeSVG(t, 30); kit.classList.add('has-badge'); }
+      else kit.style.background = 'linear-gradient(100deg,' + t.c1 + ' 0 32%,' + t.c2 + ' 32% 68%,' + t.c1 + ' 68% 100%)';
       var nm = document.createElement('span');
       nm.className = 'team-name';
       var bb = document.createElement('b');
@@ -107,6 +108,13 @@
     var t = match ? match.teams[side].club : FB.TEAMS[side === 0 ? S.team : S.opp];
     return S.lang === 'en' ? t.en : t.ar;
   }
+  /* a club badge in place of the flat colour chip */
+  function setBadge(el, team, size) {
+    if (!el || !FB.badgeSVG) return;
+    el.innerHTML = FB.badgeSVG(team, size);
+    el.classList.add('has-badge');
+  }
+
   function kitOf(side) {
     var k = match ? match.teams[side].kit : FB.TEAMS[side === 0 ? S.team : S.opp];
     return { c1: k.c1, c2: k.c2 };
@@ -222,7 +230,7 @@
       if (row.t.id === FB.TEAMS[league.team].id) tr.className = 'is-me';
       if (i === 0) tr.className += ' is-top';
       tr.innerHTML = '<td class="pos">' + (i + 1) + '</td>' +
-        '<td><span class="tname"><i class="chip" style="--k1:' + row.t.c1 + ';--k2:' + row.t.c3 + '"></i>' +
+        '<td><span class="tname"><i class="chip has-badge">' + (FB.badgeSVG ? FB.badgeSVG(row.t, 15) : '') + '</i>' +
         (S.lang === 'en' ? row.t.en : row.t.ar) + '</span></td>' +
         '<td>' + row.r.p + '</td><td>' + row.r.w + '</td><td>' + row.r.d + '</td><td>' + row.r.l + '</td>' +
         '<td>' + row.r.gf + '</td><td>' + row.r.ga + '</td><td class="pts">' + row.pts + '</td>';
@@ -476,6 +484,8 @@
     $('hudHomeKit').style.setProperty('--k2', k0.c2);
     $('hudAwayKit').style.setProperty('--k1', k1.c1);
     $('hudAwayKit').style.setProperty('--k2', k1.c2);
+    setBadge($('hudHomeKit'), k0, 20);
+    setBadge($('hudAwayKit'), k1, 20);
     $('pause').hidden = true;
     show('s-match');
     lastTs = 0; acc = 0;
@@ -640,6 +650,8 @@
     $('resHomeKit').style.setProperty('--k2', k0.c2);
     $('resAwayKit').style.setProperty('--k1', k1.c1);
     $('resAwayKit').style.setProperty('--k2', k1.c2);
+    setBadge($('resHomeKit'), k0, 34);
+    setBadge($('resAwayKit'), k1, 34);
     var line = gh > ga ? FB.t('win') : (gh === ga ? FB.t('draw') : FB.t('loss'));
     $('resLine').textContent = line;
     var st = res.stats;

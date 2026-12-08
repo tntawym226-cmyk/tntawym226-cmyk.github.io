@@ -30,6 +30,84 @@
   ];
 
   /* ---------------------------------------------------------------
+     Club badges: drawn by us, never traced or copied. Each one keeps the
+     club's own colours, the same shape family and the same kind of central
+     symbol, but the drawing is original and there is no wordmark.
+     --------------------------------------------------------------- */
+  FB.BADGE = {
+    ahly:     { shape: 'shield',  sym: 'eagle' },
+    zamalek:  { shape: 'shield',  sym: 'star' },
+    pyramids: { shape: 'circle',  sym: 'pyramid' },
+    ismaily:  { shape: 'shield',  sym: 'palm' },
+    masry:    { shape: 'circle',  sym: 'anchor' },
+    enppi:    { shape: 'hexagon', sym: 'wheel' },
+    ceramica: { shape: 'oval',    sym: 'diamond' },
+    ittihad:  { shape: 'shield',  sym: 'crescent' },
+    farco:    { shape: 'pennant', sym: 'wave' },
+    bank:     { shape: 'shield',  sym: 'tower' }
+  };
+  var BADGE_SHAPES = ['shield', 'circle', 'oval', 'pennant', 'hexagon'];
+  var BADGE_SYMS = ['star', 'eagle', 'pyramid', 'palm', 'anchor', 'wheel', 'diamond', 'crescent', 'wave', 'tower'];
+
+  FB.badgeOf = function (t) {
+    if (!t) return { shape: 'shield', sym: 'star' };
+    if (FB.BADGE[t.id]) return FB.BADGE[t.id];
+    // any club without a hand-set badge gets a stable one from its name, so it never changes between visits
+    var h = 0, s = String(t.id || t.ar || t.en || 'x');
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return { shape: BADGE_SHAPES[h % BADGE_SHAPES.length], sym: BADGE_SYMS[(h >> 3) % BADGE_SYMS.length] };
+  };
+
+  function badgeShapePath(shape) {
+    if (shape === 'circle') return '<circle cx="18" cy="18" r="15"/>';
+    if (shape === 'oval') return '<ellipse cx="18" cy="18" rx="13.5" ry="16"/>';
+    if (shape === 'pennant') return '<path d="M6 3h24v21l-12 9-12-9z"/>';
+    if (shape === 'hexagon') return '<path d="M18 2.5l13.5 7.8v15.4L18 33.5 4.5 25.7V10.3z"/>';
+    return '<path d="M6 3.5h24v12.5c0 7.5-6 11.5-12 13.5C12 27.5 6 23.5 6 16z"/>';
+  }
+
+  function badgeSymbol(sym, ink, cut) {
+    switch (sym) {
+      case 'star':
+        return '<polygon fill="' + ink + '" points="18,7.5 20.7,13.9 27.6,14.4 22.3,18.9 23.9,25.7 18,22.1 12.1,25.7 13.7,18.9 8.4,14.4 15.3,13.9"/>';
+      case 'eagle':
+        return '<path fill="' + ink + '" d="M18 8.5c1.2 0 2 .9 2 2 0 .7-.3 1.2-.8 1.6 2.6.3 5 1.6 6.6 3.6-1.9-.5-3.4-.3-4.4.5 1.4.7 2.4 1.9 2.9 3.4-1.5-.7-2.8-.7-3.9-.1.4 1.1.3 2.2-.2 3.2-.6-.9-1.3-1.4-2.2-1.5v4.3h-1.6v-4.3c-.9.1-1.6.6-2.2 1.5-.5-1-.6-2.1-.2-3.2-1.1-.6-2.4-.6-3.9.1.5-1.5 1.5-2.7 2.9-3.4-1-.8-2.5-1-4.4-.5 1.6-2 4-3.3 6.6-3.6-.5-.4-.8-.9-.8-1.6 0-1.1.8-2 1.9-2z"/>';
+      case 'pyramid':
+        return '<path fill="' + ink + '" d="M18 8l10 17H8z"/><path fill="' + cut + '" opacity=".35" d="M18 8l3.4 17h-6.8z"/>';
+      case 'palm':
+        return '<rect x="17" y="16" width="2" height="10" fill="' + ink + '"/><path fill="' + ink + '" d="M18 15c-3.5 0-6.5-2-8-4 3 .4 5.6 1.6 7 3.2-.4-2.6-2-4.6-3.6-5.6 2.8.3 5 2 6 4.4 1-2.4 3.2-4.1 6-4.4-1.6 1-3.2 3-3.6 5.6 1.4-1.6 4-2.8 7-3.2-1.5 2-4.5 4-8 4z"/>';
+      case 'anchor':
+        return '<circle cx="18" cy="9.5" r="2.4" fill="none" stroke="' + ink + '" stroke-width="1.6"/><rect x="17.2" y="12" width="1.6" height="13" fill="' + ink + '"/><rect x="14" y="14.4" width="8" height="1.6" fill="' + ink + '"/><path fill="none" stroke="' + ink + '" stroke-width="1.8" d="M10.5 19c0 4.6 3.4 7.6 7.5 7.6s7.5-3 7.5-7.6"/>';
+      case 'wheel':
+        return '<circle cx="18" cy="18" r="7.5" fill="none" stroke="' + ink + '" stroke-width="1.8"/><circle cx="18" cy="18" r="2" fill="' + ink + '"/>' +
+          [0, 60, 120, 180, 240, 300].map(function (a) {
+            var r = a * Math.PI / 180;
+            return '<line x1="' + (18 + Math.cos(r) * 2).toFixed(1) + '" y1="' + (18 + Math.sin(r) * 2).toFixed(1) +
+              '" x2="' + (18 + Math.cos(r) * 7).toFixed(1) + '" y2="' + (18 + Math.sin(r) * 7).toFixed(1) + '" stroke="' + ink + '" stroke-width="1.2"/>';
+          }).join('');
+      case 'diamond':
+        return '<polygon fill="' + ink + '" points="18,7.5 26.5,17 18,26.5 9.5,17"/>';
+      case 'crescent':
+        return '<circle cx="18" cy="17" r="7.6" fill="' + ink + '"/><circle cx="21.4" cy="14.6" r="6.6" fill="' + cut + '"/>';
+      case 'wave':
+        return '<path fill="none" stroke="' + ink + '" stroke-width="2" stroke-linecap="round" d="M8 15c2.5-2.4 5-2.4 7.5 0s5 2.4 7.5 0 5-2.4 7 0"/><path fill="none" stroke="' + ink + '" stroke-width="2" stroke-linecap="round" d="M8 21c2.5-2.4 5-2.4 7.5 0s5 2.4 7.5 0 5-2.4 7 0"/>';
+      case 'tower':
+        return '<path fill="' + ink + '" d="M11 27V13h2v-2h2v2h2v-2h2v2h2v-2h2v2h2v14z"/><rect x="16.6" y="19" width="2.8" height="8" fill="' + cut + '" opacity=".5"/>';
+      default:
+        return '<circle cx="18" cy="17" r="7" fill="' + ink + '"/>';
+    }
+  }
+
+  /* an inline SVG badge for a club, sized in CSS pixels */
+  FB.badgeSVG = function (t, size) {
+    var b = FB.badgeOf(t), s = size || 28;
+    var c1 = (t && t.c1) || '#E3A857', c2 = (t && t.c2) || '#FFFFFF', ink = (t && t.ink) || '#FFFFFF';
+    return '<svg class="badge" viewBox="0 0 36 36" width="' + s + '" height="' + s + '" aria-hidden="true" focusable="false">' +
+      '<g>' + badgeShapePath(b.shape).replace('/>', ' fill="' + c1 + '" stroke="' + c2 + '" stroke-width="1.4"/>') + '</g>' +
+      badgeSymbol(b.sym, ink, c1) + '</svg>';
+  };
+
+  /* ---------------------------------------------------------------
      Squads: real current squads, taken from each club's Wikipedia
      "Current squad" table (sources in SQUAD_SRC below). One list per
      club in formation slot order: GK, defenders, midfielders, forwards.
