@@ -716,7 +716,7 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
 .mkt-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0 8px; }
 .mkt-strip > div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px 8px; display: flex; flex-direction: column; gap: 2px; }
 .mkt-strip i { font-style: normal; font-size: .62rem; color: var(--ink-dim); letter-spacing: .04em; }
-.mkt-strip b { font-size: .84rem; color: var(--ink); font-weight: 600; }
+.mkt-strip b { font-size: .8rem; color: var(--ink); font-weight: 600; white-space: nowrap; }
 .mkt-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
 .mkt-tabs button { flex: 1; background: rgba(255,255,255,.03); border: 1px solid var(--line); color: var(--ink-soft);
   border-radius: 10px; padding: 7px 4px; font: inherit; font-size: .78rem; }

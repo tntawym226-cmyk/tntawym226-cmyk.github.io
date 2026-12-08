@@ -324,8 +324,8 @@
       strip.innerHTML =
         '<div><i>' + t('mktBudget') + '</i><b dir="ltr">' + money(budget()) + '</b></div>' +
         '<div><i>' + t('mktWindow') + '</i><b>' + (st.open
-          ? t('mktOpen') + ' · ' + t('mktClosesIn') + ' ' + st.left
-          : t('mktClosed') + ' · ' + t('mktOpensIn') + ' ' + st.reopen) + '</b></div>' +
+          ? t('mktClosesIn') + ' ' + st.left
+          : t('mktOpensIn') + ' ' + st.reopen) + '</b></div>' +
         '<div><i>' + t('mktSquadTab') + '</i><b>' + myRoster().length + '</b></div>' +
         '<div><i>' + t('mktWages') + '</i><b dir="ltr">' + money(wageBill()) + '</b></div>';
     }
