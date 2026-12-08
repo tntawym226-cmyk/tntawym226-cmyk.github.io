@@ -231,6 +231,18 @@
             <input type="checkbox" id="autoReplay" checked>
           </label>
         </div>
+        <div class="cam-set" id="soundSet">
+          <p class="cam-set-title" data-i18n="soundTitle"></p>
+          <label class="cam-row"><span data-i18n="volCrowd"></span>
+            <input type="range" id="volCrowd" min="0" max="100" step="5" value="100"><b id="volCrowdV" dir="ltr">100</b>
+          </label>
+          <label class="cam-row"><span data-i18n="volSfx"></span>
+            <input type="range" id="volSfx" min="0" max="100" step="5" value="100"><b id="volSfxV" dir="ltr">100</b>
+          </label>
+          <label class="cam-row"><span data-i18n="volComm"></span>
+            <input type="range" id="volComm" min="0" max="100" step="5" value="100"><b id="volCommV" dir="ltr">100</b>
+          </label>
+        </div>
         <button type="button" class="btn-ghost" id="btnFs" data-i18n="fsOff" hidden></button>
       </div>
     </div>
@@ -331,11 +343,11 @@
 </div>
 
 <script src="data.js?v=48"></script>
-<script src="audio.js?v=18"></script>
+<script src="audio.js?v=20"></script>
 <script src="engine.js?v=70"></script>
 <script src="render.js?v=71"></script>
 <script src="coach.js?v=5"></script>
 <script src="market.js?v=4"></script>
-<script src="ui.js?v=60"></script>
+<script src="ui.js?v=61"></script>
 </body>
 </html>

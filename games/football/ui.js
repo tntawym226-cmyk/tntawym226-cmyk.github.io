@@ -461,6 +461,14 @@
   var commTimer = 0, commAudio = null, commTried = false, commLastAt = 0, commPlaying = null, commRecent = [];
   // how soon the next line may follow this one: a designed pair like the formation read then the kickoff is tighter
   var commGapNext = 4200;
+  // item 9: commentary has its own level, separate from the crowd and the effects
+  var commVol = 1;
+  try { var cv0 = parseFloat(localStorage.getItem('fb.commvol')); if (cv0 >= 0 && cv0 <= 1) commVol = cv0; } catch (e0) {}
+  FB.setCommVol = function (v) {
+    commVol = Math.max(0, Math.min(1, +v || 0));
+    try { localStorage.setItem('fb.commvol', String(commVol)); } catch (e) {}
+  };
+  FB.commVol = function () { return commVol; };
   // the engine fires the opening kickoff inside createMatch, before this file has the match in hand:
   // that line belongs after the formation read, so the read owns the opening whistle and line
   var commOpening = false, preReadUntil = 0;
@@ -508,7 +516,7 @@
     try {
       var src = files[Math.floor(Math.random() * files.length)];
       var a = new Audio('audio/' + src);
-      a.volume = 0.85;
+      a.volume = 0.85 * commVol;
       var pr = a.play();
       if (pr && pr.catch) pr.catch(function () {});
     } catch (e) {}
@@ -558,7 +566,7 @@
         var src = clips[Math.floor(Math.random() * clips.length)];
         if (commPlaying) { try { commPlaying.pause(); } catch (e2) {} commPlaying = null; }
         var a = new Audio('audio/' + src);
-        a.volume = 0.85;
+        a.volume = 0.85 * commVol;
         commPlaying = a;
         var pr = a.play();
         if (pr && pr.catch) pr.catch(function () {});
@@ -697,6 +705,7 @@
   function onEvent(type, data) {
     if (type === 'goal') {
       sayThenName(['commentGoal1', 'commentGoal2', 'commentGoal3'], data && data.scorer);
+      if (FB.Audio && FB.Audio.pa) setTimeout(function () { FB.Audio.pa(); }, 2600);
       var sc = data.scorer;
       // the score is the headline and reads left to right; the team and the scorer sit under it
       var scoreTxt = '\u2066' + ld(data.score[0]) + ' - ' + ld(data.score[1]) + '\u2069';
@@ -709,6 +718,7 @@
       if (!captionLive()) ticker(FB.t('tickFoul') + ' ' + teamName(data.team));
     } else if (type === 'save') {
       sayThenName(['commentSave1', 'commentSave2', 'commentSave3'], data && data.player);
+      if (FB.Audio && FB.Audio.saveOh) FB.Audio.saveOh();
       if (!captionLive()) ticker(FB.t('tickSave'));
     } else if (type === 'block') {
       say('commentBlock1');
@@ -727,6 +737,9 @@
       var pn = data && data.player && data.player.name ? (data.player.name[FB.lang] || data.player.name.ar) : '';
       ticker((isRed ? '🟥 ' : '🟨 ') + pn);
       if (FB.Audio && FB.Audio.whistle) FB.Audio.whistle();
+      // item 9: the ground answers the card, and the PA reads it out
+      if (isRed && FB.Audio && FB.Audio.redCard) FB.Audio.redCard();
+      if (FB.Audio && FB.Audio.pa) setTimeout(function () { FB.Audio.pa(); }, 1400);
     } else if (type === 'tackle') {
       say(['commentTackle1', 'commentTackle2', 'commentTackle3']);
     } else if (type === 'penalty') {
@@ -1109,6 +1122,9 @@
             b2.type = 'button'; b2.className = 'btn-solid'; b2.textContent = FB.t('subsDo');
             b2.addEventListener('click', function () {
               FB.makeSub(match, row.out, row.into);
+              // item 9: applause for the change, then the PA
+              if (FB.Audio && FB.Audio.subOn) FB.Audio.subOn();
+              if (FB.Audio && FB.Audio.pa) setTimeout(function () { FB.Audio.pa(); }, 900);
               openSubs();
             });
             el.appendChild(b2);
@@ -1157,6 +1173,32 @@
     }
     function saveCam() { try { localStorage.setItem('fb.cam', JSON.stringify(FB.cam)); } catch (e) {} }
     loadCam();
+    /* item 9: one slider per audible layer, saved with the rest of the settings */
+    function paintVol() {
+      var v = FB.Audio && FB.Audio.volumes ? FB.Audio.volumes() : { crowd: 1, sfx: 1, music: 1 };
+      [['volCrowd', 'crowd'], ['volSfx', 'sfx']].forEach(function (pair) {
+        var el = $(pair[0]), lab = $(pair[0] + 'V');
+        if (!el) return;
+        el.value = Math.round(v[pair[1]] * 100);
+        if (lab) lab.textContent = el.value;
+      });
+      var ce = $('volComm'), cl = $('volCommV');
+      if (ce) { ce.value = Math.round(commVol * 100); if (cl) cl.textContent = ce.value; }
+    }
+    paintVol();
+    FB.paintVol = paintVol;
+    [['volCrowd', 'crowd'], ['volSfx', 'sfx']].forEach(function (pair) {
+      var el = $(pair[0]);
+      if (!el) return;
+      el.addEventListener('input', function () {
+        if (FB.Audio && FB.Audio.setVolume) FB.Audio.setVolume(pair[1], this.value / 100);
+        var lab = $(pair[0] + 'V'); if (lab) lab.textContent = this.value;
+      });
+    });
+    if ($('volComm')) $('volComm').addEventListener('input', function () {
+      FB.setCommVol(this.value / 100);
+      var lab = $('volCommV'); if (lab) lab.textContent = this.value;
+    });
     if ($('camType')) {
       $('camType').addEventListener('change', function () { FB.cam.type = this.value === 'tele' ? 'tele' : 'tv'; saveCam(); paintCam(); });
       $('camHeight').addEventListener('input', function () { FB.cam.height = +this.value; saveCam(); paintCam(); });
