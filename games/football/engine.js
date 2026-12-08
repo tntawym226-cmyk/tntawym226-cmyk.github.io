@@ -387,7 +387,9 @@
       p.shield = Math.max(0, (p.shield || 0) - dt);
       p.slide = Math.max(0, p.slide - dt);
       p.dive = Math.max(0, p.dive - dt);
-      if (p === m.ctrl) controlledMove(m, p, dt);
+      /* item 10: a controlled player is driven by the thumb, so with no human in the match
+         nobody is controlled and every player thinks for himself */
+      if (m.human && p === m.ctrl) controlledMove(m, p, dt);
       else if (m.ball.owner === p) carrierMove(m, p, dt);
       else if (p.blockT > 0) blockMove(m, p, dt);
       else aiMove(m, p, dt, 1);
