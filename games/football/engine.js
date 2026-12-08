@@ -265,6 +265,7 @@
     for (var ci = 0; ci < m.players.length; ci++) {
       var cpi = m.players[ci];
       if (cpi.cardShow) { cpi.cardShow.t -= dt; if (cpi.cardShow.t <= 0) cpi.cardShow = null; }
+      if (cpi.celeb) { cpi.celeb.t -= dt; if (cpi.celeb.t <= 0) cpi.celeb = null; }
       if (m.tackleCd) m.tackleCd = Math.max(0, m.tackleCd - dt);
     }
     for (var i = 0; i < m.players.length; i++) {
@@ -1845,6 +1846,11 @@
       og: !scorer || scorer.team !== team,
       minute: Math.max(1, Math.round(((m.half === 1 ? 0 : m.halfLen) + m.clock) / (m.halfLen * 2) * 90))
     });
+    // he celebrates his own goal: a knee slide, arms wide, or a jump
+    if (scorer) {
+      var celType = ['slide', 'arms', 'jump'][Math.floor(Math.random() * 3)];
+      scorer.celeb = { type: celType, t: 2.6 };
+    }
     m.score[team]++;
     m.lastGoalTeam = team;
     m.state = 'goal';

@@ -290,11 +290,19 @@
     '<rect x="14" y="48" width="36" height="8" rx="2" fill="#B87F2C"/></svg>';
   function showTrophy(key) {
     var def = FB.COMPS.filter(function (x) { return x.id === key; })[0] || { ar: '', en: '' };
-    // the celebration goes through the overlay that already sits above the pitch
-    overlay('trophyWon', S.lang === 'en' ? def.en : def.ar, '', 7000, TROPHY_SVG);
+    var myId = FB.TEAMS[S.team].id;
+    // the celebration owns the screen: pitch, HUD and controls step out of the way
+    var scr = $('s-match');
+    if (scr) scr.classList.add('is-trophy');
+    overlay('trophyWon', teamNameById(myId), S.lang === 'en' ? def.en : def.ar, 8000, TROPHY_SVG);
     var ov = $('ov');
-    if (ov) { ov.classList.add('is-trophy'); setTimeout(function () { ov.classList.remove('is-trophy'); }, 7000); }
+    if (ov) ov.classList.add('is-trophy');
     if (FB.Audio && FB.Audio.crowdSwell) FB.Audio.crowdSwell(0.7);
+    clearTimeout(showTrophy._t);
+    showTrophy._t = setTimeout(function () {
+      if (scr) scr.classList.remove('is-trophy');
+      if (ov) ov.classList.remove('is-trophy');
+    }, 8000);
   }
   FB.showTrophy = showTrophy;   // playtest hook
 

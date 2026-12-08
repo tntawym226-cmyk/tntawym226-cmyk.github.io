@@ -235,8 +235,9 @@
     g.ellipse(0, 0.08, 0.82, 0.36, 0, 0, TAU);
     g.fillStyle = 'rgba(0,0,0,.26)';
     g.fill();
-    if (p.slide > 0 || (p.isGK && p.dive > 0)) {
-      var ang = p.slide > 0 ? p.dir : (p.diveX >= p.x ? 0 : Math.PI);
+    var celSlide = p.celeb && p.celeb.type === 'slide';
+    if (p.slide > 0 || celSlide || (p.isGK && p.dive > 0)) {
+      var ang = celSlide ? p.dir : (p.slide > 0 ? p.dir : (p.diveX >= p.x ? 0 : Math.PI));
       g.rotate(ang);
       limb(g, -0.9, -0.12, 0.2, -0.12, 0.34, p.c2 === '#101010' ? '#101010' : p.c2);
       limb(g, -0.9, 0.16, 0.25, 0.16, 0.34, p.c2 === '#101010' ? '#101010' : p.c2);
@@ -257,6 +258,10 @@
     g.rotate(lean * 0.55);
     var idle = Math.sin((m.clock || 0) * 2.6 + (p.i || 0)) * 0.025 * (1 - amp);
     g.translate(0, -Math.abs(Math.sin(ph)) * 0.06 * amp - idle);
+    // a goal celebration: he jumps, or throws his arms up
+    var celJump = p.celeb && p.celeb.type === 'jump';
+    var celArms = p.celeb && p.celeb.type === 'arms';
+    if (celJump) g.translate(0, -Math.abs(Math.sin((m.clock || 0) * 7)) * 0.34);
     var sw = Math.sin(ph) * 0.52 * amp;
     var lift = Math.max(0, Math.sin(ph)) * 0.3 * amp, lift2 = Math.max(0, -Math.sin(ph)) * 0.3 * amp;
     var shorts = p.isGK ? '#101010' : p.c2;
@@ -282,13 +287,20 @@
     // arms swing opposite to the legs
     var asw = -Math.sin(ph) * 0.5 * amp;
     var armCol = p.isGK ? p.c1 : skin;
-    limb(g, -0.5, -1.95, -0.62 + cd * asw, -1.18 + sd * asw * 0.4, 0.4, 'rgba(0,0,0,.4)');
-    limb(g, 0.5, -1.95, 0.62 - cd * asw, -1.18 - sd * asw * 0.4, 0.4, 'rgba(0,0,0,.4)');
-    limb(g, -0.5, -1.95, -0.62 + cd * asw, -1.18 + sd * asw * 0.4, 0.31, armCol);
-    limb(g, 0.5, -1.95, 0.62 - cd * asw, -1.18 - sd * asw * 0.4, 0.31, armCol);
+    var lhx = -0.62 + cd * asw, lhy = -1.18 + sd * asw * 0.4;
+    var rhx = 0.62 - cd * asw, rhy = -1.18 - sd * asw * 0.4;
+    if (celArms) {
+      var swing = Math.sin((m.clock || 0) * 8) * 0.12;
+      lhx = -0.72 + swing; lhy = -2.72;
+      rhx = 0.72 + swing; rhy = -2.72;
+    }
+    limb(g, -0.5, -1.95, lhx, lhy, 0.4, 'rgba(0,0,0,.4)');
+    limb(g, 0.5, -1.95, rhx, rhy, 0.4, 'rgba(0,0,0,.4)');
+    limb(g, -0.5, -1.95, lhx, lhy, 0.31, armCol);
+    limb(g, 0.5, -1.95, rhx, rhy, 0.31, armCol);
     g.fillStyle = p.isGK ? '#F2C300' : skin;
-    g.beginPath(); g.arc(-0.62 + cd * asw, -1.12 + sd * asw * 0.4, 0.15, 0, TAU); g.fill();
-    g.beginPath(); g.arc(0.62 - cd * asw, -1.12 - sd * asw * 0.4, 0.15, 0, TAU); g.fill();
+    g.beginPath(); g.arc(lhx, lhy + 0.06, 0.15, 0, TAU); g.fill();
+    g.beginPath(); g.arc(rhx, rhy + 0.06, 0.15, 0, TAU); g.fill();
     // torso with a trim stripe
     rr(g, -0.58, -2.12, 1.16, 1.0, 0.3); g.fillStyle = p.c1; g.fill();
     g.save(); rr(g, -0.58, -2.12, 1.16, 1.0, 0.3); g.clip();

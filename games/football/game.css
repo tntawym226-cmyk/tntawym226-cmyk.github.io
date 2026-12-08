@@ -376,7 +376,8 @@ html[lang="ar"] .ov-kicker { letter-spacing: .02em; font-size: .8rem; }
 /* ============================================================
    TABLE
    ============================================================ */
-.table-wrap { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--card); }
+.table-wrap { border: 1px solid var(--line); border-radius: 14px; overflow-x: auto; background: var(--card); -webkit-overflow-scrolling: touch; }
+.table-wrap .table { min-width: 100%; }
 .table { width: 100%; border-collapse: collapse; font-size: .76rem; }
 .table th {
   font-weight: 400; font-size: .62rem; color: var(--muted); text-align: center;
@@ -686,6 +687,25 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
 
 .ov-icon:empty { display: none; }
 .ov-icon { margin-bottom: 6px; filter: drop-shadow(0 10px 22px rgba(0,0,0,.55)); }
-.overlay.is-trophy { background: radial-gradient(62% 58% at 50% 46%, rgba(6,8,7,.92), rgba(6,8,7,.74)); }
+.overlay.is-trophy { background: radial-gradient(70% 62% at 50% 46%, #0A0E0C 0%, #060807 72%); }
+/* nothing but the trophy, the club and the competition */
+.is-trophy .hud, .is-trophy .controls, .is-trophy .radar-wrap, .is-trophy .coach,
+.is-trophy .ticker, .is-trophy .setpiece-hint, .is-trophy .stick, .is-trophy .btns { display: none !important; }
+.overlay.is-trophy .ov-kicker { font-size: .8rem; letter-spacing: .16em; color: var(--gold); margin-bottom: 4px; }
+.overlay.is-trophy .ov-title { font-size: clamp(1.7rem, 7vw, 2.3rem); line-height: 1.15; }
+.overlay.is-trophy .ov-sub { font-size: .95rem; color: var(--gold-hi); margin-top: 6px; }
 .overlay.is-trophy .ov-title { animation: trophyPop .5s cubic-bezier(.2,.9,.3,1.25); }
 @keyframes trophyPop { from { transform: scale(.86); opacity: .4; } to { transform: scale(1); opacity: 1; } }
+
+/* the badge fills its tile instead of sitting inside a frame */
+.kit.has-badge { border: 0; padding: 0; background: none !important; }
+.kit.has-badge .badge { width: 34px; height: 34px; }
+
+/* landscape phone: the season panel has to fit or scroll obviously */
+@media (orientation: landscape) and (max-height: 520px) {
+  .scroll { padding-top: calc(8px + var(--safe-t)); padding-bottom: calc(12px + var(--safe-b)); }
+  .table { font-size: .7rem; }
+  .table th, .table td { padding: 5px 3px; }
+  .season-comps { margin: 6px 0 2px; }
+  .comp-row { padding: 4px 0; font-size: .78rem; }
+}
