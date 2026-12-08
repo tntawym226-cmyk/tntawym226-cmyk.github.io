@@ -516,6 +516,12 @@
       ticker(FB.t('tickPost'));
     } else if (type === 'stoppage') {
       ticker(FB.t('tickStoppage') + '  +' + data.minutes + "'");
+    } else if (type === 'card') {
+      var isRed = data && data.color === 'red';
+      sayThenName([isRed ? 'commentRed1' : 'commentYellow1'], data && data.player);
+      var pn = data && data.player && data.player.name ? (data.player.name[FB.lang] || data.player.name.ar) : '';
+      ticker((isRed ? '🟥 ' : '🟨 ') + pn);
+      if (FB.Audio && FB.Audio.whistle) FB.Audio.whistle();
     } else if (type === 'penalty') {
       say('commentPen1');
       if (FB.Audio && FB.Audio.whistle) FB.Audio.whistle();

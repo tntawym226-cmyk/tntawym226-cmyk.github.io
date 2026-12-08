@@ -382,7 +382,7 @@
     }
     var order = m.players.slice().sort(function (a, c) { return a.y - c.y; });
     var ballDrawn = false;
-    for (i = 0; i < order.length; i++) drawPlayer(g, order[i], m);
+    for (i = 0; i < order.length; i++) { if (order[i].off) continue; drawPlayer(g, order[i], m); }
     if (m.ctrl) {
       var cc = m.ctrl;
       g.beginPath(); g.moveTo(cc.x - 0.5, cc.y - 3.55); g.lineTo(cc.x + 0.5, cc.y - 3.55); g.lineTo(cc.x, cc.y - 2.95); g.closePath();

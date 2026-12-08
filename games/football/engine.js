@@ -457,6 +457,7 @@
   };
 
   function controlledMove(m, p, dt) {
+    if (p.off) return;
     var inp = FB.input;
     var jx = inp.x, jy = inp.y;
     var mag = Math.hypot(jx, jy);
@@ -647,9 +648,9 @@
       if (Math.hypot(o.x - b.x, o.y - b.y) > 2.6) { b.owner = null; b.last = o; b.lastTeam = o.team; return; }
       for (i = 0; i < m.players.length; i++) {
         p = m.players[i];
-        if (p.team === o.team || p.touchLock > 0) continue;
+        if (p.team === o.team || p.touchLock > 0 || p.off) continue;
         var d = Math.hypot(p.x - b.x, p.y - b.y);
-        var reach = p.isGK ? 1.7 : (p.slide > 0 ? 1.35 : 0.82);
+        var reach = p.isGK ? 1.7 : (p.slide > 0 ? 1.35 : (p === m.ctrl ? 1.08 : 0.82));
         if (d > reach) continue;
         if (p.slide > 0 && p.slide < 0.34) {
           // a slide that reaches the ball from the front wins it cleanly: timing, not luck
@@ -666,7 +667,8 @@
         }
         if (o.shield > 0) continue;
         var facing = Math.cos(p.dir) * (b.x - p.x) + Math.sin(p.dir) * (b.y - p.y);
-        var rate = p.isGK ? 2.4 : (p.slide > 0 ? 2.2 : (facing > 0 ? 0.45 : 0.16));
+        // your man wins it more often than the AI does: pressing tackle should feel like it works
+        var rate = p.isGK ? 2.4 : (p.slide > 0 ? 2.2 : (facing > 0 ? (p === m.ctrl ? 1.0 : 0.45) : (p === m.ctrl ? 0.42 : 0.16)));
         if (Math.random() < rate * dt) {
           if (p.slide > 0) { b.owner = null; b.vx = Math.cos(p.dir) * 6; b.vy = Math.sin(p.dir) * 6; b.last = p; b.lastTeam = p.team; puff(m, b.x, b.y, 4); }
           else takeBall(m, p);
@@ -679,9 +681,9 @@
     var bspd = Math.hypot(b.vx, b.vy);
     for (i = 0; i < m.players.length; i++) {
       p = m.players[i];
-      if (p.touchLock > 0) continue;
+      if (p.touchLock > 0 || p.off) continue;
       var dd = Math.hypot(p.x - b.x, p.y - b.y);
-      var rr = p.controlR * (b.z > 1.05 ? 1.15 : 1) * (p.slide > 0 ? 1.2 : 1) * (p.dive > 0 ? 1.75 : 1);
+      var rr = p.controlR * (b.z > 1.05 ? 1.15 : 1) * (p.slide > 0 ? 1.2 : 1) * (p.dive > 0 ? 1.75 : 1) * (p === m.ctrl ? 1.14 : 1);
       // a struck ball is only ever touched by a body, not caught in a control zone:
       // without this, a shot passing a body's width from any defender was vacuumed
       // up the frame it entered his radius, whatever its speed
@@ -1159,6 +1161,7 @@
   }
 
   function aiMove(m, p, dt, scale) {
+    if (p.off) return;
     if (p.isGK) { keeperStep(m, p, dt); return; }
     p.slideCd = Math.max(0, (p.slideCd || 0) - dt);
     var bb = m.ball;
@@ -1388,6 +1391,17 @@
           m.shake = Math.min(1, m.shake + 0.25);
           m.stats.fouls[p.team]++;
           m.onEvent('foul', { team: q.team, player: q });
+          // cards: most fouls are nothing, some are yellow, and a second yellow is a red
+          var roll = Math.random();
+          if (roll < 0.02 || (q.yellow && roll < 0.35)) {
+            q.off = true; q.slide = 0; q.dive = 0; q.vx = q.vy = 0;
+            m.onEvent('card', { team: q.team, player: q, color: 'red' });
+            if (m.ball.owner === q) { m.ball.owner = null; m.ball.vx = m.ball.vy = 0; }
+            if (m.ctrl === q) m.ctrl = null;
+          } else if (roll < 0.34) {
+            q.yellow = (q.yellow || 0) + 1;
+            m.onEvent('card', { team: q.team, player: q, color: 'yellow' });
+          }
           if (FB.Audio) FB.Audio.whistle();
           // a foul inside the box is a penalty
           var defGoalY = -p.attackY * (P.l / 2);
