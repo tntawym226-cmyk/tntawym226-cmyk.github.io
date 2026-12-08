@@ -696,6 +696,35 @@
      rows: league table rows in order, best first: [{ id, pts, gf, ga }]
      cupWinner: club id of the Egypt Cup winner, or null if the cup was not played
      --------------------------------------------------------------- */
+  /* Egypt Cup: a knockout that fits ten clubs. Two play-in ties make eight, then
+     quarter finals, semis and the final. A tie is decided by club strength with a
+     seeded coin so the same season always plays out the same way. */
+  FB.cupRun = function (ids, strengthOf, seed) {
+    var st = seed || 1;
+    function rnd() { st = (st * 1103515245 + 12345) & 0x7fffffff; return st / 0x7fffffff; }
+    function tie(a, b) {
+      var sa = strengthOf(a) + rnd() * 2.5, sb = strengthOf(b) + rnd() * 2.5;
+      return sa >= sb ? a : b;
+    }
+    var list = (ids || []).slice(), rounds = [];
+    // ten clubs: the bottom four play two ties in the first round and the top six
+    // go straight through, which leaves a clean eight for the quarter finals
+    if (list.length === 10) {
+      var p1 = [list[6], list[7]], p2 = [list[8], list[9]];
+      var w1 = tie(p1[0], p1[1]), w2 = tie(p2[0], p2[1]);
+      rounds.push({ name: 'round1', pairs: [p1, p2], winners: [w1, w2] });
+      list = list.slice(0, 6).concat([w1, w2]);
+    }
+    while (list.length > 1) {
+      var pairs = [], winners = [], i;
+      for (i = 0; i + 1 < list.length; i += 2) { pairs.push([list[i], list[i + 1]]); winners.push(tie(list[i], list[i + 1])); }
+      if (i < list.length) winners.push(list[i]);
+      rounds.push({ name: list.length === 2 ? 'final' : (list.length === 4 ? 'semi' : 'quarter'), pairs: pairs, winners: winners });
+      list = winners;
+    }
+    return { rounds: rounds, winner: list[0] || null };
+  };
+
   FB.qualify = function (rows, cupWinner) {
     var order = (rows || []).slice().sort(function (a, b) {
       if (b.pts !== a.pts) return b.pts - a.pts;
