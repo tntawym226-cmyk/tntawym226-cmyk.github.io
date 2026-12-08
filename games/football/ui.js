@@ -656,7 +656,7 @@
       [FB.t('statFouls'), st.fouls[0], st.fouls[1]]
     ];
     html += rows.map(function (s) {
-      return '<div class="stat"><b dir="ltr">' + ldB(s[1]) + '</b><span>' + s[0] + '</span><b dir="ltr">' + ldB(s[2]) + '</b></div>';
+      return '<div class="stat"><b dir="ltr">' + ld(s[1]) + '</b><span>' + s[0] + '</span><b dir="ltr">' + ld(s[2]) + '</b></div>';
     }).join('');
     return html;
   }

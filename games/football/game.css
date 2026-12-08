@@ -873,5 +873,6 @@ button.mkt-row:active { transform: scale(.995); }
 /* the Arabic-Indic zero is a dot, so it needs to be larger than the other digits to read as part of a score */
 #resHomeGoals .z0, #resAwayGoals .z0 { font-size: 1.55em; line-height: 0; }
 
-/* ٠ and ١ are a speck and a stroke at small sizes; in a stat value they get sized up */
-.stat b .d0, .stat b .d1 { font-size: 1.5em; line-height: 0; }
+/* a lone ٠ reads as a stray bullet at stat size, so the stat digits sit at full white
+   and a touch heavier: the numeral stays Arabic-Indic, it just stops looking accidental */
+.stat b { color: #fff; font-weight: 600; }
