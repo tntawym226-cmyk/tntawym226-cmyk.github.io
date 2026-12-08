@@ -5,252 +5,324 @@
    "ar": "محمد الشناوي",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "1",
+   "pos": "GK"
   },
   {
    "en": "Yassin Marei",
    "ar": "ياسين مرعي",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "2",
+   "pos": "DF"
   },
   {
    "en": "Achraf Dari",
    "ar": "أشرف داري",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "3",
+   "pos": "DF"
   },
   {
    "en": "Ahmed Eid (footballer)",
    "ar": "أحمد عيد (لاعب كرة قدم مواليد 2001)",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "4",
+   "pos": "DF"
   },
   {
    "en": "Hady Reyad",
    "ar": "",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "5",
+   "pos": "DF"
   },
   {
    "en": "Yasser Ibrahim",
    "ar": "ياسر إبراهيم",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "6",
+   "pos": "DF"
   },
   {
    "en": "Taher Mohamed",
    "ar": "طاهر محمد طاهر",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "7",
+   "pos": "FW"
   },
   {
    "en": "Ahmed Reda Hashem",
    "ar": "أحمد رضا هاشم",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "8",
+   "pos": "MF"
   },
   {
    "en": "Soufiane Benjdida",
    "ar": "سفيان بنجديدة",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "9",
+   "pos": "FW"
   },
   {
    "en": "Monsef Bakrar",
    "ar": "منصف بقرار",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "10",
+   "pos": "FW"
   },
   {
    "en": "Karim El Debes",
    "ar": "كريم الدبيس",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "11",
+   "pos": "DF"
   },
   {
    "en": "Akram Tawfik",
    "ar": "أكرم توفيق",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "12",
+   "pos": "MF"
   },
   {
    "en": "Marwan Attia",
    "ar": "مروان عطية",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "13",
+   "pos": "MF"
   },
   {
    "en": "Hussein El Shahat",
    "ar": "حسين الشحات",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "14",
+   "pos": "FW"
   },
   {
    "en": "Omar El Saaiy",
    "ar": "عمر الساعي",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "15",
+   "pos": "MF"
   },
   {
    "en": "Achraf Bencharki",
    "ar": "أشرف بن شرقي",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "17",
+   "pos": "FW"
   },
   {
    "en": "Omar Moawad",
    "ar": "عمر معوض",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "18",
+   "pos": "FW"
   },
   {
    "en": "Mohamed Magdy",
    "ar": "محمد مجدي قفشة",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "19",
+   "pos": "FW"
   },
   {
    "en": "Youssef Belammari",
    "ar": "يوسف بلعمري",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "20",
+   "pos": "DF"
   },
   {
    "en": "Ali Mahmoud (footballer)",
    "ar": "",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "21",
+   "pos": "MF"
   },
   {
    "en": "Emam Ashour",
    "ar": "إمام عاشور",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "22",
+   "pos": "MF"
   },
   {
    "en": "Tawfik Mohamed",
    "ar": "",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "24",
+   "pos": "DF"
   },
   {
    "en": "Zizo (footballer)",
    "ar": "",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "25",
+   "pos": "FW"
   },
   {
    "en": "Amr El Gazar",
    "ar": "",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "26",
+   "pos": "DF"
   },
   {
    "en": "Aqtay Abdallah",
    "ar": "",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "27",
+   "pos": "FW"
   },
   {
    "en": "Karim Fouad",
    "ar": "كريم فؤاد",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "28",
+   "pos": "FW"
   },
   {
    "en": "Reda Slim",
    "ar": "رضا سليم",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "29",
+   "pos": "FW"
   },
   {
    "en": "Mohamed Hany",
    "ar": "محمد هاني",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "30",
+   "pos": "DF"
   },
   {
    "en": "Mostafa Shobeir",
    "ar": "مصطفى شوبير",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "31",
+   "pos": "GK"
   },
   {
    "en": "Mohamed Raafat",
    "ar": "",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "32",
+   "pos": "FW"
   },
   {
    "en": "Hamza Alaa",
    "ar": "حمزة علاء",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "33",
+   "pos": "GK"
   },
   {
    "en": "Ahmed Khaled",
    "ar": "أحمد خالد كباكا",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "34",
+   "pos": "MF"
   },
   {
    "en": "Ahmed Nabil Koka",
    "ar": "أحمد نبيل كوكا",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "36",
+   "pos": "MF"
   },
   {
    "en": "Mohamed Abdallah El Hadad",
    "ar": "محمد عبد الله الحداد",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "38",
+   "pos": "FW"
   },
   {
    "en": "Mahmoud Salah (footballer, born 2007)",
    "ar": "",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "39",
+   "pos": "FW"
   },
   {
    "en": "Ibrahim El Asyuti",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "49",
+   "pos": "DF"
   }
  ],
  "Zamalek_SC": [
@@ -259,245 +331,315 @@
    "ar": "محمود بنتايك",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "3",
+   "pos": "DF"
   },
   {
    "en": "Omar Gaber",
    "ar": "عمر جابر",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "4",
+   "pos": "DF"
   },
   {
    "en": "Ahmed Hossam (footballer, born 2001)",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "5",
+   "pos": "DF"
   },
   {
    "en": "Mahmoud Gehad",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "6",
+   "pos": "MF"
   },
   {
    "en": "Hossam Ashraf",
    "ar": "حسام أشرف",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "7",
+   "pos": "FW"
   },
   {
    "en": "Nasser Mansi",
    "ar": "ناصر منسي",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "9",
+   "pos": "FW"
   },
   {
    "en": "Ahmed Abdel Rahim",
    "ar": "أحمد عبد الرحيم (لاعب كرة قدم مصري)",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "11",
+   "pos": "FW"
   },
   {
    "en": "Ahmed Rabie",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "12",
+   "pos": "MF"
   },
   {
    "en": "Ahmed Abou El Fotouh",
    "ar": "",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "13",
+   "pos": "DF"
   },
   {
    "en": "Seif Gaafar",
    "ar": "سيف فاروق جعفر",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "14",
+   "pos": "MF"
   },
   {
    "en": "Mohamed Sobhy (footballer, born 1999)",
    "ar": "محمد صبحي (لاعب كرة قدم، مواليد 1999)",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "16",
+   "pos": "GK"
   },
   {
    "en": "Mohamed Shehata (footballer)",
    "ar": "محمد شحاتة (لاعب كرة قدم)",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "17",
+   "pos": "MF"
   },
   {
    "en": "Adam Kaied",
    "ar": "آدم كايد",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "18",
+   "pos": "MF"
   },
   {
    "en": "Mostafa El Zenary",
    "ar": "مصطفى الزناري",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "20",
+   "pos": "DF"
   },
   {
    "en": "Abdallah El Said",
    "ar": "عبد الله السعيد",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "19",
+   "pos": "MF"
   },
   {
    "en": "Ahmed Jafeli",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "21",
+   "pos": "FW"
   },
   {
    "en": "Mohamed Ismail (footballer)",
    "ar": "محمد إسماعيل (لاعب كرة قدم مصري)",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "24",
+   "pos": "DF"
   },
   {
    "en": "Mahmoud Hamdy",
    "ar": "محمود حمدي الونش",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "28",
+   "pos": "DF"
   },
   {
    "en": "Ahmed Sherif",
    "ar": "أحمد شريف (لاعب كرة قدم)",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "31",
+   "pos": "FW"
   },
   {
    "en": "El Mahdy Soliman",
    "ar": "مهدي سليمان",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "37",
+   "pos": "GK"
   },
   {
    "en": "Omar AbdulAziz",
    "ar": "",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "38",
+   "pos": "GK"
   },
   {
    "en": "Mohamed El Sayed (footballer, born 2006)",
    "ar": "",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "39",
+   "pos": "MF"
   },
   {
    "en": "El Sayed Osama",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "43",
+   "pos": "DF"
   },
   {
    "en": "Youssef Wael",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "44",
+   "pos": "MF"
   },
   {
    "en": "Mahmoud Ashraf",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "46",
+   "pos": "GK"
   },
   {
    "en": "Mohamed Ibrahim (footballer, born 2005)",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "52",
+   "pos": "DF"
   },
   {
    "en": "Mohamed Hamad (footballer, born 2008)",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "55",
+   "pos": "MF"
   },
   {
    "en": "Ahmed Safwat (footballer)",
    "ar": "",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "56",
+   "pos": "MF"
   },
   {
    "en": "Adham Hasseib",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "57",
+   "pos": "FW"
   },
   {
    "en": "Mohamed Farag (footballer)",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "58",
+   "pos": "DF"
   },
   {
    "en": "Chico Banza",
    "ar": "",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "81",
+   "pos": "FW"
   },
   {
    "en": "Amr Nasser",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "90",
+   "pos": "FW"
   },
   {
    "en": "Ahmed Alkhoudary",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "97",
+   "pos": "DF"
   },
   {
    "en": "Oday Dabbagh",
    "ar": "عدي الدباغ",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "98",
+   "pos": "FW"
   },
   {
    "en": "Mohamed Awad (Egyptian footballer)",
    "ar": "محمد عواد (لاعب كرة قدم)",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "99",
+   "pos": "GK"
   }
  ],
  "Ceramica_Cleopatra_FC": [
@@ -506,231 +648,297 @@
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "1",
+   "pos": "GK"
   },
   {
    "en": "Ahmed Hany",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "2",
+   "pos": "DF"
   },
   {
    "en": "Omar Kamal",
    "ar": "عمر كمال عبد الواحد",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "3",
+   "pos": "DF"
   },
   {
    "en": "Karim Nedved",
    "ar": "",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "4",
+   "pos": "MF"
   },
   {
    "en": "Ragab Nabil",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "5",
+   "pos": "DF"
   },
   {
    "en": "Saad Samir",
    "ar": "سعد سمير",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "6",
+   "pos": "DF"
   },
   {
    "en": "Islam Issa (footballer)",
    "ar": "إسلام عيسى (لاعب كرة قدم)",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "7",
+   "pos": "FW"
   },
   {
    "en": "Abdallah Magdy",
    "ar": "",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "8",
+   "pos": "MF"
   },
   {
    "en": "Nejc Gradišar",
    "ar": "نيتس غراديشار",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "9",
+   "pos": "FW"
   },
   {
    "en": "Ahmed Belhadji",
    "ar": "أحمد بلحاج",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "10",
+   "pos": "MF"
   },
   {
    "en": "Peter Gwargis",
    "ar": "بيتر كوركيس",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "11",
+   "pos": "FW"
   },
   {
    "en": "Mohamed Tarek",
    "ar": "محمد طارق أبو العز",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "13",
+   "pos": "GK"
   },
   {
    "en": "Hema Mohamed",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "14",
+   "pos": "MF"
   },
   {
    "en": "Samir El Eraki",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "15",
+   "pos": "FW"
   },
   {
    "en": "Islam Reisha",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "16",
+   "pos": "GK"
   },
   {
    "en": "Amr El Solia",
    "ar": "عمرو السولية",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "17",
+   "pos": "MF"
   },
   {
    "en": "Mohamed Bassam",
    "ar": "محمد بسام",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "18",
+   "pos": "GK"
   },
   {
    "en": "Ayman Mukka",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "19",
+   "pos": "FW"
   },
   {
    "en": "Mohamed Sadek (footballer, born 1997)",
    "ar": "محمد صادق (لاعب كرة قدم)",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "20",
+   "pos": "MF"
   },
   {
    "en": "Ahmed Moaz",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "21",
+   "pos": "DF"
   },
   {
    "en": "Khaled Al-Nabris",
    "ar": "خالد النبريص",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "22",
+   "pos": "FW"
   },
   {
    "en": "Justice Arthur",
    "ar": "",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "24",
+   "pos": "MF"
   },
   {
    "en": "Mohamed \"Shika\" Ibrahim",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "25",
+   "pos": "FW"
   },
   {
    "en": "Hussein El Sayed",
    "ar": "حسين السيد (لاعب كرة قدم مواليد 1991)",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "27",
+   "pos": "DF"
   },
   {
    "en": "Amr Kalawa",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "28",
+   "pos": "MF"
   },
   {
    "en": "Karim El Debes",
    "ar": "كريم الدبيس",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "33",
+   "pos": "DF"
   },
   {
    "en": "Ahmed Abdin",
    "ar": "أحمد عابدين",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "34",
+   "pos": "DF"
   },
   {
    "en": "Ashour Shika",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "35",
+   "pos": "FW"
   },
   {
    "en": "Mohamed Abdallah",
    "ar": "محمد عبد الله مازدا",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "37",
+   "pos": "MF"
   },
   {
    "en": "Umar Abdulrauf",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "41",
+   "pos": "FW"
   },
   {
    "en": "Mohamed El Maghrabi",
    "ar": "محمد مغربي",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "66",
+   "pos": "DF"
   },
   {
    "en": "Mohamed Reda (footballer)",
    "ar": "محمد رضا بوبو",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "77",
+   "pos": "FW"
   },
   {
    "en": "Ahmed Samir (footballer, born 1994)",
    "ar": "أحمد سمير (لاعب كرة قدم مواليد 1994)",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "97",
+   "pos": "FW"
   }
  ],
  "National_Bank_of_Egypt_SC": [
@@ -739,196 +947,252 @@
    "ar": "أحمد صبحي (لاعب كرة قدم مصري)",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "1",
+   "pos": "GK"
   },
   {
    "en": "Mohamed Nasr",
    "ar": "محمد نصر (رياضي مصري)",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "2",
+   "pos": "DF"
   },
   {
    "en": "Mahmoud El-Gazzar",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "6",
+   "pos": "DF"
   },
   {
    "en": "Hesham Salah",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "7",
+   "pos": "DF"
   },
   {
    "en": "Rashad El Metwaly",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "8",
+   "pos": "MF"
   },
   {
    "en": "Osama Faisal",
    "ar": "أسامة فيصل",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "9",
+   "pos": "FW"
   },
   {
    "en": "Sayed Abdallah",
    "ar": "سيد نيمار",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "10",
+   "pos": "FW"
   },
   {
    "en": "Mostafa Shalaby",
    "ar": "مصطفى شلبي",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "11",
+   "pos": "FW"
   },
   {
    "en": "Ahmed Meteb",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "12",
+   "pos": "DF"
   },
   {
    "en": "Shefo",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "13",
+   "pos": "DF"
   },
   {
    "en": "Ali Hamdi",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "14",
+   "pos": "MF"
   },
   {
    "en": "Salah Bouchama",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "15",
+   "pos": "MF"
   },
   {
    "en": "Mody Naser",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "17",
+   "pos": "MF"
   },
   {
    "en": "Karim Hamed",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "18",
+   "pos": "FW"
   },
   {
    "en": "Amir Medhat",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "20",
+   "pos": "DF"
   },
   {
    "en": "Ahmed Madbouly",
    "ar": "أحمد مدبولي",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "21",
+   "pos": "MF"
   },
   {
    "en": "Anderson Ceará",
    "ar": "",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "22",
+   "pos": "FW"
   },
   {
    "en": "Oufa",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "23",
+   "pos": "FW"
   },
   {
    "en": "Mostafa Dowidar",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "24",
+   "pos": "MF"
   },
   {
    "en": "Bencharki",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "25",
+   "pos": "MF"
   },
   {
    "en": "Abdelaziz El Balouti",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "27",
+   "pos": "GK"
   },
   {
    "en": "Hatem Sukar",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "28",
+   "pos": "DF"
   },
   {
    "en": "Ahmed Yasser Rayyan",
    "ar": "أحمد ياسر ريان",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "29",
+   "pos": "FW"
   },
   {
    "en": "Yaw Annor",
    "ar": "",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "30",
+   "pos": "FW"
   },
   {
    "en": "Ahmed Tarek Soliman",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "31",
+   "pos": "GK"
   },
   {
    "en": "Cyril Dao",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "33",
+   "pos": "DF"
   },
   {
    "en": "Mohamed Reda",
    "ar": "محمد علي أنور رضا",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "70",
+   "pos": "MF"
   },
   {
    "en": "Mohamed Gamal",
    "ar": "محمد عز الدين جمال",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "77",
+   "pos": "MF"
   }
  ],
  "Pyramids_FC": [
@@ -937,224 +1201,288 @@
    "ar": "أحمد الشناوي",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "1",
+   "pos": "GK"
   },
   {
    "en": "Mahmoud Marei (footballer)",
    "ar": "محمود مرعي عبد الفضيل",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "3",
+   "pos": "DF"
   },
   {
    "en": "Ahmed Samy",
    "ar": "أحمد سامي (لاعب كرة قدم)",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "4",
+   "pos": "DF"
   },
   {
    "en": "Ali Gabr",
    "ar": "علي جبر",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "5",
+   "pos": "DF"
   },
   {
    "en": "Osama Galal",
    "ar": "أسامة جلال",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "6",
+   "pos": "DF"
   },
   {
    "en": "Youssef Obama",
    "ar": "يوسف أوباما",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "7",
+   "pos": "MF"
   },
   {
    "en": "Mahmoud Saber",
    "ar": "محمود صابر",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "8",
+   "pos": "MF"
   },
   {
    "en": "Ahmed Abdel Kader",
    "ar": "أحمد عبد القادر (لاعب كرة قدم)",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "9",
+   "pos": "FW"
   },
   {
    "en": "Mostafa Fathi",
    "ar": "مصطفى فتحي",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "11",
+   "pos": "FW"
   },
   {
    "en": "Ahmed Tawfik",
    "ar": "أحمد توفيق (لاعب كرة قدم)",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "12",
+   "pos": "DF"
   },
   {
    "en": "Nadhir Benbouali",
    "ar": "نذير بن بوعلي",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "13",
+   "pos": "FW"
   },
   {
    "en": "Mohanad Lasheen",
    "ar": "مهند لاشين",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "14",
+   "pos": "MF"
   },
   {
    "en": "Mohamed Chibi",
    "ar": "محمد الشيبي",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "15",
+   "pos": "DF"
   },
   {
    "en": "Zalaka",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "17",
+   "pos": "MF"
   },
   {
    "en": "Walid El Karti",
    "ar": "وليد الكرتي",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "18",
+   "pos": "MF"
   },
   {
    "en": "Abdel Rahman Magdy",
    "ar": "عبد الرحمن مجدي",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "20",
+   "pos": "FW"
   },
   {
    "en": "Mohamed Hamdy (footballer, born 1995)",
    "ar": "محمد حمدي شرف",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "21",
+   "pos": "DF"
   },
   {
    "en": "Ahmed Atef (footballer, born 2002)",
    "ar": "أحمد عاطف (لاعب كرة قدم مواليد 2002)",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "23",
+   "pos": "MF"
   },
   {
    "en": "Odeh Al-Fakhouri",
    "ar": "عودة الفاخوري",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "25",
+   "pos": "FW"
   },
   {
    "en": "Mohamed El Gabbas",
    "ar": "محمد الجباس",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "26",
+   "pos": "FW"
   },
   {
    "en": "Nasser Maher",
    "ar": "ناصر ماهر",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "27",
+   "pos": "MF"
   },
   {
    "en": "Mahmoud Gad",
    "ar": "محمود جاد",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "28",
+   "pos": "GK"
   },
   {
    "en": "Karim Hafez",
    "ar": "كريم حافظ",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "29",
+   "pos": "DF"
   },
   {
    "en": "Mostafa Ziko",
    "ar": "مصطفى زيكو",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "30",
+   "pos": "FW"
   },
   {
    "en": "Hazem Gamal",
    "ar": "",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "31",
+   "pos": "GK"
   },
   {
    "en": "Ewerton (footballer, born 1996)",
    "ar": "إويرتون",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "32",
+   "pos": "MF"
   },
   {
    "en": "Eyad El Askalany",
    "ar": "إياد العسقلاني",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "34",
+   "pos": "DF"
   },
   {
    "en": "Ahmed Fawzi",
    "ar": "أحمد فوزي (لاعب كرة قدم مواليد 2001)",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "35",
+   "pos": "MF"
   },
   {
    "en": "Hassan Tarek",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "37",
+   "pos": "MF"
   },
   {
    "en": "Ali Hamouda",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "38",
+   "pos": "FW"
   },
   {
    "en": "Mesho",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "39",
+   "pos": "FW"
   },
   {
    "en": "Ziad Saoudi",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "40",
+   "pos": "MF"
   }
  ],
  "Ismaily_SC": [
@@ -1163,175 +1491,225 @@
    "ar": "أحمد عادل عبد المنعم",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "1",
+   "pos": "GK"
   },
   {
    "en": "Mohamed Nasr",
    "ar": "محمد نصر (رياضي مصري)",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "2",
+   "pos": "DF"
   },
   {
    "en": "Hatem Sukar",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "3",
+   "pos": "DF"
   },
   {
    "en": "Mohamed Ammar",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "4",
+   "pos": "DF"
   },
   {
    "en": "Abdallah Mohamed",
    "ar": "عبد الله محمد (سياسي)",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "5",
+   "pos": "DF"
   },
   {
    "en": "Mohamed Hassan (footballer, born 1993)",
    "ar": "محمد حسن عبد الحفيظ",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "6",
+   "pos": "MF"
   },
   {
    "en": "Eric Traoré",
    "ar": "إيريك تراوري (لاعب كرة قدم)",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "8",
+   "pos": "MF"
   },
   {
    "en": "Marwan Hamdi",
    "ar": "",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "9",
+   "pos": "FW"
   },
   {
    "en": "Mohamed Abdelsamia",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "10",
+   "pos": "FW"
   },
   {
    "en": "Mohamed Zidan",
    "ar": "محمد زيدان",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "11",
+   "pos": "FW"
   },
   {
    "en": "Abdelrahman Mahrous",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "13",
+   "pos": "GK"
   },
   {
    "en": "Nader Farag",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "15",
+   "pos": "MF"
   },
   {
    "en": "Mohamed Wagdi",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "17",
+   "pos": "MF"
   },
   {
    "en": "Mahmoud Otaka",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "18",
+   "pos": "MF"
   },
   {
    "en": "Abdelrahman El Dah",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "19",
+   "pos": "MF"
   },
   {
    "en": "Mohamed Ehab",
    "ar": "محمد إيهاب",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "21",
+   "pos": "DF"
   },
   {
    "en": "Ali El Malawany",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "22",
+   "pos": "DF"
   },
   {
    "en": "Hassan Mansour",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "25",
+   "pos": "DF"
   },
   {
    "en": "Mohamed El Behiry",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "29",
+   "pos": "FW"
   },
   {
    "en": "Abdallah Gamal",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "31",
+   "pos": "GK"
   },
   {
    "en": "Mohamed Khatary",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "32",
+   "pos": "MF"
   },
   {
    "en": "Abdelrahman Katkot",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "33",
+   "pos": "MF"
   },
   {
    "en": "Abdelkarim Mostafa",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "34",
+   "pos": "DF"
   },
   {
    "en": "Anwar Abdelsalam",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "40",
+   "pos": "FW"
   },
   {
    "en": "Konta",
    "ar": "",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "80",
+   "pos": "MF"
   }
  ],
  "Al_Ittihad_Alexandria_Club": [
@@ -1340,196 +1718,252 @@
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "1",
+   "pos": "GK"
   },
   {
    "en": "Islam Abdellah",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "4",
+   "pos": "DF"
   },
   {
    "en": "Mostafa Ibrahim",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "5",
+   "pos": "DF"
   },
   {
    "en": "Mido Mostafa",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "7",
+   "pos": "DF"
   },
   {
    "en": "Mazen Osama",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "",
+   "pos": "DF"
   },
   {
    "en": "Mohamed Tony",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "8",
+   "pos": "MF"
   },
   {
    "en": "Abdo Hesham",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "",
+   "pos": "DF"
   },
   {
    "en": "Hossam Hassan (footballer, born 1993)",
    "ar": "حسام حسن عبد البديع",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "10",
+   "pos": "FW"
   },
   {
    "en": "Youssry Wahid",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "11",
+   "pos": "FW"
   },
   {
    "en": "Moamen Sherif",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "12",
+   "pos": "DF"
   },
   {
    "en": "Anas Wael",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "",
+   "pos": "MF"
   },
   {
    "en": "Mohamed Fakhri",
    "ar": "محمد فخري",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "14",
+   "pos": "MF"
   },
   {
    "en": "Ahmed El Arabi",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "16",
+   "pos": "GK"
   },
   {
    "en": "John Ebuka",
    "ar": "",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "18",
+   "pos": "FW"
   },
   {
    "en": "Ahmed El Sayed",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "19",
+   "pos": "MF"
   },
   {
    "en": "Ahmed Hamdi (footballer)",
    "ar": "أحمد حمدي (لاعب كرة قدم)",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "21",
+   "pos": "MF"
   },
   {
    "en": "Nour Alaa",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "22",
+   "pos": "FW"
   },
   {
    "en": "Saviour Isaac",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "23",
+   "pos": "MF"
   },
   {
    "en": "Momen Awad",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "24",
+   "pos": "DF"
   },
   {
    "en": "Mahmoud Emad",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "25",
+   "pos": "MF"
   },
   {
    "en": "Khaled Mosaad",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "30",
+   "pos": "DF"
   },
   {
    "en": "Ali El Gabry",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "31",
+   "pos": "GK"
   },
   {
    "en": "Pascal Phiri",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "35",
+   "pos": "FW"
   },
   {
    "en": "Ahmed Atef",
    "ar": "",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "37",
+   "pos": "MF"
   },
   {
    "en": "Kenneth Semakula",
    "ar": "كينيث سيماكولا",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "44",
+   "pos": "MF"
   },
   {
    "en": "Mostafa Moawad",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "47",
+   "pos": "DF"
   },
   {
    "en": "Ahmed Eid",
    "ar": "",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "77",
+   "pos": "MF"
   },
   {
    "en": "Joseph Arumala",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "80",
+   "pos": "FW"
   }
  ],
  "ENPPI_SC": [
@@ -1538,217 +1972,279 @@
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "1",
+   "pos": "GK"
   },
   {
    "en": "Marwan Dawoud",
    "ar": "مروان داود",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "3",
+   "pos": "DF"
   },
   {
    "en": "Ahmed Kalosha",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "4",
+   "pos": "DF"
   },
   {
    "en": "Ahmed Sabeha",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "5",
+   "pos": "DF"
   },
   {
    "en": "Rafik Kabou",
    "ar": "رفيق كابوا",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "7",
+   "pos": "FW"
   },
   {
    "en": "Hesham Adel",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "8",
+   "pos": "DF"
   },
   {
    "en": "Ahmed Zaki",
    "ar": "",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "9",
+   "pos": "FW"
   },
   {
    "en": "Kahraba (footballer)",
    "ar": "محمود كهربا",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "10",
+   "pos": "FW"
   },
   {
    "en": "Mohamed Hathout",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "11",
+   "pos": "FW"
   },
   {
    "en": "Ali Mahmoud",
    "ar": "علي محمود (لاعب كرة سلة)",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "12",
+   "pos": "MF"
   },
   {
    "en": "Ahmed Kofta",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "13",
+   "pos": "MF"
   },
   {
    "en": "Emad Mayhoub",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "14",
+   "pos": "MF"
   },
   {
    "en": "Mohab Samy",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "15",
+   "pos": "DF"
   },
   {
    "en": "Reda El Sayed",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "16",
+   "pos": "GK"
   },
   {
    "en": "Mody Naser",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "17",
+   "pos": "MF"
   },
   {
    "en": "Youssef Oubaba",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "18",
+   "pos": "FW"
   },
   {
    "en": "Ali Ehab",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "19",
+   "pos": "FW"
   },
   {
    "en": "Mohamed Samir",
    "ar": "محمد سمير عبد العزيز",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "26",
+   "pos": "DF"
   },
   {
    "en": "Ahmed Ismail",
    "ar": "",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "21",
+   "pos": "FW"
   },
   {
    "en": "Ahmed El Agouz",
    "ar": "",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "22",
+   "pos": "MF"
   },
   {
    "en": "Abdallah Adel",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "23",
+   "pos": "DF"
   },
   {
    "en": "Mohamed Samir",
    "ar": "محمد سمير عبد العزيز",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "26",
+   "pos": "DF"
   },
   {
    "en": "Salah Zayed",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "27",
+   "pos": "FW"
   },
   {
    "en": "Hamed Abdallah",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "28",
+   "pos": "MF"
   },
   {
    "en": "Ramadan Mostafa",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "29",
+   "pos": "GK"
   },
   {
    "en": "Aqtay Abdallah",
    "ar": "",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "30",
+   "pos": "FW"
   },
   {
    "en": "Hazem Temsah",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "32",
+   "pos": "DF"
   },
   {
    "en": "Ousseynou Bodian",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "35",
+   "pos": "FW"
   },
   {
    "en": "Arafat Masoud",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "38",
+   "pos": "FW"
   },
   {
    "en": "Suleiman Kirki",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "39",
+   "pos": "MF"
   },
   {
    "en": "Hossam Ghanem",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "99",
+   "pos": "FW"
   }
  ],
  "Al_Masry_SC": [
@@ -1757,224 +2253,288 @@
    "ar": "عصام ثروت",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "1",
+   "pos": "GK"
   },
   {
    "en": "Baher El Mohamady",
    "ar": "باهر المحمدي",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "2",
+   "pos": "DF"
   },
   {
    "en": "Mohamed Shokry",
    "ar": "محمد شكري (لاعب كرة قدم)",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "3",
+   "pos": "DF"
   },
   {
    "en": "Yassin El Mallah",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "4",
+   "pos": "MF"
   },
   {
    "en": "Khaled Sobhi",
    "ar": "خالد صبحي",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "5",
+   "pos": "DF"
   },
   {
    "en": "Mohamed Makhlouf",
    "ar": "",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "6",
+   "pos": "MF"
   },
   {
    "en": "Karim El Eraki",
    "ar": "كريم العراقي (لاعب كرة قدم)",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "7",
+   "pos": "DF"
   },
   {
    "en": "Hassan Ali",
    "ar": "",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "8",
+   "pos": "MF"
   },
   {
    "en": "Salah Mohsen",
    "ar": "صلاح محسن",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "9",
+   "pos": "FW"
   },
   {
    "en": "Karim Bambo",
    "ar": "كريم بامبو",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "10",
+   "pos": "FW"
   },
   {
    "en": "Mohammed Al Shamy",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "11",
+   "pos": "FW"
   },
   {
    "en": "Mostafa Aboul-Kheir",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "12",
+   "pos": "MF"
   },
   {
    "en": "Amr El Saadawy",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "13",
+   "pos": "DF"
   },
   {
    "en": "Mahmoud Hamada",
    "ar": "محمود حمادة (لاعب كرة قدم)",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "14",
+   "pos": "MF"
   },
   {
    "en": "Ahmed El Armouty",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "15",
+   "pos": "MF"
   },
   {
    "en": "Mahmoud Hamdy",
    "ar": "محمود حمدي الونش",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "16",
+   "pos": "GK"
   },
   {
    "en": "Youssef El Gohary",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "17",
+   "pos": "MF"
   },
   {
    "en": "Ameed Sawafta",
    "ar": "عميد صوافطة",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "18",
+   "pos": "MF"
   },
   {
    "en": "Kheireddine Toual",
    "ar": "خير الدين طوال",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "20",
+   "pos": "MF"
   },
   {
    "en": "Ali Sulieman",
    "ar": "علي سليمان",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "21",
+   "pos": "FW"
   },
   {
    "en": "Moustafa Zeidan",
    "ar": "مصطفى زيدان",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "24",
+   "pos": "MF"
   },
   {
    "en": "Mounder Temine",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "25",
+   "pos": "FW"
   },
   {
    "en": "Mohamed Seha",
    "ar": "محمد سيحا",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "26",
+   "pos": "GK"
   },
   {
    "en": "Abdellah Ziani",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "27",
+   "pos": "FW"
   },
   {
    "en": "Mohamed Hashem",
    "ar": "محمد هاشم (رياضي)",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "29",
+   "pos": "DF"
   },
   {
    "en": "Abderrahim Deghmoum",
    "ar": "عبد الرحيم دغموم",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "30",
+   "pos": "MF"
   },
   {
    "en": "Mohamed Shehata",
    "ar": "",
    "desc": "",
    "missing": false,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "31",
+   "pos": "GK"
   },
   {
    "en": "Mostafa El Aash",
    "ar": "مصطفى العش",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "33",
+   "pos": "DF"
   },
   {
    "en": "Hossam Hassan",
    "ar": "حسام حسن",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "34",
+   "pos": "FW"
   },
   {
    "en": "Abdo Nader",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "36",
+   "pos": "DF"
   },
   {
    "en": "Ahmed Ashraf",
    "ar": "أحمد أشرف",
    "desc": "",
    "missing": false,
-   "ar_ok": true
+   "ar_ok": true,
+   "no": "37",
+   "pos": "FW"
   },
   {
    "en": "Ahmed Wahp",
    "ar": "",
    "desc": "",
    "missing": true,
-   "ar_ok": false
+   "ar_ok": false,
+   "no": "39",
+   "pos": "GK"
   }
  ]
 }
