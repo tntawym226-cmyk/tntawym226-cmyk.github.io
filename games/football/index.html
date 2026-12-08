@@ -21,7 +21,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="../../fonts.css">
-<link rel="stylesheet" href="game.css?v=49">
+<link rel="stylesheet" href="game.css?v=50">
 </head>
 <body>
 <div class="app" id="app">
@@ -265,6 +265,7 @@
       <div class="result-actions">
         <button type="button" class="btn-solid" id="btnAgain" data-i18n="playAgain"></button>
         <button type="button" class="btn-ghost" id="btnToTable" data-i18n="viewTable" hidden></button>
+        <button type="button" class="btn-ghost" id="btnMarket2" data-i18n="mktMarketBtn"></button>
         <button type="button" class="btn-ghost" id="btnToMenu" data-i18n="backMenu"></button>
       </div>
     </div>
@@ -289,17 +290,34 @@
         </table>
       </div>
       <div class="season-comps" id="seasonComps"></div>
+      <button type="button" class="btn-ghost mkt-open" id="btnMarket"><span data-i18n="mktMarketBtn"></span><b class="mkt-dot" id="mktDot" hidden></b></button>
       <p class="fineprint" id="tableNote"></p>
+    </div>
+  </section>
+
+  <!-- ============ TRANSFER MARKET ============ -->
+  <section class="screen" id="s-market">
+    <div class="scroll">
+      <header class="brandbar">
+        <div class="brand"><span class="brand-txt"><b data-i18n="mktTitle"></b><i id="mktNote"></i></span></div>
+        <button type="button" class="lang-btn" id="btnCloseMarket" aria-label="close">✕</button>
+      </header>
+      <div class="mkt-strip" id="mktStrip"></div>
+      <div class="mkt-tabs" id="mktTabs"></div>
+      <div class="mkt-list" id="mktList"></div>
+      <div class="mkt-sheet" id="mktSheet" hidden></div>
+      <div class="mkt-foot"><button type="button" class="btn-ghost" id="btnCloseWindow" data-i18n="mktCloseWindow"></button></div>
     </div>
   </section>
 
 </div>
 
-<script src="data.js?v=36"></script>
+<script src="data.js?v=37"></script>
 <script src="audio.js?v=18"></script>
 <script src="engine.js?v=48"></script>
 <script src="render.js?v=36"></script>
 <script src="coach.js?v=5"></script>
-<script src="ui.js?v=48"></script>
+<script src="market.js?v=1"></script>
+<script src="ui.js?v=49"></script>
 </body>
 </html>

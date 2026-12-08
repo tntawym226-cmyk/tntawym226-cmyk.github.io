@@ -305,6 +305,9 @@
     }, 8000);
   }
   FB.showTrophy = showTrophy;   // playtest hook
+  FB.show = show;
+  FB.getTeam = function () { return S.team; };
+  FB.renderSeason = renderSeason;
 
   function renderLeagueMini() {
     var box = $('leagueMini');
@@ -415,6 +418,7 @@
   function show(id) {
     var screens = document.querySelectorAll('.screen');
     for (var i = 0; i < screens.length; i++) screens[i].classList.toggle('is-on', screens[i].id === id);
+    if (id === 's-market' && FB.Market) FB.Market.render();
     if (id === 's-match') {
       FB.Renderer.resize();
       window.scrollTo(0, 0);
@@ -822,6 +826,8 @@
       var uh = !match || match.userHome !== false;
       playLeagueRound(uh ? gh : ga, uh ? ga : gh);
       renderLeagueMini();
+      // the window opens between rounds, and the AI clubs come for your players
+      if (FB.Market) FB.Market.afterRound(league.round);
       if (league.round >= league.fixtures.length) {
         var rows = tableRows();
         $('resLine').textContent = FB.t('seasonOver') + ' — ' + FB.t('champion') + ': ' + (S.lang === 'en' ? rows[0].t.en : rows[0].t.ar);
@@ -982,6 +988,8 @@
       startMatch();
     });
     $('btnTable').addEventListener('click', function () { renderTable(); renderSeason(); show('s-league'); });
+    var bm = $('btnMarket'); if (bm) bm.addEventListener('click', function () { if (FB.Market) FB.Market.open(); });
+    var bm2 = $('btnMarket2'); if (bm2) bm2.addEventListener('click', function () { if (FB.Market) FB.Market.open(); });
     $('btnCloseTable').addEventListener('click', function () {
       show(S.mode === 'league' && !match ? 's-menu' : 's-menu');
     });
