@@ -459,6 +459,11 @@
      audio/commentary.json exists the same line also plays as bundled audio, so the
      game is never silent and never needs the network while you play. */
   var commTimer = 0, commAudio = null, commTried = false, commLastAt = 0, commPlaying = null, commRecent = [];
+  // how soon the next line may follow this one: a designed pair like the formation read then the kickoff is tighter
+  var commGapNext = 4200;
+  // the engine fires the opening kickoff inside createMatch, before this file has the match in hand:
+  // that line belongs after the formation read, so the read owns the opening whistle and line
+  var commOpening = false, preReadUntil = 0;
   // the commentary switch lives in the HUD and remembers the answer between matches
   var commOn = true;
   try { commOn = localStorage.getItem('fb.comm') !== '0'; } catch (e) { commOn = true; }
@@ -514,10 +519,13 @@
   }
 
   var commUsedAt = {};
-  function say(keys) {
+  /* opt.text: a line with no recorded clip, carried by the caption (the formation read);
+     opt.nextGap: how soon the next line may follow, for a pair that is meant to run together */
+  function say(keys, opt) {
     if (!commOn) return;
     var el = $('comm'), tx = $('commText');
     if (!el || !tx) return;
+    opt = opt || {};
     var pick = Array.isArray(keys) ? keys : (keys == null ? [] : [keys]);
     var nowPick = Date.now();
     var fresh = pick.filter(function (k) { return commRecent.indexOf(k) < 0; });
@@ -527,14 +535,14 @@
     if (cool.length) fresh = cool;
     else fresh = fresh.slice().sort(function (a, b) { return (commUsedAt[a] || 0) - (commUsedAt[b] || 0); });
     var key = commPick(fresh);
-    var line = key ? FB.t(key) : '';
+    var line = opt.text || (key ? FB.t(key) : '');
     if (!line) return;
     // a goal always wins; every other line keeps a gap so two lines never step on each other
     var nowMs = Date.now();
-    if (!/^commentGoal/.test(key) && nowMs - commLastAt < 4200) return;
+    if (!opt.text && !/^commentGoal/.test(key || '') && nowMs - commLastAt < commGapNext) return;
     commLastAt = nowMs;
-    commUsedAt[key] = nowMs;
-    commRecent.push(key);
+    commGapNext = opt.nextGap || 4200;
+    if (key) { commUsedAt[key] = nowMs; commRecent.push(key); }
     if (commRecent.length > 5) commRecent.shift();
     tx.textContent = line;
     el.hidden = false;
@@ -606,6 +614,7 @@
       if (fx) { userHome = fx[0] === S.team; away = userHome ? fx[1] : fx[0]; }
       if (!fx) { newLeague(S.team); return startMatch(); }
     }
+    commOpening = true;
     match = FB.createMatch({
       home: home, away: away, awayClub: oppClubObj || undefined,
       format: S.format, difficulty: S.diff,
@@ -634,11 +643,47 @@
     var htc = $('htCard');
     if (htc) htc.hidden = true;
     overlay('kickoffMsg', teamName(0) + ' × ' + teamName(1), '', 1500);
+    preMatchRead();
     if (FB.Audio) FB.Audio.init();
     if (location.search.indexOf('debug') >= 0) FB.match = match;   // playtest hook
     if (!raf) raf = requestAnimationFrame(loop);
     if (FB.Coach) FB.Coach.onStart(match);
   }
+
+  /* item 8: DLS reads both formations before the whistle. There is no recorded clip for this
+     line, so the caption carries it and the whistle waits for the read to finish. */
+  function formationOf(i) {
+    var tm = match && match.teams && match.teams[i];
+    return tm && tm.club && tm.club.form ? String(tm.club.form) : '';
+  }
+  function preMatchRead() {
+    if (!match) return;
+    commOpening = false;
+    var kickoff = function () {
+      if (!match) return;
+      match.paused = false;
+      if (FB.Audio && FB.Audio.whistle) FB.Audio.whistle();
+      say(['commentKickoff1', 'commentKickoff2', 'commentKickoff3']);
+    };
+    var f0 = formationOf(0), f1 = formationOf(1);
+    var line = f0 && f1 ? FB.t('commFormation') : '';
+    if (!line) { kickoff(); return; }
+    line = line.split('{a}').join(teamName(0)).split('{f0}').join(ld(f0))
+               .split('{b}').join(teamName(1)).split('{f1}').join(ld(f1));
+    match.paused = true;
+    say([], { text: line, nextGap: 3000 });
+    preReadUntil = Date.now() + 3300;   // the frame loop releases the whistle, so nothing is left on a timer
+  }
+  /* the formation read holds the whistle for as long as the caption is up, then the whistle goes */
+  function preReadTick() {
+    if (!preReadUntil || Date.now() < preReadUntil) return;
+    preReadUntil = 0;
+    if (!match) return;
+    match.paused = false;
+    if (FB.Audio && FB.Audio.whistle) FB.Audio.whistle();
+    say(['commentKickoff1', 'commentKickoff2', 'commentKickoff3']);
+  }
+  FB.preReadTick = preReadTick;
 
   // the caption already said it: a second box under it repeating the same foul reads as a bug
   function captionLive() {
@@ -688,6 +733,8 @@
       say('commentPen1');
       if (FB.Audio && FB.Audio.whistle) FB.Audio.whistle();
     } else if (type === 'kickoff') {
+      // the opening one is spoken by the formation read, after it has read both sides
+      if (commOpening) { commOpening = false; return; }
       // every kickoff gets the whistle and the line, not only the first one of the match
       if (FB.Audio && FB.Audio.whistle) FB.Audio.whistle();
       say(['commentKickoff1', 'commentKickoff2', 'commentKickoff3']);
@@ -735,6 +782,7 @@
 
   function loop(ts) {
     raf = requestAnimationFrame(loop);
+    preReadTick();
     if (!lastTs) lastTs = ts;
     var dt = Math.min(0.1, (ts - lastTs) / 1000);
     lastTs = ts;
