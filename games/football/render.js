@@ -586,7 +586,7 @@
     rg.save();
     rg.translate(w / 2, h / 2);
     rg.scale(s, s);
-    rg.fillStyle = 'rgba(14,46,28,.86)';
+    rg.fillStyle = 'rgba(8,26,16,.94)';
     rg.fillRect(-P.w / 2, -P.l / 2, P.w, P.l);
     rg.strokeStyle = 'rgba(244,241,234,.5)';
     rg.lineWidth = 1.2 / s;
@@ -600,12 +600,16 @@
     for (var i = 0; i < m.players.length; i++) {
       var p = m.players[i];
       if (p.off) continue;
+      // a dark rim under every dot keeps it readable on the dark pitch
+      rg.fillStyle = 'rgba(0,0,0,.85)';
+      rg.beginPath(); rg.arc(p.x, p.y, 3.6 / s, 0, TAU); rg.fill();
       rg.fillStyle = p.team === 0 ? '#F2B457' : '#DCE6F2';
-      rg.beginPath(); rg.arc(p.x, p.y, 2.3 / s, 0, TAU); rg.fill();
+      rg.beginPath(); rg.arc(p.x, p.y, 2.7 / s, 0, TAU); rg.fill();
     }
+    rg.fillStyle = 'rgba(0,0,0,.9)';
+    rg.beginPath(); rg.arc(m.ball.x, m.ball.y, 5.0 / s, 0, TAU); rg.fill();
     rg.fillStyle = '#FFFFFF';
-    rg.strokeStyle = 'rgba(0,0,0,.8)'; rg.lineWidth = 1 / s;
-    rg.beginPath(); rg.arc(m.ball.x, m.ball.y, 2.4 / s, 0, TAU); rg.fill(); rg.stroke();
+    rg.beginPath(); rg.arc(m.ball.x, m.ball.y, 3.8 / s, 0, TAU); rg.fill();
     rg.restore();
   }
 

@@ -258,7 +258,7 @@ html[dir="ltr"] .select { padding-right: 32px; background-position: right 12px c
 
 .radar-wrap {
   position: absolute; top: calc(52px + var(--safe-t)); inset-inline-end: 12px;
-  width: 92px; padding: 4px; border-radius: 8px;
+  width: 116px; padding: 4px; border-radius: 8px;
   background: rgba(6, 8, 7, .5); border: 1px solid rgba(244, 241, 234, .1);
   pointer-events: none;
 }
@@ -529,7 +529,7 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
   .hud { padding: calc(4px + var(--safe-t)) calc(12px + env(safe-area-inset-right, 0px)) 4px calc(12px + env(safe-area-inset-left, 0px)); }
   .hud-goals { font-size: 1.1rem; }
   .hud-name { max-width: 150px; font-size: .74rem; }
-  .radar-wrap { top: auto; bottom: calc(52px + var(--safe-b)); inset-inline-end: 50%; transform: translateX(50%); width: 94px; opacity: .92; }
+  .radar-wrap { top: auto; bottom: calc(52px + var(--safe-b)); inset-inline-end: 50%; transform: translateX(50%); width: 132px; opacity: .96; }
   .controls { height: 100%; }
   .stick { left: calc(16px + env(safe-area-inset-left, 0px)); bottom: calc(10px + var(--safe-b)); width: 104px; height: 104px; }
   .knob { width: 42px; height: 42px; margin: -21px 0 0 -21px; }
