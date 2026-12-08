@@ -1169,6 +1169,36 @@
       match.paused = true;
       $('subs').hidden = false;
     }
+    /* item 12: the squad screen - every number and name the club actually fields,
+       with the source named when the names are real ones */
+    function openSquad() {
+      var ti = S.team, club = FB.TEAMS[ti], list = FB.squad(ti, 16);
+      var src = (FB.SQUAD_SRC || {})[club.id];
+      var host = src ? String(typeof src === 'string' ? src : (src.host || src.url || '')).replace(/^https?:\/\//, '').split('/')[0] : '';
+      var body = $('squadBody'), real = 0, k;
+      for (k = 0; k < list.length; k++) if (list[k].real) real++;
+      body.innerHTML = '';
+      var head = document.createElement('div');
+      head.className = 'subs-row';
+      head.innerHTML = '<span>' + (src
+        ? FB.t('squadSource') + ': ' + host
+        : FB.t('squadOwn')) + '</span>';
+      body.appendChild(head);
+      for (k = 0; k < list.length; k++) {
+        var pl = list[k];
+        var el = document.createElement('div');
+        el.className = 'subs-row';
+        var nm = FB.lang === 'en' ? (pl.en || pl.ar) : (pl.ar || pl.en);
+        var pos = pl.pos ? FB.t('mktPos' + pl.pos) : '';
+        el.innerHTML = '<span><b>' + (pl.no ? pl.no + ' \u00b7 ' : '') + nm + '</b>' +
+          (pos ? ' <small>' + pos + '</small>' : '') + '</span>';
+        body.appendChild(el);
+      }
+      $('squadNote').textContent = src ? (real + ' ' + FB.t('squadReal')) : FB.t('squadMade');
+      $('squadSheet').hidden = false;
+    }
+    $('btnSquad').addEventListener('click', openSquad);
+    $('btnSquadClose').addEventListener('click', function () { $('squadSheet').hidden = true; });
     $('btnSubs').addEventListener('click', openSubs);
     $('btnSubsClose').addEventListener('click', function () {
       $('subs').hidden = true;

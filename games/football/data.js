@@ -248,6 +248,7 @@
       { no: 29, ar: 'أحمد ياسر ريان', en: 'Ahmed Yasser Rayyan', pos: 'FW', bd: '1998-01-24' },    ]
   };
 
+
   /* Where each squad came from ("Current squad" table, English Wikipedia). */
   FB.SQUAD_SRC = {
     ahly:     'https://en.wikipedia.org/wiki/Al_Ahly_SC',
@@ -618,6 +619,8 @@
       mktPosGK: 'حراسة', mktPosDF: 'دفاع', mktPosMF: 'وسط', mktPosFW: 'هجوم',
 
       lineups: 'التشكيل',
+      squadTitle: 'قائمة الفريق', squadOpen: 'شوف القائمة', squadOwn: 'الأسماء دي من اللعبة، مفيش مصدر خارجي',
+      squadSource: 'المصدر', squadFrom: 'من', squadReal: 'لاعب بمصدر', squadMade: 'من اللعبة',
       ownGoal: 'في مرماه',
       setPieceHint: 'حرّك الجويستيك للتصويب، وامسك زرار التسديد للقوة',
       penHint: 'ضربة جزاء: وجّه بالجويستيك، وامسك التسديد للقوة وسيب',
@@ -867,6 +870,8 @@
       mktPosGK: 'GK', mktPosDF: 'DF', mktPosMF: 'MF', mktPosFW: 'FW',
 
       lineups: 'Line-ups',
+      squadTitle: 'Squad', squadOpen: 'View squad', squadOwn: 'These names are the game\'s own, not from a source',
+      squadSource: 'Source', squadFrom: 'from', squadReal: 'sourced players', squadMade: 'the game\'s own',
       ownGoal: 'own goal',
       setPieceHint: 'Aim with the stick, hold shoot for power',
       penHint: 'Penalty: aim with the stick, hold shoot for power, release',
