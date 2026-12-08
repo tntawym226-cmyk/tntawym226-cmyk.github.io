@@ -871,4 +871,4 @@ button.mkt-row:active { transform: scale(.995); }
 .cap-btn.is-cap-btn, .btn-solid.is-cap-btn { opacity: .55; cursor: default; }
 
 /* the Arabic-Indic zero is a dot, so it needs to be larger than the other digits to read as part of a score */
-.result-score .z0 { font-size: 1.55em; line-height: 0; }
+#resHomeGoals .z0, #resAwayGoals .z0 { font-size: 1.55em; line-height: 0; }
