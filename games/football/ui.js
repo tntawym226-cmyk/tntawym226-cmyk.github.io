@@ -512,13 +512,19 @@
     if (p) setTimeout(function () { sayName(p); }, 1100);
   }
 
+  var commUsedAt = {};
   function say(keys) {
     if (!commOn) return;
     var el = $('comm'), tx = $('commText');
     if (!el || !tx) return;
     var pick = keys && keys.length ? keys : [keys];
+    var nowPick = Date.now();
     var fresh = pick.filter(function (k) { return commRecent.indexOf(k) < 0; });
     if (!fresh.length) fresh = pick;
+    // a line heard in the last 45 seconds only comes back when every line in the pool is that recent
+    var cool = fresh.filter(function (k) { return !commUsedAt[k] || nowPick - commUsedAt[k] > 45000; });
+    if (cool.length) fresh = cool;
+    else fresh = fresh.slice().sort(function (a, b) { return (commUsedAt[a] || 0) - (commUsedAt[b] || 0); });
     var key = commPick(fresh);
     var line = key ? FB.t(key) : '';
     if (!line) return;
@@ -526,6 +532,7 @@
     var nowMs = Date.now();
     if (!/^commentGoal/.test(key) && nowMs - commLastAt < 4200) return;
     commLastAt = nowMs;
+    commUsedAt[key] = nowMs;
     commRecent.push(key);
     if (commRecent.length > 5) commRecent.shift();
     tx.textContent = line;
