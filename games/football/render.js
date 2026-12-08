@@ -710,7 +710,15 @@
   }
 
   var hudCache = { score: '', clock: '' };
+  var hudHide = null;
   function updateHud(m) {
+    /* DLS clears the score and the clock for the replay; the buttons stay usable */
+    if (!hudHide) hudHide = document.querySelectorAll('#s-match .hud-team, #s-match .hud-mid');
+    var off = m.state === 'replay';
+    if (hudHide && hudHide._off !== off) {
+      hudHide._off = off;
+      for (var hi = 0; hi < hudHide.length; hi++) hudHide[hi].style.visibility = off ? 'hidden' : '';
+    }
     var score = m.score[0] + '/' + m.score[1];
     if (score !== hudCache.score) {
       hudCache.score = score;
@@ -756,26 +764,48 @@
       g.fillRect(0, 0, W, H);
     }
     drawRadar(m);
-    drawReplayChip(m);
+    drawReplayChip(m, scale, cam);
     updateHud(m);
   }
 
   /* the replay reads as its own shot: no HUD furniture, a badge and the numbers DLS shows */
-  function drawReplayChip(m) {
+  function drawReplayChip(m, sc, cm) {
     if (m.state !== 'replay' || !m.replay) return;
     var rp = m.replay, ar = FB.lang === 'ar';
     var label = ar ? 'إعادة' : 'REPLAY';
-    var num = Math.round(rp.dist) + ' m  ·  ' + Math.round(rp.speed) + ' km/h';
+    var num = ar ? (localDigits(String(Math.round(rp.dist))) + ' م  ·  ' + localDigits(String(Math.round(rp.speed))) + ' كم/س')
+                 : (Math.round(rp.dist) + ' m  ·  ' + Math.round(rp.speed) + ' km/h');
+    var bw = ar ? 172 : 178, bh = 44;
+    /* the badge obeys the same rule as the names: it goes where nothing is drawn under it */
+    function bodyBox(p) {
+      var sx = (p.x - cm.x) * sc + W / 2, sy = (p.y - cm.y) * sc + H / 2;
+      return [sx - 0.85 * sc, sy - 2.95 * sc, sx + 0.85 * sc, sy + 0.25 * sc];
+    }
+    function clearAt(x, y) {
+      for (var i = 0; i < m.players.length; i++) {
+        var p = m.players[i];
+        if (p.off && !p.cardShow) continue;
+        var bb = bodyBox(p);
+        if (x < bb[2] && x + bw > bb[0] && y < bb[3] && y + bh > bb[1]) return false;
+      }
+      return true;
+    }
+    var spots = [], k, row;
+    for (row = 0; row < 3; row++) {
+      var yy = 8 + row * (bh + 6);
+      spots.push([W / 2 - bw / 2, yy], [12, yy], [W - bw - 12, yy]);
+    }
+    var put = spots[0];
+    for (k = 0; k < spots.length; k++) { if (clearAt(spots[k][0], spots[k][1])) { put = spots[k]; break; } }
     g.save();
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    var bw = 178, bh = 44, cx = W / 2, top = 8;
     g.fillStyle = 'rgba(10,18,14,.80)';
-    g.fillRect(cx - bw / 2, top, bw, bh);
+    g.fillRect(put[0], put[1], bw, bh);
     g.fillStyle = '#e3a857'; g.font = '700 14px system-ui, sans-serif';
-    g.fillText(label, cx, top + 14);
+    g.fillText(label, put[0] + bw / 2, put[1] + 14);
     g.fillStyle = '#eef2ee'; g.font = '600 12px system-ui, sans-serif';
-    g.direction = 'ltr';
-    g.fillText(num, cx, top + 32);
+    g.direction = ar ? 'rtl' : 'ltr';
+    g.fillText(num, put[0] + bw / 2, put[1] + 32);
     g.direction = 'inherit';
     g.restore();
   }
