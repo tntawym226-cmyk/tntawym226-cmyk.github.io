@@ -350,6 +350,9 @@ html[lang="ar"] .ov-kicker { letter-spacing: .02em; font-size: .8rem; }
   animation: fade .18s var(--ease);
 }
 .pause[hidden] { display: none; }
+/* a card opened over the match sits above the commentary strip and the HUD */
+.pause { z-index: 65; }
+#subsBody { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .pause-card {
   width: min(300px, 84vw); display: grid; gap: 10px; text-align: center;
   padding: 24px 20px; border-radius: 18px; border: 1px solid var(--line-2);

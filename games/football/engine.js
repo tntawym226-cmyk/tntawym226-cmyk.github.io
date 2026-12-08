@@ -142,7 +142,18 @@
       for (var bj = 0; bj < bnames.length; bj++) {
         var base = pool[bj % pool.length], q2 = {};
         for (var kk in base) q2[kk] = base[kk];
-        q2.name = bnames[bj]; q2.num = 12 + bj; q2.stamina = 1; q2.isBench = true;
+        // item 14: the bench carries the squad record's own numbers and positions
+        var rec = bnames[bj] || {};
+        var taken = {}, num2 = 0;
+        for (var sk = 0; sk < m.players.length; sk++) if (m.players[sk].team === bs) taken[m.players[sk].num] = 1;
+        for (var bk = 0; bk < m.bench[bs].length; bk++) if (m.bench[bs][bk].num) taken[m.bench[bs][bk].num] = 1;
+        if (rec.no && !taken[rec.no]) num2 = rec.no;
+        else { num2 = 12; while (taken[num2]) num2++; }
+        var roleMap = { GK: 'CB', DF: 'CB', MF: 'CM', FW: 'ST' };
+        q2.name = bnames[bj];
+        q2.num = num2;
+        if (rec.pos && roleMap[rec.pos]) q2.role = roleMap[rec.pos];
+        q2.stamina = 1; q2.isBench = true;
         q2.want = { x: 0, y: 0 }; q2.vx = q2.vy = 0; q2.slide = 0; q2.touchLock = 0;
         m.bench[bs].push(q2);
       }

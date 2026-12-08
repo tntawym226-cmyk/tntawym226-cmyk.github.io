@@ -1139,14 +1139,44 @@
 
     paintComm();
     function pname(p) { return p && p.name ? (p.name[FB.lang] || p.name.ar) : ''; }
+    /* the man who comes off for him: same role if there is one, else the tiredest */
+    function tiredFor(b) {
+      var mine = match.players.filter(function (p) { return p.team === match.userTeam && !p.isGK && !p.off; });
+      var same = mine.filter(function (p) { return p.role === b.role; });
+      var pool = same.length ? same : mine;
+      pool.sort(function (a, c) { return a.stamina - c.stamina; });
+      return pool[0] || null;
+    }
+    function doSub(outP, inP) {
+      if (!FB.makeSub(match, outP, inP)) return;
+      if (FB.Audio && FB.Audio.subOn) FB.Audio.subOn();
+      if (FB.Audio && FB.Audio.pa) setTimeout(function () { FB.Audio.pa(); }, 900);
+      openSubs();
+    }
     function openSubs() {
       if (!match) return;
       var box = $('subsBody');
+      var left = (match.subsLeft && match.subsLeft[match.userTeam]) || 0;
+      var bench = (match.bench && match.bench[match.userTeam]) || [];
       var list = FB.suggestSub ? FB.suggestSub(match) : [];
-      if (!list.length) { box.innerHTML = '<div class="subs-row"><span>' + FB.t('subsNone') + '</span></div>'; }
-      else {
-        box.innerHTML = '';
-        for (var i = 0; i < list.length; i++) {
+      var i, k;
+      box.innerHTML = '';
+      var head = document.createElement('div');
+      head.className = 'subs-row subs-head';
+      head.innerHTML = '<span><b>' + FB.t('subsTitle') + '</b> \u00b7 ' + FB.t('subsLeftLbl') + ' ' + left + '</span>';
+      box.appendChild(head);
+      if (!left) {
+        var d0 = document.createElement('div');
+        d0.className = 'subs-row';
+        d0.innerHTML = '<span>' + FB.t('subsUsed') + '</span>';
+        box.appendChild(d0);
+      } else if (!list.length) {
+        var d1 = document.createElement('div');
+        d1.className = 'subs-row';
+        d1.innerHTML = '<span>' + FB.t('subsNone') + '</span>';
+        box.appendChild(d1);
+      } else {
+        for (i = 0; i < list.length; i++) {
           (function (row) {
             var el = document.createElement('div');
             el.className = 'subs-row';
@@ -1154,51 +1184,39 @@
               '<small>' + row.reason + '</small></span>';
             var b2 = document.createElement('button');
             b2.type = 'button'; b2.className = 'btn-solid'; b2.textContent = FB.t('subsDo');
-            b2.addEventListener('click', function () {
-              FB.makeSub(match, row.out, row.into);
-              // item 9: applause for the change, then the PA
-              if (FB.Audio && FB.Audio.subOn) FB.Audio.subOn();
-              if (FB.Audio && FB.Audio.pa) setTimeout(function () { FB.Audio.pa(); }, 900);
-              openSubs();
-            });
+            b2.addEventListener('click', function () { doSub(row.out, row.into); });
             el.appendChild(b2);
             box.appendChild(el);
           })(list[i]);
         }
       }
+      /* item 14: the whole bench, so the manager can bring on anyone he likes */
+      if (left) {
+        var bh = document.createElement('div');
+        bh.className = 'subs-row subs-head';
+        bh.innerHTML = '<span>' + FB.t('subsBench') + '</span>';
+        box.appendChild(bh);
+        for (k = 0; k < bench.length; k++) {
+          (function (b) {
+            var row = document.createElement('div');
+            row.className = 'subs-row';
+            var pc = Math.round((b.stamina || 1) * 100);
+            row.innerHTML = '<span><b>' + (b.num ? b.num + ' \u00b7 ' : '') + pname(b) + '</b>' +
+              '<small>' + (b.role || '') + ' \u00b7 ' + FB.t('subsFresh') + ' ' + pc + '%</small></span>';
+            var bt = document.createElement('button');
+            bt.type = 'button'; bt.className = 'btn-solid'; bt.textContent = FB.t('subsDo');
+            bt.addEventListener('click', function () {
+              var out = tiredFor(b);
+              if (out) doSub(out, b);
+            });
+            row.appendChild(bt);
+            box.appendChild(row);
+          })(bench[k]);
+        }
+      }
       match.paused = true;
       $('subs').hidden = false;
     }
-    /* item 12: the squad screen - every number and name the club actually fields,
-       with the source named when the names are real ones */
-    function openSquad() {
-      var ti = S.team, club = FB.TEAMS[ti], list = FB.squad(ti, 16);
-      var src = (FB.SQUAD_SRC || {})[club.id];
-      var host = src ? String(typeof src === 'string' ? src : (src.host || src.url || '')).replace(/^https?:\/\//, '').split('/')[0] : '';
-      var body = $('squadBody'), real = 0, k;
-      for (k = 0; k < list.length; k++) if (list[k].real) real++;
-      body.innerHTML = '';
-      var head = document.createElement('div');
-      head.className = 'subs-row';
-      head.innerHTML = '<span>' + (src
-        ? FB.t('squadSource') + ': ' + host
-        : FB.t('squadOwn')) + '</span>';
-      body.appendChild(head);
-      for (k = 0; k < list.length; k++) {
-        var pl = list[k];
-        var el = document.createElement('div');
-        el.className = 'subs-row';
-        var nm = FB.lang === 'en' ? (pl.en || pl.ar) : (pl.ar || pl.en);
-        var pos = pl.pos ? FB.t('mktPos' + pl.pos) : '';
-        el.innerHTML = '<span><b>' + (pl.no ? pl.no + ' \u00b7 ' : '') + nm + '</b>' +
-          (pos ? ' <small>' + pos + '</small>' : '') + '</span>';
-        body.appendChild(el);
-      }
-      $('squadNote').textContent = src ? (real + ' ' + FB.t('squadReal')) : FB.t('squadMade');
-      $('squadSheet').hidden = false;
-    }
-    $('btnSquad').addEventListener('click', openSquad);
-    $('btnSquadClose').addEventListener('click', function () { $('squadSheet').hidden = true; });
     $('btnSubs').addEventListener('click', openSubs);
     $('btnSubsClose').addEventListener('click', function () {
       $('subs').hidden = true;
