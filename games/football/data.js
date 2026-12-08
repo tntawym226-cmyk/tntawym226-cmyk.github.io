@@ -726,6 +726,109 @@
     { id: 'asko', ar: 'أسكو دي كارا', en: 'ASKO de Kara', str: 5, c1: '#F7D417', c2: '#0E7A4A', ink: '#111111' }
   ];
 
+  /* ---------------------------------------------------------------
+     One season, six competitions. Knockout competitions are built as rounds;
+     the user's own tie in each round is left open for him to play, everything
+     else is settled by club strength with a seed so a season is reproducible.
+     --------------------------------------------------------------- */
+  FB.buildSeason = function (teamId, seed) {
+    var st = seed || 1;
+    function rnd() { st = (st * 1103515245 + 12345) & 0x7fffffff; return st / 0x7fffffff; }
+    function str(id) {
+      var e = FB.TEAMS.filter(function (t) { return t.id === id; })[0];
+      if (e) return e.str || 5;
+      var f = FB.AFRICA.filter(function (t) { return t.id === id; })[0];
+      return f ? f.str : 5;
+    }
+    function sim(a, b) { return (str(a) + rnd() * 2.2) >= (str(b) + rnd() * 2.2) ? a : b; }
+
+    // a knockout the user is in: his tie waits for him, the others are settled
+    function knockout(ids, userIn) {
+      var list = ids.slice(), rounds = [];
+      while (list.length > 1) {
+        var pairs = [], winners = [], userTie = null, i;
+        for (i = 0; i + 1 < list.length; i += 2) {
+          var a = list[i], b = list[i + 1];
+          pairs.push([a, b]);
+          if (userIn && (a === userIn || b === userIn)) { userTie = { me: userIn, opp: a === userIn ? b : a, pair: pairs.length - 1 }; winners.push(null); }
+          else winners.push(sim(a, b));
+        }
+        if (i < list.length) winners.push(list[i]);
+        rounds.push({ name: list.length === 2 ? 'final' : (list.length === 4 ? 'semi' : (list.length === 8 ? 'quarter' : 'round16')), pairs: pairs, winners: winners, userTie: userTie, open: !!userTie });
+        if (userTie) break;            // the season waits for his result
+        list = winners;
+      }
+      return { rounds: rounds, winner: rounds[rounds.length - 1].open ? null : list[0] };
+    }
+
+    var egypt = FB.TEAMS.map(function (t) { return t.id; });
+    var afr = FB.AFRICA.map(function (c) { return c.id; });
+    var top = egypt.slice().sort(function (x, y) { return str(y) - str(x); });
+    // season one seeds the African places on strength; later seasons use the qualification
+    var cl = [top[0], top[1]].concat(afr.slice(0, 14));
+    var cf = [top[2], top[3]].concat(afr.slice(14, 28));
+    var s = {
+      seed: seed || 1,
+      team: teamId,
+      cup: knockout(egypt.slice().sort(function () { return rnd() - 0.5; }), teamId),
+      cafCl: knockout(cl.sort(function () { return rnd() - 0.5; }), cl.indexOf(teamId) >= 0 ? teamId : null),
+      cafConfed: knockout(cf.sort(function () { return rnd() - 0.5; }), cf.indexOf(teamId) >= 0 ? teamId : null),
+      egyptSuper: { pairs: [[top[0], top[1]]], winner: null, open: false },
+      cafSuper: { pairs: [], winner: null, open: false }
+    };
+    return s;
+  };
+
+  /* he played his tie: record it and carry the competition on, settling every
+     round that does not involve him until his next tie opens or it is decided */
+  FB.playUserTie = function (comp, userWon) {
+    if (!comp || !comp.rounds) return comp;
+    function rname(n) { return n === 2 ? 'final' : (n === 4 ? 'semi' : (n === 8 ? 'quarter' : (n === 16 ? 'round16' : 'round1'))); }
+    function str(id) {
+      var e = FB.TEAMS.filter(function (t) { return t.id === id; })[0];
+      if (e) return e.str || 5;
+      var f = FB.AFRICA.filter(function (t) { return t.id === id; })[0];
+      return f ? f.str : 5;
+    }
+    var st = comp.seed || 1;
+    function rnd() { st = (st * 1103515245 + 12345) & 0x7fffffff; return st / 0x7fffffff; }
+    function sim(a, b) { return (str(a) + rnd() * 2.2) >= (str(b) + rnd() * 2.2) ? a : b; }
+
+    var guard = 0;
+    while (guard++ < 8) {
+      var last = comp.rounds[comp.rounds.length - 1];
+      if (!last || !last.open || !last.userTie) break;
+      var t = last.userTie;
+      last.winners[t.pair] = userWon ? t.me : t.opp;
+      last.open = false;
+      var winners = last.winners.slice();
+      if (winners.length === 1) { comp.winner = winners[0]; return comp; }
+      var list = winners, pairs = [], w2 = [], userTie = null, i;
+      for (i = 0; i + 1 < list.length; i += 2) {
+        var a = list[i], b = list[i + 1];
+        pairs.push([a, b]);
+        if (a === comp.team || b === comp.team) { userTie = { me: comp.team, opp: a === comp.team ? b : a, pair: pairs.length - 1 }; w2.push(null); }
+        else w2.push(sim(a, b));
+      }
+      if (i < list.length) w2.push(list[i]);
+      comp.rounds.push({ name: rname(list.length), pairs: pairs, winners: w2, userTie: userTie, open: !!userTie });
+      if (userTie) return comp;
+      if (w2.length === 1) { comp.winner = w2[0]; return comp; }
+      // nobody of ours left in it: settle the rest in one go
+      var rest = w2;
+      while (rest.length > 1) {
+        var p2 = [], w3 = [], j;
+        for (j = 0; j + 1 < rest.length; j += 2) { p2.push([rest[j], rest[j + 1]]); w3.push(sim(rest[j], rest[j + 1])); }
+        if (j < rest.length) w3.push(rest[j]);
+        comp.rounds.push({ name: rname(rest.length), pairs: p2, winners: w3, userTie: null, open: false });
+        rest = w3;
+      }
+      comp.winner = rest[0];
+      return comp;
+    }
+    return comp;
+  };
+
   /* the six competitions of one season */
   FB.COMPS = [
     { id: 'league', ar: 'الدوري المصري', en: 'Egyptian League', kind: 'league' },
