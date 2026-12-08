@@ -404,7 +404,7 @@
     var b = m.ball, best = null, bd = 1e9;
     for (var i = 0; i < m.players.length; i++) {
       var q = m.players[i];
-      if (q.team !== 0 || q.isGK) continue;
+      if (q.team !== 0 || q.isGK || q.off) continue;
       var d = Math.hypot(q.x - b.x, q.y - b.y);
       if (d < bd) { bd = d; best = q; }
     }
@@ -416,18 +416,34 @@
     var b = m.ball, list = [], i;
     for (i = 0; i < m.players.length; i++) {
       var q = m.players[i];
-      if (q.team !== 0 || q.isGK) continue;
+      if (q.team !== 0 || q.isGK || q.off) continue;   // a sent-off man is never selectable
       list.push({ p: q, d: Math.hypot(q.x - b.x, q.y - b.y) });
     }
     if (!list.length) return;
     list.sort(function (a, c) { return a.d - c.d; });
-    var at = -1;
-    for (i = 0; i < list.length; i++) if (list[i].p === cur) { at = i; break; }
-    var next = list[(at + 1) % list.length].p;
-    m.ctrl = next; m.ctrlLock = 1.2; m.charge = 0;
+    // one press takes the man nearest the ball; pressing again cycles on from him
+    var next = (cur === list[0].p && list.length > 1) ? list[1].p : list[0].p;
+    m.ctrl = next; m.ctrlLock = 0.35; m.charge = 0;
     if (FB.Audio && FB.Audio.switchPlayer) FB.Audio.switchPlayer();
   }
   FB.switchPlayer = switchPlayer;
+
+  /* a man down: the rest close ranks instead of leaving a hole where he stood */
+  function reshape(m, team) {
+    var club = m.teams[team] && m.teams[team].club;
+    if (!club) return;
+    var forms = FB.FORMATIONS[m.fmt === 7 ? 7 : 11] || FB.FORMATIONS[11];
+    var slots = (forms[club.form] || forms[Object.keys(forms)[0]]).slice();
+    var live = m.players.filter(function (p) { return p.team === team && !p.isGK && !p.off; });
+    if (!live.length) return;
+    slots.sort(function (a, b) { return a.y - b.y; });        // own half first
+    live.sort(function (a, b) { return (a.slot ? a.slot.y : 0) - (b.slot ? b.slot.y : 0); });
+    for (var i = 0; i < live.length; i++) {
+      live[i].slot = slots[i] || slots[slots.length - 1];
+      live[i].role = live[i].slot.r;
+    }
+  }
+  FB.reshape = reshape;
 
   /* who needs to come off, and who is the best man on the bench for him */
   FB.suggestSub = function (m) {
@@ -669,7 +685,7 @@
         p = m.players[i];
         if (p.team === o.team || p.touchLock > 0 || p.off) continue;
         var d = Math.hypot(p.x - b.x, p.y - b.y);
-        var reach = p.isGK ? 1.7 : (p.slide > 0 ? 1.35 : (p === m.ctrl ? 1.08 : 0.82));
+        var reach = p.isGK ? 1.7 : (p.slide > 0 ? 1.45 : (p === m.ctrl ? 1.4 : 0.9));
         if (d > reach) continue;
         if (p.slide > 0 && p.slide < 0.34) {
           // a slide that reaches the ball from the front wins it cleanly: timing, not luck
@@ -688,7 +704,7 @@
         if (o.shield > 0) continue;
         var facing = Math.cos(p.dir) * (b.x - p.x) + Math.sin(p.dir) * (b.y - p.y);
         // your man wins it more often than the AI does: pressing tackle should feel like it works
-        var rate = p.isGK ? 2.4 : (p.slide > 0 ? 2.2 : (facing > 0 ? (p === m.ctrl ? 1.0 : 0.45) : (p === m.ctrl ? 0.42 : 0.16)));
+        var rate = p.isGK ? 2.4 : (p.slide > 0 ? 2.6 : (facing > 0 ? (p === m.ctrl ? 2.1 : 0.55) : (p === m.ctrl ? 0.9 : 0.18)));
         if (Math.random() < rate * dt) {
           if (p.slide > 0) { b.owner = null; b.vx = Math.cos(p.dir) * 6; b.vy = Math.sin(p.dir) * 6; b.last = p; b.lastTeam = p.team; puff(m, b.x, b.y, 4); }
           else { takeBall(m, p); wonIt(m, p); }
@@ -1419,6 +1435,9 @@
             q.cardShow = { color: 'red', t: 2.6 };
             m.onEvent('card', { team: q.team, player: q, color: 'red' });
             if (m.ball.owner === q) { m.ball.owner = null; m.ball.vx = m.ball.vy = 0; }
+            // ten men: the rest close ranks, and you take the next man if it was yours
+            reshape(m, q.team);
+            if (m.ctrl === q) switchPlayer(m, q);
             if (m.ctrl === q) m.ctrl = null;
           } else if (roll < 0.34) {
             q.yellow = (q.yellow || 0) + 1;
@@ -1570,11 +1589,24 @@
                clamp(cp.y, b.y - 14, b.y + 14), dt, true);
         continue;
       }
-      if (sp.type === 'corner' && cp.team === sp.team && !cp.isGK && cp !== sp.player && cp.slot.y > 0.02) {
-        var gy2 = cp.attackY * (P.l / 2);
-        var bx2 = clamp(cp.slot.x * P.w * 0.55, -P.goalW * 1.7, P.goalW * 1.7);
-        var by2 = gy2 - cp.attackY * (5 + cp.slot.y * 7);
-        moveTo(m, cp, bx2, by2, dt, true);
+      if (sp.type === 'corner' && cp.team === sp.team && !cp.isGK && !cp.off && cp !== sp.player) {
+        // a real routine: near post, far post, the spot, the edge - and two men back
+        if (!sp.runks) {
+          sp.runks = m.players.filter(function (q) {
+            return q.team === sp.team && !q.isGK && !q.off && q !== sp.player;
+          });
+        }
+        var rk = sp.runks.indexOf(cp);
+        var gy2 = cp.attackY * (P.l / 2), atk2 = cp.attackY;
+        var spots = [
+          [P.goalW * 0.55, 4.0], [-P.goalW * 0.55, 5.0], [0, 9.0],
+          [P.goalW * 0.2, 13.0], [-P.goalW * 0.75, 11.0]
+        ];
+        if (rk >= 0 && rk < spots.length) {
+          moveTo(m, cp, spots[rk][0], gy2 - atk2 * spots[rk][1], dt, true);
+          continue;
+        }
+        moveTo(m, cp, clamp(cp.slot.x * P.w * 0.35, -P.goalW * 2, P.goalW * 2), gy2 - atk2 * 26, dt, false);
         continue;
       }
       aiMove(m, cp, dt, 0.45);
