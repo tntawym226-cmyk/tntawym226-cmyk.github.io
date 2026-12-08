@@ -147,7 +147,7 @@
     var base = m.fmt === 11 ? 22 : 20;
     if (aspect > 1) {
       // landscape: fix the vertical span so you see enough pitch up and down the pitch
-      var vh = m.fmt === 11 ? 31 : 26;
+      var vh = m.fmt === 11 ? 21 : 18.5;
       scale = H / vh; viewW = W / scale;
     } else { viewW = base; scale = W / viewW; }
     var P = m.pitch;
@@ -178,7 +178,7 @@
   }
 
   var SKINS = ['#D9A47A', '#C58B62', '#B8794F', '#E2B28C', '#A8693F'];
-  var HAIR = '#1B1512';
+  var HAIRS = ['#1B1512', '#2A1A10', '#3B2A1B', '#120E0C', '#241A14'];
   function rr(g, x, y, w, h, r) {
     g.beginPath();
     g.moveTo(x + r, y); g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r);
@@ -194,6 +194,7 @@
   /* an upright figure seen from a high three-quarter angle: feet at (p.x, p.y) */
   function drawPlayer(g, p, m) {
     var skin = SKINS[p.i % SKINS.length];
+    var HAIR = HAIRS[p.i % HAIRS.length];
     var sp = Math.hypot(p.vx, p.vy);
     var cd = Math.cos(p.dir), sd = Math.sin(p.dir);
     g.save();
@@ -233,10 +234,13 @@
     var lx = -0.2, rx = 0.2;
     var fx1 = lx + cd * sw, fy1 = -lift + sd * sw * 0.55;
     var fx2 = rx - cd * sw, fy2 = -lift2 - sd * sw * 0.55;
-    limb(g, lx, -1.0, fx1, fy1 - 0.1, 0.3, skin);
-    limb(g, rx, -1.0, fx2, fy2 - 0.1, 0.3, skin);
-    limb(g, fx1, fy1 - 0.5, fx1 - cd * 0.1 * amp, fy1 - 0.1, 0.34, sock);
-    limb(g, fx2, fy2 - 0.5, fx2 - cd * 0.1 * amp, fy2 - 0.1, 0.34, sock);
+    limb(g, lx, -1.0, fx1, fy1 - 0.1, 0.37, skin);
+    limb(g, rx, -1.0, fx2, fy2 - 0.1, 0.37, skin);
+    limb(g, fx1, fy1 - 0.5, fx1 - cd * 0.1 * amp, fy1 - 0.1, 0.42, sock);
+    limb(g, fx2, fy2 - 0.5, fx2 - cd * 0.1 * amp, fy2 - 0.1, 0.42, sock);
+    // sock band, so the leg reads as boot, sock, calf
+    limb(g, fx1, fy1 - 0.5, fx1, fy1 - 0.4, 0.44, p.c2);
+    limb(g, fx2, fy2 - 0.5, fx2, fy2 - 0.4, 0.44, p.c2);
     g.fillStyle = '#121212';
     g.beginPath(); g.ellipse(fx1 + cd * 0.08, fy1, 0.22, 0.14, 0, 0, TAU); g.fill();
     g.beginPath(); g.ellipse(fx2 + cd * 0.08, fy2, 0.22, 0.14, 0, 0, TAU); g.fill();
@@ -245,8 +249,8 @@
     // arms swing opposite to the legs
     var asw = -Math.sin(ph) * 0.5 * amp;
     var armCol = p.isGK ? p.c1 : skin;
-    limb(g, -0.5, -1.95, -0.62 + cd * asw, -1.18 + sd * asw * 0.4, 0.24, armCol);
-    limb(g, 0.5, -1.95, 0.62 - cd * asw, -1.18 - sd * asw * 0.4, 0.24, armCol);
+    limb(g, -0.5, -1.95, -0.62 + cd * asw, -1.18 + sd * asw * 0.4, 0.31, armCol);
+    limb(g, 0.5, -1.95, 0.62 - cd * asw, -1.18 - sd * asw * 0.4, 0.31, armCol);
     g.fillStyle = p.isGK ? '#F2C300' : skin;
     g.beginPath(); g.arc(-0.62 + cd * asw, -1.12 + sd * asw * 0.4, 0.15, 0, TAU); g.fill();
     g.beginPath(); g.arc(0.62 - cd * asw, -1.12 - sd * asw * 0.4, 0.15, 0, TAU); g.fill();
@@ -262,7 +266,7 @@
     g.globalAlpha = 1; g.restore();
     // squad number on the shirt
     if (p.num) {
-      g.font = '700 0.9px system-ui, -apple-system, Segoe UI, sans-serif';
+      g.font = '700 0.78px system-ui, -apple-system, Segoe UI, sans-serif';
       g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillStyle = p.ink || '#FFFFFF';
       g.globalAlpha = 0.9;
@@ -273,20 +277,20 @@
     var hx = cd * 0.07, hy = -2.5 + sd * 0.05;
     // neck, so the head sits on the shoulders instead of floating above the shirt
     rr(g, hx - 0.17, hy + 0.2, 0.34, 0.34, 0.12); g.fillStyle = skin; g.fill();
-    g.beginPath(); g.arc(hx, hy, 0.37, 0, TAU); g.fillStyle = skin; g.fill();
+    g.beginPath(); g.arc(hx, hy, 0.42, 0, TAU); g.fillStyle = skin; g.fill();
     g.lineWidth = 0.05; g.strokeStyle = 'rgba(0,0,0,.35)'; g.stroke();
     // ears, the cheapest cue that says "head" and not "dot"
     g.fillStyle = skin;
-    g.beginPath(); g.arc(hx - 0.35, hy + 0.04, 0.11, 0, TAU); g.fill();
-    g.beginPath(); g.arc(hx + 0.35, hy + 0.04, 0.11, 0, TAU); g.fill();
+    g.beginPath(); g.arc(hx - 0.4, hy + 0.04, 0.12, 0, TAU); g.fill();
+    g.beginPath(); g.arc(hx + 0.4, hy + 0.04, 0.12, 0, TAU); g.fill();
     g.fillStyle = HAIR;
     g.beginPath();
-    if (sd < -0.35) { g.arc(hx, hy, 0.39, 0, TAU); }
-    else if (sd > 0.35) { g.arc(hx, hy - 0.04, 0.39, Math.PI * 1.02, Math.PI * 1.98); g.closePath(); }
-    else { g.arc(hx - cd * 0.1, hy - 0.02, 0.38, cd > 0 ? Math.PI * 0.5 : -Math.PI * 0.5, cd > 0 ? Math.PI * 1.5 : Math.PI * 0.5); g.closePath(); }
+    if (sd < -0.35) { g.arc(hx, hy + 0.03, 0.45, Math.PI * 1.02, Math.PI * 1.98); g.closePath(); }
+    else if (sd > 0.35) { g.arc(hx, hy - 0.04, 0.44, Math.PI * 1.02, Math.PI * 1.98); g.closePath(); }
+    else { g.arc(hx - cd * 0.1, hy - 0.02, 0.43, cd > 0 ? Math.PI * 0.5 : -Math.PI * 0.5, cd > 0 ? Math.PI * 1.5 : Math.PI * 0.5); g.closePath(); }
     g.fill();
     // a rim of light across the crown, so the hair reads as a rounded head in the phone's small pixels
-    g.beginPath(); g.arc(hx, hy, 0.34, Math.PI * 1.05, Math.PI * 1.75);
+    g.beginPath(); g.arc(hx, hy, 0.38, Math.PI * 1.05, Math.PI * 1.75);
     g.lineWidth = 0.09; g.strokeStyle = 'rgba(255,255,255,.16)'; g.stroke();
     g.restore();
   }
@@ -390,7 +394,7 @@
     names.sort(function (a, b) { return a.pr - b.pr; });
     var boxes = [];
     for (i = 0; i < names.length; i++) {
-      var it = names[i], w = g.measureText(it.t).width, ly = it.p.y - 3.6;
+      var it = names[i], w = g.measureText(it.t).width, ly = it.p.y - 4.05;
       var x0 = it.p.x - w / 2 - 0.15, x1 = it.p.x + w / 2 + 0.15;
       var y0 = ly - fs * 0.6, y1 = ly + fs * 0.6;
       var clash = false;
@@ -407,14 +411,14 @@
       g.fillText(it.t, it.p.x, ly);
     }
 
-    var by = b.y - z * 0.35;
-    g.beginPath(); g.arc(b.x, by, 0.46, 0, TAU);
+    var by = b.y - z * 0.2;
+    g.beginPath(); g.arc(b.x, by, 0.3, 0, TAU);
     g.fillStyle = '#F8F6F0'; g.fill();
     g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 0.08; g.stroke();
     g.fillStyle = 'rgba(22,22,24,.78)';
     for (var k = 0; k < 3; k++) {
       var a = b.spin * 0.7 + k * TAU / 3;
-      g.beginPath(); g.arc(b.x + Math.cos(a) * 0.2, by + Math.sin(a) * 0.2, 0.1, 0, TAU); g.fill();
+      g.beginPath(); g.arc(b.x + Math.cos(a) * 0.13, by + Math.sin(a) * 0.13, 0.065, 0, TAU); g.fill();
     }
 
     if (m.human && m.ctrl && b.owner === m.ctrl && m.state === 'play' && FB.bestTarget) {
