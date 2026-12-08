@@ -330,6 +330,41 @@
         .catch(function () { commAudio = null; });
     } catch (e) { commAudio = null; }
   }
+  /* one line, once per match: the rotation is shuffled with a seed taken at kickoff,
+     so three matches in a row do not sound the same */
+  function commPick(pick) {
+    var m = match;
+    if (!m) return pick[Math.floor(Math.random() * pick.length)];
+    if (!m._commUsed) m._commUsed = {};
+    if (!m._commOrder) { m._commOrder = {}; }
+    var fresh = pick.filter(function (k) { return !m._commUsed[k]; });
+    if (!fresh.length) { m._commUsed = {}; fresh = pick.slice(); }   // pool exhausted: start it again
+    var salt = (m._commSeed = m._commSeed || Math.floor(Math.random() * 100000));
+    var idx = Math.abs((fresh.length * 7919 + salt + (m._commN = (m._commN || 0) + 1) * 31)) % fresh.length;
+    var key = fresh[idx];
+    m._commUsed[key] = 1;
+    return key;
+  }
+
+  /* the scorer's name is its own clip, played after the shout the way a commentator does it */
+  function sayName(p) {
+    if (!commOn || !p || !p.name) return;
+    var key = (p.name && (p.name.ar || p.name.en)) || '';
+    var files = commAudio && commAudio.__names && commAudio.__names[key];
+    if (!files) return;
+    try {
+      var src = files[Math.floor(Math.random() * files.length)];
+      var a = new Audio('audio/' + src);
+      a.volume = 0.85;
+      var pr = a.play();
+      if (pr && pr.catch) pr.catch(function () {});
+    } catch (e) {}
+  }
+  function sayThenName(keys, p) {
+    say(keys);
+    if (p) setTimeout(function () { sayName(p); }, 1100);
+  }
+
   function say(keys) {
     if (!commOn) return;
     var el = $('comm'), tx = $('commText');
@@ -337,7 +372,7 @@
     var pick = keys && keys.length ? keys : [keys];
     var fresh = pick.filter(function (k) { return commRecent.indexOf(k) < 0; });
     if (!fresh.length) fresh = pick;
-    var key = fresh[Math.floor(Math.random() * fresh.length)];
+    var key = commPick(fresh);
     var line = key ? FB.t(key) : '';
     if (!line) return;
     // a goal always wins; every other line keeps a gap so two lines never step on each other
@@ -448,16 +483,16 @@
 
   function onEvent(type, data) {
     if (type === 'goal') {
-      say(['commentGoal1', 'commentGoal2', 'commentGoal3']);
+      sayThenName(['commentGoal1', 'commentGoal2', 'commentGoal3'], data && data.scorer);
       var sc = data.scorer; overlay('goal', teamName(data.team), data.score[0] + ' - ' + data.score[1] + (sc && sc.name ? '  ·  ' + sc.name + ' ' + sc.minute + "'" : ''), 2800);
     } else if (type === 'corner') {
       say(['commentCorner1', 'commentCorner2']);
       ticker(FB.t('tickCorner') + ' ' + teamName(data.team));
     } else if (type === 'foul') {
-      say(['commentFoul1', 'commentFoul2']);
+      sayThenName(['commentFoul1', 'commentFoul2'], data && data.player);
       ticker(FB.t('tickFoul') + ' ' + teamName(data.team));
     } else if (type === 'save') {
-      say(['commentSave1', 'commentSave2', 'commentSave3']);
+      sayThenName(['commentSave1', 'commentSave2', 'commentSave3'], data && data.player);
       ticker(FB.t('tickSave'));
     } else if (type === 'block') {
       say('commentBlock1');

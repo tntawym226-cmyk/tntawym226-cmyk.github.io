@@ -672,7 +672,7 @@
       var skill = m.diff.gk;
       if (Math.random() < 0.22 + skill * 0.40) {
         m.stats.saves[best.team]++;
-        m.onEvent('save', { team: best.team });
+        m.onEvent('save', { team: best.team, player: best });
         if (FB.Audio && FB.Audio.crowdSwell) FB.Audio.crowdSwell(0.35);
         if (!shot.counted) { m.stats.onTarget[shot.team]++; shot.counted = true; }
         b.shotInfo = null;
@@ -1363,7 +1363,7 @@
           p.slide = 0;
           m.shake = Math.min(1, m.shake + 0.25);
           m.stats.fouls[p.team]++;
-          m.onEvent('foul', { team: q.team });
+          m.onEvent('foul', { team: q.team, player: q });
           if (FB.Audio) FB.Audio.whistle();
           // a foul inside the box is a penalty
           var defGoalY = -p.attackY * (P.l / 2);
