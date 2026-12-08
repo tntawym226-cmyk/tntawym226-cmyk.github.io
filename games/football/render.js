@@ -778,7 +778,7 @@
     var team = m.lastGoalTeam === 0 ? 0 : 1;
     var gs = team === 0 ? -1 : 1;
     var goalY = gs * (m.pitch.l / 2);
-    var behind = 15, hgt = 12, tilt = 0.40;
+    var behind = 17, hgt = 14, tilt = 0.50;
     var f = 0.86 * W;
     var camX = (m.ball.x || 0) * 0.35;
     var camY = goalY + gs * behind;
@@ -790,26 +790,30 @@
       var below = (hgt * ct - d * st) - (z || 0);
       return { x: W / 2 + ((x - camX) * f) / D, y: H / 2 + (below * f) / D, k: f / D };
     }
-    return { pj: pj };
+    return { pj: pj, gs: gs };
   }
 
-  var replayBoxes = [];
+  var replayBoxes = [], lastBall = null;
   function drawReplayScene(g, m) {
-    var pr = replayProjector(m);
+    var pr = replayProjector(m), gs = pr.gs;
     replayBoxes = [];
+    lastBall = null;
     var L = m.pitch.l, PW = m.pitch.w, tex = pitchTex;
     g.fillStyle = '#0d1a12';
     g.fillRect(0, 0, W, H);
-    var N = 56, i;
+    /* the texture carries 22 m of surround on every side, so the strips run over that too:
+       the pitch keeps its own markings and the surround lands outside the lines, where the
+       stand behind the goal belongs */
+    var texL = L + 44, texW = PW + 44, S = tex.canvas.height / texL;
+    var N = 72, i;
     for (i = 0; i < N; i++) {
-      var y0 = -L / 2 + (L * i) / N, y1 = -L / 2 + (L * (i + 1)) / N;
+      var y0 = -texL / 2 + (texL * i) / N, y1 = -texL / 2 + (texL * (i + 1)) / N;
       var a = pr.pj(0, y0, 0), b = pr.pj(0, y1, 0);
       if (!a || !b) continue;
-      var w = Math.max(a.k, b.k) * PW * 1.04;
+      var w = Math.max(a.k, b.k) * texW * 1.02;
       var top = Math.min(a.y, b.y), bot = Math.max(a.y, b.y);
       if (bot < -20 || top > H + 20) continue;
-      var s0 = ((y0 + L / 2) / L) * tex.canvas.height;
-      var s1 = ((y1 + L / 2) / L) * tex.canvas.height;
+      var s0 = (y0 + texL / 2) * S, s1 = (y1 + texL / 2) * S;
       var sh = Math.max(1, Math.abs(s1 - s0));
       g.drawImage(tex.canvas, 0, Math.min(s0, s1), tex.canvas.width, sh,
                   W / 2 - w / 2, top, w, Math.max(1, bot - top));
@@ -838,14 +842,60 @@
       pp.x = ox; pp.y = oy;
       g.restore();
     }
+    /* the ball is the subject of a replay: if it runs past the near threshold it keeps
+       the last clear spot rather than vanishing under the camera */
     var bq = pr.pj(m.ball.x, m.ball.y, m.ball.z || 0);
-    if (bq) {
+    if (bq && bq.k < 95 && bq.x > -30 && bq.x < W + 30 && bq.y > -30 && bq.y < H + 30) lastBall = bq;
+    if (!lastBall) { var bq2 = pr.pj(0, gs * (L / 2 - 1), 0.2); if (bq2) lastBall = bq2; }
+    if (lastBall) {
+      var br = Math.max(3, 0.34 * lastBall.k);
       g.beginPath();
-      g.arc(bq.x, bq.y, Math.max(2, 0.34 * bq.k), 0, TAU);
+      g.arc(lastBall.x, lastBall.y, br, 0, TAU);
       g.fillStyle = '#f4f6f2'; g.fill();
-      g.lineWidth = Math.max(0.8, 0.05 * bq.k);
-      g.strokeStyle = 'rgba(20,26,22,.7)'; g.stroke();
+      g.lineWidth = Math.max(1, br * 0.16);
+      g.strokeStyle = 'rgba(20,26,22,.75)'; g.stroke();
     }
+    drawGoalNet(g, m, pr, gs, L);
+  }
+
+  /* the goal, drawn last because from this side we look through the net at the pitch */
+  function drawGoalNet(g, m, pr, gs, L) {
+    var halfW = m.pitch.goalW / 2, gh = 2.44, netD = 2.0;
+    var gy = gs * (L / 2), netY = gy + gs * netD, i;
+    g.save();
+    g.lineWidth = 1.1;
+    g.strokeStyle = 'rgba(236,242,238,.40)';
+    for (i = 0; i <= 12; i++) {
+      var xx = -halfW + (2 * halfW * i) / 12;
+      var a1 = pr.pj(xx, netY, 0), a2 = pr.pj(xx, netY, gh);
+      if (a1 && a2) { g.beginPath(); g.moveTo(a1.x, a1.y); g.lineTo(a2.x, a2.y); g.stroke(); }
+    }
+    for (i = 0; i <= 5; i++) {
+      var zz = (gh * i) / 5;
+      var b1 = pr.pj(-halfW, netY, zz), b2 = pr.pj(halfW, netY, zz);
+      if (b1 && b2) { g.beginPath(); g.moveTo(b1.x, b1.y); g.lineTo(b2.x, b2.y); g.stroke(); }
+    }
+    for (var side = -1; side <= 1; side += 2) {
+      for (i = 0; i <= 3; i++) {
+        var yy = gy + gs * (netD * i / 3);
+        var c1 = pr.pj(side * halfW, yy, 0), c2 = pr.pj(side * halfW, yy, gh);
+        if (c1 && c2) { g.beginPath(); g.moveTo(c1.x, c1.y); g.lineTo(c2.x, c2.y); g.stroke(); }
+      }
+      for (i = 0; i <= 5; i++) {
+        var z2 = (gh * i) / 5;
+        var d1 = pr.pj(side * halfW, gy, z2), d2 = pr.pj(side * halfW, netY, z2);
+        if (d1 && d2) { g.beginPath(); g.moveTo(d1.x, d1.y); g.lineTo(d2.x, d2.y); g.stroke(); }
+      }
+    }
+    g.strokeStyle = 'rgba(248,250,246,.96)'; g.lineWidth = 3.6; g.lineCap = 'round';
+    var p1 = pr.pj(-halfW, gy, 0), p2 = pr.pj(-halfW, gy, gh);
+    var p3 = pr.pj(halfW, gy, gh), p4 = pr.pj(halfW, gy, 0);
+    if (p1 && p2 && p3 && p4) {
+      g.beginPath();
+      g.moveTo(p1.x, p1.y); g.lineTo(p2.x, p2.y); g.lineTo(p3.x, p3.y); g.lineTo(p4.x, p4.y);
+      g.stroke();
+    }
+    g.restore();
   }
 
   /* the replay reads as its own shot: no HUD furniture, a badge and the numbers DLS shows */
