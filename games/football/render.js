@@ -773,7 +773,7 @@
     if (m.state !== 'replay' || !m.replay) return;
     var rp = m.replay, ar = FB.lang === 'ar';
     var label = ar ? 'إعادة' : 'REPLAY';
-    var num = ar ? (localDigits(String(Math.round(rp.dist))) + ' م  ·  ' + localDigits(String(Math.round(rp.speed))) + ' كم/س')
+    var num = ar ? (localDigits(String(Math.round(rp.dist))) + ' م، ' + localDigits(String(Math.round(rp.speed))) + ' كم/س')
                  : (Math.round(rp.dist) + ' m  ·  ' + Math.round(rp.speed) + ' km/h');
     var bw = ar ? 172 : 178, bh = 44;
     /* the badge obeys the same rule as the names: it goes where nothing is drawn under it */
@@ -801,7 +801,7 @@
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillStyle = 'rgba(10,18,14,.80)';
     g.fillRect(put[0], put[1], bw, bh);
-    g.fillStyle = '#e3a857'; g.font = '700 14px system-ui, sans-serif';
+    g.fillStyle = '#e3a857'; g.font = '700 15px system-ui, sans-serif';
     g.fillText(label, put[0] + bw / 2, put[1] + 14);
     g.fillStyle = '#eef2ee'; g.font = '600 12px system-ui, sans-serif';
     g.direction = ar ? 'rtl' : 'ltr';
