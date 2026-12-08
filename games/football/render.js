@@ -747,18 +747,21 @@
     var sx = shake ? (Math.random() - 0.5) * shake * 7 : 0;
     var sy = shake ? (Math.random() - 0.5) * shake * 7 : 0;
 
-    g.save();
-    g.translate(W / 2 + sx, H / 2 + sy);
-    g.scale(scale, scale);
-    g.translate(-cam.x, -cam.y);
-    g.drawImage(pitchTex.canvas, -pitchTex.wm / 2, -pitchTex.lm / 2, pitchTex.wm, pitchTex.lm);
-    drawFx(g, m);
-    drawSetPiece(g, m);
-    drawPenalty(g, m);
-    drawEntities(g, m);
-    g.restore();
-
-    drawNumbers(m);
+    if (m.state === 'replay' && m.replay) {
+      drawReplayScene(g, m);
+    } else {
+      g.save();
+      g.translate(W / 2 + sx, H / 2 + sy);
+      g.scale(scale, scale);
+      g.translate(-cam.x, -cam.y);
+      g.drawImage(pitchTex.canvas, -pitchTex.wm / 2, -pitchTex.lm / 2, pitchTex.wm, pitchTex.lm);
+      drawFx(g, m);
+      drawSetPiece(g, m);
+      drawPenalty(g, m);
+      drawEntities(g, m);
+      g.restore();
+      drawNumbers(m);
+    }
     if (m.flash > 0) {
       g.fillStyle = 'rgba(227,168,87,' + (m.flash * 0.16).toFixed(3) + ')';
       g.fillRect(0, 0, W, H);
@@ -766,6 +769,80 @@
     drawRadar(m);
     drawReplayChip(m, scale, cam);
     updateHud(m);
+  }
+
+  /* item 6: the replay gets its own camera. It stands behind the goal that was attacked,
+     tilted down, and the pitch recedes away from it: every strip of grass and every man is
+     scaled by his depth, so the view is a different one, not the TV view zoomed in. */
+  function replayProjector(m) {
+    var team = m.lastGoalTeam === 0 ? 0 : 1;
+    var gs = team === 0 ? -1 : 1;
+    var goalY = gs * (m.pitch.l / 2);
+    var behind = 15, hgt = 12, tilt = 0.40;
+    var f = 0.86 * W;
+    var camX = (m.ball.x || 0) * 0.35;
+    var camY = goalY + gs * behind;
+    var ct = Math.cos(tilt), st = Math.sin(tilt);
+    function pj(x, y, z) {
+      var d = gs > 0 ? (camY - y) : (y - camY);
+      if (d < 0.4) return null;
+      var D = d * ct + hgt * st;
+      var below = (hgt * ct - d * st) - (z || 0);
+      return { x: W / 2 + ((x - camX) * f) / D, y: H / 2 + (below * f) / D, k: f / D };
+    }
+    return { pj: pj };
+  }
+
+  function drawReplayScene(g, m) {
+    var pr = replayProjector(m);
+    var L = m.pitch.l, PW = m.pitch.w, tex = pitchTex;
+    g.fillStyle = '#0d1a12';
+    g.fillRect(0, 0, W, H);
+    var N = 56, i;
+    for (i = 0; i < N; i++) {
+      var y0 = -L / 2 + (L * i) / N, y1 = -L / 2 + (L * (i + 1)) / N;
+      var a = pr.pj(0, y0, 0), b = pr.pj(0, y1, 0);
+      if (!a || !b) continue;
+      var w = Math.max(a.k, b.k) * PW * 1.04;
+      var top = Math.min(a.y, b.y), bot = Math.max(a.y, b.y);
+      if (bot < -20 || top > H + 20) continue;
+      var s0 = ((y0 + L / 2) / L) * tex.canvas.height;
+      var s1 = ((y1 + L / 2) / L) * tex.canvas.height;
+      var sh = Math.max(1, Math.abs(s1 - s0));
+      g.drawImage(tex.canvas, 0, Math.min(s0, s1), tex.canvas.width, sh,
+                  W / 2 - w / 2, top, w, Math.max(1, bot - top));
+    }
+    // the men, far ones first so a near man stands in front of a far one
+    var list = [];
+    for (i = 0; i < m.players.length; i++) {
+      var p = m.players[i];
+      if (p.off && !p.cardShow) continue;
+      var q = pr.pj(p.x, p.y, 0);
+      if (!q) continue;
+      list.push({ p: p, q: q });
+    }
+    list.sort(function (a2, b2) { return a2.q.y - b2.q.y; });
+    for (i = 0; i < list.length; i++) {
+      var it = list[i], pp = it.p, qq = it.q;
+      if (qq.x < -80 || qq.x > W + 80) continue;
+      if (qq.k > 62) continue;   // a man this close to the lens is a wall of pixels, not a player
+      g.save();
+      g.translate(qq.x, qq.y);
+      g.scale(qq.k, qq.k);
+      var ox = pp.x, oy = pp.y;
+      pp.x = 0; pp.y = 0;
+      drawPlayer(g, pp, m);
+      pp.x = ox; pp.y = oy;
+      g.restore();
+    }
+    var bq = pr.pj(m.ball.x, m.ball.y, m.ball.z || 0);
+    if (bq) {
+      g.beginPath();
+      g.arc(bq.x, bq.y, Math.max(2, 0.34 * bq.k), 0, TAU);
+      g.fillStyle = '#f4f6f2'; g.fill();
+      g.lineWidth = Math.max(0.8, 0.05 * bq.k);
+      g.strokeStyle = 'rgba(20,26,22,.7)'; g.stroke();
+    }
   }
 
   /* the replay reads as its own shot: no HUD furniture, a badge and the numbers DLS shows */
@@ -795,8 +872,11 @@
       var yy = 8 + row * (bh + 6);
       spots.push([W / 2 - bw / 2, yy], [12, yy], [W - bw - 12, yy]);
     }
-    var put = spots[0];
-    for (k = 0; k < spots.length; k++) { if (clearAt(spots[k][0], spots[k][1])) { put = spots[k]; break; } }
+    var put = spots[0], found = false;
+    for (k = 0; k < spots.length; k++) { if (clearAt(spots[k][0], spots[k][1])) { put = spots[k]; found = true; break; } }
+    var st = FB.Renderer.chipStats || (FB.Renderer.chipStats = { frames: 0, noClear: 0 });
+    st.frames++;
+    if (!found) st.noClear++;
     g.save();
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillStyle = 'rgba(10,18,14,.80)';
