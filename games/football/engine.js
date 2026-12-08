@@ -341,6 +341,25 @@
   function updateControl(m) {
     var b = m.ball;
     if (b.owner && b.owner.team === 0) { m.ctrl = b.owner; m.ctrlLock = 0; return; }
+    // the opponent has it: you defend with the man nearest the ball without pressing
+    // anything. Not while your thumb is on the stick, and never twice in one second.
+    var steering = !!(FB.input && Math.hypot(FB.input.x || 0, FB.input.y || 0) > 0.2);
+    if (b.owner && b.owner.team === 1 && m.human) {
+      var now = m.clock || 0;
+      if (!m._autoAt || now - m._autoAt > 1.0) {
+        var nb = null, nd = 1e9, ii;
+        for (ii = 0; ii < m.players.length; ii++) {
+          var qq = m.players[ii];
+          if (qq.team !== 0) continue;
+          var dd = Math.hypot(qq.x - b.owner.x, qq.y - b.owner.y) + (qq.isGK ? 20 : 0);
+          if (dd < nd) { nd = dd; nb = qq; }
+        }
+        if (nb && nb !== m.ctrl && !(steering && m.ctrl)) {
+          m.ctrl = nb; m._autoAt = now; m.ctrlLock = 0; m.ctrlHold = 0;
+          return;
+        }
+      }
+    }
     // the player you picked by hand stays yours for a moment
     if (m.ctrlLock > 0) {
       m.ctrlLock -= 1 / 60;
@@ -355,12 +374,16 @@
       if (p.isGK) d += 14;
       if (d < bd) { bd = d; best = p; }
     }
+    // a thumb on the stick keeps the man it is driving, and the automatic switch
+    // never fires twice inside one second
+    if (m.human && steering && m.ctrl && m.ctrl.team === 0 && !m.ctrl.isGK) return;
+    if (m.human && m._autoAt && (m.clock || 0) - m._autoAt <= 1.0 && m.ctrl && m.ctrl.team === 0 && !m.ctrl.isGK) return;
     // hysteresis: stay on the current player unless another is clearly closer
     if (m.ctrl && m.ctrl.team === 0 && !m.ctrl.isGK && best && best !== m.ctrl) {
       var dc = Math.hypot(m.ctrl.x - b.x, m.ctrl.y - b.y);
       if (dc < bd + 3.5 && (m.ctrlHold || 0) > 0) { m.ctrlHold -= 1 / 60; return; }
     }
-    if (best !== m.ctrl) m.ctrlHold = 0.45;
+    if (best !== m.ctrl) { m.ctrlHold = 0.45; if (m.human) m._autoAt = m.clock || 0; }
     m.ctrl = best;
   }
 
