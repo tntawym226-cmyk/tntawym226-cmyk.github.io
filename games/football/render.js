@@ -251,6 +251,11 @@
     g.ellipse(0, 0.08, 0.82, 0.36, 0, 0, TAU);
     g.fillStyle = 'rgba(0,0,0,.26)';
     g.fill();
+    // the man on the ball carries a ring at his feet, so two players in a heap still read as two
+    if (m && m.ball && m.ball.owner === p) {
+      g.beginPath(); g.ellipse(0, 0.1, 1.02, 0.46, 0, 0, TAU);
+      g.strokeStyle = 'rgba(255,255,255,.92)'; g.lineWidth = 0.15; g.stroke();
+    }
     var celSlide = p.celeb && p.celeb.type === 'slide';
     if (p.slide > 0 || celSlide || (p.isGK && p.dive > 0)) {
       var ang = celSlide ? p.dir : (p.slide > 0 ? p.dir : (p.diveX >= p.x ? 0 : Math.PI));
@@ -435,11 +440,8 @@
 
   function drawEntities(g, m) {
     var i, p, b = m.ball;
-    g.fillStyle = 'rgba(0,0,0,.26)';
-    for (i = 0; i < m.players.length; i++) {
-      p = m.players[i];
-      g.beginPath(); g.ellipse(p.x + 0.1, p.y + 0.05, 0.78, 0.34, 0, 0, TAU); g.fill();
-    }
+    // the contact shadow belongs to drawPlayer only: drawing it here as well made every player
+    // sit on a double, offset shadow
     var z = b.z;
     g.fillStyle = 'rgba(0,0,0,.32)';
     g.beginPath();
