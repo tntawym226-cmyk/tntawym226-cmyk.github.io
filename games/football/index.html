@@ -21,7 +21,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="../../fonts.css">
-<link rel="stylesheet" href="game.css?v=41">
+<link rel="stylesheet" href="game.css?v=42">
 </head>
 <body>
 <div class="app" id="app">
@@ -182,6 +182,19 @@
       <button type="button" class="coach-skip" id="coachSkip" data-i18n="coachSkip"></button>
     </div>
 
+    <div class="trophy-card" id="trophyCard" hidden>
+      <div class="confetti"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="trophy-inner">
+        <svg class="trophy-svg" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M20 6h24v6h8v6c0 8-6 13-12 14v6h6a4 4 0 014 4v4H14v-4a4 4 0 014-4h6v-6C18 25 12 20 12 12V8h8z" fill="#E3A857"/>
+          <path d="M20 6h24v6h8v6c0 6-4 10-8 12 3-6 2-14 0-18H20z" fill="#F7C877" opacity=".55"/>
+          <rect x="14" y="48" width="36" height="8" rx="2" fill="#B87F2C"/>
+        </svg>
+        <p class="trophy-kicker" data-i18n="trophyWon"></p>
+        <h2 class="trophy-comp" id="trophyComp"></h2>
+      </div>
+    </div>
+
     <div class="overlay" id="ov" hidden>
       <div class="ov-inner">
         <p class="ov-kicker" id="ovKicker"></p>
@@ -287,17 +300,18 @@
           <tbody id="tableBody"></tbody>
         </table>
       </div>
+      <div class="season-comps" id="seasonComps"></div>
       <p class="fineprint" id="tableNote"></p>
     </div>
   </section>
 
 </div>
 
-<script src="data.js?v=35"></script>
+<script src="data.js?v=36"></script>
 <script src="audio.js?v=18"></script>
 <script src="engine.js?v=47"></script>
 <script src="render.js?v=35"></script>
 <script src="coach.js?v=5"></script>
-<script src="ui.js?v=43"></script>
+<script src="ui.js?v=45"></script>
 </body>
 </html>

@@ -184,6 +184,121 @@
     league.round++;
     saveLeague();
   }
+  /* ---------------- season: the six competitions ---------------- */
+  var COMPS_KEY = 'fbd-comps-v1';
+  var comps = null, pendingComp = null;
+  function loadComps() {
+    try { comps = JSON.parse(localStorage.getItem(COMPS_KEY) || 'null'); } catch (e) { comps = null; }
+  }
+  function saveComps() {
+    try { localStorage.setItem(COMPS_KEY, JSON.stringify(comps)); } catch (e) {}
+  }
+  function ensureComps() {
+    var myId = FB.TEAMS[S.team].id;
+    if (comps && comps.team === myId) return comps;
+    var seed = (Math.floor(Date.now() / 1000) % 90000) + 11;
+    var s = FB.buildSeason(myId, seed);
+    comps = {
+      team: myId, seed: seed,
+      cup: s.cup, cafCl: s.cafCl, cafConfed: s.cafConfed,
+      egyptSuper: s.egyptSuper, cafSuper: s.cafSuper
+    };
+    saveComps();
+    return comps;
+  }
+  function compOpenTie(comp) {
+    if (!comp || !comp.rounds || !comp.rounds.length) return null;
+    var last = comp.rounds[comp.rounds.length - 1];
+    return last && last.open && last.userTie ? last : null;
+  }
+  function compStatus(comp) {
+    var myId = FB.TEAMS[S.team].id;
+    if (!comp) return { txt: FB.t('compSoon'), can: false };
+    if (comp.winner) return { txt: comp.winner === myId ? FB.t('compWon') : FB.t('compOut'), can: false, won: comp.winner === myId };
+    var tie = compOpenTie(comp);
+    if (tie) return { txt: FB.t('compNext') + ' ' + teamNameById(tie.userTie.opp), can: true, opp: tie.userTie.opp };
+    return { txt: FB.t('compSoon'), can: false };
+  }
+  function teamNameById(id) {
+    var t = FB.TEAMS.filter(function (x) { return x.id === id; })[0];
+    if (!t) t = (FB.AFRICA || []).filter(function (x) { return x.id === id; })[0];
+    if (!t) return id;
+    return S.lang === 'en' ? (t.en || t.ar) : (t.ar || t.en);
+  }
+  function teamIndexById(id) {
+    for (var i = 0; i < FB.TEAMS.length; i++) if (FB.TEAMS[i].id === id) return i;
+    return -1;
+  }
+  function renderSeason() {
+    var box = $('seasonComps');
+    if (!box) return;
+    var c = ensureComps();
+    var rows = [
+      { key: 'league', comp: null },
+      { key: 'cup', comp: c.cup },
+      { key: 'egyptSuper', comp: c.egyptSuper },
+      { key: 'cafCl', comp: c.cafCl },
+      { key: 'cafConfed', comp: c.cafConfed },
+      { key: 'cafSuper', comp: c.cafSuper }
+    ];
+    box.innerHTML = '<p class="mini-title">' + FB.t('compsTitle') + '</p>' + rows.map(function (row) {
+      var def = FB.COMPS.filter(function (x) { return x.id === row.key; })[0] || { ar: row.key, en: row.key };
+      var name = S.lang === 'en' ? def.en : def.ar;
+      var st;
+      if (row.key === 'league') {
+        var rows2 = league ? tableRows() : [];
+        var pos = 0;
+        rows2.forEach(function (r, i) { if (r.t.id === FB.TEAMS[league ? league.team : S.team].id) pos = i + 1; });
+        st = { txt: pos ? '#' + pos + ' · ' + FB.t('matchday') + ' ' + ((league ? league.round : 0) + 1) : FB.t('compSoon'), can: false };
+      } else st = compStatus(row.comp);
+      return '<div class="comp-row' + (st.won ? ' is-won' : '') + '">' +
+        '<span class="comp-name">' + name + '</span>' +
+        '<span class="comp-state">' + st.txt + '</span>' +
+        (st.can ? '<button type="button" class="comp-play" data-comp="' + row.key + '">' + FB.t('compPlay') + '</button>' : '') +
+        '</div>';
+    }).join('');
+    var btns = box.querySelectorAll('.comp-play');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener('click', function () { playCompTie(this.getAttribute('data-comp')); });
+    }
+  }
+  function playCompTie(key) {
+    var c = ensureComps();
+    var comp = c[key];
+    var tie = compOpenTie(comp);
+    if (!tie) return;
+    var oppIdx = teamIndexById(tie.userTie.opp);
+    if (oppIdx < 0) {
+      // an African club the match engine cannot field yet: settle it on strength
+      var mine = FB.TEAMS[S.team].str || 5;
+      var theirs = ((FB.AFRICA || []).filter(function (x) { return x.id === tie.userTie.opp; })[0] || {}).str || 5;
+      var won = (mine + Math.random() * 2.2) >= (theirs + Math.random() * 2.2);
+      FB.playUserTie(comp, won);
+      saveComps();
+      renderSeason();
+      if (comp.winner === FB.TEAMS[S.team].id) showTrophy(key);
+      return;
+    }
+    pendingComp = key;
+    S.mode = 'cup';
+    S.opp = oppIdx;
+    startMatch();
+  }
+  function showTrophy(key) {
+    var def = FB.COMPS.filter(function (x) { return x.id === key; })[0] || { ar: '', en: '' };
+    var el = $('trophyCard');
+    if (!el) return;
+    $('trophyComp').textContent = S.lang === 'en' ? def.en : def.ar;
+    el.hidden = false;
+    el.classList.remove('is-in');
+    void el.offsetWidth;
+    el.classList.add('is-in');
+    if (FB.Audio && FB.Audio.crowdSwell) FB.Audio.crowdSwell(0.7);
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.hidden = true; }, 7000);
+  }
+  FB.showTrophy = showTrophy;   // playtest hook
+
   function renderLeagueMini() {
     var box = $('leagueMini');
     box.innerHTML = '';
@@ -568,6 +683,16 @@
       say(['commentFull1', 'commentFull2']);
       if (FB.Audio) FB.Audio.whistle();
       finish(data);
+      if (pendingComp) {
+        var ck = pendingComp;
+        pendingComp = null;
+        var cc = ensureComps();
+        var won = (data.score[0] > data.score[1]);
+        FB.playUserTie(cc[ck], won);
+        saveComps();
+        renderSeason();
+        if (cc[ck].winner === FB.TEAMS[S.team].id) showTrophy(ck);
+      }
     }
   }
 
@@ -847,7 +972,7 @@
       }
       startMatch();
     });
-    $('btnTable').addEventListener('click', function () { renderTable(); show('s-league'); });
+    $('btnTable').addEventListener('click', function () { renderTable(); renderSeason(); show('s-league'); });
     $('btnCloseTable').addEventListener('click', function () {
       show(S.mode === 'league' && !match ? 's-menu' : 's-menu');
     });
@@ -925,7 +1050,7 @@
       renderLeagueMini();
     });
     $('btnAgain').addEventListener('click', function () { startMatch(); });
-    $('btnToTable').addEventListener('click', function () { renderTable(); show('s-league'); });
+    $('btnToTable').addEventListener('click', function () { renderTable(); renderSeason(); show('s-league'); });
     $('btnToMenu').addEventListener('click', function () { match = null; show('s-menu'); renderLeagueMini(); });
     window.addEventListener('resize', function () { FB.Renderer.resize(); });
     document.addEventListener('visibilitychange', function () {
@@ -942,6 +1067,7 @@
     } catch (e) {}
     try { var l = localStorage.getItem('fbd-lang'); if (l === 'en' || l === 'ar') S.lang = l; } catch (e) {}
     loadLeague();
+    loadComps();
     applyLang();
     buildTeams();
     buildOpps();

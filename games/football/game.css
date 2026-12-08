@@ -643,3 +643,40 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
 .chip.has-badge::after { display: none; }
 .badge { display: block; }
 .table .tname .chip.has-badge { width: 15px; height: 15px; }
+
+/* ---------- season: the six competitions ---------- */
+.season-comps { margin: 10px 0 4px; }
+.comp-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid rgba(244,241,234,.07); font-size: .82rem; }
+.comp-row:first-of-type { border-top: 0; }
+.comp-name { flex: 1; color: var(--ink); }
+.comp-state { color: var(--ink-soft); font-size: .76rem; }
+.comp-row.is-won .comp-state { color: var(--gold-hi); font-weight: 600; }
+.comp-play { border: 1px solid rgba(227,168,87,.55); background: rgba(227,168,87,.12); color: var(--gold-hi); border-radius: 8px; padding: 5px 12px; font: inherit; font-size: .76rem; }
+
+/* ---------- trophy ---------- */
+.trophy-card { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; pointer-events: none;
+  background: radial-gradient(50% 45% at 50% 45%, rgba(6,8,7,.72), rgba(6,8,7,.25)); }
+.trophy-card[hidden] { display: none; }
+.trophy-inner { text-align: center; transform: scale(.9); opacity: 0; }
+.trophy-card.is-in .trophy-inner { animation: trophyIn .6s cubic-bezier(.2,.9,.3,1.2) forwards; }
+.trophy-svg { width: 92px; height: 92px; filter: drop-shadow(0 8px 18px rgba(0,0,0,.5)); }
+.trophy-kicker { font-size: .74rem; letter-spacing: .18em; color: var(--gold); margin: 6px 0 2px; }
+.trophy-comp { font-family: var(--display); font-weight: 400; font-size: clamp(1.4rem, 6vw, 2rem);
+  background: linear-gradient(180deg, #FFF8EC, #E3A857 80%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@keyframes trophyIn { to { transform: scale(1); opacity: 1; } }
+.confetti { position: absolute; inset: 0; overflow: hidden; }
+.confetti i { position: absolute; top: -12px; width: 7px; height: 12px; opacity: 0; border-radius: 2px; }
+.trophy-card.is-in .confetti i { animation: confFall 2.6s linear forwards; }
+.confetti i:nth-child(1) { left: 8%; background: #E3A857; animation-delay: .05s; }
+.confetti i:nth-child(2) { left: 18%; background: #C8102E; animation-delay: .25s; }
+.confetti i:nth-child(3) { left: 28%; background: #F2F0EA; animation-delay: .1s; }
+.confetti i:nth-child(4) { left: 38%; background: #1E7FC2; animation-delay: .35s; }
+.confetti i:nth-child(5) { left: 48%; background: #E3A857; animation-delay: .15s; }
+.confetti i:nth-child(6) { left: 58%; background: #8CC63F; animation-delay: .4s; }
+.confetti i:nth-child(7) { left: 68%; background: #C8102E; animation-delay: .2s; }
+.confetti i:nth-child(8) { left: 78%; background: #F2C300; animation-delay: .3s; }
+.confetti i:nth-child(9) { left: 88%; background: #F2F0EA; animation-delay: .12s; }
+.confetti i:nth-child(10) { left: 13%; background: #12B4C4; animation-delay: .45s; }
+.confetti i:nth-child(11) { left: 53%; background: #C8102E; animation-delay: .5s; }
+.confetti i:nth-child(12) { left: 73%; background: #E3A857; animation-delay: .55s; }
+@keyframes confFall { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(420px) rotate(540deg); opacity: 0; } }

@@ -539,6 +539,14 @@
       statPasses: 'تمريرات',
       scorers: 'الأهداف',
       noGoals: 'مفيش أهداف',
+      compsTitle: 'البطولات',
+      compPlay: 'العب',
+      compNext: 'مباراتك ضد',
+      compWon: 'بطل!',
+      compOut: 'خرجت',
+      compSoon: 'لم تبدأ',
+      trophyWon: 'بطل',
+
       lineups: 'التشكيل',
       ownGoal: 'في مرماه',
       setPieceHint: 'حرّك الجويستيك للتصويب، وامسك زرار التسديد للقوة',
@@ -749,6 +757,14 @@
       statPasses: 'Passes',
       scorers: 'Goals',
       noGoals: 'No goals',
+      compsTitle: 'Competitions',
+      compPlay: 'Play',
+      compNext: 'Your tie against',
+      compWon: 'Champions',
+      compOut: 'Knocked out',
+      compSoon: 'Not started',
+      trophyWon: 'Champions',
+
       lineups: 'Line-ups',
       ownGoal: 'own goal',
       setPieceHint: 'Aim with the stick, hold shoot for power',
@@ -820,23 +836,38 @@
     }
     function sim(a, b) { return (str(a) + rnd() * 2.2) >= (str(b) + rnd() * 2.2) ? a : b; }
 
-    // a knockout the user is in: his tie waits for him, the others are settled
+    // a knockout the user is in: his tie waits for him, the others are settled.
+    // the bracket is padded to a power of two with byes for the strongest clubs,
+    // so ten clubs make two play-in ties and a clean eight in the next round
+    function rname(n) { return n >= 16 ? 'round16' : (n === 8 ? 'quarter' : (n === 4 ? 'semi' : (n === 2 ? 'final' : 'round1'))); }
     function knockout(ids, userIn) {
       var list = ids.slice(), rounds = [];
-      while (list.length > 1) {
-        var pairs = [], winners = [], userTie = null, i;
-        for (i = 0; i + 1 < list.length; i += 2) {
-          var a = list[i], b = list[i + 1];
+      var size = 1; while (size < list.length) size *= 2;
+      var byes = size - list.length;
+      var current = list.slice(byes);          // the weakest clubs play the first round
+      var carried = list.slice(0, byes);       // the strongest sit it out
+      var guard = 0;
+      while ((current.length > 1 || carried.length) && guard++ < 8) {
+        var n = current.length + carried.length;
+        var pairs = [], winners = [], userTie = null, i, a, b;
+        for (i = 0; i + 1 < current.length; i += 2) {
+          a = current[i]; b = current[i + 1];
           pairs.push([a, b]);
-          if (userIn && (a === userIn || b === userIn)) { userTie = { me: userIn, opp: a === userIn ? b : a, pair: pairs.length - 1 }; winners.push(null); }
-          else winners.push(sim(a, b));
+          if (userIn && (a === userIn || b === userIn)) {
+            userTie = { me: userIn, opp: a === userIn ? b : a, pair: pairs.length - 1 };
+            winners.push(null);
+          } else winners.push(sim(a, b));
         }
-        if (i < list.length) winners.push(list[i]);
-        rounds.push({ name: list.length === 2 ? 'final' : (list.length === 4 ? 'semi' : (list.length === 8 ? 'quarter' : 'round16')), pairs: pairs, winners: winners, userTie: userTie, open: !!userTie });
-        if (userTie) break;            // the season waits for his result
-        list = winners;
+        if (i < current.length) winners.push(current[i]);
+        rounds.push({ name: rname(n), pairs: pairs, winners: winners, userTie: userTie, open: !!userTie, carried: carried.slice() });
+        if (userTie) return { rounds: rounds, winner: null, team: teamId };
+        var w = winners.concat(carried);
+        carried = [];
+        if (w.length === 1) return { rounds: rounds, winner: w[0], team: teamId };
+        current = w;
       }
-      return { rounds: rounds, winner: rounds[rounds.length - 1].open ? null : list[0] };
+      var lastR = rounds[rounds.length - 1];
+      return { rounds: rounds, winner: lastR && lastR.winners.length === 1 ? lastR.winners[0] : null, team: teamId };
     }
 
     var egypt = FB.TEAMS.map(function (t) { return t.id; });
@@ -880,8 +911,9 @@
       last.winners[t.pair] = userWon ? t.me : t.opp;
       last.open = false;
       var winners = last.winners.slice();
-      if (winners.length === 1) { comp.winner = winners[0]; return comp; }
-      var list = winners, pairs = [], w2 = [], userTie = null, i;
+      var list = winners.concat(last.carried || []);
+      if (list.length === 1) { comp.winner = list[0]; return comp; }
+      var pairs = [], w2 = [], userTie = null, i;
       for (i = 0; i + 1 < list.length; i += 2) {
         var a = list[i], b = list[i + 1];
         pairs.push([a, b]);
@@ -889,7 +921,7 @@
         else w2.push(sim(a, b));
       }
       if (i < list.length) w2.push(list[i]);
-      comp.rounds.push({ name: rname(list.length), pairs: pairs, winners: w2, userTie: userTie, open: !!userTie });
+      comp.rounds.push({ name: rname(list.length), pairs: pairs, winners: w2, userTie: userTie, open: !!userTie, carried: [] });
       if (userTie) return comp;
       if (w2.length === 1) { comp.winner = w2[0]; return comp; }
       // nobody of ours left in it: settle the rest in one go
