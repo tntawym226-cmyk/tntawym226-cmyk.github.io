@@ -15,6 +15,9 @@
   function posOf(i) { return i < 2 ? 'GK' : i < 7 ? 'DF' : i < 12 ? 'MF' : 'FW'; }
   var PORD = { GK: 0, DF: 1, MF: 2, FW: 3 };
   function myIdx() { return FB.getTeam ? FB.getTeam() : 0; }
+  function allClubs() { return FB.TEAMS.concat(FB.AFRICA || []); }
+  function clubById(id) { return allClubs().filter(function (c) { return c.id === id; })[0] || null; }
+  function isLeague(club) { return FB.TEAMS.indexOf(club) >= 0; }
   function myId() { return (FB.TEAMS[myIdx()] || {}).id; }
   function t(k) { return FB.t(k); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
@@ -26,15 +29,26 @@
 
   /* ---------------- squads and their numbers ---------------- */
   var baseCache = {};
-  function base(idx) {
-    if (baseCache[idx]) return baseCache[idx];
-    var club = FB.TEAMS[idx];
-    var names = origSquad(idx, BASE_N);
-    var rnd = FB.seeded(1234 + idx * 977);
-    var out = [];
+  function base(club) {
+    var key = club.id;
+    if (baseCache[key]) return baseCache[key];
+    var idx = FB.TEAMS.indexOf(club);
+    var names = idx >= 0 ? origSquad(idx, BASE_N) : FB.squadClub(club, BASE_N);
+    var rnd = FB.seeded(1234 + (idx >= 0 ? idx : 40 + key.length) * 977);
+    var out = [], counts = { GK: 0, DF: 0, MF: 0, FW: 0 };
+    var want = { GK: 2, DF: 5, MF: 5, FW: 4 };
+    function spare() {
+      var best = 'FW', gap = -99;
+      ['GK', 'DF', 'MF', 'FW'].forEach(function (k) {
+        if (want[k] - counts[k] > gap) { gap = want[k] - counts[k]; best = k; }
+      });
+      return best;
+    }
     for (var i = 0; i < BASE_N; i++) {
       var nm = names[i] || { ar: 'لاعب', en: 'Player' };
-      var pos = posOf(i);
+      /* the real position from the club's squad table; invented men fill the gaps */
+      var pos = nm.pos || spare();
+      counts[pos] = (counts[pos] || 0) + 1;
       var age = 19 + Math.floor(rnd() * 15);
       var ovr = Math.round(46 + club.str * 2.6 + rnd() * 12 - (age > 30 ? (age - 30) * 1.4 : 0));
       var val = r2(0.30 * Math.exp((ovr - 52) / 8.5) * (age <= 23 ? 1.35 : (age >= 31 ? 0.62 : 1)));
@@ -43,18 +57,22 @@
         age: age, ovr: ovr, val: val, wage: Math.round(val * 6 + 5), no: nm.no || 0
       });
     }
-    baseCache[idx] = out;
+    baseCache[key] = out;
     return out;
   }
-  function roster(idx) {
-    var cid = (FB.TEAMS[idx] || {}).id;
-    var away = {};
+  function roster(club) {
+    if (typeof club === 'number') club = FB.TEAMS[club];
+    if (!club) return [];
+    var cid = club.id, away = {}, seen = {};
     st.moves.forEach(function (m) { if (m.from === cid) away[m.pid] = 1; });
-    var list = base(idx).filter(function (p) { return !away[p.pid]; });
-    st.moves.forEach(function (m) { if (m.to === cid) list.push(m.player); });
+    var list = [];
+    base(club).forEach(function (p) { if (!away[p.pid] && !seen[p.pid]) { seen[p.pid] = 1; list.push(p); } });
+    st.moves.forEach(function (m) {
+      if (m.to === cid && !away[m.pid] && !seen[m.pid]) { seen[m.pid] = 1; list.push(m.player); }
+    });
     if (list.length < BASE_N) {
-      base(idx).forEach(function (p) {
-        if (list.length < BASE_N && !away[p.pid] && list.indexOf(p) < 0) list.push(p);
+      base(club).forEach(function (p) {
+        if (list.length < BASE_N && !away[p.pid] && !seen[p.pid]) { seen[p.pid] = 1; list.push(p); }
       });
     }
     list.sort(function (a, b) { return (PORD[a.pos] - PORD[b.pos]) || (b.ovr - a.ovr); });
@@ -63,7 +81,7 @@
   /* the engine asks for names, and gets the market's squads */
   FB.squad = function (teamIndex, count) {
     if (typeof teamIndex !== 'number' || teamIndex < 0 || !FB.TEAMS[teamIndex] || !st) return origSquad(teamIndex, count);
-    var r = roster(teamIndex), fallback = null, out = [];
+    var r = roster(FB.TEAMS[teamIndex]), fallback = null, out = [];
     for (var i = 0; i < count; i++) {
       var p = r[i];
       if (p) out.push({ ar: p.name.ar, en: p.name.en, no: p.no || 0, real: true });
@@ -75,26 +93,35 @@
   /* ---------------- state ---------------- */
   function fresh() {
     var b = {};
-    FB.TEAMS.forEach(function (c) { b[c.id] = BUDGET0; });
-    return { team: myId(), budget: b, moves: [], listed: {}, offers: [], open: false, round: 0, log: [] };
+    allClubs().forEach(function (c) { b[c.id] = BUDGET0; });
+    return { team: myId(), budget: b, moves: [], listed: {}, offers: [], open: false, round: 0, log: [], news: [] };
   }
   function load() {
     try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { st = null; }
     if (!st || st.team !== myId()) st = fresh();
     st.offers = st.offers || []; st.listed = st.listed || {}; st.moves = st.moves || []; st.log = st.log || [];
+    st.news = st.news || [];
     st.budget = st.budget || {}; st.budget[myId()] = st.budget[myId()] == null ? BUDGET0 : st.budget[myId()];
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
   function money(v) { return r2(v).toFixed(1) + ' ' + t('mktMillion'); }
   function budget() { return st.budget[myId()] || 0; }
   function findPlayer(pid) {
-    for (var i = 0; i < FB.TEAMS.length; i++) {
-      var r = roster(i);
-      for (var j = 0; j < r.length; j++) if (r[j].pid === pid) return { p: r[j], idx: i, cid: FB.TEAMS[i].id };
+    var cs = allClubs();
+    for (var i = 0; i < cs.length; i++) {
+      var r = roster(cs[i]);
+      for (var j = 0; j < r.length; j++) if (r[j].pid === pid) return { p: r[j], club: cs[i], cid: cs[i].id };
     }
     return null;
   }
-  function myRoster() { return roster(myIdx()); }
+  function myRoster() { return roster(FB.TEAMS[myIdx()]); }
+  function myClub() { return FB.TEAMS[myIdx()]; }
+  /* what the squad costs every round, in million */
+  function wageBill() {
+    var s = 0;
+    myRoster().forEach(function (p) { s += p.wage; });
+    return r2(s / 1000);
+  }
 
   /* ---------------- offers from the AI clubs ---------------- */
   function genBids() {
@@ -126,10 +153,39 @@
     load();
     st.round = round == null ? (st.round + 1) : round;
     st.open = true;
+    // the squad gets paid every round, and the rest of the league keeps trading
+    var bill = wageBill();
+    if (bill > 0) {
+      st.budget[myId()] = r2(budget() - bill);
+      st.log.push({ k: 'wages:' + st.round, round: st.round, amount: bill });
+    }
+    aiToAi();
     genBids();
     save();
     paintBadge();
     return st.offers.length;
+  }
+
+  /* clubs other than his buy and sell between themselves, so the league moves */
+  function aiToAi() {
+    var cs = allClubs().filter(function (c) { return c.id !== myId(); });
+    var made = 1 + (Math.random() < 0.45 ? 1 : 0);
+    for (var k = 0; k < made; k++) {
+      var from = cs[Math.floor(Math.random() * cs.length)];
+      var to = cs[Math.floor(Math.random() * cs.length)];
+      if (!from || !to || from.id === to.id) continue;
+      var r = roster(from);
+      if (r.length <= MIN_SQ) continue;
+      var p = r[Math.floor(Math.random() * r.length)];
+      if (!p) continue;
+      var fee = r2(p.val * (0.9 + Math.random() * 0.35));
+      if ((st.budget[to.id] || 0) < fee) continue;
+      st.budget[to.id] = r2((st.budget[to.id] || 0) - fee);
+      st.budget[from.id] = r2((st.budget[from.id] || 0) + fee);
+      st.moves.push({ pid: p.pid, from: from.id, to: to.id, fee: fee, player: p });
+      st.news.unshift({ round: st.round, name: p.name, from: from.id, to: to.id, fee: fee });
+    }
+    st.news = st.news.slice(0, 6);
   }
   function closeWindow() { st.open = false; save(); paintBadge(); render(); }
 
@@ -138,7 +194,7 @@
     var f = findPlayer(pid);
     if (!f) return { res: 'reject' };
     var p = f.p;
-    if (amount > budget()) return { res: 'money' };
+    if (budget() < 0 || amount > budget()) return { res: 'money' };
     if (myRoster().length >= MAX_SQ) return { res: 'full' };
     var ask = p.val * 1.12, floor = p.val * 0.92;
     var ckey = 'c:' + pid, prev = null;
@@ -222,8 +278,9 @@
     var f = findPlayer(o.pid);
     var nm = f ? nameOf(f.p) : '';
     return '<div class="mkt-row is-of">' +
-      '<span class="mkt-nm">' + esc(nm) + '<i>' + clubName(o.from) + ' · ' + (f ? money(f.p.val) : '') + '</i></span>' +
-      '<span class="mkt-val">' + money(o.amount) + '</span>' +
+      '<span class="mkt-nm">' + esc(nm) + '<i>' + clubName(o.from) + '</i></span>' +
+      '<span class="mkt-val"><i>' + t('mktBidLbl') + '</i>' + money(o.amount) + '</span>' +
+      '<span class="mkt-val"><i>' + t('mktValueLbl') + '</i>' + (f ? money(f.p.val) : '') + '</span>' +
       '<button type="button" class="mkt-mini is-on" data-accept="' + o.id + '">' + t('mktAccept') + '</button>' +
       '<button type="button" class="mkt-mini" data-reject="' + o.id + '">' + t('mktReject') + '</button></div>';
   }
@@ -234,7 +291,8 @@
       strip.innerHTML =
         '<div><i>' + t('mktBudget') + '</i><b dir="ltr">' + money(budget()) + '</b></div>' +
         '<div><i>' + t('mktWindow') + '</i><b>' + (st.open ? t('mktOpen') : t('mktClosed')) + '</b></div>' +
-        '<div><i>' + t('mktSquadTab') + '</i><b>' + myRoster().length + '</b></div>';
+        '<div><i>' + t('mktSquadTab') + '</i><b>' + myRoster().length + '</b></div>' +
+        '<div><i>' + t('mktWages') + '</i><b dir="ltr">' + money(wageBill()) + '</b></div>';
     }
     var tabs = document.getElementById('mktTabs');
     if (tabs) {
@@ -250,21 +308,32 @@
     var html = '';
     if (tab === 'buy') {
       var opts = '<option value="">' + t('mktAll') + '</option>';
-      FB.TEAMS.forEach(function (c) {
+      allClubs().forEach(function (c) {
         if (c.id === myId()) return;
         opts += '<option value="' + c.id + '"' + (filterClub === c.id ? ' selected' : '') + '>' +
           (FB.lang === 'en' ? c.en : c.ar) + '</option>';
       });
       html += '<div class="mkt-filter"><select id="mktClub">' + opts + '</select></div>';
-      for (var i = 0; i < FB.TEAMS.length; i++) {
-        if (FB.TEAMS[i].id === myId()) continue;
-        if (filterClub && FB.TEAMS[i].id !== filterClub) continue;
-        roster(i).forEach(function (p) { html += rowBuy({ p: p, idx: i, cid: FB.TEAMS[i].id }); });
+      var cs = allClubs();
+      for (var i = 0; i < cs.length; i++) {
+        if (cs[i].id === myId()) continue;
+        if (filterClub && cs[i].id !== filterClub) continue;
+        roster(cs[i]).forEach(function (p) { html += rowBuy({ p: p, cid: cs[i].id }); });
       }
     } else if (tab === 'squad') {
+      var myClub = FB.TEAMS[myIdx()];
+      html += '<div class="mkt-sqhead">' + (FB.badgeSVG ? FB.badgeSVG(myClub, 22) : '') +
+        '<b>' + (FB.lang === 'en' ? myClub.en : myClub.ar) + '</b>' +
+        '<span>' + myRoster().length + ' · ' + money(budget()) + '</span></div>';
       myRoster().forEach(function (p) { html += rowSquad(p); });
     } else {
       html = st.offers.length ? st.offers.map(rowOffer).join('') : '<p class="mkt-empty">' + t('mktNoOffers') + '</p>';
+      if (st.news && st.news.length) {
+        html += '<p class="mkt-newsh">' + t('mktNews') + '</p>' + st.news.map(function (n) {
+          return '<div class="mkt-news">' + esc(FB.lang === 'en' ? (n.name.en || n.name.ar) : (n.name.ar || n.name.en)) +
+            '<i>' + (FB.lang === 'en' ? clubName(n.from) + ' to ' + clubName(n.to) : 'من ' + clubName(n.from) + ' إلى ' + clubName(n.to)) + ' · ' + money(n.fee) + '</i></div>';
+        }).join('');
+      }
     }
     list.innerHTML = html;
     paintBadge();
@@ -359,7 +428,7 @@
     roster: roster, budget: budget, state: function () { return st; },
     offerFor: offerFor, sellTo: sellTo, genBids: genBids, save: save, load: load,
     reset: function () { st = fresh(); save(); render(); },
-    BUDGET0: BUDGET0
+    BUDGET0: BUDGET0, wageBill: wageBill, aiToAi: aiToAi, allClubs: allClubs
   };
 
   function boot() {

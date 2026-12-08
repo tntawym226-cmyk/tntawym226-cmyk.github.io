@@ -36,7 +36,13 @@
   FB.createMatch = function (o) {
     var fmt = o.format === 7 ? 7 : 11;
     var pitch = FB.PITCH[fmt];
-    var home = FB.TEAMS[o.home], away = FB.TEAMS[o.away];
+    var home = o.homeClub || FB.TEAMS[o.home], away = o.awayClub || FB.TEAMS[o.away];
+    // a club outside the league table (an African side) still gets a full squad
+    function squadFor(club, n) {
+      var ci = FB.TEAMS.indexOf(club);
+      if (ci >= 0) return FB.squad(ci, n);
+      return FB.squadClub ? FB.squadClub(club, n) : FB.squad(-1, n);
+    }
 
     var kitA = { c1: home.c1, c2: home.c2, ink: home.ink, gk: '#1E6E4C' };
     var kitB = { c1: away.c1, c2: away.c2, ink: away.ink, gk: '#3A3F8F' };
@@ -80,7 +86,7 @@
       var club = m.teams[s].club;
       var forms = FB.FORMATIONS[fmt];
       var slots = forms[club.form] || forms[Object.keys(forms)[0]];
-      var names = FB.squad(FB.TEAMS.indexOf(club), slots.length + 5);
+      var names = squadFor(club, slots.length + 5);
       for (var k = 0; k < slots.length; k++) {
         var slot = slots[k];
         var isGK = slot.r === 'GK';
@@ -108,7 +114,7 @@
     // the bench: five men per side, clones of the shape with their own name and legs
     m.bench = [[], []];
     for (var bs = 0; bs < 2; bs++) {
-      var bnames = FB.squad(FB.TEAMS.indexOf(m.teams[bs].club), 16).slice(11, 16);
+      var bnames = squadFor(m.teams[bs].club, 16).slice(11, 16);
       var pool = m.players.filter(function (q) { return q.team === bs && !q.isGK; });
       for (var bj = 0; bj < bnames.length; bj++) {
         var base = pool[bj % pool.length], q2 = {};

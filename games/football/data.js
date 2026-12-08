@@ -115,121 +115,120 @@
      --------------------------------------------------------------- */
   var SQUADS = {
     ahly: [
-      { no: 1,  ar: 'محمد الشناوي', en: 'Mohamed El Shenawy' },
-      { no: 30, ar: 'محمد هاني', en: 'Mohamed Hany' },
-      { no: 6,  ar: 'ياسر إبراهيم', en: 'Yasser Ibrahim' },
-      { no: 3,  ar: 'أشرف داري', en: 'Achraf Dari' },
-      { no: 11, ar: 'كريم الدبيس', en: 'Karim El Debes' },
-      { no: 13, ar: 'مروان عطية', en: 'Marwan Attia' },
-      { no: 22, ar: 'إمام عاشور', en: 'Emam Ashour' },
-      { no: 8,  ar: 'أحمد رضا', en: 'Ahmed Reda Hashem' },
-      { no: 14, ar: 'حسين الشحات', en: 'Hussein El Shahat' },
-      { no: 10, ar: 'منصف بكرار', en: 'Monsef Bakrar' },
-      { no: 25, ar: 'زيزو', en: 'Zizo' }
+      { no: 1, ar: 'محمد الشناوي', en: 'Mohamed El Shenawy', pos: 'GK' },
+      { no: 30, ar: 'محمد هاني', en: 'Mohamed Hany', pos: 'DF' },
+      { no: 6, ar: 'ياسر إبراهيم', en: 'Yasser Ibrahim', pos: 'DF' },
+      { no: 3, ar: 'أشرف داري', en: 'Achraf Dari', pos: 'DF' },
+      { no: 11, ar: 'كريم الدبيس', en: 'Karim El Debes', pos: 'DF' },
+      { no: 13, ar: 'مروان عطية', en: 'Marwan Attia', pos: 'MF' },
+      { no: 22, ar: 'إمام عاشور', en: 'Emam Ashour', pos: 'MF' },
+      { no: 8, ar: 'أحمد رضا', en: 'Ahmed Reda Hashem', pos: 'MF' },
+      { no: 14, ar: 'حسين الشحات', en: 'Hussein El Shahat', pos: 'FW' },
+      { no: 10, ar: 'منصف بكرار', en: 'Monsef Bakrar', pos: 'FW' },
+      { no: 25, ar: 'زيزو', en: 'Zizo', pos: 'FW' },
     ],
     zamalek: [
-      { no: 16, ar: 'محمد صبحي', en: 'Mohamed Sobhy' },
-      { no: 4,  ar: 'عمر جابر', en: 'Omar Gaber' },
-      { no: 28, ar: 'محمود حمدي', en: 'Mahmoud Hamdy' },
-      { no: 24, ar: 'محمد إسماعيل', en: 'Mohamed Ismail' },
-      { no: 13, ar: 'أحمد أبو الفتوح', en: 'Ahmed Abou El Fotouh' },
-      { no: 6,  ar: 'محمود جهاد', en: 'Mahmoud Gehad' },
-      { no: 12, ar: 'أحمد ربيع', en: 'Ahmed Rabie' },
-      { no: 19, ar: 'عبدالله السعيد', en: 'Abdallah El Said' },
-      { no: 17, ar: 'محمد شحاتة', en: 'Mohamed Shehata' },
-      { no: 14, ar: 'سيف جعفر', en: 'Seif Gaafar' },
-      { no: 9,  ar: 'ناصر منسي', en: 'Nasser Mansi' }
+      { no: 16, ar: 'محمد صبحي', en: 'Mohamed Sobhy', pos: 'GK' },
+      { no: 4, ar: 'عمر جابر', en: 'Omar Gaber', pos: 'DF' },
+      { no: 28, ar: 'محمود حمدي', en: 'Mahmoud Hamdy', pos: 'DF' },
+      { no: 24, ar: 'محمد إسماعيل', en: 'Mohamed Ismail', pos: 'DF' },
+      { no: 13, ar: 'أحمد أبو الفتوح', en: 'Ahmed Abou El Fotouh', pos: 'DF' },
+      { no: 6, ar: 'محمود جهاد', en: 'Mahmoud Gehad', pos: 'MF' },
+      { no: 12, ar: 'أحمد ربيع', en: 'Ahmed Rabie', pos: 'MF' },
+      { no: 19, ar: 'عبدالله السعيد', en: 'Abdallah El Said', pos: 'MF' },
+      { no: 17, ar: 'محمد شحاتة', en: 'Mohamed Shehata', pos: 'MF' },
+      { no: 14, ar: 'سيف جعفر', en: 'Seif Gaafar', pos: 'MF' },
+      { no: 9, ar: 'ناصر منسي', en: 'Nasser Mansi', pos: 'FW' },
     ],
     pyramids: [
-      { no: 1,  ar: 'أحمد الشناوي', en: 'Ahmed El Shenawy' },
-      { no: 15, ar: 'محمد شيبي', en: 'Mohamed Chibi' },
-      { no: 5,  ar: 'علي جبر', en: 'Ali Gabr' },
-      { no: 4,  ar: 'أحمد سامي', en: 'Ahmed Samy' },
-      { no: 29, ar: 'كريم حافظ', en: 'Karim Hafez' },
-      { no: 14, ar: 'مهند لاشين', en: 'Mohanad Lasheen' },
-      { no: 18, ar: 'وليد الكرتي', en: 'Walid El Karti' },
-      { no: 8,  ar: 'محمود صابر', en: 'Mahmoud Saber' },
-      { no: 11, ar: 'مصطفى فتحي', en: 'Mostafa Fathi' },
-      { no: 13, ar: 'نذير بن بوعلي', en: 'Nadhir Benbouali' },
-      { no: 7,  ar: 'يوسف أوباما', en: 'Youssef Obama' }
+      { no: 1, ar: 'أحمد الشناوي', en: 'Ahmed El Shenawy', pos: 'GK' },
+      { no: 15, ar: 'محمد شيبي', en: 'Mohamed Chibi', pos: 'DF' },
+      { no: 5, ar: 'علي جبر', en: 'Ali Gabr', pos: 'DF' },
+      { no: 4, ar: 'أحمد سامي', en: 'Ahmed Samy', pos: 'DF' },
+      { no: 29, ar: 'كريم حافظ', en: 'Karim Hafez', pos: 'DF' },
+      { no: 14, ar: 'مهند لاشين', en: 'Mohanad Lasheen', pos: 'MF' },
+      { no: 18, ar: 'وليد الكرتي', en: 'Walid El Karti', pos: 'MF' },
+      { no: 8, ar: 'محمود صابر', en: 'Mahmoud Saber', pos: 'MF' },
+      { no: 11, ar: 'مصطفى فتحي', en: 'Mostafa Fathi', pos: 'FW' },
+      { no: 13, ar: 'نذير بن بوعلي', en: 'Nadhir Benbouali', pos: 'FW' },
+      { no: 7, ar: 'يوسف أوباما', en: 'Youssef Obama', pos: 'MF' },
     ],
     ismaily: [
-      { no: 1,  ar: 'أحمد عادل عبد المنعم', en: 'Ahmed Adel Abdel Moneam' },
-      { no: 2,  ar: 'محمد نصر', en: 'Mohamed Nasr' },
-      { no: 4,  ar: 'محمد عمار', en: 'Mohamed Ammar' },
-      { no: 5,  ar: 'عبدالله محمد', en: 'Abdallah Mohamed' },
-      { no: 3,  ar: 'حاتم سكر', en: 'Hatem Sukar' },
-      { no: 6,  ar: 'محمد حسن', en: 'Mohamed Hassan' },
-      { no: 8,  ar: 'إريك تراوري', en: 'Eric Traoré' },
-      { no: 15, ar: 'نادر فرج', en: 'Nader Farag' },
-      { no: 17, ar: 'محمد وجدي', en: 'Mohamed Wagdi' },
-      { no: 9,  ar: 'مروان حمدي', en: 'Marwan Hamdi' },
-      { no: 10, ar: 'محمد عبد السميع', en: 'Mohamed Abdelsamia' }
+      { no: 1, ar: 'أحمد عادل عبد المنعم', en: 'Ahmed Adel Abdel Moneam', pos: 'GK' },
+      { no: 2, ar: 'محمد نصر', en: 'Mohamed Nasr', pos: 'DF' },
+      { no: 4, ar: 'محمد عمار', en: 'Mohamed Ammar', pos: 'DF' },
+      { no: 5, ar: 'عبدالله محمد', en: 'Abdallah Mohamed', pos: 'DF' },
+      { no: 3, ar: 'حاتم سكر', en: 'Hatem Sukar', pos: 'DF' },
+      { no: 6, ar: 'محمد حسن', en: 'Mohamed Hassan', pos: 'MF' },
+      { no: 8, ar: 'إريك تراوري', en: 'Eric Traoré', pos: 'MF' },
+      { no: 15, ar: 'نادر فرج', en: 'Nader Farag', pos: 'MF' },
+      { no: 17, ar: 'محمد وجدي', en: 'Mohamed Wagdi', pos: 'MF' },
+      { no: 9, ar: 'مروان حمدي', en: 'Marwan Hamdi', pos: 'FW' },
+      { no: 10, ar: 'محمد عبد السميع', en: 'Mohamed Abdelsamia', pos: 'FW' },
     ],
     masry: [
-      null,
-      { no: 2,  ar: 'باهر المحمدي', en: 'Baher El Mohamady' },
-      { no: 5,  ar: 'خالد صبحي', en: 'Khaled Sobhi' },
-      { no: 29, ar: 'محمد هاشم', en: 'Mohamed Hashem' },
-      { no: 33, ar: 'مصطفى العش', en: 'Mostafa El Aash' },
-      { no: 4,  ar: 'ياسين الملاح', en: 'Yassin El Mallah' },
-      { no: 6,  ar: 'محمد مخلوف', en: 'Mohamed Makhlouf' },
-      { no: 12, ar: 'مصطفى أبو الخير', en: 'Mostafa Aboul-Kheir' },
-      { no: 15, ar: 'أحمد العرموطي', en: 'Ahmed El Armouty' },
-      { no: 11, ar: 'محمد الشامي', en: 'Mohammed Al Shamy' },
-      { no: 21, ar: 'علي سليمان', en: 'Ali Sulieman' }
+      { no: 2, ar: 'باهر المحمدي', en: 'Baher El Mohamady', pos: 'DF' },
+      { no: 5, ar: 'خالد صبحي', en: 'Khaled Sobhi', pos: 'DF' },
+      { no: 29, ar: 'محمد هاشم', en: 'Mohamed Hashem', pos: 'DF' },
+      { no: 33, ar: 'مصطفى العش', en: 'Mostafa El Aash', pos: 'DF' },
+      { no: 4, ar: 'ياسين الملاح', en: 'Yassin El Mallah', pos: 'MF' },
+      { no: 6, ar: 'محمد مخلوف', en: 'Mohamed Makhlouf', pos: 'MF' },
+      { no: 12, ar: 'مصطفى أبو الخير', en: 'Mostafa Aboul-Kheir', pos: 'MF' },
+      { no: 15, ar: 'أحمد العرموطي', en: 'Ahmed El Armouty', pos: 'MF' },
+      { no: 11, ar: 'محمد الشامي', en: 'Mohammed Al Shamy', pos: 'FW' },
+      { no: 21, ar: 'علي سليمان', en: 'Ali Sulieman', pos: 'FW' },
     ],
     enppi: [
-      { no: 1,  ar: 'عبدالرحمن سمير', en: 'Abdelrahman Samir' },
-      { no: 3,  ar: 'مروان داود', en: 'Marwan Dawoud' },
-      { no: 4,  ar: 'أحمد كلوشة', en: 'Ahmed Kalosha' },
-      { no: 5,  ar: 'أحمد صبيحة', en: 'Ahmed Sabeha' },
-      { no: 15, ar: 'مهاب سامي', en: 'Mohab Samy' },
-      { no: 12, ar: 'علي محمود', en: 'Ali Mahmoud' },
-      { no: 14, ar: 'عماد ميهوب', en: 'Emad Mayhoub' },
-      { no: 13, ar: 'أحمد كوفتا', en: 'Ahmed Kofta' },
-      { no: 17, ar: 'مودي ناصر', en: 'Mody Naser' },
-      { no: 22, ar: 'أحمد العجوز', en: 'Ahmed El Agouz' },
-      { no: 10, ar: 'كهربا', en: 'Kahraba' }
+      { no: 1, ar: 'عبدالرحمن سمير', en: 'Abdelrahman Samir', pos: 'GK' },
+      { no: 3, ar: 'مروان داود', en: 'Marwan Dawoud', pos: 'DF' },
+      { no: 4, ar: 'أحمد كلوشة', en: 'Ahmed Kalosha', pos: 'DF' },
+      { no: 5, ar: 'أحمد صبيحة', en: 'Ahmed Sabeha', pos: 'DF' },
+      { no: 15, ar: 'مهاب سامي', en: 'Mohab Samy', pos: 'DF' },
+      { no: 12, ar: 'علي محمود', en: 'Ali Mahmoud', pos: 'MF' },
+      { no: 14, ar: 'عماد ميهوب', en: 'Emad Mayhoub', pos: 'MF' },
+      { no: 13, ar: 'أحمد كوفتا', en: 'Ahmed Kofta', pos: 'MF' },
+      { no: 17, ar: 'مودي ناصر', en: 'Mody Naser', pos: 'MF' },
+      { no: 22, ar: 'أحمد العجوز', en: 'Ahmed El Agouz', pos: 'MF' },
+      { no: 10, ar: 'كهربا', en: 'Kahraba', pos: 'FW' },
     ],
     ceramica: [
-      { no: 18, ar: 'محمد بسام', en: 'Mohamed Bassam' },
-      { no: 2,  ar: 'أحمد هاني', en: 'Ahmed Hany' },
-      { no: 6,  ar: 'سعد سمير', en: 'Saad Samir' },
-      { no: 5,  ar: 'رجب نبيل', en: 'Ragab Nabil' },
-      { no: 27, ar: 'حسين السيد', en: 'Hussein El Sayed' },
-      { no: 17, ar: 'عمرو السولية', en: 'Amr El Solia' },
-      { no: 4,  ar: 'كريم نيدفيد', en: 'Karim Nedved' },
-      { no: 20, ar: 'محمد صادق', en: 'Mohamed Sadek' },
-      { no: 7,  ar: 'إسلام عيسى', en: 'Islam Issa' },
-      { no: 10, ar: 'أحمد بلحاجي', en: 'Ahmed Belhadji' },
-      { no: 19, ar: 'أيمن مكة', en: 'Ayman Mukka' }
+      { no: 18, ar: 'محمد بسام', en: 'Mohamed Bassam', pos: 'GK' },
+      { no: 2, ar: 'أحمد هاني', en: 'Ahmed Hany', pos: 'DF' },
+      { no: 6, ar: 'سعد سمير', en: 'Saad Samir', pos: 'DF' },
+      { no: 5, ar: 'رجب نبيل', en: 'Ragab Nabil', pos: 'DF' },
+      { no: 27, ar: 'حسين السيد', en: 'Hussein El Sayed', pos: 'DF' },
+      { no: 17, ar: 'عمرو السولية', en: 'Amr El Solia', pos: 'MF' },
+      { no: 4, ar: 'كريم نيدفيد', en: 'Karim Nedved', pos: 'MF' },
+      { no: 20, ar: 'محمد صادق', en: 'Mohamed Sadek', pos: 'MF' },
+      { no: 7, ar: 'إسلام عيسى', en: 'Islam Issa', pos: 'FW' },
+      { no: 10, ar: 'أحمد بلحاجي', en: 'Ahmed Belhadji', pos: 'MF' },
+      { no: 19, ar: 'أيمن مكة', en: 'Ayman Mukka', pos: 'FW' },
     ],
     ittihad: [
-      { no: 1,  ar: 'صبحي سليمان', en: 'Sobhi Soliman' },
-      { no: 4,  ar: 'إسلام عبدالله', en: 'Islam Abdellah' },
-      { no: 5,  ar: 'مصطفى إبراهيم', en: 'Mostafa Ibrahim' },
-      { no: 24, ar: 'مؤمن عوض', en: 'Momen Awad' },
-      { no: 8,  ar: 'محمد توني', en: 'Mohamed Tony' },
-      { no: 14, ar: 'محمد فخري', en: 'Mohamed Fakhri' },
-      { no: 19, ar: 'أحمد السيد', en: 'Ahmed El Sayed' },
-      { no: 21, ar: 'أحمد حمدي', en: 'Ahmed Hamdi' },
-      { no: 25, ar: 'محمود عماد', en: 'Mahmoud Emad' },
-      { no: 10, ar: 'حسام حسن', en: 'Hossam Hassan' },
-      { no: 18, ar: 'جون إيبوكا', en: 'John Ebuka' }
+      { no: 1, ar: 'صبحي سليمان', en: 'Sobhi Soliman', pos: 'GK' },
+      { no: 4, ar: 'إسلام عبدالله', en: 'Islam Abdellah', pos: 'DF' },
+      { no: 5, ar: 'مصطفى إبراهيم', en: 'Mostafa Ibrahim', pos: 'DF' },
+      { no: 24, ar: 'مؤمن عوض', en: 'Momen Awad', pos: 'DF' },
+      { no: 8, ar: 'محمد توني', en: 'Mohamed Tony', pos: 'MF' },
+      { no: 14, ar: 'محمد فخري', en: 'Mohamed Fakhri', pos: 'MF' },
+      { no: 19, ar: 'أحمد السيد', en: 'Ahmed El Sayed', pos: 'MF' },
+      { no: 21, ar: 'أحمد حمدي', en: 'Ahmed Hamdi', pos: 'MF' },
+      { no: 25, ar: 'محمود عماد', en: 'Mahmoud Emad', pos: 'MF' },
+      { no: 10, ar: 'حسام حسن', en: 'Hossam Hassan', pos: 'FW' },
+      { no: 18, ar: 'جون إيبوكا', en: 'John Ebuka', pos: 'FW' },
     ],
     bank: [
-      { no: 1,  ar: 'أحمد صبحي', en: 'Ahmed Sobhi' },
-      { no: 2,  ar: 'محمد نصر', en: 'Mohamed Nasr' },
-      { no: 6,  ar: 'محمود الجزار', en: 'Mahmoud El-Gazzar' },
-      { no: 7,  ar: 'هشام صلاح', en: 'Hesham Salah' },
-      { no: 12, ar: 'أحمد متعب', en: 'Ahmed Meteb' },
-      { no: 8,  ar: 'رشاد المتولي', en: 'Rashad El Metwaly' },
-      { no: 14, ar: 'علي حمدي', en: 'Ali Hamdi' },
-      { no: 15, ar: 'صلاح بوشامة', en: 'Salah Bouchama' },
-      { no: 17, ar: 'مودي ناصر', en: 'Mody Naser' },
-      { no: 9,  ar: 'أسامة فيصل', en: 'Osama Faisal' },
-      { no: 29, ar: 'أحمد ياسر ريان', en: 'Ahmed Yasser Rayyan' }
+      { no: 1, ar: 'أحمد صبحي', en: 'Ahmed Sobhi', pos: 'GK' },
+      { no: 2, ar: 'محمد نصر', en: 'Mohamed Nasr', pos: 'DF' },
+      { no: 6, ar: 'محمود الجزار', en: 'Mahmoud El-Gazzar', pos: 'DF' },
+      { no: 7, ar: 'هشام صلاح', en: 'Hesham Salah', pos: 'DF' },
+      { no: 12, ar: 'أحمد متعب', en: 'Ahmed Meteb', pos: 'DF' },
+      { no: 8, ar: 'رشاد المتولي', en: 'Rashad El Metwaly', pos: 'MF' },
+      { no: 14, ar: 'علي حمدي', en: 'Ali Hamdi', pos: 'MF' },
+      { no: 15, ar: 'صلاح بوشامة', en: 'Salah Bouchama', pos: 'MF' },
+      { no: 17, ar: 'مودي ناصر', en: 'Mody Naser', pos: 'MF' },
+      { no: 9, ar: 'أسامة فيصل', en: 'Osama Faisal', pos: 'FW' },
+      { no: 29, ar: 'أحمد ياسر ريان', en: 'Ahmed Yasser Rayyan', pos: 'FW' },
     ]
   };
 
@@ -274,7 +273,7 @@
     var used = {}, out = [];
     for (var i = 0; i < count; i++) {
       if (real[i]) {
-        out.push({ ar: real[i].ar, en: real[i].en, no: real[i].no || 0, real: true });
+        out.push({ ar: real[i].ar, en: real[i].en, no: real[i].no || 0, pos: real[i].pos || '', real: true });
         continue;
       }
       var a, b, key, guard = 0;
@@ -290,6 +289,29 @@
         en: FIRST_EN[a] + ' ' + LAST_EN[b],
         real: false
       });
+    }
+    return out;
+  };
+
+  /* A club the league tables do not hold (the African sides): the game invents
+     its players, from the club's own name, so the squad never changes between
+     visits and nothing is claimed about a real player. */
+  FB.squadClub = function (club, count) {
+    var id = String((club && (club.id || club.en || club.ar)) || 'club');
+    var seed = 0;
+    for (var i = 0; i < id.length; i++) seed = (seed * 31 + id.charCodeAt(i)) >>> 0;
+    var rnd = seeded((seed % 2147483640) + 7);
+    var used = {}, out = [];
+    for (var k = 0; k < count; k++) {
+      var a, b, key, guard = 0;
+      do {
+        a = Math.floor(rnd() * FIRST.length);
+        b = Math.floor(rnd() * LAST.length);
+        key = a + ':' + b;
+        guard++;
+      } while (used[key] && guard < 200);
+      used[key] = 1;
+      out.push({ ar: FIRST[a] + ' ' + LAST[b], en: FIRST_EN[a] + ' ' + LAST_EN[b], real: false });
     }
     return out;
   };
@@ -554,7 +576,7 @@
       mktAccepted: 'تم الاتفاق', mktCounter: 'طلبوا', mktBought: 'انضم لفريقك',
       mktNoOffers: 'مفيش عروض دلوقتي. العروض بتوصل بين جولات الدوري.',
       mktNoMoney: 'الميزانية مش كفاية', mktFull: 'قايمة الفريق مليانة',
-      mktMillion: 'مليون', mktThousand: 'ألف', mktWeek: 'أسبوع', mktYear: 'سنة',
+      mktBidLbl: 'عرض', mktValueLbl: 'قيمة', mktWages: 'أجور/جولة', mktNews: 'أخبار السوق', mktMillion: 'مليون', mktThousand: 'ألف', mktWeek: 'أسبوع', mktYear: 'سنة',
       mktAll: 'كل الأندية', mktCloseWindow: 'اقفل النافذة', mktMarketBtn: 'السوق',
       mktPosGK: 'حراسة', mktPosDF: 'دفاع', mktPosMF: 'وسط', mktPosFW: 'هجوم',
 
@@ -783,7 +805,7 @@
       mktAccepted: 'Agreed', mktCounter: 'They want', mktBought: 'joins your squad',
       mktNoOffers: 'No offers right now. Offers arrive between league rounds.',
       mktNoMoney: 'Not enough budget', mktFull: 'Squad is full',
-      mktMillion: 'M', mktThousand: 'k', mktWeek: 'week', mktYear: 'y',
+      mktBidLbl: 'bid', mktValueLbl: 'value', mktWages: 'Wages/round', mktNews: 'Market news', mktMillion: 'M', mktThousand: 'k', mktWeek: 'week', mktYear: 'y',
       mktAll: 'All clubs', mktCloseWindow: 'Close window', mktMarketBtn: 'Market',
       mktPosGK: 'GK', mktPosDF: 'DF', mktPosMF: 'MF', mktPosFW: 'FW',
 

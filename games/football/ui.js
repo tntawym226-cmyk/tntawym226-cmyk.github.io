@@ -186,7 +186,7 @@
   }
   /* ---------------- season: the six competitions ---------------- */
   var COMPS_KEY = 'fbd-comps-v1';
-  var comps = null, pendingComp = null;
+  var comps = null, pendingComp = null, oppClubObj = null;
   function loadComps() {
     try { comps = JSON.parse(localStorage.getItem(COMPS_KEY) || 'null'); } catch (e) { comps = null; }
   }
@@ -269,16 +269,16 @@
     if (!tie) return;
     var oppIdx = teamIndexById(tie.userTie.opp);
     if (oppIdx < 0) {
-      // an African club the match engine cannot field yet: settle it on strength
-      var mine = FB.TEAMS[S.team].str || 5;
-      var theirs = ((FB.AFRICA || []).filter(function (x) { return x.id === tie.userTie.opp; })[0] || {}).str || 5;
-      var won = (mine + Math.random() * 2.2) >= (theirs + Math.random() * 2.2);
-      FB.playUserTie(comp, won);
-      saveComps();
-      renderSeason();
-      if (comp.winner === FB.TEAMS[S.team].id) showTrophy(key);
+      // an African club: the engine can field it, with a squad of its own
+      var ac = (FB.AFRICA || []).filter(function (x) { return x.id === tie.userTie.opp; })[0];
+      if (!ac) return;
+      oppClubObj = ac;
+      pendingComp = key;
+      S.mode = 'cup';
+      startMatch();
       return;
     }
+    oppClubObj = null;
     pendingComp = key;
     S.mode = 'cup';
     S.opp = oppIdx;
@@ -599,9 +599,11 @@
       if (!fx) { newLeague(S.team); return startMatch(); }
     }
     match = FB.createMatch({
-      home: home, away: away, format: S.format, difficulty: S.diff,
+      home: home, away: away, awayClub: oppClubObj || undefined,
+      format: S.format, difficulty: S.diff,
       halfLen: S.half, mode: S.mode, human: true, onEvent: onEvent
     });
+    oppClubObj = null;
     match.userHome = userHome;
     match.userTeam = 0;
     FB.Renderer.resize();
@@ -612,8 +614,8 @@
     $('hudHomeKit').style.setProperty('--k2', k0.c2);
     $('hudAwayKit').style.setProperty('--k1', k1.c1);
     $('hudAwayKit').style.setProperty('--k2', k1.c2);
-    setBadge($('hudHomeKit'), k0, 20);
-    setBadge($('hudAwayKit'), k1, 20);
+    setBadge($('hudHomeKit'), match.teams[0].club, 20);
+    setBadge($('hudAwayKit'), match.teams[1].club, 20);
     $('pause').hidden = true;
     show('s-match');
     lastTs = 0; acc = 0;
@@ -788,8 +790,8 @@
     $('resHomeKit').style.setProperty('--k2', k0.c2);
     $('resAwayKit').style.setProperty('--k1', k1.c1);
     $('resAwayKit').style.setProperty('--k2', k1.c2);
-    setBadge($('resHomeKit'), k0, 34);
-    setBadge($('resAwayKit'), k1, 34);
+    setBadge($('resHomeKit'), match ? match.teams[0].club : k0, 34);
+    setBadge($('resAwayKit'), match ? match.teams[1].club : k1, 34);
     var line = gh > ga ? FB.t('win') : (gh === ga ? FB.t('draw') : FB.t('loss'));
     $('resLine').textContent = line;
     var st = res.stats;
