@@ -676,6 +676,12 @@
     m.onEvent('tackle', { team: p.team });
   }
 
+  /* the controlled man is quicker to the ball only while the human is actually driving him */
+  function humanDriven(m, p) {
+    return !!(p && p === m.ctrl && m.human && FB.input &&
+      (Math.hypot(FB.input.x || 0, FB.input.y || 0) > 0.2 || FB.input.tackle));
+  }
+
   function possessionStep(m, dt) {
     var b = m.ball, P = m.pitch, i, p;
     if (b.owner) {
@@ -685,7 +691,7 @@
         p = m.players[i];
         if (p.team === o.team || p.touchLock > 0 || p.off) continue;
         var d = Math.hypot(p.x - b.x, p.y - b.y);
-        var reach = p.isGK ? 1.7 : (p.slide > 0 ? 1.65 : (p === m.ctrl ? 2.0 : 1.15));
+        var reach = p.isGK ? 1.7 : (p.slide > 0 ? 1.65 : (humanDriven(m, p) ? 2.0 : 1.15));
         if (d > reach) continue;
         if (p.slide > 0 && p.slide < 0.34) {
           // a slide that reaches the ball from the front wins it cleanly: timing, not luck
@@ -707,7 +713,7 @@
         // the human's man wins it more often only while the human is actually driving him;
         // a stationary ctrl player is no better than anyone else, and the away side is not
         // handicapped just because its challengers are never the controlled man
-        var driven = p === m.ctrl && m.human && (Math.hypot(FB.input.x || 0, FB.input.y || 0) > 0.2 || FB.input.tackle);
+        var driven = humanDriven(m, p);
         var rate = p.isGK ? 2.4 : (p.slide > 0 ? 2.6 : (facing > 0 ? (driven ? 2.7 : 0.75) : (driven ? 1.3 : 0.22)));
         if (Math.random() < rate * dt) {
           if (p.slide > 0) { b.owner = null; b.vx = Math.cos(p.dir) * 6; b.vy = Math.sin(p.dir) * 6; b.last = p; b.lastTeam = p.team; puff(m, b.x, b.y, 4); }
@@ -723,7 +729,7 @@
       p = m.players[i];
       if (p.touchLock > 0 || p.off) continue;
       var dd = Math.hypot(p.x - b.x, p.y - b.y);
-      var rr = p.controlR * (b.z > 1.05 ? 1.15 : 1) * (p.slide > 0 ? 1.2 : 1) * (p.dive > 0 ? 1.75 : 1) * (p === m.ctrl ? 1.14 : 1);
+      var rr = p.controlR * (b.z > 1.05 ? 1.15 : 1) * (p.slide > 0 ? 1.2 : 1) * (p.dive > 0 ? 1.75 : 1) * (humanDriven(m, p) ? 1.14 : 1);
       // a struck ball is only ever touched by a body, not caught in a control zone:
       // without this, a shot passing a body's width from any defender was vacuumed
       // up the frame it entered his radius, whatever its speed
@@ -787,7 +793,7 @@
     }
     if (!best.isGK && speed > 16 && b.z < 1.2 && !(best.teamHeavy)) {
       // a hard ball is not glued to the foot: first touch can run away from you
-      var touch = best.team === 0 && best === m.ctrl ? 0.22 : 0.34;
+      var touch = humanDriven(m, best) ? 0.22 : 0.34;
       if (Math.random() < touch * (speed - 14) / 14) {
         b.vx *= 0.38; b.vy *= 0.38; b.last = best; b.lastTeam = best.team;
         best.touchLock = 0.3; m.poss = best.team;
