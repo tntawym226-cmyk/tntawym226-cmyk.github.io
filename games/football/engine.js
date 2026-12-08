@@ -87,6 +87,22 @@
       var forms = FB.FORMATIONS[fmt];
       var slots = forms[club.form] || forms[Object.keys(forms)[0]];
       var names = squadFor(club, slots.length + 5);
+      // pick by the slot's role, not by list order: a forward plays up front and a midfielder
+      // plays in midfield, so a club with five real midfielders does not put one at centre forward
+      var ROLEPOS = { GK: 'GK', CB: 'DF', RB: 'DF', LB: 'DF', DM: 'MF', CM: 'MF', RM: 'MF', LM: 'MF', AM: 'MF', RW: 'FW', LW: 'FW', ST: 'FW', CF: 'FW' };
+      var poolN = names.slice(), picked = [];
+      function pickRole(r2) {
+        var want = ROLEPOS[r2] || 'MF';
+        for (var q = 0; q < poolN.length; q++) {
+          if (poolN[q] && poolN[q].pos === want) { var got = poolN[q]; poolN[q] = null; return got; }
+        }
+        return null;
+      }
+      for (var kk = 0; kk < slots.length; kk++) picked.push(pickRole(slots[kk].r));
+      for (kk = 0; kk < slots.length; kk++) {
+        if (picked[kk]) continue;
+        for (var qq = 0; qq < poolN.length; qq++) if (poolN[qq]) { picked[kk] = poolN[qq]; poolN[qq] = null; break; }
+      }
       for (var k = 0; k < slots.length; k++) {
         var slot = slots[k];
         var isGK = slot.r === 'GK';
@@ -94,9 +110,10 @@
         m.players.push({
           i: m.players.length, team: s, idx: k, role: slot.r, slot: slot,
           x: 0, y: 0, vx: 0, vy: 0, dir: 0, want: { x: 0, y: 0 },
-          stamina: 1, isGK: isGK, num: (names[k] && names[k].no) ? names[k].no : (isGK ? 1 : k + 1),
-          real: !!(names[k] && names[k].real),
-          name: names[k],
+          stamina: 1, isGK: isGK, num: (picked[k] && picked[k].no) ? picked[k].no : (isGK ? 1 : k + 1),
+          real: !!(picked[k] && picked[k].real),
+          pos: (picked[k] && picked[k].pos) || slot.r,
+          name: picked[k],
           c1: isGK ? m.teams[s].kit.gk : m.teams[s].kit.c1,
           c2: isGK ? '#101010' : m.teams[s].kit.c2,
           ink: isGK ? '#FFFFFF' : m.teams[s].kit.ink,

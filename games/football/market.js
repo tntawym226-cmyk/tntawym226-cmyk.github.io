@@ -119,7 +119,7 @@
     var r = roster(FB.TEAMS[teamIndex]), fallback = null, out = [];
     for (var i = 0; i < count; i++) {
       var p = r[i];
-      if (p) out.push({ ar: p.name.ar, en: p.name.en, no: p.no || 0, real: !!p.real });
+      if (p) out.push({ ar: p.name.ar, en: p.name.en, no: p.no || 0, real: !!p.real, pos: p.pos || '' });
       else { fallback = fallback || origSquad(teamIndex, count); out.push(fallback[i] || { ar: 'لاعب', en: 'Player' }); }
     }
     return out;
