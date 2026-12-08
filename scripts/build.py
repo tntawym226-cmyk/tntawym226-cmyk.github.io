@@ -247,10 +247,10 @@ def head_block(title, desc, path, image, og_type="website", jsonld=None, alt=Non
         '<link rel="alternate" hreflang="x-default" href="' + url + '">\n'
         '<link rel="alternate" type="application/rss+xml" title="TANTAWE — المقالات" href="' + SITE + '/feed.xml">\n'
         '<meta name="author" content="Mohamed Tantawe">\n'
-        '<link rel="preload" href="/fonts/alexandria-200_700-arabic.woff2" as="font" type="font/woff2" crossorigin>\n'
+        '<link rel="preload" href="/fonts/almarai-700-arabic.woff2" as="font" type="font/woff2" crossorigin>\n'
         '<link rel="preload" href="/fonts/ibm-plex-sans-arabic-400-arabic.woff2" as="font" type="font/woff2" crossorigin>\n'
-        '<meta name="theme-color" content="#0A0A0B">\n'
-        '<meta name="color-scheme" content="dark">\n'
+        '<meta name="theme-color" content="#FAF8F3">\n'
+        '<meta name="color-scheme" content="light">\n'
         '<meta property="og:type" content="' + og_type + '">\n'
         '<meta property="og:site_name" content="TANTAWE">\n'
         '<meta property="og:title" content="' + e(title) + '">\n'
@@ -745,6 +745,9 @@ def main():
             sys.stdout.write((proc.stderr or "")[-1200:])
 
     sync_nav_counts(articles)
+    # One shell for every page: nav, footer, light theme meta, ad slots, the tools
+    # section and the sitemap. Runs last so nothing above can undo it.
+    subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "site-shell.py")], check=True)
     print("done")
 
 
