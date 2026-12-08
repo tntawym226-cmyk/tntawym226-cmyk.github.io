@@ -868,3 +868,4 @@ button.mkt-row:active { transform: scale(.995); }
   background: rgba(255,255,255,.05); border: 1px solid rgba(217,164,65,.28); border-radius: 10px; padding: 10px 12px; }
 .hub-next b { color: #fff; font-weight: 600; }
 .hub-next span { font-size: 11px; color: rgba(255,255,255,.55); }
+.cap-btn.is-cap-btn, .btn-solid.is-cap-btn { opacity: .55; cursor: default; }

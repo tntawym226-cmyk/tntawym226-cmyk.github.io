@@ -1298,15 +1298,20 @@
           el.innerHTML = '<span><b>' + (pl.no ? FB.dig(pl.no) + ' \u00b7 ' : '') + nm +
             (isCap ? ' <i class="cap-band" title="' + FB.t('capMark') + '">C</i>' : '') + '</b>' +
             (pos ? ' <small>' + pos + '</small>' : '') + '</span>';
-          var bt = document.createElement('button');
-          bt.type = 'button';
-          bt.className = 'btn-solid';
-          bt.textContent = isCap ? FB.t('capMark') : FB.t('capPick');
-          bt.addEventListener('click', function () {
-            if (pl.no) { caps[club.id] = pl.no; saveCaps(); }
-            openSquad();
-          });
-          el.appendChild(bt);
+          /* a man with no sourced name cannot be captain, and once picked the row
+             stops offering the same button as everyone else */
+          if (nm !== '\u2014') {
+            var bt = document.createElement('button');
+            bt.type = 'button';
+            bt.className = 'btn-solid' + (isCap ? ' is-cap-btn' : '');
+            bt.textContent = isCap ? FB.t('capMark') : FB.t('capPick');
+            if (isCap) bt.disabled = true;
+            bt.addEventListener('click', function () {
+              if (pl.no) { caps[club.id] = pl.no; saveCaps(); }
+              openSquad();
+            });
+            el.appendChild(bt);
+          }
           body.appendChild(el);
         })(list[k]);
       }
