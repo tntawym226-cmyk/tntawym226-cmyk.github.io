@@ -430,6 +430,14 @@
     g.arc(aim.x, aim.y, 0.32, 0, TAU);
     g.fillStyle = 'rgba(227,168,87,.95)';
     g.fill();
+    /* item 13: the bracket on the side the ball will bend toward */
+    if (sp.curl) {
+      g.beginPath();
+      g.arc(aim.x + sp.curl * 2.2, aim.y, 1.1 + power * 0.9, -0.85, 0.85);
+      g.strokeStyle = 'rgba(255,255,255,.6)';
+      g.lineWidth = 0.18;
+      g.stroke();
+    }
     if (sp.type === 'corner' && sp.target) {
       g.beginPath(); g.arc(aim.x, aim.y, 1.5, 0, TAU);
       g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 0.16; g.stroke();

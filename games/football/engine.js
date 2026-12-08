@@ -1791,6 +1791,11 @@
                clamp(cp.y, b.y - 14, b.y + 14), dt, true);
         continue;
       }
+      /* item 13: the second taker stays over the ball until he is asked to take it */
+      if (sp.type === 'freeKick' && cp === sp.alt && sp.altSpot) {
+        moveTo(m, cp, sp.altSpot.x, sp.altSpot.y, dt, true);
+        continue;
+      }
       if (sp.type === 'corner' && cp.team === sp.team && !cp.isGK && !cp.off && cp !== sp.player) {
         // a real routine: near post, far post, the spot, the edge - and two men back
         if (!sp.runks) {
@@ -1860,12 +1865,33 @@
 
     var ix = FB.input.x || 0, iy = FB.input.y || 0;
     var mag = Math.hypot(ix, iy);
-    if (mag > 0.25) {
+    var charging = !!FB.input.shootHeld || (sp.charge || 0) > 0;
+    if (mag > 0.25 && !charging) {
       var reach = sp.type === 'corner' ? 26 : (sp.type === 'freeKick' ? 19 : 24);
       sp.aim = {
         x: clamp(b.x + (ix / mag) * reach, -P.w / 2 + 1, P.w / 2 - 1),
         y: clamp(b.y + (iy / mag) * reach, -P.l / 2 + 1, P.l / 2 - 1)
       };
+    }
+    /* item 13: once the shot is charging the stick bends the ball instead of moving the aim */
+    if (charging && Math.abs(ix) > 0.3) sp.curl = clamp((sp.curl || 0) + ix * dt * 1.7, -1, 1);
+    if (!charging) sp.curl = 0;
+    /* item 13: the pass button hands the ball to the nearest other taker */
+    if (FB.input.pass) {
+      FB.input.pass = false;
+      var alt = secondTaker(m, sp);
+      if (alt && alt !== sp.player) {
+        var was = sp.player;
+        var ang = Math.atan2(alt.y - b.y, alt.x - b.x);
+        sp.player = alt; sp.alt = was;
+        alt.x = b.x - Math.cos(ang) * 0.6; alt.y = b.y - Math.sin(ang) * 0.6; alt.dir = ang;
+        alt.vx = alt.vy = 0;
+        was.x = b.x + Math.cos(ang + 1.25) * 1.5; was.y = b.y + Math.sin(ang + 1.25) * 1.5;
+        was.vx = was.vy = 0;
+        sp.altSpot = { x: was.x, y: was.y };
+        sp.curl = 0; sp.charge = 0;
+        if (FB.Audio) FB.Audio.pa && FB.Audio.pa(0.3);
+      }
     }
     if (sp.type === 'corner') sp.target = cornerTarget(m, sp, sp.aim.x, sp.aim.y);
     if (FB.input.shootHeld) sp.charge = Math.min(1, sp.charge + dt * 1.4);
@@ -1885,6 +1911,19 @@
     }
     if (sp.type === 'throwIn' && !sp.target) sp.target = throwTarget(m, sp, sp.aim.x, sp.aim.y);
     if ((sp.charge > 0 && !FB.input.shootHeld) || sp.t > 8) deliverSetPiece(m, sp);
+  }
+
+  /* item 13: the second taker stands over it with him, so either can strike it */
+  function secondTaker(m, sp) {
+    var b = m.ball, best = null, bd = 1e9;
+    if (sp.alt && !sp.alt.off && Math.hypot(sp.alt.x - b.x, sp.alt.y - b.y) < 8) return sp.alt;
+    for (var i = 0; i < m.players.length; i++) {
+      var q = m.players[i];
+      if (q.team !== sp.team || q === sp.player || q.isGK || q.off) continue;
+      var d = Math.hypot(q.x - b.x, q.y - b.y);
+      if (d < bd && d < 14) { bd = d; best = q; }
+    }
+    return best;
   }
 
   function deliverSetPiece(m, sp) {
@@ -1927,7 +1966,7 @@
         b.vy = (ty - b.y) / T;
         b.z = 0.02;
         b.vz = (1.75 - b.z + 0.5 * 19 * T * T) / T;
-        b.curve = 0;
+        b.curve = -(sp.curl || 0) * 2.2;   // item 13: a corner bent in from the stick (stick right bends right)
         b.shotInfo = null;
         b._kc = 0;
         b.last = taker; b.lastTeam = taker.team;
@@ -1941,9 +1980,16 @@
              (corner ? 17 : 13) + power * (corner ? 8 : 11),
              corner ? (6.5 + power * 2.2) : (1.4 + power * 1.6));
         m.passTo = null;
+        /* item 13: a free kick struck at the mouth is a shot, so the keeper can save it and it counts */
+        if (!sp.shoot && !sp.ai && sp.aim) {
+          var gy3 = taker.attackY * (P.l / 2);
+          if (Math.abs(sp.aim.y - gy3) < 3.4 && Math.abs(sp.aim.x) < P.goalW * 0.8) sp.shoot = true;
+        }
         if (sp.shoot) {
           // a struck free kick is a shot: the keeper can save it and it counts
-          m.ball.curve = rand(-1.6, 1.6);
+          // item 13: the curl is the taker's, and only the AI improvises
+          var crl = sp.curl || 0;
+          m.ball.curve = Math.abs(crl) > 0.12 ? -crl * 12 : rand(-0.7, 0.7);
           m.ball.shotInfo = { team: taker.team, atGoal: true, counted: false, by: taker };
           m.stats.shots[taker.team]++;
           if (FB.Audio && FB.Audio.crowdSwell) FB.Audio.crowdSwell(0.45);
@@ -2092,6 +2138,24 @@
     if (m.human && team === m.userTeam && best && (type === 'corner' || type === 'freeKick')) {
       m.state = 'setpiece';
       m.setPiece = { type: type, team: team, player: best, t: 0, charge: 0, aim: null };
+      /* item 13: a second taker stands over it too, so the pass button can hand it over */
+      if (type === 'freeKick') {
+        var alt2 = null, ad = 1e9;
+        for (var ai2 = 0; ai2 < m.players.length; ai2++) {
+          var ap = m.players[ai2];
+          if (ap.team !== team || ap === best || ap.isGK || ap.off) continue;
+          var adx = ap.x - m.ball.x, ady = ap.y - m.ball.y, add = Math.hypot(adx, ady);
+          if (add < ad) { ad = add; alt2 = ap; }
+        }
+        if (alt2) {
+          var aa = Math.atan2(alt2.y - m.ball.y, alt2.x - m.ball.x);
+          alt2.x = m.ball.x + Math.cos(aa + 1.25) * 1.5;
+          alt2.y = m.ball.y + Math.sin(aa + 1.25) * 1.5;
+          alt2.vx = alt2.vy = 0;
+          m.setPiece.alt = alt2;
+          m.setPiece.altSpot = { x: alt2.x, y: alt2.y };
+        }
+      }
       m.ball.owner = null;
       m.ball.x = best.x; m.ball.y = best.y;
       m.ball.vx = m.ball.vy = m.ball.vz = 0; m.ball.z = 0;
@@ -2101,6 +2165,7 @@
   }
 
   FB.restartAt = restartAt;
+  FB.secondTaker = secondTaker;
 
 
   /* a corner is set up, not jogged to: the box is packed the moment the kick is given */
