@@ -180,8 +180,13 @@
     var mine = userFixture(league.round);
     for (var i = 0; i < pairs.length; i++) {
       var p = pairs[i];
-      if (mine && p === mine) recordResult(p[0], p[1], gh, ga);
-      else { var s = simMatch(p[0], p[1]); recordResult(p[0], p[1], s[0], s[1]); }
+      var sh, sa;
+      if (mine && p === mine) { sh = gh; sa = ga; }
+      else { var sm = simMatch(p[0], p[1]); sh = sm[0]; sa = sm[1]; }
+      recordResult(p[0], p[1], sh, sa);
+      if (!league.results) league.results = [];
+      if (!league.results[league.round]) league.results[league.round] = [];
+      league.results[league.round].push([p[0], p[1], sh, sa]);
     }
     league.round++;
     saveLeague();
@@ -335,6 +340,45 @@
     box.appendChild(line2);
     $('leagueNote').textContent = FB.t('leagueNote');
     $('btnPlayTxt').textContent = league.round >= league.fixtures.length ? FB.t('newSeason') : FB.t('continueLeague');
+  }
+
+  /* item 15: the screens between matches - where you stand, what the rest of the
+     matchday did, and who is next. Nothing here changes the table; it reports it. */
+  function renderHub(rd) {
+    var box = $('resHub');
+    if (!box) return;
+    if (!league) { box.innerHTML = ''; return; }
+    var myId = FB.TEAMS[league.team].id;
+    var rows = tableRows(), pos = 0;
+    rows.forEach(function (r, i) { if (r.t.id === myId) pos = i + 1; });
+    var res = (league.results && league.results[rd]) || [];
+    var others = res.filter(function (r) {
+      return FB.TEAMS[r[0]].id !== myId && FB.TEAMS[r[1]].id !== myId;
+    });
+    var html = '<p class="mini-title">' + FB.t('hubTitle') + '</p>' +
+      '<div class="hub-pos"><b dir="ltr">' + ld(pos) + '</b><span>' + FB.t('hubPos') +
+      ' · ' + FB.t('matchday') + ' ' + ld(league.round) + '</span></div>';
+    if (others.length) {
+      html += '<p class="hub-sub">' + FB.t('hubOthers') + '</p><div class="hub-list">' +
+        others.map(function (r) {
+          var h = FB.TEAMS[r[0]], aw = FB.TEAMS[r[1]];
+          return '<div class="hub-row"><span>' + (S.lang === 'en' ? h.en : h.ar) + '</span>' +
+            '<b dir="ltr">' + ld(r[2]) + ' - ' + ld(r[3]) + '</b>' +
+            '<span>' + (S.lang === 'en' ? aw.en : aw.ar) + '</span></div>';
+        }).join('') + '</div>';
+    }
+    var nx = userFixture(league.round);
+    html += '<p class="hub-sub">' + FB.t('hubNext') + '</p>';
+    if (nx) {
+      var h2 = FB.TEAMS[nx[0]], a3 = FB.TEAMS[nx[1]];
+      var mineHome = h2.id === myId;
+      var opp = mineHome ? a3 : h2;
+      html += '<div class="hub-next"><b>' + (S.lang === 'en' ? opp.en : opp.ar) + '</b>' +
+        '<span>' + FB.t('matchday') + ' ' + ld(league.round + 1) + '</span></div>';
+    } else {
+      html += '<div class="hub-next"><b>' + FB.t('hubNoNext') + '</b></div>';
+    }
+    box.innerHTML = html;
   }
 
   function renderTable() {
@@ -956,8 +1000,10 @@
     $('btnToTable').hidden = !leagueMode;
     if (leagueMode) {
       var uh = !match || match.userHome !== false;
+      var playedRound = league.round;
       playLeagueRound(uh ? gh : ga, uh ? ga : gh);
       renderLeagueMini();
+      renderHub(playedRound);
       // the window opens between rounds, and the AI clubs come for your players
       if (FB.Market) FB.Market.afterRound(league.round);
       if (league.round >= league.fixtures.length) {
