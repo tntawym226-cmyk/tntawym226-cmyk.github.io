@@ -300,18 +300,14 @@
         out.push({ ar: real[i].ar, en: real[i].en, no: real[i].no || 0, pos: real[i].pos || '', bd: real[i].bd || '', real: true });
         continue;
       }
-      var a, b, key, guard = 0;
-      do {
-        a = Math.floor(rnd() * FIRST.length);
-        b = Math.floor(rnd() * LAST.length);
-        key = a + ':' + b;
-        guard++;
-      } while (used[key] && guard < 200);
-      used[key] = 1;
+      /* the source names the eleven; the places past it are filled by a man with
+         his position and no name, never by an invented name - a made-up player in
+         a real club's squad is the one thing a follower of this league will catch */
+      var fillPos = ['MF', 'FW', 'DF', 'GK', 'MF'];
       out.push({
-        ar: FIRST[a] + ' ' + LAST[b],
-        en: FIRST_EN[a] + ' ' + LAST_EN[b],
-        real: false
+        ar: '', en: '', no: 0,
+        pos: fillPos[(i - real.length) % fillPos.length],
+        real: false, blank: true
       });
     }
     return out;

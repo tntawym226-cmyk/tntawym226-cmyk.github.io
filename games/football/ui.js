@@ -947,7 +947,7 @@
        as one of the eleven, and the header says how many men finished the match */
     function lineupHTML(team) {
       var list = (res.lineups && res.lineups[team] || []);
-      function nm(pl) { return pl.name && pl.name[FB.lang] ? pl.name[FB.lang] : (pl.name && pl.name.ar) || ''; }
+      function nm(pl) { var n = pl.name && pl.name[FB.lang] ? pl.name[FB.lang] : (pl.name && pl.name.ar) || ''; return n || '\u2014'; }
       var on = list.filter(function (pl) { return !pl.off; }).map(function (pl) {
         return '<li><b dir="ltr">' + ld(pl.num) + '</b><span>' + nm(pl) + '</span>' +
           '<i class="rate" dir="ltr">' + ld(ratingOf(pl).toFixed(1)) + '</i></li>';
@@ -1184,7 +1184,10 @@
     document.addEventListener('fullscreenchange', function () { updateGate(); });
 
     paintComm();
-    function pname(p) { return p && p.name ? (p.name[FB.lang] || p.name.ar) : ''; }
+    function pname(p) {
+      var n = p && p.name ? (p.name[FB.lang] || p.name.ar) : '';
+      return n || '\u2014';
+    }
     /* the man who comes off for him: same role if there is one, else the tiredest */
     function tiredFor(b) {
       var mine = match.players.filter(function (p) { return p.team === match.userTeam && !p.isGK && !p.off; });
@@ -1289,6 +1292,7 @@
           el.className = 'subs-row';
           var nm = FB.lang === 'en' ? (pl.en || pl.ar) : (pl.ar || pl.en);
           var pos = pl.pos ? FB.t('mktPos' + pl.pos) : '';
+          if (!nm) nm = '\u2014';
           var isCap = caps[club.id] && caps[club.id] === pl.no;
           if (isCap) el.className += ' is-cap';
           el.innerHTML = '<span><b>' + (pl.no ? FB.dig(pl.no) + ' \u00b7 ' : '') + nm +
