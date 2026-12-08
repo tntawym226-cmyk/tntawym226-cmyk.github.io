@@ -406,6 +406,9 @@
     var boxes = [];
     for (i = 0; i < names.length; i++) {
       var it = names[i], w = g.measureText(it.t).width, ly = it.p.y - 4.05;
+      // a name that would land under the scoreboard is dropped, not stacked on top of it
+      var nameScreenY = (ly - cam.y) * scale + H / 2;
+      if (nameScreenY < 62) continue;
       var x0 = it.p.x - w / 2 - 0.15, x1 = it.p.x + w / 2 + 0.15;
       var y0 = ly - fs * 0.6, y1 = ly + fs * 0.6;
       var clash = false;
