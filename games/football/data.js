@@ -17,33 +17,28 @@
      str = 1..10, used by the AI and by simulated league results.
      --------------------------------------------------------------- */
   FB.TEAMS = [
-    { id: 'ahly',     ar: 'الأهلي',      en: 'Al Ahly',      sAr: 'الأهلي',    sEn: 'AHL', c1: '#C8102E', c2: '#FFFFFF', c3: '#7C0A1C', ink: '#FFFFFF', str: 10, form: '4-3-3' },
-    { id: 'zamalek',  ar: 'الزمالك',     en: 'Zamalek',      sAr: 'الزمالك',   sEn: 'ZAM', c1: '#F2F0EA', c2: '#C8102E', c3: '#CFCCC3', ink: '#1A1A1A', str: 9,  form: '4-2-3-1' },
-    { id: 'pyramids', ar: 'بيراميدز',    en: 'Pyramids FC',  sAr: 'بيراميدز',  sEn: 'PYR', c1: '#1E7FC2', c2: '#0B2E4F', c3: '#0B2E4F', ink: '#FFFFFF', str: 9,  form: '4-3-3' },
-    { id: 'ismaily',  ar: 'الإسماعيلي',  en: 'Ismaily',      sAr: 'الإسماعيلي',sEn: 'ISM', c1: '#F2C300', c2: '#141414', c3: '#B08C00', ink: '#1A1A1A', str: 7,  form: '4-4-2' },
-    { id: 'masry',    ar: 'المصري',      en: 'Al Masry',     sAr: 'المصري',    sEn: 'MAS', c1: '#0E7A4B', c2: '#FFFFFF', c3: '#095235', ink: '#FFFFFF', str: 7,  form: '4-4-2' },
-    { id: 'enppi',    ar: 'إنبي',        en: 'ENPPI',        sAr: 'إنبي',      sEn: 'ENP', c1: '#16365F', c2: '#E3A857', c3: '#0C1F38', ink: '#FFFFFF', str: 6,  form: '4-2-3-1' },
-    { id: 'ceramica', ar: 'سيراميكا',    en: 'Ceramica',     sAr: 'سيراميكا',  sEn: 'CER', c1: '#12B4C4', c2: '#FFFFFF', c3: '#0A7A86', ink: '#062A2E', str: 6,  form: '4-3-3' },
-    { id: 'ittihad',  ar: 'الاتحاد',     en: 'Al Ittihad',   sAr: 'الاتحاد',   sEn: 'ITT', c1: '#8CC63F', c2: '#1B2A1B', c3: '#5E8C24', ink: '#12200F', str: 5,  form: '3-5-2' },
-    { id: 'farco',    ar: 'فاركو',       en: 'Farco',        sAr: 'فاركو',     sEn: 'FAR', c1: '#F7941D', c2: '#141414', c3: '#B86A0C', ink: '#1A1206', str: 5,  form: '4-4-2' },
-    { id: 'bank',     ar: 'البنك الأهلي',en: 'National Bank',sAr: 'البنك',     sEn: 'NBE', c1: '#E4572E', c2: '#12263A', c3: '#A33A18', ink: '#FFFFFF', str: 5,  form: '4-4-2' }
+    { id: 'ahly',     ar: 'الأهلي',      en: 'Al Ahly',      sAr: 'الأهلي',    sEn: 'AHL', c1: '#C8102E', c2: '#FFFFFF', c3: '#7C0A1C', ink: '#FFFFFF', str: 10, form: '4-3-3' , div: 0 },
+    { id: 'zamalek',  ar: 'الزمالك',     en: 'Zamalek',      sAr: 'الزمالك',   sEn: 'ZAM', c1: '#F2F0EA', c2: '#C8102E', c3: '#CFCCC3', ink: '#1A1A1A', str: 9,  form: '4-2-3-1' , div: 0 },
+    { id: 'pyramids', ar: 'بيراميدز',    en: 'Pyramids FC',  sAr: 'بيراميدز',  sEn: 'PYR', c1: '#1E7FC2', c2: '#0B2E4F', c3: '#0B2E4F', ink: '#FFFFFF', str: 9,  form: '4-3-3' , div: 0 },
+    { id: 'ismaily',  ar: 'الإسماعيلي',  en: 'Ismaily',      sAr: 'الإسماعيلي',sEn: 'ISM', c1: '#F2C300', c2: '#141414', c3: '#B08C00', ink: '#1A1A1A', str: 7,  form: '4-4-2' , div: 0 },
+    { id: 'masry',    ar: 'المصري',      en: 'Al Masry',     sAr: 'المصري',    sEn: 'MAS', c1: '#0E7A4B', c2: '#FFFFFF', c3: '#095235', ink: '#FFFFFF', str: 7,  form: '4-4-2' , div: 0 },
+    { id: 'enppi',    ar: 'إنبي',        en: 'ENPPI',        sAr: 'إنبي',      sEn: 'ENP', c1: '#16365F', c2: '#E3A857', c3: '#0C1F38', ink: '#FFFFFF', str: 6,  form: '4-2-3-1' , div: 0 },
+    { id: 'ceramica', ar: 'سيراميكا',    en: 'Ceramica',     sAr: 'سيراميكا',  sEn: 'CER', c1: '#12B4C4', c2: '#FFFFFF', c3: '#0A7A86', ink: '#062A2E', str: 6,  form: '4-3-3' , div: 0 },
+    { id: 'ittihad',  ar: 'الاتحاد',     en: 'Al Ittihad',   sAr: 'الاتحاد',   sEn: 'ITT', c1: '#8CC63F', c2: '#1B2A1B', c3: '#5E8C24', ink: '#12200F', str: 5,  form: '3-5-2' , div: 0 },
+    { id: 'farco',    ar: 'فاركو',       en: 'Farco',        sAr: 'فاركو',     sEn: 'FAR', c1: '#F7941D', c2: '#141414', c3: '#B86A0C', ink: '#1A1206', str: 5,  form: '4-4-2' , div: 0 },
+    { id: 'bank',     ar: 'البنك الأهلي',en: 'National Bank',sAr: 'البنك',     sEn: 'NBE', c1: '#E4572E', c2: '#12263A', c3: '#A33A18', ink: '#FFFFFF', str: 5,  form: '4-4-2' , div: 0 },
+    { id: 'mokawloon', ar: 'المقاولون العرب', en: 'Al Mokawloon', sAr: 'المقاولون العرب', sEn: 'MOK', c1: '#F2C300', c2: '#141414', c3: '#B08C00', ink: '#1A1A1A', str: 6, form: '4-4-2' , div: 1 },
+    { id: 'asyut', ar: 'بترول أسيوط', en: 'Asyut Petroleum', sAr: 'بترول أسيوط', sEn: 'ASY', c1: '#1B5E20', c2: '#FFFFFF', c3: '#0E3A12', ink: '#FFFFFF', str: 4, form: '4-4-2' , div: 1 },
+    { id: 'gouna', ar: 'الجونة', en: 'El Gouna', sAr: 'الجونة', sEn: 'GOU', c1: '#0E4C92', c2: '#F2F0EA', c3: '#08305E', ink: '#FFFFFF', str: 5, form: '4-3-3' , div: 1 },
+    { id: 'mahalla', ar: 'غزل المحلة', en: 'Ghazl El Mahalla', sAr: 'غزل المحلة', sEn: 'MAH', c1: '#1E88A8', c2: '#FFFFFF', c3: '#12606F', ink: '#06232A', str: 4, form: '4-4-2' , div: 1 },
+    { id: 'modern', ar: 'مودرن سبورت', en: 'Modern Sport', sAr: 'مودرن سبورت', sEn: 'MOD', c1: '#7B1FA2', c2: '#FFFFFF', c3: '#4A1263', ink: '#FFFFFF', str: 5, form: '4-2-3-1' , div: 1 },
+    { id: 'degla', ar: 'وادي دجلة', en: 'Wadi Degla', sAr: 'وادي دجلة', sEn: 'DEG', c1: '#F9A825', c2: '#141414', c3: '#B87A12', ink: '#1A1206', str: 4, form: '4-3-3' , div: 1 },
+    { id: 'qanah', ar: 'القناة', en: 'El Qanah', sAr: 'القناة', sEn: 'QAN', c1: '#C62828', c2: '#FFFFFF', c3: '#8E1B1B', ink: '#FFFFFF', str: 4, form: '4-4-2' , div: 1 },
+    { id: 'abouqir', ar: 'أبو قير للأسمدة', en: 'Abou Qir', sAr: 'أبو قير للأسمدة', sEn: 'ABQ', c1: '#2E7D32', c2: '#FFFFFF', c3: '#1B4E1F', ink: '#FFFFFF', str: 3, form: '4-4-2' , div: 1 },
+    { id: 'geish', ar: 'طلائع الجيش', en: 'Tala\'ea El Gaish', sAr: 'طلائع الجيش', sEn: 'GAI', c1: '#455A64', c2: '#FFFFFF', c3: '#2B3A42', ink: '#FFFFFF', str: 5, form: '4-2-3-1' , div: 1 },
+    { id: 'smouha', ar: 'سموحة', en: 'Smouha', sAr: 'سموحة', sEn: 'SMO', c1: '#1565C0', c2: '#FFFFFF', c3: '#0D3F7A', ink: '#FFFFFF', str: 6, form: '4-3-3' , div: 1 },
   ];
 
-  /* Second division: the ten other clubs of the 2026-27 Egyptian Premier League.
-     Their squads are sourced like the first ten (see dev/div2-sourced.json); the
-     strengths are the game's own, the same way the first ten are. */
-  FB.TEAMS_D2 = [
-    { id: 'mokawloon', ar: 'المقاولون العرب', en: 'Al Mokawloon', sAr: 'المقاولون العرب', sEn: 'MOK', c1: '#F2C300', c2: '#141414', c3: '#B08C00', ink: '#1A1A1A', str: 6, form: '4-4-2' },
-    { id: 'asyut', ar: 'بترول أسيوط', en: 'Asyut Petroleum', sAr: 'بترول أسيوط', sEn: 'ASY', c1: '#1B5E20', c2: '#FFFFFF', c3: '#0E3A12', ink: '#FFFFFF', str: 4, form: '4-4-2' },
-    { id: 'gouna', ar: 'الجونة', en: 'El Gouna', sAr: 'الجونة', sEn: 'GOU', c1: '#0E4C92', c2: '#F2F0EA', c3: '#08305E', ink: '#FFFFFF', str: 5, form: '4-3-3' },
-    { id: 'mahalla', ar: 'غزل المحلة', en: 'Ghazl El Mahalla', sAr: 'غزل المحلة', sEn: 'MAH', c1: '#1E88A8', c2: '#FFFFFF', c3: '#12606F', ink: '#06232A', str: 4, form: '4-4-2' },
-    { id: 'modern', ar: 'مودرن سبورت', en: 'Modern Sport', sAr: 'مودرن سبورت', sEn: 'MOD', c1: '#7B1FA2', c2: '#FFFFFF', c3: '#4A1263', ink: '#FFFFFF', str: 5, form: '4-2-3-1' },
-    { id: 'degla', ar: 'وادي دجلة', en: 'Wadi Degla', sAr: 'وادي دجلة', sEn: 'DEG', c1: '#F9A825', c2: '#141414', c3: '#B87A12', ink: '#1A1206', str: 4, form: '4-3-3' },
-    { id: 'qanah', ar: 'القناة', en: 'El Qanah', sAr: 'القناة', sEn: 'QAN', c1: '#C62828', c2: '#FFFFFF', c3: '#8E1B1B', ink: '#FFFFFF', str: 4, form: '4-4-2' },
-    { id: 'abouqir', ar: 'أبو قير للأسمدة', en: 'Abou Qir', sAr: 'أبو قير للأسمدة', sEn: 'ABQ', c1: '#2E7D32', c2: '#FFFFFF', c3: '#1B4E1F', ink: '#FFFFFF', str: 3, form: '4-4-2' },
-    { id: 'geish', ar: 'طلائع الجيش', en: 'Tala\'ea El Gaish', sAr: 'طلائع الجيش', sEn: 'GAI', c1: '#455A64', c2: '#FFFFFF', c3: '#2B3A42', ink: '#FFFFFF', str: 5, form: '4-2-3-1' },
-    { id: 'smouha', ar: 'سموحة', en: 'Smouha', sAr: 'سموحة', sEn: 'SMO', c1: '#1565C0', c2: '#FFFFFF', c3: '#0D3F7A', ink: '#FFFFFF', str: 6, form: '4-3-3' }
-  ];
 
   /* ---------------------------------------------------------------
      Club badges: drawn by us, never traced or copied. Each one keeps the

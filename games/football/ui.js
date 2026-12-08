@@ -30,6 +30,14 @@
       var raw = localStorage.getItem('fbd-league-v1');
       if (raw) league = JSON.parse(raw);
     } catch (e) { league = null; }
+    if (league && league.divs) applyDivFlags(league.divs);
+    if (league && !league.fixtures2) {           // a save from before the two divisions
+      var oids = divIdx((league.div || 0) ? 0 : 1);
+      league.div = league.div || 0;
+      league.table2 = newTable(oids);
+      league.fixtures2 = makeFixtures(oids);
+      league.results2 = [];
+    }
   }
   function saveLeague() {
     try { localStorage.setItem('fbd-league-v1', JSON.stringify(league)); } catch (e) {}
@@ -123,9 +131,8 @@
   }
 
   /* ---------------- league ---------------- */
-  function makeFixtures(n) {
-    var ids = [], i;
-    for (i = 0; i < n; i++) ids.push(i);
+  function makeFixtures(list) {
+    var ids = list.slice(), i, n = ids.length;
     var rounds = [];
     for (var r = 0; r < n - 1; r++) {
       var pairs = [];
@@ -138,23 +145,65 @@
     }
     return rounds;
   }
+  /* the two divisions share one club list, so a club's index is stable and a
+     promotion only flips its div flag */
+  function divIdx(d) {
+    var out = [];
+    FB.TEAMS.forEach(function (t, i) { if ((t.div || 0) === d) out.push(i); });
+    return out;
+  }
+  function newTable(ids) {
+    var t = {};
+    ids.forEach(function (i) { t[FB.TEAMS[i].id] = { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0 }; });
+    return t;
+  }
   function newLeague(team) {
-    var table = {};
-    FB.TEAMS.forEach(function (t) { table[t.id] = { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0 }; });
-    league = { season: 1, team: team, round: 0, table: table, fixtures: makeFixtures(FB.TEAMS.length) };
+    var flags = null;
+    if (league && league.table && league.round >= league.fixtures.length) { applyPromotion(); flags = league.divs; }
+    var div = FB.TEAMS[team].div || 0, other = div ? 0 : 1;
+    var ids = divIdx(div), oids = divIdx(other);
+    league = {
+      season: league && league.season ? league.season + 1 : 1,
+      team: team, div: div, round: 0,
+      table: newTable(ids), fixtures: makeFixtures(ids),
+      table2: newTable(oids), fixtures2: makeFixtures(oids),
+      results: [], results2: []
+    };
+    if (flags) { league.divs = flags; applyDivFlags(flags); }
     saveLeague();
   }
-  function tableRows() {
-    return FB.TEAMS.map(function (t) {
-      var r = league.table[t.id];
+  /* the bottom two of the top flight swap with the top two of the second */
+  function applyPromotion() {
+    var t1 = league.div ? league.table2 : league.table;
+    var t2 = league.div ? league.table : league.table2;
+    var down = tableRows(t1, divIdx(0)).slice(-2).map(function (x) { return x.t; });
+    var up = tableRows(t2, divIdx(1)).slice(0, 2).map(function (x) { return x.t; });
+    down.forEach(function (t) { t.div = 1; });
+    up.forEach(function (t) { t.div = 0; });
+    var flags = {};
+    FB.TEAMS.forEach(function (t) { flags[t.id] = t.div || 0; });
+    league.divs = flags;
+    league.lastSwap = {
+      up: up.map(function (t) { return t.id; }),
+      down: down.map(function (t) { return t.id; })
+    };
+  }
+  function applyDivFlags(flags) {
+    FB.TEAMS.forEach(function (t) { if (flags[t.id] != null) t.div = flags[t.id]; });
+  }
+  function tableRows(tbl, ids) {
+    tbl = tbl || league.table;
+    ids = ids || divIdx(league.div || 0);
+    return ids.map(function (i) {
+      var t = FB.TEAMS[i], r = tbl[t.id] || { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0 };
       return { t: t, r: r, pts: r.w * 3 + r.d, gd: r.gf - r.ga };
     }).sort(function (a, b) {
-      return b.pts - a.pts || b.gd - a.gd || b.r.gf - a.r.gf ||
-        (FB.TEAMS.indexOf(a.t) - FB.TEAMS.indexOf(b.t));
+      return b.pts - a.pts || b.gd - a.gd || b.r.gf - a.r.gf || (a.t.div - b.t.div);
     });
   }
-  function recordResult(home, away, gh, ga) {
-    var a = league.table[FB.TEAMS[home].id], b = league.table[FB.TEAMS[away].id];
+  function recordResult(home, away, gh, ga, tbl) {
+    tbl = tbl || league.table;
+    var a = tbl[FB.TEAMS[home].id], b = tbl[FB.TEAMS[away].id];
     a.p++; b.p++; a.gf += gh; a.ga += ga; b.gf += ga; b.ga += gh;
     if (gh > ga) { a.w++; b.l++; } else if (gh < ga) { b.w++; a.l++; } else { a.d++; b.d++; }
   }
@@ -187,6 +236,13 @@
       if (!league.results) league.results = [];
       if (!league.results[league.round]) league.results[league.round] = [];
       league.results[league.round].push([p[0], p[1], sh, sa]);
+    }
+    var opairs = league.fixtures2[league.round] || [];
+    for (var j = 0; j < opairs.length; j++) {
+      var q = opairs[j], sm2 = simMatch(q[0], q[1]);
+      recordResult(q[0], q[1], sm2[0], sm2[1], league.table2);
+      if (!league.results2[league.round]) league.results2[league.round] = [];
+      league.results2[league.round].push([q[0], q[1], sm2[0], sm2[1]]);
     }
     league.round++;
     saveLeague();
@@ -407,8 +463,14 @@
         '<td>' + row.r.gf + '</td><td>' + row.r.ga + '</td><td class="pts">' + row.pts + '</td>';
       body.appendChild(tr);
     });
+    var rows = tableRows();
+    body.querySelectorAll('tr').forEach(function (tr, i) {
+      if (i < 2) tr.classList.add('is-up');
+      if (i >= rows.length - 2) tr.classList.add('is-down');
+    });
     $('seasonNote').textContent = FB.t('matchday') + ' ' + Math.min(league.round + 1, league.fixtures.length);
-    $('tableNote').textContent = FB.t('tableNote');
+    $('tableNote').textContent = (S.lang === 'en' ? 'Division ' + (league.div ? 2 : 1)
+      : 'القسم ' + FB.dig(league.div ? 2 : 1)) + ' · ' + FB.t('tableNote');
   }
 
   /* ---------------- screens ---------------- */
@@ -1467,6 +1529,13 @@
     } catch (e) {}
     try { var l = localStorage.getItem('fbd-lang'); if (l === 'en' || l === 'ar') S.lang = l; } catch (e) {}
     loadLeague();
+    if (location.search.indexOf('debug') >= 0) {
+      FB.dbg = {
+        get league() { return league; },
+        newLeague: newLeague, tableRows: tableRows, playRound: playLeagueRound,
+        divIdx: divIdx, flags: function () { return FB.TEAMS.map(function (t) { return t.id + ':' + (t.div || 0); }); }
+      };
+    }
     loadComps();
     applyLang();
     buildTeams();
