@@ -271,14 +271,23 @@
     }
     // head: face shows when looking down the pitch, hair when looking away
     var hx = cd * 0.07, hy = -2.5 + sd * 0.05;
+    // neck, so the head sits on the shoulders instead of floating above the shirt
+    rr(g, hx - 0.17, hy + 0.2, 0.34, 0.34, 0.12); g.fillStyle = skin; g.fill();
     g.beginPath(); g.arc(hx, hy, 0.37, 0, TAU); g.fillStyle = skin; g.fill();
     g.lineWidth = 0.05; g.strokeStyle = 'rgba(0,0,0,.35)'; g.stroke();
+    // ears, the cheapest cue that says "head" and not "dot"
+    g.fillStyle = skin;
+    g.beginPath(); g.arc(hx - 0.35, hy + 0.04, 0.11, 0, TAU); g.fill();
+    g.beginPath(); g.arc(hx + 0.35, hy + 0.04, 0.11, 0, TAU); g.fill();
     g.fillStyle = HAIR;
     g.beginPath();
     if (sd < -0.35) { g.arc(hx, hy, 0.39, 0, TAU); }
     else if (sd > 0.35) { g.arc(hx, hy - 0.04, 0.39, Math.PI * 1.02, Math.PI * 1.98); g.closePath(); }
     else { g.arc(hx - cd * 0.1, hy - 0.02, 0.38, cd > 0 ? Math.PI * 0.5 : -Math.PI * 0.5, cd > 0 ? Math.PI * 1.5 : Math.PI * 0.5); g.closePath(); }
     g.fill();
+    // a rim of light across the crown, so the hair reads as a rounded head in the phone's small pixels
+    g.beginPath(); g.arc(hx, hy, 0.34, Math.PI * 1.05, Math.PI * 1.75);
+    g.lineWidth = 0.09; g.strokeStyle = 'rgba(255,255,255,.16)'; g.stroke();
     g.restore();
   }
 
@@ -381,7 +390,7 @@
     names.sort(function (a, b) { return a.pr - b.pr; });
     var boxes = [];
     for (i = 0; i < names.length; i++) {
-      var it = names[i], w = g.measureText(it.t).width, ly = it.p.y - 3.35;
+      var it = names[i], w = g.measureText(it.t).width, ly = it.p.y - 3.6;
       var x0 = it.p.x - w / 2 - 0.15, x1 = it.p.x + w / 2 + 0.15;
       var y0 = ly - fs * 0.6, y1 = ly + fs * 0.6;
       var clash = false;
@@ -398,7 +407,7 @@
       g.fillText(it.t, it.p.x, ly);
     }
 
-    var by = b.y - z * 0.55;
+    var by = b.y - z * 0.35;
     g.beginPath(); g.arc(b.x, by, 0.46, 0, TAU);
     g.fillStyle = '#F8F6F0'; g.fill();
     g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 0.08; g.stroke();

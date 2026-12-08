@@ -212,7 +212,7 @@
         var rp = m.players[r];
         if (m.restart && rp === m.restart.player) {
           // he waits over the ball instead of wandering off it
-          rp.x = m.ball.x; rp.y = m.ball.y; rp.vx = rp.vy = 0;
+          rp.x = m.ball.x; rp.y = m.ball.y - (rp.attackY || 0) * 0.55; rp.vx = rp.vy = 0;
           continue;
         }
         aiMove(m, rp, dt, 0.6);
@@ -1554,7 +1554,7 @@
       var inward = type === 'throwIn' ? -Math.sign(m.ball.x || 1) : 0;
       if (type === 'freeKick') {
         // standing on it, not beside it: the ball and the taker are the same spot
-        best.x = m.ball.x; best.y = m.ball.y;
+        best.x = m.ball.x; best.y = m.ball.y - (best.attackY || 0) * 0.55;
       } else {
         best.x = m.ball.x + inward * 0.9;
         best.y = m.ball.y + (type === 'goalKick' ? best.attackY * 1.4 : (Math.random() < 0.5 ? -0.4 : 0.4));
@@ -1562,6 +1562,8 @@
       best.vx = best.vy = 0;
       best.touchLock = 0;
       m.restart = { type: type, team: team, player: best };
+      // the guide belongs to the taker and nobody else, so no second player owns the aim line
+      if (m.human && team === m.userTeam) { m.ctrl = best; m.ctrlLock = 0.5; m.charge = 0; }
     }
     // a free kick near goal gets a wall
     if (type === 'freeKick') {
