@@ -9,7 +9,7 @@
   var BUDGET0 = 30;              /* default budget for every club, million EGP */
   var BASE_N = 16, MIN_SQ = 13, MAX_SQ = 22;
   var origSquad = FB.squad;
-  var st = null, tab = 'buy', filterClub = '', sheet = null;
+  var st = null, tab = 'buy', filterClub = '', sheet = null, q = '', posF = '';
 
   function r2(n) { return Math.round(n * 10) / 10; }
   function ageOf(bd) {
@@ -320,23 +320,48 @@
         '<button type="button" data-tab="offers" class="' + (tab === 'offers' ? 'is-on' : '') + '">' + t('mktOffersTab') +
         (oc ? ' <span class="mkt-cnt">' + oc + '</span>' : '') + '</button>';
     }
+    renderTools();
+    renderList();
+  }
+
+  function renderTools() {
+    var box = document.getElementById('mktTools');
+    if (!box) return;
+    if (tab !== 'buy') { box.innerHTML = ''; return; }
+    var opts = '<option value="">' + t('mktAll') + '</option>';
+    allClubs().forEach(function (c) {
+      if (c.id === myId()) return;
+      opts += '<option value="' + c.id + '"' + (filterClub === c.id ? ' selected' : '') + '>' +
+        (FB.lang === 'en' ? (c.en || c.ar) : (c.ar || c.en)) + '</option>';
+    });
+    var chips = [['', t('mktAllPos')], ['GK', t('mktPosGK')], ['DF', t('mktPosDF')], ['MF', t('mktPosMF')], ['FW', t('mktPosFW')]];
+    box.innerHTML = '<div class="mkt-tools-row"><input id="mktQ" type="search" value="' + esc(q) + '" placeholder="' + t('mktSearch') + '">' +
+      '<select id="mktClub">' + opts + '</select></div>' +
+      '<div class="mkt-chips">' + chips.map(function (c) {
+        return '<button type="button" data-posf="' + c[0] + '" class="' + (posF === c[0] ? 'is-on' : '') + '">' + c[1] + '</button>';
+      }).join('') + '</div>';
+  }
+
+  function renderList() {
     var list = document.getElementById('mktList');
     if (!list) return;
     var html = '';
     if (tab === 'buy') {
-      var opts = '<option value="">' + t('mktAll') + '</option>';
-      allClubs().forEach(function (c) {
-        if (c.id === myId()) return;
-        opts += '<option value="' + c.id + '"' + (filterClub === c.id ? ' selected' : '') + '>' +
-          (FB.lang === 'en' ? c.en : c.ar) + '</option>';
-      });
-      html += '<div class="mkt-filter"><select id="mktClub">' + opts + '</select></div>';
+      var needle = q.trim().toLowerCase(), shown = 0;
       var cs = allClubs();
       for (var i = 0; i < cs.length; i++) {
         if (cs[i].id === myId()) continue;
         if (filterClub && cs[i].id !== filterClub) continue;
-        roster(cs[i]).forEach(function (p) { html += rowBuy({ p: p, cid: cs[i].id }); });
+        var r = roster(cs[i]);
+        for (var j = 0; j < r.length && shown < 80; j++) {
+          var p = r[j];
+          if (posF && p.pos !== posF) continue;
+          if (needle && (nameOf(p) + ' ' + (p.name.en || '') + ' ' + clubName(cs[i].id)).toLowerCase().indexOf(needle) < 0) continue;
+          html += rowBuy({ p: p, cid: cs[i].id });
+          shown++;
+        }
       }
+      if (!shown) html = '<p class="mkt-empty">' + t('mktNoHit') + '</p>';
     } else if (tab === 'squad') {
       var myClub = FB.TEAMS[myIdx()];
       html += '<div class="mkt-sqhead">' + (FB.badgeSVG ? FB.badgeSVG(myClub, 22) : '') +
@@ -421,11 +446,12 @@
     var scr = document.getElementById('s-market');
     if (!scr) return;
     scr.addEventListener('click', function (e) {
-      var el = e.target.closest ? e.target.closest('[data-tab],[data-offer],[data-list],[data-accept],[data-reject],[data-step],[data-bid],[data-pay],[data-close],#btnCloseMarket,#btnCloseWindow') : null;
+      var el = e.target.closest ? e.target.closest('[data-tab],[data-posf],[data-offer],[data-list],[data-accept],[data-reject],[data-step],[data-bid],[data-pay],[data-close],#btnCloseMarket,#btnCloseWindow') : null;
       if (!el) return;
       if (el.id === 'btnCloseMarket') { sheet = null; drawSheet(); if (FB.show) FB.show('s-league'); return; }
       if (el.id === 'btnCloseWindow') { closeWindow(); return; }
       if (el.hasAttribute('data-tab')) { tab = el.getAttribute('data-tab'); render(); return; }
+      if (el.hasAttribute('data-posf')) { posF = el.getAttribute('data-posf'); renderTools(); renderList(); return; }
       if (el.hasAttribute('data-offer')) { openSheet(el.getAttribute('data-offer')); return; }
       if (el.hasAttribute('data-list')) { toggleList(el.getAttribute('data-list')); render(); return; }
       if (el.hasAttribute('data-accept')) { if (sellTo(el.getAttribute('data-accept'))) render(); return; }
@@ -441,7 +467,10 @@
       if (el.hasAttribute('data-pay')) { submitBid(parseFloat(el.getAttribute('data-pay'))); return; }
     });
     scr.addEventListener('change', function (e) {
-      if (e.target.id === 'mktClub') { filterClub = e.target.value; render(); }
+      if (e.target.id === 'mktClub') { filterClub = e.target.value; renderList(); }
+    });
+    scr.addEventListener('input', function (e) {
+      if (e.target.id === 'mktQ') { q = e.target.value; renderList(); }
     });
   }
 

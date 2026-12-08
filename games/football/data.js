@@ -568,7 +568,7 @@
       mktNoOffers: 'مفيش عروض دلوقتي. العروض بتوصل بين جولات الدوري.',
       mktNoMoney: 'الميزانية مش كفاية', mktFull: 'قايمة الفريق مليانة',
       mktBidLbl: 'عرض', mktValueLbl: 'قيمة', mktWages: 'أجور/جولة', mktNews: 'أخبار السوق', mktMillion: 'مليون', mktThousand: 'ألف', mktWeek: 'أسبوع', mktYear: 'سنة',
-      mktAll: 'كل الأندية', mktCloseWindow: 'اقفل النافذة', mktMarketBtn: 'السوق',
+      mktAll: 'كل الأندية', mktAllPos: 'كل المراكز', mktSearch: 'دور على لاعب', mktNoHit: 'مفيش لاعب بالاسم ده', mktCloseWindow: 'اقفل النافذة', mktMarketBtn: 'السوق',
       mktPosGK: 'حراسة', mktPosDF: 'دفاع', mktPosMF: 'وسط', mktPosFW: 'هجوم',
 
       lineups: 'التشكيل',
@@ -797,7 +797,7 @@
       mktNoOffers: 'No offers right now. Offers arrive between league rounds.',
       mktNoMoney: 'Not enough budget', mktFull: 'Squad is full',
       mktBidLbl: 'bid', mktValueLbl: 'value', mktWages: 'Wages/round', mktNews: 'Market news', mktMillion: 'M', mktThousand: 'k', mktWeek: 'week', mktYear: 'y',
-      mktAll: 'All clubs', mktCloseWindow: 'Close window', mktMarketBtn: 'Market',
+      mktAll: 'All clubs', mktAllPos: 'All positions', mktSearch: 'Search a player', mktNoHit: 'No player by that name', mktCloseWindow: 'Close window', mktMarketBtn: 'Market',
       mktPosGK: 'GK', mktPosDF: 'DF', mktPosMF: 'MF', mktPosFW: 'FW',
 
       lineups: 'Line-ups',
