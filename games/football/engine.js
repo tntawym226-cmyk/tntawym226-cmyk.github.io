@@ -421,7 +421,9 @@
     var lineups = [[], []];
     for (var li = 0; li < m.players.length; li++) {
       var lp = m.players[li];
-      lineups[lp.team].push({ num: lp.num, name: lp.name, role: lp.role, off: !!lp.off, card: lp.off ? 'red' : null });
+      // item 11: what each man did, so the full-time screen can rate him and pick a man of the match
+      lineups[lp.team].push({ num: lp.num, name: lp.name, role: lp.role, off: !!lp.off, card: lp.off ? 'red' : null,
+        g: lp.nGoal || 0, sh: lp.nShot || 0, pa: lp.nPass || 0, tk: lp.nTackle || 0, sv: lp.nSave || 0 });
     }
     lineups[0].sort(function (a, b) { return a.num - b.num; });
     lineups[1].sort(function (a, b) { return a.num - b.num; });
@@ -925,6 +927,7 @@
       var skill = m.diff.gk;
       if (Math.random() < 0.22 + skill * 0.40) {
         m.stats.saves[best.team]++;
+        if (best.player) best.player.nSave = (best.player.nSave || 0) + 1;
         m.onEvent('save', { team: best.team, player: best });
         if (FB.Audio && FB.Audio.crowdSwell) FB.Audio.crowdSwell(0.35);
         if (!shot.counted) { m.stats.onTarget[shot.team]++; shot.counted = true; }
@@ -1003,6 +1006,7 @@
       spd = 12 + rand(0, 6) + Math.min(6, speed * 0.15);
       loft = 0.5;
       m.stats.shots[p.team]++;
+      p.nShot = (p.nShot || 0) + 1;
       m.ball.shotInfo = { team: p.team, atGoal: true, counted: false, by: p, from: { x: m.ball.x, y: m.ball.y } };
       if (FB.Audio && FB.Audio.crowdSwell) FB.Audio.crowdSwell(0.4);
     } else {
@@ -1099,6 +1103,7 @@
     m.passTo = q;
     m.passT = 1.6;
     m.stats.passes[p.team]++;
+    p.nPass = (p.nPass || 0) + 1;
     if (through) m.stats.through[p.team]++;
     if (q.team === p.team && isOffside(m, p, q)) m.offsideFlag = q;
   }
@@ -1208,6 +1213,7 @@
     p.vy = Math.sin(p.dir) * 8.6;
     p.stamina = Math.max(0, p.stamina - 0.07);
     m.stats.tackles[p.team]++;
+    p.nTackle = (p.nTackle || 0) + 1;
     puff(m, p.x, p.y, 6);
     if (FB.Audio) FB.Audio.slide();
   }
@@ -2146,6 +2152,7 @@
       else if (m.ball.lastShot && m.ball.lastShot.team === team) scorer = m.ball.lastShot;
     }
     var sName = scorer ? (scorer.name && scorer.name[FB.lang] ? scorer.name[FB.lang] : (scorer.name && scorer.name.ar) || '') : '';
+    if (scorer && scorer.team === team) scorer.nGoal = (scorer.nGoal || 0) + 1;
     m.scorers.push({
       team: team,
       name: sName,

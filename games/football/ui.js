@@ -905,7 +905,8 @@
       var list = (res.lineups && res.lineups[team] || []);
       function nm(pl) { return pl.name && pl.name[FB.lang] ? pl.name[FB.lang] : (pl.name && pl.name.ar) || ''; }
       var on = list.filter(function (pl) { return !pl.off; }).map(function (pl) {
-        return '<li><b dir="ltr">' + ld(pl.num) + '</b><span>' + nm(pl) + '</span></li>';
+        return '<li><b dir="ltr">' + ld(pl.num) + '</b><span>' + nm(pl) + '</span>' +
+          '<i class="rate" dir="ltr">' + ld(ratingOf(pl).toFixed(1)) + '</i></li>';
       }).join('');
       var gone = list.filter(function (pl) { return pl.off; }).map(function (pl) {
         return '<li class="sent-off"><i class="card-red" aria-hidden="true"></i><b dir="ltr">' + ld(pl.num) + '</b><span>' + nm(pl) + '</span></li>';
@@ -922,6 +923,34 @@
       '<div><h4>' + teamName(1) + menTag(1) + '</h4><ul>' + lineupHTML(1) + '</ul></div>';
 
     $('resStats').innerHTML = statsHTML(st);
+
+    /* item 11: the man of the match and a rating for every player, from what he actually did */
+    function ratingOf(pl) {
+      var r = 6.0 + (pl.g || 0) * 1.1 + (pl.sh || 0) * 0.12 + (pl.sv || 0) * 0.22 +
+              (pl.tk || 0) * 0.16 + (pl.pa || 0) * 0.02 - (pl.off ? 0.8 : 0);
+      return Math.max(4, Math.min(10, r));
+    }
+    var rated = [];
+    [0, 1].forEach(function (t) {
+      (res.lineups && res.lineups[t] || []).forEach(function (pl) { pl._t = t; pl._r = ratingOf(pl); rated.push(pl); });
+    });
+    rated.sort(function (a, b) {
+      if (Math.abs(b._r - a._r) > 0.001) return b._r - a._r;
+      return a._t - b._t;   // a tie goes to the home side
+    });
+    var motm = rated[0];
+    function nm2(pl) { return pl.name && pl.name[FB.lang] ? pl.name[FB.lang] : (pl.name && pl.name.ar) || ''; }
+    if (motm && $('resMotm')) {
+      var cells = [[FB.t('goals'), motm.g || 0], [FB.t('statShots'), motm.sh || 0],
+                   [FB.t('statPasses'), motm.pa || 0], [FB.t('statTackles'), motm.tk || 0]];
+      if (motm.sv) cells.push([FB.t('statSaves'), motm.sv]);
+      $('resMotm').innerHTML = '<p class="mini-title">' + FB.t('motm') + '</p>' +
+        '<div class="motm"><div class="motm-who"><b dir="ltr">' + ld(motm.num) + '</b><span>' + nm2(motm) + '</span>' +
+        '<small>' + teamName(motm._t) + '</small></div>' +
+        '<div class="motm-nums">' + cells.map(function (c) {
+          return '<i><b dir="ltr">' + ld(c[1]) + '</b>' + c[0] + '</i>';
+        }).join('') + '<i class="motm-rating"><b dir="ltr">' + ld(motm._r.toFixed(1)) + '</b>' + FB.t('rating') + '</i></div></div>';
+    }
 
     var leagueMode = S.mode === 'league' && league;
     $('btnToTable').hidden = !leagueMode;
