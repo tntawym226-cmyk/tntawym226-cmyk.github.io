@@ -234,6 +234,8 @@
     var lx = -0.2, rx = 0.2;
     var fx1 = lx + cd * sw, fy1 = -lift + sd * sw * 0.55;
     var fx2 = rx - cd * sw, fy2 = -lift2 - sd * sw * 0.55;
+    limb(g, lx, -1.0, fx1, fy1 - 0.1, 0.46, 'rgba(0,0,0,.45)');
+    limb(g, rx, -1.0, fx2, fy2 - 0.1, 0.46, 'rgba(0,0,0,.45)');
     limb(g, lx, -1.0, fx1, fy1 - 0.1, 0.37, skin);
     limb(g, rx, -1.0, fx2, fy2 - 0.1, 0.37, skin);
     limb(g, fx1, fy1 - 0.5, fx1 - cd * 0.1 * amp, fy1 - 0.1, 0.42, sock);
@@ -249,6 +251,8 @@
     // arms swing opposite to the legs
     var asw = -Math.sin(ph) * 0.5 * amp;
     var armCol = p.isGK ? p.c1 : skin;
+    limb(g, -0.5, -1.95, -0.62 + cd * asw, -1.18 + sd * asw * 0.4, 0.4, 'rgba(0,0,0,.4)');
+    limb(g, 0.5, -1.95, 0.62 - cd * asw, -1.18 - sd * asw * 0.4, 0.4, 'rgba(0,0,0,.4)');
     limb(g, -0.5, -1.95, -0.62 + cd * asw, -1.18 + sd * asw * 0.4, 0.31, armCol);
     limb(g, 0.5, -1.95, 0.62 - cd * asw, -1.18 - sd * asw * 0.4, 0.31, armCol);
     g.fillStyle = p.isGK ? '#F2C300' : skin;
@@ -256,6 +260,13 @@
     g.beginPath(); g.arc(0.62 - cd * asw, -1.12 - sd * asw * 0.4, 0.15, 0, TAU); g.fill();
     // torso with a trim stripe
     rr(g, -0.58, -2.12, 1.16, 1.0, 0.3); g.fillStyle = p.c1; g.fill();
+    g.save(); rr(g, -0.58, -2.12, 1.16, 1.0, 0.3); g.clip();
+    var sh = g.createLinearGradient(-0.58, -2.12, 0.58, -1.12);
+    sh.addColorStop(0, 'rgba(255,255,255,.18)');
+    sh.addColorStop(0.55, 'rgba(255,255,255,0)');
+    sh.addColorStop(1, 'rgba(0,0,0,.22)');
+    g.fillStyle = sh; g.fillRect(-0.58, -2.12, 1.16, 1.0);
+    g.restore();
     g.lineWidth = 0.07; g.strokeStyle = 'rgba(0,0,0,.42)'; g.stroke();
     // short sleeves over the shoulders, so the shirt reads as a shirt and not a barrel
     rr(g, -0.78, -2.14, 0.34, 0.46, 0.17); g.fillStyle = p.c1; g.fill(); g.stroke();
