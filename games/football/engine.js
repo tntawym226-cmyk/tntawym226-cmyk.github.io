@@ -392,7 +392,11 @@
     possessionStep(m, dt);
     checkRules(m, dt);
 
+    /* possession is a share of the time in play, not a share of the moments someone happened to
+       be holding the ball: a loose ball still belongs to the side that last touched it, so the
+       two counts always add up to the match and a clean 100 to 0 cannot come from dropped frames */
     if (m.poss >= 0) m.stats.possFrames[m.poss] += dt;
+    else if (m.ball.lastTeam === 0 || m.ball.lastTeam === 1) m.stats.possFrames[m.ball.lastTeam] += dt;
   };
 
   function endHalf(m) {
