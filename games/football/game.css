@@ -881,3 +881,6 @@ button.mkt-row:active { transform: scale(.995); }
 .div-head { margin: 6px 14px 2px; font-size: 15px; font-weight: 700; letter-spacing: .01em; color: #F2F0EA; }
 .table tbody tr.is-up > td:first-child { border-inline-start: 3px solid #4ADE80; }
 .table tbody tr.is-down > td:first-child { border-inline-start: 3px solid #F87171; }
+
+/* the two ends of the table explained right under it, not down in the fine print */
+.zone-legend { margin: 8px 14px 0; font-size: 12.5px; font-weight: 600; color: #C8C3B8; }

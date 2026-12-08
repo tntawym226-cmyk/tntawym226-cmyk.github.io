@@ -486,7 +486,8 @@
     var legend = S.lang === 'en'
       ? (league.div ? 'Green: promoted · Red: bottom two' : 'Green: top two · Red: relegated')
       : (league.div ? 'الأخضر: تصعيد · الأحمر: آخر موضعين' : 'الأخضر: أول موضعين · الأحمر: هبوط');
-    $('tableNote').textContent = legend + ' · ' + FB.t('tableNote');
+    if ($('zoneLegend')) $('zoneLegend').textContent = legend;
+    $('tableNote').textContent = FB.t('tableNote');
   }
 
   /* ---------------- screens ---------------- */
