@@ -124,7 +124,7 @@
       { no: 22, ar: 'إمام عاشور', en: 'Emam Ashour', pos: 'MF', bd: '1998-02-20' },
       { no: 8, ar: 'أحمد رضا', en: 'Ahmed Reda Hashem', pos: 'MF', bd: '2000-02-19' },
       { no: 14, ar: 'حسين الشحات', en: 'Hussein El Shahat', pos: 'FW', bd: '1992-06-21' },
-      { no: 10, ar: 'منصف بكرار', en: 'Monsef Bakrar', pos: 'FW', bd: '2001-01-13' },
+      { no: 10, ar: 'منصف بقرار', en: 'Monsef Bakrar', pos: 'FW', bd: '2001-01-13' },
       { no: 25, ar: 'زيزو', en: 'Zizo', pos: 'FW', bd: '1996-01-10' },    ],
     zamalek: [
       { no: 16, ar: 'محمد صبحي', en: 'Mohamed Sobhy', pos: 'GK', bd: '1999-07-15' },
@@ -134,13 +134,13 @@
       { no: 13, ar: 'أحمد أبو الفتوح', en: 'Ahmed Abou El Fotouh', pos: 'DF' },
       { no: 6, ar: 'محمود جهاد', en: 'Mahmoud Gehad', pos: 'MF' },
       { no: 12, ar: 'أحمد ربيع', en: 'Ahmed Rabie', pos: 'MF' },
-      { no: 19, ar: 'عبدالله السعيد', en: 'Abdallah El Said', pos: 'MF', bd: '1985-07-13' },
+      { no: 19, ar: 'عبد الله السعيد', en: 'Abdallah El Said', pos: 'MF', bd: '1985-07-13' },
       { no: 17, ar: 'محمد شحاتة', en: 'Mohamed Shehata', pos: 'MF', bd: '2001-02-08' },
       { no: 14, ar: 'سيف جعفر', en: 'Seif Gaafar', pos: 'MF', bd: '1999-12-05' },
       { no: 9, ar: 'ناصر منسي', en: 'Nasser Mansi', pos: 'FW', bd: '1997-11-16' },    ],
     pyramids: [
       { no: 1, ar: 'أحمد الشناوي', en: 'Ahmed El Shenawy', pos: 'GK', bd: '1991-05-14' },
-      { no: 15, ar: 'محمد شيبي', en: 'Mohamed Chibi', pos: 'DF', bd: '1993-01-21' },
+      { no: 15, ar: 'محمد الشيبي', en: 'Mohamed Chibi', pos: 'DF', bd: '1993-01-21' },
       { no: 5, ar: 'علي جبر', en: 'Ali Gabr', pos: 'DF', bd: '1989-01-10' },
       { no: 4, ar: 'أحمد سامي', en: 'Ahmed Samy', pos: 'DF', bd: '1992-04-01' },
       { no: 29, ar: 'كريم حافظ', en: 'Karim Hafez', pos: 'DF', bd: '1996-03-12' },
@@ -154,10 +154,10 @@
       { no: 1, ar: 'أحمد عادل عبد المنعم', en: 'Ahmed Adel Abdel Moneam', pos: 'GK', bd: '1987-04-10' },
       { no: 2, ar: 'محمد نصر', en: 'Mohamed Nasr', pos: 'DF' },
       { no: 4, ar: 'محمد عمار', en: 'Mohamed Ammar', pos: 'DF' },
-      { no: 5, ar: 'عبدالله محمد', en: 'Abdallah Mohamed', pos: 'DF' },
+      { no: 5, ar: 'عبد الله محمد', en: 'Abdallah Mohamed', pos: 'DF' },
       { no: 3, ar: 'حاتم سكر', en: 'Hatem Sukar', pos: 'DF' },
       { no: 6, ar: 'محمد حسن', en: 'Mohamed Hassan', pos: 'MF', bd: '1993-10-03' },
-      { no: 8, ar: 'إريك تراوري', en: 'Eric Traoré', pos: 'MF', bd: '1996-05-21' },
+      { no: 8, ar: 'إيريك تراوري', en: 'Eric Traoré', pos: 'MF', bd: '1996-05-21' },
       { no: 15, ar: 'نادر فرج', en: 'Nader Farag', pos: 'MF' },
       { no: 17, ar: 'محمد وجدي', en: 'Mohamed Wagdi', pos: 'MF' },
       { no: 9, ar: 'مروان حمدي', en: 'Marwan Hamdi', pos: 'FW' },
@@ -199,7 +199,7 @@
       { no: 19, ar: 'أيمن مكة', en: 'Ayman Mukka', pos: 'FW' },    ],
     ittihad: [
       { no: 1, ar: 'صبحي سليمان', en: 'Sobhi Soliman', pos: 'GK' },
-      { no: 4, ar: 'إسلام عبدالله', en: 'Islam Abdellah', pos: 'DF' },
+      { no: 4, ar: 'إسلام عبد الله', en: 'Islam Abdellah', pos: 'DF' },
       { no: 5, ar: 'مصطفى إبراهيم', en: 'Mostafa Ibrahim', pos: 'DF' },
       { no: 24, ar: 'مؤمن عوض', en: 'Momen Awad', pos: 'DF' },
       { no: 8, ar: 'محمد توني', en: 'Mohamed Tony', pos: 'MF' },
@@ -239,7 +239,7 @@
   /* Fallback names, used only for slots a real squad does not cover. */
   var FIRST = ['محمد', 'أحمد', 'محمود', 'كريم', 'عمر', 'يوسف', 'مصطفى', 'حسين', 'إسلام', 'شادي',
     'طارق', 'زياد', 'مروان', 'أيمن', 'رامي', 'سيف', 'أدهم', 'بلال', 'حمزة', 'عمرو',
-    'وليد', 'هاني', 'معاذ', 'فادي', 'نادر', 'خالد', 'إبراهيم', 'عبدالله', 'يحيى', 'سامح'];
+    'وليد', 'هاني', 'معاذ', 'فادي', 'نادر', 'خالد', 'إبراهيم', 'عبد الله', 'يحيى', 'سامح'];
   var LAST = ['عبد الرحمن', 'الشناوي', 'فتحي', 'السعيد', 'حمدي', 'مرسي', 'جابر', 'عادل', 'شعبان', 'صبحي',
     'حسن', 'علي', 'سالم', 'زكي', 'رشدي', 'لطفي', 'سعيد', 'منصور', 'غالي', 'توفيق',
     'بدوي', 'الدسوقي', 'العشري', 'الشامي', 'نجيب', 'فهمي', 'حجازي', 'سليمان', 'عوض', 'بركات'];
