@@ -19,7 +19,7 @@
 
   /* ---------------- pitch + stadium texture ---------------- */
   function buildPitch(m) {
-    var P = m.pitch, S = 10, pad = 17;
+    var P = m.pitch, S = 10, pad = 22;
     var wm = P.w + pad * 2, lm = P.l + pad * 2;
     var c = mkCanvas(Math.round(wm * S), Math.round(lm * S));
     var x = c.getContext('2d');
@@ -27,28 +27,50 @@
     x.scale(S, S);
 
     // apron / stands
-    x.fillStyle = '#0A100E';
+    x.fillStyle = '#1A241F';
     x.fillRect(-wm / 2, -lm / 2, wm, lm);
+    // running track around the pitch, with lane lines, so the ground does not stop at the line
+    x.fillStyle = '#5C3A2E';
+    x.fillRect(-P.w / 2 - 7.5, -P.l / 2 - 7.5, P.w + 15, P.l + 15);
+    x.strokeStyle = 'rgba(255,255,255,.14)';
+    x.lineWidth = 0.18;
+    for (var ln = 1; ln <= 3; ln++) {
+      var off = 7.5 - ln * 1.9;
+      x.strokeRect(-P.w / 2 - off, -P.l / 2 - off, P.w + off * 2, P.l + off * 2);
+    }
+    // ad boards hugging the touchline and the goal lines
+    var boardCols = ['#123A5A', '#8C1D2E', '#1D4B2E', '#3A2C6B', '#7A5A12'];
+    var bd = 0;
+    for (var bx = -P.w / 2 - 6; bx < P.w / 2 + 6; bx += 4) {
+      x.fillStyle = boardCols[(bd++) % boardCols.length];
+      x.fillRect(bx, -P.l / 2 - 2.6, 3.7, 1.5);
+      x.fillRect(bx, P.l / 2 + 1.1, 3.7, 1.5);
+    }
+    for (var by2 = -P.l / 2 - 6; by2 < P.l / 2 + 6; by2 += 4) {
+      x.fillStyle = boardCols[(bd++) % boardCols.length];
+      x.fillRect(-P.w / 2 - 2.6, by2, 1.5, 3.7);
+      x.fillRect(P.w / 2 + 1.1, by2, 1.5, 3.7);
+    }
 
     // crowd rows
     var i, j, row, d;
     for (var side = 0; side < 4; side++) {
-      for (row = 0; row < 5; row++) {
-        d = 5.5 + row * 2.6;
+      for (row = 0; row < 9; row++) {
+        d = 7.5 + row * 1.55;
         var step = 1.05;
         if (side === 0 || side === 1) {
           var yy = (side === 0 ? -1 : 1) * (P.l / 2 + d);
           for (i = -P.w / 2 - 6; i < P.w / 2 + 6; i += step) {
             x.fillStyle = crowdColors[(Math.random() * crowdColors.length) | 0];
-            x.globalAlpha = 0.25 + Math.random() * 0.45;
-            x.fillRect(i + Math.random() * 0.4, yy, 0.62, 0.62);
+            x.globalAlpha = 0.45 + Math.random() * 0.5;
+            x.fillRect(i + Math.random() * 0.4, yy, 0.7, 0.7);
           }
         } else {
           var xx = (side === 2 ? -1 : 1) * (P.w / 2 + d);
           for (i = -P.l / 2 - 4; i < P.l / 2 + 4; i += step) {
             x.fillStyle = crowdColors[(Math.random() * crowdColors.length) | 0];
-            x.globalAlpha = 0.25 + Math.random() * 0.45;
-            x.fillRect(xx, i + Math.random() * 0.4, 0.62, 0.62);
+            x.globalAlpha = 0.45 + Math.random() * 0.5;
+            x.fillRect(xx, i + Math.random() * 0.4, 0.7, 0.7);
           }
         }
       }
@@ -420,11 +442,14 @@
       // a name that would land under the scoreboard is dropped, not stacked on top of it
       var nameScreenY = (ly - cam.y) * scale + H / 2;
       if (nameScreenY < 62) continue;
-      // keep the whole name inside the screen, so a man on the touchline keeps his name
-      var halfW = w / 2 + 0.2;
-      var minX = (halfW + 6 - W / 2) / scale + cam.x;
-      var maxX = (W / 2 - halfW - 6) / scale + cam.x;
-      var tx = clamp(it.p.x, minX, maxX);
+      // keep the whole name inside the screen: the text is drawn in world units inside the
+      // scaled transform, so convert the screen edges back to world units before clamping
+      var halfWorld = w / 2 + 0.2;
+      var viewHalf = W / (2 * scale);
+      var edgePad = 6 / scale;
+      var minX = cam.x - viewHalf + halfWorld + edgePad;
+      var maxX = cam.x + viewHalf - halfWorld - edgePad;
+      var tx = minX > maxX ? cam.x : clamp(it.p.x, minX, maxX);
       var x0 = tx - w / 2 - 0.15, x1 = tx + w / 2 + 0.15;
       var y0 = ly - fs * 0.72, y1 = ly + fs * 0.72;
       var clash = false;

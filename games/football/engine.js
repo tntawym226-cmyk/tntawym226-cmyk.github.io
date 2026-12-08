@@ -1593,6 +1593,9 @@
         if (sp.type === 'throwIn') {
           taker.x = b.x + (b.x > 0 ? 0.45 : -0.45); taker.y = b.y;
           b.z = 2.2;
+        } else if (sp.type === 'freeKick') {
+          var fx2 = sp.aim.x - b.x, fy2 = sp.aim.y - b.y, fl2 = Math.hypot(fx2, fy2) || 1;
+          taker.x = b.x - (fx2 / fl2) * 1.15; taker.y = b.y - (fy2 / fl2) * 1.15;
         } else { taker.x = b.x; taker.y = b.y; }
         taker.vx = taker.vy = 0;
         taker.dir = Math.atan2(sp.aim.y - b.y, sp.aim.x - b.x);
@@ -1604,7 +1607,7 @@
     var ix = FB.input.x || 0, iy = FB.input.y || 0;
     var mag = Math.hypot(ix, iy);
     if (mag > 0.25) {
-      var reach = sp.type === 'corner' ? 26 : 30;
+      var reach = sp.type === 'corner' ? 26 : (sp.type === 'freeKick' ? 19 : 24);
       sp.aim = {
         x: clamp(b.x + (ix / mag) * reach, -P.w / 2 + 1, P.w / 2 - 1),
         y: clamp(b.y + (iy / mag) * reach, -P.l / 2 + 1, P.l / 2 - 1)
@@ -1618,6 +1621,10 @@
       if (sp.type === 'throwIn') {
         taker.x = b.x + (b.x > 0 ? 0.45 : -0.45); taker.y = b.y;
         b.z = 2.2;
+      } else if (sp.type === 'freeKick') {
+        // behind the ball, so the ball and the aim line stay in view
+        var fx = sp.aim.x - b.x, fy = sp.aim.y - b.y, fl = Math.hypot(fx, fy) || 1;
+        taker.x = b.x - (fx / fl) * 1.15; taker.y = b.y - (fy / fl) * 1.15;
       } else { taker.x = b.x; taker.y = b.y; }
       taker.vx = taker.vy = 0;
       taker.dir = Math.atan2(sp.aim.y - b.y, sp.aim.x - b.x);
@@ -1827,7 +1834,8 @@
     var shot = m.ball.shotInfo;
     if (shot && !shot.counted) { m.stats.onTarget[shot.team]++; shot.counted = true; }
     else { m.stats.shots[team]++; m.stats.onTarget[team]++; }
-    var scorer = m.ball.last || null;
+    // the man who struck it gets the goal even if the keeper got a hand to it on the way in
+    var scorer = (shot && shot.by && shot.by.team === team) ? shot.by : (m.ball.last || null);
     var sName = scorer ? (scorer.name && scorer.name[FB.lang] ? scorer.name[FB.lang] : (scorer.name && scorer.name.ar) || '') : '';
     m.scorers.push({
       team: team,
