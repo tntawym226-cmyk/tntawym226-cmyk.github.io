@@ -646,7 +646,7 @@
     var possPct = poss > 0 ? Math.round(st.possFrames[0] / poss * 100) : 50;
     /* possession is one number with its label, not a number on each side: the box used
        to print the same figure twice and the percent sign landed before the digits */
-    var html = '<div class="stat"><b dir="ltr">' + ldB(possPct) + '\u066a</b><span>' +
+    var html = '<div class="stat"><b dir="ltr">' + ldB(possPct) + '%</b><span>' +
       FB.t('statPossession') + '</span><b></b></div>';
     var rows = [
       [FB.t('statShots'), st.shots[0], st.shots[1]],
