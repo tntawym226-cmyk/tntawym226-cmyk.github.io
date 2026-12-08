@@ -470,7 +470,7 @@
     // ball, a full push is top speed, and the curve is shallow at the top so the
     // last part of the ring still gives finer control.
     var push = mag < 0.2 ? 0 : 1;
-    var sprint = inp.sprint && p.stamina > 0.05 && push > 0.5;
+    var sprint = inp.sprint && p.stamina > 0.15 && push > 0.5;
     if (push > 0.02) moveTo(m, p, p.x + jx * 8, p.y + jy * 8, dt, sprint, push);
     else moveTo(m, p, p.x, p.y, dt, false, 0);
     // with the stick neutral a pass still goes where you are facing, not wherever
@@ -522,7 +522,8 @@
     var dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
     var base = p.speed * (0.58 + 0.42 * p.stamina);
     var scale = speedScale == null ? 1 : speedScale;
-    var top = base * (sprint ? 1.32 : 1) * scale;
+    // sprint has to be felt: your man gets a real gear the AI cannot match, and pays for it
+    var top = base * (sprint ? (p === m.ctrl ? 1.62 : 1.42) : 1) * scale;
     var desired = Math.min(top, d * 4.2);
     var nx = d > 0.001 ? dx / d : 0, ny = d > 0.001 ? dy / d : 0;
     // Split the current velocity into the part along the way we want to go and the
@@ -551,7 +552,7 @@
     p.vx = nx * along2 + latx;
     p.vy = ny * along2 + laty;
     var sp = Math.hypot(p.vx, p.vy);
-    if (sprint && sp > base * 1.02) p.stamina = Math.max(0, p.stamina - 0.0135 * dt);
+    if (sprint && sp > base * 1.02) p.stamina = Math.max(0, p.stamina - (p === m.ctrl ? 0.075 : 0.05) * dt);
     else if (sp < base * 0.55) p.stamina = Math.min(1, p.stamina + 0.020 * dt);
     else p.stamina = Math.min(1, p.stamina + 0.005 * dt);
     p.run = (p.run || 0) + sp * dt * 1.55;
