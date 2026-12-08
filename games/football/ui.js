@@ -5,7 +5,8 @@
   var $ = function (id) { return document.getElementById(id); };
   var S = {
     lang: 'ar', mode: 'quick', team: 0, opp: 1,
-    format: 11, diff: 'normal', half: 180, sound: true
+    format: 11, diff: 'normal', half: 180, sound: true,
+    autoSwitch: 'full', switchSens: 0.5
   };
   var match = null, raf = 0, lastTs = 0, acc = 0, chargePct = -1;
   var fpsBox = null, fpsAcc = 0, fpsUpd = 0, fpsRnd = 0, fpsN = 0, fpsLast = 0;
@@ -626,6 +627,7 @@
     match = FB.createMatch({
       home: home, away: away, awayClub: oppClubObj || undefined,
       format: S.format, difficulty: S.diff,
+      autoSwitch: S.autoSwitch, switchSens: S.switchSens,
       halfLen: S.half, mode: S.mode, human: true, onEvent: onEvent
     });
     oppClubObj = null;
@@ -1073,6 +1075,9 @@
     $('optOpp').addEventListener('change', function () { S.opp = +this.value; save(); });
     $('optFormat').addEventListener('change', function () { S.format = +this.value; save(); });
     $('optDiff').addEventListener('change', function () { S.diff = this.value; save(); });
+    /* item 10: auto-switch and its sensitivity are settings, not fixed behaviour */
+    if ($('optSwitch')) $('optSwitch').addEventListener('change', function () { S.autoSwitch = this.value; save(); });
+    if ($('optSens')) $('optSens').addEventListener('change', function () { S.switchSens = +this.value; save(); });
     $('optHalf').addEventListener('change', function () { S.half = +this.value; save(); });
     $('optSound').addEventListener('click', function () {
       S.sound = !S.sound;
@@ -1277,6 +1282,8 @@
     FB.Renderer.init($('cv'), $('rd'));
     $('optFormat').value = String(S.format);
     $('optDiff').value = S.diff;
+    if ($('optSwitch')) $('optSwitch').value = S.autoSwitch || 'full';
+    if ($('optSens')) $('optSens').value = String(S.switchSens == null ? 0.5 : S.switchSens);
     $('optHalf').value = String(S.half);
     $('optSound').classList.toggle('is-on', S.sound);
     if (FB.Audio) FB.Audio.setMuted(!S.sound);

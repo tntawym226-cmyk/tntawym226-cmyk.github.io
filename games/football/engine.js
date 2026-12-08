@@ -71,10 +71,15 @@
       stats: {
         shots: [0, 0], onTarget: [0, 0], tackles: [0, 0], saves: [0, 0], headers: [0, 0],
         corners: [0, 0], fouls: [0, 0],
-        passes: [0, 0], possFrames: [0, 0]
+        passes: [0, 0], possFrames: [0, 0],
+        // item 10: what the proof counts, kept in the match so the tester reads them off the engine
+        crosses: [0, 0], through: [0, 0], off: [0, 0]
       },
       onEvent: o.onEvent || function () {},
-      userTeam: 0
+      userTeam: 0,
+      // item 10: auto-switch is a setting, full / semi / off, with a switching sensitivity
+      autoSwitch: o.autoSwitch || 'full',
+      switchSens: (o.switchSens == null ? 0.5 : o.switchSens)
     };
 
     m.teams = [
@@ -472,11 +477,15 @@
 
   function updateControl(m) {
     var b = m.ball;
-    if (b.owner && b.owner.team === 0) { m.ctrl = b.owner; m.ctrlLock = 0; return; }
+    /* item 10: the control only belongs to a man when there is a human playing. Without one
+       (AI against AI, and the tester's per-difficulty matches) every player thinks for himself,
+       otherwise the side on the ball stands still and its numbers read as zero. */
+    if (m.human && b.owner && b.owner.team === 0) { m.ctrl = b.owner; m.ctrlLock = 0; return; }
     // the opponent has it: you defend with the man nearest the ball without pressing
     // anything. Not while your thumb is on the stick, and never twice in one second.
     var steering = !!(FB.input && Math.hypot(FB.input.x || 0, FB.input.y || 0) > 0.2);
-    if (b.owner && b.owner.team === 1 && m.human) {
+    var autoMode = m.autoSwitch || 'full';
+    if (b.owner && b.owner.team === 1 && m.human && autoMode !== 'off') {
       var now = m.clock || 0;
       if (!m._autoAt || now - m._autoAt > 1.0) {
         var nb = null, nd = 1e9, ii;
@@ -486,7 +495,9 @@
           var dd = Math.hypot(qq.x - b.owner.x, qq.y - b.owner.y) + (qq.isGK ? 20 : 0);
           if (dd < nd) { nd = dd; nb = qq; }
         }
-        if (nb && nb !== m.ctrl && !(steering && m.ctrl)) {
+        /* semi: he only takes over when the ball is inside his reach, so the man you picked stays yours */
+        var reach = autoMode === 'semi' ? 8 + (m.switchSens == null ? 0.5 : m.switchSens) * 18 : 1e9;
+        if (nb && nd < reach && nb !== m.ctrl && !(steering && m.ctrl)) {
           m.ctrl = nb; m._autoAt = now; m.ctrlLock = 0; m.ctrlHold = 0;
           return;
         }
@@ -798,7 +809,34 @@
     if (sp2 > 36) { b.vx = b.vx / sp2 * 36; b.vy = b.vy / sp2 * 36; }
   }
 
+  /* item 10: the offside line. At the moment the pass leaves the foot a man is offside when he
+     is in the opponents' half, ahead of the ball, and beyond the second-last defender. */
+  function isOffside(m, p, q) {
+    var dir = p.attackY, ys = [], i, o;
+    if (!dir) return false;
+    for (i = 0; i < m.players.length; i++) {
+      o = m.players[i];
+      if (o.team === p.team || o.off) continue;
+      ys.push(o.y * dir);
+    }
+    if (!ys.length) return false;
+    ys.sort(function (a, b) { return b - a; });
+    var line = ys.length > 1 ? ys[1] : ys[0];
+    var ry = q.y * dir, by = m.ball.y * dir;
+    return ry > Math.max(line, by) + 0.6 && ry > 0.5;
+  }
+  function offsideCall(m, p) {
+    m.offsideFlag = null;
+    if (!m.stats.off) m.stats.off = [0, 0];
+    m.stats.off[p.team]++;
+    m.onEvent('offside', { team: p.team, player: p });
+    restartAt(m, 'freeKick', 1 - p.team, p.x, p.y);
+  }
+  FB.isOffside = isOffside;
+
   function takeBall(m, p) {
+    if (m.offsideFlag === p) { offsideCall(m, p); return; }
+    if (m.offsideFlag) m.offsideFlag = null;   // someone else got there first: play on
     var b = m.ball;
     m.passTo = null;
     p.shield = 0.55;
@@ -1059,6 +1097,8 @@
     m.passTo = q;
     m.passT = 1.6;
     m.stats.passes[p.team]++;
+    if (through) m.stats.through[p.team]++;
+    if (q.team === p.team && isOffside(m, p, q)) m.offsideFlag = q;
   }
   FB.doPass = doPass;
 
@@ -1425,6 +1465,7 @@
           var cd2 = Math.hypot(crossX - p.x, crossY - p.y);
           var ca = Math.atan2(crossY - p.y, crossX - p.x);
           kick(m, p, Math.cos(ca), Math.sin(ca), clamp(cd2 * 1.35 + 6, 14, 30), 7.2);
+          m.stats.crosses[p.team]++;
           m.passTo = ct; m.passT = 2.0;
           m.stats.passes[p.team]++;
           return;
@@ -1914,6 +1955,7 @@
     m.ball.y = clamp(y, -P.l / 2 + 0.3, P.l / 2 - 0.3);
     m.ball.vx = m.ball.vy = m.ball.vz = 0; m.ball.z = 0;
     m.ball.lastTeam = 1 - team;
+    m.offsideFlag = null;
 
     var best = null, bd = 1e9;
     for (var i = 0; i < m.players.length; i++) {
