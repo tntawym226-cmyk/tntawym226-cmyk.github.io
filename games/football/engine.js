@@ -508,29 +508,18 @@
     var jx = inp.x, jy = inp.y;
     var mag = Math.hypot(jx, jy);
     if (mag < 0.08 && !inp.pass && !inp.tackle && !inp.shootHeld && !inp.shootPress) {
-      // hands off is a stop, not a handover: for a third of a second he brakes where he
-      // is, then the AI takes him so an idle match still flows. Before this the AI got
-      // him the instant the stick centred and he skated on for metres.
-      p.neutralT = (p.neutralT || 0) + dt;
-      if (p.neutralT < 1.2) {
-        var damp = Math.max(0, 1 - dt * 14);
-        p.vx *= damp; p.vy *= damp;
-        p.x += p.vx * dt; p.y += p.vy * dt;
-        p.run = (p.run || 0) + Math.hypot(p.vx, p.vy) * dt * 1.55;
-        clampPitch(m, p);
-        return;
-      }
-      if (m.ball.owner === p) carrierMove(m, p, dt);
-      else aiMove(m, p, dt, 1);
+      // keys up: he brakes with his own momentum and stays under your control. He is
+      // never handed to the AI, so letting go stops him instead of running him on.
+      moveTo(m, p, p.x, p.y, dt, false, 0);
       return;
     }
-    p.neutralT = 0;
     // analog stick: how far you push is how fast you run. A light push walks the
     // ball, a full push is top speed, and the curve is shallow at the top so the
     // last part of the ring still gives finer control.
-    var push = mag < 0.2 ? 0 : 1;
+    // analog: how far the stick is pushed is how fast he runs, not a switch at 20%
+    var push = Math.min(1, mag);
     var sprint = inp.sprint && p.stamina > 0.15 && push > 0.5;
-    if (push > 0.02) moveTo(m, p, p.x + jx * 8, p.y + jy * 8, dt, sprint, push);
+    if (push > 0.08) moveTo(m, p, p.x + jx * 8, p.y + jy * 8, dt, sprint, push);
     else moveTo(m, p, p.x, p.y, dt, false, 0);
     // with the stick neutral a pass still goes where you are facing, not wherever
     // the scoring likes best: predictable beats clever
@@ -591,9 +580,28 @@
     // immediate without making the player a hovercraft or a train.
     var along2, latx = 0, laty = 0;
     if (p === m.ctrl) {
-      // your man does what the thumb says on this frame. No ramp to sit through and
-      // no slide to wait out: the stick is the command, not a suggestion.
-      along2 = desired;
+      // the stick asks for a direction and a speed; he gets there at a rate his own
+      // attributes allow. He carries momentum into a turn, he cannot reverse inside one
+      // frame, and letting go brakes him instead of zeroing his velocity.
+      var curSp = Math.hypot(p.vx, p.vy);
+      var wantDir = d > 0.001 ? Math.atan2(ny, nx) : p.dir;
+      var curDir = curSp > 0.25 ? Math.atan2(p.vy, p.vx) : wantDir;
+      var quick = p.role === 'ST' || p.role === 'RW' || p.role === 'LW' ||
+                  p.role === 'RM' || p.role === 'LM';
+      var baseTurn = quick ? 400 : (p.role === 'CB' ? 240 : 320);
+      var turnMax = baseTurn * (1 - 0.45 * Math.min(1, curSp / (base * 1.55 || 1)));
+      var dd2 = wantDir - curDir;
+      while (dd2 > Math.PI) dd2 -= Math.PI * 2;
+      while (dd2 < -Math.PI) dd2 += Math.PI * 2;
+      var maxTurn = turnMax * Math.PI / 180 * dt;
+      var nd = curDir + clamp(dd2, -maxTurn, maxTurn);
+      var acc2 = (p.accel || 24) * 0.5;
+      var sp2 = desired > curSp ? Math.min(desired, curSp + acc2 * dt)
+                                : Math.max(desired, curSp - acc2 * 1.35 * dt);
+      p.vx = Math.cos(nd) * sp2;
+      p.vy = Math.sin(nd) * sp2;
+      along2 = sp2;
+      latx = 0; laty = 0;
     } else {
       var along = p.vx * nx + p.vy * ny;
       latx = p.vx - along * nx; laty = p.vy - along * ny;
@@ -607,9 +615,9 @@
       } else {
         along2 = along + clamp(desired - along, -acc * dt, acc * dt);
       }
+      p.vx = nx * along2 + latx;
+      p.vy = ny * along2 + laty;
     }
-    p.vx = nx * along2 + latx;
-    p.vy = ny * along2 + laty;
     var sp = Math.hypot(p.vx, p.vy);
     if (sprint && sp > base * 1.02) p.stamina = Math.max(0, p.stamina - (p === m.ctrl ? 0.075 : 0.05) * dt);
     else if (sp < base * 0.55) p.stamina = Math.min(1, p.stamina + 0.020 * dt);
