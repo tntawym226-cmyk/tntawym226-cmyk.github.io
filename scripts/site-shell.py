@@ -313,7 +313,15 @@ def rewrite_shell(articles):
             s = add_ads(s, mode="in_prose")
         elif p.startswith("tools-"):
             if 'class="ad-slot' not in s:
-                s = s.replace('<div class="prose"', '<div class="wrap">' + slot("inarticle") + '</div>\n      <div class="prose"', 1)
+                if '<div class="prose"' in s:
+                    s = s.replace('<div class="prose"', '<div class="wrap">' + slot("inarticle") + '</div>\n      <div class="prose"', 1)
+                else:
+                    # a tool page with no prose block: put it before the last
+                    # section close inside <main>, so it sits under the tool
+                    end = s.find("</main>")
+                    cut = s.rfind("</section>", 0, end if end > 0 else len(s))
+                    if cut > 0:
+                        s = s[:cut] + '  <div class="wrap">' + slot("inarticle") + '</div>\n' + s[cut:]
             if "/ads.js" not in s:
                 s = s.replace("</body>", ADS_SCRIPTS + "</body>", 1)
         if s != before:
