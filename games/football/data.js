@@ -284,6 +284,12 @@
   }
   FB.seeded = seeded;
 
+  /* the same Arabic-Indic digits the clock uses, for numbers drawn in the page rather than the canvas */
+  FB.dig = function (v) {
+    if (FB.lang !== 'ar') return String(v);
+    return String(v).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+  };
+
   FB.squad = function (teamIndex, count) {
     var club = FB.TEAMS[teamIndex] || {};
     var real = SQUADS[club.id] || [];

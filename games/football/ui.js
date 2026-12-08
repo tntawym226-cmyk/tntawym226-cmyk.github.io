@@ -1163,7 +1163,7 @@
       box.innerHTML = '';
       var head = document.createElement('div');
       head.className = 'subs-row subs-head';
-      head.innerHTML = '<span><b>' + FB.t('subsTitle') + '</b> \u00b7 ' + FB.t('subsLeftLbl') + ' ' + left + '</span>';
+      head.innerHTML = '<span><b>' + FB.t('subsTitle') + '</b> \u00b7 ' + FB.t('subsLeftLbl') + ' ' + FB.dig(left) + '</span>';
       box.appendChild(head);
       if (!left) {
         var d0 = document.createElement('div');
@@ -1201,8 +1201,8 @@
             var row = document.createElement('div');
             row.className = 'subs-row';
             var pc = Math.round((b.stamina || 1) * 100);
-            row.innerHTML = '<span><b>' + (b.num ? b.num + ' \u00b7 ' : '') + pname(b) + '</b>' +
-              '<small>' + (b.role || '') + ' \u00b7 ' + FB.t('subsFresh') + ' ' + pc + '%</small></span>';
+            row.innerHTML = '<span><b>' + (b.num ? FB.dig(b.num) + ' \u00b7 ' : '') + pname(b) + '</b>' +
+              '<small>' + (b.role || '') + ' \u00b7 ' + FB.t('subsFresh') + ' ' + FB.dig(pc) + '%</small></span>';
             var bt = document.createElement('button');
             bt.type = 'button'; bt.className = 'btn-solid'; bt.textContent = FB.t('subsDo');
             bt.addEventListener('click', function () {
