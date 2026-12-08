@@ -644,17 +644,21 @@
     if (!st) return '';
     var poss = st.possFrames[0] + st.possFrames[1];
     var possPct = poss > 0 ? Math.round(st.possFrames[0] / poss * 100) : 50;
+    /* possession is one number with its label, not a number on each side: the box used
+       to print the same figure twice and the percent sign landed before the digits */
+    var html = '<div class="stat"><b dir="ltr">' + ldB(possPct) + '\u066a</b><span>' +
+      FB.t('statPossession') + '</span><b></b></div>';
     var rows = [
       [FB.t('statShots'), st.shots[0], st.shots[1]],
       [FB.t('statOnTarget'), st.onTarget[0], st.onTarget[1]],
-      [FB.t('statPossession'), possPct + '%', (100 - possPct) + '%'],
       [FB.t('statSaves'), st.saves[0], st.saves[1]],
       [FB.t('statCorners'), st.corners[0], st.corners[1]],
       [FB.t('statFouls'), st.fouls[0], st.fouls[1]]
     ];
-    return rows.map(function (s) {
-      return '<div class="stat"><b>' + ld(s[1]) + '</b><span>' + s[0] + '</span><b>' + ld(s[2]) + '</b></div>';
+    html += rows.map(function (s) {
+      return '<div class="stat"><b dir="ltr">' + ldB(s[1]) + '</b><span>' + s[0] + '</span><b dir="ltr">' + ldB(s[2]) + '</b></div>';
     }).join('');
+    return html;
   }
 
   /* ---------------- match ---------------- */
@@ -747,6 +751,11 @@
 
   // every number on an Arabic screen is Arabic-Indic
   function ld(v) { return FB.localDigits ? FB.localDigits(String(v)) : String(v); }
+  /* ٠ and ١ are the two Arabic-Indic digits that read as a speck and a bare stroke at
+     small sizes; a stat value wraps them so the stylesheet can size them up */
+  function ldB(v) {
+    return ld(v).replace(/٠/g, '<span class="d0">٠</span>').replace(/١/g, '<span class="d1">١</span>');
+  }
 
   function onEvent(type, data) {
     if (type === 'goal') {
@@ -944,9 +953,10 @@
             (g.name || '') + (g.og ? ' (' + FB.t('ownGoal') + ')' : '') + '</span></div>';
         }).join('') + '</div>';
     }).join('');
+    /* a card that shows 2-0 must never say there were no goals, whatever the log holds */
     $('resScorers').innerHTML = sc
       ? '<p class="mini-title">' + FB.t('scorers') + '</p>' + sc
-      : '<p class="mini-title">' + FB.t('noGoals') + '</p>';
+      : (gh + ga === 0 ? '<p class="mini-title">' + FB.t('noGoals') + '</p>' : '');
 
     /* item 7: at full time a sent-off man is listed with the card that took him off, not
        as one of the eleven, and the header says how many men finished the match */
