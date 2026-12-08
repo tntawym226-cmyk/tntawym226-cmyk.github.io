@@ -737,6 +737,7 @@
         m.onEvent('save', { team: best.team, player: best });
         if (FB.Audio && FB.Audio.crowdSwell) FB.Audio.crowdSwell(0.35);
         if (!shot.counted) { m.stats.onTarget[shot.team]++; shot.counted = true; }
+        if (shot.by) b.lastShot = shot.by;   // the man who struck it stays with the ball through the touch
         b.shotInfo = null;
         if (speed < 15) { takeBall(m, best); return; }
         best.touchLock = 0.5;
@@ -767,6 +768,7 @@
         b.vy = backY;
         b.vz = 3.2; b.z = 1.1;
         b.last = best; b.lastTeam = best.team;
+        if (b.shotInfo && b.shotInfo.by) b.lastShot = b.shotInfo.by;
         b.shotInfo = null;
         best.touchLock = 0.4;
         m.stats.tackles[best.team]++;
@@ -1922,8 +1924,9 @@
     // the man who struck it gets the goal even if the keeper got a hand to it on the way in
     var scorer = (shot && shot.by && shot.by.team === team) ? shot.by : (m.ball.last || null);
     // a keeper who pushes a shot into his own net has not scored: the man who struck it has
-    if (scorer && scorer.team !== team && scorer.isGK && shot && shot.by && shot.by.team === team) {
-      scorer = shot.by;
+    if (scorer && scorer.team !== team && scorer.isGK) {
+      if (shot && shot.by && shot.by.team === team) scorer = shot.by;
+      else if (m.ball.lastShot && m.ball.lastShot.team === team) scorer = m.ball.lastShot;
     }
     var sName = scorer ? (scorer.name && scorer.name[FB.lang] ? scorer.name[FB.lang] : (scorer.name && scorer.name.ar) || '') : '';
     m.scorers.push({
