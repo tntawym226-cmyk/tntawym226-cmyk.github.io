@@ -1628,6 +1628,18 @@
         moveTo(m, cp, clamp(cp.slot.x * P.w * 0.35, -P.goalW * 2, P.goalW * 2), gy2 - atk2 * 26, dt, false);
         continue;
       }
+      // nobody stands over the ball: at a free kick the defending side keeps the legal
+      // distance until the kick is actually taken, instead of walking onto it
+      if (sp.type === 'freeKick' && sp.team !== undefined && cp.team !== sp.team && !cp.isGK) {
+        var qdx = cp.x - b.x, qdy = cp.y - b.y, qd = Math.hypot(qdx, qdy);
+        if (qd < 9.15) {
+          if (qd < 0.05) { qdx = 0; qdy = (cp.attackY || 1) * -1; qd = 1; }
+          cp.x = b.x + (qdx / qd) * 9.15;
+          cp.y = b.y + (qdy / qd) * 9.15;
+          cp.vx = cp.vy = 0;
+          continue;
+        }
+      }
       aiMove(m, cp, dt, 0.45);
     }
 
@@ -1824,6 +1836,21 @@
           wq.y = wallY + py2 * off;
           wq.vx = wq.vy = 0;
           wq.dir = Math.atan2(-uy, -ux);
+        }
+      }
+    }
+    // the wall is set the moment the kick is given: nobody starts inside the legal distance
+    if (type === 'freeKick') {
+      var kTeam = 1 - team;
+      for (var kk = 0; kk < m.players.length; kk++) {
+        var kp = m.players[kk];
+        if (kp.team !== kTeam || kp.isGK) continue;
+        var kdx = kp.x - m.ball.x, kdy = kp.y - m.ball.y, kd = Math.hypot(kdx, kdy);
+        if (kd < 9.15) {
+          if (kd < 0.05) { kdx = 0; kdy = (kp.attackY || 1) * -1; kd = 1; }
+          kp.x = m.ball.x + (kdx / kd) * 9.15;
+          kp.y = m.ball.y + (kdy / kd) * 9.15;
+          kp.vx = kp.vy = 0;
         }
       }
     }

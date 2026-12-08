@@ -474,8 +474,8 @@
       fetch('audio/commentary.json', { cache: 'force-cache' })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (j) { commAudio = j; })
-        .catch(function () { commAudio = null; });
-    } catch (e) { commAudio = null; }
+        .catch(function () { commAudio = null; commTried = false; });
+    } catch (e) { commAudio = null; commTried = false; }
   }
   /* one line, once per match: the rotation is shuffled with a seed taken at kickoff,
      so three matches in a row do not sound the same */
@@ -999,6 +999,7 @@
       save();
     });
     $('btnPlay').addEventListener('click', function () {
+      loadCommAudio();   // the clip list is ready before the first line, not after it
       if (S.mode === 'league') {
         if (!league || league.team !== S.team) newLeague(S.team);
         if (league.round >= league.fixtures.length) newLeague(S.team);
