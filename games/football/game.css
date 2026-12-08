@@ -654,10 +654,13 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
 .comp-play { border: 1px solid rgba(227,168,87,.55); background: rgba(227,168,87,.12); color: var(--gold-hi); border-radius: 8px; padding: 5px 12px; font: inherit; font-size: .76rem; }
 
 /* ---------- trophy ---------- */
-.trophy-card { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; pointer-events: none;
+.trophy-card { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; pointer-events: none;
   background: radial-gradient(50% 45% at 50% 45%, rgba(6,8,7,.72), rgba(6,8,7,.25)); }
 .trophy-card[hidden] { display: none; }
-.trophy-inner { text-align: center; transform: scale(.9); opacity: 0; }
+.trophy-inner { text-align: center; transform: scale(.9); opacity: 0;
+  background: linear-gradient(180deg, rgba(14,18,15,.94), rgba(8,10,9,.9));
+  border: 1px solid rgba(227,168,87,.4); border-radius: 20px; padding: 16px 34px 18px;
+  box-shadow: 0 20px 54px rgba(0,0,0,.65); }
 .trophy-card.is-in .trophy-inner { animation: trophyIn .6s cubic-bezier(.2,.9,.3,1.2) forwards; }
 .trophy-svg { width: 92px; height: 92px; filter: drop-shadow(0 8px 18px rgba(0,0,0,.5)); }
 .trophy-kicker { font-size: .74rem; letter-spacing: .18em; color: var(--gold); margin: 6px 0 2px; }
@@ -680,3 +683,9 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
 .confetti i:nth-child(11) { left: 53%; background: #C8102E; animation-delay: .5s; }
 .confetti i:nth-child(12) { left: 73%; background: #E3A857; animation-delay: .55s; }
 @keyframes confFall { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(420px) rotate(540deg); opacity: 0; } }
+
+.ov-icon:empty { display: none; }
+.ov-icon { margin-bottom: 6px; filter: drop-shadow(0 10px 22px rgba(0,0,0,.55)); }
+.overlay.is-trophy { background: radial-gradient(62% 58% at 50% 46%, rgba(6,8,7,.92), rgba(6,8,7,.74)); }
+.overlay.is-trophy .ov-title { animation: trophyPop .5s cubic-bezier(.2,.9,.3,1.25); }
+@keyframes trophyPop { from { transform: scale(.86); opacity: .4; } to { transform: scale(1); opacity: 1; } }

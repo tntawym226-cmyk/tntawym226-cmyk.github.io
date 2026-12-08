@@ -284,18 +284,17 @@
     S.opp = oppIdx;
     startMatch();
   }
+  var TROPHY_SVG = '<svg viewBox="0 0 64 64" width="88" height="88" aria-hidden="true">' +
+    '<path d="M20 6h24v6h8v6c0 8-6 13-12 14v6h6a4 4 0 014 4v4H14v-4a4 4 0 014-4h6v-6C18 25 12 20 12 12V8h8z" fill="#E3A857"/>' +
+    '<path d="M20 6h24v6h8v6c0 6-4 10-8 12 3-6 2-14 0-18H20z" fill="#F7C877" opacity=".55"/>' +
+    '<rect x="14" y="48" width="36" height="8" rx="2" fill="#B87F2C"/></svg>';
   function showTrophy(key) {
     var def = FB.COMPS.filter(function (x) { return x.id === key; })[0] || { ar: '', en: '' };
-    var el = $('trophyCard');
-    if (!el) return;
-    $('trophyComp').textContent = S.lang === 'en' ? def.en : def.ar;
-    el.hidden = false;
-    el.classList.remove('is-in');
-    void el.offsetWidth;
-    el.classList.add('is-in');
+    // the celebration goes through the overlay that already sits above the pitch
+    overlay('trophyWon', S.lang === 'en' ? def.en : def.ar, '', 7000, TROPHY_SVG);
+    var ov = $('ov');
+    if (ov) { ov.classList.add('is-trophy'); setTimeout(function () { ov.classList.remove('is-trophy'); }, 7000); }
     if (FB.Audio && FB.Audio.crowdSwell) FB.Audio.crowdSwell(0.7);
-    clearTimeout(el._t);
-    el._t = setTimeout(function () { el.hidden = true; }, 7000);
   }
   FB.showTrophy = showTrophy;   // playtest hook
 
@@ -416,8 +415,10 @@
   }
 
   var ovTimer = 0;
-  function overlay(kickerKey, title, sub, ms) {
+  function overlay(kickerKey, title, sub, ms, icon) {
     var ov = $('ov');
+    var ic = $('ovIcon');
+    if (ic) ic.innerHTML = icon || '';
     $('ovKicker').textContent = kickerKey ? FB.t(kickerKey) : '';
     $('ovTitle').textContent = title || '';
     $('ovSub').textContent = sub || '';
