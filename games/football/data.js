@@ -690,6 +690,53 @@
   };
 
   /* ---------------------------------------------------------------
+     The African clubs the Egyptian sides actually meet in CAF competition.
+     Names are public; the ratings and the colours are the game's own, set for
+     balance, and the badges are original - no real crest is reproduced.
+     str is 1..10 the same scale the Egyptian clubs use.
+     --------------------------------------------------------------- */
+  FB.AFRICA = [
+    { id: 'sundowns', ar: 'ماميلودي صنداونز', en: 'Mamelodi Sundowns', str: 9, c1: '#F7D417', c2: '#0B3D2E', ink: '#0B3D2E' },
+    { id: 'stellenbosch', ar: 'ستيلينبوش', en: 'Stellenbosch', str: 7, c1: '#8E1B2B', c2: '#F4F1EA', ink: '#F4F1EA' },
+    { id: 'hilal', ar: 'الهلال السوداني', en: 'Al Hilal Omdurman', str: 7, c1: '#1B4FA0', c2: '#F4F1EA', ink: '#F4F1EA' },
+    { id: 'merrikh', ar: 'المريخ', en: 'Al Merrikh', str: 6, c1: '#C8102E', c2: '#F4F1EA', ink: '#F4F1EA' },
+    { id: 'mazembe', ar: 'تي بي مازيمبي', en: 'TP Mazembe', str: 8, c1: '#111111', c2: '#F4F1EA', ink: '#F4F1EA' },
+    { id: 'maniema', ar: 'مانييما يونيون', en: 'Maniema Union', str: 6, c1: '#0E7A4A', c2: '#F7D417', ink: '#F4F1EA' },
+    { id: 'raja', ar: 'الرجاء البيضاوي', en: 'Raja Casablanca', str: 8, c1: '#0E7A4A', c2: '#F4F1EA', ink: '#F4F1EA' },
+    { id: 'wydad', ar: 'الوداد البيضاوي', en: 'Wydad', str: 8, c1: '#C8102E', c2: '#F4F1EA', ink: '#F4F1EA' },
+    { id: 'far', ar: 'الجيش الملكي', en: 'FAR Rabat', str: 7, c1: '#1B4FA0', c2: '#F7D417', ink: '#F4F1EA' },
+    { id: 'esperance', ar: 'الترجي التونسي', en: 'Esperance de Tunis', str: 9, c1: '#C8102E', c2: '#F7D417', ink: '#F4F1EA' },
+    { id: 'clubafricain', ar: 'النادي الإفريقي', en: 'Club Africain', str: 7, c1: '#C8102E', c2: '#F4F1EA', ink: '#F4F1EA' },
+    { id: 'etoile', ar: 'نجم الساحل', en: 'Etoile du Sahel', str: 7, c1: '#F7D417', c2: '#111111', ink: '#111111' },
+    { id: 'belouizdad', ar: 'شباب بلوزداد', en: 'CR Belouizdad', str: 7, c1: '#F4F1EA', c2: '#C8102E', ink: '#C8102E' },
+    { id: 'mcalger', ar: 'مولودية الجزائر', en: 'MC Alger', str: 7, c1: '#0E7A4A', c2: '#F4F1EA', ink: '#F4F1EA' },
+    { id: 'jsk', ar: 'شبيبة القبائل', en: 'JS Kabylie', str: 6, c1: '#F7D417', c2: '#0E7A4A', ink: '#111111' },
+    { id: 'simba', ar: 'سيمبا', en: 'Simba', str: 7, c1: '#C8102E', c2: '#F4F1EA', ink: '#F4F1EA' },
+    { id: 'yanga', ar: 'يانغ أفريكانز', en: 'Young Africans', str: 7, c1: '#F7D417', c2: '#0E7A4A', ink: '#111111' },
+    { id: 'petro', ar: 'بترو أتلتيكو', en: 'Petro de Luanda', str: 7, c1: '#1B4FA0', c2: '#F7D417', ink: '#F4F1EA' },
+    { id: 'sagrada', ar: 'ساجرادا إسبيرانسا', en: 'Sagrada Esperanca', str: 6, c1: '#0E7A4A', c2: '#F7D417', ink: '#F4F1EA' },
+    { id: 'asec', ar: 'أسيك ميموزا', en: 'ASEC Mimosas', str: 7, c1: '#F7D417', c2: '#111111', ink: '#111111' },
+    { id: 'enyimba', ar: 'إنييمبا', en: 'Enyimba', str: 6, c1: '#1B4FA0', c2: '#F4F1EA', ink: '#F4F1EA' },
+    { id: 'rivers', ar: 'ريفرز يونايتد', en: 'Rivers United', str: 6, c1: '#F4F1EA', c2: '#1B4FA0', ink: '#1B4FA0' },
+    { id: 'coton', ar: 'كوتون سبور', en: 'Coton Sport', str: 6, c1: '#0E7A4A', c2: '#F4F1EA', ink: '#F4F1EA' },
+    { id: 'zesco', ar: 'زيسكو يونايتد', en: 'Zesco United', str: 6, c1: '#F7D417', c2: '#1B4FA0', ink: '#111111' },
+    { id: 'redarrows', ar: 'ريد أروز', en: 'Red Arrows', str: 5, c1: '#C8102E', c2: '#F4F1EA', ink: '#F4F1EA' },
+    { id: 'djoliba', ar: 'جوليبا', en: 'Djoliba', str: 6, c1: '#0E7A4A', c2: '#C8102E', ink: '#F4F1EA' },
+    { id: 'stademalien', ar: 'ستاد ماليان', en: 'Stade Malien', str: 6, c1: '#F4F1EA', c2: '#0E7A4A', ink: '#0E7A4A' },
+    { id: 'asko', ar: 'أسكو دي كارا', en: 'ASKO de Kara', str: 5, c1: '#F7D417', c2: '#0E7A4A', ink: '#111111' }
+  ];
+
+  /* the six competitions of one season */
+  FB.COMPS = [
+    { id: 'league', ar: 'الدوري المصري', en: 'Egyptian League', kind: 'league' },
+    { id: 'cup', ar: 'كأس مصر', en: 'Egypt Cup', kind: 'cup' },
+    { id: 'egyptSuper', ar: 'السوبر المصري', en: 'Egyptian Super Cup', kind: 'super' },
+    { id: 'cafCl', ar: 'دوري أبطال أفريقيا', en: 'CAF Champions League', kind: 'africa' },
+    { id: 'cafConfed', ar: 'كأس الكونفدرالية', en: 'CAF Confederation Cup', kind: 'africa' },
+    { id: 'cafSuper', ar: 'السوبر الأفريقي', en: 'African Super Cup', kind: 'super' }
+  ];
+
+  /* ---------------------------------------------------------------
      Season qualification. One season feeds the next: where a club finishes
      decides which African competition it walks into. Pure data in, pure data out,
      so it can be checked without playing a ball.
