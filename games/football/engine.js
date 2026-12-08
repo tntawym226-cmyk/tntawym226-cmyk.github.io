@@ -907,7 +907,7 @@
     }
     var d0 = Math.hypot(q.x - p.x, q.y - p.y);
     var speed0 = clamp(d0 * (through ? 1.95 : 1.75) + 7, 10, through ? 32 : 28);
-    var flight = clamp(d0 / speed0, 0.1, 0.95);
+    var flight = clamp(d0 / speed0, 0.1, 1.7);   // a long ball is in the air longer than 0.95 s, and the lead has to know it
     var tx = q.x + q.vx * flight + (through ? 0 : 0);
     var ty = q.y + q.vy * flight + (through ? p.attackY * 9 : 0);
     var d = Math.hypot(tx - p.x, ty - p.y);
@@ -1145,7 +1145,7 @@
 
     // the player a pass was aimed at goes and meets it
     if (!b.owner && m.passTo === p) {
-      var lead = clamp(Math.hypot(p.x - b.x, p.y - b.y) / 9, 0, 0.65);
+      var lead = clamp(Math.hypot(p.x - b.x, p.y - b.y) / 9, 0, 1.4);
       return { x: b.x + b.vx * lead, y: b.y + b.vy * lead, sprint: true };
     }
 
