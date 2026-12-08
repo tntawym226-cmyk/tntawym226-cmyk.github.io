@@ -1301,7 +1301,9 @@
         return;
       }
       if (res.target && res.score > 0.6 && Math.random() < 0.18) { doPass(m, p, 0, 0, true); return; }
-      var deep = (p.y * p.attackY) > 12;
+      // own third means well behind halfway in his own attack direction: a third of the
+      // 56 m half, about 18 m back from the line, which is where a clearance belongs
+      var deep = (p.y * p.attackY) < -18;
       if (press < 1.2 && deep && Math.random() < 0.5) {
         // deep in our own third and closed down: clear it
         kick(m, p, rand(-0.25, 0.25), p.attackY, 24, 6);
