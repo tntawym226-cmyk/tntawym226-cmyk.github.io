@@ -304,6 +304,17 @@
     g.beginPath(); g.arc(hx, hy, 0.38, Math.PI * 1.05, Math.PI * 1.75);
     g.lineWidth = 0.09; g.strokeStyle = 'rgba(255,255,255,.16)'; g.stroke();
     g.restore();
+
+    // the referee's card, held up beside his head
+    if (p.cardShow) {
+      g.save();
+      g.translate(0.95, -3.3);
+      g.rotate(0.2);
+      g.fillStyle = p.cardShow.color === 'red' ? '#E23A2E' : '#F5CE1B';
+      g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 0.06;
+      rr(g, -0.36, -0.52, 0.72, 1.04, 0.07); g.fill(); g.stroke();
+      g.restore();
+    }
   }
 
   function drawSetPiece(g, m) {
@@ -382,7 +393,7 @@
     }
     var order = m.players.slice().sort(function (a, c) { return a.y - c.y; });
     var ballDrawn = false;
-    for (i = 0; i < order.length; i++) { if (order[i].off) continue; drawPlayer(g, order[i], m); }
+    for (i = 0; i < order.length; i++) { if (order[i].off && !order[i].cardShow) continue; drawPlayer(g, order[i], m); }
     if (m.ctrl) {
       var cc = m.ctrl;
       g.beginPath(); g.moveTo(cc.x - 0.5, cc.y - 3.55); g.lineTo(cc.x + 0.5, cc.y - 3.55); g.lineTo(cc.x, cc.y - 2.95); g.closePath();

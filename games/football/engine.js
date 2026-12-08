@@ -262,6 +262,10 @@
     }
 
     updateControl(m);
+    for (var ci = 0; ci < m.players.length; ci++) {
+      var cpi = m.players[ci];
+      if (cpi.cardShow) { cpi.cardShow.t -= dt; if (cpi.cardShow.t <= 0) cpi.cardShow = null; }
+    }
     for (var i = 0; i < m.players.length; i++) {
       var p = m.players[i];
       p.touchLock = Math.max(0, p.touchLock - dt);
@@ -1395,11 +1399,13 @@
           var roll = Math.random();
           if (roll < 0.02 || (q.yellow && roll < 0.35)) {
             q.off = true; q.slide = 0; q.dive = 0; q.vx = q.vy = 0;
+            q.cardShow = { color: 'red', t: 2.6 };
             m.onEvent('card', { team: q.team, player: q, color: 'red' });
             if (m.ball.owner === q) { m.ball.owner = null; m.ball.vx = m.ball.vy = 0; }
             if (m.ctrl === q) m.ctrl = null;
           } else if (roll < 0.34) {
             q.yellow = (q.yellow || 0) + 1;
+            q.cardShow = { color: 'yellow', t: 2.2 };
             m.onEvent('card', { team: q.team, player: q, color: 'yellow' });
           }
           if (FB.Audio) FB.Audio.whistle();
@@ -1520,12 +1526,33 @@
     return best;
   }
 
+  /* the man the throw is aimed at: a teammate offering short on that side */
+  function throwTarget(m, sp, ax, ay) {
+    var P = m.pitch, best = null, bd = 1e9;
+    for (var i = 0; i < m.players.length; i++) {
+      var q = m.players[i];
+      if (q.team !== sp.team || q.isGK || q === sp.player || q.off) continue;
+      if (Math.hypot(q.x - m.ball.x, q.y - m.ball.y) > 19) continue;
+      var d = Math.hypot(q.x - ax, q.y - ay) * 0.7 + Math.abs(q.y - m.ball.y) * 0.3;
+      if (d < bd) { bd = d; best = q; }
+    }
+    return best;
+  }
+
   function setPieceStep(m, dt) {
     var sp = m.setPiece, b = m.ball, P = m.pitch, i;
     if (!sp) { m.state = 'play'; return; }
     sp.t += dt;
     for (i = 0; i < m.players.length; i++) {
       var cp = m.players[i];
+      if (sp.type === 'throwIn' && cp.team === sp.team && !cp.isGK && cp !== sp.player) {
+        // two men come short for the throw, one goes long
+        var toLine = cp.slot.x > 0 ? 1 : -1;
+        if (Math.abs(cp.slot.x) < 0.55) continue;
+        moveTo(m, cp, b.x + (b.x > 0 ? -1 : 1) * (3 + cp.slot.y * 6),
+               clamp(cp.y, b.y - 14, b.y + 14), dt, true);
+        continue;
+      }
       if (sp.type === 'corner' && cp.team === sp.team && !cp.isGK && cp !== sp.player && cp.slot.y > 0.02) {
         var gy2 = cp.attackY * (P.l / 2);
         var bx2 = clamp(cp.slot.x * P.w * 0.55, -P.goalW * 1.7, P.goalW * 1.7);
@@ -1538,15 +1565,26 @@
 
     var taker = sp.player;
     var gy = taker ? taker.attackY * (P.l / 2) : -P.l / 2;
-    if (!sp.aim) sp.aim = { x: 0, y: gy + (gy > 0 ? -11 : 11) };
+    if (!sp.aim) {
+      if (sp.type === 'throwIn') {
+        var atk = taker ? (taker.attackY || 1) : 1;
+        sp.aim = { x: b.x + (b.x > 0 ? -8 : 8), y: b.y - atk * 5 };
+      } else {
+        sp.aim = { x: 0, y: gy + (gy > 0 ? -11 : 11) };
+      }
+    }
 
     if (sp.ai) {
       // he waits for his runners, then swings it in
       if (sp.shoot) sp.charge = sp.t > 1.5 ? clamp((sp.t - 1.5) * 2.2, 0.45, 1) : 0;
       else sp.charge = sp.t > 2.6 ? clamp((sp.t - 2.6) * 1.6, 0.25, 1) : 0;
       if (sp.type === 'corner') sp.target = cornerTarget(m, sp, sp.aim.x, sp.aim.y);
+      if (sp.type === 'throwIn') sp.target = throwTarget(m, sp, sp.aim.x, sp.aim.y);
       if (taker) {
-        taker.x = b.x; taker.y = b.y;
+        if (sp.type === 'throwIn') {
+          taker.x = b.x + (b.x > 0 ? 0.45 : -0.45); taker.y = b.y;
+          b.z = 1.15;
+        } else { taker.x = b.x; taker.y = b.y; }
         taker.vx = taker.vy = 0;
         taker.dir = Math.atan2(sp.aim.y - b.y, sp.aim.x - b.x);
       }
@@ -1568,10 +1606,14 @@
     m.charge = sp.charge;
 
     if (taker) {
-      taker.x = b.x; taker.y = b.y;
+      if (sp.type === 'throwIn') {
+        taker.x = b.x + (b.x > 0 ? 0.45 : -0.45); taker.y = b.y;
+        b.z = 1.15;
+      } else { taker.x = b.x; taker.y = b.y; }
       taker.vx = taker.vy = 0;
       taker.dir = Math.atan2(sp.aim.y - b.y, sp.aim.x - b.x);
     }
+    if (sp.type === 'throwIn' && !sp.target) sp.target = throwTarget(m, sp, sp.aim.x, sp.aim.y);
     if ((sp.charge > 0 && !FB.input.shootHeld) || sp.t > 8) deliverSetPiece(m, sp);
   }
 
@@ -1583,6 +1625,27 @@
     m.setPiece = null;
     m.charge = 0;
     m.state = 'play';
+    if (taker && sp.type === 'throwIn') {
+      // thrown, not kicked: a lob off his hands, slower and flatter than a corner
+      var tt = sp.target;
+      var dist2 = tt ? Math.hypot(tt.x - b.x, tt.y - b.y) : 12;
+      var T2 = clamp(0.55 + dist2 * 0.028, 0.6, 1.1);
+      var tx2 = tt ? clamp(tt.x, -P.w / 2 + 1, P.w / 2 - 1) : clamp(b.x + (b.x > 0 ? -10 : 10), -P.w / 2 + 1, P.w / 2 - 1);
+      var ty2 = tt ? clamp(tt.y, -P.l / 2 + 1, P.l / 2 - 1) : b.y;
+      b.owner = null;
+      b.vx = (tx2 - b.x) / T2;
+      b.vy = (ty2 - b.y) / T2;
+      b.z = 1.15;
+      b.vz = (1.1 - b.z + 0.5 * 19 * T2 * T2) / T2;
+      b.curve = 0;
+      b.shotInfo = null;
+      b.last = taker; b.lastTeam = taker.team;
+      taker.touchLock = 0.3;
+      m.poss = taker.team;
+      m.passTo = tt; m.passT = 1.6;
+      m.onEvent('play', {});
+      return;
+    }
     if (taker) {
       if (corner && sp.target) {
         // ballistic delivery onto the target's head, leading his run a little
@@ -1691,6 +1754,20 @@
     }
     m.poss = team;
     m.onEvent('restart', { type: type, team: team });
+
+    // a throw-in is a throw: the man stands on the touchline with the ball in his hands
+    if (type === 'throwIn' && best) {
+      m.state = 'setpiece';
+      m.setPiece = {
+        type: 'throwIn', team: team, player: best, t: 0, charge: 0,
+        ai: !(m.human && team === m.userTeam), aim: null
+      };
+      m.ball.owner = null;
+      m.ball.vx = m.ball.vy = m.ball.vz = 0;
+      m.ball.z = 1.15;
+      m.charge = 0;
+      return;
+    }
 
     // the AI takes its corners properly too: a delivery into the box, not a dribble from the flag
     if (type === 'corner' && best && !(m.human && team === m.userTeam)) {
