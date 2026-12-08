@@ -574,7 +574,7 @@
       tickStoppage: 'وقت بدل ضائع',
       tickBlock: 'الدفاع يتصدّى للكرة!',
       htStatsTitle: 'إحصائيات الشوط الأول',
-      htContinue: 'متابعة الشوط الثاني',
+      htContinue: 'يلا الشوط التاني',
       statPasses: 'تمريرات',
       scorers: 'الأهداف',
       noGoals: 'مفيش أهداف',

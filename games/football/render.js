@@ -511,6 +511,15 @@
     }
     cands.sort(function (a2, b2) { return (a2.pr - b2.pr) || (a2.d - b2.d); });
     var viewHalf = W / (2 * scale);
+    // every man's sprite box, so a name is never laid across another player's body
+    var bodies = [];
+    for (i = 0; i < m.players.length; i++) {
+      var bp = m.players[i];
+      if (bp.off && !bp.cardShow) continue;
+      bodies.push([(bp.x - 0.85 - cam.x) * scale + W / 2, (bp.y - 2.95 - cam.y) * scale + H / 2,
+                   (bp.x + 0.85 - cam.x) * scale + W / 2, (bp.y + 0.25 - cam.y) * scale + H / 2, bp.i]);
+    }
+    var onBodies = 0;
     // the world heights between which a label's box stays fully inside the frame
 
     var draws = [], clashN = 0, edgeN = 0, ctrlDrawn = false;
@@ -531,20 +540,37 @@
       var maxX = cam.x + viewHalf - halfWorld - edgePad;
       if (minX > maxX) { edgeN++; continue; }   // the name is wider than the pitch view
       var tx = clamp(it.p.x, minX, maxX);
-      var tries = [it.p.y - 4.05];
-      if (it.must) tries.push(it.p.y + 4.4, it.p.y - 4.05 - fs * 2.4, it.p.y + 4.4 + fs * 2.4);
+      // head first; a man who must be named gets his feet, a second line, and a step to either
+      // side before he is allowed to lose the name
+      var tries = [{ dy: -4.05, dx: 0 }];
+      if (it.must) {
+        // a man who must be named: up a line at a time, then down, then a step to either side
+        for (var up = 1; up <= 5; up++) tries.push({ dy: -4.05 - fs * 2.4 * up, dx: 0 });
+        tries.push({ dy: 4.4, dx: 0 });
+        for (var dn = 1; dn <= 2; dn++) tries.push({ dy: 4.4 + fs * 2.4 * dn, dx: 0 });
+        for (var sd = 1; sd <= 2; sd++) {
+          tries.push({ dy: -4.05, dx: 1.6 * sd }, { dy: -4.05, dx: -1.6 * sd });
+        }
+      }
       var placed = false;
       for (var ti = 0; ti < tries.length && !placed; ti++) {
-        var ly = tries[ti];
+        var ly = it.p.y + tries[ti].dy;
+        var txT = clamp(it.p.x + tries[ti].dx, minX, maxX);
         var sy = (ly - cam.y) * scale + H / 2;
         var sy0 = (ly - asc - cam.y) * scale + H / 2;
         var sy1 = (ly + desc - cam.y) * scale + H / 2;
         if (sy < topBand + fs || sy0 < topBand || sy1 > H - padY) { edgeN++; continue; }
-        var box = [(tx - w / 2 - cam.x) * scale + W / 2, sy0, (tx + w / 2 - cam.x) * scale + W / 2, sy1];
+        var box = [(txT - w / 2 - cam.x) * scale + W / 2, sy0, (txT + w / 2 - cam.x) * scale + W / 2, sy1];
         var hit = -1;
         for (var bi = 0; bi < draws.length; bi++) if (overlaps(box, draws[bi].box)) { hit = bi; break; }
         if (hit >= 0) { clashN++; continue; }
-        draws.push({ t: it.t, tx: tx, ly: ly, mine: it.mine, team: it.p.team, box: box });
+        var onBody = false;
+        for (var bd = 0; bd < bodies.length; bd++) {
+          if (bodies[bd][4] === it.p.i) continue;      // his own body is his to sit on
+          if (overlaps(box, bodies[bd])) { onBody = true; break; }
+        }
+        if (onBody) { onBodies++; continue; }
+        draws.push({ t: it.t, tx: txT, ly: ly, mine: it.mine, team: it.p.team, box: box, i: it.p.i });
         placed = true;
       }
       if (!placed && it.must && hiW > loW) {
@@ -555,11 +581,18 @@
                    Math.max(0, (ly3 - fs * 0.72 - cam.y) * scale + H / 2),
                    Math.min(W, (tx + w / 2 - cam.x) * scale + W / 2),
                    Math.min(H, (ly3 + fs * 0.72 - cam.y) * scale + H / 2)];
-        for (var ci = draws.length - 1; ci >= 0; ci--) {
-          if (overlaps(bx3, draws[ci].box)) { draws.splice(ci, 1); break; }
+        var blocked = false;
+        for (var bd2 = 0; bd2 < bodies.length; bd2++) {
+          if (bodies[bd2][4] === it.p.i) continue;
+          if (overlaps(bx3, bodies[bd2])) { blocked = true; break; }
         }
-        draws.push({ t: it.t, tx: tx, ly: ly3, mine: it.mine, team: it.p.team, box: bx3 });
-        if (it.mine) ctrlDrawn = true;
+        if (!blocked) {
+          for (var ci = draws.length - 1; ci >= 0; ci--) {
+            if (overlaps(bx3, draws[ci].box)) { draws.splice(ci, 1); break; }
+          }
+          draws.push({ t: it.t, tx: tx, ly: ly3, mine: it.mine, team: it.p.team, box: bx3, i: it.p.i });
+          if (it.mine) ctrlDrawn = true;
+        } else onBodies++;
       }
     }
     for (i = 0; i < draws.length; i++) {
@@ -572,9 +605,9 @@
       if (dr.mine) ctrlDrawn = true;
     }
     if (FB.Renderer) {
-      FB.Renderer.labelBoxes = draws.map(function (x2) { return x2.box; });
+      FB.Renderer.labelBoxes = draws.map(function (x2) { return x2.box.concat([x2.i]); });
       FB.Renderer.labelStats = { candidates: cands.length, drawn: draws.length,
-        clashes: clashN, edge: edgeN, ctrlDrawn: ctrlDrawn };
+        clashes: clashN, edge: edgeN, onBodies: onBodies, ctrlDrawn: ctrlDrawn };
     }
 
     var by = b.y - z * 0.4;   // height reads: a lob looks high, a throw sits in his hands
