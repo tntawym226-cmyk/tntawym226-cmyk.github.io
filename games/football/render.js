@@ -462,11 +462,15 @@
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = '600 ' + fs.toFixed(2) + 'px system-ui, -apple-system, Segoe UI, sans-serif';
     // the ball carrier, your man and your team get the space first, then anyone with room left
+    var spN = m.state === 'setpiece' ? m.setPiece : null;
     var names = [];
     for (i = 0; i < m.players.length; i++) {
       p = m.players[i];
       var nm = p.name && p.name[FB.lang] ? p.name[FB.lang] : (p.name && p.name.ar) || '';
       if (!nm) continue;
+      // a packed box turns into a pile of names: at a set piece only the taker (on the ball)
+      // and the man you control keep a name
+      if (spN && p !== m.ctrl && Math.hypot(p.x - m.ball.x, p.y - m.ball.y) > 6) continue;
       var prio = (p === m.ctrl ? 0 : 1) + (p.team === m.userTeam ? 0 : 2) + (m.ball.owner === p ? -0.5 : 0);
       names.push({ p: p, t: nm, pr: prio });
     }
@@ -476,7 +480,11 @@
       var it = names[i], w = g.measureText(it.t).width, ly = it.p.y - 4.05;
       // a name that would land under the scoreboard is dropped, not stacked on top of it
       var nameScreenY = (ly - cam.y) * scale + H / 2;
-      if (nameScreenY < 62) continue;
+      if (nameScreenY < 62) {
+        // at a set piece the taker stands by the flag, under the scoreboard: put his name at his feet
+        if (spN) { ly = it.p.y + 4.4; nameScreenY = (ly - cam.y) * scale + H / 2; }
+        if (nameScreenY < 62) continue;
+      }
       // keep the whole name inside the screen: the text is drawn in world units inside the
       // scaled transform, so convert the screen edges back to world units before clamping
       var halfWorld = w / 2 + 0.2;
