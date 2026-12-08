@@ -485,57 +485,85 @@
       g.fillStyle = 'rgba(227,168,87,.98)'; g.fill();
     }
 
-    // every player carries his name above his head
+    // names: only the men a viewer needs, not all 22. Your man and the man on the ball
+    // always; then anyone close enough to the ball to matter, your team before theirs,
+    // capped. Placements are worked out first and drawn after, so two labels can never
+    // land on top of each other and none can be cut by the frame.
     var fs = Math.max(0.7, Math.min(1.6, 9.5 / (scale || 10)));
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = '600 ' + fs.toFixed(2) + 'px system-ui, -apple-system, Segoe UI, sans-serif';
-    // the ball carrier, your man and your team get the space first, then anyone with room left
-    var spN = m.state === 'setpiece' ? m.setPiece : null;
-    var names = [];
+    var LABEL_MAX = 5, LABEL_R = 11, topBand = 62, padX = 6, padY = 4;
+    var cands = [];
     for (i = 0; i < m.players.length; i++) {
       p = m.players[i];
       if (p.off) continue;   // a sent-off man keeps no name over a body that is not there
       var nm = p.name && p.name[FB.lang] ? p.name[FB.lang] : (p.name && p.name.ar) || '';
       if (!nm) continue;
-      // a packed box turns into a pile of names: at a set piece only the taker (on the ball)
-      // and the man you control keep a name
-      if (spN && p !== m.ctrl && Math.hypot(p.x - m.ball.x, p.y - m.ball.y) > 6) continue;
-      var prio = (p === m.ctrl ? 0 : 1) + (p.team === m.userTeam ? 0 : 2) + (m.ball.owner === p ? -0.5 : 0);
-      names.push({ p: p, t: nm, pr: prio });
+      var isMine = (p === m.ctrl), onBall = (m.ball.owner === p);
+      var dd = Math.hypot(p.x - m.ball.x, p.y - m.ball.y);
+      if (!isMine && !onBall && dd > LABEL_R) continue;
+      cands.push({ p: p, t: nm, must: isMine || onBall, mine: isMine,
+                   pr: isMine ? 0 : (onBall ? 1 : (p.team === m.userTeam ? 2 : 3)), d: dd });
     }
-    names.sort(function (a, b) { return a.pr - b.pr; });
-    var boxes = [];
-    for (i = 0; i < names.length; i++) {
-      var it = names[i], w = g.measureText(it.t).width, ly = it.p.y - 4.05;
-      // a name that would land under the scoreboard is dropped, not stacked on top of it
-      var nameScreenY = (ly - cam.y) * scale + H / 2;
-      if (nameScreenY < 62) {
-        // at a set piece the taker stands by the flag, under the scoreboard: put his name at his feet
-        if (spN) { ly = it.p.y + 4.4; nameScreenY = (ly - cam.y) * scale + H / 2; }
-        if (nameScreenY < 62) continue;
-      }
-      // keep the whole name inside the screen: the text is drawn in world units inside the
-      // scaled transform, so convert the screen edges back to world units before clamping
+    cands.sort(function (a2, b2) { return (a2.pr - b2.pr) || (a2.d - b2.d); });
+    var viewHalf = W / (2 * scale);
+    var loW = cam.y + (topBand + fs - H / 2) / scale, hiW = cam.y + (H - padY - fs * 0.72 - H / 2) / scale;
+    var draws = [], clashN = 0, edgeN = 0, ctrlDrawn = false;
+    function overlaps(a2, b2) { return a2[0] < b2[2] + 2 && a2[2] + 2 > b2[0] && a2[1] < b2[3] && a2[3] > b2[1]; }
+    for (i = 0; i < cands.length; i++) {
+      if (draws.length >= LABEL_MAX && !cands[i].must) continue;
+      var it = cands[i];
+      var w = g.measureText(it.t).width;
       var halfWorld = w / 2 + 0.2;
-      var viewHalf = W / (2 * scale);
-      var edgePad = 6 / scale;
+      var edgePad = padX / scale;
       var minX = cam.x - viewHalf + halfWorld + edgePad;
       var maxX = cam.x + viewHalf - halfWorld - edgePad;
-      var tx = minX > maxX ? cam.x : clamp(it.p.x, minX, maxX);
-      var x0 = tx - w / 2 - 0.15, x1 = tx + w / 2 + 0.15;
-      var y0 = ly - fs * 0.72, y1 = ly + fs * 0.72;
-      var clash = false;
-      for (var bi = 0; bi < boxes.length; bi++) {
-        var bx = boxes[bi];
-        if (x0 < bx[2] && x1 > bx[0] && y0 < bx[3] && y1 > bx[1]) { clash = true; break; }
+      if (minX > maxX) { edgeN++; continue; }   // the name is wider than the pitch view
+      var tx = clamp(it.p.x, minX, maxX);
+      var tries = [it.p.y - 4.05];
+      if (it.must) tries.push(it.p.y + 4.4, it.p.y - 4.05 - fs * 2.4, it.p.y + 4.4 + fs * 2.4);
+      var placed = false;
+      for (var ti = 0; ti < tries.length && !placed; ti++) {
+        var ly = tries[ti];
+        var sy = (ly - cam.y) * scale + H / 2;
+        var sy0 = (ly - fs * 0.72 - cam.y) * scale + H / 2;
+        var sy1 = (ly + fs * 0.72 - cam.y) * scale + H / 2;
+        if (sy < topBand + fs || sy0 < topBand || sy1 > H - padY) { edgeN++; continue; }
+        var box = [(tx - w / 2 - cam.x) * scale + W / 2, sy0, (tx + w / 2 - cam.x) * scale + W / 2, sy1];
+        var hit = -1;
+        for (var bi = 0; bi < draws.length; bi++) if (overlaps(box, draws[bi].box)) { hit = bi; break; }
+        if (hit >= 0) { clashN++; continue; }
+        draws.push({ t: it.t, tx: tx, ly: ly, mine: it.mine, team: it.p.team, box: box });
+        placed = true;
       }
-      if (clash) continue;
-      boxes.push([x0, y0, x1, y1]);
+      if (!placed && it.must) {
+        // last resort: the nearest legal height, and if another label is in the way that one
+        // gives way, because the man you are controlling is never the one left nameless
+        var ly3 = clamp(it.p.y - 4.05, Math.min(loW, hiW), Math.max(loW, hiW));
+        var bx3 = [Math.max(0, (tx - w / 2 - cam.x) * scale + W / 2),
+                   Math.max(0, (ly3 - fs * 0.72 - cam.y) * scale + H / 2),
+                   Math.min(W, (tx + w / 2 - cam.x) * scale + W / 2),
+                   Math.min(H, (ly3 + fs * 0.72 - cam.y) * scale + H / 2)];
+        for (var ci = draws.length - 1; ci >= 0; ci--) {
+          if (overlaps(bx3, draws[ci].box)) { draws.splice(ci, 1); break; }
+        }
+        draws.push({ t: it.t, tx: tx, ly: ly3, mine: it.mine, team: it.p.team, box: bx3 });
+        if (it.mine) ctrlDrawn = true;
+      }
+    }
+    for (i = 0; i < draws.length; i++) {
+      var dr = draws[i];
       g.lineWidth = fs * 0.5;
       g.strokeStyle = 'rgba(6,8,7,.88)';
-      g.strokeText(it.t, tx, ly);
-      g.fillStyle = (it.p === m.ctrl) ? '#F7C877' : (it.p.team === m.userTeam ? 'rgba(246,243,236,.96)' : 'rgba(214,222,232,.72)');
-      g.fillText(it.t, tx, ly);
+      g.strokeText(dr.t, dr.tx, dr.ly);
+      g.fillStyle = dr.mine ? '#F7C877' : (dr.team === m.userTeam ? 'rgba(246,243,236,.96)' : 'rgba(214,222,232,.72)');
+      g.fillText(dr.t, dr.tx, dr.ly);
+      if (dr.mine) ctrlDrawn = true;
+    }
+    if (FB.Renderer) {
+      FB.Renderer.labelBoxes = draws.map(function (x2) { return x2.box; });
+      FB.Renderer.labelStats = { candidates: cands.length, drawn: draws.length,
+        clashes: clashN, edge: edgeN, ctrlDrawn: ctrlDrawn };
     }
 
     var by = b.y - z * 0.4;   // height reads: a lob looks high, a throw sits in his hands

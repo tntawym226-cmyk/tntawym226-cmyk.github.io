@@ -94,7 +94,7 @@
         m.players.push({
           i: m.players.length, team: s, idx: k, role: slot.r, slot: slot,
           x: 0, y: 0, vx: 0, vy: 0, dir: 0, want: { x: 0, y: 0 },
-          stamina: 1, isGK: isGK, num: isGK ? 1 : k + 1,
+          stamina: 1, isGK: isGK, num: (names[k] && names[k].no) ? names[k].no : (isGK ? 1 : k + 1),
           name: names[k],
           c1: isGK ? m.teams[s].kit.gk : m.teams[s].kit.c1,
           c2: isGK ? '#101010' : m.teams[s].kit.c2,
@@ -486,7 +486,8 @@
   /* who needs to come off, and who is the best man on the bench for him */
   FB.suggestSub = function (m) {
     if (!m || !m.bench) return [];
-    var mine = m.players.filter(function (p) { return p.team === m.userTeam && !p.isGK; });
+    // a man who has been sent off is not on the pitch: never offer him as the one to take off
+    var mine = m.players.filter(function (p) { return p.team === m.userTeam && !p.isGK && !p.off; });
     mine.sort(function (a, b) { return a.stamina - b.stamina; });
     var bench = m.bench[m.userTeam] || [], list = [], i, j;
     for (i = 0; i < mine.length && list.length < 3; i++) {

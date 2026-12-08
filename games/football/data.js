@@ -163,6 +163,7 @@
       { no: 9, ar: 'مروان حمدي', en: 'Marwan Hamdi', pos: 'FW' },
       { no: 10, ar: 'محمد عبد السميع', en: 'Mohamed Abdelsamia', pos: 'FW' },    ],
     masry: [
+      { no: 16, ar: 'محمود حمدي', en: 'Mahmoud Hamdy', pos: 'GK' },
       { no: 2, ar: 'باهر المحمدي', en: 'Baher El Mohamady', pos: 'DF', bd: '1996-12-26' },
       { no: 5, ar: 'خالد صبحي', en: 'Khaled Sobhi', pos: 'DF', bd: '1995-05-03' },
       { no: 29, ar: 'محمد هاشم', en: 'Mohamed Hashem', pos: 'DF' },
@@ -172,7 +173,31 @@
       { no: 12, ar: 'مصطفى أبو الخير', en: 'Mostafa Aboul-Kheir', pos: 'MF' },
       { no: 15, ar: 'أحمد العرموطي', en: 'Ahmed El Armouty', pos: 'MF' },
       { no: 11, ar: 'محمد الشامي', en: 'Mohammed Al Shamy', pos: 'FW' },
-      { no: 21, ar: 'علي سليمان', en: 'Ali Sulieman', pos: 'FW', bd: '2000-09-12' },    ],
+      { no: 21, ar: 'علي سليمان', en: 'Ali Sulieman', pos: 'FW', bd: '2000-09-12' },
+      { no: 9, ar: 'صلاح محسن', en: 'Salah Mohsen', pos: 'FW' },
+      { no: 10, ar: 'كريم بامبو', en: 'Karim Bambo', pos: 'FW' },
+      { no: 14, ar: 'محمود حمادة', en: 'Mahmoud Hamada', pos: 'MF' },
+      { no: 8, ar: 'حسن علي', en: 'Hassan Ali', pos: 'MF' },
+      { no: 20, ar: 'خير الدين طوال', en: 'Kheireddine Toual', pos: 'MF' },
+    ],
+    farco: [
+      { no: 1, ar: 'فارس السيد', en: 'Fares El Sayed', pos: 'GK' },
+      { no: 33, ar: 'باباكر نداي', en: 'Babacar Ndiaye', pos: 'DF' },
+      { no: 31, ar: 'معاذ أحمد', en: 'Moaz Ahmed', pos: 'DF' },
+      { no: 28, ar: 'إسلام المزين', en: 'Islam El Mizzayn', pos: 'DF' },
+      { no: 2, ar: 'أحمد رفاعي', en: 'Ahmed Refai', pos: 'DF' },
+      { no: 4, ar: 'محمد فخري', en: 'Mohamed Fakhri', pos: 'MF' },
+      { no: 22, ar: 'محمد عز', en: 'Mohamed Ezz', pos: 'MF' },
+      { no: 8, ar: 'حسين حسني', en: 'Hussein Hosny', pos: 'MF' },
+      { no: 19, ar: 'أحمد شعبان', en: 'Ahmed Shaaban', pos: 'MF' },
+      { no: 7, ar: 'كريم الطيب', en: 'Karim El Tayeb', pos: 'FW' },
+      { no: 9, ar: 'محمود فرحات', en: 'Mahmoud Farhat', pos: 'FW' },
+      { no: 25, ar: 'محمد شيكا', en: 'Mohamed Shika', pos: 'GK' },
+      { no: 24, ar: 'أحمد البحراوي', en: 'Ahmed El Bahrawi', pos: 'MF' },
+      { no: 10, ar: 'مهاب ياسر', en: 'Mohab Yasser', pos: 'FW' },
+      { no: 44, ar: 'عبدالرحمن رشدان', en: 'Abdelrahman Rashdan', pos: 'DF' },
+      { no: 20, ar: 'حليمو', en: 'Halimo', pos: 'MF' },
+    ],
     enppi: [
       { no: 1, ar: 'عبد الرحمن سمير', en: 'Abdelrahman Samir', pos: 'GK' },
       { no: 3, ar: 'مروان داود', en: 'Marwan Dawoud', pos: 'DF', bd: '1997-08-27' },
@@ -233,7 +258,8 @@
     enppi:    'https://en.wikipedia.org/wiki/ENPPI_SC',
     ceramica: 'https://en.wikipedia.org/wiki/Ceramica_Cleopatra_FC',
     ittihad:  'https://en.wikipedia.org/wiki/Al_Ittihad_Alexandria_Club',
-    bank:     'https://en.wikipedia.org/wiki/National_Bank_of_Egypt_SC'
+    bank:     'https://en.wikipedia.org/wiki/National_Bank_of_Egypt_SC',
+    farco:    'https://pharcofc.com/player-category/players/'
   };
 
   /* Fallback names, used only for slots a real squad does not cover. */
