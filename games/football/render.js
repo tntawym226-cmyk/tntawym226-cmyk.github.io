@@ -279,6 +279,8 @@
       g.beginPath(); g.ellipse(0, 0.1, 1.02, 0.46, 0, 0, TAU);
       g.strokeStyle = 'rgba(255,255,255,.62)'; g.lineWidth = 0.15; g.stroke();
     }
+    /* item 13: a jumping man leaves the ground, and his shadow stays on the grass */
+    if (p.hopH) g.translate(0, -p.hopH);
     var celSlide = p.celeb && p.celeb.type === 'slide';
     if (p.slide > 0 || celSlide || (p.isGK && p.dive > 0)) {
       var ang = celSlide ? p.dir : (p.slide > 0 ? p.dir : (p.diveX >= p.x ? 0 : Math.PI));

@@ -218,6 +218,14 @@
     if (dt > 0.06) dt = 0.06;
 
     updateFx(m, dt);
+    /* item 13: a man who jumped is off the ground for half a second */
+    for (var hj = 0; hj < m.players.length; hj++) {
+      var hp = m.players[hj];
+      if (hp.hopT > 0) {
+        hp.hopT -= dt;
+        hp.hopH = hp.hopT > 0 ? Math.sin(Math.PI * (1 - hp.hopT / 0.5)) * 0.62 : 0;
+      } else if (hp.hopH) hp.hopH = 0;
+    }
     if (m.shake > 0) m.shake = Math.max(0, m.shake - dt * 3.2);
     if (m.flash > 0) m.flash = Math.max(0, m.flash - dt * 1.8);
 
@@ -911,6 +919,8 @@
     for (i = 0; i < m.players.length; i++) {
       p = m.players[i];
       if (p.touchLock > 0 || p.off) continue;
+      // a ball flying above a man's head is over him, not his to touch - unless he jumped
+      if (b.z > 2.2 + (p.hopH || 0) * 1.35) continue;
       var dd = Math.hypot(p.x - b.x, p.y - b.y);
       var rr = p.controlR * (b.z > 1.05 ? 1.15 : 1) * (p.slide > 0 ? 1.2 : 1) * (p.dive > 0 ? 1.75 : 1) * (humanDriven(m, p) ? 1.14 : 1);
       // a struck ball is only ever touched by a body, not caught in a control zone:
@@ -1781,6 +1791,17 @@
     var sp = m.setPiece, b = m.ball, P = m.pitch, i;
     if (!sp) { m.state = 'play'; return; }
     sp.t += dt;
+    /* item 13: the wall jumps - press tackle while the other side stands over a free kick */
+    if (sp.type === 'freeKick' && FB.input.tackle && sp.team !== m.userTeam) {
+      FB.input.tackle = false;
+      var wallJump = 0;
+      for (var wj = 0; wj < m.players.length; wj++) {
+        var wp = m.players[wj];
+        if (wp.team === sp.team || wp.isGK || wp.off) continue;
+        if (Math.hypot(wp.x - b.x, wp.y - b.y) < 13) { wp.hopT = 0.5; wallJump++; }
+      }
+      if (wallJump && FB.Audio && FB.Audio.pa) FB.Audio.pa(0.22);
+    }
     for (i = 0; i < m.players.length; i++) {
       var cp = m.players[i];
       if (sp.type === 'throwIn' && cp.team === sp.team && !cp.isGK && cp !== sp.player) {
@@ -1876,6 +1897,9 @@
     /* item 13: once the shot is charging the stick bends the ball instead of moving the aim */
     if (charging && Math.abs(ix) > 0.3) sp.curl = clamp((sp.curl || 0) + ix * dt * 1.7, -1, 1);
     if (!charging) sp.curl = 0;
+    /* item 13: the cross button lifts the free kick over the wall instead of bending it */
+    if (charging && FB.input.cross) sp.loft = 1;
+    if (!charging) sp.loft = 0;
     /* item 13: the pass button hands the ball to the nearest other taker */
     if (FB.input.pass) {
       FB.input.pass = false;
@@ -1978,7 +2002,13 @@
       } else {
         kick(m, taker, Math.cos(a), Math.sin(a),
              (corner ? 17 : 13) + power * (corner ? 8 : 11),
-             corner ? (6.5 + power * 2.2) : (1.4 + power * 1.6));
+             corner ? (6.5 + power * 2.2) : (1.4 + power * 1.6) + (sp.loft ? 5.2 + power * 1.8 : 0));
+        /* the wall jumps at the strike, so a low one can be charged down and a lifted one can clear them */
+        for (var dw = 0; dw < m.players.length; dw++) {
+          var dp = m.players[dw];
+          if (dp.team === taker.team || dp.isGK || dp.off) continue;
+          if (Math.hypot(dp.x - b.x, dp.y - b.y) < 13) dp.hopT = 0.5;
+        }
         m.passTo = null;
         /* item 13: a free kick struck at the mouth is a shot, so the keeper can save it and it counts */
         if (!sp.shoot && !sp.ai && sp.aim) {
