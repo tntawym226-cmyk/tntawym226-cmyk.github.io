@@ -29,23 +29,24 @@
     var arrows = '<span class="arrowpad">' + cap('↑', 'a-up') + cap('←', 'a-left') + cap('↓', 'a-down') + cap('→', 'a-right') + '</span>';
     $('cpKeys').innerHTML =
       row(arrows, t('kMove')) +
-      row(cap('X'), t('kSwitch')) +
       row(cap('A') + '<span class="cp-hold">' + t('kHold') + '</span>', t('kShoot')) +
+      row(cap('S') + '<span class="cp-hold">' + t('kHold') + '</span>', t('kPassLift')) +
       row(cap('D'), t('kCross')) +
-      row(cap('S'), t('kThrough')) +
-      row(cap('E'), t('kSprint'));
+      row(cap('X'), t('kPress')) +
+      row(cap('E'), t('kSprint')) +
+      row(cap('Q'), t('kSwitch'));
   }
   function buildTouch() {
     var t = FB.t;
     $('cpTouch').innerHTML =
       '<div class="cp-touch-art" dir="ltr">' +
       '<div class="ta-stick"><i></i></div>' +
-      '<div class="ta-btns">' + tbtn(t('btnSprint'), 'ta-sprint') + tbtn(t('btnTackle'), 'ta-tackle') + tbtn(t('btnCross'), 'ta-cross') + tbtn(t('btnPass'), 'ta-pass') + tbtn(t('btnShoot'), 'ta-shoot') + '</div>' +
+      '<div class="ta-btns">' + tbtn(t('btnSprint'), 'ta-sprint') + tbtn(t('btnPress'), 'ta-tackle') + tbtn(t('btnCross'), 'ta-cross') + tbtn(t('btnPass'), 'ta-pass') + tbtn(t('btnShoot'), 'ta-shoot') + '</div>' +
       '</div>' +
       row('<span class="ta-mini ta-mini-stick"><i></i></span>', t('kMove')) +
-      row(tbtn(t('btnPass'), 'sm'), t('kSwitch')) +
+      row(tbtn(t('btnPass'), 'sm'), t('kPassLift')) +
       row(tbtn(t('btnShoot'), 'sm gold'), t('kShoot')) +
-      row(tbtn(t('btnTackle'), 'sm'), t('kThrough')) +
+      row(tbtn(t('btnPress'), 'sm'), t('kPress')) +
       row(tbtn(t('btnCross'), 'sm'), t('kCross')) +
       row(tbtn(t('btnSprint'), 'sm'), t('kSprint'));
   }

@@ -21,7 +21,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="../../fonts.css">
-<link rel="stylesheet" href="game.css?v=72">
+<link rel="stylesheet" href="game.css?v=75">
 </head>
 <body>
 <div class="app" id="app">
@@ -67,6 +67,11 @@
       <div class="block">
         <div class="block-head"><h2 data-i18n="squadTitle"></h2><span class="block-note" id="squadNote"></span></div>
         <button type="button" class="btn-ghost" id="btnSquad" data-i18n="squadOpen"></button>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h2 data-i18n="keysTitle"></h2><span class="block-note" data-i18n="keysNote"></span></div>
+        <button type="button" class="btn-ghost" id="btnKeys" data-i18n="keysOpen"></button>
       </div>
 
       <div class="block" id="oppBlock">
@@ -198,13 +203,16 @@
         <div class="stick-ring"></div>
         <div class="knob" id="knob"></div>
       </div>
-      <button type="button" class="abtn abtn-switch" data-act="switch"><span data-i18n="btnSwitch"></span></button>
+      <!-- the class suffix names the SLOT (its size and place on screen, fixed), the
+           data-slot names it for the remap screen, and data-act is the action on it,
+           which the player can change -->
+      <button type="button" class="abtn abtn-switch" data-slot="switch" data-act="switch"><span class="abtn-lbl"></span></button>
       <div class="btns">
-        <button type="button" class="abtn abtn-pass" data-act="pass"><span data-i18n="btnPass"></span></button>
-        <button type="button" class="abtn abtn-shoot" data-act="shoot"><span data-i18n="btnShoot"></span><i class="charge" id="charge"></i></button>
-        <button type="button" class="abtn abtn-sprint" data-act="sprint"><span data-i18n="btnSprint"></span></button>
-        <button type="button" class="abtn abtn-tackle" data-act="tackle"><span data-i18n="btnTackle"></span></button>
-        <button type="button" class="abtn abtn-cross" data-act="cross"><span data-i18n="btnCross"></span></button>
+        <button type="button" class="abtn abtn-pass" data-slot="pass" data-act="pass"><span class="abtn-lbl"></span></button>
+        <button type="button" class="abtn abtn-shoot" data-slot="shoot" data-act="shoot"><span class="abtn-lbl"></span><i class="charge" id="charge"></i></button>
+        <button type="button" class="abtn abtn-sprint" data-slot="sprint" data-act="sprint"><span class="abtn-lbl"></span></button>
+        <button type="button" class="abtn abtn-tackle" data-slot="tackle" data-act="tackle"><span class="abtn-lbl"></span></button>
+        <button type="button" class="abtn abtn-cross" data-slot="cross" data-act="cross"><span class="abtn-lbl"></span></button>
       </div>
     </div>
 
@@ -299,6 +307,19 @@
   </div>
 
   <!-- ============ RESULT ============ -->
+  <!-- ============ CONTROLS: which action sits on which button ============ -->
+  <section class="screen" id="s-keys">
+    <div class="scroll">
+      <header class="brandbar">
+        <div class="brand"><img class="crest" src="league-crest.svg" alt="" width="26" height="26"><span class="brand-txt"><b data-i18n="keysTitle"></b><i data-i18n="keysNote"></i></span></div>
+        <button type="button" class="lang-btn" id="btnCloseKeys" aria-label="close">✕</button>
+      </header>
+      <p class="fineprint" data-i18n="keysHint"></p>
+      <div class="keys-list" id="keysList"></div>
+      <button type="button" class="btn-ghost" id="btnKeysReset" data-i18n="keysReset"></button>
+    </div>
+  </section>
+
   <section class="screen" id="s-result">
     <div class="scroll result-scroll">
       <p class="eyebrow"><span class="dot"></span><span data-i18n="fullTime"></span></p>
@@ -375,12 +396,12 @@
 
 </div>
 
-<script src="data.js?v=59"></script>
+<script src="data.js?v=64"></script>
 <script src="audio.js?v=21"></script>
-<script src="engine.js?v=78"></script>
+<script src="engine.js?v=79"></script>
 <script src="render.js?v=74"></script>
-<script src="coach.js?v=5"></script>
+<script src="coach.js?v=6"></script>
 <script src="market.js?v=4"></script>
-<script src="ui.js?v=87"></script>
+<script src="ui.js?v=91"></script>
 </body>
 </html>

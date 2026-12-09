@@ -25,6 +25,102 @@
   function save() {
     try { localStorage.setItem('fbd-state-v1', JSON.stringify(S)); } catch (e) {}
   }
+  /* ---------------- actions and buttons ----------------
+     One list of actions, one list of slots. A button carries an action id, so the
+     remap screen only moves ids between slots and nothing else has to know. The
+     slot names are the css class suffixes: they fix where a button sits on screen. */
+  var ACTS = [
+    { id: 'shoot',  key: 'A', ar: 'تسديد',     en: 'Shoot'  },
+    { id: 'pass',   key: 'S', ar: 'تمرير',     en: 'Pass'   },
+    { id: 'cross',  key: 'D', ar: 'عرضية',     en: 'Cross'  },
+    { id: 'press',  key: 'X', ar: 'ضغط',       en: 'Press'  },
+    { id: 'sprint', key: 'E', ar: 'جري',       en: 'Sprint' },
+    { id: 'lift',   key: 'W', ar: 'رفع الكرة', en: 'Lift'   },
+    { id: 'switch', key: 'Q', ar: 'تبديل',     en: 'Switch' }
+  ];
+  var SLOTS = ['switch', 'pass', 'shoot', 'sprint', 'tackle', 'cross'];
+  var DEFAULT_BINDS = { switch: 'switch', pass: 'pass', shoot: 'shoot', sprint: 'sprint', tackle: 'press', cross: 'cross' };
+  function findAct(id) {
+    for (var i = 0; i < ACTS.length; i++) if (ACTS[i].id === id) return ACTS[i];
+    return null;
+  }
+  function actName(a) { return S.lang === 'en' ? a.en : a.ar; }
+  function binds() {
+    if (!S.binds || typeof S.binds !== 'object') S.binds = {};
+    SLOTS.forEach(function (sl) {
+      if (!findAct(S.binds[sl])) S.binds[sl] = DEFAULT_BINDS[sl];
+    });
+    return S.binds;
+  }
+  function applyBinds() {
+    var b = binds();
+    var btns = document.querySelectorAll('.abtn[data-slot]');
+    for (var i = 0; i < btns.length; i++) {
+      var a = findAct(b[btns[i].getAttribute('data-slot')]) || ACTS[0];
+      btns[i].setAttribute('data-act', a.id);
+      btns[i].setAttribute('aria-label', a.key + ' · ' + actName(a));
+      var lbl = btns[i].querySelector('.abtn-lbl');
+      if (lbl) lbl.textContent = actName(a);
+    }
+  }
+
+  /* ---------------- the remap screen ---------------- */
+  function renderKeys() {
+    var box = $('keysList');
+    if (!box) return;
+    var b = binds();
+    box.innerHTML = '';
+    SLOTS.forEach(function (sl) {
+      var a = findAct(b[sl]) || ACTS[0];
+      var row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'keys-row';
+      row.innerHTML = '<i class="keys-key">' + a.key + '</i><b>' + actName(a) + '</b>' +
+        '<span class="keys-pos">' + FB.t('slot_' + sl) + '</span>' +
+        '<span class="keys-go">' + FB.t('keysPick') + '</span>';
+      row.addEventListener('click', function () { pickActFor(sl); });
+      box.appendChild(row);
+    });
+  }
+  function pickActFor(slot) {
+    var box = $('keysList');
+    if (!box) return;
+    var b = binds();
+    box.innerHTML = '<p class="mini-title">' + FB.t('keysPick') + '</p>';
+    ACTS.forEach(function (a) {
+      var row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'keys-row' + (b[slot] === a.id ? ' is-on' : '');
+      row.innerHTML = '<i class="keys-key">' + a.key + '</i><b>' + actName(a) + '</b>';
+      row.addEventListener('click', function () { assignAct(slot, a.id); });
+      box.appendChild(row);
+    });
+  }
+  function assignAct(slot, actId) {
+    var b = binds(), from = null;
+    SLOTS.forEach(function (s2) { if (b[s2] === actId) from = s2; });
+    var old = b[slot];
+    b[slot] = actId;
+    if (from && from !== slot) b[from] = old;   /* swap, so no action is ever lost */
+    save(); applyBinds(); renderKeys();
+  }
+  var keysBack = 's-menu';
+  function openKeys(back) {
+    keysBack = back || 's-menu';
+    if (back === 's-match' && match) match.paused = true;
+    renderKeys();
+    show('s-keys');
+  }
+  function bindKeysScreen() {
+    /* the controls screen is reachable from the menu and from the pause card, so the
+       buttons can be changed before a match and again in the middle of one */
+    if ($('btnKeys')) $('btnKeys').addEventListener('click', function () { openKeys('s-menu'); });
+    if ($('btnCloseKeys')) $('btnCloseKeys').addEventListener('click', function () { show(keysBack); });
+    if ($('btnKeysReset')) $('btnKeysReset').addEventListener('click', function () {
+      S.binds = null; save(); applyBinds(); renderKeys();
+    });
+  }
+
   /* a season belongs to the club that started it, so each club keeps its own and
      switching club in the picker shows that club's table, never another one's */
   var leagues = {};
@@ -1200,22 +1296,31 @@
     var btns = document.querySelectorAll('.abtn');
     for (var i = 0; i < btns.length; i++) {
       (function (btn) {
-        var act = btn.getAttribute('data-act');
+        var downAt = 0;
         btn.addEventListener('pointerdown', function (e) {
           e.preventDefault();
           FB.inputType = 'touch';
           btn.classList.add('is-down');
-          if (act === 'pass') FB.input.pass = true;
-          if (act === 'tackle') FB.input.tackle = true;
-          if (act === 'cross') FB.input.cross = true;
+          var act = btn.getAttribute('data-act');
+          downAt = Date.now();
+          if (act === 'press') FB.input.tackle = true;
+          if (act === 'cross') { FB.input.cross = true; FB.input.crossHeld = true; }
           if (act === 'sprint') FB.input.sprint = true;
+          if (act === 'lift') FB.input.liftPass = true;
           if (act === 'shoot') { FB.input.shootHeld = true; FB.input.shootPress = true; }
           if (act === 'switch' && match && FB.switchPlayer) FB.switchPlayer(match, match.ctrl);
         });
         function up(e) {
+          var act = btn.getAttribute('data-act');
           btn.classList.remove('is-down');
+          /* a tap passes along the deck, holding the same button lifts it */
+          if (act === 'pass') {
+            if (Date.now() - downAt > 150) FB.input.liftPass = true;
+            else FB.input.pass = true;
+          }
           if (act === 'sprint') FB.input.sprint = false;
           if (act === 'shoot') FB.input.shootHeld = false;
+          if (act === 'cross') FB.input.crossHeld = false;
         }
         btn.addEventListener('pointerup', up);
         btn.addEventListener('pointercancel', up);
@@ -1227,10 +1332,11 @@
   function bindKeys() {
     var map = {
       ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
-      KeyX: 'pass', Space: 'pass', KeyA: 'shoot',
-      KeyD: 'cross', KeyS: 'tackle',
-      KeyE: 'sprint', ShiftLeft: 'sprint', ShiftRight: 'sprint'
+      ShiftLeft: 'sprint', ShiftRight: 'sprint'
     };
+    /* one key per action, so a remapped action keeps its own key */
+    ACTS.forEach(function (a) { map['Key' + a.key] = a.id; });
+    map.Space = 'pass';
     var held = {};
     function sync() {
       FB.input.x = (held.right ? 1 : 0) - (held.left ? 1 : 0);
@@ -1239,15 +1345,18 @@
       if (m > 1) { FB.input.x /= m; FB.input.y /= m; }
       FB.input.sprint = !!held.sprint;
     }
+    var passAt = 0;
     window.addEventListener('keydown', function (e) {
       var k = map[e.code];
       if (!k) return;
       FB.inputType = 'keys';
       if (match && !match.done) e.preventDefault();
-      if (k === 'pass' && !held.pass) FB.input.pass = true;
-      if (k === 'tackle' && !held.tackle) FB.input.tackle = true;
-      if (k === 'cross' && !held.cross) FB.input.cross = true;
+      if (k === 'pass' && !held.pass) passAt = Date.now();
+      if (k === 'press' && !held.press) FB.input.tackle = true;
+      if (k === 'cross' && !held.cross) { FB.input.cross = true; FB.input.crossHeld = true; }
+      if (k === 'lift' && !held.lift) FB.input.liftPass = true;
       if (k === 'shoot' && !held.shoot) { FB.input.shootHeld = true; FB.input.shootPress = true; }
+      if (k === 'switch' && !held.switch && match && FB.switchPlayer) FB.switchPlayer(match, match.ctrl);
       held[k] = true;
       sync();
     });
@@ -1256,6 +1365,9 @@
       if (!k) return;
       held[k] = false;
       if (k === 'shoot') FB.input.shootHeld = false;
+      if (k === 'cross') FB.input.crossHeld = false;
+      /* same rule as the touch button: a tap is along the deck, a hold lifts it */
+      if (k === 'pass') { if (Date.now() - passAt > 150) FB.input.liftPass = true; else FB.input.pass = true; }
       sync();
     });
     window.addEventListener('blur', function () { held = {}; sync(); FB.input.shootHeld = false; });
@@ -1266,7 +1378,7 @@
     document.querySelectorAll('.lang-btn[data-lang]').forEach(function (b) {
       b.addEventListener('click', function () {
         S.lang = b.getAttribute('data-lang');
-        save(); applyLang(); buildTeams(); buildOpps(); renderLeagueMini();
+        save(); applyLang(); applyBinds(); buildTeams(); buildOpps(); renderLeagueMini();
         if (league) renderTable();
       });
     });
@@ -1596,9 +1708,11 @@
     }
     loadComps();
     applyLang();
+    applyBinds();
     buildTeams();
     buildOpps();
     bindUI();
+    bindKeysScreen();
     bindStick();
     bindButtons();
     bindKeys();

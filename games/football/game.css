@@ -888,3 +888,19 @@ button.mkt-row:active { transform: scale(.995); }
 /* the club picker carries both divisions, so each group needs its own heading */
 .team-group { grid-column: 1 / -1; margin: 10px 2px 2px; font-size: 12.5px; font-weight: 700; letter-spacing: .02em; color: #C8C3B8; }
 .team-group:first-child { margin-top: 0; }
+
+/* controls screen: which action sits on which button */
+.keys-list { display: grid; gap: 8px; margin: 10px 0 14px; }
+.keys-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px;
+  padding: 8px 12px; text-align: start; cursor: pointer;
+  background: rgba(255,255,255,.03); border: 1px solid rgba(227,168,87,.16); border-radius: 12px;
+  color: inherit; font: inherit; }
+.keys-row.is-on { border-color: var(--gold); background: rgba(227,168,87,.12); }
+.keys-row b { flex: 1; font-size: .95rem; font-weight: 600; }
+.keys-key { flex: none; width: 30px; height: 30px; display: grid; place-items: center;
+  border-radius: 8px; border: 1px solid rgba(227,168,87,.4); color: var(--gold);
+  font-style: normal; font-size: .8rem; font-weight: 700; }
+.keys-pos { font-size: .62rem; opacity: .62; flex: 0 0 auto; max-width: 40%; text-align: end; }
+.keys-go { flex: none; font-size: .72rem; color: #9a968d; }
+
+@media (max-height: 520px) { .keys-list { grid-template-columns: 1fr 1fr; } .keys-row { min-height: 40px; padding: 6px 10px; } }
