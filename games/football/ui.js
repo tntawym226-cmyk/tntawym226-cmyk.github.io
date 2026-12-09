@@ -79,7 +79,24 @@
   function buildTeams() {
     var grid = $('teamGrid');
     grid.innerHTML = '';
-    FB.TEAMS.forEach(function (t, i) {
+    var groups = [
+      { d: 0, ar: 'القسم الأول', en: 'Premier division' },
+      { d: 1, ar: 'القسم الثاني', en: 'Second division' }
+    ];
+    groups.forEach(function (g) {
+      var ids = divIdx(g.d);
+      if (!ids.length) return;
+      var h = document.createElement('div');
+      h.className = 'team-group';
+      h.textContent = S.lang === 'en' ? g.en : g.ar;
+      grid.appendChild(h);
+      ids.forEach(function (i) { teamCard(grid, i); });
+    });
+    $('teamNote').textContent = S.lang === 'en' ? FB.TEAMS[S.team].en : FB.TEAMS[S.team].ar;
+  }
+  /* one club card; the picker shows both divisions, each under its own heading */
+  function teamCard(grid, i) {
+      var t = FB.TEAMS[i];
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'team' + (i === S.team ? ' is-on' : '');
@@ -103,8 +120,6 @@
         save(); buildTeams(); buildOpps();
       });
       grid.appendChild(b);
-    });
-    $('teamNote').textContent = S.lang === 'en' ? FB.TEAMS[S.team].en : FB.TEAMS[S.team].ar;
   }
 
   function buildOpps() {
@@ -313,6 +328,8 @@
       { key: 'cafConfed', comp: c.cafConfed },
       { key: 'cafSuper', comp: c.cafSuper }
     ];
+    var myDiv = league ? (league.div || 0) : (FB.TEAMS[S.team].div || 0);
+    if (myDiv) rows = rows.filter(function (r) { return r.key !== 'cafCl' && r.key !== 'cafConfed' && r.key !== 'cafSuper'; });
     box.innerHTML = '<p class="mini-title">' + FB.t('compsTitle') + '</p>' + rows.map(function (row) {
       var def = FB.COMPS.filter(function (x) { return x.id === row.key; })[0] || { ar: row.key, en: row.key };
       var name = S.lang === 'en' ? def.en : def.ar;

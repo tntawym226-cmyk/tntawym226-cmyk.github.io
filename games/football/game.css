@@ -884,3 +884,7 @@ button.mkt-row:active { transform: scale(.995); }
 
 /* the two ends of the table explained right under it, not down in the fine print */
 .zone-legend { margin: 8px 14px 0; font-size: 12.5px; font-weight: 600; color: #C8C3B8; }
+
+/* the club picker carries both divisions, so each group needs its own heading */
+.team-group { grid-column: 1 / -1; margin: 10px 2px 2px; font-size: 12.5px; font-weight: 700; letter-spacing: .02em; color: #C8C3B8; }
+.team-group:first-child { margin-top: 0; }
