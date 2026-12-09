@@ -316,6 +316,22 @@ NAV_COUNT = re.compile(
     r'<span data-l="ar">)([^<]*)(</span><span data-l="en">)([^<]*)(</span></a>)')
 
 
+CARD_COUNT = re.compile(
+    r'(<a class="card[^"]*" href="/articles\.html\?cat=(news|sport|world)">'
+    r'.*?<p class="card-meta"><span data-l="ar">)([^<]*)(</span><span data-l="en">)([^<]*)(</span>)',
+    re.S)
+
+
+TOTAL_COUNT = re.compile(
+    r'(<a class="card[^"]*" href="/articles\.html">'
+    r'.*?<p class="card-meta"><span data-l="ar">)([^<]*)(</span><span data-l="en">)([^<]*)(</span>)',
+    re.S)
+
+
+SEC_COUNT = re.compile(
+    r'(<span class="sec-count"><span data-l="ar">)([^<]*)(</span><span data-l="en">)([^<]*)(</span>)')
+
+
 def sync_nav_counts(articles):
     """The header nav shows a count beside each category link. Derive those
     numbers from data/articles.json so they always match what the site lists
@@ -336,7 +352,13 @@ def sync_nav_counts(articles):
             ar = CATS.get(cat, {}).get("ar", cat) + " (" + n + ")"
             en = CATS.get(cat, {}).get("en", cat) + " (" + n + ")"
             return m.group(1) + ar + m.group(4) + en + m.group(6)
-        new = NAV_COUNT.sub(repl, src)
+        def repl_card(m):
+            n = str(counts.get(m.group(2), 0))
+            return m.group(1) + n + " مقال" + m.group(4) + n + " articles" + m.group(6)
+        total = str(sum(counts.values()))
+        sec = lambda m: m.group(1) + total + " مقال" + m.group(3) + total + " articles" + m.group(5)
+        new = SEC_COUNT.sub(sec, TOTAL_COUNT.sub(lambda m: m.group(1) + total + " مقال" + m.group(3) + total + " articles" + m.group(5),
+                              CARD_COUNT.sub(repl_card, NAV_COUNT.sub(repl, src))))
         if new != src:
             write(name, new)
             changed += 1
