@@ -25,28 +25,47 @@
   function save() {
     try { localStorage.setItem('fbd-state-v1', JSON.stringify(S)); } catch (e) {}
   }
+  /* a season belongs to the club that started it, so each club keeps its own and
+     switching club in the picker shows that club's table, never another one's */
+  var leagues = {};
+  function lkey(i) { var t = FB.TEAMS[i]; return t ? t.id : ''; }
+  function selectLeague(i) { league = leagues[lkey(i)] || null; }
+  function fixLeague(L) {
+    if (L.divs) applyDivFlags(L.divs);
+    if (!L.divIds) {
+      L.div = L.div || 0;
+      L.divIds = {};
+      L.divIds[L.div] = divIdx(L.div);
+      L.divIds[L.div ? 0 : 1] = divIdx(L.div ? 0 : 1);
+    }
+    if (!L.fixtures2) {                          // a save from before the two divisions
+      var oids = divIdx((L.div || 0) ? 0 : 1);
+      L.table2 = newTable(oids);
+      L.fixtures2 = makeFixtures(oids);
+      L.results2 = [];
+    }
+    return L;
+  }
   function loadLeague() {
+    leagues = {};
     try {
       var raw = localStorage.getItem('fbd-league-v1');
-      if (raw) league = JSON.parse(raw);
-    } catch (e) { league = null; }
-    if (league && league.divs) applyDivFlags(league.divs);
-    if (league && !league.divIds) {
-      league.div = league.div || 0;
-      league.divIds = {};
-      league.divIds[league.div] = divIdx(league.div);
-      league.divIds[league.div ? 0 : 1] = divIdx(league.div ? 0 : 1);
-    }
-    if (league && !league.fixtures2) {           // a save from before the two divisions
-      var oids = divIdx((league.div || 0) ? 0 : 1);
-      league.div = league.div || 0;
-      league.table2 = newTable(oids);
-      league.fixtures2 = makeFixtures(oids);
-      league.results2 = [];
-    }
+      if (raw) {
+        var d = JSON.parse(raw);
+        if (d && d.team != null && d.fixtures) {          // the old single-season save
+          var t0 = FB.TEAMS[d.team];
+          if (t0) leagues[t0.id] = d;
+        } else if (d && typeof d === 'object') {
+          leagues = d;
+        }
+      }
+    } catch (e) { leagues = {}; }
+    Object.keys(leagues).forEach(function (k) { if (leagues[k] && leagues[k].fixtures) fixLeague(leagues[k]); else delete leagues[k]; });
+    selectLeague(S.team);
   }
   function saveLeague() {
-    try { localStorage.setItem('fbd-league-v1', JSON.stringify(league)); } catch (e) {}
+    if (league && league.team != null) leagues[lkey(league.team)] = league;
+    try { localStorage.setItem('fbd-league-v1', JSON.stringify(leagues)); } catch (e) {}
   }
 
   /* ---------------- i18n ---------------- */
@@ -117,7 +136,7 @@
       b.addEventListener('click', function () {
         S.team = i;
         if (S.opp === i) S.opp = (i + 1) % FB.TEAMS.length;
-        save(); buildTeams(); buildOpps();
+        save(); selectLeague(i); buildTeams(); buildOpps();
       });
       grid.appendChild(b);
   }
@@ -479,6 +498,8 @@
       if (sb) sb.addEventListener('click', function () { newLeague(S.team); renderTable(); });
       $('seasonNote').textContent = '';
       $('tableNote').textContent = '';
+      if ($('divHead')) $('divHead').textContent = '';
+      if ($('zoneLegend')) $('zoneLegend').textContent = '';
       return;
     }
     tableRows().forEach(function (row, i) {
