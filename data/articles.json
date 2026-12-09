@@ -3,6 +3,238 @@
   "note": "Articles archive. Only articles dated today or earlier appear on the site.",
   "articles": [
     {
+      "id": "nvidia-megaspeed-indictment",
+      "category": "news",
+      "date": "2026-12-09",
+      "title": {
+        "ar": "العدل الأمريكية توجه اتهامات في تهريب شرائح إنفيديا للصين",
+        "en": "US charges two men over diverting Nvidia chips to China"
+      },
+      "summary": {
+        "ar": "وزارة العدل الأمريكية قالت إن مسؤول تنفيذي عمل لصالح شركة ميجاسبيد السنغافورية ساعد في إدخال سيرفرات فيها شرائح إنفيديا للصين مخالفة لقيود التصدير.",
+        "en": "The US Justice Department says an executive working for Singapore-based Megaspeed helped get servers containing Nvidia chips into China in violation of export restrictions."
+      },
+      "body": {
+        "ar": [
+          "وزارة العدل الأمريكية قالت يوم التلات إنها وجهت اتهامات لرجلين في قضية تهريب شرائح كمبيوتر من إنتاج إنفيديا للصين، مخالفة لقيود التصدير الأمريكية.",
+          "حسب لائحة الاتهام اللي اتنشرت يوم التلات، شووي «سام» شاو، وهو مواطن صيني، اشتغل مع رجلين تانيين على إدخال شرائح إنفيديا للصين. ووزارة العدل قالت إن شاو كان بيدير شركته الإلكترونية الخاصة وفي نفس الوقت بيشتغل لصالح ميجاسبيد السنغافورية.",
+          "المحامون الأمريكيون قالوا إن شركة شاو تابعة للجيش الصيني وبنتصنع مكونات بتستخدم في أنظمة رادار وصواريخ، وإنه نقل كميات كبيرة من تكنولوجيا أمريكية ليها علاقة بالذكاء الاصطناعي.",
+          "الرجلان التانيان في القضية، يي شيان «والي» لياو وروي تسانج «ستيفن» تشانج، اشتغلوا لصالح شركة أمريكية بتصنع سيرفرات، والوزارة ما ذكرتش اسمها. لياو مواطن أمريكي ومستني المحاكمة، وشاو وتشانج مطلوبين وهما بره البلاد حسب المحامين.",
+          "إنفيديا قالت إنها بتتعاون مع الحكومة الأمريكية وسلطات إنشاء القانون في القضية. وجنسن هوانج، الرئيس التنفيذي للشركة، كان قال في شهادته قدام الكونجرس إن ميجاسبيد اشترت شرائح بمليارات الدولارات، وإنه ما يعتقدش إنها هرّبت شرائح لكيانات في الصين."
+        ],
+        "en": [
+          "The US Department of Justice said on Tuesday that two men have been indicted over diverting Nvidia computer chips to China in violation of US export restrictions.",
+          "According to the indictment made public on Tuesday, Shuwei \"Sam\" Shao, a Chinese national, worked with two other men to get servers containing Nvidia chips into China. The department said Shao ran his own electronics company while also working on behalf of Singapore-based Megaspeed.",
+          "US attorneys said Shao's company is affiliated with the Chinese military and makes components used in Chinese radar and missile systems, and that he diverted \"massive quantities\" of US technology tied to artificial intelligence.",
+          "The two other men, Yih-Shyan \"Wally\" Liaw and Ruei-Tsang \"Steven\" Chang, worked for a US company that builds servers, which the filing calls only \"the US Manufacturer\". Liaw, a US citizen, is awaiting trial, while Shao and Chang remain fugitives, the attorneys said.",
+          "Nvidia said it is cooperating with the US government and law enforcement. Chief executive Jensen Huang told Congress that Megaspeed had bought billions of dollars of Nvidia chips, and said he did not believe the firm had diverted chips to entities in China."
+        ]
+      }
+    },
+    {
+      "id": "anthropic-ai-safeguards",
+      "category": "news",
+      "date": "2026-12-09",
+      "title": {
+        "ar": "أنثروبيك تشدد حماية نماذجها بسبب مخاوف الاختراق",
+        "en": "Anthropic tightens its AI safeguards over hacking fears"
+      },
+      "summary": {
+        "ar": "الشركة قالت إنها وسّعت إجراءات الأمان في نماذج كلود بعد تحذيرات من إن الذكاء الاصطناعي بقى أقدر على استغلال ثغرات أمنية.",
+        "en": "The company says it has widened safeguards on its Claude models after warnings that AI is getting better at exploiting security holes."
+      },
+      "body": {
+        "ar": [
+          "شركة أنثروبيك أعلنت يوم التلات إجراءات أمان جديدة تمنع نماذج كلود بتاعتها من إنها تلقى طرق جديدة للدخول على أنظمة الحماية الرقمية.",
+          "سام مككاندلش، المهندس الرئيسي في الشركة، كتب على إكس إن قدرات الذكاء الاصطناعي «بتتحسن بسرعة»، وإن الضوابط في الصناعة لازم تتحرك بنفس السرعة. وقال إن الشركة وسّعت حماية الأمن السيبراني في نماذج فيبل 5.2 وأوبس 5.5 وميثوس 5.2، وحدّثت سياسة الاستخدام.",
+          "أنثروبيك وأوبن إيه آي كانوا حذروا الأسبوع اللي فات بشكل مشترك من إن الذكاء الاصطناعي ممكن يستغل ثغرات جديدة على الإنترنت، وطالبوا بتحرك عاجل رغم إن مفيش تهديد فوري معروف.",
+          "براد سميث، رئيس مايكروسوفت، قال لبي بي سي يوم التلات إن العالم بيمشي على «وقت مستعار»، ودعا لتحرك عالمي. وحذر من إن الذكاء الاصطناعي لو اشتغل من غير رقابة ممكن يعمل مشاكل زي هجوم سيبراني على شبكة مياه مدينة بحلول 2027.",
+          "التحذيرات جت بعد إعلان وكالة الأمن القومي الأمريكية في أول ديسمبر إن اكتشافات حديثة من شركات ذكاء اصطناعي كبيرة، ما اتعلنش عنها، ممكن تشكل «تهديد كبير» للأنظمة الرقمية اللي بتتخزن فيها معلومات حساسة."
+        ],
+        "en": [
+          "Anthropic announced safety measures on Tuesday to stop its Claude models finding new ways to break into digital security systems.",
+          "Sam McCandlish, the company's chief architect, wrote on X that AI capabilities are \"improving rapidly\" and that safeguards need to keep pace. He said Anthropic has expanded cyber-security protections for its Fable 5.2, Opus 5.5 and Mythos 5.2 models and updated its usage policy.",
+          "Anthropic and rival OpenAI warned jointly last week that AI could be used to target newly discovered vulnerabilities across the internet, calling for urgent action even though no immediate threat is known.",
+          "Microsoft president Brad Smith told the BBC on Tuesday that the world is on \"borrowed time\" and called for global action. He warned that, unchecked, AI could cause problems such as a cyber-attack on a city's water supply as soon as 2027.",
+          "The warnings follow a US National Security Agency notice earlier in December that recent, undisclosed findings by leading AI companies could pose \"a significant threat\" to digital systems holding sensitive information."
+        ]
+      }
+    },
+    {
+      "id": "frank-miller-dies",
+      "category": "news",
+      "date": "2026-12-09",
+      "title": {
+        "ar": "رحيل فرانك ميلر كاتب باتمان ودارديفيل عن 69 سنة",
+        "en": "Frank Miller, writer of Batman and Daredevil, dies at 69"
+      },
+      "summary": {
+        "ar": "ميلر، اللي كتب «ذا دارك نايت ريتيرنز» و«سين سيتي» و«300»، توفي بسبب مرض في القلب والأوعية الدموية، حسب بيان عيلته.",
+        "en": "Miller, who wrote The Dark Knight Returns, Sin City and 300, died of atherosclerotic cardiovascular disease, his family said."
+      },
+      "body": {
+        "ar": [
+          "فرانك ميلر، كاتب ورسام الكوميكس الأمريكي اللي كتب قصص باتمان ودارديفيل، توفي عن عمر 69 سنة.",
+          "العيلة قالت في بيان إن ميلر توفي بسبب مرض تصلب الشرايين القلبية، وهو مرض بيأثر على القلب والأوعية الدموية. أخوه ستيف ميلر كتب: «أخويا الصغير ورّاني إزاي الأحلام بتتحقق».",
+          "ميلر اتولد في ماريلاند سنة 1957 واتربى في فيرمونت، وبدأ يشتغل رسام كوميكس وهو لسه في سن المراهقة. اشتغل على «سبكتاكيولر سبايدر مان» لمارفل، وبعدها كتب سنوات لدارديفيل، وفي الفترة دي خلق فرقة «ذا هاند» وجسم شخصية إلكترا.",
+          "من أشهر أعماله في عالم باتمان «ذا دارك نايت ريتيرنز» و«باتمان: يير وان»، وعنده أعمال من تأليفه زي «سين سيتي» و«300»، والاتنين اتحولوا لأفلام.",
+          "العيلة وصفت مسيرته في البيان بأنها مسيرة «متفردة ومتمردة» بأسلوب سردي قوي وصور داكنة، وزمايله في المهنة نعوه على السوشيال ميديا، وواحد منهم وصفه بأنه «أكتر مبدع مؤثر ومتفرد في جيله»."
+        ],
+        "en": [
+          "Frank Miller, the American comic book writer and artist who wrote Batman and Daredevil stories, has died aged 69.",
+          "His family said in a statement that he died from atherosclerotic cardiovascular disease, a condition affecting the heart and blood vessels. \"My little brother showed me how dreams are accomplished,\" his brother Steve Miller wrote.",
+          "Miller was born in Maryland in 1957 and raised in Vermont, and began working as a professional comic book artist as a teenager. He worked on Marvel's The Spectacular Spider-Man before writing Daredevil, where he created the ninja clan The Hand and co-created Elektra.",
+          "His Batman work includes The Dark Knight Returns and Batman: Year One, and his own creations 300 and Sin City were both adapted into films.",
+          "His family described a \"singular iconoclastic career\" with intense storytelling and a gritty noir aesthetic across comics, novels and film. Fellow writers paid tribute online, one calling him \"the most singular, dynamic and influential creator of an era\"."
+        ]
+      }
+    },
+    {
+      "id": "eu-trade-kill-switch",
+      "category": "world",
+      "date": "2026-12-09",
+      "title": {
+        "ar": "الاتحاد الأوروبي يجهز «مفتاح إيقاف» تجاري في مواجهة الصين",
+        "en": "EU prepares a trade 'kill switch' aimed at China"
+      },
+      "summary": {
+        "ar": "بروكسل بتستعد تعلن الأربع إجراءات تسمح بحظر واردات من دول تالتة بسرعة أكبر، وسط توترات تجارية مع الصين.",
+        "en": "Brussels is set to unveil measures on Wednesday allowing faster import bans on third-country goods amid trade tensions with China."
+      },
+      "body": {
+        "ar": [
+          "الاتحاد الأوروبي بيستعد يعلن يوم الأربع إجراءات جديدة لحماية الصناعة الأوروبية لو التوترات التجارية مع الصين اتوسعت لمواجهة أكبر، وده ممكن يهدد هدنة هشة مع بكين.",
+          "حسب الخطة، بروكسل متوقع تقترح آلية «مفتاح إيقاف» بتسمح بحظر واردات من دول تالتة بسرعة أكبر من القواعد الحالية.",
+          "فرنسا وألمانيا، أكبر اقتصادين في الاتحاد، بيضغطوا عشان دفاعات تجارية أوروبية أقوى في مواجهة المنافسة الصينية. والعجز التجاري للاتحاد مع بكين وصل لحوالي مليار يورو في اليوم السنة اللي فاتت.",
+          "ناس كتير في أوروبا بتتهم الصين بدعم حكومي كبير وإغراق الأسعار والتلاعب في العملة، وبكين من ناحيتها بتتهم الاتحاد بـ«الحمائية». المفاوضات بين الطرفين بدأت الصيف اللي فات لمنع حرب تجارية كاملة، ووصلت لتفاهم في أكتوبر.",
+          "الإجراءات الجديدة مش حرب تجارية معلنة، لكنها بتوسّع أدوات بروكسل لو المفاوضات مع بكين ما نجحتش، وده بيخلي ملف التجارة واحد من أهم ملفات الاتحاد في الشهور الجاية."
+        ],
+        "en": [
+          "The European Union is preparing to unveil new measures on Wednesday to protect European industry if trade tensions with China escalate, risking a fragile truce with Beijing.",
+          "Under the plan, Brussels is expected to propose a \"kill switch\" mechanism that would allow faster import bans on third-country goods than current rules permit.",
+          "France and Germany, the bloc's two largest economies, are pushing for tougher EU trade defences against Chinese competitors. The EU's trade deficit with Beijing reached roughly one billion euros a day last year.",
+          "Many in Europe accuse China of heavy subsidies, price dumping and currency manipulation, while Beijing has accused the bloc of \"protectionism\". Talks between Brussels and Beijing began this summer to head off a full trade war and produced an understanding in October.",
+          "The measures are not a declared trade war, but they widen the tools Brussels can use if the talks with Beijing fail, putting trade near the top of the EU's agenda for the coming months."
+        ]
+      }
+    },
+    {
+      "id": "woolworths-cyber-attack",
+      "category": "world",
+      "date": "2026-12-09",
+      "title": {
+        "ar": "هجوم سيبراني يوقف عمليات وولوورثز أونلاين في أستراليا",
+        "en": "Cyber-attack shuts Woolworths online operations in Australia"
+      },
+      "summary": {
+        "ar": "أكبر سلسلة سوبرماركت في أستراليا قفلت مواقعها يومين بعد هجوم وصفته بالجنائي، وده بعد أيام من اختراق قاعدة بيانات 14 مليون عميل.",
+        "en": "Australia's biggest supermarket chain has kept its sites shut for a second day after what it called a criminal cyber-attack, days after a database of 14 million customers was breached."
+      },
+      "body": {
+        "ar": [
+          "وولوورثز، أكبر سلسلة سوبرماركت في أستراليا، سابت عملياتها الأونلاين مقفولة لليوم التاني بعد ما كشفت هجوم سيبراني محتمل، والحكومة عقدت اجتماع طارئ مع تجار التجزئة.",
+          "الشركة قالت إن أوردرات الأونلاين هترجع فلوسها، وإن العملاء لسه بيقدروا يتسوقوا من الفروع في أستراليا ونيوزيلندا. ويوم التلات قالت إنها خدت «قرار صعب لكن ضروري» بقفل مواقعها بعد «هجوم إجرامي».",
+          "القفل جه بعد أيام من اعتراف الشركة إن قاعدة بيانات فيها معلومات 14 مليون عميل اتخترقت، ولسه مش واضح لو الحادثتين مرتبطين.",
+          "التعطل طال كمان متجر بيج دبليو وخدمة التوصيل ميلكرن وبطاقات إيفري دي ريووردز ومحلات الخمور BWS. الشركة قالت إنها بلغت حكومتي أستراليا ونيوزيلندا، وإنها بتشتغل مع مركز الإشارات الأسترالي ومكتب الأمن السيبراني الوطني وخبراء خارجيين.",
+          "موظفين في وسط سيدني قالوا لبي بي سي إن أنظمة التليفون والكمبيوتر عندهم وقعت، وإن بطاقات الريووردز والهدايا مش بتشتغل. ووزير الداخلية توني بيرك رفض يقول مين ورا الهجوم، لكنه طمن إن خطوط الإمداد مفتوحة."
+        ],
+        "en": [
+          "Woolworths, Australia's biggest supermarket chain, has kept its online operations shut for a second day after detecting a potential cyber-attack, as the government held an emergency meeting with retailers.",
+          "The company said online orders would be refunded and customers could still shop in its physical stores in Australia and New Zealand. On Tuesday it called shutting its websites a \"difficult but necessary decision\" after a \"criminal cyber-attack\".",
+          "The move came days after the company admitted a database holding the information of 14 million customers had been breached. It is not yet clear whether the two incidents are related.",
+          "The outage also affected the Big W department store, the Milkrun delivery service, the Everyday Rewards scheme and the BWS liquor stores. Woolworths said it had notified both governments and was working with the Australian Signals Directorate, the National Office of Cyber Security and outside experts.",
+          "Store employees in central Sydney told the BBC that phone and computer systems were down, and that rewards and gift cards were not working. Home Affairs Minister Tony Burke declined to say who might be behind the attack, and said supply lines were open."
+        ]
+      }
+    },
+    {
+      "id": "rice-arsenal-contract",
+      "category": "sport",
+      "date": "2026-12-09",
+      "title": {
+        "ar": "ديكلان رايس يجدد مع أرسنال لحد 2031",
+        "en": "Declan Rice signs a new Arsenal contract to 2031"
+      },
+      "summary": {
+        "ar": "أرسنال أعلن تجديد عقد رايس لخمس سنين إضافية مع خيار سنة، وده بيخليه من أعلى اللاعبين أجرًا في النادي.",
+        "en": "Arsenal have tied Rice to the club until 2031, with an option for a further year, putting him among the club's top earners."
+      },
+      "body": {
+        "ar": [
+          "أرسنال جدّد عقد ديكلان رايس، لاعب الوسط الإنجليزي، لحد سنة 2031، والنادي عنده خيار يمدد سنة كمان.",
+          "رايس عنده 27 سنة، وعقده القديم كان بينتهي في صيف 2028. الشروط الجديدة بتحطه في مستوى أعلى المكسبين في النادي مع بوكايو ساكا، بعد ما كان بياخد 240 ألف جنيه إسترليني في الأسبوع.",
+          "أرسنال كان جاب رايس من وست هام بـ105 مليون جنيه إسترليني صيف 2023، وطلع لاعب أساسي في فريق ميكل أرتيتا.",
+          "رايس لعب 177 ماتش مع النادي في كل المسابقات، وسجل 22 هدف وصنع 37، وكان له دور كبير في إن أرسنال كسب الدوري الإنجليزي الموسم اللي فات بعد غياب 22 سنة.",
+          "هو كمان عضو أساسي في منتخب إنجلترا، وتوماس توخل اختاره نائب للقائد في كأس العالم السنة دي. والنادي بيأمل يعلن تجديدات لعقود جوريان تيمبر وبيرو هينكابي وديفيد رايا قريب."
+        ],
+        "en": [
+          "Arsenal midfielder Declan Rice has signed a new long-term contract that commits him to the club until 2031, with an option for a further year.",
+          "The 27-year-old England international's previous deal was due to expire in the summer of 2028. The new terms put him on a par with the club's highest earner, Bukayo Saka, after he had been earning £240,000 a week.",
+          "Arsenal signed Rice from West Ham for £105m in the summer of 2023, and he has become a key player under Mikel Arteta.",
+          "He has made 177 appearances for the club in all competitions, scoring 22 goals and providing 37 assists, and played a big part in Arsenal ending their 22-year wait for the Premier League title last season.",
+          "Rice is also a fixture in the England squad and was named vice-captain by Thomas Tuchel for this year's World Cup. The club hope to confirm new deals for Jurrien Timber, Piero Hincapie and David Raya soon."
+        ]
+      }
+    },
+    {
+      "id": "mclaren-norris-penalty-review",
+      "category": "sport",
+      "date": "2026-12-09",
+      "title": {
+        "ar": "مكلارين تطلب مراجعة عقوبة نوريس اللي كلفتها 7.7 مليون جنيه",
+        "en": "McLaren seek review of Norris penalty that cost them £7.7m"
+      },
+      "summary": {
+        "ar": "العقوبة نزّلت نوريس من الرابع للخامس في أبوظبي، وخسرت الفريق مركزه التالت في بطولة الصانعين و10 مليون دولار من الجوايز.",
+        "en": "The penalty dropped Norris from fourth to fifth in Abu Dhabi, costing McLaren third place in the constructors' championship and $10m in prize money."
+      },
+      "body": {
+        "ar": [
+          "فريق مكلارين بدأ إجراء رسمي لمحاولة إلغاء العقوبة اللي اتفرضت على لاندو نوريس في جائزة أبوظبي الكبرى يوم الأحد، واللي كلفتهم المركز التالت في بطولة الصانعين و10 مليون دولار، يعني حوالي 7.7 مليون جنيه إسترليني، من فلوس الجوايز.",
+          "الفريق طلب حق المراجعة في قرار معاقبة نوريس بخمس ثواني بسبب خروجه من المسار وكسبه ميزة. العقوبة نزّلته من المركز الرابع للخامس وخسرته نقطتين.",
+          "الفرق بين النقطتين كان الفرق بين إن مكلارين تكسب ريد بُل على المركز التالت بفارق نقطة، أو تخسره بنفس الفارق.",
+          "مكلارين ما علقتش يوم التلات أكتر من تأكيدها إنها ماشية في إجراء حق المراجعة، لكن البيان اللي أصدرته بعد السباق وصف العقوبة بأنها «قاسية».",
+          "قرارات الحكام في عقوبات زي دي ما ينفعش تتظلم منها بشكل عادي، وحق المراجعة جزء من اللائحة الرياضية للاتحاد الدولي للسيارات، وبيتطلب إن الفريق يوري إن فيه «عنصر جديد مهم وذو صلة» ما كانش متاح وقت القرار."
+        ],
+        "en": [
+          "McLaren have launched an official attempt to overturn the penalty given to Lando Norris at Sunday's Abu Dhabi Grand Prix, which cost them third place in the constructors' championship and $10m (£7.7m) in prize money.",
+          "The team has asked for a right of review of the five-second penalty for leaving the track and gaining an advantage. The penalty dropped Norris from fourth to fifth and cost him two points.",
+          "Those two points were the difference between McLaren beating Red Bull to third place by one point and losing the position by the same margin.",
+          "McLaren did not comment on Tuesday beyond confirming they were pursuing the review. A statement after the race described the penalty as \"harsh\".",
+          "Stewards' decisions on specific penalties cannot be protested. The right-of-review process is part of governing body the FIA's sporting code and requires a team to show \"a significant and relevant new element\" that was unavailable when the decision was taken."
+        ]
+      }
+    },
+    {
+      "id": "messi-year-by-year",
+      "category": "sport",
+      "date": "2026-12-09",
+      "title": {
+        "ar": "ميسي: قرار مستقبلي هيبقى سنة بسنة",
+        "en": "Messi says his future will be decided year by year"
+      },
+      "summary": {
+        "ar": "ميسي، 39 سنة، قال لـESPN إنه عايز يرتاح بعد ست شهور صعبة، بعد وفاة والده في أغسطس.",
+        "en": "Messi, 39, told ESPN he wants a break after six difficult months, following the death of his father in August."
+      },
+      "body": {
+        "ar": [
+          "ليونيل ميسي قال إنه هياخد قراره بخصوص الاعتزال «سنة بسنة» وهو بيحاول يرجع حبه للعبة بعد «ست شهور صعبة جدًا».",
+          "ميسي عنده 39 سنة، وكسب السنة دي كأس الكامبيونيس مع إنتر ميامي ووصل مع الأرجنتين لنهائي كأس العالم، لكنه عانى بدنيًا ونفسيًا بعد وفاة والده خورخي في أغسطس.",
+          "خورخي كان كمان وكيل أعماله من وهو عنده 14 سنة، وتوفي في مستشفى في روزاريو بعد مرض طويل.",
+          "ميسي، اللي قال إنه «مبقى عنده حاجة يديها» لما اعتزل اللعب الدولي في أغسطس، قال لإي إس بي إن: «أنا بصراحة بفكر سنة بسنة. عدّيت ست شهور صعبة جدًا على المستوى الشخصي وفي الملعب، وعايز آخد بريك».",
+          "وأضاف: «في المرحلة دي لازم أفكر سنة بسنة وأحاول أستمتع تاني، وألاقي الشغف والتحديات اللي كان عندي دايمًا. الفترة الأخيرة كانت صعبة عليّ». وقال إنه في النص التاني من السنة ما قدرش يكون جاهز بنسبة 100% بسبب سفره المتكرر للأرجنتين."
+        ],
+        "en": [
+          "Lionel Messi says he will decide on retirement on a \"year by year\" basis as he tries to rediscover his love of the game after \"six very difficult months\".",
+          "The 39-year-old won the Campeones Cup with Inter Miami and led Argentina to the World Cup final this year, but struggled physically and mentally after the death of his father, Jorge, in August.",
+          "Jorge had also been his agent since he was 14, and died in hospital in Rosario after a long illness.",
+          "Messi, who said he had \"nothing left to give\" when he retired from international football in August, told ESPN: \"I honestly think year by year. I've just come through six very difficult months, both on and off the pitch, and I want to take a break.\"",
+          "He added: \"At this stage I really have to think year by year and try to enjoy it again, to find again that desire and those challenges that I always had.\" He said he was never able to be 100% fit in the second half of the year because of repeated trips to Argentina."
+        ]
+      }
+    },
+    {
       "id": "roman-telescope-first-images",
       "category": "news",
       "date": "2026-12-08",
