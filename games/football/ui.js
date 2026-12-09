@@ -19,6 +19,9 @@
       if (raw) {
         var o = JSON.parse(raw);
         for (var k in o) if (S.hasOwnProperty(k)) S[k] = o[k];
+        /* the button map is created lazily, so it is not a key of S yet: carry it over by hand
+           or a remap is lost on the next load */
+        if (o.binds && typeof o.binds === 'object') S.binds = o.binds;
       }
     } catch (e) {}
   }
