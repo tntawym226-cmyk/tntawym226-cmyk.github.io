@@ -329,7 +329,10 @@
       { key: 'cafSuper', comp: c.cafSuper }
     ];
     var myDiv = FB.TEAMS[S.team].div || 0;   // the list describes the club you have picked
-    if (myDiv) rows = rows.filter(function (r) { return r.key !== 'cafCl' && r.key !== 'cafConfed' && r.key !== 'cafSuper'; });
+    if (myDiv) {
+      var notForDiv2 = ['cafCl', 'cafConfed', 'cafSuper', 'egyptSuper'];
+      rows = rows.filter(function (r) { return notForDiv2.indexOf(r.key) < 0; });
+    }
     box.innerHTML = '<p class="mini-title">' + FB.t('compsTitle') + '</p>' + rows.map(function (row) {
       var def = FB.COMPS.filter(function (x) { return x.id === row.key; })[0] || { ar: row.key, en: row.key };
       var name = S.lang === 'en' ? def.en : def.ar;
