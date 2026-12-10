@@ -3,6 +3,238 @@
   "note": "Articles archive. Only articles dated today or earlier appear on the site.",
   "articles": [
     {
+      "id": "el-nino-record-climate",
+      "category": "news",
+      "date": "2026-12-10",
+      "title": {
+        "ar": "إل نينيو الأقوى من عقود والعلماء بيسألوا عن دور تغير المناخ",
+        "en": "The strongest El Nino in decades, and what it says about a warming climate"
+      },
+      "summary": {
+        "ar": "ظاهرة إل نينيو السنة دي من أقوى الظواهر اللي اتسجلت، ومتوقع توصل ذروتها الشهر الجاي وتستمر لحد نص 2027، والعلماء منقسمين على دور تغير المناخ فيها.",
+        "en": "This year's El Nino is among the strongest recorded, expected to peak next month and last into mid-2027, and scientists disagree on how much climate change is shaping it."
+      },
+      "body": {
+        "ar": [
+          "علماء المناخ بيستخدموا كلمات زي «مذهل» و«غير مسبوق» وهم بيتكلموا عن إل نينيو السنة دي، وده مش أسلوبهم العادي، لأنهم عادةً بيختاروا كلامهم بدقة.",
+          "إل نينيو ظاهرة مناخية بتدفّي المحيط الهادي وبتزود خطر الجفاف أو الفيضانات في مناطق كتير. وحسب مقاييس معينة، نسخة السنة دي هي الأقوى من عقود وممكن من قرون، ومتوقع توصل ذروتها الشهر الجاي وتستمر لحد نص 2027.",
+          "الظاهرة أثرت بالفعل: حرايق في إندونيسيا، وجفاف في أمريكا الوسطى، حيث الآبار والأنهار نشفت والمواشي ماتت من قلة المطر، وفي قلق من تأثيرها على إمدادات الغذاء والأسعار في العالم.",
+          "الظاهرة نفسها قديمة جدًا وموجودة من مئات آلاف السنين، قبل ما البشر يزودوا ثاني أكسيد الكربون في الجو. والموقف الرسمي لمنظمة الأرصاد العالمية إن «مفيش دليل» على إن تغير المناخ بيزود تكرارها أو قوتها، لكنه ممكن يضخم تأثيرها.",
+          "بس فيه علماء شايفين إن الاحترار العالمي ممكن يعمل إل نينيو أقوى، وبيسألوا إذا كان معقول إن أقوى إل نينيو في الذاكرة يحصل دلوقتي بالظبط وقت ما الكوكب بيسخن بالسرعة دي. البحث في النقطة دي لسه مفتوح، ومتوقع ياخد سنين لحد ما الصورة توضح."
+        ],
+        "en": [
+          "Climate scientists usually choose their words carefully, so their language about this year's El Nino has stood out: mind-blowing, jaw-dropping, a monster.",
+          "El Nino is one of the most important weather patterns on Earth, bringing higher temperatures and a greater risk of drought or floods to many regions. By some measures this year's event is the strongest in decades and possibly centuries, and it is expected to peak over the next month and last into the middle of 2027.",
+          "It has already had an impact, fuelling fires in Indonesia and drought in Central America, where wells and rivers have run dry and livestock have died. There are concerns about knock-on effects for food supplies and prices around the world.",
+          "El Nino cycles are thought to have happened for hundreds of thousands of years, long before humans added carbon dioxide to the atmosphere. The UN's weather body says there is \"no evidence that climate change increases their frequency or intensity\", though it can amplify the impacts.",
+          "Some scientists think global warming may be producing stronger events, and ask whether it can be coincidence that the strongest El Nino in living memory is arriving while the planet heats quickly. That question is still open and will take years of data to settle."
+        ]
+      }
+    },
+    {
+      "id": "japan-flights-amadeus-outage",
+      "category": "news",
+      "date": "2026-12-10",
+      "title": {
+        "ar": "أكتر من 110 رحلة اتلغت في اليابان بعد عطل في نظام أمانديوس",
+        "en": "More than 110 flights cancelled in Japan after an Amadeus systems outage"
+      },
+      "summary": {
+        "ar": "عطل في أنظمة شركة أمانديوس الإسبانية ضرب أنظمة الشيك إن والسفر في مطارات اليابان، والشركة قالت إنه مش هجوم سيبراني.",
+        "en": "A glitch at Spanish IT firm Amadeus hit airline check-in and baggage systems at Japanese airports. The company said it was not a cyber incident."
+      },
+      "body": {
+        "ar": [
+          "أكتر من 110 رحلة اتلغت في اليابان بعد أعطال في أنظمة تسجيل السفر والشيك إن في مطارات كتير، حسب ما أعلنت شركات الطيران.",
+          "خمس شركات طيران اتأثرت، منهم أكبر اتنين في البلد: جابان إيرلاينز وANA. والشركتين قالوا إن العطل اتحل، بس حذروا إن التأخيرات والإلغاءات ممكن تكمل كام يوم.",
+          "شركة أمانديوس الإسبانية لتكنولوجيا السفر، اللي عطلها سبب المشكلة، قالت إن السبب مش هجوم سيبراني ولا اختراق أمني. وجابان إيرلاينز قالت إن أكتر من 50 مطار وحوالي 14 ألف مسافر في اليابان اتأثروا، ومنهم مطار هانيدا في طوكيو، أكتر مطار مشغول في البلد.",
+          "في هانيدا، المسافرين وقفوا في طوابير طويلة في صالات السفر مع بداية موسم إجازات آخر السنة، وناس قالت لبي بي سي إنهم قلقانين من تفويت شغل أو إنهم يلاقوا إقامة. وأجزاء من المطار كانت هادية بشكل غريب بسبب إلغاء الرحلات.",
+          "شركات الطيران نصحت المسافرين يتأكدوا من حالة رحلتهم قبل ما يروحوا المطار، وقالت إنها بتشتغل على إعادة حجز اللي اتأثر."
+        ],
+        "en": [
+          "More than 110 flights were cancelled in Japan after glitches in airline boarding and baggage systems caused disruption at dozens of airports.",
+          "Five airlines were hit, including the country's two biggest, Japan Airlines and ANA. Both said the problems had been resolved, but warned that delays and cancellations could continue for days.",
+          "Spanish IT firm Amadeus, whose outage led to the disruption, said it was not caused by a cyber incident or security breach. Japan Airlines said more than 50 airports and about 14,000 travellers were affected, including Tokyo's Haneda, the country's busiest hub.",
+          "At Haneda, passengers queued in departure halls as the year-end holiday season began, with some telling the BBC they worried about missing work or finding accommodation. Parts of the airport were unusually quiet because so many flights had been cancelled.",
+          "Airlines advised passengers to check their flight status before travelling and said they were working to rebook those affected."
+        ]
+      }
+    },
+    {
+      "id": "diana-revenge-dress-auction",
+      "category": "news",
+      "date": "2026-12-10",
+      "title": {
+        "ar": "فستان ديانا الشهير يتباع بـ5.8 مليون دولار في نيويورك",
+        "en": "Diana's 'revenge dress' sells for $5.8m in New York"
+      },
+      "summary": {
+        "ar": "دار سوذبيز قالت إن الفستان اللي لبسته الأميرة ديانا سنة 1994 كسر الرقم القياسي العالمي لأي قطعة ملابس في مزاد.",
+        "en": "Sotheby's said the dress Diana wore in 1994 set a world auction record for any fashion garment."
+      },
+      "body": {
+        "ar": [
+          "الفستان الأسود الشهير اللي لبسته الأميرة ديانا سنة 1994 اتباع في مزاد سوذبيز في نيويورك بـ5.8 مليون دولار، يعني حوالي 4.5 مليون جنيه إسترليني، والدار قالت إنه كسر «الرقم القياسي العالمي لأي قطعة ملابس» في مزاد.",
+          "الفستان كان متوقع يجيب 300 ألف دولار على الأكتر، والسعر النهائي وصل 7.2 مليون دولار بعد عمولة المشتري. والمزاد خد حوالي 15 دقيقة ومزايدات من أكتر من 10 مشتركين.",
+          "ديانا لبست الفستان في عشاء سنة 1994، بعد ساعات من اعتراف الأمير تشارلز وقتها بوجود علاقة خارج الجواز، والصورة بتاعتها وهي ماشية بيه بقت واحدة من أشهر صورها.",
+          "سوذبيز قالت إن المشتري مؤسسة، وإنها هتحافظ على الفستان كجزء من تراث تاريخي. والمزاد بدأ من 150 ألف دولار وطلع بسرعة لملايين.",
+          "الفستان كان معروض على مانيكان قبل المزاد، وكان في حالة كويسة، وباعتباره من أشهر قطع الملابس في القرن العشرين لفت انتباه جامعين من كل مكان."
+        ],
+        "en": [
+          "The black off-the-shoulder evening dress worn by Diana, Princess of Wales, in 1994 has sold at Sotheby's in New York for $5.8m (£4.5m), which the auction house said set a world record for any fashion garment.",
+          "It had been expected to fetch up to $300,000. The final cost came to $7.2m once Sotheby's added the buyer's premium, after about 15 minutes of bidding by more than 10 bidders.",
+          "Diana wore the dress to a dinner in 1994, hours after the then-Prince Charles publicly admitted to an affair during their marriage. Photographs of her arriving in it became some of the most famous images of her.",
+          "Sotheby's said the winner was an institution that will preserve the dress as part of its historical heritage. Bidding opened at $150,000 and climbed quickly into the millions.",
+          "The dress was displayed on a mannequin before the sale, and as one of the most recognisable garments of the 20th century it drew collectors from around the world."
+        ]
+      }
+    },
+    {
+      "id": "australia-social-media-ban-year-one",
+      "category": "world",
+      "date": "2026-12-10",
+      "title": {
+        "ar": "سنة على منع السوشيال ميديا لأطفال أستراليا: الاستخدام لسه عالي",
+        "en": "A year into Australia's under-16 social media ban, usage is barely down"
+      },
+      "summary": {
+        "ar": "تقرير لجهة تنظيم الإنترنت الأسترالية قال إن نص الأطفال اللي عندهم حسابات قفلت حساباتهم، بس نسبة اللي بيستخدموا المنصات المحظورة نزلت 3% بس.",
+        "en": "Australia's online safety regulator says almost 30% of children had accounts shut, but the share using banned platforms fell only 3%."
+      },
+      "body": {
+        "ar": [
+          "بعد سنة على أول قانون في العالم بيمنع الأطفال أقل من 16 سنة من حسابات السوشيال ميديا، تقرير لجهة تنظيم الإنترنت الأسترالية (eSafety) قال إن كتير من جوانب حياة الأطفال الرقمية «فضلت زي ما هي تقريبًا».",
+          "التقرير اتعمل على مسح لأكتر من 1400 طفل تحت 16 سنة، ولقى إن حوالي 30% منهم اتقفلت أو اتلغت حساباتهم بسبب القانون، بس ده مش معناه إنهم بقوا بره المنصات: كتير منهم عملوا حسابات جديدة أو راحوا لمنصات تانية.",
+          "نسبة الأطفال من 10 لـ15 سنة اللي دخلوا منصة محظورة واحدة على الأقل في الأربع أسابيع اللي فاتت نزلت 3% بس، لـ81%. والاستخدام قل شوية على يوتيوب وسناب شات، لكن زاد على فيسبوك وإنستجرام وثريدز وتيك توك وإكس وريديت ومنصتي البث كيك وتويتش.",
+          "في نفس يوم نشر التقرير، تيك توك بقت أول شركة بتتغرم بسبب مخالفات مرتبطة بالقانون، والجهة التنظيمية اتهمتها إنها ما قدمتش مستندات. الغرامة كانت 364 ألف دولار أسترالي، وتيك توك قالت إنها بتاخد التزاماتها القانونية بجدية وهتشتغل على تلبية الطلبات.",
+          "رئيس الوزراء أنتوني ألبانيز قال إن الغرامة أول مرة القانون بيتستخدم لمحاسبة شركة تكنولوجيا كبيرة، ووزيرة الاتصالات وصفتها بأنها «تحذير» للشركات. الحكومة بتقول إن القانون هدفه تغيير ثقافي بياخد وقت، والتقرير لقى انخفاض بسيط في التنمر الإلكتروني وبعض مؤشرات الضيق النفسي، من غير تغيير واضح في النوم أو الثقة بالنفس أو الوحدة."
+        ],
+        "en": [
+          "A year after Australia became the first country to bar under-16s from social media accounts, a report by its online safety regulator found that \"many aspects of children's digital lives remained broadly unchanged\".",
+          "The eSafety report surveyed more than 1,400 children under 16. Almost 30% had an account shut down or deactivated because of the restrictions, but that does not mean they went offline: many opened new accounts or moved to other platforms.",
+          "The share of children aged 10 to 15 who visited at least one banned site in the previous four weeks fell by just 3%, to 81%. Use of YouTube and Snapchat dipped slightly, while more children reported using Facebook, Instagram, Threads, TikTok, X, Reddit and the streaming platforms Kick and Twitch than before the ban.",
+          "On the day the report was published, TikTok became the first company fined over alleged offences linked to the ban, with the regulator accusing it of failing to hand over documents. The fine was A$364,000, and TikTok said it takes its legal obligations seriously and would work to meet the requirements.",
+          "Prime Minister Anthony Albanese said it was the first time the law had held a tech giant to account, and the communications minister called it a \"shot across the bow\" to big tech. The government says the law is about cultural change that takes time. The report found a slight drop in cyberbullying and some psychological distress, with no clear change in sleep, self-esteem, loneliness or offline activity."
+        ]
+      }
+    },
+    {
+      "id": "nvidia-huang-pay-cut",
+      "category": "world",
+      "date": "2026-12-10",
+      "title": {
+        "ar": "إنفيديا تخفض راتب جنسن هوانج لدولار واحد وتحذر من غرامات",
+        "en": "Nvidia cuts Jensen Huang's pay to $1 and warns of possible fines"
+      },
+      "summary": {
+        "ar": "ملفات جديدة قالت إن هوانج خسر مكافآت أسهم بـ189 مليون دولار لما استقال، وإن الشركة بتراجع شحنات شرائح وممكن تتحمل غرامات كبيرة.",
+        "en": "New filings say Huang forfeited $189m in share awards when he resigned, and that Nvidia is reviewing chip shipments and may face large fines."
+      },
+      "body": {
+        "ar": [
+          "إنفيديا خفضت راتب جنسن هوانج، اللي رجع رئيس تنفيذي للشركة، لدولار واحد في السنة، وحذرت إنها ممكن تتحمل غرامات كبيرة بسبب مخالفات محتملة لقيود التصدير الأمريكية، حسب ملفات جديدة قدمتها للجنة الأوراق المالية الأمريكية.",
+          "الشركة قالت إن هوانج خسر مكافآت أسهم بقيمة 189 مليون دولار لما استقال من منصبه، وإنه بعد رجوعه وافق على خفض راتبه الأساسي من 1.5 مليون دولار، ومن غير أي بونص أو أسهم جديدة لحد 2028.",
+          "إنفيديا أضافت تحذيرًا إنها ممكن تتحمل غرامات كبيرة وتضطر تعدل قوائمها المالية السابقة، لأنها بتراجع شحنات شرائح من تايوان.",
+          "أساتذة إدارة أعمال قالوا لبي بي سي إن الخطوة ممكن تتقري كخطوة رمزية لإعادة بناء الثقة بعد أزمة، وإنها مفيدة لو اتبعتت بتغييرات حقيقية. وناقد تاني قال إنها «شكل أكتر من فعل» وإن اللي الشركة محتاجاه نقاش جدي عن القيادة مش تعديل في الراتب.",
+          "حسب الملفات، مديرين تنفيذيين تانيين في الشركة بياخدوا مكافآت استمرار بـ15 مليون دولار لكل واحد، ومنهم المديرة المالية كوليت كريس اللي كانت رئيسة تنفيذية مؤقتة لمدة 11 يوم، واللي هتاخد 250 ألف دولار وكذا منحة أسهم إضافية."
+        ],
+        "en": [
+          "Nvidia has cut the salary of Jensen Huang, who returned as chief executive, to $1 a year, and warned it may face large fines for possible breaches of US export restrictions, according to new filings with the US Securities and Exchange Commission.",
+          "The company said Huang forfeited $189m worth of share awards when he resigned. After returning he agreed to cut his base pay from $1.5m and to take no bonuses or new equity awards until 2028.",
+          "Nvidia added that it may owe large fines and may have to revise past financial statements while it reviews chip shipments from Taiwan.",
+          "Business professors told the BBC the move could be read as a symbolic bid to rebuild trust after a crisis, and would help if followed by substantive changes. One critic called it \"optics rather than real meaningful action\", saying the company needs a serious debate about leadership rather than a pay tweak.",
+          "The filing also shows other executives are receiving retention bonuses of $15m each, including finance chief Colette Kress, who served as interim chief executive for 11 days and will receive $250,000 in cash plus additional stock."
+        ]
+      }
+    },
+    {
+      "id": "eriksen-retires",
+      "category": "sport",
+      "date": "2026-12-10",
+      "title": {
+        "ar": "كريستيان إريكسن يعتزل اللعب في سن 34",
+        "en": "Christian Eriksen retires from football at 34"
+      },
+      "summary": {
+        "ar": "لاعب الوسط الدنماركي اللي وقع مرتين في الملعب أثناء اللعب مع منتخبه أعلن اعتزاله، وقال إنه مش بقرار طبي.",
+        "en": "The Denmark midfielder, who collapsed on the pitch twice on international duty, has retired and said the decision was not medical advice."
+      },
+      "body": {
+        "ar": [
+          "كريستيان إريكسن، لاعب وسط منتخب الدنمارك اللي وقع مرتين في الملعب أثناء اللعب مع منتخبه، أعلن اعتزاله اللعب وهو عنده 34 سنة.",
+          "إريكسن، اللي لعب لتوتنهام وبريتفورد ومانشستر يونايتد، عانى من سكتة قلبية في أول ماتش للدنمارك في يورو 2021 ضد فنلندا في كوبنهاجن، واتحط له جهاز لتنظيم ضربات القلب.",
+          "بعد ما وقع تاني في مباراة ودية للدنمارك مع أوكرانيا في يونيو 2026، قال إن الجهاز «عمل اللي اتصمم عشانه». وفي فيديو على إنستجرام، قال إنه ما اتجبرش على الاعتزال بقرار طبي: «مفيش دكاترة ولا حد تاني قال لي لازم أبطل».",
+          "وأضاف: «بس طبعًا لما وقعت في الماتش الدولي في أودينسي ولما خدت الجهاز، ده دفعني نفسيًا إني أتقبل إنها خلصت». وقال إن القرار كان صعب عليه.",
+          "إريكسن كان من أهم لاعيبة الدنمارك في العقد الأخير، وساعد المنتخب يوصل لدور الـ16 في كأس العالم 2018، ولعب مواسم قوية في الدوري الإنجليزي."
+        ],
+        "en": [
+          "Christian Eriksen, the Denmark midfielder who twice collapsed on the pitch while on international duty, has retired at the age of 34.",
+          "Eriksen, who played for Tottenham, Brentford and Manchester United, suffered a cardiac arrest in Denmark's opening Euro 2020 match against Finland in Copenhagen in 2021 and was fitted with an implantable cardioverter-defibrillator.",
+          "After collapsing again in a friendly against Ukraine in June 2026, he said the device \"did what it was designed to do\". In a video on Instagram he said he had not been forced to retire on medical advice: \"No doctors or anyone else have told me that I have to stop.\"",
+          "He added: \"But of course, when I collapsed during the international match in Odense and when I got my ICD device, it gave me a mental push towards accepting that it was over.\" He said the decision had still been difficult.",
+          "Eriksen was one of Denmark's key players for a decade, helping the national team reach the last 16 at the 2018 World Cup, and had strong spells in the Premier League."
+        ]
+      }
+    },
+    {
+      "id": "real-madrid-arsenal-champions-league",
+      "category": "sport",
+      "date": "2026-12-10",
+      "title": {
+        "ar": "ريال مدريد يهزم أرسنال 4-2 ومبابي يسجل مرتين",
+        "en": "Real Madrid beat Arsenal 4-2 as Mbappe scores twice"
+      },
+      "summary": {
+        "ar": "أرسنال خسر 2-4 على ملعبه في دوري الأبطال، وده أول مرة يستقبل أربع أهداف في الشوط الأول في ماتش على أرضه من 1963.",
+        "en": "Arsenal lost 4-2 at home in the Champions League, conceding four first-half goals at home for the first time since 1963."
+      },
+      "body": {
+        "ar": [
+          "ريال مدريد كسب أرسنال 4-2 في دوري أبطال أوروبا على استاد الإمارات يوم الأربعاء، وكيليان مبابي سجل هدفين في شوط أول قاسي على أصحاب الأرض.",
+          "مبابي افتتح التسجيل بعد دقيقتين، وسجل التاني في الدقيقة 19 بعد مجهود فردي، وجون بيلينجهام ويان ديوماندي سجلوا الهدفين التانيين لريال مدريد.",
+          "أرسنال بقى من غير فوز في ست ماتشات، وده أطول سلسلة من غير انتصار في عهد المدرب ميكل أرتيتا من 2019، والفريق ما حافظش على نظافة شباكه في أي ماتش من الستة.",
+          "دي كمان أول مرة أرسنال يستقبل أربع أهداف في الشوط الأول في ماتش على أرضه من أكتوبر 1963، لما حصل نفس الحاجة ضد توتنهام.",
+          "المدرب جوزيه مورينيو قاد ريال مدريد في الماتش، وبيلينجهام قال بعد اللقاء إن الفريق ساب مبابي «يبدأ السحر»، وده اللي حصل. أرسنال هيلعب ماتشه الجاي في الدوري الإنجليزي وهو بيدور على أول فوز بعد السلسلة دي."
+        ],
+        "en": [
+          "Real Madrid beat Arsenal 4-2 in the Champions League at Emirates Stadium on Wednesday, with Kylian Mbappe scoring twice in a punishing first half for the home side.",
+          "Mbappe opened the scoring after two minutes and added a second in the 19th after a piece of individual skill. Jude Bellingham and Yan Diomande scored Real's other goals.",
+          "The defeat leaves Arsenal without a win in six matches, their longest run without victory under Mikel Arteta since he took charge in 2019, and they have not kept a clean sheet in any of those games.",
+          "It was also the first time Arsenal had conceded four goals in the first half of a home match since October 1963, when they did so against Tottenham.",
+          "Jose Mourinho was in charge of Real Madrid for the game. Bellingham said afterwards that the team \"left Kylian up to start magic\", and that is what happened. Arsenal return to Premier League action looking for a first win since the run began."
+        ]
+      }
+    },
+    {
+      "id": "bai-yulu-shoot-out-history",
+      "category": "sport",
+      "date": "2026-12-10",
+      "title": {
+        "ar": "باي يوليو أول لاعبة تكسب المصنف الأول في بطولة تصنيف",
+        "en": "Bai Yulu becomes the first woman to beat the world number one in a ranking event"
+      },
+      "summary": {
+        "ar": "اللاعبة الصينية، 23 سنة، كسبت وو ييزي في الشوت أوت في بلاكبول بعد ما كانت متأخرة 0-47.",
+        "en": "The 23-year-old Chinese player beat Wu Yize at the Shoot Out in Blackpool after trailing 47-0."
+      },
+      "body": {
+        "ar": [
+          "باي يوليو الصينية عملت تاريخ في بطولة الشوت أوت في بلاكبول، وبقت أول لاعبة في التاريخ تكسب المصنف الأول في العالم أو بطل العالم في بطولة تصنيف.",
+          "باي، 23 سنة، كانت متأخرة 0-47 في الماتش اللي بيتلعب فريم واحد، وعملت بريك 67 وقلبت النتيجة وكسبت مواطنها وو ييزي في الدور الأول.",
+          "وو كان وصل لقمة التصنيف بعد ما وصل لنهائي بطولة المملكة المتحدة الأحد اللي فات، وكان كسب كروسيبل في مايو.",
+          "باي واحدة من أربع لاعبات عندهم كارنيه احتراف، وهي في المركز 124 في التصنيف. وقالت بعد الماتش: «أنا مبسوطة جدًا دلوقتي، وأعتقد إني كنت محظوظة النهاردة. كنت متوترة جدًا، هو لاعب رائع».",
+          "دي مش أول مرة باي تكسر أرقام: سنة 2024 بقت أول امرأة في القرن ده تكسب ماتشين ورا بعض في بطولة تصنيف، لما كسبت جيمي جونز 6-4 في التصفيات."
+        ],
+        "en": [
+          "Bai Yulu of China made history at the Shoot Out in Blackpool by becoming the first woman to beat the world number one or a world champion in a ranking event.",
+          "Bai, 23, trailed 47-0 in the single-frame match, made a break of 67 and beat her compatriot Wu Yize in the first round.",
+          "Wu had climbed to the top of the rankings by reaching last Sunday's UK Championship final, having also won at the Crucible in May.",
+          "Bai is one of four women holding tour cards and sits 124th in the rankings. \"I am very happy now. I think I am lucky tonight,\" she said. \"I was really nervous. He is a fantastic player.\"",
+          "It is not the first time she has broken ground: in 2024 she became the first woman this century to win back-to-back matches at a ranking event, beating Jamie Jones 6-4 in UK Championship qualifying."
+        ]
+      }
+    },
+    {
       "id": "nvidia-megaspeed-indictment",
       "category": "news",
       "date": "2026-12-09",
