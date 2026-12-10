@@ -66,8 +66,6 @@ MANIFEST = """<?xml version="1.0" encoding="utf-8"?>
 
     <uses-sdk android:minSdkVersion="{min_sdk}" android:targetSdkVersion="{target_sdk}" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
-    <!-- only used to look for a newer version; the game itself is inside the app -->
-    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:label="@string/app_name"
