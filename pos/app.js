@@ -85,7 +85,8 @@
       '<button class="fn" data-act="pin-key" data-k="del">مسح</button>' +
       '<button data-act="pin-key" data-k="0">0</button>' +
       '<button class="fn" data-act="pin-key" data-k="go" style="color:var(--accent-strong);font-weight:700">فتح</button>' +
-      '</div>';
+      '</div>' +
+      '<button class="btn ghost block" style="margin-top:14px" data-act="forgot">نسيت الكود؟</button>';
   }
 
   function gateError(msg) {
@@ -435,6 +436,28 @@
       else if (m === 'locked') gateError('مقفول مؤقتًا، استنى شوية.');
       else gateError('الكود غلط.');
     });
+  };
+
+  ACTIONS['forgot'] = function () {
+    sheet(sheetHtml('نسيت الكود',
+      '<p class="note" style="margin-bottom:12px">الكود هو المفتاح الوحيد للبيانات اللي على الجهاز ده — مفيش كود احتياطي ومفيش استرجاع من عندنا.</p>' +
+      '<div class="kv"><span>لو عندك نسخة احتياطية</span><b>بتتفتح بنفس الكود</b></div>' +
+      '<div class="kv"><span>لو مش فاكره خالص</span><b>البيانات مش هتفتح</b></div>' +
+      '<p class="note" style="margin-top:12px">تقدر تبدأ من جديد على الجهاز ده، بس ده بيمسح كل الأصناف والفواتير اللي عليه.</p>',
+      '<button class="btn" data-act="sheet-close">رجوع</button>' +
+      '<button class="btn danger" data-act="forgot-wipe">ابدأ من جديد</button>'));
+  };
+  ACTIONS['forgot-wipe'] = function () {
+    sheet(sheetHtml('مسح الجهاز والبدء من جديد',
+      '<div class="warnbox">' + icon('alert', 18) + '<div>ده بيمسح كل حاجة على الجهاز ده ومفيش رجوع. لو فيه نسخة احتياطية عندك، رجّعها بعد ما تعمل كود جديد.</div></div>' +
+      '<label class="field" style="margin-top:14px"><span>اكتب كلمة «امسح» عشان تأكد</span><input class="input" id="wipe-word"></label>',
+      '<button class="btn" data-act="sheet-close">إلغاء</button>' +
+      '<button class="btn danger" data-act="forgot-wipe-go">امسح</button>'));
+  };
+  ACTIONS['forgot-wipe-go'] = function () {
+    if (($('#wipe-word').value || '').trim() !== 'امسح') { toast('اكتب «امسح» زي ما هي', 'bad'); return; }
+    P.wipe();
+    location.reload();
   };
 
   ACTIONS['nav'] = function (el) { go(el.getAttribute('data-view')); };

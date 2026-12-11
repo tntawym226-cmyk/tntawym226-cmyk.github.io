@@ -362,8 +362,8 @@ button.lrow:hover{ background:var(--bg-soft); }
 .warnbox svg{ flex:none; margin-top:2px; color:var(--warn); }
 
 /* toasts */
-.toasts{ position:fixed; inset-inline:0; top:calc(var(--head-h) + 10px); z-index:90; display:flex; flex-direction:column; align-items:center; gap:8px; pointer-events:none; padding:0 16px; }
-.toast{ max-width:380px; width:100%; padding:11px 14px; border-radius:14px; font-size:13px; font-weight:600;
+.toasts{ position:fixed; inset-inline:0; top:6px; z-index:95; display:flex; flex-direction:column; align-items:center; gap:8px; pointer-events:none; padding:0 16px; }
+.toast{ max-width:340px; width:auto; padding:9px 15px; border-radius:12px; font-size:13px; font-weight:600;
   background:rgba(12,26,44,.98); border:1px solid var(--line-strong); box-shadow:var(--shadow-2); animation:rise .2s var(--ease); }
 .toast.ok{ border-color:rgba(77,219,154,.4); color:#d9ffee; }
 .toast.bad{ border-color:rgba(255,128,114,.45); color:#ffd9d4; }
