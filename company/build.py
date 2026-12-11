@@ -1,0 +1,263 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""الشركة — one phone screen: who is working on what, what each one finished last,
+and who is waiting on the owner.
+
+data.json is the source of truth. This script reads it and writes index.html.
+Run:  python3 company/build.py
+"""
+import json
+import os
+from datetime import datetime, timedelta, timezone
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.join(HERE, "data.json")
+OUT = os.path.join(HERE, "index.html")
+
+CAIRO = timezone(timedelta(hours=2))
+MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+          "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
+
+STATUS = {
+    "working": "شغال",
+    "done": "خلص",
+    "waiting": "مستني ردك",
+    "idle": "واقف",
+}
+
+
+def when(iso, now):
+    """4:03 م / أمس 5:39 م / 10 ديسمبر 5:39 م"""
+    dt = datetime.fromisoformat(iso).astimezone(CAIRO)
+    h = dt.hour % 12 or 12
+    clock = "%d:%02d %s" % (h, dt.minute, "ص" if dt.hour < 12 else "م")
+    today = now.date()
+    if dt.date() == today:
+        return clock
+    if dt.date() == today - timedelta(days=1):
+        return "أمس " + clock
+    return "%d %s %s" % (dt.day, MONTHS[dt.month - 1], clock)
+
+
+def esc(s):
+    return (s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
+
+
+def build():
+    with open(DATA, encoding="utf-8") as f:
+        data = json.load(f)
+    now = datetime.now(CAIRO)
+    updated = when(data["updated"], now)
+    roles = data["roles"]
+    waiting = [r for r in roles if r["status"] == "waiting"]
+
+    asks = ""
+    for a in data.get("asks", []):
+        asks += (
+            '<li class="ask">'
+            '<p class="ask-who">%s</p>'
+            '<p class="ask-title">%s</p>'
+            '<p class="ask-why">%s</p>'
+            '</li>' % (esc(a["role"]), esc(a["title"]), esc(a["why"]))
+        )
+
+    cards = ""
+    for r in roles:
+        st = r["status"]
+        done = "".join("<li>%s</li>" % esc(x) for x in r.get("finished", [])[:3])
+        done_block = '<ul class="done">%s</ul>' % done if done else ""
+        cards += (
+            '<li class="card st-%s" id="%s">'
+            '<div class="head">'
+            '<h3>%s</h3>'
+            '<span class="pill">%s</span>'
+            '</div>'
+            '<p class="scope">%s</p>'
+            '<p class="doing">%s</p>'
+            '<p class="stamp">آخر تحديث %s</p>'
+            '%s'
+            '</li>'
+        ) % (st, r["key"], esc(r["name"]), STATUS[st], esc(r["scope"]),
+             esc(r["doing"]), when(r["updated"], now), done_block)
+
+    asks_count = len(waiting)
+    asks_block = ""
+    if asks:
+        asks_block = (
+            '<section class="asks" aria-labelledby="asks-h">'
+            '<h2 id="asks-h">مستني منك<span class="count">%d</span></h2>'
+            '<ul>%s</ul>'
+            '</section>'
+        ) % (asks_count, asks)
+
+    html = """<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الشركة — مين شغال على إيه | TANTAWE</title>
+<meta name="description" content="شاشة واحدة: مين شغال على إيه، وآخر حاجة خلصها، ومين مستني قرار منك.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FAF8F3">
+<meta name="color-scheme" content="light">
+<meta name="author" content="Mohamed Tantawe">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts.css">
+<style>
+:root{
+  --bg:#FAF8F3; --card:#FFFFFF; --ink:#0F1115; --ink-soft:#3A362E; --muted:#6F6A5F;
+  --accent:#1D4ED8; --accent-2:#1E40AF; --accent-wash:rgba(29,78,216,.07);
+  --line:rgba(15,17,21,.10); --line-strong:rgba(15,17,21,.16);
+  --ok:#0F1115;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',sans-serif;
+  font-size:16px; line-height:1.6;
+  padding:0 0 calc(28px + env(safe-area-inset-bottom));
+}
+.wrap{max-width:520px; margin:0 auto; padding:0 16px}
+
+/* ---------- header ---------- */
+.top{padding:22px 0 14px; display:flex; align-items:flex-start; gap:12px}
+.mark{width:30px;height:30px;color:var(--accent);flex:0 0 auto;margin-top:4px}
+.titles{flex:1 1 auto;min-width:0}
+h1{
+  font-family:'Almarai','IBM Plex Sans Arabic',sans-serif; font-weight:700;
+  font-size:27px; line-height:1.2; margin:0; letter-spacing:-.2px;
+}
+.sub{margin:4px 0 0; font-size:13.5px; color:var(--muted); line-height:1.5}
+.live{
+  display:inline-flex; align-items:center; gap:7px; margin-top:10px;
+  font-size:12.5px; color:var(--ink-soft); font-weight:500;
+  background:#fff; border:1px solid var(--line); border-radius:999px;
+  padding:5px 11px;
+}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:0 0 auto}
+
+/* ---------- waiting on him ---------- */
+.asks{margin:6px 0 22px; background:var(--accent); color:#fff; border-radius:16px;
+  padding:14px 16px 6px; box-shadow:0 12px 30px -18px rgba(29,78,216,.75)}
+.asks h2{
+  margin:0 0 4px; font-family:'Almarai',sans-serif; font-weight:700;
+  font-size:16px; display:flex; align-items:center; gap:8px;
+}
+.asks .count{
+  font-family:'IBM Plex Sans Arabic',sans-serif; font-size:12px; font-weight:500;
+  background:rgba(255,255,255,.22); border-radius:999px; padding:1px 8px;
+}
+.asks ul{list-style:none;margin:0;padding:0}
+.ask{padding:11px 0 12px; border-top:1px solid rgba(255,255,255,.22)}
+.ask:first-child{border-top:0}
+.ask p{margin:0}
+.ask-who{font-size:11.5px; opacity:.82; letter-spacing:.2px}
+.ask-title{font-family:'Almarai',sans-serif; font-weight:700; font-size:16px; margin-top:1px !important}
+.ask-why{font-size:12.5px; opacity:.88; margin-top:2px !important; line-height:1.5}
+
+/* ---------- roster ---------- */
+.team-h{
+  font-family:'Almarai',sans-serif; font-size:13px; font-weight:700; color:var(--muted);
+  margin:0 0 10px; letter-spacing:.2px;
+}
+.roster{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.card{
+  background:var(--card); border:1px solid var(--line); border-radius:14px;
+  padding:13px 15px 12px; position:relative; overflow:hidden;
+}
+.card .head{display:flex; align-items:center; gap:10px}
+.card h3{
+  font-family:'Almarai',sans-serif; font-weight:700; font-size:17px; margin:0;
+  flex:1 1 auto; min-width:0;
+}
+.pill{
+  flex:0 0 auto; font-size:11.5px; font-weight:500; border-radius:999px;
+  padding:3px 10px; line-height:1.5; white-space:nowrap;
+}
+.st-working .pill{background:var(--accent-wash); color:var(--accent-2); border:1px solid rgba(29,78,216,.22)}
+.st-done .pill{background:#F1EFE9; color:var(--ink-soft); border:1px solid var(--line)}
+.st-idle .pill{background:#F1EFE9; color:var(--muted); border:1px solid var(--line)}
+.st-waiting .pill{background:var(--accent); color:#fff; border:1px solid var(--accent)}
+.st-waiting{border-color:rgba(29,78,216,.35); background:#FBFCFF}
+.st-waiting::before{
+  content:""; position:absolute; inset-inline-start:0; top:0; bottom:0; width:3px;
+  background:var(--accent);
+}
+.scope{margin:2px 0 0; font-size:12px; color:var(--muted)}
+.doing{margin:8px 0 0; font-size:15px; color:var(--ink); line-height:1.62}
+.stamp{margin:7px 0 0; font-size:11.5px; color:var(--muted)}
+.done{
+  list-style:none; margin:9px 0 0; padding:9px 0 0; border-top:1px solid var(--line);
+  font-size:12.5px; color:var(--ink-soft); line-height:1.6;
+}
+.done li{position:relative; padding-inline-start:13px; margin:0 0 4px}
+.done li:last-child{margin-bottom:0}
+.done li::before{
+  content:""; position:absolute; inset-inline-start:2px; top:9px;
+  width:4px; height:4px; border-radius:50%; background:var(--muted); opacity:.6;
+}
+
+/* ---------- footer ---------- */
+.legend{
+  margin:22px 0 0; padding:12px 14px; border:1px dashed var(--line-strong);
+  border-radius:12px; font-size:12px; color:var(--muted); line-height:1.75;
+}
+.legend b{color:var(--ink-soft); font-weight:500}
+.foot{
+  margin:16px 0 0; display:flex; align-items:center; justify-content:space-between;
+  gap:12px; font-size:12.5px; color:var(--muted);
+}
+.foot a{color:var(--accent); text-decoration:none; font-weight:500}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="top">
+    <svg class="mark" viewBox="0 0 240 240" fill="none" aria-hidden="true" focusable="false">
+      <g stroke="currentColor" stroke-width="6" vector-effect="non-scaling-stroke">
+        <rect x="46" y="46" width="148" height="148"/>
+        <rect x="46" y="46" width="148" height="148" transform="rotate(45 120 120)"/>
+        <circle cx="120" cy="120" r="108"/>
+      </g>
+      <path d="M120 110.5 L129.5 120 L120 129.5 L110.5 120 Z" fill="currentColor"/>
+    </svg>
+    <div class="titles">
+      <h1>الشركة</h1>
+      <p class="sub">مين شغال على إيه، وآخر حاجة خلّصها، ومين مستني منك</p>
+      <span class="live"><span class="dot" aria-hidden="true"></span>آخر تحديث __UPDATED__</span>
+    </div>
+  </header>
+
+  __ASKS__
+
+  <h2 class="team-h">الفريق</h2>
+  <ul class="roster">
+__CARDS__
+  </ul>
+
+  <p class="legend">
+    <b>شغال</b> بيشتغل دلوقتي ·
+    <b>خلص</b> خلّص اللي عليه ·
+    <b>مستني ردك</b> واقف على حاجة منك ·
+    <b>واقف</b> مفيش شغل ماشي
+  </p>
+
+  <div class="foot">
+    <span>الصفحة بتتحدث كل ساعة</span>
+    <a href="/index.html">الموقع</a>
+  </div>
+
+</main>
+</body>
+</html>
+""".replace("__UPDATED__", updated).replace("__ASKS__", asks_block).replace("__CARDS__", cards)
+
+    with open(OUT, "w", encoding="utf-8") as f:
+        f.write(html)
+    print("wrote", OUT, len(html), "bytes ·", len(roles), "roles ·", len(waiting), "waiting")
+
+
+if __name__ == "__main__":
+    build()

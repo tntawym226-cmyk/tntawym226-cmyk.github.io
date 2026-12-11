@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الشركة — مين شغال على إيه | TANTAWE</title>
+<meta name="description" content="شاشة واحدة: مين شغال على إيه، وآخر حاجة خلصها، ومين مستني قرار منك.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FAF8F3">
+<meta name="color-scheme" content="light">
+<meta name="author" content="Mohamed Tantawe">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts.css">
+<style>
+:root{
+  --bg:#FAF8F3; --card:#FFFFFF; --ink:#0F1115; --ink-soft:#3A362E; --muted:#6F6A5F;
+  --accent:#1D4ED8; --accent-2:#1E40AF; --accent-wash:rgba(29,78,216,.07);
+  --line:rgba(15,17,21,.10); --line-strong:rgba(15,17,21,.16);
+  --ok:#0F1115;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',sans-serif;
+  font-size:16px; line-height:1.6;
+  padding:0 0 calc(28px + env(safe-area-inset-bottom));
+}
+.wrap{max-width:520px; margin:0 auto; padding:0 16px}
+
+/* ---------- header ---------- */
+.top{padding:22px 0 14px; display:flex; align-items:flex-start; gap:12px}
+.mark{width:30px;height:30px;color:var(--accent);flex:0 0 auto;margin-top:4px}
+.titles{flex:1 1 auto;min-width:0}
+h1{
+  font-family:'Almarai','IBM Plex Sans Arabic',sans-serif; font-weight:700;
+  font-size:27px; line-height:1.2; margin:0; letter-spacing:-.2px;
+}
+.sub{margin:4px 0 0; font-size:13.5px; color:var(--muted); line-height:1.5}
+.live{
+  display:inline-flex; align-items:center; gap:7px; margin-top:10px;
+  font-size:12.5px; color:var(--ink-soft); font-weight:500;
+  background:#fff; border:1px solid var(--line); border-radius:999px;
+  padding:5px 11px;
+}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:0 0 auto}
+
+/* ---------- waiting on him ---------- */
+.asks{margin:6px 0 22px; background:var(--accent); color:#fff; border-radius:16px;
+  padding:14px 16px 6px; box-shadow:0 12px 30px -18px rgba(29,78,216,.75)}
+.asks h2{
+  margin:0 0 4px; font-family:'Almarai',sans-serif; font-weight:700;
+  font-size:16px; display:flex; align-items:center; gap:8px;
+}
+.asks .count{
+  font-family:'IBM Plex Sans Arabic',sans-serif; font-size:12px; font-weight:500;
+  background:rgba(255,255,255,.22); border-radius:999px; padding:1px 8px;
+}
+.asks ul{list-style:none;margin:0;padding:0}
+.ask{padding:11px 0 12px; border-top:1px solid rgba(255,255,255,.22)}
+.ask:first-child{border-top:0}
+.ask p{margin:0}
+.ask-who{font-size:11.5px; opacity:.82; letter-spacing:.2px}
+.ask-title{font-family:'Almarai',sans-serif; font-weight:700; font-size:16px; margin-top:1px !important}
+.ask-why{font-size:12.5px; opacity:.88; margin-top:2px !important; line-height:1.5}
+
+/* ---------- roster ---------- */
+.team-h{
+  font-family:'Almarai',sans-serif; font-size:13px; font-weight:700; color:var(--muted);
+  margin:0 0 10px; letter-spacing:.2px;
+}
+.roster{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.card{
+  background:var(--card); border:1px solid var(--line); border-radius:14px;
+  padding:13px 15px 12px; position:relative; overflow:hidden;
+}
+.card .head{display:flex; align-items:center; gap:10px}
+.card h3{
+  font-family:'Almarai',sans-serif; font-weight:700; font-size:17px; margin:0;
+  flex:1 1 auto; min-width:0;
+}
+.pill{
+  flex:0 0 auto; font-size:11.5px; font-weight:500; border-radius:999px;
+  padding:3px 10px; line-height:1.5; white-space:nowrap;
+}
+.st-working .pill{background:var(--accent-wash); color:var(--accent-2); border:1px solid rgba(29,78,216,.22)}
+.st-done .pill{background:#F1EFE9; color:var(--ink-soft); border:1px solid var(--line)}
+.st-idle .pill{background:#F1EFE9; color:var(--muted); border:1px solid var(--line)}
+.st-waiting .pill{background:var(--accent); color:#fff; border:1px solid var(--accent)}
+.st-waiting{border-color:rgba(29,78,216,.35); background:#FBFCFF}
+.st-waiting::before{
+  content:""; position:absolute; inset-inline-start:0; top:0; bottom:0; width:3px;
+  background:var(--accent);
+}
+.scope{margin:2px 0 0; font-size:12px; color:var(--muted)}
+.doing{margin:8px 0 0; font-size:15px; color:var(--ink); line-height:1.62}
+.stamp{margin:7px 0 0; font-size:11.5px; color:var(--muted)}
+.done{
+  list-style:none; margin:9px 0 0; padding:9px 0 0; border-top:1px solid var(--line);
+  font-size:12.5px; color:var(--ink-soft); line-height:1.6;
+}
+.done li{position:relative; padding-inline-start:13px; margin:0 0 4px}
+.done li:last-child{margin-bottom:0}
+.done li::before{
+  content:""; position:absolute; inset-inline-start:2px; top:9px;
+  width:4px; height:4px; border-radius:50%; background:var(--muted); opacity:.6;
+}
+
+/* ---------- footer ---------- */
+.legend{
+  margin:22px 0 0; padding:12px 14px; border:1px dashed var(--line-strong);
+  border-radius:12px; font-size:12px; color:var(--muted); line-height:1.75;
+}
+.legend b{color:var(--ink-soft); font-weight:500}
+.foot{
+  margin:16px 0 0; display:flex; align-items:center; justify-content:space-between;
+  gap:12px; font-size:12.5px; color:var(--muted);
+}
+.foot a{color:var(--accent); text-decoration:none; font-weight:500}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="top">
+    <svg class="mark" viewBox="0 0 240 240" fill="none" aria-hidden="true" focusable="false">
+      <g stroke="currentColor" stroke-width="6" vector-effect="non-scaling-stroke">
+        <rect x="46" y="46" width="148" height="148"/>
+        <rect x="46" y="46" width="148" height="148" transform="rotate(45 120 120)"/>
+        <circle cx="120" cy="120" r="108"/>
+      </g>
+      <path d="M120 110.5 L129.5 120 L120 129.5 L110.5 120 Z" fill="currentColor"/>
+    </svg>
+    <div class="titles">
+      <h1>الشركة</h1>
+      <p class="sub">مين شغال على إيه، وآخر حاجة خلّصها، ومين مستني منك</p>
+      <span class="live"><span class="dot" aria-hidden="true"></span>آخر تحديث 4:25 م</span>
+    </div>
+  </header>
+
+  <section class="asks" aria-labelledby="asks-h"><h2 id="asks-h">مستني منك<span class="count">3</span></h2><ul><li class="ask"><p class="ask-who">الإرقام والتسويق</p><p class="ask-title">وصّل حساب جيت هاب للموقع</p><p class="ask-why">من غيره صفحة الأرقام وتعديلات الموقع مش بتنزل على النت</p></li><li class="ask"><p class="ask-who">لوحة المالك</p><p class="ask-title">شغّل خطوة إعداد قاعدة البيانات</p><p class="ask-why">عشان اللوحة تتجرب على بيانات حقيقية</p></li><li class="ask"><p class="ask-who">التسويق</p><p class="ask-title">افتح حساب تيك توك من تطبيق الموبايل</p><p class="ask-why">تيك توك مش بيسمح بإنشاء حساب من الكمبيوتر</p></li></ul></section>
+
+  <h2 class="team-h">الفريق</h2>
+  <ul class="roster">
+<li class="card st-working" id="felfel"><div class="head"><h3>قناة فلفل</h3><span class="pill">شغال</span></div><p class="scope">الأفلام والمونتاج والرفع على يوتيوب</p><p class="doing">بيشتغل على فيلم جديد، وبيظبط حركة الديل والمشهد الأخير</p><p class="stamp">آخر تحديث 4:03 م</p><ul class="done"><li>رفع فيلمين النهاردة: فيلم البرطمان، وفيلم «مناخير فلفل بقت بالونة»</li><li>الفيلم الجاي داخل بإضاءة جديدة اتعملت مخصوص</li></ul></li><li class="card st-working" id="accounts"><div class="head"><h3>برنامج الحسابات</h3><span class="pill">شغال</span></div><p class="scope">الحسابات والتقارير وتجربة البرنامج</p><p class="doing">بيظبط الخزائن، وطريقة حذف مستند عليه فلوس</p><p class="stamp">آخر تحديث 4:12 م</p><ul class="done"><li>خلص مراجعة كل وحدات البرنامج وطلع اللي ناقص فيه</li><li>الخزينة بقت تسمّي حسابها في الدفاتر</li><li>لو حاولت تحذف مستند فيه فلوس، البرنامج بقى يسألك الفلوس رايحة فين</li></ul></li><li class="card st-working" id="assistant"><div class="head"><h3>مساعد البرنامج</h3><span class="pill">شغال</span></div><p class="scope">المساعد اللي جوّه البرنامج</p><p class="doing">بيختبر شاشات الإعدادات بعد ما ظبطها</p><p class="stamp">آخر تحديث 4:15 م</p><ul class="done"><li>المساعد بقى جوّه البرنامج: تطلب منه حاجة يوديك للشاشة الصح ويعملها</li><li>كل تعديل بيعمله بيتسجل، وتقدر ترجّعه</li><li>المحادثة بتفضل موجودة لو قفلت الصفحة وفتحتها تاني</li></ul></li><li class="card st-waiting" id="owner"><div class="head"><h3>لوحة المالك</h3><span class="pill">مستني ردك</span></div><p class="scope">متابعة العملاء والاشتراكات</p><p class="doing">اللوحة خلصت، ومستنية منك خطوة إعداد قاعدة البيانات عشان تتجرب</p><p class="stamp">آخر تحديث 3:59 م</p><ul class="done"><li>اللوحة بتشوف بيانات كل عميل وتصلحها له</li><li>كل تصحيح بيتكتب في سجل العميل بيشوفه</li><li>الاشتراك بيتفعّل من عندك، واللي وقف اشتراكه بيقرا بس ومش بيكتب</li></ul></li><li class="card st-done" id="guide"><div class="head"><h3>دليل الشاشات</h3><span class="pill">خلص</span></div><p class="scope">شرح البرنامج بالعربي</p><p class="doing">خلص، وجاهز يضيف أي شاشة جديدة تطلبها</p><p class="stamp">آخر تحديث 4:08 م</p><ul class="done"><li>الدليل جاهز: 109 صفحة بتشرح 93 شاشة بالعربي</li><li>كل شاشة فيها الحقول الحقيقية، والغلطة الشائعة، والرقم اللي لازم يطابق</li><li>ملف واحد بيتفتح من غير نت</li></ul></li><li class="card st-done" id="site"><div class="head"><h3>الموقع</h3><span class="pill">خلص</span></div><p class="scope">المقالات وصفحات الموقع</p><p class="doing">خلص دفعة النهاردة، والدفعة الجاية بكرة 7 الصبح</p><p class="stamp">آخر تحديث 7:57 ص</p><ul class="done"><li>نزّل 8 مقالات النهاردة: أخبار وعالمي ورياضة</li><li>كل صفحات الموقع اتبنت تاني بعد المقالات</li></ul></li><li class="card st-idle" id="games"><div class="head"><h3>الألعاب</h3><span class="pill">واقف</span></div><p class="scope">كرة القدم وماتش 3</p><p class="doing">مفيش شغل ماشي عليه دلوقتي</p><p class="stamp">آخر تحديث أمس 5:39 م</p><ul class="done"><li>نسخة الأندرويد من لعبة الدوري بقت تشتغل من غير نت خالص</li><li>آخر تعديل في اللعبة كان الملعب والتحكم والتبديلات</li><li>حلاوة بقت 30 مستوى، ومعاها نسخة أندرويد</li></ul></li><li class="card st-working" id="invoice"><div class="head"><h3>مولّد الفواتير</h3><span class="pill">شغال</span></div><p class="scope">الأداة الجديدة</p><p class="doing">بيشتغل على مولّد الفواتير، والصفحة لسه بتتبني</p><p class="stamp">آخر تحديث 4:16 م</p><ul class="done"><li>لسه في أول الشغل، مفيش حاجة جاهزة للعرض</li></ul></li><li class="card st-waiting" id="numbers"><div class="head"><h3>الإرقام</h3><span class="pill">مستني ردك</span></div><p class="scope">إحصائيات القناة والموقع</p><p class="doing">لوحة الأرقام جاهزة، ومستنية منك توصل حساب الموقع عشان تنزل</p><p class="stamp">آخر تحديث 3:23 م</p><ul class="done"><li>لوحة أرقام القناة خلصت، وبتوصلك صورة منها كل 3 ساعات</li><li>بتوريك كل فيلم: المشاهدات واللايكات ونسبة اللي كمّل لحد الآخر</li><li>تيك توك وإنستجرام مكتوب عليهم «لسه مش متوصلين» بصراحة</li></ul></li><li class="card st-waiting" id="marketing"><div class="head"><h3>التسويق</h3><span class="pill">مستني ردك</span></div><p class="scope">البراندنج والتيك توك</p><p class="doing">مستني حساب تيك توك منك، ومستني موافقتك على إنستجرام وفيسبوك</p><p class="stamp">آخر تحديث 3:00 م</p><ul class="done"><li>خطة تسويق القناة والموقع خلصت ووصلتك</li><li>براندنج القناة اتعمل: بانر وصورة ووصف</li><li>لقى إن الموقع بيعرّف جوجل على قناة تانية مش قناتك، والإصلاح مستني</li></ul></li>
+  </ul>
+
+  <p class="legend">
+    <b>شغال</b> بيشتغل دلوقتي ·
+    <b>خلص</b> خلّص اللي عليه ·
+    <b>مستني ردك</b> واقف على حاجة منك ·
+    <b>واقف</b> مفيش شغل ماشي
+  </p>
+
+  <div class="foot">
+    <span>الصفحة بتتحدث كل ساعة</span>
+    <a href="/index.html">الموقع</a>
+  </div>
+
+</main>
+</body>
+</html>

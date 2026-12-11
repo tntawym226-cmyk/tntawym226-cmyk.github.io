@@ -132,6 +132,7 @@ def nav_html(counts=None):
                  + art_links + '</div>')
     return ('<nav class="nav" id="site-nav" aria-label="التنقل / Sections">'
             '<a href="/index.html"><span data-l="ar">الرئيسية</span><span data-l="en">Home</span></a>'
+            '<a href="/company/"><span data-l="ar">الشركة</span><span data-l="en">Company</span></a>'
             '<div class="nav-group"><a href="/games.html"><span data-l="ar">الألعاب</span><span data-l="en">Games</span></a>'
             '<span class="nav-caret" aria-hidden="true"></span><div class="nav-panel">'
             '<a href="/games.html"><span data-l="ar">كل الألعاب</span><span data-l="en">All games</span></a>'
