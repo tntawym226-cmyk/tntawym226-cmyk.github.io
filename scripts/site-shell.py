@@ -405,8 +405,8 @@ def add_ads(s, mode=None):
 # the shell, applied to every page
 # --------------------------------------------------------------------------- #
 COMPANY_SKIN = """
-<link rel="stylesheet" href="/styles.css">
 <!-- company-skin -->
+<link rel="stylesheet" href="/styles.css">
 <style>
 /* the company screen keeps its own layout and its own data; these are the
    site's colours and type on top of it, so the page belongs to the site
@@ -451,6 +451,11 @@ def prep_company():
         s = s.replace("<main class=\"wrap\">", '<main id="main" class="wrap">', 1)
     if "<!-- company-skin -->" in s:
         s = re.sub(r'<!-- company-skin -->.*?<!-- /company-skin -->', '', s, count=1, flags=re.S)
+    # the stylesheet link lives inside the block above, so it is replaced with it.
+    # Older runs appended it on its own; drop every copy before adding one back,
+    # so the page carries exactly one however many times this has run.
+    s = s.replace('<link rel="stylesheet" href="/styles.css">\n', "")
+    s = s.replace('<link rel="stylesheet" href="/styles.css">', "")
     s = s.replace("</head>", COMPANY_SKIN + "</head>", 1)
     if "/app.js" not in s:
         s = s.replace("</body>", '<script src="/app.js" defer></script>\n</body>', 1)

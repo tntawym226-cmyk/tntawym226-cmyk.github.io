@@ -715,6 +715,17 @@ def main():
         raise SystemExit("app.js: generated marker missing")
     write("app.js", app2)
 
+    # The binaries below are built from the same game files, but they are not
+    # pages: they run after the shell is written, so a machine that cannot build
+    # them can never leave 47 article pages regenerated with no rail, header or
+    # footer. Each one reports what it did; only the zips stop the build.
+
+    sync_nav_counts(articles)
+    # One shell for every page: nav, footer, light theme meta, ad slots, the tools
+    # section and the sitemap. Runs last of the page work so nothing above can
+    # undo it.
+    subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "site-shell.py")], check=True)
+
     # desktop zips: keep downloads/*-desktop.zip in step with the game code, so a
     # game update never leaves a stale download behind. Set SKIP_DESKTOP_ZIPS=1 to skip.
     if os.environ.get("SKIP_DESKTOP_ZIPS") != "1":
@@ -728,14 +739,16 @@ def main():
     # The Windows apps bundle the same game files, so a game change has to reach
     # them too. electron-builder needs wine and about 2 GB of RAM per build, so
     # this step is the slow one; SKIP_WINDOWS_APP=1 skips it on a machine that
-    # cannot build Windows binaries.
+    # cannot build Windows binaries. Like the APK check, it reports and carries
+    # on: a stale exe must not hold back the pages or the shell.
     if os.environ.get("SKIP_WINDOWS_APP") != "1":
         win_build = os.path.join(ROOT, "scripts", "build_windows_apps.py")
         proc = subprocess.run([sys.executable, win_build], capture_output=True, text=True)
         sys.stdout.write(proc.stdout)
         if proc.returncode != 0:
-            raise SystemExit("Windows app build failed - downloads/*-windows.exe are stale:\n"
-                             + (proc.stderr or proc.stdout or "")[-1200:])
+            print("warning: the Windows app build exited %d - downloads/*-windows.exe are stale"
+                  % proc.returncode)
+            sys.stdout.write((proc.stderr or proc.stdout or "")[-1200:])
 
     # The APKs are Trusted Web Activity shells: they open the game's live URL, so
     # a game update reaches them with no rebuild. What must not drift is the
@@ -753,10 +766,6 @@ def main():
             print("warning: the APK check exited %d - the build carries on" % proc.returncode)
             sys.stdout.write((proc.stderr or "")[-1200:])
 
-    sync_nav_counts(articles)
-    # One shell for every page: nav, footer, light theme meta, ad slots, the tools
-    # section and the sitemap. Runs last so nothing above can undo it.
-    subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "site-shell.py")], check=True)
     print("done")
 
 
