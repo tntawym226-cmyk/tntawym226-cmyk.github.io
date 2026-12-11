@@ -178,7 +178,6 @@
     document.getElementById('gateBtn').textContent = 'دخول';
     document.getElementById('gateForm').dataset.mode = 'gate';
     document.getElementById('gateForm').innerHTML = gateInner();
-    wireGate();
     var inp = document.getElementById('gateCode');
     if (inp) setTimeout(function () { inp.focus(); }, 80);
   }
@@ -192,25 +191,6 @@
       '<button class="btn primary block" type="submit">دخول</button>' +
       '<div class="gate-err" id="gateErr" role="alert"></div>' +
       '<div class="gate-foot">البيانات على الجهاز ده بس. الكود بيمنع أي حد يفتح البرنامج من غير إذنك.</div>';
-  }
-
-  function wireGate() {
-    var form = document.getElementById('gateForm');
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var code = (document.getElementById('gateCode').value || '').trim();
-      var err = document.getElementById('gateErr');
-      if (!code) { err.textContent = 'اكتب الكود'; return; }
-      App.verifyCode(code).then(function (ok) {
-        if (ok) { unlock(); startApp(); return; }
-        err.textContent = 'الكود غلط. جرّب تاني.';
-        var g = document.getElementById('gate');
-        g.classList.add('shake');
-        setTimeout(function () { g.classList.remove('shake'); }, 400);
-        document.getElementById('gateCode').value = '';
-        document.getElementById('gateCode').focus();
-      });
-    });
   }
 
   function showSetup() {
@@ -237,13 +217,23 @@
       '<div class="gate-err" id="gateErr" role="alert"></div>' +
       '<div class="gate-foot">الكود من 4 لـ 12 رقم، وهيتطلب كل ما تفتح البرنامج. البيانات بتتخزن على الجهاز ده ومش بتطلع على أي سيرفر.</div>';
 
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
+    setTimeout(function () {
+      var i = document.getElementById('suName');
+      if (i) i.focus();
+    }, 80);
+  }
+
+  /* one handler for both states of the gate form: first run, then unlock */
+  window.ACT['form:gate'] = function (form) {
+    var err = document.getElementById('gateErr');
+    var mode = form.dataset.mode || 'gate';
+    if (err) err.textContent = '';
+
+    if (mode === 'setup') {
       var name = (document.getElementById('suName').value || '').trim();
       var phone = (document.getElementById('suPhone').value || '').trim();
       var c1 = (document.getElementById('suCode').value || '').trim();
       var c2 = (document.getElementById('suCode2').value || '').trim();
-      var err = document.getElementById('gateErr');
       if (!name) { err.textContent = 'اكتب اسم السنتر'; return; }
       if (!/^\d{4,12}$/.test(c1)) { err.textContent = 'الكود من 4 لـ 12 رقم'; return; }
       if (c1 !== c2) { err.textContent = 'الكود والتأكيد مش زي بعض'; return; }
@@ -257,12 +247,21 @@
           UI.toast('تمام يا ' + name + ' — ابدأ بمجموعة، وبعدها الطلاب.', { kind: 'ok', ms: 6000 });
         }, 300);
       });
+      return;
+    }
+
+    var code = (document.getElementById('gateCode').value || '').trim();
+    if (!code) { err.textContent = 'اكتب الكود'; return; }
+    App.verifyCode(code).then(function (okv) {
+      if (okv) { unlock(); startApp(); return; }
+      err.textContent = 'الكود غلط. جرّب تاني.';
+      var g = document.getElementById('gate');
+      g.classList.add('shake');
+      setTimeout(function () { g.classList.remove('shake'); }, 400);
+      var inp = document.getElementById('gateCode');
+      if (inp) { inp.value = ''; inp.focus(); }
     });
-    setTimeout(function () {
-      var i = document.getElementById('suName');
-      if (i) i.focus();
-    }, 80);
-  }
+  };
 
   /* ============================================================
      router
