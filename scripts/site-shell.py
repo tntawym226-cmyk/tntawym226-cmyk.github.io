@@ -36,6 +36,10 @@ CATS = [
 # slug, category, Arabic title, English title, Arabic one-liner, English one-liner
 TOOLS = [
     # ---- money -------------------------------------------------------------
+    {"slug": "invoice", "cat": "money", "path": "invoice/",
+     "ar": "فاتورة وعرض سعر PDF", "en": "Invoice & quote PDF",
+     "d_ar": "فاتورة أو عرض سعر بالعربي أو الإنجليزي، بثلاثة قوالب وضريبة ومبلغ بالحروف، وتنزيل PDF جاهز للطباعة.",
+     "d_en": "An invoice or quotation in Arabic or English, three templates, tax and amount in words, print-ready PDF."},
     {"slug": "tools-loan", "cat": "money",
      "ar": "حاسبة الأقساط والقروض", "en": "Instalments & loan",
      "d_ar": "القسط الشهري وإجمالي الفوايد، بالفايدة المتناقصة أو الثابتة، قبل ما توقّع أي عقد.",
@@ -99,6 +103,12 @@ TOOLS = [
      "d_en": "Body mass index and the healthy weight range for your height.", "new": True},
 ]
 
+def tool_href(t):
+    """Where a tool lives: /<slug>.html by default, or its own path when it is
+    a standalone page that this script does not generate."""
+    return "/" + t.get("path", t["slug"] + ".html")
+
+
 NEW_TOOLS = [t for t in TOOLS if t.get("new")]
 
 # --------------------------------------------------------------------------- #
@@ -150,8 +160,8 @@ def footer_html(articles):
                 '<a href="/about.html"><span data-l="ar">عني</span><span data-l="en">About</span></a>'
                 '<a href="/contact.html"><span data-l="ar">تواصل</span><span data-l="en">Contact</span></a></div>')
     tools_col = ('<div class="foot-col"><h4><span data-l="ar">الأدوات</span><span data-l="en">Tools</span></h4>'
-                 + "".join('<a href="/%s.html"><span data-l="ar">%s</span><span data-l="en">%s</span></a>'
-                           % (t["slug"], t["ar"], t["en"]) for t in TOOLS) + '</div>')
+                 + "".join('<a href="%s"><span data-l="ar">%s</span><span data-l="en">%s</span></a>'
+                           % (tool_href(t), t["ar"], t["en"]) for t in TOOLS) + '</div>')
     games_col = ('<div class="foot-col"><h4><span data-l="ar">الألعاب والتحميل</span><span data-l="en">Games &amp; apps</span></h4>'
                  '<a href="/games/football/"><span data-l="ar">الدوري المصري</span><span data-l="en">Egyptian League</span></a>'
                  '<a href="/games/candy/"><span data-l="ar">حلوى</span><span data-l="en">Sugarfall</span></a>'
@@ -340,11 +350,11 @@ def build_tools_index():
         if not rows:
             continue
         items = "".join(
-            '<a class="row reveal" href="/%s.html"><span class="row-idx" aria-hidden="true">%02d</span>'
+            '<a class="row reveal" href="%s"><span class="row-idx" aria-hidden="true">%02d</span>'
             '<span class="row-main"><span class="row-title"><span data-l="ar">%s</span>'
             '<span data-l="en">%s</span></span><span class="row-desc"><span data-l="ar">%s</span>'
             '<span data-l="en">%s</span></span></span><span class="row-go" aria-hidden="true">←</span></a>'
-            % (t["slug"], i + 1, t["ar"], t["en"], t["d_ar"], t["d_en"])
+            % (tool_href(t), i + 1, t["ar"], t["en"], t["d_ar"], t["d_en"])
             for i, t in enumerate(rows))
         blocks.append(
             '      <div class="sec-head" id="%s" style="margin-top:44px">\n'
@@ -636,7 +646,7 @@ def build_sitemap(articles):
     for extra in ("/games/candy/", "/games/football/", "/shebin-game/", "/tantawe-erp/"):
         urls.append((extra, today, "0.7"))
     for t in TOOLS:
-        urls.append(("/" + t["slug"] + ".html", today, "0.6"))
+        urls.append((tool_href(t), today, "0.6"))
     urls += [("/" + page_name(a["id"]), a["date"], "0.7") for a in articles]
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
