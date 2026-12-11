@@ -425,13 +425,19 @@ html[lang=en] .d-dates .kv span{letter-spacing:.06em;text-transform:uppercase;fo
   body{padding-bottom:76px}
   .pv-bar .pv-actions{display:none}
   .pv-bar{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+  .pv-bar #zoomBtn{flex:none;white-space:nowrap}
+  .pv-bar .grp{flex:none}
 }
 @media (max-width:620px){
   .grid2,.grid3{grid-template-columns:1fr}
   .line-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   .line-sum{grid-column:1/-1;text-align:start;padding:2px 2px 0;font-size:12.5px;color:var(--muted)}
   .line-sum b{color:var(--ink)}
-  .hero h1{font-size:1.55rem}
+  .hero{padding:18px 0 12px}
+  .hero h1{font-size:1.34rem}
+  .hero .sub{font-size:.92rem;margin-top:8px}
+  .chips{gap:6px;margin-top:12px}
+  .chip{font-size:12px;padding:5px 10px}
   .card{padding:14px}
   .brand .wordmark{width:96px}
   .tb-link{display:none}
