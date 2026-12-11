@@ -237,6 +237,13 @@ html[dir="rtl"] .paper.pf-c{line-height:1.57}
 .paper.pf-c .p-entry{padding-top:1.5mm}
 .paper.pf-c .p-b li{margin-top:.35mm}
 .paper.pf-c .p-head{padding-bottom:2.1mm}
+.paper.pf-d{line-height:1.38}
+html[dir="rtl"] .paper.pf-d{line-height:1.52}
+.paper.pf-d .p-sec{padding-top:2.6mm}
+.paper.pf-d .p-entry{padding-top:1.2mm}
+.paper.pf-d .p-b li{margin-top:.25mm}
+.paper.pf-d .p-head{padding-bottom:1.6mm}
+.paper.pf-d .p-sec>.p-h{margin-bottom:2mm}
 
 /* page-2 grid for the two-column template: same columns on every page */
 .p-page{display:grid;grid-template-columns:56mm minmax(0,1fr);column-gap:7mm;height:100%}

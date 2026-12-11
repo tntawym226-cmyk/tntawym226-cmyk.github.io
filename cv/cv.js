@@ -1088,7 +1088,7 @@
      would leave a stub that reads as unfinished. When the last page is thin we
      tighten leading and section spacing in three small steps and keep the first
      step that collapses the spill. Type size only moves in the last step. */
-  var FIT = ["pf-a", "pf-b", "pf-c"];
+  var FIT = ["pf-a", "pf-b", "pf-c", "pf-d"];
 
   function paginate(flow, widthPx, tpl, dens) {
     var P = probe();
