@@ -64,7 +64,22 @@ def build():
     cards = ""
     for r in roles:
         st = r["status"]
-        done = "".join("<li>%s</li>" % esc(x) for x in r.get("finished", [])[:3])
+        items = []
+        for x in r.get("finished", [])[:3]:
+            # Every line phrased as done must carry its proof in the data.
+            # A plain string has nowhere to put one, so it is refused here
+            # rather than published on trust.
+            if not isinstance(x, dict) or not x.get("text"):
+                raise SystemExit("company/data.json: %s has a finished line with no text/proof: %r"
+                                 % (r["key"], x))
+            if not x.get("proof"):
+                raise SystemExit("company/data.json: %s finished line has no proof: %r"
+                                 % (r["key"], x.get("text")))
+            t = esc(x["text"])
+            if x.get("url"):
+                t = '<a href="%s" rel="noopener">%s</a>' % (esc(x["url"]), t)
+            items.append("<li>%s</li>" % t)
+        done = "".join(items)
         done_block = '<ul class="done">%s</ul>' % done if done else ""
         cards += (
             '<li class="card st-%s" id="%s">'
@@ -193,6 +208,9 @@ h1{
 }
 .done li{position:relative; padding-inline-start:13px; margin:0 0 4px}
 .done li:last-child{margin-bottom:0}
+.done a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;
+  text-underline-offset:3px;text-decoration-color:currentColor}
+.done a:hover{color:var(--accent)}
 .done li::before{
   content:""; position:absolute; inset-inline-start:2px; top:9px;
   width:4px; height:4px; border-radius:50%; background:var(--muted); opacity:.6;
