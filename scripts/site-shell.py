@@ -521,7 +521,7 @@ def build_tools_index():
             % (tool_href(t), i + 1, t["ar"], t["en"], t["d_ar"], t["d_en"])
             for i, t in enumerate(rows))
         blocks.append(
-            '      <div class="sec-head" id="%s" style="margin-top:44px">\n'
+            '      <div class="sec-head" id="%s">\n'
             '        <p class="sec-label"><span data-l="ar">%s</span><span data-l="en">%s</span></p>\n'
             '      </div>\n      <div class="rows">%s</div>\n' % (cid, ar, en, items))
     body = "".join(blocks)

@@ -287,6 +287,9 @@ main { flex: 1 0 auto; padding-bottom: var(--s-5); }
 .section:first-child { padding-top: var(--s-4); }
 
 /* section header: a label, a count, and a way out */
+/* one spacing rule for a group head inside a section page: the first one sits
+   at the section's own padding, every group after it gets the section gap */
+.rows + .sec-head { margin-top: var(--sp-section); }
 .sec-head {
   display: flex; align-items: center; gap: var(--s-2);
   margin-bottom: var(--s-3);
