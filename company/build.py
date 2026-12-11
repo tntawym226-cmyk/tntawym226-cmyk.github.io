@@ -104,7 +104,39 @@ def esc(s):
     return (s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
 
 
-def build(board_out=None, private_data=None):
+PRINT_CSS = """
+/* 100 x 210 mm, the size his ERP guide was built at: readable at phone width */
+@page { size: 100mm 210mm; margin: 8mm 7mm; }
+*{ -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html, body { background: #fff !important; }
+body { padding: 0 !important; }
+.wrap { max-width: none !important; padding: 0 !important; }
+.top { padding: 0 0 8px; break-after: avoid; page-break-after: avoid; }
+h1 { font-size: 19pt; }
+.sub { font-size: 9pt; }
+.live { font-size: 8.5pt; }
+.summary { font-size: 9pt; margin-top: 6px; }
+.asks { break-inside: avoid; page-break-inside: avoid; margin: 4px 0 12px; }
+.ask { break-inside: avoid; page-break-inside: avoid; }
+.ask-title { font-size: 11.5pt; }
+.ask-why { font-size: 8.5pt; }
+.ask-who { font-size: 8pt; }
+.team-h { font-size: 9pt; margin: 0 0 6px; break-after: avoid; page-break-after: avoid; }
+.roster { gap: 6px; }
+.card { break-inside: avoid; page-break-inside: avoid; padding: 9px 11px; }
+.card h3 { font-size: 12.5pt; }
+.scope { font-size: 8.5pt; }
+.doing { font-size: 10pt; margin-top: 4px; }
+.stamp, .stale { font-size: 8pt; }
+.pill { font-size: 8pt; padding: 2px 8px; }
+.done { font-size: 8pt; margin-top: 5px; padding-top: 5px; }
+.done li { margin-bottom: 2px; }
+.legend { font-size: 8pt; margin-top: 12px; break-inside: avoid; }
+.foot { font-size: 8pt; margin-top: 8px; }
+"""
+
+
+def build(board_out=None, private_data=None, print_mode=False):
     """Public page by default; the owner's full board only when asked.
 
     The public page carries the work, never his own queue: a card whose
@@ -377,6 +409,8 @@ __CARDS__
     html = (html.replace("__LEGEND__", legend).replace("__SUB__", sub))
     if board:
         html = html.replace('href="/fonts.css"', 'href="fonts.css"')
+    if print_mode:
+        html = html.replace("</style>", PRINT_CSS + "</style>", 1)
     target = board_out if board else OUT
     with open(target, "w", encoding="utf-8") as f:
         f.write(html)
@@ -388,5 +422,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--board-out", help="write the owner's full board here (never inside the site)")
     ap.add_argument("--private-data", help="the owner-only file holding asks and blocked cards")
+    ap.add_argument("--print", dest="print_mode", action="store_true",
+                    help="add the 100x210mm page rules for the board PDF")
     a = ap.parse_args()
-    build(board_out=a.board_out, private_data=a.private_data)
+    build(board_out=a.board_out, private_data=a.private_data, print_mode=a.print_mode)
