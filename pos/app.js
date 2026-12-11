@@ -115,8 +115,9 @@
       }).catch(function () { showGate(setupHtml('حصلت مشكلة في التجهيز، حدّث الصفحة.')); });
       return;
     }
-    if (P.isSetup()) showGate(lockHtml());
-    else showGate(setupHtml());
+    // isSetup() is true when no code has been chosen yet: first run asks for one
+    if (P.isSetup()) showGate(setupHtml());
+    else showGate(lockHtml());
   }
 
   function enterApp() {
