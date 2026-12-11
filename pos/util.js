@@ -43,11 +43,6 @@
     return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" ' +
       'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
   }
-  var mark = '<svg class="mark" viewBox="0 0 240 240" fill="none" aria-hidden="true">' +
-    '<g stroke="currentColor" stroke-width="6">' +
-    '<rect x="58" y="58" width="124" height="124"/><rect x="58" y="58" width="124" height="124" transform="rotate(45 120 120)"/>' +
-    '</g><path d="M120 74v92M92 106h56" stroke="currentColor" stroke-width="11" stroke-linecap="round"/></svg>';
-
   // phone numbers, dates and codes must not be re-ordered by the RTL text flow
   function ltr(v) { return '<span dir="ltr">' + esc(v) + '</span>'; }
 
@@ -61,5 +56,5 @@
     return 'كاش';
   }
 
-  window.H = { esc: esc, money: money, egp: egp, qty: qty, icon: icon, mark: mark, payLabel: payLabel, neg: neg, signed: signed, ltr: ltr, P: P };
+  window.H = { esc: esc, money: money, egp: egp, qty: qty, icon: icon, payLabel: payLabel, neg: neg, signed: signed, ltr: ltr, P: P };
 })();

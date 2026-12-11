@@ -59,8 +59,7 @@
   }
 
   function setupHtml(msg) {
-    return H.mark +
-      '<h1>كاشير</h1>' +
+    return '<h1>كاشير</h1>' +
       '<p class="lead">برنامج كاشير بيشتغل على الجهاز ده من غير نت. اختار كود تدخله كل مرة يفتح البرنامج، والبيانات بتتحفظ مشفّرة بيه.</p>' +
       '<label class="field"><span>الكود (٤ أرقام أو أكتر)</span>' +
       '<input class="pin-in" id="pin-a" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" placeholder="••••••"></label>' +
@@ -89,8 +88,7 @@
   }
 
   function lockHtml(msg) {
-    return H.mark +
-      '<h1>الكود</h1>' +
+    return '<h1>الكود</h1>' +
       '<p class="lead">ادخل الكود اللي اخترته أول مرة.</p>' +
       '<input class="pin-in" id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" placeholder="••••••">' +
       '<div class="err" id="gate-err">' + esc(msg || '') + '</div>' +
@@ -177,8 +175,7 @@
     var sh = P.currentShift();
     var s = S.settings;
     $('#top').innerHTML =
-      '<div class="brand">' + H.mark +
-      '<div class="who"><b>' + esc(s.shop || 'كاشير') + '</b><span>' + (DEMO ? 'نسخة تجريبية' : 'بيانات على الجهاز') + '</span></div></div>' +
+      '<div class="brand"><div class="who"><b>' + esc(s.shop || 'كاشير') + '</b><span>' + (DEMO ? 'نسخة تجريبية' : 'بيانات على الجهاز') + '</span></div></div>' +
       '<div class="spacer"></div>' +
       (sh ? '<span class="shift-chip"><span class="dot"></span>وردية <b>#' + sh.no + '</b></span>' :
         '<span class="shift-chip off"><span class="dot"></span>مفيش وردية</span>') +
