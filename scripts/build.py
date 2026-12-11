@@ -279,7 +279,7 @@ def head_block(title, desc, path, image, og_type="website", jsonld=None, alt=Non
 PERSON = {
     "@type": "Person", "name": "Mohamed Tantawe", "alternateName": "محمد طنطاوي",
     "url": SITE + "/", "jobTitle": "Software and game developer",
-    "sameAs": ["https://github.com/tntawym226-cmyk", "https://www.youtube.com/@ComedyToonsEG"],
+    "sameAs": ["https://github.com/tntawym226-cmyk", "https://www.youtube.com/@mmmkf"],
 }
 
 
