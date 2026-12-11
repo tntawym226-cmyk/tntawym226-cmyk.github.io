@@ -83,7 +83,7 @@
       photoNote: "اختيارية. لو مش عايزها سيبتها مقفولة.",
       editLang: "لغة الكتابة", both: "الاتنين",
       density: "الكثافة", dens: ["مريح", "مضغوط", "ضيق"],
-      now: "الآن", empty: "لسه مفيش حاجة هنا.", page1: "صفحة واحدة", pages2: "صفحتان",
+      now: "الآن", empty: "لسه مفيش حاجة هنا.", page1: "صفحة واحدة", pages2: "صفحتان", fitted: "اتظبطت تلقائيًا",
       levels: ["اللغة الأم", "متقدم", "جيد جداً", "متوسط", "مبتدئ"]
     },
     en: {
@@ -154,7 +154,7 @@
       photoNote: "Optional. Leave it off if you prefer.",
       editLang: "Writing language", both: "Both",
       density: "Density", dens: ["Comfortable", "Compact", "Tight"],
-      now: "Present", empty: "Nothing here yet.", page1: "One page", pages2: "Two pages",
+      now: "Present", empty: "Nothing here yet.", page1: "One page", pages2: "Two pages", fitted: "fitted automatically",
       levels: ["Native", "Advanced", "Very good", "Intermediate", "Beginner"]
     }
   };
@@ -188,7 +188,7 @@
       },
       summary: bi(
         "مهندس برمجيات بخبرة 5 سنين في بناء خدمات دفع ومعاملات بتحمّل أحمال عالية. مسؤول عن تصميم أنظمة ميكروسيرفس وإدارة فريق من 4 مهندسين، وقلّلت زمن الاستجابة في خدمة الدفع الأساسية بنسبة 40٪. مهتم بالأنظمة الموزّعة وجودة الكود.",
-        "Backend engineer with five years building payment and transaction services under heavy load. I design microservice systems, lead a team of four engineers, and cut p95 latency on the core payment service by 40%. Focused on distributed systems and code quality."
+        "Backend engineer with five years building payment and transaction services under heavy load. I lead a team of four engineers and cut p95 latency on the core payment service by 40%."
       ),
       experience: [
         {
@@ -198,8 +198,8 @@
           city: bi("القاهرة", "Cairo"),
           from: "2023", to: "", current: true,
           bullets: bi(
-            "أعدت بناء خدمة الدفع على Node.js وPostgreSQL، فنزل زمن الاستجابة من 480 إلى 290 مللي ثانية.\nصمّمت طبقة idempotency للمعاملات، فانخفضت حالات الخصم المكرر من 3% لأقل من 0.1%.\nقدت فريق من 4 مهندسين، ووضعت مراجعة كود أسبوعية وتغطية اختبارات 85%.\nربطت بوابة الدفع بمحفظتين إلكترونيتين، وده زوّد معدّل نجاح العمليات 12%.\nجهّزت خط CI/CD على GitHub Actions، ووقت النشر نزل من 40 دقيقة لـ 8 دقايق.",
-            "Rebuilt the payment service on Node.js and PostgreSQL, bringing p95 latency from 480 ms down to 290 ms.\nDesigned an idempotency layer for transactions, cutting duplicate charges from 3% to under 0.1%.\nLed a team of four engineers, with weekly code review and 85% test coverage.\nConnected the payment gateway to two wallets, lifting the success rate of transactions by 12%.\nSet up CI/CD on GitHub Actions, taking a release from 40 minutes to 8."
+            "أعدت بناء خدمة الدفع على Node.js وPostgreSQL، فنزل زمن الاستجابة من 480 إلى 290 مللي ثانية.\nصمّمت طبقة idempotency للمعاملات، فانخفضت حالات الخصم المكرر من 3% لأقل من 0.1%.\nقدت فريق من 4 مهندسين، ووضعت مراجعة كود أسبوعية وتغطية اختبارات 85%.\nربطت بوابة الدفع بمحفظتين إلكترونيتين، وده زوّد معدّل نجاح العمليات 12%.",
+            "Rebuilt the payment service on Node.js and PostgreSQL, bringing p95 latency from 480 ms down to 290 ms.\nDesigned an idempotency layer for transactions, cutting duplicate charges from 3% to under 0.1%.\nLed a team of four engineers, with weekly code review and 85% test coverage.\nConnected the payment gateway to two wallets, lifting the success rate of transactions by 12%."
           )
         },
         {
@@ -209,18 +209,9 @@
           city: bi("القاهرة", "Cairo"),
           from: "2021", to: "2023", current: false,
           bullets: bi(
-            "بنيت واجهات برمجية للتجار بتخدم 200 ألف طلب في الشهر.\nحوّلت التقارير اليومية لمعالجة غير متزامنة، ووقت التوليد نزل من 25 دقيقة لـ 90 ثانية.\nكتبت مكتبة تحقق مشتركة استخدمها 6 فرق، وقلّلت أخطاء الإدخال 30%.",
-            "Built merchant APIs serving 200k orders a month.\nMoved daily reporting to asynchronous processing, from 25 minutes to 90 seconds.\nWrote a shared validation library used by six teams, cutting input errors by 30%.")
+            "بنيت واجهات برمجية للتجار بتخدم 200 ألف طلب في الشهر.\nحوّلت التقارير اليومية لمعالجة غير متزامنة، ووقت التوليد نزل من 25 دقيقة لـ 90 ثانية.",
+            "Built merchant APIs serving 200k orders a month.\nMoved daily reporting to asynchronous processing, from 25 minutes to 90 seconds.")
         },
-        {
-          id: nid(),
-          role: bi("متدرب تطوير", "Software Engineering Intern"),
-          org: bi("معهد تكنولوجيا المعلومات (ITI)", "Information Technology Institute (ITI)"),
-          city: bi("الجيزة", "Giza"),
-          from: "2020", to: "2020", current: false,
-          bullets: bi("شاركت في بناء تطبيق إدارة مخزون لمشروع تخرّج، واشتغلت على الواجهة الخلفية بـ Django.",
-            "Co-built an inventory app for the graduation project, owning the Django backend.")
-        }
       ],
       education: [
         {
@@ -235,8 +226,8 @@
       skills: [
         { id: nid(), group: bi("لغات البرمجة", "Languages"), items: bi("JavaScript، TypeScript، Python، Go", "JavaScript, TypeScript, Python, Go") },
         { id: nid(), group: bi("قواعد البيانات", "Databases"), items: bi("PostgreSQL، Redis، MongoDB", "PostgreSQL, Redis, MongoDB") },
-        { id: nid(), group: bi("الأدوات والبنية", "Tools & infrastructure"), items: bi("Docker، Kubernetes، GitHub Actions، AWS", "Docker, Kubernetes, GitHub Actions, AWS") },
-        { id: nid(), group: bi("الممارسات", "Practices"), items: bi("تصميم الأنظمة، المراجعة، الاختبارات، إدارة الفريق", "System design, code review, testing, team leadership") }
+        { id: nid(), group: bi("الأدوات والبنية", "Tools & infrastructure"), items: bi("Docker، Kubernetes، GitHub Actions، AWS", "Docker, Kubernetes, GitHub Actions, AWS") }
+
       ],
       languages: [
         { id: nid(), name: bi("العربية", "Arabic"), level: bi("اللغة الأم", "Native") },
@@ -244,8 +235,8 @@
         { id: nid(), name: bi("الفرنسية", "French"), level: bi("مبتدئ — A2", "Beginner — A2") }
       ],
       courses: [
-        { id: nid(), name: bi("AWS Certified Solutions Architect — Associate", "AWS Certified Solutions Architect — Associate"), issuer: bi("Amazon Web Services", "Amazon Web Services"), year: "2024" },
-        { id: nid(), name: bi("Meta Back-End Developer", "Meta Back-End Developer"), issuer: bi("Coursera", "Coursera"), year: "2022" }
+        { id: nid(), name: bi("AWS Certified Solutions Architect — Associate", "AWS Certified Solutions Architect — Associate"), issuer: bi("Amazon Web Services", "Amazon Web Services"), year: "2024" }
+
       ],
       projects: [
         {
@@ -1032,26 +1023,45 @@
     return PROBE;
   }
 
-  function measure(items, widthPx, tpl, dens) {
-    var box = el("div", "paper tpl-" + tpl + " d-c" + dens);
-    box.style.cssText = "position:absolute;top:-99999px;left:-99999px;visibility:hidden;width:" + widthPx + "px";
-    document.body.appendChild(box);
-    items.forEach(function (it) { box.appendChild(it.node); });
-    /* force layout once, then read every height */
-    var hs = items.map(function (it) { return it.node.getBoundingClientRect().height; });
-    box.parentNode.removeChild(box);
+  /* The measuring box is the printed page: same 210mm, same 14mm padding, same
+     paper classes, and for amoud the same two-column grid. Anything the page
+     does to a block (the sharit band pulls itself out to the paper edge, for
+     one) happens here too, so the numbers are the page's numbers. */
+  function measure(items, widthPx, tpl, dens, fit) {
+    var pg = el("div", "page");
+    pg.style.cssText = "position:absolute;top:-99999px;left:-99999px;visibility:hidden;height:auto;min-height:0;overflow:visible";
+    var paper = el("div", "paper tpl-" + tpl + " d-c" + dens + (fit ? " " + fit : ""));
+    paper.style.cssText = "height:auto;width:100%";
+    var holder = paper;
+    if (tpl === "amoud") {
+      var grid = el("div", "p-page");
+      grid.style.height = "auto";
+      grid.appendChild(el("aside", "p-side"));
+      var main = el("div", "p-main");
+      grid.appendChild(main);
+      paper.appendChild(grid);
+      holder = main;
+    }
+    pg.appendChild(paper);
+    document.body.appendChild(pg);
+    items.forEach(function (it) { holder.appendChild(it.node); });
+    var hs = [], prev = holder.getBoundingClientRect().top;
+    items.forEach(function (it) {
+      var r = it.node.getBoundingClientRect();
+      hs.push(Math.max(0, r.bottom - prev));
+      prev = r.bottom;
+    });
+    pg.parentNode.removeChild(pg);
     return hs;
   }
 
-  function paginate(flow, widthPx, tpl, dens) {
-    var P = probe();
-    var budget = P.ch - 3;
-    var hs = measure(flow, widthPx, tpl, dens);
+  function setHeights(flow, hs) {
     flow.forEach(function (it, i) { it.h = hs[i]; });
+  }
 
+  function greedy(flow, budget) {
     var pages = [], cur = [], used = 0;
     function push() { pages.push(cur); cur = []; used = 0; }
-
     for (var i = 0; i < flow.length; i++) {
       var it = flow[i];
       var need = it.h;
@@ -1060,13 +1070,40 @@
         if (flow[i + 1].keep && flow[i + 2]) need += flow[i + 2].h;
       }
       if (used > 0 && used + need > budget) { push(); need = it.h; }
-      /* a single item taller than the page: let it run and be clipped by nothing */
       cur.push(it);
       used += it.h;
     }
     if (cur.length) pages.push(cur);
     if (!pages.length) pages.push([]);
     return pages;
+  }
+
+  function fillOf(page) {
+    var used = 0;
+    page.forEach(function (it) { used += it.h; });
+    return used;
+  }
+
+  /* Page one fills, and a document that spills a few lines onto a second page
+     would leave a stub that reads as unfinished. When the last page is thin we
+     tighten leading and section spacing in three small steps and keep the first
+     step that collapses the spill. Type size only moves in the last step. */
+  var FIT = ["pf-a", "pf-b", "pf-c"];
+
+  function paginate(flow, widthPx, tpl, dens) {
+    var P = probe();
+    var budget = P.ch - 6;
+    setHeights(flow, measure(flow, widthPx, tpl, dens, ""));
+    var pages = greedy(flow, budget);
+    if (pages.length > 1 && fillOf(pages[pages.length - 1]) < budget * 0.5) {
+      for (var i = 0; i < FIT.length; i++) {
+        setHeights(flow, measure(flow, widthPx, tpl, dens, FIT[i]));
+        var alt = greedy(flow, budget);
+        if (alt.length < pages.length) return { pages: alt, fit: FIT[i] };
+      }
+      setHeights(flow, measure(flow, widthPx, tpl, dens, ""));
+    }
+    return { pages: pages, fit: "" };
   }
 
   /* ------------------------------------------------------------------ */
@@ -1111,6 +1148,7 @@
   }
 
   var lastCount = 0;
+  var lastFit = "";
 
   function renderPaper() {
     var wrap = $("#wrap");
@@ -1121,14 +1159,16 @@
     var mainW = P.cw - P.side - P.gap;
     var flow = buildFlow(tpl);
     var width = (tpl === "amoud") ? mainW : singleW;
-    var pages = paginate(flow, width, tpl, dens);
+    var res = paginate(flow, width, tpl, dens);
+    var pages = res.pages;
+    lastFit = res.fit;
 
     wrap.innerHTML = "";
     wrap.className = "paper-wrap tpl-" + tpl;
 
     pages.forEach(function (items, pi) {
       var pg = el("div", "page");
-      var paper = el("div", "paper tpl-" + tpl + " d-c" + dens);
+      var paper = el("div", "paper tpl-" + tpl + " d-c" + dens + (res.fit ? " " + res.fit : ""));
       paper.style.height = "100%";
       var holder;
       if (tpl === "amoud") {
@@ -1183,6 +1223,11 @@
     info.innerHTML = "";
     var b = el("b", null, txt);
     info.appendChild(b);
+    if (lastFit) {
+      var ft = el("span", null, " · " + t("fitted"));
+      ft.style.color = "var(--muted)";
+      info.appendChild(ft);
+    }
     if (n > 2) {
       var w = el("span", null, " · " + t("over").replace("{n}", String(n)));
       w.style.color = "var(--warn)";

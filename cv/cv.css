@@ -218,6 +218,26 @@ html[dir="rtl"] .paper.d-c2{font-size:8.6pt;line-height:1.6}
 .paper p{margin:0}
 .paper ul{margin:0;padding:0;list-style:none}
 
+/* auto-fit ladder: only used when a thin last page can be collapsed */
+.paper.pf-a{line-height:1.5}
+html[dir="rtl"] .paper.pf-a{line-height:1.72}
+.paper.pf-a .p-sec{padding-top:4.6mm}
+.paper.pf-a .p-entry{padding-top:2.3mm}
+.paper.pf-a .p-b li{margin-top:.6mm}
+.paper.pf-a .p-head{padding-bottom:3.2mm}
+.paper.pf-b{line-height:1.46}
+html[dir="rtl"] .paper.pf-b{line-height:1.64}
+.paper.pf-b .p-sec{padding-top:3.9mm}
+.paper.pf-b .p-entry{padding-top:1.9mm}
+.paper.pf-b .p-b li{margin-top:.5mm}
+.paper.pf-b .p-head{padding-bottom:2.6mm}
+.paper.pf-c{line-height:1.42}
+html[dir="rtl"] .paper.pf-c{line-height:1.57}
+.paper.pf-c .p-sec{padding-top:3.2mm}
+.paper.pf-c .p-entry{padding-top:1.5mm}
+.paper.pf-c .p-b li{margin-top:.35mm}
+.paper.pf-c .p-head{padding-bottom:2.1mm}
+
 /* page-2 grid for the two-column template: same columns on every page */
 .p-page{display:grid;grid-template-columns:56mm minmax(0,1fr);column-gap:7mm;height:100%}
 .p-page .p-side{min-width:0}
@@ -305,7 +325,7 @@ html[dir="rtl"] .p-txt{line-height:1.85}
 .tpl-amoud .p-h .bar{display:none}
 
 /* ---------- template: sharit (band + accent rules) ---------- */
-.tpl-sharit .p-head{margin:-14mm -14mm 0;padding:11mm 14mm 5mm;background:var(--p-soft);border-bottom:2px solid var(--p-acc);align-items:center}
+.tpl-sharit .p-head{margin:0 0 0;padding:6mm 6mm 5mm;background:var(--p-soft);border-bottom:2px solid var(--p-acc);align-items:center;border-radius:1.2mm}
 .tpl-sharit .p-name{font-size:19pt}
 .tpl-sharit .p-role{color:var(--p-ink);opacity:.72;font-weight:600}
 .tpl-sharit .p-contact{color:#46505c}
