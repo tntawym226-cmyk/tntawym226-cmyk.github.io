@@ -22,7 +22,7 @@ import re
 import io
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE = "https://tntawym226-cmyk.github.io"
+SITE = "https://tantawe.pages.dev"
 
 CATS = [
     ("money", "الفلوس والحساب", "Money and numbers"),
@@ -114,111 +114,194 @@ NEW_TOOLS = [t for t in TOOLS if t.get("new")]
 # --------------------------------------------------------------------------- #
 # nav + footer
 # --------------------------------------------------------------------------- #
-def nav_html(counts=None):
+def _bi(ar, en):
+    return '<span data-l="ar">%s</span><span data-l="en">%s</span>' % (ar, en)
+
+
+MARK_SM = ('<svg class="mark mark-sm" viewBox="0 0 240 240" fill="none" aria-hidden="true" focusable="false">'
+           '<g stroke="currentColor" stroke-width="1.6">'
+           '<rect x="46" y="46" width="148" height="148"/>'
+           '<rect x="46" y="46" width="148" height="148" transform="rotate(45 120 120)"/>'
+           '<circle cx="120" cy="120" r="108"/></g>'
+           '<path d="M120 110.5 L129.5 120 L120 129.5 L110.5 120 Z" fill="currentColor"/></svg>')
+
+BRAND_TILE = '<span class="brand-tile">' + MARK_SM + '</span>'
+
+ERP_URL = "https://tntawym226-cmyk.github.io/tantawe-erp/?demo=1&v=20261211"
+SHEBIN_URL = "https://tntawym226-cmyk.github.io/shebin-game/"
+
+IC = {
+    "home": '<path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10.5V20h11v-9.5"/>',
+    "games": ('<rect x="3" y="7.5" width="18" height="10.5" rx="4"/>'
+              '<path d="M7.4 12.7h2.4M8.6 11.5v2.4"/>'
+              '<circle cx="15.3" cy="12" r=".95" fill="currentColor" stroke="none"/>'
+              '<circle cx="17.3" cy="13.9" r=".95" fill="currentColor" stroke="none"/>'),
+    "tools": ('<rect x="4.5" y="3.5" width="15" height="17" rx="3"/>'
+              '<path d="M8 8h8M8 12h3.4M8 16h3.4"/>'
+              '<rect x="13.6" y="11.6" width="4" height="5.4" rx="1"/>'),
+    "articles": ('<path d="M6.5 3.5h8L18 7v13.5H6.5z"/><path d="M9.5 9h6M9.5 12.6h6M9.5 16.2h4"/>'),
+    "software": '<rect x="3" y="4.5" width="18" height="13" rx="2.5"/><path d="M8 20.5h8M12 17.5v3"/>',
+    "erp": '<path d="M4 20V9.5L12 4l8 5.5V20"/><path d="M9.5 20v-6h5v6"/>',
+    "invoice": '<path d="M6 3.5h12v17l-3-1.8-3 1.8-3-1.8-3 1.8z"/><path d="M9 8.5h6M9 12.5h6"/>',
+    "company": ('<circle cx="9.5" cy="9" r="3.2"/><path d="M3.8 19.5a5.7 5.7 0 0 1 11.4 0"/>'
+                '<path d="M16.6 7.6a3 3 0 0 1 0 5.6M18.4 19.5a5.4 5.4 0 0 0-2.2-4.3"/>'),
+    "about": '<circle cx="12" cy="8" r="3.4"/><path d="M5.2 20a6.8 6.8 0 0 1 13.6 0"/>',
+}
+
+
+def ic(name):
+    return ('<svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" '
+            'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[name] + '</svg>')
+
+
+SECTION = {
+    "home": ("/index.html", "الرئيسية", "Home"),
+    "games": ("/games.html", "الألعاب", "Games"),
+    "tools": ("/tools.html", "الأدوات", "Tools"),
+    "articles": ("/articles.html", "المقالات", "Articles"),
+    "software": ("/software.html", "البرامج", "Software"),
+    "about": ("/about.html", "عني", "About"),
+}
+
+
+def section_for(page):
+    """Which section a page belongs to: one answer, used by the rail and the crumb."""
+    if page == "index.html":
+        return "home"
+    if page == "articles.html" or page.startswith("article-"):
+        return "articles"
+    if page == "tools.html" or page.startswith("tools-"):
+        return "tools"
+    if page == "games.html":
+        return "games"
+    if page == "software.html":
+        return "software"
+    if page == "about.html":
+        return "about"
+    return ""
+
+
+def nav_for(page, counts=None, titles=None):
+    """The rail navigation, with aria-current on the section this page belongs to."""
     counts = counts or {}
-    cats = "".join(
-        '<a href="/tools.html#%s"><span data-l="ar">%s</span><span data-l="en">%s</span></a>'
-        % (cid, ar, en) for cid, ar, en in CATS)
-    tools_panel = ('<div class="nav-panel"><a href="/tools.html">'
-                   '<span data-l="ar">كل الأدوات</span><span data-l="en">All tools</span></a>'
-                   + cats + '</div>')
+    cur = section_for(page)
+
+    def item(href, key, ar, en, icon, count=None, ext=False):
+        attrs = ""
+        if key and cur == key:
+            attrs += ' aria-current="page"'
+        if ext:
+            attrs += ' target="_blank" rel="noopener noreferrer"'
+        cnt = '<span class="cnt">%d</span>' % count if count else ""
+        return ('<a class="nav-item%s" href="%s"%s>%s<span class="lb">%s</span>%s</a>'
+                % (" nav-ext" if ext else "", href, attrs, ic(icon), _bi(ar, en), cnt))
+
+    cats = "".join('<a href="/tools.html#%s">%s</a>' % (cid, _bi(ar, en))
+                   for cid, ar, en in CATS)
     labels = [("news", "أخبار", "News"), ("sport", "رياضة", "Sport"), ("world", "عالمي", "World")]
-    art_links = "".join(
-        '<a href="/articles.html?cat=%s"><span data-l="ar">%s (%d)</span>'
-        '<span data-l="en">%s (%d)</span></a>' % (c, ar, counts.get(c, 0), en, counts.get(c, 0))
-        for c, ar, en in labels)
-    art_panel = ('<div class="nav-panel"><a href="/articles.html">'
-                 '<span data-l="ar">كل المقالات</span><span data-l="en">All articles</span></a>'
-                 + art_links + '</div>')
-    return ('<nav class="nav" id="site-nav" aria-label="التنقل / Sections">'
-            '<a href="/index.html"><span data-l="ar">الرئيسية</span><span data-l="en">Home</span></a>'
-            '<a href="/company/"><span data-l="ar">الشركة</span><span data-l="en">Company</span></a>'
-            '<div class="nav-group"><a href="/games.html"><span data-l="ar">الألعاب</span><span data-l="en">Games</span></a>'
-            '<span class="nav-caret" aria-hidden="true"></span><div class="nav-panel">'
-            '<a href="/games.html"><span data-l="ar">كل الألعاب</span><span data-l="en">All games</span></a>'
-            '<a href="/games/football/"><span data-l="ar">الدوري المصري</span><span data-l="en">Egyptian League</span></a>'
-            '<a href="/games/candy/"><span data-l="ar">حلوى</span><span data-l="en">Sugarfall</span></a>'
-            '<a href="https://tntawym226-cmyk.github.io/shebin-game/" target="_blank" rel="noopener">'
-            '<span data-l="ar">سواقة شبين الكوم</span><span data-l="en">Shebin Drive</span></a></div></div>'
-            '<div class="nav-group"><a href="/tools.html"><span data-l="ar">أدوات</span><span data-l="en">Tools</span></a>'
-            '<span class="nav-caret" aria-hidden="true"></span>' + tools_panel + '</div>'
-            '<div class="nav-group"><a href="/articles.html"><span data-l="ar">المقالات</span><span data-l="en">Articles</span></a>'
-            '<span class="nav-caret" aria-hidden="true"></span>' + art_panel + '</div>'
-            '<a href="/downloads.html"><span data-l="ar">تحميل</span><span data-l="en">Download</span></a>'
-            '<a href="/about.html"><span data-l="ar">عني</span><span data-l="en">About</span></a>'
-            '<a href="/contact.html"><span data-l="ar">تواصل</span><span data-l="en">Contact</span></a>'
-            '</nav>')
+    art_links = "".join('<a href="/articles.html?cat=%s">%s <span class="cnt">%d</span></a>'
+                        % (c, _bi(ar, en), counts.get(c, 0)) for c, ar, en in labels)
+    total_articles = sum(counts.values()) if counts else 0
+    games_sub = ('<div class="nav-sub">'
+                 '<a href="/games/football/">%s</a>'
+                 '<a href="/games/candy/">%s</a>'
+                 '<a class="nav-ext" href="%s" target="_blank" rel="noopener noreferrer">%s</a>'
+                 '</div>' % (_bi("الدوري المصري", "Egyptian League"), _bi("حلوى", "Sugarfall"),
+                             SHEBIN_URL, _bi("سواقة شبين الكوم", "Shebin Drive")))
+    return ('<nav class="nav" id="site-nav" aria-label="أقسام الموقع / Sections">'
+            '<p class="nav-sec">%s</p>' % _bi("الأقسام", "Sections")
+            + item("/index.html", "home", "الرئيسية", "Home", "home")
+            + item("/games.html", "games", "الألعاب", "Games", "games", 3)
+            + games_sub
+            + item("/tools.html", "tools", "الأدوات", "Tools", "tools", len(TOOLS))
+            + '<div class="nav-sub">' + cats + '</div>'
+            + item("/articles.html", "articles", "المقالات", "Articles", "articles", total_articles or None)
+            + '<div class="nav-sub">' + art_links + '</div>'
+            + '<p class="nav-sec">%s</p>' % _bi("البرامج", "Software")
+            + item("/software.html", "software", "البرامج", "Software", "software")
+            + item(ERP_URL, None, "TANTAWE ERP", "TANTAWE ERP", "erp", ext=True)
+            + item("/invoice/", None, "الفاتورة", "Invoice", "invoice")
+            + item("/company/", None, "الشركة", "Company", "company")
+            + '<p class="nav-sec">%s</p>' % _bi("الموقع", "Site")
+            + item("/about.html", "about", "عني", "About", "about")
+            + '</nav>')
 
 
-def footer_html(articles):
-    site_col = ('<div class="foot-col"><h4><span data-l="ar">الموقع</span><span data-l="en">Site</span></h4>'
-                '<a href="/index.html"><span data-l="ar">الرئيسية</span><span data-l="en">Home</span></a>'
-                '<a href="/games.html"><span data-l="ar">الألعاب</span><span data-l="en">Games</span></a>'
-                '<a href="/software.html"><span data-l="ar">البرامج</span><span data-l="en">Software</span></a>'
-                '<a href="/tools.html"><span data-l="ar">أدوات</span><span data-l="en">Tools</span></a>'
-                '<a href="/articles.html"><span data-l="ar">المقالات</span><span data-l="en">Articles</span></a>'
-                '<a href="/downloads.html"><span data-l="ar">تحميل</span><span data-l="en">Download</span></a>'
-                '<a href="/about.html"><span data-l="ar">عني</span><span data-l="en">About</span></a>'
-                '<a href="/contact.html"><span data-l="ar">تواصل</span><span data-l="en">Contact</span></a></div>')
-    tools_col = ('<div class="foot-col"><h4><span data-l="ar">الأدوات</span><span data-l="en">Tools</span></h4>'
-                 + "".join('<a href="%s"><span data-l="ar">%s</span><span data-l="en">%s</span></a>'
-                           % (tool_href(t), t["ar"], t["en"]) for t in TOOLS) + '</div>')
-    games_col = ('<div class="foot-col"><h4><span data-l="ar">الألعاب والتحميل</span><span data-l="en">Games &amp; apps</span></h4>'
-                 '<a href="/games/football/"><span data-l="ar">الدوري المصري</span><span data-l="en">Egyptian League</span></a>'
-                 '<a href="/games/candy/"><span data-l="ar">حلوى</span><span data-l="en">Sugarfall</span></a>'
-                 '<a href="https://tntawym226-cmyk.github.io/shebin-game/"><span data-l="ar">سواقة شبين الكوم</span><span data-l="en">Shebin Drive</span></a>'
-                 '<a href="/downloads.html"><span data-l="ar">كل التطبيقات</span><span data-l="en">All apps</span></a>'
-                 '<a href="/downloads/shebin-game.apk"><span data-l="ar">سواقة شبين — APK</span><span data-l="en">Shebin Drive — APK</span></a>'
-                 '<a href="/downloads/el-dawry.apk"><span data-l="ar">الدوري — APK</span><span data-l="en">League — APK</span></a></div>')
-    latest = articles[:9]
-    art_col = ('<div class="foot-col"><h4><span data-l="ar">أحدث المقالات</span><span data-l="en">Latest articles</span></h4>'
-               + "".join('<a href="/%s"><span data-l="ar">%s</span><span data-l="en">%s</span></a>'
-                         % (page_name(a["id"]), a["title"].get("ar", ""), a["title"].get("en", "")) for a in latest)
-               + '<a class="foot-more" href="/articles.html"><span data-l="ar">كل المقالات (%d)</span>'
-                 '<span data-l="en">All %d articles</span></a></div>' % (len(articles), len(articles)))
-    return ('<footer class="foot"><div class="wrap"><div class="foot-sitemap">'
-            + site_col + tools_col + games_col + art_col +
-            '</div><div class="foot-inner"><span class="foot-name">TANTAWE · '
-            '<span data-l="ar">محمد طنطاوي</span><span data-l="en">Mohamed Tantawe</span> · '
-            '<span data-year>2026</span></span>'
-            '<span class="foot-note"><span data-l="ar">الموقع ده من غير تتبع ولا إعلانات.</span>'
-            '<span data-l="en">No trackers, no ads.</span></span>'
-            '<span class="foot-links"><a href="https://github.com/tntawym226-cmyk" target="_blank" rel="noopener noreferrer">GitHub</a>'
-            '<a href="https://www.youtube.com/@ComedyToonsEG" target="_blank" rel="noopener noreferrer">YouTube</a></span>'
-            '</div></div></footer>')
+LANG_TOGGLE = ('<div class="lang" role="group" aria-label="Language / اللغة">'
+               '<button type="button" class="lang-btn is-on" data-lang="ar" aria-pressed="true">AR</button>'
+               '<button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button></div>')
+
+
+def rail_html(page, counts=None, titles=None):
+    return ('<aside class="rail" id="rail">\n'
+            '  <div class="rail-head">\n'
+            '    <a class="brand" href="/index.html" aria-label="TANTAWE">' + BRAND_TILE +
+            '<span class="brand-text"><span class="brand-name">TANTAWE</span>'
+            '<span class="brand-role">' + _bi("محمد طنطاوي", "Mohamed Tantawe") + '</span></span></a>\n'
+            '    <button class="rail-close" id="railClose" type="button" aria-label="اقفل القائمة / Close">&#215;</button>\n'
+            '  </div>\n  ' + nav_for(page, counts, titles) + '\n'
+            '  <div class="rail-foot">\n'
+            '    ' + LANG_TOGGLE + '\n'
+            '    <a class="rf" href="https://github.com/tntawym226-cmyk" target="_blank" rel="noopener noreferrer" aria-label="GitHub">GH</a>\n'
+            '    <a class="rf" href="https://www.youtube.com/@ComedyToonsEG" target="_blank" rel="noopener noreferrer" aria-label="YouTube">YT</a>\n'
+            '  </div>\n</aside>')
+
+
+def crumb_html(page, titles=None):
+    sec = section_for(page)
+    if not sec or page == "index.html":
+        return ""
+    href, ar, en = SECTION[sec]
+    here = (titles or {}).get(page) or ""
+    out = ('<nav class="crumb" aria-label="المسار / Breadcrumb">'
+           '<a href="/index.html">%s</a><span class="sep">/</span>' % _bi("الرئيسية", "Home"))
+    if here:
+        out += ('<a href="%s">%s</a><span class="sep">/</span><span class="here">%s</span>'
+                % (href, _bi(ar, en), here))
+    else:
+        out += '<span class="here">%s</span>' % _bi(ar, en)
+    return out + '</nav>\n    '
+
+
+def header_html(page, titles=None):
+    return ('<header class="head" id="head">\n  <div class="head-inner">\n'
+            '    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" '
+            'aria-controls="site-nav" aria-label="القائمة / Menu"><span></span><span></span><span></span></button>\n'
+            '    <a class="brand head-brand" href="/index.html" aria-label="TANTAWE">' + BRAND_TILE +
+            '<span class="brand-name">TANTAWE</span></a>\n    ' + crumb_html(page, titles) +
+            '<span class="head-sp"></span>\n'
+            '    ' + LANG_TOGGLE.replace('class="lang"', 'class="lang lang-top"') + '\n'
+            '  </div>\n</header>')
+
+
+def shell_open(page, counts=None, titles=None):
+    return ('<div class="grain" aria-hidden="true"></div>\n'
+            '<a class="skip" href="#main">' + _bi("تخطَّ إلى المحتوى", "Skip to content") + '</a>\n'
+            '<div class="shell">\n' + rail_html(page, counts, titles) + '\n<div class="work">\n'
+            + header_html(page, titles) + '\n')
+
+
+def footer_html(articles=None):
+    links = [("/index.html", "الرئيسية", "Home"), ("/games.html", "الألعاب", "Games"),
+             ("/tools.html", "الأدوات", "Tools"), ("/articles.html", "المقالات", "Articles"),
+             ("/software.html", "البرامج", "Software"), ("/about.html", "عني", "About")]
+    return ('<footer class="foot"><div class="wrap foot-inner">'
+            '<span class="foot-name"><b>TANTAWE</b> · ' + _bi("محمد طنطاوي", "Mohamed Tantawe") +
+            ' · <span data-year>2026</span></span>'
+            '<nav class="foot-links" aria-label="روابط الموقع / Site links">'
+            + "".join('<a href="%s">%s</a>' % (h, _bi(ar, en)) for h, ar, en in links) +
+            '</nav>'
+            '<span class="foot-note">' + _bi("بدون تتبع", "No trackers") + '</span>'
+            '<span class="foot-links">'
+            '<a href="https://github.com/tntawym226-cmyk" target="_blank" rel="noopener noreferrer">GitHub</a>'
+            '<a href="https://www.youtube.com/@ComedyToonsEG" target="_blank" rel="noopener noreferrer">YouTube</a>'
+            '</span></div></footer>')
 
 
 def page_name(ident):
     """Same rule as scripts/build.py, so footer links match the generated files."""
     out = re.sub(r"[^\w\-]+", "-", str(ident)).strip("-")
     return "article-" + (out or "item") + ".html"
-
-
-NAV_CURRENT = {
-    "index.html": "/index.html",
-    "tools.html": "/tools.html",
-    "articles.html": "/articles.html",
-    "article.html": "/articles.html",
-    "games.html": "/games.html",
-    "software.html": "/software.html",
-    "downloads.html": "/downloads.html",
-    "about.html": "/about.html",
-    "contact.html": "/contact.html",
-}
-
-
-def nav_for(page, counts=None):
-    """The nav with aria-current on the section this page belongs to."""
-    nav = nav_html(counts)
-    if page.startswith("tools-"):
-        cur = "/tools.html"
-    elif page.startswith("article-"):
-        cur = "/articles.html"
-    else:
-        cur = NAV_CURRENT.get(page)
-    if cur:
-        nav = nav.replace('<a href="%s">' % cur, '<a href="%s" aria-current="page">' % cur, 1)
-    return nav
 
 
 # --------------------------------------------------------------------------- #
@@ -238,24 +321,29 @@ def slot(kind):
             % (kind, kind))
 
 
-PRELOADS = ('<link rel="preload" href="/fonts/almarai-700-arabic.woff2" as="font" type="font/woff2" crossorigin>\n'
-            '<link rel="preload" href="/fonts/ibm-plex-sans-arabic-400-arabic.woff2" as="font" type="font/woff2" crossorigin>\n')
+PRELOADS = ('<link rel="preload" href="/fonts/alexandria-arabic.woff2" as="font" type="font/woff2" crossorigin>\n'
+            '<link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>\n')
 
 ADS_SCRIPTS = '<script src="/site-config.js"></script>\n<script src="/ads.js" defer></script>\n'
 
 
 def fix_head(s):
-    """Light theme meta, and font preloads that point at files that exist."""
+    """One dark theme, and font preloads that point at files that exist."""
+    s = s.replace('<meta name="theme-color" content="#FAF8F3">',
+                  '<meta name="theme-color" content="#050b14">')
     s = s.replace('<meta name="theme-color" content="#0A0A0B">',
-                  '<meta name="theme-color" content="#FAF8F3">')
-    s = s.replace('<meta name="color-scheme" content="dark">',
-                  '<meta name="color-scheme" content="light">')
-    # drop the dead Alexandria preload (the font is gone; it 404'd on every page)
-    s = re.sub(r'<link rel="preload" href="/fonts/alexandria[^"]*"[^>]*>\n?', '', s)
-    if 'rel="preload" href="/fonts/almarai-700-arabic.woff2"' not in s:
-        s = s.replace('<meta name="theme-color" content="#FAF8F3">',
-                      PRELOADS + '<meta name="theme-color" content="#FAF8F3">', 1)
-    # one preload per font file, never two of the same
+                  '<meta name="theme-color" content="#050b14">')
+    s = s.replace('<meta name="color-scheme" content="light">',
+                  '<meta name="color-scheme" content="dark">')
+    s = re.sub(r'<link rel="preload" href="/fonts/(almarai|ibm-plex|alexandria)[^"]*"[^>]*>\n?', '', s)
+    if 'rel="preload" href="/fonts/alexandria-arabic.woff2"' not in s:
+        s = s.replace('<meta name="theme-color" content="#050b14">',
+                      PRELOADS + '<meta name="theme-color" content="#050b14">', 1)
+    if 'document.documentElement.classList.add("js")' not in s:
+        s = s.replace("</head>",
+                      '<script>document.documentElement.classList.add("js");'
+                      'window.__mtFallback=setTimeout(function(){document.documentElement.classList.add("reveal-all")},2600);'
+                      '</script>\n</head>', 1)
     seen = set()
     lines = []
     for line in s.split("\n"):
@@ -302,39 +390,35 @@ def add_ads(s, mode=None):
 # the shell, applied to every page
 # --------------------------------------------------------------------------- #
 def rewrite_shell(articles):
+    """Put every page inside the one shell: rail, top bar, footer."""
     counts = {}
     for a in articles:
         if a.get("date") and a.get("category"):
             counts[a["category"]] = counts.get(a["category"], 0) + 1
-    foot = footer_html(articles)
+    titles = {}
+    for t in TOOLS:
+        titles[t["slug"] + ".html"] = t["ar"]
+    for a in articles:
+        titles[page_name(a["id"])] = a["title"].get("ar") or a["title"].get("en") or ""
     pages = sorted(f for f in os.listdir(ROOT) if f.endswith(".html"))
     changed = []
     for p in pages:
         s = read(p)
         before = s
-        nav = nav_for(p, counts)
-        s = re.sub(r'<nav class="nav" id="site-nav".*?</nav>', lambda m: nav, s, count=1, flags=re.S)
-        s = re.sub(r'<footer class="foot">.*?</footer>', lambda m: foot, s, count=1, flags=re.S)
+        s = re.sub(r'<body>.*?<main id="main">',
+                   lambda m: '<body>\n' + shell_open(p, counts, titles) + '<main id="main">',
+                   s, count=1, flags=re.S)
+        if "</main>" in s and "<script" in s.split("</main>", 1)[1]:
+            s = re.sub(r'</main>.*?(?=<script)',
+                       lambda m: '</main>\n' + footer_html(articles) + '\n</div>\n</div>\n',
+                       s, count=1, flags=re.S)
+        else:
+            s = re.sub(r'</main>.*?</body>',
+                       lambda m: ('</main>\n' + footer_html(articles) + '\n</div>\n</div>\n</body>'),
+                       s, count=1, flags=re.S)
         s = fix_head(s)
-        if p == "index.html":
-            s = add_ads(s, mode="after_hero")
-        elif p in ("tools.html", "games.html", "software.html"):
-            s = add_ads(s, mode="before_section")
-        elif p.startswith("article-"):
-            s = add_ads(s, mode="in_prose")
-        elif p.startswith("tools-"):
-            if 'class="ad-slot' not in s:
-                if '<div class="prose"' in s:
-                    s = s.replace('<div class="prose"', '<div class="wrap">' + slot("inarticle") + '</div>\n      <div class="prose"', 1)
-                else:
-                    # a tool page with no prose block: put it before the last
-                    # section close inside <main>, so it sits under the tool
-                    end = s.find("</main>")
-                    cut = s.rfind("</section>", 0, end if end > 0 else len(s))
-                    if cut > 0:
-                        s = s[:cut] + '  <div class="wrap">' + slot("inarticle") + '</div>\n' + s[cut:]
-            if "/ads.js" not in s:
-                s = s.replace("</body>", ADS_SCRIPTS + "</body>", 1)
+        if "/site-config.js" not in s:
+            s = s.replace("</body>", ADS_SCRIPTS + "</body>", 1)
         if s != before:
             write(p, s)
             changed.append(p)
@@ -564,8 +648,8 @@ def head_for(t):
 <link rel="alternate" hreflang="en" href="{url}?lang=en">
 <link rel="alternate" hreflang="x-default" href="{url}">
 <meta name="author" content="Mohamed Tantawe">
-{preload}<meta name="theme-color" content="#FAF8F3">
-<meta name="color-scheme" content="light">
+{preload}<meta name="theme-color" content="#050b14">
+<meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TANTAWE">
 <meta property="og:title" content="{ta}">
@@ -595,10 +679,6 @@ def head_for(t):
 
 
 def build_tool_pages():
-    src = read("tools-percent.html")
-    header = re.search(r"<body>\n(.*?)<main id=\"main\">", src, re.S).group(1)
-    header = re.sub(r'<nav class="nav" id="site-nav".*?</nav>',
-                    lambda m: nav_for("tools-x", {}), header, count=1, flags=re.S)
     made = []
     for t in NEW_TOOLS:
         b = TOOL_BODIES[t["slug"]]
@@ -624,7 +704,7 @@ def build_tool_pages():
         if b.get("extra_field"):
             main = main.replace('</div>\n        <div class="tool-out">',
                                 b["extra_field"] + '\n        </div>\n        <div class="tool-out">', 1)
-        page = (head_for(t) + "<body>\n" + header + main + "\n" + footer_html(load_articles()) +
+        page = (head_for(t) + "<body>\n" + main + "\n" + footer_html(load_articles()) +
                 '<script src="/app.js" defer></script>\n' + ADS_SCRIPTS +
                 "<script>" + b["js"] + "</script>\n</body>\n</html>\n")
         write(t["slug"] + ".html", page)
@@ -643,7 +723,7 @@ def build_sitemap(articles):
     today = datetime.date.today().isoformat()
     urls = [("/", today, "1.0"), ("/games.html", today, "0.9"), ("/software.html", today, "0.8"),
             ("/articles.html", today, "0.8"), ("/tools.html", today, "0.9"),
-            ("/about.html", today, "0.6"), ("/contact.html", today, "0.5")]
+            ("/about.html", today, "0.6")]
     for extra in ("/games/candy/", "/games/football/", "/shebin-game/", "/tantawe-erp/"):
         urls.append((extra, today, "0.7"))
     for t in TOOLS:

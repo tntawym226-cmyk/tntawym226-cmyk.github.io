@@ -1,7 +1,11 @@
 (function () {
   function render() {
     var cfg = window.TANTAWE_ADS || {};
-    if (!cfg.publisherId) return;               /* no account yet: placeholders stay */
+    if (!cfg.publisherId) {
+      /* no ad account yet: hide the reserved boxes instead of showing empty ones */
+      document.documentElement.classList.add("no-ads");
+      return;
+    }
     if (!window.__adsScriptAdded) {
       var s = document.createElement("script");
       s.async = true;

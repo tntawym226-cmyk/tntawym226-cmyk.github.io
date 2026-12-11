@@ -477,31 +477,6 @@ function visibleArticles(list) {
     });
   }
 
-  var latestEl = document.getElementById("latest-articles");
-  if (latestEl) {
-    loadJSON("data/articles.json").then(function (data) {
-      var list = visibleArticles(data.articles).slice(0, 3);
-      if (!list.length) { latestEl.innerHTML = ""; return; }
-      latestEl.innerHTML = list.map(function (a) {
-        var cat = CATS[a.category] || { ar: a.category, en: a.category };
-        return '<a class="art reveal" href="' + artHref(a) + '">' +
-            '<span class="art-meta">' +
-              '<span class="art-cat">' + bi(cat.ar, cat.en, "span") + "</span>" +
-              '<span class="art-sep" aria-hidden="true">·</span>' +
-              dateSpans(a.date) +
-            '<span class="art-sep" aria-hidden="true">·</span>' +
-            '<span class="art-mins">' + bi(readLabel(a).ar, readLabel(a).en, "span") + "</span>" +
-            "</span>" +
-            '<h3 class="art-title">' + bi(a.title.ar, a.title.en, "span") + "</h3>" +
-            '<p class="art-sum">' + bi(a.summary.ar, a.summary.en, "span") + "</p>" +
-          "</a>";
-      }).join("");
-      watchReveals();
-    }).catch(function () {
-      failNotice(latestEl, "تعذر تحميل المقالات.", "Could not load the articles.");
-    });
-  }
-
   /* ---------------- single article ---------------- */
   var articleEl = document.getElementById("article-body");
   if (articleEl) {
