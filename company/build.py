@@ -25,6 +25,35 @@ STATUS = {
     "idle": "واقف",
 }
 
+WORDS = {0: "مفيش", 1: "واحد", 2: "اتنين", 3: "تلاتة", 4: "أربعة", 5: "خمسة",
+         6: "ستة", 7: "سبعة", 8: "تمانية", 9: "تسعة", 10: "عشرة"}
+
+
+def summary_line(roles):
+    """One line under the refresh time: what the counts mean in his terms.
+
+    A page that shows nobody working without saying why reads as a company that
+    stopped, so the zero case explains itself.
+    """
+    n = {k: sum(1 for r in roles if r["status"] == k)
+         for k in ("working", "done", "waiting", "idle")}
+    w = n["working"]
+
+    def waiting_phrase(k):
+        if k == 0:
+            return "ومحدش مستني منك حاجة"
+        if k == 1:
+            return "وواحد مستنيك"
+        return "و%s مستنيينك" % WORDS.get(k, k)
+
+    if w == 0:
+        return ("مفيش حاجة شغالة دلوقتي: كل اللي كان شغال خلّص اللي عليه، "
+                "ومستني الشغل الجاي. %s خلّصوا، %s."
+                % (WORDS.get(n["done"], n["done"]), waiting_phrase(n["waiting"])))
+    return ("دلوقتي: %s شغال، و%s خلّصوا اللي عليهم، %s."
+            % (WORDS.get(w, w), WORDS.get(n["done"], n["done"]),
+               waiting_phrase(n["waiting"])))
+
 
 def when(iso, now):
     """4:03 م / أمس 5:39 م / 10 ديسمبر 5:39 م"""
@@ -95,6 +124,7 @@ def build():
         ) % (st, r["key"], esc(r["name"]), STATUS[st], esc(r["scope"]),
              esc(r["doing"]), when(r["updated"], now), done_block)
 
+    summary = summary_line(roles)
     asks_count = len(waiting)
     asks_block = ""
     if asks:
@@ -151,6 +181,12 @@ h1{
   padding:5px 11px;
 }
 .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:0 0 auto}
+
+/* ---------- what the counts mean ---------- */
+.summary{
+  margin:9px 0 0; font-size:13px; line-height:1.65; color:var(--ink-soft);
+  padding-inline-start:10px; border-inline-start:2px solid var(--accent);
+}
 
 /* ---------- waiting on him ---------- */
 .asks{margin:6px 0 22px; background:var(--accent); color:#fff; border-radius:16px;
@@ -245,6 +281,7 @@ h1{
       <h1>الشركة</h1>
       <p class="sub">مين شغال على إيه، وآخر حاجة خلّصها، ومين مستني منك</p>
       <span class="live"><span class="dot" aria-hidden="true"></span>آخر تحديث __UPDATED__</span>
+      <p class="summary">__SUMMARY__</p>
     </div>
   </header>
 
@@ -259,7 +296,7 @@ __CARDS__
     <b>شغال</b> بيشتغل دلوقتي ·
     <b>خلص</b> خلّص اللي عليه ·
     <b>مستني ردك</b> واقف على حاجة منك ·
-    <b>واقف</b> مفيش شغل ماشي
+    <b>واقف</b> الشغل واقف على حاجة ماسكة
   </p>
 
   <div class="foot">
@@ -270,7 +307,7 @@ __CARDS__
 </main>
 </body>
 </html>
-""".replace("__UPDATED__", updated).replace("__ASKS__", asks_block).replace("__CARDS__", cards)
+""".replace("__UPDATED__", updated).replace("__ASKS__", asks_block).replace("__CARDS__", cards).replace("__SUMMARY__", summary)
 
     with open(OUT, "w", encoding="utf-8") as f:
         f.write(html)
