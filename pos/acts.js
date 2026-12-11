@@ -429,8 +429,8 @@
       (extra || '') + grid +
       '<div class="warnbox" style="margin-top:12px">' + icon('alert', 18) +
       '<div>اكتبهم على ورق. لو الكود اتنسي والورقة ضاعت، مفيش طريقة تانية تفتح بيها المحل.</div></div>',
-      '<button class="btn" data-act="sheet-close">تم</button>' +
-      '<button class="btn primary" data-act="rec-print">' + icon('printer', 16) + 'اطبعهم</button>'));
+      '<button class="btn" data-act="rec-print-80">' + icon('printer', 16) + '٨٠ مم</button>' +
+      '<button class="btn primary" data-act="rec-print-a4">' + icon('printer', 16) + 'A4</button>'));
   }
   var lastWords = null;
   A['rec-show'] = function () {
@@ -453,7 +453,21 @@
       wordsSheet('كود الاسترجاع الجديد', words.split(' '), '<p class="note" style="margin-bottom:10px">الكود القديم بقى مش شغال. ده الجديد.</p>');
     }).catch(function () { toast('الكود غلط', 'bad'); });
   };
-  A['rec-print'] = function () {
+  A['rec-print-80'] = function () {
+    if (!lastWords) return;
+    var s = P.state().settings;
+    var words = lastWords.split(' ');
+    var html = '<div class="d-center d-shop">' + esc(s.shop || 'كود الاسترجاع') + '</div>' +
+      '<div class="d-center d-meta">كود استرجاع الكاشير</div>' +
+      '<div class="d-rule"></div>' +
+      '<table class="d-items">' + words.map(function (w, i) {
+        return '<tr><td class="n" style="width:8mm">' + (i + 1) + '</td><td class="d-big">' + esc(w) + '</td></tr>';
+      }).join('') + '</table>' +
+      '<div class="d-rule"></div>' +
+      '<div class="d-meta">خليها في مكان آمن، مش على نفس الموبايل. بيها تفتح المحل لو الكود اتنسي.</div>';
+    window.Print.run('receipt', html);
+  };
+  A['rec-print-a4'] = function () {
     if (!lastWords) return;
     var s = P.state().settings;
     var words = lastWords.split(' ');
