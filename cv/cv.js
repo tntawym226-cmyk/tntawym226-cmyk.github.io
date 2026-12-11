@@ -947,7 +947,7 @@
       real.forEach(function (it) {
         var line = el("div", "p-line" + (side ? " stacked" : ""));
         if (has(it.group)) {
-          var b = el("b", null, v(it.group) + (side ? "" : "\u2009:"));
+          var b = el("b", null, v(it.group) + (side ? "" : ":"));
           line.appendChild(b);
         }
         var l = el("span", "l", v(it.items));
