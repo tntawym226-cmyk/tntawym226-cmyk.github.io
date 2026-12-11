@@ -159,7 +159,7 @@ body.nav-open::after {
 .brand-tile .mark path { fill: #04182e; }
 .head-brand .brand-tile { width: 28px; height: 28px; border-radius: 9px; }
 .head-brand .brand-tile .mark { width: 16px; height: 16px; }
-@media (min-width: 1080px) { .lang-top { display: none; } }
+
 .mark-sm { width: 30px; height: 30px; }
 .mark-lg { width: 100%; height: auto; opacity: .5; }
 .brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
@@ -853,3 +853,6 @@ html.reveal-all .reveal, html:not(.js) .reveal { opacity: 1 !important; transfor
   .tool-grid { grid-template-columns: repeat(3, 1fr); }
   .prose { margin-block: var(--s-5); }
 }
+
+/* the language toggle lives in the rail on a desktop, in the top bar on a phone */
+@media (min-width: 1080px) { .head .lang-top { display: none; } }

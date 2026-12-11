@@ -249,7 +249,10 @@ def rail_html(page, counts=None, titles=None):
 
 def crumb_html(page, titles=None):
     sec = section_for(page)
-    if not sec or page == "index.html":
+    if page == "index.html":
+        return ('<nav class="crumb" aria-label="المسار / Breadcrumb">'
+                '<span class="here">%s</span></nav>\n    ' % _bi("الرئيسية", "Home"))
+    if not sec:
         return ""
     href, ar, en = SECTION[sec]
     here = (titles or {}).get(page) or ""
