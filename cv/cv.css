@@ -314,8 +314,6 @@ html[dir="rtl"] .p-txt{line-height:1.85}
 .tpl-sharit .p-h h2{color:var(--p-acc)}
 .tpl-sharit .p-h .bar{display:none}
 .tpl-sharit .p-h .rule{display:none}
-.tpl-sharit .p-eh .r{order:-1}
-html[dir="rtl"] .tpl-sharit .p-eh .r{order:0}
 .tpl-sharit .p-b li::before{border-radius:0;transform:rotate(45deg);width:.9mm;height:.9mm}
 
 /* ============================================================ toast */
