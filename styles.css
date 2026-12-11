@@ -130,11 +130,14 @@ html[dir="ltr"] .skip { transform: translateX(-50%); }
   border-inline-end: 1px solid var(--line);
   box-shadow: 24px 0 60px -50px #000;
   overflow-y: auto;
-  transition: transform .28s var(--ease);
 }
 html[dir="rtl"] .rail { transform: translateX(100%); }
 html[dir="ltr"] .rail { transform: translateX(-100%); }
 body.nav-open .rail { transform: none; }
+/* the slide is only animated once the drawer has been opened at least once:
+   on load the language switch moves the rail from one edge to the other, and
+   animating that drags the panel across the whole screen. */
+body.nav-anim .rail { transition: transform .28s var(--ease); }
 body.nav-open { overflow: hidden; }
 body.nav-open::after {
   content: ""; position: fixed; inset: 0; z-index: 55;

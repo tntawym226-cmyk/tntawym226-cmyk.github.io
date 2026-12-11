@@ -62,6 +62,7 @@
   /* ---------------- mobile nav ---------------- */
   var menuBtn = document.getElementById("menuBtn");
   var nav = document.getElementById("site-nav");
+  var navAnimated = false;
   function closeNav() {
     body.classList.remove("nav-open");
     body.classList.remove("is-locked");
@@ -69,6 +70,7 @@
   }
   if (menuBtn && nav) {
     menuBtn.addEventListener("click", function () {
+      if (!navAnimated) { body.classList.add("nav-anim"); navAnimated = true; }
       var open = body.classList.toggle("nav-open");
       body.classList.toggle("is-locked", open);
       menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
