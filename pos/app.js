@@ -66,7 +66,7 @@
       '<label class="field"><span>اكتب الكود تاني</span>' +
       '<input class="pin-in" id="pin-b" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" placeholder="••••••"></label>' +
       '<div class="warnbox" style="margin:14px 0 18px">' + icon('alert', 18) +
-      '<div>الكود ده مش محفوظ عند حد غيرك، ومفيش استرجاع لو نسيته — البيانات على الجهاز ده بتتفتح بالكود بس. خليه حاجة تعرفها.</div></div>' +
+      '<div>الكود ده مش محفوظ عند حد غيرك. خليه في مكان، وفي الشاشة اللي جاية هتلاقي كود استرجاع من ١٢ كلمة — ده اللي بيرجّعلك البيانات لو نسيت الكود.</div></div>' +
       '<div class="err" id="gate-err">' + esc(msg || '') + '</div>' +
       '<button class="btn primary block lg" data-act="setup-go">شغّل الكاشير</button>';
   }
