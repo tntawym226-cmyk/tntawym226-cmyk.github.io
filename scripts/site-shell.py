@@ -154,8 +154,11 @@ def ic(name):
             'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[name] + '</svg>')
 
 
+COMPANY = "company/index.html"
+
 SECTION = {
     "home": ("/index.html", "الرئيسية", "Home"),
+    "company": ("/company/", "الشركة", "Company"),
     "games": ("/games.html", "الألعاب", "Games"),
     "tools": ("/tools.html", "الأدوات", "Tools"),
     "articles": ("/articles.html", "المقالات", "Articles"),
@@ -178,6 +181,8 @@ def section_for(page):
         return "software"
     if page == "about.html":
         return "about"
+    if page == COMPANY:
+        return "company"
     return ""
 
 
@@ -221,7 +226,7 @@ def nav_for(page, counts=None, titles=None):
             + item("/software.html", "software", "البرامج", "Software", "software")
             + item(ERP_URL, None, "TANTAWE ERP", "TANTAWE ERP", "erp", ext=True)
             + item("/invoice/", None, "الفاتورة", "Invoice", "invoice")
-            + item("/company/", None, "الشركة", "Company", "company")
+            + item("/company/", "company", "الشركة", "Company", "company")
             + '<p class="nav-sec">%s</p>' % _bi("الموقع", "Site")
             + item("/about.html", "about", "عني", "About", "about")
             + '</nav>')
@@ -392,6 +397,61 @@ def add_ads(s, mode=None):
 # --------------------------------------------------------------------------- #
 # the shell, applied to every page
 # --------------------------------------------------------------------------- #
+COMPANY_SKIN = """
+<link rel="stylesheet" href="/styles.css">
+<!-- company-skin -->
+<style>
+/* the company screen keeps its own layout and its own data; these are the
+   site's colours and type on top of it, so the page belongs to the site
+   instead of sitting next to it. */
+:root{--card:rgba(255,255,255,.055);--accent-2:#2f7fe0;--accent-wash:rgba(77,155,255,.10);--ok:#4ddb9a}
+body{font-family:var(--body);font-size:var(--fs-base);padding:0 0 var(--s-5)}
+body .wrap{max-width:620px;margin-inline:auto;padding-inline:var(--gutter)}
+body .asks{background:linear-gradient(180deg,rgba(77,155,255,.16),rgba(77,155,255,.06));
+  border:1px solid rgba(77,155,255,.30);color:var(--ink);box-shadow:none}
+body .asks h2{color:#fff}
+body .asks .count{background:rgba(255,255,255,.14);color:#fff}
+body .ask{border-top-color:rgba(255,255,255,.10)}
+body .ask-who{opacity:1;color:var(--muted)}
+body .ask-why{opacity:1;color:var(--ink-soft)}
+body .live{background:rgba(255,255,255,.06);color:var(--ink-soft);border-color:var(--line)}
+body .st-done .pill,body .st-idle .pill{background:rgba(255,255,255,.07);color:var(--ink-soft);border-color:var(--line)}
+body .st-waiting{background:rgba(77,155,255,.08);border-color:rgba(77,155,255,.35)}
+body .st-waiting .pill{background:var(--accent);color:#04182e;border-color:var(--accent)}
+body .st-working .pill{background:rgba(77,155,255,.16);color:#cfe4ff;border-color:rgba(77,155,255,.32)}
+body .card .head{background:none;border:0;height:auto;position:static}
+body .legend{color:var(--muted)}
+body .legend b{color:var(--ink-soft)}
+body .foot{border-top:1px solid var(--line);margin-top:var(--s-4);padding-top:var(--s-3);
+  display:flex;justify-content:space-between;gap:12px;font-size:var(--fs-xs);color:var(--muted);background:none}
+body .foot a{color:var(--accent);font-weight:700}
+</style>
+<!-- /company-skin -->
+"""
+
+
+def prep_company():
+    """company/index.html is written by company/build.py from company/data.json.
+    This runs after it: the page keeps its own markup and data, and gets the
+    site's stylesheet, colours and fonts, then the shell is wrapped around it
+    by the same code that wraps every other page."""
+    path = os.path.join(ROOT, COMPANY)
+    if not os.path.exists(path):
+        return False
+    s = read(COMPANY)
+    before = s
+    if '<main id="main"' not in s:
+        s = s.replace("<main class=\"wrap\">", '<main id="main" class="wrap">', 1)
+    if "<!-- company-skin -->" in s:
+        s = re.sub(r'<!-- company-skin -->.*?<!-- /company-skin -->', '', s, count=1, flags=re.S)
+    s = s.replace("</head>", COMPANY_SKIN + "</head>", 1)
+    if "/app.js" not in s:
+        s = s.replace("</body>", '<script src="/app.js" defer></script>\n</body>', 1)
+    if s != before:
+        write(COMPANY, s)
+    return True
+
+
 def rewrite_shell(articles):
     """Put every page inside the one shell: rail, top bar, footer."""
     counts = {}
@@ -404,21 +464,24 @@ def rewrite_shell(articles):
     for a in articles:
         titles[page_name(a["id"])] = a["title"].get("ar") or a["title"].get("en") or ""
     pages = sorted(f for f in os.listdir(ROOT) if f.endswith(".html"))
+    if prep_company():
+        pages.append(COMPANY)
     changed = []
     for p in pages:
         s = read(p)
         before = s
-        s = re.sub(r'<body>.*?<main id="main">',
-                   lambda m: '<body>\n' + shell_open(p, counts, titles) + '<main id="main">',
+        s = re.sub(r'<body>.*?<main id="main"[^>]*>',
+                   lambda m: '<body>\n' + shell_open(p, counts, titles)
+                   + re.search(r'<main id="main"[^>]*>', m.group(0)).group(0),
                    s, count=1, flags=re.S)
-        if "</main>" in s and "<script" in s.split("</main>", 1)[1]:
-            s = re.sub(r'</main>.*?(?=<script)',
-                       lambda m: '</main>\n' + footer_html(articles) + '\n</div>\n</div>\n',
-                       s, count=1, flags=re.S)
-        else:
-            s = re.sub(r'</main>.*?</body>',
-                       lambda m: ('</main>\n' + footer_html(articles) + '\n</div>\n</div>\n</body>'),
-                       s, count=1, flags=re.S)
+        if "</main>" in s:
+            cut = s.index("</main>") + len("</main>")
+            head, tail = s[:cut], s[cut:]
+            # drop whatever the previous pass left behind (old footer, the
+            # shell's closing divs) but keep the page's own scripts
+            tail = re.sub(r'^\s*<footer class="foot">.*?</footer>\s*(?:</div>\s*</div>\s*)*',
+                          '', tail, count=1, flags=re.S)
+            s = (head + "\n" + footer_html(articles) + "\n</div>\n</div>\n" + tail)
         s = fix_head(s)
         if "/site-config.js" not in s:
             s = s.replace("</body>", ADS_SCRIPTS + "</body>", 1)

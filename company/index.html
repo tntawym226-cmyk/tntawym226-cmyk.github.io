@@ -6,8 +6,10 @@
 <title>الشركة — مين شغال على إيه | TANTAWE</title>
 <meta name="description" content="شاشة واحدة: مين شغال على إيه، وآخر حاجة خلصها، ومين مستني قرار منك.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#FAF8F3">
-<meta name="color-scheme" content="light">
+<link rel="preload" href="/fonts/alexandria-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#050b14">
+<meta name="color-scheme" content="dark">
 <meta name="author" content="Mohamed Tantawe">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/fonts.css">
@@ -118,9 +120,65 @@ h1{
 }
 .foot a{color:var(--accent); text-decoration:none; font-weight:500}
 </style>
+
+<link rel="stylesheet" href="/styles.css">
+<!-- company-skin -->
+<style>
+/* the company screen keeps its own layout and its own data; these are the
+   site's colours and type on top of it, so the page belongs to the site
+   instead of sitting next to it. */
+:root{--card:rgba(255,255,255,.055);--accent-2:#2f7fe0;--accent-wash:rgba(77,155,255,.10);--ok:#4ddb9a}
+body{font-family:var(--body);font-size:var(--fs-base);padding:0 0 var(--s-5)}
+body .wrap{max-width:620px;margin-inline:auto;padding-inline:var(--gutter)}
+body .asks{background:linear-gradient(180deg,rgba(77,155,255,.16),rgba(77,155,255,.06));
+  border:1px solid rgba(77,155,255,.30);color:var(--ink);box-shadow:none}
+body .asks h2{color:#fff}
+body .asks .count{background:rgba(255,255,255,.14);color:#fff}
+body .ask{border-top-color:rgba(255,255,255,.10)}
+body .ask-who{opacity:1;color:var(--muted)}
+body .ask-why{opacity:1;color:var(--ink-soft)}
+body .live{background:rgba(255,255,255,.06);color:var(--ink-soft);border-color:var(--line)}
+body .st-done .pill,body .st-idle .pill{background:rgba(255,255,255,.07);color:var(--ink-soft);border-color:var(--line)}
+body .st-waiting{background:rgba(77,155,255,.08);border-color:rgba(77,155,255,.35)}
+body .st-waiting .pill{background:var(--accent);color:#04182e;border-color:var(--accent)}
+body .st-working .pill{background:rgba(77,155,255,.16);color:#cfe4ff;border-color:rgba(77,155,255,.32)}
+body .card .head{background:none;border:0;height:auto;position:static}
+body .legend{color:var(--muted)}
+body .legend b{color:var(--ink-soft)}
+body .foot{border-top:1px solid var(--line);margin-top:var(--s-4);padding-top:var(--s-3);
+  display:flex;justify-content:space-between;gap:12px;font-size:var(--fs-xs);color:var(--muted);background:none}
+body .foot a{color:var(--accent);font-weight:700}
+</style>
+<!-- /company-skin -->
+<script>document.documentElement.classList.add("js");window.__mtFallback=setTimeout(function(){document.documentElement.classList.add("reveal-all")},2600);</script>
 </head>
 <body>
-<main class="wrap">
+<div class="grain" aria-hidden="true"></div>
+<a class="skip" href="#main"><span data-l="ar">تخطَّ إلى المحتوى</span><span data-l="en">Skip to content</span></a>
+<div class="shell">
+<aside class="rail" id="rail">
+  <div class="rail-head">
+    <a class="brand" href="/index.html" aria-label="TANTAWE"><span class="brand-tile"><svg class="mark mark-sm" viewBox="0 0 240 240" fill="none" aria-hidden="true" focusable="false"><g stroke="currentColor" stroke-width="1.6"><rect x="46" y="46" width="148" height="148"/><rect x="46" y="46" width="148" height="148" transform="rotate(45 120 120)"/><circle cx="120" cy="120" r="108"/></g><path d="M120 110.5 L129.5 120 L120 129.5 L110.5 120 Z" fill="currentColor"/></svg></span><span class="brand-text"><span class="brand-name">TANTAWE</span><span class="brand-role"><span data-l="ar">محمد طنطاوي</span><span data-l="en">Mohamed Tantawe</span></span></span></a>
+    <button class="rail-close" id="railClose" type="button" aria-label="اقفل القائمة / Close">&#215;</button>
+  </div>
+  <nav class="nav" id="site-nav" aria-label="أقسام الموقع / Sections"><p class="nav-sec"><span data-l="ar">الأقسام</span><span data-l="en">Sections</span></p><a class="nav-item" href="/index.html"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10.5V20h11v-9.5"/></svg><span class="lb"><span data-l="ar">الرئيسية</span><span data-l="en">Home</span></span></a><a class="nav-item" href="/games.html"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7.5" width="18" height="10.5" rx="4"/><path d="M7.4 12.7h2.4M8.6 11.5v2.4"/><circle cx="15.3" cy="12" r=".95" fill="currentColor" stroke="none"/><circle cx="17.3" cy="13.9" r=".95" fill="currentColor" stroke="none"/></svg><span class="lb"><span data-l="ar">الألعاب</span><span data-l="en">Games</span></span><span class="cnt">3</span></a><div class="nav-sub"><a href="/games/football/"><span data-l="ar">الدوري المصري</span><span data-l="en">Egyptian League</span></a><a href="/games/candy/"><span data-l="ar">حلوى</span><span data-l="en">Sugarfall</span></a><a class="nav-ext" href="https://tntawym226-cmyk.github.io/shebin-game/" target="_blank" rel="noopener noreferrer"><span data-l="ar">سواقة شبين الكوم</span><span data-l="en">Shebin Drive</span></a></div><a class="nav-item" href="/tools.html"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="3.5" width="15" height="17" rx="3"/><path d="M8 8h8M8 12h3.4M8 16h3.4"/><rect x="13.6" y="11.6" width="4" height="5.4" rx="1"/></svg><span class="lb"><span data-l="ar">الأدوات</span><span data-l="en">Tools</span></span><span class="cnt">15</span></a><div class="nav-sub"><a href="/tools.html#money"><span data-l="ar">الفلوس والحساب</span><span data-l="en">Money and numbers</span></a><a href="/tools.html#study"><span data-l="ar">الدراسة والنصوص</span><span data-l="en">Study and text</span></a><a href="/tools.html#convert"><span data-l="ar">التحويلات</span><span data-l="en">Conversions</span></a><a href="/tools.html#time"><span data-l="ar">الوقت والأمان</span><span data-l="en">Time and security</span></a><a href="/tools.html#transport"><span data-l="ar">المواصلات</span><span data-l="en">Transport</span></a><a href="/tools.html#health"><span data-l="ar">الصحة</span><span data-l="en">Health</span></a></div><a class="nav-item" href="/articles.html"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h8L18 7v13.5H6.5z"/><path d="M9.5 9h6M9.5 12.6h6M9.5 16.2h4"/></svg><span class="lb"><span data-l="ar">المقالات</span><span data-l="en">Articles</span></span><span class="cnt">47</span></a><div class="nav-sub"><a href="/articles.html?cat=news"><span data-l="ar">أخبار</span><span data-l="en">News</span> <span class="cnt">16</span></a><a href="/articles.html?cat=sport"><span data-l="ar">رياضة</span><span data-l="en">Sport</span> <span class="cnt">19</span></a><a href="/articles.html?cat=world"><span data-l="ar">عالمي</span><span data-l="en">World</span> <span class="cnt">12</span></a></div><p class="nav-sec"><span data-l="ar">البرامج</span><span data-l="en">Software</span></p><a class="nav-item" href="/software.html"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="13" rx="2.5"/><path d="M8 20.5h8M12 17.5v3"/></svg><span class="lb"><span data-l="ar">البرامج</span><span data-l="en">Software</span></span></a><a class="nav-item nav-ext" href="https://tntawym226-cmyk.github.io/tantawe-erp/?demo=1&v=20261211" target="_blank" rel="noopener noreferrer"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V9.5L12 4l8 5.5V20"/><path d="M9.5 20v-6h5v6"/></svg><span class="lb"><span data-l="ar">TANTAWE ERP</span><span data-l="en">TANTAWE ERP</span></span></a><a class="nav-item" href="/invoice/"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-3-1.8-3 1.8-3-1.8-3 1.8z"/><path d="M9 8.5h6M9 12.5h6"/></svg><span class="lb"><span data-l="ar">الفاتورة</span><span data-l="en">Invoice</span></span></a><a class="nav-item" href="/company/" aria-current="page"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.5" cy="9" r="3.2"/><path d="M3.8 19.5a5.7 5.7 0 0 1 11.4 0"/><path d="M16.6 7.6a3 3 0 0 1 0 5.6M18.4 19.5a5.4 5.4 0 0 0-2.2-4.3"/></svg><span class="lb"><span data-l="ar">الشركة</span><span data-l="en">Company</span></span></a><p class="nav-sec"><span data-l="ar">الموقع</span><span data-l="en">Site</span></p><a class="nav-item" href="/about.html"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5.2 20a6.8 6.8 0 0 1 13.6 0"/></svg><span class="lb"><span data-l="ar">عني</span><span data-l="en">About</span></span></a></nav>
+  <div class="rail-foot">
+    <div class="lang" role="group" aria-label="Language / اللغة"><button type="button" class="lang-btn is-on" data-lang="ar" aria-pressed="true">AR</button><button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button></div>
+    <a class="rf" href="https://github.com/tntawym226-cmyk" target="_blank" rel="noopener noreferrer" aria-label="GitHub">GH</a>
+    <a class="rf" href="https://www.youtube.com/@ComedyToonsEG" target="_blank" rel="noopener noreferrer" aria-label="YouTube">YT</a>
+  </div>
+</aside>
+<div class="work">
+<header class="head" id="head">
+  <div class="head-inner">
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="القائمة / Menu"><span></span><span></span><span></span></button>
+    <a class="brand head-brand" href="/index.html" aria-label="TANTAWE"><span class="brand-tile"><svg class="mark mark-sm" viewBox="0 0 240 240" fill="none" aria-hidden="true" focusable="false"><g stroke="currentColor" stroke-width="1.6"><rect x="46" y="46" width="148" height="148"/><rect x="46" y="46" width="148" height="148" transform="rotate(45 120 120)"/><circle cx="120" cy="120" r="108"/></g><path d="M120 110.5 L129.5 120 L120 129.5 L110.5 120 Z" fill="currentColor"/></svg></span><span class="brand-name">TANTAWE</span></a>
+    <nav class="crumb" aria-label="المسار / Breadcrumb"><a href="/index.html"><span data-l="ar">الرئيسية</span><span data-l="en">Home</span></a><span class="sep">/</span><span class="here"><span data-l="ar">الشركة</span><span data-l="en">Company</span></span></nav>
+    <span class="head-sp"></span>
+    <div class="lang lang-top" role="group" aria-label="Language / اللغة"><button type="button" class="lang-btn is-on" data-lang="ar" aria-pressed="true">AR</button><button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+<main id="main" class="wrap">
 
   <header class="top">
     <svg class="mark" viewBox="0 0 240 240" fill="none" aria-hidden="true" focusable="false">
@@ -158,5 +216,12 @@ h1{
   </div>
 
 </main>
+<footer class="foot"><div class="wrap foot-inner"><span class="foot-name"><b>TANTAWE</b> · <span data-l="ar">محمد طنطاوي</span><span data-l="en">Mohamed Tantawe</span> · <span data-year>2026</span></span><nav class="foot-links" aria-label="روابط الموقع / Site links"><a href="/index.html"><span data-l="ar">الرئيسية</span><span data-l="en">Home</span></a><a href="/games.html"><span data-l="ar">الألعاب</span><span data-l="en">Games</span></a><a href="/tools.html"><span data-l="ar">الأدوات</span><span data-l="en">Tools</span></a><a href="/articles.html"><span data-l="ar">المقالات</span><span data-l="en">Articles</span></a><a href="/software.html"><span data-l="ar">البرامج</span><span data-l="en">Software</span></a><a href="/about.html"><span data-l="ar">عني</span><span data-l="en">About</span></a></nav><span class="foot-note"><span data-l="ar">بدون تتبع</span><span data-l="en">No trackers</span></span><span class="foot-links"><a href="https://github.com/tntawym226-cmyk" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://www.youtube.com/@ComedyToonsEG" target="_blank" rel="noopener noreferrer">YouTube</a></span></div></footer>
+</div>
+</div>
+
+<script src="/app.js" defer></script>
+<script src="/site-config.js"></script>
+<script src="/ads.js" defer></script>
 </body>
 </html>

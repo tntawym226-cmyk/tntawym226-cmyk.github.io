@@ -157,8 +157,8 @@ body.nav-open::after {
 }
 .brand-tile .mark { width: 20px; height: 20px; color: #04182e; }
 .brand-tile .mark path { fill: #04182e; }
-.head-brand .brand-tile { width: 28px; height: 28px; border-radius: 9px; }
-.head-brand .brand-tile .mark { width: 16px; height: 16px; }
+#head .head-brand .brand-tile { width: 28px; height: 28px; border-radius: 9px; }
+#head .head-brand .brand-tile .mark { width: 16px; height: 16px; }
 
 .mark-sm { width: 30px; height: 30px; }
 .mark-lg { width: 100%; height: auto; opacity: .5; }
@@ -233,7 +233,7 @@ html[dir="ltr"] .nav-sub a { padding-inline-start: 36px; }
 /* ---------- work column ---------- */
 .work { min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
 
-.head {
+#head {
   position: sticky; top: 0; z-index: 40;
   height: var(--head-h);
   display: flex; align-items: center; gap: 10px;
@@ -243,10 +243,10 @@ html[dir="ltr"] .nav-sub a { padding-inline-start: 36px; }
   backdrop-filter: blur(16px) saturate(1.2);
   border-bottom: 1px solid var(--line);
 }
-.head.is-stuck { background: rgba(5,12,22,.92); box-shadow: 0 10px 30px -24px #000; }
-.head-inner { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; }
-.head .brand-name { font-size: var(--fs-xs); }
-.head-sp { flex: 1; }
+#head.is-stuck { background: rgba(5,12,22,.92); box-shadow: 0 10px 30px -24px #000; }
+#head .head-inner { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; }
+#head .brand-name { font-size: var(--fs-xs); }
+#head .head-sp { flex: 1; }
 
 .menu-btn {
   display: inline-flex; flex-direction: column; justify-content: center; gap: 5px;
@@ -786,9 +786,9 @@ html.no-ads .ad-slot { display: none; }
 .tlink-d { font-size: var(--fs-2xs); color: var(--muted); line-height: 1.7; }
 
 /* the brand in the top bar is for phones only; the rail carries it on desktop */
-.head-brand { display: inline-flex; }
-.head-brand .mark { width: 24px; height: 24px; }
-.head-brand .brand-name { color: #fff; }
+#head .head-brand { display: inline-flex; }
+#head .head-brand .mark { width: 24px; height: 24px; }
+#head .head-brand .brand-name { color: #fff; }
 
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -802,7 +802,7 @@ html.reveal-all .reveal, html:not(.js) .reveal { opacity: 1 !important; transfor
   .tgrid { grid-template-columns: 1fr 1fr; }
 }
 @media (min-width: 1080px) {
-  .head-brand { display: none; }
+  #head .head-brand { display: none; }
   .tgrid { grid-template-columns: repeat(3, 1fr); }
 }
 
@@ -856,4 +856,4 @@ html.reveal-all .reveal, html:not(.js) .reveal { opacity: 1 !important; transfor
 }
 
 /* the language toggle lives in the rail on a desktop, in the top bar on a phone */
-@media (min-width: 1080px) { .head .lang-top { display: none; } }
+@media (min-width: 1080px) { #head .lang-top { display: none; } }
