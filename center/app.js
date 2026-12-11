@@ -1,0 +1,464 @@
+/* ============================================================
+   MADAR — app.js
+   Storage, the code gate, the router, and the shell around the
+   views. Everything the program knows lives in one JSON object in
+   this browser; nothing is sent anywhere.
+   ============================================================ */
+(function () {
+  'use strict';
+  var C = window.MADAR, UI = window.UI, esc = UI.esc;
+  var KEY = 'madar.center.v1';
+  var UNLOCK = 'madar.unlocked';
+  var THEME_KEY = 'madar.theme';
+
+  var App = { S: null, ui: { filter: 'all', term: '' }, route: null };
+  window.App = App;
+
+  /* ============================================================
+     storage
+     ============================================================ */
+  function normalise(s) {
+    var blank = C.blankState();
+    if (!s || typeof s !== 'object') return blank;
+    ['teachers', 'groups', 'students', 'enrollments', 'payments', 'attendance', 'expenses'].forEach(function (k) {
+      if (!Array.isArray(s[k])) s[k] = [];
+    });
+    s.settings = Object.assign({}, blank.settings, s.settings || {});
+    s.v = s.v || 1;
+    // an enrollment written before price history existed still works
+    s.enrollments.forEach(function (e) {
+      if (!Array.isArray(e.priceChanges)) e.priceChanges = [];
+      if (typeof e.priceP !== 'number') e.priceP = 0;
+    });
+    return s;
+  }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return C.blankState();
+      return normalise(JSON.parse(raw));
+    } catch (e) {
+      return C.blankState();
+    }
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(App.S));
+      return true;
+    } catch (e) {
+      UI.toast('مش قادر يحفظ على الجهاز. المساحة ممكن تكون امتلت.', { kind: 'bad', ms: 6000 });
+      return false;
+    }
+  }
+
+  App.save = save;
+
+  App.commit = function (msg, after, undo) {
+    save();
+    render();
+    if (msg) {
+      UI.toast(msg, undo ? { kind: 'ok', action: { label: 'تراجع', fn: undo } } : { kind: 'ok' });
+    }
+    if (after) after();
+  };
+
+  App.replace = function (data) {
+    App.S = normalise(data);
+    save();
+    render();
+  };
+
+  App.wipe = function () {
+    var code = App.S.settings.codeHash, salt = App.S.settings.codeSalt;
+    App.S = C.blankState();
+    App.S.settings.codeHash = code;
+    App.S.settings.codeSalt = salt;
+    save();
+    go('#/');
+  };
+
+  /* ============================================================
+     the code
+     ============================================================ */
+  function toHex(buf) {
+    return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+      return ('0' + b.toString(16)).slice(-2);
+    }).join('');
+  }
+  function randHex(n) {
+    var a = new Uint8Array(n);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+    else for (var i = 0; i < n; i++) a[i] = Math.floor(Math.random() * 256);
+    return toHex(a.buffer);
+  }
+  // Fallback for browsers where the page is not a secure context: a plain
+  // iterated string hash. The code is a door, not encryption of the books.
+  function weakHash(code, salt) {
+    var s = salt + '|' + code + '|' + salt, h1 = 0x811c9dc5, h2 = 0x1000193;
+    for (var i = 0; i < s.length; i++) {
+      h1 = (h1 ^ s.charCodeAt(i)) * 16777619 >>> 0;
+      h2 = (h2 + s.charCodeAt(i) * (i + 7)) >>> 0;
+      h2 = ((h2 << 5) | (h2 >>> 27)) >>> 0;
+    }
+    return 'w' + h1.toString(16) + h2.toString(16);
+  }
+
+  function hashCode(code, salt) {
+    if (!(window.crypto && crypto.subtle && crypto.subtle.importKey)) {
+      return Promise.resolve(weakHash(code, salt));
+    }
+    var enc = new TextEncoder();
+    var saltBytes = new Uint8Array((salt.match(/.{2}/g) || []).map(function (h) { return parseInt(h, 16); }));
+    return crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveBits'])
+      .then(function (key) {
+        return crypto.subtle.deriveBits(
+          { name: 'PBKDF2', salt: saltBytes, iterations: 150000, hash: 'SHA-256' }, key, 256);
+      })
+      .then(toHex)
+      .catch(function () { return weakHash(code, salt); });
+  }
+
+  App.verifyCode = function (code) {
+    var s = App.S.settings;
+    if (!s.codeHash) return Promise.resolve(false);
+    return hashCode(code, s.codeSalt).then(function (h) { return h === s.codeHash; });
+  };
+
+  App.setCode = function (code) {
+    var salt = randHex(16);
+    return hashCode(code, salt).then(function (h) {
+      App.S.settings.codeHash = h;
+      App.S.settings.codeSalt = salt;
+      save();
+    });
+  };
+
+  function unlock() {
+    try { sessionStorage.setItem(UNLOCK, '1'); } catch (e) { /* private mode */ }
+  }
+  function isUnlocked() {
+    try { return sessionStorage.getItem(UNLOCK) === '1'; } catch (e) { return false; }
+  }
+
+  /* ============================================================
+     theme
+     ============================================================ */
+  function applyTheme() {
+    var t = App.S.settings.theme || 'light';
+    document.documentElement.setAttribute('data-theme', t);
+    var meta = document.querySelector('meta[name=theme-color]');
+    if (meta) meta.setAttribute('content', t === 'dark' ? '#0f1116' : '#f4f1ea');
+  }
+  window.ACT = window.ACT || {};
+  window.ACT.theme = function () {
+    App.S.settings.theme = (App.S.settings.theme === 'dark') ? 'light' : 'dark';
+    applyTheme();
+    save();
+    render();
+    UI.toast(App.S.settings.theme === 'dark' ? 'الوضع الليلي' : 'الوضع النهاري', { ms: 1400 });
+  };
+  window.ACT.lock = function () {
+    try { sessionStorage.removeItem(UNLOCK); } catch (e) { }
+    document.getElementById('app').hidden = true;
+    showGate();
+  };
+
+  /* ============================================================
+     the gate and the first run
+     ============================================================ */
+  function showGate() {
+    var gate = document.getElementById('gate');
+    document.getElementById('boot').hidden = true;
+    gate.hidden = false;
+    document.getElementById('gateTitle').textContent = App.S.settings.centerName || 'مدار';
+    document.getElementById('gateSub').textContent = 'أدخل كود الدخول';
+    document.getElementById('gateFoot').textContent = 'البيانات على الجهاز ده بس. الكود بيمنع أي حد يفتح البرنامج من غير إذنك.';
+    document.getElementById('gateBtn').textContent = 'دخول';
+    document.getElementById('gateForm').dataset.mode = 'gate';
+    document.getElementById('gateForm').innerHTML = gateInner();
+    wireGate();
+    var inp = document.getElementById('gateCode');
+    if (inp) setTimeout(function () { inp.focus(); }, 80);
+  }
+
+  function gateInner() {
+    return '<div class="gate-mark"><svg><use href="#i-lock"/></svg></div>' +
+      '<h1>' + esc(App.S.settings.centerName || 'مدار') + '</h1>' +
+      '<p>أدخل كود الدخول</p>' +
+      '<label class="field"><input class="input code-in" id="gateCode" type="password" inputmode="numeric" ' +
+        'autocomplete="off" maxlength="12" placeholder="••••" aria-label="كود الدخول"></label>' +
+      '<button class="btn primary block" type="submit">دخول</button>' +
+      '<div class="gate-err" id="gateErr" role="alert"></div>' +
+      '<div class="gate-foot">البيانات على الجهاز ده بس. الكود بيمنع أي حد يفتح البرنامج من غير إذنك.</div>';
+  }
+
+  function wireGate() {
+    var form = document.getElementById('gateForm');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var code = (document.getElementById('gateCode').value || '').trim();
+      var err = document.getElementById('gateErr');
+      if (!code) { err.textContent = 'اكتب الكود'; return; }
+      App.verifyCode(code).then(function (ok) {
+        if (ok) { unlock(); startApp(); return; }
+        err.textContent = 'الكود غلط. جرّب تاني.';
+        var g = document.getElementById('gate');
+        g.classList.add('shake');
+        setTimeout(function () { g.classList.remove('shake'); }, 400);
+        document.getElementById('gateCode').value = '';
+        document.getElementById('gateCode').focus();
+      });
+    });
+  }
+
+  function showSetup() {
+    document.getElementById('boot').hidden = true;
+    var gate = document.getElementById('gate');
+    gate.hidden = false;
+    var form = document.getElementById('gateForm');
+    form.dataset.mode = 'setup';
+    form.innerHTML =
+      '<div class="gate-mark"><svg><use href="#i-spark"/></svg></div>' +
+      '<h1>أهلاً بيك في مدار</h1>' +
+      '<p>خطوتين ونبدأ: اسم السنتر، وكود يفتح البرنامج.</p>' +
+      '<div class="field" style="text-align:right"><label for="suName">اسم السنتر</label>' +
+        '<input class="input" id="suName" placeholder="مثال: سنتر النور" maxlength="60" required></div>' +
+      '<div class="field" style="text-align:right"><label for="suPhone">تليفون السنتر (اختياري)</label>' +
+        '<input class="input num" id="suPhone" inputmode="tel" placeholder="01xxxxxxxxx"></div>' +
+      '<div class="form-2">' +
+        '<div class="field" style="text-align:right"><label for="suCode">كود الدخول</label>' +
+          '<input class="input code-in" id="suCode" type="password" inputmode="numeric" maxlength="12" placeholder="••••" required></div>' +
+        '<div class="field" style="text-align:right"><label for="suCode2">تأكيد الكود</label>' +
+          '<input class="input code-in" id="suCode2" type="password" inputmode="numeric" maxlength="12" placeholder="••••" required></div>' +
+      '</div>' +
+      '<button class="btn primary block" type="submit" style="height:48px">ابدأ</button>' +
+      '<div class="gate-err" id="gateErr" role="alert"></div>' +
+      '<div class="gate-foot">الكود من 4 لـ 12 رقم، وهيتطلب كل ما تفتح البرنامج. البيانات بتتخزن على الجهاز ده ومش بتطلع على أي سيرفر.</div>';
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = (document.getElementById('suName').value || '').trim();
+      var phone = (document.getElementById('suPhone').value || '').trim();
+      var c1 = (document.getElementById('suCode').value || '').trim();
+      var c2 = (document.getElementById('suCode2').value || '').trim();
+      var err = document.getElementById('gateErr');
+      if (!name) { err.textContent = 'اكتب اسم السنتر'; return; }
+      if (!/^\d{4,12}$/.test(c1)) { err.textContent = 'الكود من 4 لـ 12 رقم'; return; }
+      if (c1 !== c2) { err.textContent = 'الكود والتأكيد مش زي بعض'; return; }
+      App.S.settings.centerName = name;
+      App.S.settings.phone = phone;
+      App.setCode(c1).then(function () {
+        save();
+        unlock();
+        startApp();
+        setTimeout(function () {
+          UI.toast('تمام يا ' + name + ' — ابدأ بمجموعة، وبعدها الطلاب.', { kind: 'ok', ms: 6000 });
+        }, 300);
+      });
+    });
+    setTimeout(function () {
+      var i = document.getElementById('suName');
+      if (i) i.focus();
+    }, 80);
+  }
+
+  /* ============================================================
+     router
+     ============================================================ */
+  function parseHash() {
+    var h = (location.hash || '#/').replace(/^#/, '');
+    var qs = '';
+    var qi = h.indexOf('?');
+    if (qi >= 0) { qs = h.slice(qi + 1); h = h.slice(0, qi); }
+    var parts = h.split('/').filter(function (x) { return x !== ''; });
+    var name = parts[0] || 'home';
+    var id = parts[1] ? decodeURIComponent(parts[1]) : '';
+    var q = {};
+    qs.split('&').forEach(function (p) {
+      if (!p) return;
+      var kv = p.split('=');
+      q[decodeURIComponent(kv[0])] = decodeURIComponent(kv[1] || '');
+    });
+    return { name: name, id: id, q: q };
+  }
+
+  function go(hash) {
+    if (location.hash === hash) render();
+    else location.hash = hash;
+  }
+  App.go = go;
+
+  var NAV = [
+    { sec: 'اليوم' },
+    { k: 'home', t: 'الرئيسية', i: 'home' },
+    { k: 'attendance', t: 'التحضير', i: 'check' },
+    { k: 'pay', t: 'دفعة جديدة', i: 'wallet' },
+    { sec: 'الإدارة' },
+    { k: 'students', t: 'الطلاب', i: 'users' },
+    { k: 'groups', t: 'المجموعات', i: 'groups' },
+    { k: 'payments', t: 'الدفعات', i: 'cash' },
+    { k: 'arrears', t: 'المتأخرات', i: 'alert', count: 'arrears' },
+    { sec: 'المال' },
+    { k: 'reports', t: 'التقارير', i: 'chart' },
+    { k: 'settings', t: 'الإعدادات', i: 'settings' }
+  ];
+
+  function renderNav(active) {
+    var st = App.S;
+    var owing = C.arrears(st, C.mNow()).count;
+    var nav = document.getElementById('nav');
+    nav.innerHTML = NAV.map(function (n) {
+      if (n.sec) return '<p class="nav-sec">' + esc(n.sec) + '</p>';
+      var count = n.count === 'arrears' && owing ? '<span class="nav-count">' + owing + '</span>' : '';
+      return '<a class="nav-item' + (active === n.k ? ' active' : '') + '" href="#/' + n.k + '">' +
+        UI.icon(n.i, 'nav-ico') + '<span class="nav-label">' + esc(n.t) + '</span>' + count + '</a>';
+    }).join('');
+
+    var tabs = [
+      { k: 'home', t: 'الرئيسية', i: 'home' },
+      { k: 'students', t: 'الطلاب', i: 'users' },
+      { k: 'pay', t: 'دفعة', i: 'plus' },
+      { k: 'attendance', t: 'التحضير', i: 'check' },
+      { k: 'reports', t: 'التقارير', i: 'chart' }
+    ];
+    document.getElementById('tabbar').innerHTML = tabs.map(function (t) {
+      return '<button class="tab' + (t.k === 'pay' ? ' pay-tab' : '') + (active === t.k ? ' active' : '') + '" type="button" data-act="goto" data-go="#/' + t.k + '">' +
+        UI.icon(t.i) + '<span>' + esc(t.t) + '</span></button>';
+    }).join('');
+
+    document.getElementById('sideCenter').textContent = st.settings.centerName || 'سنتر تعليمي';
+    var rep = C.monthReport(st, C.mNow());
+    document.getElementById('sideNote').innerHTML =
+      '<b>' + esc(C.mLabel(C.mNow())) + '</b>' +
+      'محصّل: ' + C.fmtP(rep.collectedP) + ' ج.م<br>' +
+      'متأخرات: ' + C.fmtP(rep.arrearsP) + ' ج.م';
+  }
+
+  function render() {
+    var r = parseHash();
+    var view = window.VIEWS[r.name] || window.VIEWS.home;
+    var out;
+    try {
+      out = view({ id: r.id, q: r.q });
+    } catch (err) {
+      out = {
+        title: 'حصلت مشكلة', sub: '',
+        body: '<div class="card pad"><b>الصفحة مش راضية تفتح.</b><p class="card-sub" style="margin-top:6px">جرّب ترجع للرئيسية. لو المشكلة فضلت، نزّل نسخة احتياطية من الإعدادات قبل أي حاجة.</p>' +
+          '<div class="btn-row" style="margin-top:12px"><button class="btn primary" data-act="goto" data-go="#/">الرئيسية</button></div>' +
+          '<pre style="margin-top:12px;font-size:11px;color:var(--muted);white-space:pre-wrap">' + esc(err && err.message) + '</pre></div>'
+      };
+    }
+    var routeChanged = !App.route || App.route.name !== r.name || App.route.id !== r.id;
+    App.route = r;
+    document.getElementById('pageTitle').textContent = out.title || '';
+    document.getElementById('pageSub').innerHTML = out.sub || '';
+    document.getElementById('headAct').innerHTML = (out.actions || '') +
+      '<button class="btn ghost icon" type="button" data-act="goto" data-go="#/settings" aria-label="الإعدادات">' + UI.icon('settings') + '</button>';
+    var viewEl = document.getElementById('view');
+    viewEl.innerHTML = out.body;
+    renderNav(r.name === 'student' ? 'students' : r.name);
+    if (routeChanged) window.scrollTo(0, 0);
+  }
+  App.render = render;
+
+  /* ============================================================
+     global actions
+     ============================================================ */
+  window.ACT = window.ACT || {};
+  window.ACT.goto = function (btn) {
+    var h = btn.dataset.go || '#/';
+    if (btn.dataset.act === 'goto' && btn.tagName === 'A') return;
+    go(h);
+  };
+  window.ACT['pay-new'] = function (btn) {
+    go('#/pay' + (btn && btn.dataset && btn.dataset.id ? '?id=' + btn.dataset.id : ''));
+  };
+
+  /* click delegation */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]');
+    if (!b) return;
+    var name = b.dataset.act;
+    var fn = window.ACT[name];
+    if (!fn) return;
+    e.preventDefault();
+    fn(b, e);
+  });
+
+  /* submit delegation */
+  document.addEventListener('submit', function (e) {
+    var f = e.target.closest('form[data-form]');
+    if (!f) return;
+    e.preventDefault();
+    var fn = window.ACT['form:' + f.dataset.form];
+    if (fn) fn(f, e);
+  });
+
+  /* route change */
+  window.addEventListener('hashchange', function () { if (App.S && !document.getElementById('app').hidden) render(); });
+
+  /* live search on the students page */
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t) return;
+    if (t.id === 'stuSearch') {
+      App.ui.term = t.value;
+      var pos = t.selectionStart;
+      render();
+      var again = document.getElementById('stuSearch');
+      if (again) { again.focus(); again.setSelectionRange(pos, pos); }
+    }
+    if (t.id === 'paySearch') {
+      App.ui.payTerm = t.value;
+      var p2 = t.selectionStart;
+      render();
+      var ag = document.getElementById('paySearch');
+      if (ag) { ag.focus(); ag.setSelectionRange(p2, p2); }
+    }
+  });
+
+  /* auto-lock after a stretch of no use */
+  var idleTimer = null, lastAct = Date.now();
+  function bumpActivity() { lastAct = Date.now(); }
+  ['click', 'keydown', 'touchstart', 'scroll'].forEach(function (ev) {
+    document.addEventListener(ev, bumpActivity, { passive: true });
+  });
+  setInterval(function () {
+    var min = App.S && App.S.settings.lockMin;
+    if (!min || !isUnlocked()) return;
+    if (Date.now() - lastAct > min * 60000) {
+      window.ACT.lock();
+    }
+  }, 20000);
+
+  /* ============================================================
+     start
+     ============================================================ */
+  function startApp() {
+    document.getElementById('gate').hidden = true;
+    document.getElementById('boot').hidden = true;
+    document.getElementById('app').hidden = false;
+    applyTheme();
+    if (!location.hash) location.hash = '#/';
+    render();
+  }
+
+  function boot() {
+    App.S = load();
+    applyTheme();
+    if (!App.S.settings.codeHash) { showSetup(); return; }
+    if (isUnlocked()) { startApp(); return; }
+    showGate();
+  }
+
+  App.boot = boot;
+  boot();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/center/sw.js', { scope: '/center/' }).catch(function () { });
+    });
+  }
+})();
