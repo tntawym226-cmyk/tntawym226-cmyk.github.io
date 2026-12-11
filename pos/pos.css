@@ -426,3 +426,9 @@ button.lrow:hover{ background:var(--bg-soft); }
 .den{ display:block; }
 .den span{ display:block; font-family:var(--num); font-size:11.5px; font-weight:700; color:var(--muted); margin-bottom:4px; text-align:center; }
 .den .input{ text-align:center; height:40px; }
+
+/* the recovery code, on screen and on paper */
+.rc-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:10px 0; }
+.rc-grid span{ display:flex; align-items:center; gap:6px; padding:8px 10px; border-radius:10px;
+  background:rgba(255,255,255,.05); border:1px solid var(--line); font-size:13px; font-weight:600; color:#fff; }
+.rc-grid b{ font-family:var(--num); font-size:11px; color:var(--muted); font-weight:700; }

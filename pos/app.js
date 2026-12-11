@@ -72,6 +72,22 @@
       '<button class="btn primary block lg" data-act="setup-go">شغّل الكاشير</button>';
   }
 
+  function recoveryScreen(words) {
+    var last3 = words.slice(-3);
+    showGate(
+      '<h1>كود الاسترجاع</h1>' +
+      '<p class="lead">ده الطريق التاني الوحيد لبياناتك لو نسيت الكود. اكتبه على ورق دلوقتي — مش على الموبايل نفسه، ومش صورة على نفس الجهاز.</p>' +
+      '<div class="rc-grid">' + words.map(function (w, i) {
+        return '<span><b>' + (i + 1) + '</b>' + esc(w) + '</span>';
+      }).join('') + '</div>' +
+      '<div class="warnbox" style="margin:14px 0">' + icon('alert', 18) +
+      '<div>مفيش استرجاع من عندنا. لو ضاع الكود والورقة، البيانات مش هتفتح.</div></div>' +
+      '<label class="field"><span>اكتب آخر ٣ كلمات عشان تتأكد إنك كتبتهم</span>' +
+      '<input class="input" id="rc-check" autocomplete="off" placeholder="' + esc(last3.join(' ')) + '"></label>' +
+      '<div class="err" id="gate-err"></div>' +
+      '<button class="btn primary block lg" data-act="rc-done" data-last="' + esc(last3.join(' ')) + '">كتبتهم، ابدأ</button>');
+  }
+
   function lockHtml(msg) {
     return H.mark +
       '<h1>الكود</h1>' +
@@ -86,7 +102,8 @@
       '<button data-act="pin-key" data-k="0">0</button>' +
       '<button class="fn" data-act="pin-key" data-k="go" style="color:var(--accent-strong);font-weight:700">فتح</button>' +
       '</div>' +
-      '<button class="btn ghost block" style="margin-top:14px" data-act="forgot">نسيت الكود؟</button>';
+      '<button class="btn ghost block" style="margin-top:10px" data-act="rec-open">دخلت بكود الاسترجاع</button>' +
+      '<button class="btn ghost block" style="margin-top:6px" data-act="forgot">نسيت الكود؟</button>';
   }
 
   function gateError(msg) {
@@ -410,7 +427,8 @@
     var pin = (a.value || '').trim(), pin2 = (b.value || '').trim();
     if (!/^\d{4,8}$/.test(pin)) { gateError('الكود لازم يكون من ٤ لـ ٨ أرقام.'); return; }
     if (pin !== pin2) { gateError('الكودين مش زي بعض.'); return; }
-    P.setup(pin).then(enterApp).catch(function () { gateError('حصلت مشكلة، جرّب تاني.'); });
+    P.setup(pin).then(function (words) { recoveryScreen(words); })
+      .catch(function () { gateError('حصلت مشكلة، جرّب تاني.'); });
   };
 
   ACTIONS['pin-key'] = function (el) {
@@ -435,6 +453,34 @@
       if (m === 'wrong-locked') gateError('غلط كذا مرة. استنى ٣٠ ثانية وجرّب تاني.');
       else if (m === 'locked') gateError('مقفول مؤقتًا، استنى شوية.');
       else gateError('الكود غلط.');
+    });
+  };
+
+  ACTIONS['rc-done'] = function (el) {
+    var want = (el.getAttribute('data-last') || '').trim();
+    var got = ($('#rc-check').value || '').replace(/\s+/g, ' ').trim();
+    if (got !== want) { gateError('الكلمات مش زي اللي فوق. بص عليهم تاني واكتبهم.'); return; }
+    enterApp();
+  };
+
+  ACTIONS['rec-open'] = function () {
+    sheet(sheetHtml('كود الاسترجاع',
+      '<p class="note" style="margin-bottom:12px">اكتب الـ١٢ كلمة اللي كتبتهم على الورق، بينهم مسافة.</p>' +
+      '<label class="field"><span>كود الاسترجاع</span>' +
+      '<textarea class="input" id="rec-code" rows="3" autocomplete="off" placeholder="كلمة كلمة كلمة …"></textarea></label>' +
+      '<div class="err" id="rec-err"></div>',
+      '<button class="btn" data-act="sheet-close">إلغاء</button>' +
+      '<button class="btn primary" data-act="rec-go">فتح</button>'));
+  };
+
+  ACTIONS['rec-go'] = function () {
+    var txt = $('#rec-code').value || '';
+    var e = $('#rec-err');
+    P.unlockWithRecovery(txt).then(function () {
+      closeSheet();
+      enterApp();
+    }).catch(function (err) {
+      if (e) e.textContent = err.message === 'locked' ? 'استنى شوية وجرّب تاني.' : 'الكود مش مظبوط. راجع الكلمات وترتيبها.';
     });
   };
 

@@ -421,6 +421,53 @@
     }).catch(function () { toast('الكود الحالي غلط', 'bad'); });
   };
 
+  function wordsSheet(title, words, extra) {
+    var grid = '<div class="rc-grid">' + words.map(function (w, i) {
+      return '<span><b>' + (i + 1) + '</b>' + esc(w) + '</span>';
+    }).join('') + '</div>';
+    sheet(window.App.sheetHtml(title,
+      (extra || '') + grid +
+      '<div class="warnbox" style="margin-top:12px">' + icon('alert', 18) +
+      '<div>اكتبهم على ورق. لو الكود اتنسي والورقة ضاعت، مفيش طريقة تانية تفتح بيها المحل.</div></div>',
+      '<button class="btn" data-act="sheet-close">تم</button>' +
+      '<button class="btn primary" data-act="rec-print">' + icon('printer', 16) + 'اطبعهم</button>'));
+  }
+  var lastWords = null;
+  A['rec-show'] = function () {
+    P.revealRecovery().then(function (words) {
+      lastWords = words;
+      wordsSheet('كود الاسترجاع', words.split(' '), '<p class="note" style="margin-bottom:10px">ده نفس الكود اللي كتبته أول مرة.</p>');
+    }).catch(function () { toast('مفيش كود استرجاع على الجهاز ده', 'bad'); });
+  };
+  A['rec-new'] = function () {
+    sheet(window.App.sheetHtml('كود استرجاع جديد',
+      '<p class="note" style="margin-bottom:12px">الكود القديم هيتلغي. اكتب كود الدخول عشان نأكد إنك صاحب المحل.</p>' +
+      '<label class="field"><span>كود الدخول</span><input class="pin-in" id="rec-pin" type="password" inputmode="numeric" maxlength="8"></label>',
+      '<button class="btn" data-act="sheet-close">إلغاء</button>' +
+      '<button class="btn primary" data-act="rec-new-go">اعمل كود جديد</button>'));
+  };
+  A['rec-new-go'] = function () {
+    var pin = ($('#rec-pin').value || '').trim();
+    P.newRecovery(pin).then(function (words) {
+      lastWords = words;
+      wordsSheet('كود الاسترجاع الجديد', words.split(' '), '<p class="note" style="margin-bottom:10px">الكود القديم بقى مش شغال. ده الجديد.</p>');
+    }).catch(function () { toast('الكود غلط', 'bad'); });
+  };
+  A['rec-print'] = function () {
+    if (!lastWords) return;
+    var s = P.state().settings;
+    var words = lastWords.split(' ');
+    var html = '<div class="d-center d-shop">' + esc(s.shop || 'كود الاسترجاع') + '</div>' +
+      '<div class="d-center d-meta">كود استرجاع برنامج الكاشير</div>' +
+      '<div class="d-rule"></div>' +
+      '<table class="d-items d-tbl">' + words.map(function (w, i) {
+        return '<tr><td style="width:14mm">' + (i + 1) + '</td><td style="font-size:14pt;font-weight:700">' + esc(w) + '</td></tr>';
+      }).join('') + '</table>' +
+      '<div class="d-rule"></div>' +
+      '<div class="d-meta">خليها في مكان آمن ومش على نفس الجهاز. بيها بس تقدر تفتح المحل لو الكود اتنسي.</div>';
+    window.Print.run('a4', html);
+  };
+
   A['backup'] = function () {
     var txt = P.exportBackup();
     var a = document.createElement('a');

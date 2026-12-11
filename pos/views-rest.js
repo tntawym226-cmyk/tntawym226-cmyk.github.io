@@ -218,6 +218,11 @@
       '<button class="btn" data-act="pin-change">' + icon('lock', 17) + 'تغيير الكود</button>' +
       '<button class="btn" data-act="lock-now">قفل دلوقتي</button>' +
       '</div></div></div>' +
+      '<div class="section"><h3>كود الاسترجاع</h3><div class="card" style="padding:16px">' +
+      '<p class="note" style="margin-bottom:12px">الورقة اللي فيها الـ١٢ كلمة هي الطريق التاني للمحل لو الكود اتنسي. تقدر تشوفها أو تطبعها هنا طول ما فاكر الكود.</p>' +
+      '<div class="row" style="gap:8px;flex-wrap:wrap">' +
+      '<button class="btn" data-act="rec-show">' + icon('lock', 17) + 'اوريني الكود</button>' +
+      '</div></div></div>' +
       '<div class="section"><h3>النسخ الاحتياطي</h3><div class="card" style="padding:16px">' +
       '<p class="note" style="margin-bottom:12px">البيانات على الجهاز ده بس. نزّل نسخة كل فترة، وخليها في مكان آمن — النسخة مشفّرة بنفس الكود.</p>' +
       '<div class="kv"><span>حجم البيانات</span><b>' + kb + ' كيلوبايت</b></div>' +

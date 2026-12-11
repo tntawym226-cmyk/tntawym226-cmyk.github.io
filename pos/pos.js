@@ -153,7 +153,7 @@
   }
 
   var S = null;            // decrypted state
-  var key = null;          // CryptoKey in memory only
+  var dataKey = null;      // the data key, unwrapped in memory only
   var DEMO = (typeof location !== 'undefined' && /[?&]demo=1/.test(location.search || ''));
   var storeKey = 'tantawe_pos_v1' + (DEMO ? '_demo' : '');
   var cfgKey = 'tantawe_pos_cfg_v1' + (DEMO ? '_demo' : '');
@@ -208,19 +208,71 @@
 
   function isSetup() { return !readCfg(); }
 
-  /* First run: the owner picks the code. Everything after that is locked. */
+  /* ---------------- two ways in ----------------
+     The shop's data is encrypted with a random data key. That key is
+     wrapped twice: once with a key derived from the owner's code, once with
+     a key derived from a twelve-word recovery code he writes on paper. Either
+     opens the same data, and neither can be worked out from the other. */
+
+  var WORDS = ('باب شمس قمر نهر جبل بحر نار ماء هواء ورق قلم كتاب خبز ملح سكر شاي لبن جبن عسل ' +
+    'تفاح موز عنب تين ليمون بطيخ خيار طماطم بصل ثوم أرز دقيق زيت صابون مفتاح شباك سرير كرسي ' +
+    'طاولة سجادة ستارة مرآة ساعة حقيبة جزمة قبعة قميص جاكيت خاتم سلسلة نظارة مظلة محفظة شنطة ' +
+    'عصفور سمكة حصان قطة كلب نملة نحلة فراشة شجرة وردة نخلة صبار حجر رمل تراب دخان لهب برق ' +
+    'مطر سحاب نجمة فجر ضهر عصر ليل صبح أسبوع شهر سنة طريق كوبري سوق دكان مصنع مزرعة حقل بستان ' +
+    'قطار عربية دراجة مركب طيارة شمسية فانوس سلك حبل سلم برميل صندوق').split(' ');
+
+  function randomWords(n) {
+    var out = [], buf = crypto.getRandomValues(new Uint32Array(n));
+    for (var i = 0; i < n; i++) out.push(WORDS[buf[i] % WORDS.length]);
+    return out;
+  }
+  function normCode(str) {
+    return String(str || '').replace(/[،,]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function newDataKey() {
+    return crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt'])
+      .then(function (k) { return crypto.subtle.exportKey('raw', k); });
+  }
+  function wrapDek(kek, raw) {
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, kek, raw)
+      .then(function (ct) { return { iv: b64(iv), ct: b64(ct) }; });
+  }
+  function unwrapDek(kek, blob) {
+    return crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(blob.iv) }, kek, unb64(blob.ct))
+      .then(function (raw) { return crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']); });
+  }
+
+  /* First run: the owner picks the code, and the app hands him a recovery
+     code to write on paper. Both wrap the same data key. */
   function setup(pin) {
-    if (pin.length < 4) return Promise.reject(new Error('pin-short'));
-    var salt = randomSalt();
-    return derive(pin, salt).then(function (k) {
-      return encryptWith(k, 'tantawe-pos').then(function (check) {
-        key = k;
-        writeCfg({ v: 1, salt: salt, check: check, tries: 0, until: 0 });
+    if (!/^\d{4,8}$/.test(pin)) return Promise.reject(new Error('pin-short'));
+    var salt = randomSalt(), recSalt = randomSalt();
+    var words = randomWords(12), rec = words.join(' ');
+    var kek, recKek, raw;
+    return Promise.all([derive(pin, salt), derive(rec, recSalt), newDataKey()]).then(function (r) {
+      kek = r[0]; recKek = r[1]; raw = r[2];
+      return Promise.all([
+        encryptWith(kek, 'tantawe-pos'), encryptWith(recKek, 'tantawe-pos'),
+        wrapDek(kek, raw), wrapDek(recKek, raw),
+        importRaw(raw)
+      ]);
+    }).then(function (r) {
+      dataKey = r[4];
+      return encryptWith(dataKey, rec).then(function (recEnc) {
+        writeCfg({
+          v: 2, salt: salt, check: r[0], recSalt: recSalt, recCheck: r[1],
+          wrapPin: r[2], wrapRec: r[3], recEnc: recEnc, tries: 0, until: 0
+        });
         S = blankState();
         unlocked = true;
-        return flushNow();
+        return flushNow().then(function () { return words; });
       });
     });
+  }
+  function importRaw(raw) {
+    return crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']);
   }
 
   function lockoutLeft() {
@@ -229,31 +281,153 @@
     return Math.max(0, Math.ceil(((c.until || 0) - Date.now()) / 1000));
   }
 
+  function failAttempt() {
+    var c = readCfg();
+    c.tries = (c.tries || 0) + 1;
+    var wait = 0;
+    if (c.tries >= 10) wait = 300;
+    else if (c.tries >= 5) wait = 30;
+    if (wait) c.until = Date.now() + wait * 1000;
+    writeCfg(c);
+    return c.tries >= 5 ? 'wrong-locked' : 'wrong';
+  }
+
+  function openWith(k) {
+    var raw = localStorage.getItem(storeKey);
+    if (!raw) { S = blankState(); unlocked = true; return flushNow(); }
+    return decryptWith(k, JSON.parse(raw)).then(function (txt) {
+      S = migrate(JSON.parse(txt));
+      unlocked = true;
+      emit();
+    });
+  }
+
   function unlock(pin) {
     var c = readCfg();
     if (!c) return Promise.reject(new Error('no-setup'));
     if (lockoutLeft() > 0) return Promise.reject(new Error('locked'));
-    return derive(pin, c.salt).then(function (k) {
-      return decryptWith(k, c.check).then(function () {
-        key = k;
-        var raw = localStorage.getItem(storeKey);
-        if (!raw) { S = blankState(); unlocked = true; return flushNow(); }
-        return decryptWith(k, JSON.parse(raw)).then(function (txt) {
-          S = migrate(JSON.parse(txt));
-          unlocked = true;
-          c.tries = 0; c.until = 0; writeCfg(c);
-          emit();
+    return derive(pin, c.salt).then(function (kek) {
+      return decryptWith(kek, c.check).then(function () {
+        if (c.v === 2 && c.wrapPin) {
+          return unwrapDek(kek, c.wrapPin).then(function (dek) {
+            dataKey = dek;
+            c.tries = 0; c.until = 0; writeCfg(c);
+            return openWith(dek);
+          });
+        }
+        // a shop that started on the first version: its code was the data key
+        dataKey = kek;
+        c.tries = 0; c.until = 0; writeCfg(c);
+        return openWith(kek).then(function () { return upgradeToV2(pin); });
+      }).catch(function () { throw new Error(failAttempt()); });
+    });
+  }
+
+  /* the code used to be the data key; move it behind a wrapped data key so a
+     recovery code can be added without touching a single sale */
+  function upgradeToV2(pin) {
+    var c = readCfg();
+    if (!c || c.v === 2 || !dataKey) return Promise.resolve(false);
+    var salt = randomSalt(), recSalt = randomSalt();
+    var words = randomWords(12), rec = words.join(' ');
+    return newDataKey().then(function (raw) {
+      return Promise.all([derive(pin, salt), derive(rec, recSalt), importRaw(raw)]).then(function (r) {
+        return Promise.all([wrapDek(r[0], raw), wrapDek(r[1], raw), encryptWith(r[1], 'tantawe-pos')]).then(function (w) {
+          dataKey = r[2];
+          return encryptWith(dataKey, rec).then(function (recEnc) {
+            writeCfg({
+              v: 2, salt: salt, check: w[2], recSalt: recSalt, recCheck: w[2],
+              wrapPin: w[0], wrapRec: w[1], recEnc: recEnc, tries: 0, until: 0
+            });
+            return flushNow().then(function () { return words; });
+          });
         });
-      }).catch(function () {
-        c.tries = (c.tries || 0) + 1;
-        var wait = 0;
-        if (c.tries >= 10) wait = 300;
-        else if (c.tries >= 5) wait = 30;
-        if (wait) c.until = Date.now() + wait * 1000;
-        writeCfg(c);
-        throw new Error(c.tries >= 5 ? 'wrong-locked' : 'wrong');
       });
     });
+  }
+
+  function unlockWithRecovery(text) {
+    var c = readCfg();
+    if (!c) return Promise.reject(new Error('no-setup'));
+    if (c.v !== 2 || !c.wrapRec) return Promise.reject(new Error('no-recovery'));
+    if (lockoutLeft() > 0) return Promise.reject(new Error('locked'));
+    var rec = normCode(text);
+    return derive(rec, c.recSalt).then(function (kek) {
+      return decryptWith(kek, c.recCheck).then(function () {
+        return unwrapDek(kek, c.wrapRec).then(function (dek) {
+          dataKey = dek;
+          c.tries = 0; c.until = 0; writeCfg(c);
+          return openWith(dek);
+        });
+      }).catch(function () { throw new Error(failAttempt()); });
+    });
+  }
+
+  /* settings: read the recovery code back, or replace it */
+  function showRecovery(pin) {
+    var c = readCfg();
+    if (!c || c.v !== 2 || !c.recEnc) return Promise.reject(new Error('no-recovery'));
+    return derive(pin, c.salt).then(function (kek) {
+      return decryptWith(kek, c.check).then(function () {
+        return decryptWith(dataKey, c.recEnc);
+      });
+    });
+  }
+
+  function newRecovery(pin) {
+    var c = readCfg();
+    if (!c || c.v !== 2) return Promise.reject(new Error('no-recovery'));
+    return derive(pin, c.salt).then(function (kek) {
+      return decryptWith(kek, c.check).then(function () {
+        var words = randomWords(12), rec = words.join(' '), recSalt = randomSalt();
+        return Promise.all([derive(rec, recSalt), showRecoveryKey()]).then(function (r) {
+          var recKek = r[0], raw = r[1];
+          return Promise.all([
+            wrapDek(recKek, raw), encryptWith(recKek, 'tantawe-pos'), encryptWith(dataKey, rec)
+          ]).then(function (w) {
+            c.recSalt = recSalt; c.wrapRec = w[0]; c.recCheck = w[1]; c.recEnc = w[2];
+            writeCfg(c);
+            return words;
+          });
+        });
+      });
+    });
+  }
+
+  function revealRecovery() {
+    var c = readCfg();
+    if (!c || c.v !== 2 || !c.recEnc) return Promise.reject(new Error('no-recovery'));
+    return decryptWith(dataKey, c.recEnc);
+  }
+
+  function showRecoveryKey() {
+    // export the live data key so it can be wrapped again
+    return crypto.subtle.exportKey('raw', dataKey).catch(function () { return null; });
+  }
+
+  function changePin(oldPin, newPin) {
+    var c = readCfg();
+    if (!/^\d{4,8}$/.test(newPin)) return Promise.reject(new Error('pin-short'));
+    return derive(oldPin, c.salt).then(function (kek) {
+      return decryptWith(kek, c.check).then(function () {
+        var salt = randomSalt();
+        return Promise.all([derive(newPin, salt), showRecoveryKey()]).then(function (r) {
+          return wrapDek(r[0], r[1]).then(function (w) {
+            return encryptWith(r[0], 'tantawe-pos').then(function (chk) {
+              c.v = 2; c.salt = salt; c.check = chk; c.wrapPin = w; c.tries = 0; c.until = 0;
+              writeCfg(c);
+              return flushNow();
+            });
+          });
+        });
+      });
+    });
+  }
+
+  function lock() {
+    unlocked = false;
+    dataKey = null;
+    S = null;
   }
 
   function migrate(st) {
@@ -262,12 +436,6 @@
     Object.keys(b.settings).forEach(function (k) { if (st.settings[k] === undefined) st.settings[k] = b.settings[k]; });
     if (!st.counters) st.counters = b.counters;
     return st;
-  }
-
-  function lock() {
-    unlocked = false;
-    key = null;
-    S = null;
   }
 
   function emit() { listeners.forEach(function (f) { try { f(); } catch (e) {} }); }
@@ -281,36 +449,19 @@
     saveTimer = setTimeout(function () { saveTimer = null; flushNow().catch(function () {}); }, 250);
   }
   function flushNow() {
-    if (!unlocked || !key) return Promise.resolve(false);
+    if (!unlocked || !dataKey) return Promise.resolve(false);
     dirty = false;
     var txt = JSON.stringify(S);
-    return encryptWith(key, txt).then(function (blob) {
+    return encryptWith(dataKey, txt).then(function (blob) {
       localStorage.setItem(storeKey, JSON.stringify(blob));
       return true;
-    });
-  }
-
-  function changePin(oldPin, newPin) {
-    var c = readCfg();
-    return derive(oldPin, c.salt).then(function (k) {
-      return decryptWith(k, c.check).then(function () {
-        var salt = randomSalt();
-        return derive(newPin, salt).then(function (k2) {
-          return encryptWith(k2, 'tantawe-pos').then(function (check) {
-            key = k2;
-            writeCfg({ v: 1, salt: salt, check: check, tries: 0, until: 0 });
-            dirty = true;
-            return flushNow();
-          });
-        });
-      });
     });
   }
 
   function wipe() {
     localStorage.removeItem(storeKey);
     localStorage.removeItem(cfgKey);
-    S = null; key = null; unlocked = false;
+    S = null; dataKey = null; unlocked = false;
   }
 
   function exportBackup() {
@@ -325,7 +476,7 @@
     if (!j || j.kind !== 'tantawe-pos-backup' || !j.cfg || !j.data) throw new Error('bad-backup');
     writeCfg(j.cfg);
     localStorage.setItem(storeKey, JSON.stringify(j.data));
-    S = null; key = null; unlocked = false;
+    S = null; dataKey = null; unlocked = false;
     return true;
   }
 
@@ -593,6 +744,7 @@
     computeSale: computeSale, computeRefund: computeRefund, allocate: allocate,
     dayKey: dayKey, stamp: stamp, clock: clock,
     isSetup: isSetup, setup: setup, unlock: unlock, lock: lock, isUnlocked: isUnlocked,
+    unlockWithRecovery: unlockWithRecovery, showRecovery: showRecovery, newRecovery: newRecovery, revealRecovery: revealRecovery,
     lockoutLeft: lockoutLeft, state: state, on: on, save: save, saveNow: function () { dirty = true; return flushNow(); },
     changePin: changePin, wipe: wipe, exportBackup: exportBackup, importBackup: importBackup,
     hasCrypto: hasCrypto,
