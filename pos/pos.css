@@ -295,7 +295,7 @@ button.lrow:hover{ background:var(--bg-soft); }
 /* ============================================================
    Modal / sheet
    ============================================================ */
-.scrim{ position:fixed; inset:0; z-index:60; background:rgba(2,6,12,.72); backdrop-filter:blur(6px); display:flex; align-items:flex-end; justify-content:center; padding:0; animation:fade .18s var(--ease); }
+.scrim{ position:fixed; inset:0; z-index:100; background:rgba(2,6,12,.72); backdrop-filter:blur(6px); display:flex; align-items:flex-end; justify-content:center; padding:0; animation:fade .18s var(--ease); }
 @keyframes fade{ from{opacity:0} to{opacity:1} }
 @keyframes rise{ from{transform:translateY(18px); opacity:.6} to{transform:none; opacity:1} }
 .sheet{
@@ -362,7 +362,7 @@ button.lrow:hover{ background:var(--bg-soft); }
 .warnbox svg{ flex:none; margin-top:2px; color:var(--warn); }
 
 /* toasts */
-.toasts{ position:fixed; inset-inline:0; top:6px; z-index:95; display:flex; flex-direction:column; align-items:center; gap:8px; pointer-events:none; padding:0 16px; }
+.toasts{ position:fixed; inset-inline:0; top:6px; z-index:110; display:flex; flex-direction:column; align-items:center; gap:8px; pointer-events:none; padding:0 16px; }
 .toast{ max-width:340px; width:auto; padding:9px 15px; border-radius:12px; font-size:13px; font-weight:600;
   background:rgba(12,26,44,.98); border:1px solid var(--line-strong); box-shadow:var(--shadow-2); animation:rise .2s var(--ease); }
 .toast.ok{ border-color:rgba(77,219,154,.4); color:#d9ffee; }
