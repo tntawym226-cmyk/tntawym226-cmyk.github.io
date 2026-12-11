@@ -104,16 +104,37 @@ def esc(s):
     return (s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
 
 
-def build():
+def build(board_out=None, private_data=None):
+    """Public page by default; the owner's full board only when asked.
+
+    The public page carries the work, never his own queue: a card whose
+    blocker is something only he can do is dropped here, so forgetting to
+    move it cannot leak his to-dos onto the open web.
+    """
     with open(DATA, encoding="utf-8") as f:
         data = json.load(f)
     now = datetime.now(CAIRO)
-    updated = when(data["updated"], now)
+    board = board_out is not None
+
     roles = settle(data["roles"], now)
+    if board:
+        if not private_data or not os.path.exists(private_data):
+            raise SystemExit("board build needs --private-data pointing at the owner file")
+        with open(private_data, encoding="utf-8") as f:
+            priv = json.load(f)
+        roles = settle(roles + priv["roles"], now)
+        roles.sort(key=lambda r: r.get("order", 99))
+        asks_data = priv.get("asks", [])
+        updated = when(priv.get("updated", data["updated"]), now)
+    else:
+        roles = [r for r in roles if r["status"] != "waiting"]
+        asks_data = []
+        updated = when(data["updated"], now)
+
     waiting = [r for r in roles if r["status"] == "waiting"]
 
     asks = ""
-    for a in data.get("asks", []):
+    for a in asks_data:
         asks += (
             '<li class="ask">'
             '<p class="ask-who">%s</p>'
@@ -161,6 +182,17 @@ def build():
              esc(r["doing"]), when(r["updated"], now), stale_note, done_block)
 
     summary = summary_line(roles)
+    if board:
+        legend = ('<b>شغال</b> بيشتغل دلوقتي · <b>خلص</b> خلّص اللي عليه · '
+                  '<b>مستني ردك</b> واقف على حاجة منك · '
+                  '<b>مفيش حركة</b> عليه من فترة ولسه ما خلصش · '
+                  '<b>واقف</b> الشغل واقف على حاجة ماسكة')
+        sub = "مين شغال على إيه، وآخر حاجة خلّصها، ومين مستني منك"
+    else:
+        legend = ('<b>شغال</b> بيشتغل دلوقتي · <b>خلص</b> خلّص اللي عليه · '
+                  '<b>مفيش حركة</b> عليه من فترة ولسه ما خلصش · '
+                  '<b>واقف</b> الشغل واقف دلوقتي')
+    sub = "مين شغال على إيه، وآخر حاجة خلّصها"
     asks_count = len(waiting)
     asks_block = ""
     if asks:
@@ -317,7 +349,7 @@ h1{
     </svg>
     <div class="titles">
       <h1>الشركة</h1>
-      <p class="sub">مين شغال على إيه، وآخر حاجة خلّصها، ومين مستني منك</p>
+      <p class="sub">__SUB__</p>
       <span class="live"><span class="dot" aria-hidden="true"></span>آخر تحديث __UPDATED__</span>
       <p class="summary">__SUMMARY__</p>
     </div>
@@ -330,13 +362,7 @@ h1{
 __CARDS__
   </ul>
 
-  <p class="legend">
-    <b>شغال</b> بيشتغل دلوقتي ·
-    <b>خلص</b> خلّص اللي عليه ·
-    <b>مستني ردك</b> واقف على حاجة منك ·
-    <b>مفيش حركة</b> عليه من فترة ولسه ما خلصش ·
-    <b>واقف</b> الشغل واقف على حاجة ماسكة
-  </p>
+  <p class="legend">__LEGEND__</p>
 
   <div class="foot">
     <span>الصفحة بتتحدث كل ساعة</span>
@@ -348,10 +374,19 @@ __CARDS__
 </html>
 """.replace("__UPDATED__", updated).replace("__ASKS__", asks_block).replace("__CARDS__", cards).replace("__SUMMARY__", summary)
 
-    with open(OUT, "w", encoding="utf-8") as f:
+    html = (html.replace("__LEGEND__", legend).replace("__SUB__", sub))
+    if board:
+        html = html.replace('href="/fonts.css"', 'href="fonts.css"')
+    target = board_out if board else OUT
+    with open(target, "w", encoding="utf-8") as f:
         f.write(html)
-    print("wrote", OUT, len(html), "bytes ·", len(roles), "roles ·", len(waiting), "waiting")
+    print("wrote", target, len(html), "bytes ·", len(roles), "roles ·", len(waiting), "waiting")
 
 
 if __name__ == "__main__":
-    build()
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--board-out", help="write the owner's full board here (never inside the site)")
+    ap.add_argument("--private-data", help="the owner-only file holding asks and blocked cards")
+    a = ap.parse_args()
+    build(board_out=a.board_out, private_data=a.private_data)
