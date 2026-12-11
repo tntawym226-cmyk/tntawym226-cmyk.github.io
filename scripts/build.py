@@ -692,7 +692,7 @@ def main():
             ("/articles.html", TODAY, "0.8"), ("/about.html", TODAY, "0.6"),
             ("/tools.html", TODAY, "0.9")]
     # same host, separate repos/deployments: the games and the ERP
-    for extra in ("/games/candy/", "/games/football/", "/shebin-game/", "/tantawe-erp/"):
+    for extra in ("/games/candy/", "/games/football/", "/shebin-game/", "/tantawe-erp/", "/felfel.html"):
         urls.append((extra, TODAY, "0.7"))
     urls += [("/" + page_name(a["id"]), a["date"], "0.7") for a in articles]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',

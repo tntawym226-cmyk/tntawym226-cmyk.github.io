@@ -407,6 +407,9 @@ html[dir="ltr"] .btn:hover .arrow { transform: scaleX(-1) translateX(-3px); }
 .hero-stat { display: flex; flex-direction: column; gap: 2px; }
 .hero-stat b { font-family: var(--num); font-size: var(--fs-lg); font-weight: 700; color: #fff; }
 .hero-stat span { font-size: var(--fs-2xs); color: var(--muted); font-weight: 700; letter-spacing: .06em; }
+.hero-more { margin-top: var(--s-4); font-size: var(--fs-sm); }
+.hero-more a { color: var(--accent); font-weight: 700; text-decoration: none; }
+.hero-more a:hover { text-decoration: underline; }
 .hero-mark { display: none; position: absolute; inset-inline-end: -18%; inset-block-start: 6%; width: 68%; z-index: 1; pointer-events: none; opacity: .35; }
 .hero-foot { display: flex; align-items: center; gap: var(--s-2); margin-top: var(--s-4); }
 .hero-foot-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--line), transparent); }

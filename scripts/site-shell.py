@@ -255,7 +255,7 @@ def rail_html(page, counts=None, titles=None):
             '  <div class="rail-foot">\n'
             '    ' + LANG_TOGGLE + '\n'
             '    <a class="rf" href="https://github.com/tntawym226-cmyk" target="_blank" rel="noopener noreferrer" aria-label="GitHub">GH</a>\n'
-            '    <a class="rf" href="https://www.youtube.com/@ComedyToonsEG" target="_blank" rel="noopener noreferrer" aria-label="YouTube">YT</a>\n'
+            '    <a class="rf" href="https://www.youtube.com/@mmmkf" target="_blank" rel="noopener noreferrer" aria-label="YouTube">YT</a>\n'
             '  </div>\n</aside>')
 
 
@@ -299,6 +299,7 @@ def shell_open(page, counts=None, titles=None):
 def footer_html(articles=None):
     links = [("/index.html", "الرئيسية", "Home"), ("/games.html", "الألعاب", "Games"),
              ("/tools.html", "الأدوات", "Tools"), ("/articles.html", "المقالات", "Articles"),
+             ("/felfel.html", "فلفل", "Felfel"),
              ("/software.html", "البرامج", "Software"), ("/about.html", "عني", "About")]
     return ('<footer class="foot"><div class="wrap foot-inner">'
             '<span class="foot-name"><b>TANTAWE</b> · ' + _bi("محمد طنطاوي", "Mohamed Tantawe") +
@@ -309,7 +310,7 @@ def footer_html(articles=None):
             '<span class="foot-note">' + _bi("بدون تتبع", "No trackers") + '</span>'
             '<span class="foot-links">'
             '<a href="https://github.com/tntawym226-cmyk" target="_blank" rel="noopener noreferrer">GitHub</a>'
-            '<a href="https://www.youtube.com/@ComedyToonsEG" target="_blank" rel="noopener noreferrer">YouTube</a>'
+            '<a href="https://www.youtube.com/@mmmkf" target="_blank" rel="noopener noreferrer">YouTube</a>'
             '</span></div></footer>')
 
 
@@ -802,7 +803,7 @@ def build_sitemap(articles):
     urls = [("/", today, "1.0"), ("/games.html", today, "0.9"), ("/software.html", today, "0.8"),
             ("/articles.html", today, "0.8"), ("/tools.html", today, "0.9"),
             ("/about.html", today, "0.6")]
-    for extra in ("/games/candy/", "/games/football/", "/shebin-game/", "/tantawe-erp/"):
+    for extra in ("/games/candy/", "/games/football/", "/shebin-game/", "/tantawe-erp/", "/felfel.html"):
         urls.append((extra, today, "0.7"))
     for t in TOOLS:
         urls.append((tool_href(t), today, "0.6"))
