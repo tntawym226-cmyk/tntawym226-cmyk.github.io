@@ -81,7 +81,7 @@
       (sale.change > 0 ? '<div class="d-row"><span>الباقي للعميل</span><span>' + money(sale.change) + '</span></div>' : '');
     return headA4('فاتورة مبيعات', 'رقم ' + sale.no, P.stamp(sale.ts), P.state().settings.cashier || '') +
       (sale.customer ? '<div class="d-meta">العميل: ' + esc(sale.customer) + '</div>' : '') +
-      '<table class="d-items d-tbl"><tr><th>#</th><th>الصنف</th><th class="n">الكمية</th><th class="n">السعر</th><th class="n">الخصم</th><th class="n">الإجمالي</th></tr>' + rows + '</table>' +
+      '<table class="d-items d-tbl"><tr><th>م</th><th>الصنف</th><th class="n">الكمية</th><th class="n">السعر</th><th class="n">الخصم</th><th class="n">الإجمالي</th></tr>' + rows + '</table>' +
       '<div style="display:flex;justify-content:space-between;gap:24px;margin-top:12px">' +
       '<div style="flex:1"></div><div style="width:78mm">' +
       '<div class="d-row"><span>الإجمالي قبل الخصم</span><span>' + money(sale.gross) + '</span></div>' +
@@ -125,7 +125,7 @@
     }).join('');
     return headA4('إشعار مرتجع', 'رقم ' + ret.no, P.stamp(ret.ts), P.state().settings.cashier || '') +
       '<div class="d-meta">مرتجع عن فاتورة رقم ' + ret.saleNo + '</div>' +
-      '<table class="d-items d-tbl"><tr><th>#</th><th>الصنف</th><th class="n">الكمية</th><th class="n">السعر</th><th class="n">المبلغ</th></tr>' + rows + '</table>' +
+      '<table class="d-items d-tbl"><tr><th>م</th><th>الصنف</th><th class="n">الكمية</th><th class="n">السعر</th><th class="n">المبلغ</th></tr>' + rows + '</table>' +
       '<div style="display:flex;justify-content:flex-end;margin-top:12px"><div style="width:78mm">' +
       '<div class="d-row"><span>ض.ق.م ' + s.rate + '% (مضمنة)</span><span>' + money(ret.tax) + '</span></div>' +
       '<div class="d-rule solid"></div>' +
@@ -194,7 +194,7 @@
       '<tr><th>مرتجعات (' + t.returnsCount + ')</th><td class="n">' + H.neg(t.returnsTotal) + '</td><th>منها كاش</th><td class="n">' + H.neg(t.cashRefunds) + '</td></tr>' +
       '</table>' +
       '<div class="d-sec">أفضل الأصناف</div>' +
-      '<table class="d-items d-tbl"><tr><th>#</th><th>الصنف</th><th class="n">الكمية</th><th class="n">القيمة</th></tr>' + prodRows + '</table>' +
+      '<table class="d-items d-tbl"><tr><th>م</th><th>الصنف</th><th class="n">الكمية</th><th class="n">القيمة</th></tr>' + prodRows + '</table>' +
       '<div class="d-sec">الورديات</div>' +
       '<table class="d-items d-tbl"><tr><th>وردية</th><th>الكاشير</th><th class="n">فواتير</th><th class="n">مبيعات</th><th class="n">متوقع</th><th class="n">فعلي</th><th class="n">فرق</th></tr>' + shifts + '</table>' +
       '<div class="d-foot" style="margin-top:16px">' + esc(s.name) + ' — تقرير آلي من برنامج الكاشير</div>';
