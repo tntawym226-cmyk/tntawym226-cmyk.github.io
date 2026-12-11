@@ -460,8 +460,8 @@
     var html = '<div class="d-center d-shop">' + esc(s.shop || 'كود الاسترجاع') + '</div>' +
       '<div class="d-center d-meta">كود استرجاع الكاشير</div>' +
       '<div class="d-rule"></div>' +
-      '<table class="d-items">' + words.map(function (w, i) {
-        return '<tr><td class="n" style="width:8mm">' + (i + 1) + '</td><td class="d-big">' + esc(w) + '</td></tr>';
+      '<table class="d-items d-words">' + words.map(function (w, i) {
+        return '<tr><td class="d-num">' + (i + 1) + '</td><td class="d-word">' + esc(w) + '</td></tr>';
       }).join('') + '</table>' +
       '<div class="d-rule"></div>' +
       '<div class="d-meta">خليها في مكان آمن، مش على نفس الموبايل. بيها تفتح المحل لو الكود اتنسي.</div>';
@@ -474,9 +474,16 @@
     var html = '<div class="d-center d-shop">' + esc(s.shop || 'كود الاسترجاع') + '</div>' +
       '<div class="d-center d-meta">كود استرجاع برنامج الكاشير</div>' +
       '<div class="d-rule"></div>' +
-      '<table class="d-items d-tbl">' + words.map(function (w, i) {
-        return '<tr><td style="width:14mm">' + (i + 1) + '</td><td style="font-size:14pt;font-weight:700">' + esc(w) + '</td></tr>';
-      }).join('') + '</table>' +
+      '<table class="d-items d-tbl d-words-2">' + (function () {
+        var rows = '';
+        for (var r = 0; r < 6; r++) {
+          rows += '<tr>' +
+            '<td class="d-num">' + (r + 1) + '</td><td class="d-word">' + esc(words[r]) + '</td>' +
+            '<td class="d-num">' + (r + 7) + '</td><td class="d-word">' + esc(words[r + 6]) + '</td>' +
+            '</tr>';
+        }
+        return rows;
+      })() + '</table>' +
       '<div class="d-rule"></div>' +
       '<div class="d-meta">خليها في مكان آمن ومش على نفس الجهاز. بيها بس تقدر تفتح المحل لو الكود اتنسي.</div>';
     window.Print.run('a4', html);

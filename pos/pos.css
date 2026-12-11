@@ -432,3 +432,11 @@ button.lrow:hover{ background:var(--bg-soft); }
 .rc-grid span{ display:flex; align-items:center; gap:6px; padding:8px 10px; border-radius:10px;
   background:rgba(255,255,255,.05); border:1px solid var(--line); font-size:13px; font-weight:600; color:#fff; }
 .rc-grid b{ font-family:var(--num); font-size:11px; color:var(--muted); font-weight:700; }
+
+/* the recovery sheet: the number comes before its word in the reading order */
+.doc .d-words td{ padding:5px 2px; border-bottom:1px dotted #999; }
+.doc .d-words .d-num{ width:9mm; text-align:right; font-weight:700; font-variant-numeric:tabular-nums; padding-inline-end:3mm; }
+.doc .d-words .d-word{ text-align:right; font-size:12pt; font-weight:700; }
+.doc .d-words-2 .d-num{ width:11mm; }
+.doc .d-words-2 .d-word{ width:34%; }
+.doc .d-words-2 td{ padding:7px 3px; }
