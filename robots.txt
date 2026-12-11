@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://tntawym226-cmyk.github.io/sitemap.xml
+Sitemap: https://tantawe.pages.dev/sitemap.xml

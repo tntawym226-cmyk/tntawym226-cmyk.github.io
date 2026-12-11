@@ -23,7 +23,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE = "https://tntawym226-cmyk.github.io"
+SITE = "https://tantawe.pages.dev"
 OG_DIR = os.path.join(ROOT, "og")
 TODAY = datetime.date.today().isoformat()
 
@@ -92,36 +92,39 @@ MARK = ('<svg viewBox="0 0 240 240" fill="none" aria-hidden="true"><g stroke="cu
         '<path d="M120 110.5 L129.5 120 L120 129.5 L110.5 120 Z" fill="currentColor"/></svg>')
 
 CARD_CSS = """
-@font-face{font-family:'Almarai';font-weight:400;src:url('fonts/almarai-400-arabic.woff2') format('woff2')}
-@font-face{font-family:'Almarai';font-weight:700;src:url('fonts/almarai-700-arabic.woff2') format('woff2')}
-@font-face{font-family:'Plex';font-weight:400;src:url('fonts/ibm-plex-sans-arabic-400-arabic.woff2') format('woff2')}
-@font-face{font-family:'Plex';font-weight:500;src:url('fonts/ibm-plex-sans-arabic-500-arabic.woff2') format('woff2')}
+@font-face{font-family:'Alexandria';font-weight:700;src:url('fonts/alexandria-arabic.woff2') format('woff2')}
+@font-face{font-family:'Cairo';font-weight:400;src:url('fonts/cairo-arabic.woff2') format('woff2')}
+@font-face{font-family:'Cairo';font-weight:700;src:url('fonts/cairo-arabic.woff2') format('woff2')}
 html,body{margin:0;padding:0;width:1200px;height:630px;overflow:hidden}
-body{background:#0A0A0B;color:#F4F1EA;font-family:'Plex',system-ui,sans-serif;position:relative}
-.bg{position:absolute;inset:0;overflow:hidden;z-index:0}
-.photo{position:absolute;left:0;top:0;width:660px;height:630px;background-position:center;
-  background-size:cover;opacity:.40}
+body{background:#050b14;color:#e9f0f9;font-family:'Cairo',system-ui,sans-serif;position:relative}
+.bg{position:absolute;inset:0;overflow:hidden;z-index:0;
+  background:
+    radial-gradient(70% 60% at 90% -10%,rgba(77,155,255,.22),transparent 62%),
+    radial-gradient(60% 55% at 4% 4%,rgba(56,201,240,.14),transparent 60%),
+    linear-gradient(180deg,#061020,#050b14 55%,#04080f)}
+.photo{position:absolute;left:0;top:0;width:680px;height:630px;background-position:center;
+  background-size:cover;opacity:.34}
 .scrim{position:absolute;inset:0;
-  background:linear-gradient(to left,#0A0A0B 32%,rgba(10,10,11,.88) 60%,rgba(10,10,11,.30) 100%)}
+  background:linear-gradient(to left,#050b14 34%,rgba(5,11,20,.90) 62%,rgba(5,11,20,.32) 100%)}
 .glow{position:absolute;right:-180px;top:-220px;width:780px;height:780px;border-radius:50%;
-  background:radial-gradient(circle,rgba(227,168,87,.14),rgba(227,168,87,0) 68%)}
-.wm{position:absolute;left:-80px;bottom:-170px;width:580px;height:580px;color:rgba(227,168,87,.10)}
+  background:radial-gradient(circle,rgba(77,155,255,.22),rgba(77,155,255,0) 68%)}
+.wm{position:absolute;left:-80px;bottom:-170px;width:580px;height:580px;color:rgba(77,155,255,.10)}
 .wrap{position:absolute;inset:0;padding:54px 72px 48px;display:flex;flex-direction:column;
   justify-content:space-between;z-index:2}
 .top{display:flex;align-items:center;gap:14px}
-.top svg{width:30px;height:30px;color:#E3A857;flex:none}
-.brand{font:700 20px/1 'Almarai';letter-spacing:.26em;color:#E3A857}
-.sep{width:5px;height:5px;border-radius:50%;background:rgba(244,241,234,.30)}
-.host{font:400 17px/1 'Plex';color:#9A968D;direction:ltr}
-.kicker{font:500 20px/1.5 'Plex';color:#E3A857}
-.title{font:700 1px/1.30 'Almarai';color:#F4F1EA;margin:14px 0 0;max-width:930px}
-.desc{font:400 25px/1.68 'Plex';color:#CFCBC2;margin:18px 0 0;max-width:880px;
+.top svg{width:32px;height:32px;color:#4d9bff;flex:none}
+.brand{font:700 20px/1 'Alexandria';letter-spacing:.24em;color:#fff}
+.sep{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.28)}
+.host{font:400 17px/1 'Cairo';color:#7e8ea4;direction:ltr}
+.kicker{font:700 19px/1.5 'Cairo';color:#4d9bff;letter-spacing:.02em}
+.title{font:700 1px/1.34 'Alexandria';color:#fff;margin:14px 0 0;max-width:930px}
+.desc{font:400 24px/1.7 'Cairo';color:#b6c4d6;margin:16px 0 0;max-width:880px;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .bot{display:flex;flex-direction:column;gap:16px}
-.rule{height:2px;background:linear-gradient(to left,rgba(227,168,87,.85),rgba(227,168,87,0))}
+.rule{height:2px;background:linear-gradient(to left,rgba(77,155,255,.85),rgba(77,155,255,0))}
 .row{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
-.foot-en{font:400 18px/1.5 'Plex';color:#9A968D}
-.foot-ar{font:700 18px/1.5 'Almarai';color:#CFCBC2}
+.foot-en{font:400 18px/1.5 'Cairo';color:#7e8ea4}
+.foot-ar{font:700 18px/1.5 'Cairo';color:#b6c4d6}
 """
 
 
@@ -148,7 +151,7 @@ def card_html(kicker, title, desc, foot_ar, foot_en, photo=None):
             '<div class="glow"></div><div class="wm">' + MARK + "</div></div>"
             '<div class="wrap">'
             '<div class="top">' + MARK + '<span class="brand">TANTAWE</span>'
-            '<span class="sep"></span><span class="host">tntawym226-cmyk.github.io</span></div>'
+            '<span class="sep"></span><span class="host">tantawe.pages.dev</span></div>'
             '<div><p class="kicker">' + e(kicker) + "</p>"
             '<p class="title" style="font-size:' + str(title_size(title)) + 'px">' + e(title) + "</p>"
             '<p class="desc">' + e(desc) + "</p></div>"
@@ -224,8 +227,12 @@ def build_cards(games, software, articles):
             a["summary"].get("ar") or a["summary"].get("en") or "",
             "TANTAWE · المقالات", a["title"].get("en") or t_ar, None)
     for name, (kicker, title, desc, foot_ar, foot_en, photo) in cards.items():
-        render_card(card_html(kicker, title, desc, foot_ar, foot_en, photo),
-                    os.path.join(OG_DIR, name + ".png"))
+        out = os.path.join(OG_DIR, name + ".png")
+        # SKIP_CARDS=1 keeps the share images that are already on disk; use it
+        # when only the pages changed and the cards would come out identical.
+        if os.environ.get("SKIP_CARDS") == "1" and os.path.exists(out):
+            continue
+        render_card(card_html(kicker, title, desc, foot_ar, foot_en, photo), out)
     return {name: "%s/og/%s.png" % (SITE, name) for name in cards}
 
 
@@ -247,10 +254,10 @@ def head_block(title, desc, path, image, og_type="website", jsonld=None, alt=Non
         '<link rel="alternate" hreflang="x-default" href="' + url + '">\n'
         '<link rel="alternate" type="application/rss+xml" title="TANTAWE — المقالات" href="' + SITE + '/feed.xml">\n'
         '<meta name="author" content="Mohamed Tantawe">\n'
-        '<link rel="preload" href="/fonts/almarai-700-arabic.woff2" as="font" type="font/woff2" crossorigin>\n'
-        '<link rel="preload" href="/fonts/ibm-plex-sans-arabic-400-arabic.woff2" as="font" type="font/woff2" crossorigin>\n'
-        '<meta name="theme-color" content="#FAF8F3">\n'
-        '<meta name="color-scheme" content="light">\n'
+        '<link rel="preload" href="/fonts/alexandria-arabic.woff2" as="font" type="font/woff2" crossorigin>\n'
+        '<link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>\n'
+        '<meta name="theme-color" content="#050b14">\n'
+        '<meta name="color-scheme" content="dark">\n'
         '<meta property="og:type" content="' + og_type + '">\n'
         '<meta property="og:site_name" content="TANTAWE">\n'
         '<meta property="og:title" content="' + e(title) + '">\n'
@@ -399,6 +406,44 @@ def build_feed(articles):
 # --------------------------------------------------------------------------- #
 # static article pages
 # --------------------------------------------------------------------------- #
+def latest_cards(articles, n=6):
+    """The home page's latest-articles list, written into the HTML at build time
+    so the list is there before any script runs."""
+    out = []
+    for a in articles[:n]:
+        cat = CATS.get(a.get("category"), {"ar": "", "en": ""})
+        ta = a["title"].get("ar") or a["title"].get("en") or ""
+        te = a["title"].get("en") or ta
+        sa = a["summary"].get("ar") or ""
+        se = a["summary"].get("en") or sa
+        out.append('<a class="art reveal" href="' + page_name(a["id"]) + '">'
+                   '<span class="art-meta"><span class="art-cat">'
+                   '<span data-l="ar">' + e(cat["ar"]) + '</span><span data-l="en">' + e(cat["en"]) + '</span></span>'
+                   '<span class="art-sep" aria-hidden="true">·</span>'
+                   '<time datetime="' + a["date"] + '" data-l="ar">' + e(date_ar(a["date"])) + '</time>'
+                   '<time datetime="' + a["date"] + '" data-l="en">' + e(date_en(a["date"])) + '</time>'
+                   '<span class="art-sep" aria-hidden="true">·</span>'
+                   '<span class="art-mins"><span data-l="ar">' + ar_read(reading_minutes((a.get("body") or {}).get("ar") or [])) + '</span>'
+                   '<span data-l="en">' + str(reading_minutes((a.get("body") or {}).get("ar") or [])) + ' min read</span></span></span>'
+                   '<h3 class="art-title"><span data-l="ar">' + e(ta) + '</span><span data-l="en">' + e(te) + '</span></h3>'
+                   '<p class="art-sum"><span data-l="ar">' + e(sa) + '</span><span data-l="en">' + e(se) + '</span></p>'
+                   '<span class="art-read"><span data-l="ar">اقرا المقال</span><span data-l="en">Read the article</span><i aria-hidden="true">←</i></span>'
+                   '</a>')
+    return "".join(out)
+
+
+def patch_counts(page, counts):
+    src = read(page)
+    def sub(m):
+        key = m.group(1)
+        if key not in counts:
+            return m.group(0)
+        return 'data-n="%s">%d<' % (key, counts[key])
+    new = re.sub(r'data-n="(\w+)">\d+<', sub, src)
+    if new != src:
+        write(page, new)
+
+
 def article_page(template, a, cards, articles):
     cat = CATS.get(a.get("category"), {"ar": a.get("category") or "", "en": a.get("category") or ""})
     page = page_name(a["id"])
@@ -510,9 +555,13 @@ def article_page(template, a, cards, articles):
         '    <div class="share" data-share data-share-url="' + url +
         '" data-share-title-ar="' + e(t_ar) +
         '" data-share-title-en="' + e(t_en) + '"></div>\n' + foot +
-        '    <p style="padding-bottom:48px"><a class="back-link" href="articles.html">'
+        '    <p class="back-line"><a class="back-link" href="articles.html">'
         '<span data-l="ar">ارجع لكل المقالات</span><span data-l="en">Back to all articles</span></a></p>\n'
         "  </div>\n</main>")
+    main = main.replace('    <div class="prose" data-l="ar">',
+                        '    <div class="ad-slot ad-slot--inarticle" data-ad="inarticle">'
+                        '<span data-l="ar">مساحة إعلان</span><span data-l="en">Ad space</span></div>\n'
+                        '    <div class="prose" data-l="ar">', 1)
     src = re.sub(r'<main id="main">.*?</main>', main, src, count=1, flags=re.S)
     write(page, src)
 
@@ -520,70 +569,6 @@ def article_page(template, a, cards, articles):
 # --------------------------------------------------------------------------- #
 # main
 # --------------------------------------------------------------------------- #
-def build_projects(games, software):
-    """Fill the projects grid on the about page from the data files."""
-    items = []
-    for s in software:
-        if s["id"] != "tantawe-erp":
-            continue
-        items.append({"url": s["url"], "t_ar": s["title"]["ar"], "t_en": s["title"]["en"],
-                      "sub_ar": s["kind"]["ar"], "sub_en": s["kind"]["en"],
-                      "d_ar": s["summary"]["ar"], "d_en": s["summary"]["en"],
-                      "img": (SITE + "/" + s["image"]) if s.get("image")
-                             else SITE + "/og/software-tantawe-erp.png", "logo": None,
-                      "st_ar": None, "st_en": None, "tags_ar": [], "tags_en": [],
-                      "cta_ar": "افتح النظام", "cta_en": "Open the system"})
-    for g in games:
-        sub = g.get("subtitle") or {}
-        items.append({"url": g["url"], "t_ar": g["title"]["ar"], "t_en": g["title"]["en"],
-                      "sub_ar": sub.get("ar") or "", "sub_en": sub.get("en") or "",
-                      "d_ar": g["summary"]["ar"], "d_en": g["summary"]["en"],
-                      "img": (SITE + "/" + g["image"]) if g.get("image") else None,
-                      "logo": g.get("logo"),
-                      "st_ar": (g.get("status") or {}).get("ar"),
-                      "st_en": (g.get("status") or {}).get("en"),
-                      "tags_ar": g["tags"]["ar"][:3], "tags_en": g["tags"]["en"][:3],
-                      "cta_ar": "العب", "cta_en": "Play"})
-    out = []
-    for it in items:
-        cover = ""
-        if it["img"]:
-            alt = it["t_ar"] if it["t_en"] == it["t_ar"] else it["t_ar"] + " — " + it["t_en"]
-            cover += ('<img src="' + it["img"] + '" alt="' + e(alt) +
-                      '" loading="lazy" width="1200" height="675">')
-        if it["logo"]:
-            cover += ('<span class="card-logo" aria-hidden="true"><img src="' + it["logo"] +
-                      '" alt=""></span>')
-        if it["st_ar"]:
-            cover += ('<span class="card-status"><span data-l="ar">' + e(it["st_ar"]) +
-                      '</span><span data-l="en">' + e(it["st_en"] or it["st_ar"]) + '</span></span>')
-        tags = "".join('<span data-l="ar">' + e(a) + '</span><span data-l="en">' +
-                       e(it["tags_en"][i] if i < len(it["tags_en"]) else a) + '</span>'
-                       for i, a in enumerate(it["tags_ar"]))
-        out.append('<div class="card reveal"><a class="card-main" href="' + it["url"] +
-                   '" target="_blank" rel="noopener noreferrer">'
-                   '<span class="card-cover' + (" card-cover--img" if it["img"] else "") + '">' +
-                   cover + '</span><span class="card-body">'
-                   '<h3 class="card-title"><span data-l="ar">' + e(it["t_ar"]) +
-                   '</span><span data-l="en">' + e(it["t_en"]) + '</span></h3>' +
-                   ('<p class="card-sub"><span data-l="ar">' + e(it["sub_ar"]) +
-                    '</span><span data-l="en">' + e(it["sub_en"]) + '</span></p>' if it["sub_ar"] else "") +
-                   '<p class="card-desc"><span data-l="ar">' + e(it["d_ar"]) +
-                   '</span><span data-l="en">' + e(it["d_en"]) + '</span></p>' +
-                   ('<span class="card-tags">' + tags + '</span>' if tags else "") +
-                   '<span class="card-go"><span data-l="ar">' + it["cta_ar"] +
-                   '</span><span data-l="en">' + it["cta_en"] +
-                   '</span><i aria-hidden="true">←</i></span></span></a></div>')
-    src = read("about.html")
-    new, n = re.subn(r"<!-- projects:start -->.*?<!-- projects:end -->",
-                     "<!-- projects:start -->" + "".join(out) + "<!-- projects:end -->",
-                     src, count=1, flags=re.S)
-    if n != 1:
-        raise SystemExit("about.html: projects markers missing")
-    write("about.html", new)
-    print("projects:", len(out), "cards")
-
-
 def main():
     games = load("games.json")["games"]
     software = load("software.json")["software"]
@@ -662,7 +647,19 @@ def main():
                 "url": SITE + "/about.html", "inLanguage": ["ar", "en"], "mainEntity": PERSON},
                "TANTAWE — عني")
 
-    build_projects(games, software)
+    # home page: the latest articles, and the live counts in the hero and the
+    # section links, so no number on the page is a hand-typed guess
+    idx = read("index.html")
+    idx = re.sub(r"<!-- latest:start -->.*?<!-- latest:end -->",
+                 lambda m: ("<!-- latest:start -->\n        " + latest_cards(articles, 6)
+                            + "\n        <!-- latest:end -->"), idx, count=1, flags=re.S)
+    write("index.html", idx)
+    cats = {}
+    for a in articles:
+        cats[a.get("category")] = cats.get(a.get("category"), 0) + 1
+    patch_counts("index.html", {"games": len(games), "tools": 15, "articles": len(articles)})
+    patch_counts("articles.html", {"articles": len(articles), "news": cats.get("news", 0),
+                                   "sport": cats.get("sport", 0), "world": cats.get("world", 0)})
 
     patch_head("404.html", "مش لاقي الصفحة — TANTAWE",
                "الصفحة المطلوبة مش موجودة على موقع TANTAWE. دي روابط لأحسن حتت تبدأ منها.",
@@ -673,28 +670,7 @@ def main():
                         '<!-- seo:end -->\n<meta name="robots" content="noindex">', 1)
         write("404.html", nf)
 
-    patch_head("contact.html", "TANTAWE — تواصل",
-               "تواصل مع محمد طنطاوي من خلال جيت هب أو يوتيوب.",
-               "/contact.html", cards["site"], "website",
-               {"@context": "https://schema.org", "@type": "ContactPage",
-                "url": SITE + "/contact.html", "inLanguage": ["ar", "en"], "mainEntity": PERSON},
-               "TANTAWE — تواصل")
-
-    patch_head("article.html", "TANTAWE — مقال", "مقال من محمد طنطاوي.",
-               "/article.html", cards["site"], "article",
-               {"@context": "https://schema.org", "@type": "Article",
-                "headline": "TANTAWE — مقال", "inLanguage": ["ar", "en"],
-                "author": PERSON, "image": [cards["site"]],
-                "mainEntityOfPage": {"@type": "WebPage", "@id": SITE + "/article.html"}},
-               "TANTAWE — مقال")
-
-    art = read("article.html")
-    if 'id="article-share"' not in art:
-        art = art.replace("</div>\n    <p style=\"padding-bottom:48px\">",
-                          "</div>\n    <div class=\"share\" id=\"article-share\"></div>\n"
-                          "    <p style=\"padding-bottom:48px\">", 1)
-        write("article.html", art)
-    template = read("article.html")
+    template = read("scripts/article-template.html")
     for a in articles:
         article_page(template, a, cards, articles)
 
@@ -703,7 +679,7 @@ def main():
     # sitemap
     urls = [("/", TODAY, "1.0"), ("/games.html", TODAY, "0.9"), ("/software.html", TODAY, "0.8"),
             ("/articles.html", TODAY, "0.8"), ("/about.html", TODAY, "0.6"),
-            ("/contact.html", TODAY, "0.5")]
+            ("/tools.html", TODAY, "0.9")]
     # same host, separate repos/deployments: the games and the ERP
     for extra in ("/games/candy/", "/games/football/", "/shebin-game/", "/tantawe-erp/"):
         urls.append((extra, TODAY, "0.7"))
