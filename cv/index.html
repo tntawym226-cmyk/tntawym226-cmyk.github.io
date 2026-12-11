@@ -45,6 +45,10 @@
     <p class="bar-hint" data-t="barHint">بتتحفظ في المتصفح بتاعك · من غير حساب</p>
     <div class="bar-act">
       <button class="btn ghost" type="button" data-do="lang" id="langBtn">EN</button>
+      <button class="btn word" type="button" data-do="word">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3.5H7a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/><path d="M8.5 15.5 10 12l1.5 3.5L13 12l1.5 3.5"/></svg>
+        <span data-t="wordBtn">تحميل Word</span>
+      </button>
       <button class="btn primary" type="button" data-do="print">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11"/><path d="M7.6 10.4 12 14.8l4.4-4.4"/><path d="M4.5 17.5v2.2h15v-2.2"/></svg>
         <span data-t="savePdf">حفظ PDF</span>
@@ -80,6 +84,7 @@
 <div class="dock">
   <button class="dock-tab" type="button" data-do="tab-edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M13.5 5.5 18.5 10.5"/></svg><span data-t="tabEdit">تعديل</span></button>
   <button class="dock-tab is-on" type="button" data-do="tab-view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-3-1.8-3 1.8-3-1.8-3 1.8z"/><path d="M9 8.5h6M9 12.5h6"/></svg><span data-t="tabView">معاينة</span></button>
+  <button class="dock-tab dock-word" type="button" data-do="word"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3.5H7a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/><path d="M8.5 15.5 10 12l1.5 3.5L13 12l1.5 3.5"/></svg><span data-t="wordDock">Word</span></button>
   <button class="dock-go" type="button" data-do="print"><span data-t="savePdf">حفظ PDF</span></button>
 </div>
 
@@ -87,6 +92,7 @@
 
 <noscript><div class="nojs">الصفحة دي بتشتغل بالجافاسكريبت. فعّله عشان تقدر تكتب وتنزّل الـ PDF.</div></noscript>
 
+<script src="/cv/docx.js"></script>
 <script src="/cv/cv.js"></script>
 </body>
 </html>

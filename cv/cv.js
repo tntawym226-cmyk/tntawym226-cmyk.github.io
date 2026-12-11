@@ -19,6 +19,13 @@
       appName: "السيرة الذاتية",
       barHint: "بتتحفظ في المتصفح بتاعك · من غير حساب",
       savePdf: "حفظ PDF",
+      wordBtn: "تحميل Word",
+      wordDock: "Word",
+      wordToast: "نزّلنا الـ Word: عمود واحد ونص حقيقي، بيتقرا صح في أنظمة التقديم.",
+      wordFail: "المتصفح منع التنزيل. جرّب تاني، أو نزّل PDF.",
+      sampleLeftNote: "فيه لسه بيانات من النموذج في الأقسام — امسحها قبل ما تنزّل السيرة.",
+      sampleLeftBtn: "امسح بيانات النموذج",
+      sampleCleared: "اتمسحت بيانات النموذج. الباقي بياناتك.",
       tabEdit: "تعديل",
       tabView: "معاينة",
       fit: "ملاءمة",
@@ -90,6 +97,13 @@
       appName: "CV builder",
       barHint: "Saved in your browser · no account",
       savePdf: "Save PDF",
+      wordBtn: "Download Word",
+      wordDock: "Word",
+      wordToast: "Word file saved: one column, real text, it reads cleanly in application systems.",
+      wordFail: "The browser blocked the download. Try again, or save a PDF.",
+      sampleLeftNote: "The sample is still in some sections. Clear it before you download.",
+      sampleLeftBtn: "Clear the sample data",
+      sampleCleared: "Sample data cleared. The rest is yours.",
       tabEdit: "Edit",
       tabView: "Preview",
       fit: "Fit",
@@ -174,7 +188,7 @@
   function bi(ar, en) { return { ar: ar, en: en }; }
 
   function sample() {
-    return {
+    var out = {
       personal: {
         name: bi("أحمد سامي عبد الرحمن", "Ahmed Samy Abdelrahman"),
         title: bi("مهندس برمجيات أول — باك إند", "Senior Backend Engineer"),
@@ -255,6 +269,12 @@
       },
       sample: true
     };
+    var s = out;
+    s.sampleIds = [].concat(s.experience, s.education, s.skills, s.languages, s.courses, s.projects,
+      s.personal.links).map(function (x) { return x.id; });
+    s.sampleMeta = { name: s.personal.name, title: s.personal.title, email: s.personal.email,
+      phone: s.personal.phone, city: s.personal.city, summary: s.summary };
+    return s;
   }
 
   var state = null;
@@ -296,6 +316,7 @@
   function save(now) {
     clearTimeout(saveT);
     var go = function () {
+      state.ui = { tpl: ui.tpl, dens: ui.dens, lang: ui.lang };
       try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
     };
     if (now) go(); else saveT = setTimeout(go, 450);
@@ -451,6 +472,40 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* the sample                                                        */
+  /* ------------------------------------------------------------------ */
+  var LISTS = ["experience", "education", "skills", "languages", "courses", "projects"];
+
+  /* how many entries still come from the sample, so nobody ships a CV
+     carrying somebody else's jobs */
+  function sampleLeft() {
+    var ids = state.sampleIds || [], n = 0;
+    if (!ids.length) return 0;
+    LISTS.forEach(function (k) {
+      (state[k] || []).forEach(function (it) { if (ids.indexOf(it.id) >= 0) n++; });
+    });
+    return n;
+  }
+
+  function dropSampleLeft() {
+    var ids = state.sampleIds || [], m = state.sampleMeta || {};
+    LISTS.forEach(function (k) {
+      if (!state[k]) return;
+      state[k] = state[k].filter(function (it) { return ids.indexOf(it.id) < 0; });
+    });
+    if (state.personal && state.personal.links) {
+      state.personal.links = state.personal.links.filter(function (l) { return ids.indexOf(l.id) < 0; });
+    }
+    if (m.summary && state.summary && state.summary.ar === m.summary.ar && state.summary.en === m.summary.en) {
+      state.summary = bi("", "");
+    }
+    state.sampleIds = [];
+    state.sample = false;
+    redraw();
+    toast(t("sampleCleared"));
+  }
+
+  /* ------------------------------------------------------------------ */
   /* editor                                                             */
   /* ------------------------------------------------------------------ */
   function renderForm() {
@@ -459,17 +514,18 @@
     root.className = "ed-in mode-" + ui.edit;
     root.innerHTML = "";
 
-    if (state.sample) {
+    var left = sampleLeft();
+    if (state.sample || left) {
       var note = el("div", "warn");
       note.style.display = "flex";
       note.style.gap = "10px";
       note.style.alignItems = "center";
       note.style.flexWrap = "wrap";
       note.style.margin = "0";
-      note.appendChild(el("span", null, t("sampleNote")));
-      var b = el("button", "linkbtn", t("sampleBtn"));
+      note.appendChild(el("span", null, state.sample ? t("sampleNote") : t("sampleLeftNote")));
+      var b = el("button", "linkbtn", state.sample ? t("sampleBtn") : t("sampleLeftBtn"));
       b.type = "button";
-      b.setAttribute("data-act", "reset");
+      b.setAttribute("data-act", state.sample ? "reset" : "drop-sample");
       b.style.marginInlineStart = "auto";
       note.appendChild(b);
       root.appendChild(note);
@@ -1324,6 +1380,7 @@
     if (btn) {
       var d = btn.getAttribute("data-do");
       if (d === "print") { doPrint(); return; }
+      if (d === "word") { downloadDocx(); return; }
       if (d === "lang") {
         ui.lang = ui.lang === "en" ? "ar" : "en";
         ui.edit = ui.lang;
@@ -1438,6 +1495,7 @@
       redraw();
       return;
     }
+    if (act === "drop-sample") { dropSampleLeft(); return; }
     if (act === "reset") {
       if (!window.confirm(t("confirmReset"))) return;
       state = blank();
@@ -1454,7 +1512,15 @@
     var p = inp.getAttribute && inp.getAttribute("data-p");
     if (!p) return;
     set(p, inp.value);
-    if (state.sample) { state.sample = false; }
+    if (state.sample) {
+      state.sample = false;
+      var w = $("#edIn .warn");
+      if (w) {
+        var sp = w.querySelector("span"), bt = w.querySelector("[data-act]");
+        if (sp) sp.textContent = t("sampleLeftNote");
+        if (bt) { bt.textContent = t("sampleLeftBtn"); bt.setAttribute("data-act", "drop-sample"); }
+      }
+    }
     /* keep the entry header in step without rebuilding the form (focus) */
     if (entTitleField(p)) {
       var ent = closest(inp, ".ent");
@@ -1524,6 +1590,122 @@
     fr.readAsDataURL(file);
   }
 
+  /* ------------------------------------------------------------------ */
+  /* Word export                                                        */
+  /* one column, real text, the same data the PDF uses                  */
+  /* ------------------------------------------------------------------ */
+  function docModel() {
+    var S = state, out = {
+      lang: ui.lang, name: v(S.personal.name), title: v(S.personal.title),
+      contact: [], links: [], photo: (S.photo.on && S.photo.data) ? S.photo.data : null, sections: []
+    };
+    if (S.personal.email) out.contact.push(S.personal.email);
+    if (S.personal.phone) out.contact.push(S.personal.phone);
+    if (has(S.personal.city)) out.contact.push(v(S.personal.city));
+    (S.personal.links || []).forEach(function (l) {
+      if (l.url) out.links.push(String(l.url).replace(/^https?:\/\//, "").replace(/\/+$/, ""));
+    });
+
+    var hidden = S.sections.hidden || {};
+    S.sections.order.forEach(function (key) {
+      if (key === "personal" || hidden[key]) return;
+      var items = [], d, meta;
+      if (key === "summary") {
+        if (has(S.summary)) items.push({ t: "p", runs: [{ x: v(S.summary) }] });
+      } else if (key === "experience") {
+        (S.experience || []).forEach(function (it) {
+          if (!has(it.role) && !has(it.org) && !has(it.bullets)) return;
+          meta = [];
+          if (has(it.org)) meta.push(v(it.org));
+          if (has(it.city)) meta.push(v(it.city));
+          d = dates(it.from, it.to, it.current);
+          if (d) meta.push(d);
+          items.push({ t: "entry", title: v(it.role) || v(it.org), meta: meta });
+          bulletsOf(it).forEach(function (b) { items.push({ t: "b", runs: [{ x: b }] }); });
+        });
+      } else if (key === "education") {
+        (S.education || []).forEach(function (it) {
+          if (!has(it.degree) && !has(it.school)) return;
+          meta = [];
+          if (has(it.school)) meta.push(v(it.school));
+          if (has(it.city)) meta.push(v(it.city));
+          d = dates(it.from, it.to, it.current);
+          if (d) meta.push(d);
+          items.push({ t: "entry", title: v(it.degree) || v(it.school), meta: meta });
+          if (has(it.grade)) items.push({ t: "p", runs: [{ x: v(it.grade) }] });
+        });
+      } else if (key === "skills") {
+        (S.skills || []).forEach(function (it) {
+          if (!has(it.group) && !has(it.items)) return;
+          var runs = [];
+          if (has(it.group)) runs.push({ x: v(it.group) + ": ", b: true });
+          if (has(it.items)) runs.push({ x: v(it.items) });
+          items.push({ t: "p", runs: runs });
+        });
+      } else if (key === "languages") {
+        (S.languages || []).forEach(function (it) {
+          if (!has(it.name)) return;
+          var runs = [{ x: v(it.name), b: true }];
+          if (has(it.level)) runs.push({ x: " — " + v(it.level) });
+          items.push({ t: "p", runs: runs });
+        });
+      } else if (key === "courses") {
+        (S.courses || []).forEach(function (it) {
+          if (!has(it.name)) return;
+          var runs = [{ x: v(it.name), b: true }];
+          if (has(it.issuer)) runs.push({ x: " — " + v(it.issuer) });
+          if (it.year) runs.push({ x: " · " + it.year });
+          items.push({ t: "p", runs: runs });
+        });
+      } else if (key === "projects") {
+        (S.projects || []).forEach(function (it) {
+          if (!has(it.name) && !has(it.desc)) return;
+          items.push({
+            t: "entry", title: v(it.name),
+            meta: it.link ? [String(it.link).replace(/^https?:\/\//, "").replace(/\/+$/, "")] : null
+          });
+          if (has(it.desc)) items.push({ t: "p", runs: [{ x: v(it.desc) }] });
+        });
+      }
+      if (items.length) out.sections.push({ title: secName(key), items: items });
+    });
+    return out;
+  }
+
+  function fileBase() {
+    var n = state.personal.name || {};
+    var pick = (n.en || "").trim() || (n.ar || "").trim();
+    var s = pick.replace(/[^\w\u0600-\u06FF]+/g, "-").replace(/^-+|-+$/g, "");
+    return (s || "CV") + "-CV";
+  }
+
+  function downloadDocx() {
+    if (!window.TANTAWE_CV_DOCX) { toast(t("wordFail")); return; }
+    var bytes, blob, url, a, name;
+    try {
+      bytes = window.TANTAWE_CV_DOCX.build(docModel());
+      blob = new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+    } catch (e) { toast(t("wordFail")); return; }
+    name = fileBase() + ".docx";
+    if (window.navigator && window.navigator.msSaveOrOpenBlob) {
+      window.navigator.msSaveOrOpenBlob(blob, name);
+      toast(t("wordToast"));
+      return;
+    }
+    url = URL.createObjectURL(blob);
+    a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 4000);
+    toast(t("wordToast"));
+  }
+
   function doPrint() {
     renderPaper();
     toast(t("printHint"));
@@ -1545,6 +1727,8 @@
   }
 
   function boot() {
+    var fresh = false;
+    try { fresh = !localStorage.getItem(KEY); } catch (e) { fresh = false; }
     state = load();
     var q = (location.search || "").match(/[?&]lang=(ar|en)/);
     if (q) { ui.lang = q[1]; ui.edit = q[1]; }
@@ -1555,6 +1739,7 @@
     var qd = (location.search || "").match(/[?&]dens=([012])/);
     if (qd) ui.dens = parseInt(qd[1], 10);
     ui.edit = ui.edit || ui.lang;
+    if (fresh && !qt) ui.tab = "edit";
     body.classList.add("tab-" + ui.tab);
     applyShell();
     renderForm();
