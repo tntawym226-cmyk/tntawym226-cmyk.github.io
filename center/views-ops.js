@@ -588,7 +588,8 @@ window.ACT = window.ACT || {};
                 '<button type="button" data-v="bank">تحويل</button>' +
               '</div></label>' +
             '<label class="field"><span>تاريخ الدفع</span>' +
-              '<input class="input" type="date" name="date" value="' + C.today() + '" max="' + C.today() + '"></label>' +
+              '<input class="input" type="date" name="date" value="' + C.today() + '" max="' + C.today() + '">' +
+              '<span class="hint" id="payDateText">التاريخ: <b>' + esc(UI.longDate(C.today())) + '</b></span></label>' +
             '<label class="field"><span>ملاحظة (اختياري)</span>' +
               '<input class="input" name="note" placeholder="مثال: دفع مع أخوه"></label>' +
           '</div>' +

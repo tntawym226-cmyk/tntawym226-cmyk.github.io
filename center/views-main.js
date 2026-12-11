@@ -325,9 +325,10 @@ window.ACT = window.ACT || {};
         '<b>مفيش اشتراك لسه</b><p>لما تشترك الطالب في مجموعة، الشهور هتظهر هنا بالسعر المستحق والمدفوع.</p>' +
         '<button class="btn soft" type="button" data-act="enroll-new" data-id="' + s.id + '">' + UI.icon('plus') + ' اشترك في مجموعة</button></div>';
     } else {
-      body += '<div class="tw"><table class="t"><thead><tr>' +
-        '<th>الشهر</th><th class="hide-sm">المجموعات</th><th class="end">المستحق</th><th class="end">المدفوع</th>' +
-        '<th class="end">المتبقي</th><th class="end">الحالة</th></tr></thead><tbody>';
+      body += '<div class="tw"><table class="t stmt"><thead><tr>' +
+        '<th class="c-m">الشهر</th><th class="hide-sm">المجموعات</th>' +
+        '<th class="end c-c">المستحق</th><th class="end c-p hide-sm">المدفوع</th>' +
+        '<th class="end c-d">المتبقي</th><th class="end c-s">الحالة</th></tr></thead><tbody>';
       acc.rows.forEach(function (r) {
         var gnames = r.groups.map(function (g) {
           var gg = groupOf(g.groupId); return gg ? gg.name : '—';
@@ -337,18 +338,18 @@ window.ACT = window.ACT || {};
           : r.future ? '<span class="badge">جاي</span>'
           : '<span class="badge bad dot">غير مدفوع</span>';
         body += '<tr>' +
-          '<td><b>' + esc(C.mLabel(r.month)) + '</b></td>' +
+          '<td class="c-m"><b>' + esc(C.mLabel(r.month)) + '</b></td>' +
           '<td class="hide-sm"><span class="row-sub">' + esc(gnames) + '</span></td>' +
-          '<td class="end num">' + C.fmtP(r.chargedP) + '</td>' +
-          '<td class="end num">' + C.fmtP(r.paidP) + '</td>' +
-          '<td class="end num"' + (r.dueP > 0 ? ' style="color:var(--bad);font-weight:700"' : '') + '>' + C.fmtP(r.dueP) + '</td>' +
-          '<td class="end">' + stt + '</td>' +
+          '<td class="end num c-c">' + C.fmtP(r.chargedP) + '</td>' +
+          '<td class="end num c-p hide-sm">' + C.fmtP(r.paidP) + '</td>' +
+          '<td class="end num c-d"' + (r.dueP > 0 ? ' style="color:var(--bad);font-weight:700"' : '') + '>' + C.fmtP(r.dueP) + '</td>' +
+          '<td class="end c-s">' + stt + '</td>' +
         '</tr>';
       });
-      body += '</tbody><tfoot><tr><td>الإجمالي</td><td class="hide-sm"></td>' +
-        '<td class="end num">' + C.fmtP(acc.chargedP) + '</td>' +
-        '<td class="end num">' + C.fmtP(acc.paidP) + '</td>' +
-        '<td class="end num">' + C.fmtP(acc.arrearsP) + '</td><td></td></tr></tfoot></table></div>';
+      body += '</tbody><tfoot><tr><td class="c-m">الإجمالي</td><td class="hide-sm"></td>' +
+        '<td class="end num c-c">' + C.fmtP(acc.chargedP) + '</td>' +
+        '<td class="end num c-p hide-sm">' + C.fmtP(acc.paidP) + '</td>' +
+        '<td class="end num c-d">' + C.fmtP(acc.arrearsP) + '</td><td class="c-s"></td></tr></tfoot></table></div>';
     }
     body += '</div>';
 

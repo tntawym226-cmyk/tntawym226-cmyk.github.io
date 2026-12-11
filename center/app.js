@@ -591,6 +591,10 @@
       var again = document.getElementById('stuSearch');
       if (again) { again.focus(); again.setSelectionRange(pos, pos); }
     }
+    if (t.name === 'date' && t.form && t.form.dataset && t.form.dataset.form === 'payment') {
+      var txt = document.getElementById('payDateText');
+      if (txt) txt.innerHTML = 'التاريخ: <b>' + esc(UI.longDate(t.value)) + '</b>';
+    }
     if (t.id === 'paySearch') {
       App.ui.payTerm = t.value;
       var p2 = t.selectionStart;

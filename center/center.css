@@ -488,6 +488,16 @@ textarea.input{ height:auto; min-height:76px; padding:10px 12px; line-height:1.6
   .hide-sm{ display:none; }
 }
 @media (max-width:560px){
+  /* the statement is five columns of numbers: at phone width the paid column
+     steps out (it is the charged minus the remaining, and every payment is
+     listed just below), the rest share the card exactly */
+  table.t.stmt{ table-layout:fixed; width:100%; }
+  table.t.stmt th, table.t.stmt td{ padding:8px 6px; white-space:normal; }
+  table.t.stmt .c-m{ width:27%; }
+  table.t.stmt .c-c{ width:24%; }
+  table.t.stmt .c-d{ width:24%; }
+  table.t.stmt .c-s{ width:25%; }
+  table.t.stmt .badge{ height:auto; min-height:22px; padding:2px 5px; white-space:normal; line-height:1.35; justify-content:center; }
   .attend-row .st-seg{ flex:1 1 100%; }
   .st-seg button{ flex:1; }
   .stat-v{ font-size:1.15rem; }

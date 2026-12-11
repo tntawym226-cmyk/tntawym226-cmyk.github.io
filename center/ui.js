@@ -175,6 +175,12 @@ window.UI = (function () {
       t = setTimeout(function () { fn.apply(self, args); }, ms || 200);
     };
   }
+  // «الجمعة 11 ديسمبر 2026» — never a bare 12/11
+  function longDate(s) {
+    var d = C.parseDate(s);
+    if (isNaN(d.getTime())) return '';
+    return C.DAYS_AR[d.getDay()] + ' ' + C.fmtDate(s);
+  }
   function todayLabel() {
     var d = new Date();
     return C.DAYS_AR[d.getDay()] + '، ' + C.fmtDate(C.dateKey(d));
@@ -186,6 +192,6 @@ window.UI = (function () {
     avatar: avatar, initials: initials, hueOf: hueOf,
     money: money, num: num, time: time,
     download: download, downloadCSV: downloadCSV, printHTML: printHTML,
-    waOpen: waOpen, debounce: debounce, todayLabel: todayLabel
+    waOpen: waOpen, debounce: debounce, todayLabel: todayLabel, longDate: longDate
   };
 })();
