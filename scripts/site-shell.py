@@ -122,14 +122,6 @@ def _bi(ar, en):
     return '<span data-l="ar">%s</span><span data-l="en">%s</span>' % (ar, en)
 
 
-MARK_SM = ('<svg class="mark mark-sm" viewBox="0 0 240 240" fill="none" aria-hidden="true" focusable="false">'
-           '<g stroke="currentColor" stroke-width="1.6">'
-           '<rect x="46" y="46" width="148" height="148"/>'
-           '<rect x="46" y="46" width="148" height="148" transform="rotate(45 120 120)"/>'
-           '<circle cx="120" cy="120" r="108"/></g>'
-           '<path d="M120 110.5 L129.5 120 L120 129.5 L110.5 120 Z" fill="currentColor"/></svg>')
-
-BRAND_TILE = '<span class="brand-tile">' + MARK_SM + '</span>'
 
 ERP_URL = "https://tntawym226-cmyk.github.io/tantawe-erp/?demo=1&v=20261211"
 SHEBIN_URL = "https://tntawym226-cmyk.github.io/shebin-game/"
@@ -239,7 +231,7 @@ LANG_TOGGLE = ('<div class="lang" role="group" aria-label="Language / اللغة
 def rail_html(page, counts=None, titles=None):
     return ('<aside class="rail" id="rail">\n'
             '  <div class="rail-head">\n'
-            '    <a class="brand" href="/index.html" aria-label="TANTAWE">' + BRAND_TILE +
+            '    <a class="brand" href="/index.html" aria-label="TANTAWE">' +
             '<span class="brand-text"><span class="brand-name">TANTAWE</span>'
             '<span class="brand-role">' + _bi("محمد طنطاوي", "Mohamed Tantawe") + '</span></span></a>\n'
             '    <button class="rail-close" id="railClose" type="button" aria-label="اقفل القائمة / Close">&#215;</button>\n'
@@ -274,7 +266,7 @@ def header_html(page, titles=None):
     return ('<header class="head" id="head">\n  <div class="head-inner">\n'
             '    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" '
             'aria-controls="site-nav" aria-label="القائمة / Menu"><span></span><span></span><span></span></button>\n'
-            '    <a class="brand head-brand" href="/index.html" aria-label="TANTAWE">' + BRAND_TILE +
+            '    <a class="brand head-brand" href="/index.html" aria-label="TANTAWE">' +
             '<span class="brand-name">TANTAWE</span></a>\n    ' + crumb_html(page, titles) +
             '<span class="head-sp"></span>\n'
             '    ' + LANG_TOGGLE.replace('class="lang"', 'class="lang lang-top"') + '\n'
