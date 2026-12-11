@@ -241,7 +241,7 @@ def build(board_out=None, private_data=None, print_mode=False):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>الشركة — مين شغال على إيه | TANTAWE</title>
-<meta name="description" content="شاشة واحدة: مين شغال على إيه، وآخر حاجة خلصها، ومين مستني قرار منك.">
+<meta name="description" content="شاشة واحدة: مين شغال على إيه، وآخر حاجة خلّصها كل دور.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#FAF8F3">
 <meta name="color-scheme" content="light">
