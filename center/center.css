@@ -110,6 +110,10 @@ img,svg{ display:block; max-width:100%; }
   text-align:center; letter-spacing:.35em; font-size:1.25rem; font-family:var(--display);
   padding-inline:.35em; direction:ltr;
 }
+.phrase{ display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin:6px 0 4px; direction:rtl; }
+.phrase span{ display:flex; align-items:center; gap:6px; background:var(--surface-3); border:1px solid var(--line);
+  border-radius:10px; padding:7px 9px; font-weight:700; font-size:var(--t-md); }
+.phrase span i{ font-style:normal; font-size:10px; color:var(--muted); font-weight:600; min-width:12px; }
 .steps{ display:flex; gap:6px; justify-content:center; margin-bottom:18px; }
 .steps i{ width:26px; height:4px; border-radius:99px; background:var(--line-2); }
 .steps i.on{ background:var(--brand); }

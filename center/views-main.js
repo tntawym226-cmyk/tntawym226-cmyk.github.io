@@ -326,7 +326,7 @@ window.ACT = window.ACT || {};
         '<button class="btn soft" type="button" data-act="enroll-new" data-id="' + s.id + '">' + UI.icon('plus') + ' اشترك في مجموعة</button></div>';
     } else {
       body += '<div class="tw"><table class="t"><thead><tr>' +
-        '<th>الشهر</th><th>المجموعات</th><th class="end">المستحق</th><th class="end">المدفوع</th>' +
+        '<th>الشهر</th><th class="hide-sm">المجموعات</th><th class="end">المستحق</th><th class="end">المدفوع</th>' +
         '<th class="end">المتبقي</th><th class="end">الحالة</th></tr></thead><tbody>';
       acc.rows.forEach(function (r) {
         var gnames = r.groups.map(function (g) {
@@ -358,15 +358,15 @@ window.ACT = window.ACT || {};
     if (!enrs.length) {
       body += '<div class="empty" style="padding:22px 16px"><p>مشترك في ولا مجموعة.</p></div>';
     } else {
-      body += '<div class="tw"><table class="t"><thead><tr><th>المجموعة</th><th>من</th><th>لحد</th>' +
+      body += '<div class="tw"><table class="t"><thead><tr><th>المجموعة</th><th class="hide-sm">من</th><th class="hide-sm">لحد</th>' +
         '<th class="end">السعر/شهر</th><th class="end"></th></tr></thead><tbody>';
       enrs.forEach(function (e) {
         var g = groupOf(e.groupId);
         var active = C.enrollmentCovers(e, m);
         body += '<tr>' +
           '<td><b>' + esc(g ? g.name : '—') + '</b>' + (active ? '' : ' <span class="badge">منتهي</span>') + '</td>' +
-          '<td class="num">' + esc(C.mLabel(e.fromMonth)) + '</td>' +
-          '<td class="num">' + (e.toMonth ? esc(C.mLabel(e.toMonth)) : '<span class="muted">مفتوح</span>') + '</td>' +
+          '<td class="num hide-sm">' + esc(C.mLabel(e.fromMonth)) + '</td>' +
+          '<td class="num hide-sm">' + (e.toMonth ? esc(C.mLabel(e.toMonth)) : '<span class="muted">مفتوح</span>') + '</td>' +
           '<td class="end num">' + C.fmtP(C.priceFor(e, m)) + '</td>' +
           '<td class="end"><button class="btn ghost icon sm" type="button" data-act="enroll-menu" data-id="' + e.id + '" aria-label="خيارات">' + UI.icon('dots') + '</button></td>' +
         '</tr>';

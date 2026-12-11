@@ -336,10 +336,15 @@ window.ACT = window.ACT || {};
             '<label class="field"><span>كود جديد</span><input class="input code-in" type="password" name="new1" inputmode="numeric" placeholder="••••"></label>' +
             '<label class="field"><span>تأكيد الكود</span><input class="input code-in" type="password" name="new2" inputmode="numeric" placeholder="••••"></label>' +
           '</div>' +
-          '<p class="hint" style="margin-bottom:12px">الكود ده بيتطلب كل ما تفتح البرنامج. لو نسيته مفيش طريقة تسترجع البيانات، فالاحتياطي تحت مهم.</p>' +
+          '<p class="hint" style="margin-bottom:12px">الكود ده بيتطلب كل ما تفتح البرنامج. وهو باب مش تشفير: البيانات على الجهاز ده زي ما هي، وأي حد يعرف يفتح أدوات المتصفح على الجهاز يقدر يقراها.</p>' +
           '<button class="btn" type="submit">تغيير الكود</button>' +
         '</form>' +
         '<div style="border-top:1px solid var(--line);margin-top:16px;padding-top:14px">' +
+          '<div class="row" style="padding:0 0 12px;border:0">' +
+            '<div class="row-main"><b>كود الاسترجاع</b>' +
+            '<span class="row-sub">' + (set.recoveryHash ? 'متسجل ✓ — لو نسيت الكود هتحتاج الكلمات الـ١٢' : 'مش متسجل — مفيش طريقة ترجع لو نسيت الكود') + '</span></div>' +
+            '<div class="row-end"><button class="btn sm ' + (set.recoveryHash ? '' : 'primary') + '" type="button" data-act="recovery-new">' +
+              (set.recoveryHash ? 'كود جديد' : 'اعمل كود') + '</button></div></div>' +
           '<label class="field"><span>القفل التلقائي</span>' +
             '<select class="select" data-act="lockmin">' +
               [[0, 'مقفولش'], [5, 'بعد 5 دقايق'], [15, 'بعد ربع ساعة'], [30, 'بعد نص ساعة'], [60, 'بعد ساعة']].map(function (o) {
@@ -354,7 +359,8 @@ window.ACT = window.ACT || {};
       '</div></div>' +
 
       '<div class="card"><div class="card-head"><h3>النسخ الاحتياطي</h3></div><div class="card-body">' +
-        '<p class="card-sub" style="margin-bottom:12px">البيانات محفوظة على الجهاز ده بس. نزّل نسخة كل فترة، وخصوصًا قبل أي تحديث للمتصفح أو تغيير موبايل.</p>' +
+        '<p class="card-sub" style="margin-bottom:12px">البيانات محفوظة على الجهاز ده بس، ومفيش سيرفر بيحتفظ بنسخة. الملف اللي بتنزله من هنا هو أمانك الحقيقي: نزّله كل أسبوع، وقبل أي تحديث للمتصفح أو تغيير موبايل.</p>' +
+        (set.lastBackupAt ? '<p class="row-sub" style="margin-bottom:10px">آخر نسخة نزلت: ' + esc(C.fmtDate(set.lastBackupAt.slice(0, 10))) + '</p>' : '<p class="row-sub" style="margin-bottom:10px">لسه مفيش نسخة نزلت من الجهاز ده.</p>') +
         '<div class="btn-row" style="margin-bottom:14px">' +
           '<button class="btn primary" type="button" data-act="backup-export">' + UI.icon('down') + ' نزّل نسخة</button>' +
           '<button class="btn" type="button" data-act="backup-import">' + UI.icon('up') + ' استرجع من ملف</button>' +
@@ -481,6 +487,8 @@ window.ACT = window.ACT || {};
     var st = S();
     var name = 'madar-backup-' + C.today() + '.json';
     UI.download(name, JSON.stringify(st, null, 1), 'application/json');
+    st.settings.lastBackupAt = new Date().toISOString();
+    window.App.save();
     UI.toast('نزلت النسخة: ' + name, { kind: 'ok', ms: 5000 });
   };
 
@@ -513,6 +521,36 @@ window.ACT = window.ACT || {};
       r.readAsText(f);
     });
     inp.click();
+  };
+
+  window.ACT['recovery-new'] = function () {
+    UI.confirm({
+      title: 'كود استرجاع جديد',
+      body: 'هنطلع ١٢ كلمة جديدة وتكتبهم على ورق. الكلمات القديمة هتبطل تشتغل.',
+      ok: 'اطلع الكلمات'
+    }).then(function (yes) {
+      if (!yes) return;
+      var words = window.App.makePhrase();
+      UI.modal({
+        title: 'كود الاسترجاع',
+        slim: true,
+        body: '<p class="card-sub" style="margin-bottom:10px">اكتبهم على ورق دلوقتي. هيظهروا مرة واحدة بس.</p>' +
+          '<div class="phrase">' + words.map(function (w, i) {
+            return '<span><i>' + (i + 1) + '</i>' + esc(w) + '</span>';
+          }).join('') + '</div>',
+        foot: '<button class="btn primary" type="button" data-act="recovery-save">كتبتهم</button>'
+      });
+      window._newWords = words;
+    });
+  };
+  window.ACT['recovery-save'] = function () {
+    var words = window._newWords;
+    if (!words) return;
+    window.App.setRecovery(words).then(function () {
+      window._newWords = null;
+      UI.closeModal();
+      window.App.commit('اتسجل كود استرجاع جديد');
+    });
   };
 
   window.ACT['wipe'] = function () {

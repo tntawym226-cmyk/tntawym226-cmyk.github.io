@@ -135,6 +135,67 @@
     });
   };
 
+  /* ============================================================
+     the recovery phrase
+     Twelve words, shown once at setup. They are not a password for
+     the program: they are the only way back in if the code is lost.
+     ============================================================ */
+  var WORDS = ('بيت باب شمس قمر نجم بحر جبل شجر ورد عسل لبن خبز ملح سكر شاي قلم ' +
+    'كتاب ورق حبر مكتب كرسي طاولة شباك سلم مفتاح ساعة مرايا سرير بطانية وسادة سجادة ستارة ' +
+    'حصان قطة كلب عصفور سمكة نحلة فراشة نملة جمل بطة ديك خروف بقرة أسد فيل غزال ' +
+    'تفاح موز عنب تين رمان برتقال ليمون فراولة بطيخ خيار طماطم بصل ثوم جزر بامية ملوخية ' +
+    'قمح أرز شوفان عدس فول زيت سمن جبن بيض لحم دجاج سمك فلفل كمون قرفة زعتر ' +
+    'مدرسة مدرس طالب درس واجب امتحان درجة فصل سبورة حصة ملعب كورة هدف ميدان جري سباق ' +
+    'طريق شارع عربية أتوبيس قطر طيارة سفينة دراجة محطة تذكرة شنطة صندوق زجاجة كوب طبق ملعقة ' +
+    'مطر شمسية سحاب ريح ثلج نار ماء تراب رمل حجر حديد خشب ذهب فضة قزاز قماش').split(/\s+/);
+
+  function randInt(n) {
+    var a = new Uint32Array(1);
+    if (window.crypto && crypto.getRandomValues) { crypto.getRandomValues(a); return a[0] % n; }
+    return Math.floor(Math.random() * n);
+  }
+
+  function makePhrase() {
+    var out = [];
+    for (var i = 0; i < 12; i++) out.push(WORDS[randInt(WORDS.length)]);
+    return out;
+  }
+
+  // people type what they wrote: fix the small differences that do not change the word
+  function normWord(w) {
+    return String(w || '')
+      .replace(/[\u064B-\u0652\u0670]/g, '')
+      .replace(/[أإآٱ]/g, 'ا')
+      .replace(/ى/g, 'ي')
+      .replace(/ة/g, 'ه')
+      .replace(/\u0640/g, '')
+      .replace(/[^\u0621-\u064A]/g, '')
+      .trim();
+  }
+  function normPhrase(txt) {
+    return String(txt || '').split(/[\s,،]+/).map(normWord).filter(Boolean).join(' ');
+  }
+
+  App.makePhrase = makePhrase;
+  App.normPhrase = normPhrase;
+
+  App.setRecovery = function (words) {
+    var salt = randHex(16);
+    return hashCode(normPhrase(words.join(' ')), salt).then(function (h) {
+      App.S.settings.recoveryHash = h;
+      App.S.settings.recoverySalt = salt;
+      save();
+    });
+  };
+
+  App.checkRecovery = function (text) {
+    var s = App.S.settings;
+    if (!s.recoveryHash) return Promise.resolve(false);
+    var n = normPhrase(text);
+    if (n.split(' ').length !== 12) return Promise.resolve(false);
+    return hashCode(n, s.recoverySalt).then(function (h) { return h === s.recoveryHash; });
+  };
+
   function unlock() {
     try { sessionStorage.setItem(UNLOCK, '1'); } catch (e) { /* private mode */ }
   }
@@ -190,19 +251,26 @@
         'autocomplete="off" maxlength="12" placeholder="••••" aria-label="كود الدخول"></label>' +
       '<button class="btn primary block" type="submit">دخول</button>' +
       '<div class="gate-err" id="gateErr" role="alert"></div>' +
-      '<div class="gate-foot">البيانات على الجهاز ده بس. الكود بيمنع أي حد يفتح البرنامج من غير إذنك.</div>';
+      '<div class="gate-foot">الكود ده باب، مش تشفير: البيانات على الجهاز ده زي ما هي. ' +
+        '<a href="#" data-act="gate-recover">نسيت الكود؟</a></div>';
+  }
+
+  var pending = { words: null, ask: [] };
+
+  function gateCard(inner) {
+    var form = document.getElementById('gateForm');
+    form.innerHTML = inner;
+    return form;
   }
 
   function showSetup() {
     document.getElementById('boot').hidden = true;
     var gate = document.getElementById('gate');
     gate.hidden = false;
-    var form = document.getElementById('gateForm');
-    form.dataset.mode = 'setup';
-    form.innerHTML =
+    var form = gateCard(
       '<div class="gate-mark"><svg><use href="#i-spark"/></svg></div>' +
       '<h1>أهلاً بيك في مدار</h1>' +
-      '<p>خطوتين ونبدأ: اسم السنتر، وكود يفتح البرنامج.</p>' +
+      '<p>ثلاث خطوات ونبدأ: اسم السنتر، كود يفتح البرنامج، وكود استرجاع.</p>' +
       '<div class="field" style="text-align:right"><label for="suName">اسم السنتر</label>' +
         '<input class="input" id="suName" placeholder="مثال: سنتر النور" maxlength="60" required></div>' +
       '<div class="field" style="text-align:right"><label for="suPhone">تليفون السنتر (اختياري)</label>' +
@@ -215,13 +283,94 @@
       '</div>' +
       '<button class="btn primary block" type="submit" style="height:48px">ابدأ</button>' +
       '<div class="gate-err" id="gateErr" role="alert"></div>' +
-      '<div class="gate-foot">الكود من 4 لـ 12 رقم، وهيتطلب كل ما تفتح البرنامج. البيانات بتتخزن على الجهاز ده ومش بتطلع على أي سيرفر.</div>';
-
+      '<div class="gate-foot">الكود من 4 لـ 12 رقم. وهو باب للبرنامج، مش تشفير: البيانات بتتخزن على الجهاز ده زي ما هي، واللي يقعد على الجهاز ويعرف يفتح أدوات المتصفح يقدر يقراها. النسخة الاحتياطية هي اللي بتحميك من ضياع الشغل.</div>');
+    form.dataset.mode = 'setup';
     setTimeout(function () {
       var i = document.getElementById('suName');
       if (i) i.focus();
     }, 80);
   }
+
+  function showPhraseStep() {
+    var gate = document.getElementById('gate');
+    gate.hidden = false;
+    var words = pending.words;
+    var form = gateCard(
+      '<div class="gate-mark"><svg><use href="#i-lock"/></svg></div>' +
+      '<h1>كود الاسترجاع</h1>' +
+      '<p>دول ١٢ كلمة. اكتبهم على ورق دلوقتي، وهيبانوا لك مرة واحدة بس.</p>' +
+      '<div class="phrase">' + words.map(function (w, i) {
+        return '<span><i>' + (i + 1) + '</i>' + esc(w) + '</span>';
+      }).join('') + '</div>' +
+      '<label class="check" style="justify-content:center;margin:14px 0 6px">' +
+        '<input type="checkbox" id="phWrote"><span>كتبتهم في مكان أمين</span></label>' +
+      '<button class="btn primary block" type="button" data-act="phrase-next" style="height:48px">التالي</button>' +
+      '<div class="gate-err" id="gateErr" role="alert"></div>' +
+      '<div class="gate-foot">لو نسيت كود الدخول، الكلمات دي هي الطريقة الوحيدة ترجع لبياناتك. مفيش حد يقدر يجيبهم لك غيرك.</div>');
+    form.dataset.mode = 'phrase';
+  }
+
+  function showPhraseCheck() {
+    var words = pending.words;
+    var form = gateCard(
+      '<div class="gate-mark"><svg><use href="#i-check2"/></svg></div>' +
+      '<h1>نتأكد إنك كتبتهم</h1>' +
+      '<p>اكتب الكلمات اللي طلبناها من الورقة.</p>' +
+      pending.ask.map(function (pos) {
+        return '<div class="field" style="text-align:right"><label for="ph' + pos + '">الكلمة رقم ' + (pos + 1) + '</label>' +
+          '<input class="input" id="ph' + pos + '" data-pos="' + pos + '" autocomplete="off" spellcheck="false"></div>';
+      }).join('') +
+      '<button class="btn primary block" type="submit" style="height:48px">تأكيد وابدأ</button>' +
+      '<div class="gate-err" id="gateErr" role="alert"></div>' +
+      '<div class="gate-foot">لو مش عارف الكلمة، ارجع للورقة. مفيش طريقة تخطي الخطوة دي.</div>');
+    form.dataset.mode = 'phrase-check';
+    setTimeout(function () {
+      var i = document.querySelector('[data-pos]');
+      if (i) i.focus();
+    }, 80);
+  }
+
+  function showRecover() {
+    var gate = document.getElementById('gate');
+    gate.hidden = false;
+    var form = gateCard(
+      '<div class="gate-mark"><svg><use href="#i-lock"/></svg></div>' +
+      '<h1>استرجاع</h1>' +
+      '<p>اكتب الـ١٢ كلمة اللي كتبتهم وقت التأسيس، وبعدها تحط كود جديد.</p>' +
+      '<label class="field" style="text-align:right"><span>الكلمات الـ١٢</span>' +
+        '<textarea class="input" id="rcWords" rows="3" placeholder="الكلمات بالترتيب، بينهم مسافة" style="height:auto;min-height:76px"></textarea></label>' +
+      '<div class="form-2">' +
+        '<div class="field" style="text-align:right"><label for="rcCode">كود جديد</label>' +
+          '<input class="input code-in" id="rcCode" type="password" inputmode="numeric" maxlength="12" placeholder="••••"></div>' +
+        '<div class="field" style="text-align:right"><label for="rcCode2">تأكيد الكود</label>' +
+          '<input class="input code-in" id="rcCode2" type="password" inputmode="numeric" maxlength="12" placeholder="••••"></div>' +
+      '</div>' +
+      '<button class="btn primary block" type="submit" style="height:48px">استرجع وادخل</button>' +
+      '<div class="gate-err" id="gateErr" role="alert"></div>' +
+      '<div class="gate-foot"><a href="#" data-act="gate-back">رجوع للكود</a></div>');
+    form.dataset.mode = 'recover';
+    setTimeout(function () {
+      var i = document.getElementById('rcWords');
+      if (i) i.focus();
+    }, 80);
+  }
+
+  window.ACT['gate-back'] = function (e) { showGate(); };
+  window.ACT['gate-recover'] = function () { showRecover(); };
+  window.ACT['phrase-next'] = function () {
+    var box = document.getElementById('phWrote');
+    var err = document.getElementById('gateErr');
+    if (!box || !box.checked) { err.textContent = 'علّم إنك كتبتهم الأول'; return; }
+    pending.ask = [];
+    var pool = [];
+    for (var i = 0; i < 12; i++) pool.push(i);
+    while (pending.ask.length < 4) {
+      var k = randInt(pool.length);
+      pending.ask.push(pool.splice(k, 1)[0]);
+    }
+    pending.ask.sort(function (a, b) { return a - b; });
+    showPhraseCheck();
+  };
 
   /* one handler for both states of the gate form: first run, then unlock */
   window.ACT['form:gate'] = function (form) {
@@ -240,12 +389,45 @@
       App.S.settings.centerName = name;
       App.S.settings.phone = phone;
       App.setCode(c1).then(function () {
+        pending.words = makePhrase();
         save();
+        showPhraseStep();
+      });
+      return;
+    }
+
+    if (mode === 'phrase-check') {
+      var bad = false;
+      pending.ask.forEach(function (pos) {
+        var el = document.querySelector('[data-pos="' + pos + '"]');
+        if (!el || normWord(el.value) !== normWord(pending.words[pos])) bad = true;
+      });
+      if (bad) { err.textContent = 'كلمة أو أكتر مش مطابقة. راجع الورقة.'; return; }
+      App.setRecovery(pending.words).then(function () {
+        pending.words = null;
         unlock();
         startApp();
         setTimeout(function () {
-          UI.toast('تمام يا ' + name + ' — ابدأ بمجموعة، وبعدها الطلاب.', { kind: 'ok', ms: 6000 });
+          UI.toast('تمام. كود الاسترجاع متسجل — لو نسيت الكود هتحتاجه.', { kind: 'ok', ms: 7000 });
         }, 300);
+      });
+      return;
+    }
+
+    if (mode === 'recover') {
+      var words = (document.getElementById('rcWords').value || '').trim();
+      var n1 = (document.getElementById('rcCode').value || '').trim();
+      var n2 = (document.getElementById('rcCode2').value || '').trim();
+      if (normPhrase(words).split(' ').length !== 12) { err.textContent = 'لازم ١٢ كلمة بالترتيب'; return; }
+      if (!/^\d{4,12}$/.test(n1)) { err.textContent = 'الكود الجديد من 4 لـ 12 رقم'; return; }
+      if (n1 !== n2) { err.textContent = 'الكود والتأكيد مش زي بعض'; return; }
+      App.checkRecovery(words).then(function (okv) {
+        if (!okv) { err.textContent = 'الكلمات مش مطابقة. جرّب تاني بالترتيب الصح.'; return; }
+        return App.setCode(n1).then(function () {
+          unlock();
+          startApp();
+          UI.toast('اتغير الكود ودخلت. غيّر النسخة الاحتياطية لو مش متأكد منها.', { kind: 'ok', ms: 7000 });
+        });
       });
       return;
     }
