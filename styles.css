@@ -27,8 +27,8 @@
   /* type scale: eight steps, one per role, nothing in between */
   --fs-2xs:.72rem;
   --fs-xs:.8rem;
-  --fs-sm:.9rem;
-  --fs-base:1rem;
+  --fs-sm:.94rem;
+  --fs-base:1.03rem;
   --fs-lg:1.08rem;
   --fs-xl:clamp(1.15rem,1.9vw,1.4rem);
   --fs-2xl:clamp(1.45rem,2.6vw,1.95rem);
@@ -457,7 +457,7 @@ html[dir="ltr"] .card-mark, html[dir="ltr"] .card-logo { transform: translate(-5
 .card-body { display: flex; flex-direction: column; gap: 6px; padding: var(--s-3); flex: 1; }
 .card-title { font-size: var(--fs-lg); font-weight: 700; color: #fff; }
 .card-sub { font-size: var(--fs-2xs); font-weight: 700; color: var(--accent); letter-spacing: .04em; }
-.card-desc { font-size: var(--fs-sm); color: var(--ink-soft); line-height: 1.8; }
+.card-desc { font-size: var(--fs-sm); color: var(--ink-soft); line-height: 1.85; }
 .card-meta { font-size: var(--fs-xs); color: var(--muted); font-weight: 700; }
 .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: var(--s-1); }
 .card-tags span {
@@ -845,7 +845,8 @@ html.reveal-all .reveal, html:not(.js) .reveal { opacity: 1 !important; transfor
   .rail-close { display: none; }
   .cards { grid-template-columns: repeat(3, 1fr); }
   .hero { padding-block: var(--s-5) var(--s-4); }
-  .hero-grid { grid-template-columns: 1.15fr .85fr; gap: var(--s-5); }
+  .hero-grid { grid-template-columns: 1fr; }
+  .hero-text { max-width: 46ch; }
   .hero-mark { display: block; position: relative; inset: auto; width: 100%; opacity: .9; }
   .art-list { grid-template-columns: 1fr 1fr; }
   .feature { grid-template-columns: 300px 1fr; gap: var(--s-5); padding: var(--s-5); }
