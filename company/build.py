@@ -225,7 +225,7 @@ def build(board_out=None, private_data=None, print_mode=False):
                   '<b>مفيش حركة</b> عليه من فترة ولسه ما خلصش · '
                   '<b>واقف</b> الشغل واقف دلوقتي')
     sub = "مين شغال على إيه، وآخر حاجة خلّصها"
-    asks_count = len(waiting)
+    asks_count = len(asks_data)  # count the asks themselves, not the waiting roles
     asks_block = ""
     if asks:
         asks_block = (
