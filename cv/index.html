@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>سيرة ذاتية PDF بالعربي والإنجليزي — TANTAWE</title>
+<meta name="description" content="اعمل سيرة ذاتية بالعربي أو الإنجليزي من نفس البيانات، بثلاثة قوالب هادية، ومعاينة مطابقة للورقة المطبوعة، ونزّل PDF نضيف من غير علامة مائية ولا حساب.">
+<link rel="canonical" href="https://tantawe.pages.dev/cv/">
+<link rel="alternate" hreflang="ar" href="https://tantawe.pages.dev/cv/">
+<link rel="alternate" hreflang="en" href="https://tantawe.pages.dev/cv/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://tantawe.pages.dev/cv/">
+<meta name="author" content="Mohamed Tantawe">
+<meta name="theme-color" content="#050b14">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TANTAWE">
+<meta property="og:title" content="سيرة ذاتية PDF بالعربي والإنجليزي — TANTAWE">
+<meta property="og:description" content="سيرة ذاتية عربية أو إنجليزية من نفس البيانات، ثلاثة قوالب، معاينة مطابقة للطباعة، وPDF من غير علامة مائية.">
+<meta property="og:url" content="https://tantawe.pages.dev/cv/">
+<meta property="og:locale" content="ar_EG">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/alexandria-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/cv/cv.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="/index.html" aria-label="TANTAWE">
+      <svg class="mark" viewBox="0 0 240 240" fill="none" aria-hidden="true" focusable="false">
+        <g stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke">
+          <rect x="46" y="46" width="148" height="148"/>
+          <rect x="46" y="46" width="148" height="148" transform="rotate(45 120 120)"/>
+          <circle cx="120" cy="120" r="108"/>
+        </g>
+        <path d="M120 110.5 L129.5 120 L120 129.5 L110.5 120 Z" fill="currentColor"/>
+      </svg>
+      <span class="brand-txt"><b>TANTAWE</b><i data-t="appName">السيرة الذاتية</i></span>
+    </a>
+    <p class="bar-hint" data-t="barHint">بتتحفظ في المتصفح بتاعك · من غير حساب</p>
+    <div class="bar-act">
+      <button class="btn ghost" type="button" data-do="lang" id="langBtn">EN</button>
+      <button class="btn primary" type="button" data-do="print">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11"/><path d="M7.6 10.4 12 14.8l4.4-4.4"/><path d="M4.5 17.5v2.2h15v-2.2"/></svg>
+        <span data-t="savePdf">حفظ PDF</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="app" id="app">
+  <section class="ed" id="ed" aria-label="بيانات السيرة الذاتية">
+    <div class="ed-in" id="edIn"></div>
+  </section>
+
+  <section class="vw" id="vw" aria-label="المعاينة">
+    <div class="vw-bar">
+      <div class="vw-tabs" role="tablist">
+        <button class="vtab" type="button" data-do="tab-edit" role="tab" aria-selected="false"><span data-t="tabEdit">تعديل</span></button>
+        <button class="vtab is-on" type="button" data-do="tab-view" role="tab" aria-selected="true"><span data-t="tabView">معاينة</span></button>
+      </div>
+      <p class="vw-pages" id="pagesInfo"></p>
+      <div class="zoom">
+        <button type="button" data-do="zoom-out" aria-label="تصغير">−</button>
+        <button type="button" class="zoom-fit" data-do="zoom-fit" id="zoomFit" data-t="fit">ملاءمة</button>
+        <button type="button" data-do="zoom-in" aria-label="تكبير">+</button>
+      </div>
+    </div>
+    <div class="stage" id="stage">
+      <div class="paper-fit" id="fit"><div class="paper-wrap" id="wrap"></div></div>
+    </div>
+  </section>
+</main>
+
+<div class="dock">
+  <button class="dock-tab" type="button" data-do="tab-edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M13.5 5.5 18.5 10.5"/></svg><span data-t="tabEdit">تعديل</span></button>
+  <button class="dock-tab is-on" type="button" data-do="tab-view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-3-1.8-3 1.8-3-1.8-3 1.8z"/><path d="M9 8.5h6M9 12.5h6"/></svg><span data-t="tabView">معاينة</span></button>
+  <button class="dock-go" type="button" data-do="print"><span data-t="savePdf">حفظ PDF</span></button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript><div class="nojs">الصفحة دي بتشتغل بالجافاسكريبت. فعّله عشان تقدر تكتب وتنزّل الـ PDF.</div></noscript>
+
+<script src="/cv/cv.js"></script>
+</body>
+</html>
