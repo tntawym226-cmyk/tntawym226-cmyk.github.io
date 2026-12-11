@@ -432,6 +432,17 @@ def latest_cards(articles, n=6):
     return "".join(out)
 
 
+def tools_count():
+    """How many tools the site lists, read from the same list the tools index and
+    the rail are built from, so the hero number cannot drift from them."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "site_shell", os.path.join(ROOT, "scripts", "site-shell.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return len(mod.TOOLS)
+
+
 def patch_counts(page, counts):
     src = read(page)
     def sub(m):
@@ -657,7 +668,7 @@ def main():
     cats = {}
     for a in articles:
         cats[a.get("category")] = cats.get(a.get("category"), 0) + 1
-    patch_counts("index.html", {"games": len(games), "tools": 15, "articles": len(articles)})
+    patch_counts("index.html", {"games": len(games), "tools": tools_count(), "articles": len(articles)})
     patch_counts("articles.html", {"articles": len(articles), "news": cats.get("news", 0),
                                    "sport": cats.get("sport", 0), "world": cats.get("world", 0)})
 

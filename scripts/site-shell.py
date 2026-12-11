@@ -40,6 +40,10 @@ TOOLS = [
      "ar": "فاتورة وعرض سعر PDF", "en": "Invoice & quote PDF",
      "d_ar": "فاتورة أو عرض سعر بالعربي أو الإنجليزي، بثلاثة قوالب وضريبة ومبلغ بالحروف، وتنزيل PDF جاهز للطباعة.",
      "d_en": "An invoice or quotation in Arabic or English, three templates, tax and amount in words, print-ready PDF."},
+    {"slug": "cv", "cat": "money", "path": "cv/",
+     "ar": "سيرة ذاتية PDF", "en": "CV builder",
+     "d_ar": "سيرة ذاتية بالعربي أو بالإنجليزي من نفس البيانات، ثلاثة قوالب، ومعاينة مطابقة للورقة المطبوعة، وPDF من غير علامة مائية.",
+     "d_en": "One CV in Arabic and one in English from the same data, three templates, a preview that matches the printed page, no watermark."},
     {"slug": "tools-loan", "cat": "money",
      "ar": "حاسبة الأقساط والقروض", "en": "Instalments & loan",
      "d_ar": "القسط الشهري وإجمالي الفوايد، بالفايدة المتناقصة أو الثابتة، قبل ما توقّع أي عقد.",
@@ -143,6 +147,8 @@ IC = {
     "software": '<rect x="3" y="4.5" width="18" height="13" rx="2.5"/><path d="M8 20.5h8M12 17.5v3"/>',
     "erp": '<path d="M4 20V9.5L12 4l8 5.5V20"/><path d="M9.5 20v-6h5v6"/>',
     "invoice": '<path d="M6 3.5h12v17l-3-1.8-3 1.8-3-1.8-3 1.8z"/><path d="M9 8.5h6M9 12.5h6"/>',
+    "cv": ('<path d="M6 3.5h12v17H6z"/><circle cx="12" cy="9.2" r="2.2"/>'
+           '<path d="M8.6 16.6a3.6 3.6 0 0 1 6.8 0"/>'),
     "company": ('<circle cx="9.5" cy="9" r="3.2"/><path d="M3.8 19.5a5.7 5.7 0 0 1 11.4 0"/>'
                 '<path d="M16.6 7.6a3 3 0 0 1 0 5.6M18.4 19.5a5.4 5.4 0 0 0-2.2-4.3"/>'),
     "about": '<circle cx="12" cy="8" r="3.4"/><path d="M5.2 20a6.8 6.8 0 0 1 13.6 0"/>',
@@ -226,6 +232,7 @@ def nav_for(page, counts=None, titles=None):
             + item("/software.html", "software", "البرامج", "Software", "software")
             + item(ERP_URL, None, "TANTAWE ERP", "TANTAWE ERP", "erp", ext=True)
             + item("/invoice/", None, "الفاتورة", "Invoice", "invoice")
+            + item("/cv/", None, "السيرة الذاتية", "CV", "cv")
             + item("/company/", "company", "الشركة", "Company", "company")
             + '<p class="nav-sec">%s</p>' % _bi("الموقع", "Site")
             + item("/about.html", "about", "عني", "About", "about")
