@@ -149,8 +149,6 @@ IC = {
     "invoice": '<path d="M6 3.5h12v17l-3-1.8-3 1.8-3-1.8-3 1.8z"/><path d="M9 8.5h6M9 12.5h6"/>',
     "cv": ('<path d="M6 3.5h12v17H6z"/><circle cx="12" cy="9.2" r="2.2"/>'
            '<path d="M8.6 16.6a3.6 3.6 0 0 1 6.8 0"/>'),
-    "company": ('<circle cx="9.5" cy="9" r="3.2"/><path d="M3.8 19.5a5.7 5.7 0 0 1 11.4 0"/>'
-                '<path d="M16.6 7.6a3 3 0 0 1 0 5.6M18.4 19.5a5.4 5.4 0 0 0-2.2-4.3"/>'),
     "about": '<circle cx="12" cy="8" r="3.4"/><path d="M5.2 20a6.8 6.8 0 0 1 13.6 0"/>',
 }
 
@@ -160,11 +158,8 @@ def ic(name):
             'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[name] + '</svg>')
 
 
-COMPANY = "company/index.html"
-
 SECTION = {
     "home": ("/index.html", "الرئيسية", "Home"),
-    "company": ("/company/", "الشركة", "Company"),
     "games": ("/games.html", "الألعاب", "Games"),
     "tools": ("/tools.html", "الأدوات", "Tools"),
     "articles": ("/articles.html", "المقالات", "Articles"),
@@ -187,8 +182,6 @@ def section_for(page):
         return "software"
     if page == "about.html":
         return "about"
-    if page == COMPANY:
-        return "company"
     return ""
 
 
@@ -233,7 +226,6 @@ def nav_for(page, counts=None, titles=None):
             + item(ERP_URL, None, "TANTAWE ERP", "TANTAWE ERP", "erp", ext=True)
             + item("/invoice/", None, "الفاتورة", "Invoice", "invoice")
             + item("/cv/", None, "السيرة الذاتية", "CV", "cv")
-            + item("/company/", "company", "الشركة", "Company", "company")
             + '<p class="nav-sec">%s</p>' % _bi("الموقع", "Site")
             + item("/about.html", "about", "عني", "About", "about")
             + '</nav>')
@@ -405,65 +397,6 @@ def add_ads(s, mode=None):
 # --------------------------------------------------------------------------- #
 # the shell, applied to every page
 # --------------------------------------------------------------------------- #
-COMPANY_SKIN = """
-<!-- company-skin -->
-<link rel="stylesheet" href="/styles.css">
-<style>
-/* the company screen keeps its own layout and its own data; these are the
-   site's colours and type on top of it, so the page belongs to the site
-   instead of sitting next to it. */
-:root{--card:rgba(255,255,255,.055);--accent-2:#2f7fe0;--accent-wash:rgba(77,155,255,.10);--ok:#4ddb9a}
-body{font-family:var(--body);font-size:var(--fs-base);padding:0 0 var(--s-5)}
-body .wrap{max-width:620px;margin-inline:auto;padding-inline:var(--gutter)}
-body .asks{background:linear-gradient(180deg,rgba(77,155,255,.16),rgba(77,155,255,.06));
-  border:1px solid rgba(77,155,255,.30);color:var(--ink);box-shadow:none}
-body .asks h2{color:#fff}
-body .asks .count{background:rgba(255,255,255,.14);color:#fff}
-body .ask{border-top-color:rgba(255,255,255,.10)}
-body .ask-who{opacity:1;color:var(--muted)}
-body .ask-why{opacity:1;color:var(--ink-soft)}
-body .live{background:rgba(255,255,255,.06);color:var(--ink-soft);border-color:var(--line)}
-body .st-done .pill,body .st-idle .pill{background:rgba(255,255,255,.07);color:var(--ink-soft);border-color:var(--line)}
-body .st-waiting{background:rgba(77,155,255,.08);border-color:rgba(77,155,255,.35)}
-body .st-waiting .pill{background:var(--accent);color:#04182e;border-color:var(--accent)}
-body .st-working .pill{background:rgba(77,155,255,.16);color:#cfe4ff;border-color:rgba(77,155,255,.32)}
-body .card .head{background:none;border:0;height:auto;position:static}
-body .legend{color:var(--muted)}
-body .legend b{color:var(--ink-soft)}
-body .foot{border-top:1px solid var(--line);margin-top:var(--s-4);padding-top:var(--s-3);
-  display:flex;justify-content:space-between;gap:12px;font-size:var(--fs-xs);color:var(--muted);background:none}
-body .foot a{color:var(--accent);font-weight:700}
-</style>
-<!-- /company-skin -->
-"""
-
-
-def prep_company():
-    """company/index.html is written by company/build.py from company/data.json.
-    This runs after it: the page keeps its own markup and data, and gets the
-    site's stylesheet, colours and fonts, then the shell is wrapped around it
-    by the same code that wraps every other page."""
-    path = os.path.join(ROOT, COMPANY)
-    if not os.path.exists(path):
-        return False
-    s = read(COMPANY)
-    before = s
-    if '<main id="main"' not in s:
-        s = s.replace("<main class=\"wrap\">", '<main id="main" class="wrap">', 1)
-    if "<!-- company-skin -->" in s:
-        s = re.sub(r'<!-- company-skin -->.*?<!-- /company-skin -->', '', s, count=1, flags=re.S)
-    # the stylesheet link lives inside the block above, so it is replaced with it.
-    # Older runs appended it on its own; drop every copy before adding one back,
-    # so the page carries exactly one however many times this has run.
-    s = s.replace('<link rel="stylesheet" href="/styles.css">\n', "")
-    s = s.replace('<link rel="stylesheet" href="/styles.css">', "")
-    s = s.replace("</head>", COMPANY_SKIN + "</head>", 1)
-    if "/app.js" not in s:
-        s = s.replace("</body>", '<script src="/app.js" defer></script>\n</body>', 1)
-    if s != before:
-        write(COMPANY, s)
-    return True
-
 
 def rewrite_shell(articles):
     """Put every page inside the one shell: rail, top bar, footer."""
@@ -477,8 +410,6 @@ def rewrite_shell(articles):
     for a in articles:
         titles[page_name(a["id"])] = a["title"].get("ar") or a["title"].get("en") or ""
     pages = sorted(f for f in os.listdir(ROOT) if f.endswith(".html"))
-    if prep_company():
-        pages.append(COMPANY)
     changed = []
     for p in pages:
         s = read(p)
