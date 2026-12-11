@@ -22,6 +22,7 @@ STATUS = {
     "working": "شغال",
     "done": "خلص",
     "waiting": "مستني ردك",
+    "quiet": "مفيش حركة",
     "idle": "واقف",
 }
 
@@ -32,27 +33,38 @@ WORDS = {0: "مفيش", 1: "واحد", 2: "اتنين", 3: "تلاتة", 4: "أ�
 def summary_line(roles):
     """One line under the refresh time: what the counts mean in his terms.
 
-    A page that shows nobody working without saying why reads as a company that
+    Every state is counted on its own, because they mean different things. A
+    page that shows nobody working without saying why reads as a company that
     stopped, so the zero case explains itself.
     """
     n = {k: sum(1 for r in roles if r["status"] == k)
-         for k in ("working", "done", "waiting", "idle")}
-    w = n["working"]
+         for k in ("working", "done", "waiting", "quiet", "idle")}
+    w, d, k, q, b = n["working"], n["done"], n["waiting"], n["quiet"], n["idle"]
 
-    def waiting_phrase(k):
-        if k == 0:
-            return "ومحدش مستني منك حاجة"
-        if k == 1:
-            return "وواحد مستنيك"
-        return "و%s مستنيينك" % WORDS.get(k, k)
+    phrases = []
+    if w:
+        phrases.append("%s شغال" % WORDS.get(w, w))
+    if d:
+        phrases.append("%s خلّصوا اللي عليهم" % WORDS.get(d, d))
+    if q:
+        phrases.append("واحد مفيش حركة عليه" if q == 1
+                       else "%s مفيش حركة عليهم" % WORDS.get(q, q))
+    if k:
+        phrases.append("واحد مستنيك" if k == 1
+                       else "%s مستنيينك" % WORDS.get(k, k))
+    if b:
+        phrases.append("واحد واقف على حاجة ماسكة" if b == 1
+                       else "%s واقفين على حاجة ماسكة" % WORDS.get(b, b))
 
+    if not phrases:
+        return "مفيش أدوار على الصفحة."
+    body = "، و".join(phrases) + "."
     if w == 0:
-        return ("مفيش حاجة شغالة دلوقتي: كل اللي كان شغال خلّص اللي عليه، "
-                "ومستني الشغل الجاي. %s خلّصوا، %s."
-                % (WORDS.get(n["done"], n["done"]), waiting_phrase(n["waiting"])))
-    return ("دلوقتي: %s شغال، و%s خلّصوا اللي عليهم، %s."
-            % (WORDS.get(w, w), WORDS.get(n["done"], n["done"]),
-               waiting_phrase(n["waiting"])))
+        head = "مفيش حاجة شغالة دلوقتي"
+        if q == 0:
+            head += "، وكل اللي كان شغال خلّص اللي عليه ومستني الشغل الجاي"
+        return head + ". " + body
+    return "دلوقتي: " + body
 
 
 def when(iso, now):
@@ -75,16 +87,16 @@ def settle(roles, now):
     """A card that has not moved for a whole day cannot keep saying شغال.
 
     The times are read by the owner, so a morning timestamp on a card that
-    claims to be working is a small lie. A role silent for a day is
-    finished-for-now, with a line saying when it last moved, unless it is
-    waiting on him - that case already names what it is waiting for.
+    claims to be working is a small lie. A role silent for a day is not
+    finished either - a film can take two days - so it gets its own state,
+    «مفيش حركة», with a line saying when it last moved.
     """
     for r in roles:
         dt = datetime.fromisoformat(r["updated"]).astimezone(CAIRO)
         r["_age_hours"] = (now - dt).total_seconds() / 3600.0
         r["_stale"] = r["_age_hours"] >= STALE_HOURS
         if r["_stale"] and r["status"] == "working":
-            r["status"] = "done"
+            r["status"] = "quiet"
     return roles
 
 
@@ -131,7 +143,7 @@ def build():
         done = "".join(items)
         done_block = '<ul class="done">%s</ul>' % done if done else ""
         stale_note = ""
-        if r.get("_stale"):
+        if r.get("_stale") and st in ("quiet", "waiting"):
             stale_note = ('<p class="stale">مفيش حركة على الدور ده من %s</p>'
                           % when(r["updated"], now))
         cards += (
@@ -252,6 +264,7 @@ h1{
 }
 .st-working .pill{background:var(--accent-wash); color:var(--accent-2); border:1px solid rgba(29,78,216,.22)}
 .st-done .pill{background:#F1EFE9; color:var(--ink-soft); border:1px solid var(--line)}
+.st-quiet .pill{background:transparent; color:var(--muted); border:1px dashed var(--line-strong)}
 .st-idle .pill{background:#F1EFE9; color:var(--muted); border:1px solid var(--line)}
 .st-waiting .pill{background:var(--accent); color:#fff; border:1px solid var(--accent)}
 .st-waiting{border-color:rgba(29,78,216,.35); background:#FBFCFF}
@@ -321,6 +334,7 @@ __CARDS__
     <b>شغال</b> بيشتغل دلوقتي ·
     <b>خلص</b> خلّص اللي عليه ·
     <b>مستني ردك</b> واقف على حاجة منك ·
+    <b>مفيش حركة</b> عليه من فترة ولسه ما خلصش ·
     <b>واقف</b> الشغل واقف على حاجة ماسكة
   </p>
 
