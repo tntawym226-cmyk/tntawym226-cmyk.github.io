@@ -68,6 +68,26 @@ def when(iso, now):
     return "%d %s %s" % (dt.day, MONTHS[dt.month - 1], clock)
 
 
+STALE_HOURS = 24
+
+
+def settle(roles, now):
+    """A card that has not moved for a whole day cannot keep saying شغال.
+
+    The times are read by the owner, so a morning timestamp on a card that
+    claims to be working is a small lie. A role silent for a day is
+    finished-for-now, with a line saying when it last moved, unless it is
+    waiting on him - that case already names what it is waiting for.
+    """
+    for r in roles:
+        dt = datetime.fromisoformat(r["updated"]).astimezone(CAIRO)
+        r["_age_hours"] = (now - dt).total_seconds() / 3600.0
+        r["_stale"] = r["_age_hours"] >= STALE_HOURS
+        if r["_stale"] and r["status"] == "working":
+            r["status"] = "done"
+    return roles
+
+
 def esc(s):
     return (s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
 
@@ -77,7 +97,7 @@ def build():
         data = json.load(f)
     now = datetime.now(CAIRO)
     updated = when(data["updated"], now)
-    roles = data["roles"]
+    roles = settle(data["roles"], now)
     waiting = [r for r in roles if r["status"] == "waiting"]
 
     asks = ""
@@ -110,6 +130,10 @@ def build():
             items.append("<li>%s</li>" % t)
         done = "".join(items)
         done_block = '<ul class="done">%s</ul>' % done if done else ""
+        stale_note = ""
+        if r.get("_stale"):
+            stale_note = ('<p class="stale">مفيش حركة على الدور ده من %s</p>'
+                          % when(r["updated"], now))
         cards += (
             '<li class="card st-%s" id="%s">'
             '<div class="head">'
@@ -119,10 +143,10 @@ def build():
             '<p class="scope">%s</p>'
             '<p class="doing">%s</p>'
             '<p class="stamp">آخر تحديث %s</p>'
-            '%s'
+            '%s%s'
             '</li>'
         ) % (st, r["key"], esc(r["name"]), STATUS[st], esc(r["scope"]),
-             esc(r["doing"]), when(r["updated"], now), done_block)
+             esc(r["doing"]), when(r["updated"], now), stale_note, done_block)
 
     summary = summary_line(roles)
     asks_count = len(waiting)
@@ -238,6 +262,7 @@ h1{
 .scope{margin:2px 0 0; font-size:12px; color:var(--muted)}
 .doing{margin:8px 0 0; font-size:15px; color:var(--ink); line-height:1.62}
 .stamp{margin:7px 0 0; font-size:11.5px; color:var(--muted)}
+.stale{margin:5px 0 0; font-size:12px; color:var(--accent); line-height:1.5}
 .done{
   list-style:none; margin:9px 0 0; padding:9px 0 0; border-top:1px solid var(--line);
   font-size:12.5px; color:var(--ink-soft); line-height:1.6;
