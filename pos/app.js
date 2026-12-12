@@ -162,6 +162,11 @@
   }
 
   /* ---------------- shell ---------------- */
+  // the cashier's mark: the same T geometry as the site, in the cashier's own gold,
+  // drawn inline so it stays sharp and carries no background box
+  var MARK = '<svg class="brand-mark" viewBox="0 0 512 512" aria-hidden="true" focusable="false">' +
+    '<path fill="#C99212" d="M 106 111 H 406 A 20 20 0 0 1 426 131 V 199 H 302 V 391 A 10 10 0 0 1 292 401 H 220 A 10 10 0 0 1 210 391 V 199 H 86 V 131 A 20 20 0 0 1 106 111 Z"/></svg>';
+
   var TABS = [
     ['sale', 'البيع', 'cart'],
     ['sales', 'الفواتير', 'receipt'],
@@ -175,7 +180,8 @@
     var sh = P.currentShift();
     var s = S.settings;
     $('#top').innerHTML =
-      '<div class="brand"><div class="who"><b>' + esc(s.shop || 'كاشير') + '</b><span>' + (DEMO ? 'نسخة تجريبية' : 'بيانات على الجهاز') + '</span></div></div>' +
+      '<div class="brand">' + MARK +
+      '<div class="who"><b>' + esc(s.shop || 'كاشير') + '</b><span>' + (DEMO ? 'نسخة تجريبية' : 'بيانات على الجهاز') + '</span></div></div>' +
       '<div class="spacer"></div>' +
       (sh ? '<span class="shift-chip"><span class="dot"></span>وردية <b>#' + sh.no + '</b></span>' :
         '<span class="shift-chip off"><span class="dot"></span>مفيش وردية</span>') +
