@@ -441,11 +441,93 @@ def rewrite_shell(articles):
 
 
 # --------------------------------------------------------------------------- #
+# section bars: every main heading sits inside its own olive capsule
+# --------------------------------------------------------------------------- #
+BAR_ICONS = {
+    "wallet": '<path d="M3.5 8.5h13A2.5 2.5 0 0 1 19 11v5.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 3 16.5V8a2.5 2.5 0 0 1 2.5-2.5H16"/><path d="M15.5 12.6h3.2"/><circle cx="16.2" cy="13.9" r=".9" fill="currentColor" stroke="none"/>',
+    "book": '<path d="M4 5.5A2 2 0 0 1 6 3.5h5.5v17H6a2 2 0 0 1-2-2z"/><path d="M20 5.5a2 2 0 0 0-2-2h-5.5v17H18a2 2 0 0 0 2-2z"/>',
+    "arrows": '<path d="M4 8.5h13M14 5.5l3 3-3 3"/><path d="M20 15.5H7M10 12.5l-3 3 3 3"/>',
+    "clock": '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/>',
+    "shield": '<path d="M12 3.2 19 6v6.1c0 4.2-3 6.9-7 8.7-4-1.8-7-4.5-7-8.7V6z"/><path d="M9.2 12.2l2 2 3.6-3.8"/>',
+    "fuel": '<path d="M4.5 20V6.5A2.5 2.5 0 0 1 7 4h4a2.5 2.5 0 0 1 2.5 2.5V20"/><path d="M3.5 20h11M6.8 9.5h4.4"/><path d="M13.5 8.5h2.2a2 2 0 0 1 2 2v6a1.7 1.7 0 0 0 3.4 0V10l-2.2-2.4"/>',
+    "heart": '<path d="M12 20s-7.2-4.3-7.2-9.2A4.1 4.1 0 0 1 12 8.3a4.1 4.1 0 0 1 7.2 2.5C19.2 15.7 12 20 12 20z"/>',
+    "controller": '<rect x="3" y="7.5" width="18" height="10.5" rx="4"/><path d="M7.4 12.7h2.4M8.6 11.5v2.4"/><circle cx="15.3" cy="12" r=".95" fill="currentColor" stroke="none"/><circle cx="17.3" cy="13.9" r=".95" fill="currentColor" stroke="none"/>',
+    "window": '<rect x="3" y="4.5" width="18" height="13.5" rx="2.5"/><path d="M3 9h18M8 21h8"/>',
+    "image": '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 17.5l4.8-4.4 3.2 2.9 3-2.7 4 3.7"/>',
+    "grid": '<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>',
+    "star": '<path d="M12 4.2l2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4-3.9 5.6-.8z"/>',
+    "gear": '<circle cx="12" cy="12" r="3.2"/><path d="M12 3.2v2.4M12 18.4v2.4M3.2 12h2.4M18.4 12h2.4M5.9 5.9l1.7 1.7M16.4 16.4l1.7 1.7M18.1 5.9l-1.7 1.7M7.6 16.4l-1.7 1.7"/>',
+}
+
+BAR_KEYWORDS = [
+    ("الفلوس", "wallet"), ("المال", "wallet"), ("الحساب", "wallet"),
+    ("الدراسة", "book"), ("النصوص", "book"), ("مقال", "book"),
+    ("التحويل", "arrows"), ("الوقت", "clock"), ("الأمان", "shield"),
+    ("المواصلات", "fuel"), ("الصحة", "heart"), ("لعبة", "controller"),
+    ("ألعاب", "controller"), ("برنامج", "window"), ("تطبيق", "window"),
+    ("تحميل", "window"), ("صور", "image"), ("حاجات", "grid"),
+    ("تانية", "grid"), ("مراج", "star"), ("تقييم", "star"),
+]
+
+
+def bar_icon(label_ar):
+    for key, name in BAR_KEYWORDS:
+        if key in label_ar:
+            return name
+    return "gear"
+
+
+def bar_svg(name):
+    return ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" '
+            'stroke-linecap="round" stroke-linejoin="round">%s</svg>' % BAR_ICONS.get(name, BAR_ICONS["gear"]))
+
+
+def sec_bar(inner_html, label_ar, idx, num=None, tag="p", variant=None):
+    if variant is None:
+        variant = (sum(ord(c) for c in label_ar) % 6) + 1
+    num_html = ('<span class="sec-num" aria-hidden="true">%02d</span>' % num) if num else ""
+    return ('<%s class="sec-label sec-bar sec-bar--v%d"><span class="sec-ic" aria-hidden="true">%s</span>'
+            '<span class="sec-t">%s</span>%s</%s>'
+            % (tag, variant, bar_svg(bar_icon(label_ar)), inner_html, num_html, tag))
+
+
+def bars_pass():
+    """Put every remaining .sec-label heading into its own bar. Idempotent."""
+    changed = 0
+    for root, dirs, files in os.walk("."):
+        dirs[:] = [d for d in dirs if d not in (".git", "node_modules", "images", "brand")]
+        for name in sorted(files):
+            if not name.endswith(".html"):
+                continue
+            path = os.path.join(root, name)
+            src = open(path, encoding="utf-8").read()
+            if "sec-label" not in src:
+                continue
+            counter = [0]
+
+            def repl(m):
+                tag, inner = m.group(1), m.group(2)
+                if "sec-bar" in m.group(0):
+                    return m.group(0)
+                ar = re.search(r'data-l="ar">(.*?)</span>', inner, re.S)
+                label = re.sub(r"<[^>]+>", "", ar.group(1)) if ar else ""
+                out = sec_bar(inner, label, counter[0], None, tag)
+                counter[0] += 1
+                return out
+
+            new = re.sub(r'<(p|h2) class="sec-label"(?:\s[^>]*)?>(.*?)</\1>', repl, src, flags=re.S)
+            if new != src:
+                write(path, new)
+                changed += 1
+    return changed
+
+
+# --------------------------------------------------------------------------- #
 # tools index
 # --------------------------------------------------------------------------- #
 def build_tools_index():
     blocks = []
-    for cid, ar, en in CATS:
+    for i, (cid, ar, en) in enumerate(CATS):
         rows = [t for t in TOOLS if t["cat"] == cid]
         if not rows:
             continue
@@ -458,8 +540,8 @@ def build_tools_index():
             for i, t in enumerate(rows))
         blocks.append(
             '      <div class="sec-head" id="%s">\n'
-            '        <p class="sec-label"><span data-l="ar">%s</span><span data-l="en">%s</span></p>\n'
-            '      </div>\n      <div class="rows">%s</div>\n' % (cid, ar, en, items))
+            '        %s\n'
+            '      </div>\n      <div class="rows">%s</div>\n' % (cid, sec_bar('<span data-l="ar">%s</span><span data-l="en">%s</span>' % (ar, en), ar, i, i + 1, variant=i + 1), items))
     body = "".join(blocks)
     s = read("tools.html")
     pat = r'(<section class="section">\s*<div class="wrap">).*?(      <div class="prose")'
@@ -1109,6 +1191,7 @@ def main():
     hc = sync_home_counts(articles)
     sc = sync_counts(articles)
     tinted = tint_tool_pages()
+    bars = bars_pass()
     versioned = version_assets()
     total = build_sitemap(articles)
     print("tool pages written:", len(made), made)
@@ -1119,6 +1202,7 @@ def main():
     print("home counts (games, tools, articles):", hc)
     print("counts:", sc)
     print("tool pages tinted:", tinted)
+    print("pages given section bars:", bars)
     print("pages with versioned assets:", versioned)
 
 
