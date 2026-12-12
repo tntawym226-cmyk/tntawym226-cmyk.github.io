@@ -1155,3 +1155,14 @@ h1, h2, h3, h4, .sec-bar, .row-title, .card-title, .icard-k, .nav-item, .sec-mor
 .sec-bar--articles .sec-ic { background: rgba(92,107,46,.12); color: #5C6B2E; }
 .sec-bar--articles .sec-num { background: rgba(92,107,46,.14); color: #46531F; }
 .sec-bar--articles::after { display: none; }
+
+/* tool rows on the home page: an olive icon square next to every tool */
+.tlink { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 14px 16px; }
+.tlink-ic {
+  grid-row: span 2; display: grid; place-items: center; width: 46px; height: 46px;
+  border-radius: 14px; background: rgba(92,107,46,.10); color: #5C6B2E; flex: none;
+}
+.tlink-ic svg { width: 22px; height: 22px; }
+.tlink-n { grid-column: 2; }
+.tlink-d { grid-column: 2; }
+@media (max-width: 600px) { .tlink-ic { width: 42px; height: 42px; border-radius: 12px; } }
