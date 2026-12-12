@@ -14,6 +14,7 @@ Needs python3 + google-chrome (headless, for the PNG cards). pngquant optional.
 Safe to re-run: every output is regenerated from data/*.json.
 """
 import datetime
+import hashlib
 import html
 import json
 import os
@@ -206,6 +207,29 @@ def render_card(html_text, out_path):
     print("card", os.path.relpath(out_path, ROOT), os.path.getsize(out_path) // 1024, "KB")
 
 
+CARDS_MANIFEST = os.path.join(OG_DIR, ".cards.json")
+REUSE_CARDS = os.environ.get("SKIP_EXISTING_CARDS", "1") != "0"
+
+
+def card_digest(source):
+    return hashlib.sha1(source.encode("utf-8")).hexdigest()[:16]
+
+
+def read_card_manifest():
+    try:
+        with open(CARDS_MANIFEST, encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def write_card_manifest(manifest):
+    with open(CARDS_MANIFEST, "w", encoding="utf-8") as f:
+        json.dump(manifest, f, indent=1, sort_keys=True)
+        f.write("\n")
+
+
 def build_cards(games, software, articles):
     os.makedirs(OG_DIR, exist_ok=True)
     cards = {"site": ("برمجيات · ألعاب · مقالات", "محمد طنطاوي",
@@ -226,13 +250,29 @@ def build_cards(games, software, articles):
             "%s · %s" % (cat["ar"], date_ar(a["date"])), t_ar,
             a["summary"].get("ar") or a["summary"].get("en") or "",
             "TANTAWE · المقالات", a["title"].get("en") or t_ar, None)
+    manifest = read_card_manifest()
+    rendered = reused = 0
     for name, (kicker, title, desc, foot_ar, foot_en, photo) in cards.items():
         out = os.path.join(OG_DIR, name + ".png")
-        # SKIP_CARDS=1 keeps the share images that are already on disk; use it
-        # when only the pages changed and the cards would come out identical.
+        source = card_html(kicker, title, desc, foot_ar, foot_en, photo)
+        digest = card_digest(source)
+        # Reuse a share card only when the PNG is really there and the copy it
+        # was rendered from has not changed, so a retitled or re-slugged piece
+        # still gets a fresh card. SKIP_EXISTING_CARDS=0 forces a full re-render.
+        if (REUSE_CARDS and os.path.exists(out) and os.path.getsize(out) > 5000
+                and manifest.get(name) == digest):
+            reused += 1
+            continue
+        # SKIP_CARDS=1 keeps whatever is on disk without checking it; only use
+        # it when you know the cards would come out identical.
         if os.environ.get("SKIP_CARDS") == "1" and os.path.exists(out):
             continue
-        render_card(card_html(kicker, title, desc, foot_ar, foot_en, photo), out)
+        render_card(source, out)
+        manifest[name] = digest
+        write_card_manifest(manifest)
+        rendered += 1
+    write_card_manifest({k: v for k, v in manifest.items() if k in cards})
+    print("cards: %d rendered, %d reused" % (rendered, reused))
     return {name: "%s/og/%s.png" % (SITE, name) for name in cards}
 
 
