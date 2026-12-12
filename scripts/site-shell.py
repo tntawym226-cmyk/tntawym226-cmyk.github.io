@@ -1132,10 +1132,16 @@ def build_product_pages():
         desc_ar = p["tag_ar"]
         desc_en = p["tag_en"]
         url = SITE + product_href(p)
-        ld = {"@context": "https://schema.org", "@type": "VideoGame" if p["kind"] == "games" else "SoftwareApplication",
-              "name": title_en, "alternateName": title_ar, "url": url,
-              "applicationCategory": "GameApplication" if p["kind"] == "games" else "BusinessApplication",
-              "operatingSystem": "Web", "inLanguage": "ar", "description": desc_en}
+        if p["kind"] == "games":
+            ld = {"@context": "https://schema.org", "@type": "VideoGame",
+                  "name": title_en, "alternateName": title_ar, "url": url,
+                  "gamePlatform": "Web browser", "inLanguage": ["ar", "en"],
+                  "description": desc_ar}
+        else:
+            ld = {"@context": "https://schema.org", "@type": "SoftwareApplication",
+                  "name": title_en, "alternateName": title_ar, "url": url,
+                  "applicationCategory": "BusinessApplication",
+                  "operatingSystem": "Web", "inLanguage": ["ar", "en"], "description": desc_ar}
         import re as _re
         title_tag = (title_ar + " — TANTAWE" if _re.search(r'[\u0600-\u06FF]', title_ar)
                      else title_ar + " — " + p["kick_ar"])
