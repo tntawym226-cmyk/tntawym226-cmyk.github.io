@@ -232,6 +232,7 @@
       '<button class="btn" data-act="backup">' + icon('download', 17) + 'نزّل نسخة</button>' +
       '<button class="btn" data-act="restore">' + icon('upload', 17) + 'استرجع نسخة</button>' +
       '</div>' +
+      '<p class="note" style="margin:10px 0 0">الاسترجاع بيمسح اللي على الجهاز ده ويحط مكانه اللي في الملف — نزّل نسخة الأول لو فيه حاجة.</p>' +
       '<input type="file" id="restore-file" accept=".json,.pos,application/json" hidden>' +
       '<button class="btn danger block" style="margin-top:14px" data-act="wipe">مسح كل البيانات من الجهاز</button>' +
       '</div></div>' +
