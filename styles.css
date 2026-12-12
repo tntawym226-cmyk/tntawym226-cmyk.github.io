@@ -1099,3 +1099,22 @@ html.js .sec-bar.is-in:hover { transform: translateY(-1px); filter: brightness(1
 /* ===== hero orbs keep off the text column: they live on the opposite half ===== */
 .hero > .blob-layer { inset-inline-start: auto; inset-inline-end: 0; width: 52%; }
 @media (max-width: 899px) { .hero > .blob-layer { width: 46%; } }
+
+/* ===== the three category cards go black, like the bar ===== */
+.icard {
+  background: #0E0E0E; color: #fff;
+  border-color: rgba(255,255,255,.10);
+  transition: transform .22s ease, border-color .22s ease, background-color .22s ease;
+}
+.icard-k { color: #fff; }
+.icard-c { color: rgba(255,255,255,.62); }
+.icard-go { color: rgba(255,255,255,.55); }
+.icard .icard-i { box-shadow: 0 0 0 1px rgba(255,255,255,.08); }
+@media (hover: hover) {
+  .icard:hover { transform: translateY(-2px); background: #141414; }
+  .icard--soft:hover { border-color: #5C6B2E; }
+  .icard--games:hover { border-color: #6E7F34; }
+  .icard--tools:hover { border-color: #46531F; }
+  .icard:hover .icard-go { color: #fff; }
+}
+@media (prefers-reduced-motion: reduce) { .icard { transition: none; } .icard:hover { transform: none; } }
