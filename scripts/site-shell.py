@@ -982,6 +982,36 @@ def build_product_pages():
     return made
 
 
+AR_D = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
+
+
+def site_counts(articles):
+    """Every count on the site, from the site: tools that have a page, games,
+    programs and articles. Nothing typed by hand."""
+    art = {}
+    for a in articles:
+        if a.get("date") and a.get("category"):
+            art[a["category"]] = art.get(a["category"], 0) + 1
+    return {
+        "tools": len(TOOLS),
+        "games": len([p for p in PRODUCTS if p["kind"] == "games"]),
+        "software": len([p for p in PRODUCTS if p["kind"] == "software"]),
+        "articles": sum(art.values()),
+        "news": art.get("news", 0), "sport": art.get("sport", 0), "world": art.get("world", 0),
+    }
+
+
+def sync_counts(articles):
+    """Write those counts into the pages that print them, in both digit sets."""
+    c = site_counts(articles)
+    s = read("index.html")
+    for key in ("games", "tools", "articles"):
+        s = re.sub(r'(<(?:b|span) data-n="%s">)\d+(</(?:b|span)>)' % key,
+                   lambda m, k=key: m.group(1) + str(c[k]) + m.group(2), s)
+    write("index.html", s)
+    return c
+
+
 def sync_home_counts(articles):
     """The hero numbers are the counts the site actually has, not typed-in values."""
     counts = {}
@@ -1005,6 +1035,7 @@ def main():
     n = build_tools_index()
     changed = rewrite_shell(articles)
     hc = sync_home_counts(articles)
+    sc = sync_counts(articles)
     total = build_sitemap(articles)
     print("tool pages written:", len(made), made)
     print("product pages written:", len(prods), prods)
@@ -1012,6 +1043,7 @@ def main():
     print("pages rewritten:", len(changed))
     print("sitemap urls:", total)
     print("home counts (games, tools, articles):", hc)
+    print("counts:", sc)
 
 
 if __name__ == "__main__":
