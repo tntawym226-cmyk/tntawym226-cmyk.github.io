@@ -1,3 +1,4 @@
+document.documentElement.classList.add("js");
 /* محمد طنطاوي — site behaviour: language, nav, reveal, and the data-driven
    games / software / articles lists. No dependencies, no tracking. */
 (function () {
@@ -602,8 +603,8 @@ function visibleArticles(list) {
       b.style.height = size + "px";
       b.style.left = s[0] + "%";
       b.style.top = s[1] + "%";
-      b.style.setProperty("--o", (0.22 + (i % 3) * 0.02).toFixed(2));
-      b.style.setProperty("--d", (18 + ((i * 5 + seed * 3) % 23)) + "s");
+      b.style.setProperty("--o", (0.26 + (i % 3) * 0.02).toFixed(2));
+      b.style.setProperty("--d", (12 + ((i * 5 + seed * 3) % 9)) + "s");
       b.style.setProperty("--delay", "-" + ((i * 3 + seed) % 17) + "s");
       b.style.setProperty("--dx", ((i % 2 ? 1 : -1) * (10 + (i * 4) % 26)) + "px");
       b.style.setProperty("--dy", (-1 * (14 + (i * 6) % 30)) + "px");
@@ -614,5 +615,22 @@ function visibleArticles(list) {
   var hero = document.querySelector(".hero");
   if (hero) layer(hero, 14, 0);
   var secs = document.querySelectorAll("main .section");
-  Array.prototype.forEach.call(secs, function (sec, i) { layer(sec, 6, i + 1); });
+  Array.prototype.forEach.call(secs, function (sec, i) { layer(sec, 8, i + 1); });
+})();
+
+/* section bars: rise in once, then stay put */
+(function () {
+  var bars = document.querySelectorAll(".sec-bar");
+  if (!bars.length) return;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce || !("IntersectionObserver" in window)) {
+    Array.prototype.forEach.call(bars, function (b) { b.classList.add("is-in"); });
+    return;
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.25 });
+  Array.prototype.forEach.call(bars, function (b) { io.observe(b); });
 })();

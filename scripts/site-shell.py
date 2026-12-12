@@ -523,6 +523,42 @@ def bars_pass():
 
 
 # --------------------------------------------------------------------------- #
+# one line icon per tool and per product, 24px, 1.5 stroke
+# --------------------------------------------------------------------------- #
+TOOL_ICON = {
+    "invoice": '<path d="M6 3.5h9L18.5 7v13.5H6z"/><path d="M14.5 3.5V7H18M9 11.5h6M9 15h6M9 18.5h3"/>',
+    "cv": '<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><circle cx="12" cy="10" r="2.3"/><path d="M8.4 17.2c.6-1.9 2-2.9 3.6-2.9s3 1 3.6 2.9"/>',
+    "tools-loan": '<rect x="4" y="5" width="16" height="15.5" rx="2.5"/><path d="M4 9.5h16M8 3v4M16 3v4"/><path d="M8.5 13.5h2M13.5 13.5h2M8.5 17h2M13.5 17h2"/>',
+    "tools-percent": '<path d="M6.5 17.5 17.5 6.5"/><circle cx="8.3" cy="8.3" r="2.2"/><circle cx="15.7" cy="15.7" r="2.2"/>',
+    "tools-savings": '<path d="M4 18.5V5.5M4 18.5h16"/><path d="M7 15.2l4-4.4 2.8 2.4 4.6-5.4"/>',
+    "tools-bill": '<path d="M6 3.5h12v17l-3-1.7-3 1.7-3-1.7-3 1.7z"/><path d="M9 9h6M9 12.5h6M9 16h3.5"/>',
+    "tools-files": '<path d="M6 3.5h6l4.5 4.5v12.5H6z"/><path d="M12 3.5V8h4.5"/><path d="M9 13h6M9 16.5h4"/>',
+    "tools-currency": '<circle cx="9.6" cy="12" r="5.8"/><circle cx="14.4" cy="12" r="5.8"/>',
+    "tools-gpa": '<path d="M4 18.5h16M7 18.5v-4.5M11 18.5V9M15 18.5v-7M19 18.5V6"/>',
+    "tools-count": '<path d="M5 7h14M5 12h9.5M5 17h11.5"/>',
+    "tools-digits": '<rect x="3.8" y="4.8" width="6.6" height="6.6" rx="1.6"/><rect x="13.6" y="12.6" width="6.6" height="6.6" rx="1.6"/><path d="M10.4 8.1h3.2M13.6 8.1l-1.6-1.6M13.6 8.1l-1.6 1.6"/>',
+    "tools-units": '<rect x="3" y="8.5" width="18" height="7" rx="1.8"/><path d="M7.5 8.5v3M11 8.5v2M14.5 8.5v3M18 8.5v2"/>',
+    "tools-datediff": '<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8 3.5v4M16 3.5v4"/><path d="M9.5 15h5M14.5 15l-1.5-1.5M14.5 15l-1.5 1.5"/>',
+    "tools-age": '<path d="M4.5 20.5h15M6.5 20.5v-6.2h11v6.2"/><path d="M6.5 17.2c1.2 1.1 2.4 1.1 3.6 0s2.4-1.1 3.6 0 2.4 1.1 3.4.4"/><path d="M12 11.6V8.6M12 5.4v1.4"/>',
+    "tools-password": '<circle cx="8.6" cy="12" r="3.6"/><path d="M12.2 12H20M17.4 12v3M19.8 12v2.4"/>',
+    "tools-fuel": '<path d="M4.8 20V6.5A2.5 2.5 0 0 1 7.3 4h3.4a2.5 2.5 0 0 1 2.5 2.5V20"/><path d="M3.5 20h11.5M7 9.5h4"/><path d="M13.6 8.6h2.1a2 2 0 0 1 2 2v5.9a1.7 1.7 0 0 0 3.4 0v-6.1l-2.2-2.3"/>',
+    "tools-bmi": '<path d="M4 17.6a8 8 0 1 1 16 0"/><path d="M12 17.6l3.6-5.4"/><circle cx="12" cy="17.6" r="1.1" fill="currentColor" stroke="none"/>',
+}
+
+PRODUCT_ICON = {
+    "software-erp": '<rect x="3.6" y="4" width="7" height="7" rx="1.7"/><rect x="13.4" y="4" width="7" height="7" rx="1.7"/><rect x="3.6" y="14" width="7" height="6.4" rx="1.7"/><rect x="13.4" y="14" width="7" height="6.4" rx="1.7"/>',
+    "software-cashier": '<path d="M4 9.6h16v4.6H4z"/><path d="M6.4 9.6V6h11.2v3.6M8.2 14.2v6.3M15.8 14.2v6.3M4 20.5h16"/><path d="M9.8 12h4.4"/>',
+    "software-center": '<rect x="3.4" y="5" width="17.2" height="11" rx="2.5"/><path d="M9 20h6M12 16v4"/><path d="M7.4 9.2h5M7.4 12.2h3"/>',
+}
+
+
+def icon_svg(name, cls="row-ic"):
+    body = TOOL_ICON.get(name) or PRODUCT_ICON.get(name) or BAR_ICONS["gear"]
+    return ('<span class="%s" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+            'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">%s</svg></span>' % (cls, body))
+
+
+# --------------------------------------------------------------------------- #
 # tools index
 # --------------------------------------------------------------------------- #
 def build_tools_index():
@@ -532,11 +568,11 @@ def build_tools_index():
         if not rows:
             continue
         items = "".join(
-            '<a class="row reveal tool-row" href="%s" style="--t-h:%d"><span class="row-ic" aria-hidden="true">%s</span>'
+            '<a class="row reveal tool-row" href="%s" style="--t-h:%d">%s'
             '<span class="row-main"><span class="row-title"><span data-l="ar">%s</span>'
             '<span data-l="en">%s</span></span><span class="row-desc"><span data-l="ar">%s</span>'
             '<span data-l="en">%s</span></span></span><span class="row-go" aria-hidden="true">←</span></a>'
-            % (tool_href(t), tool_hue(t), TOOL_GLYPH.get(t["slug"], "•"), t["ar"], t["en"], t["d_ar"], t["d_en"])
+            % (tool_href(t), tool_hue(t), icon_svg(t["slug"]), t["ar"], t["en"], t["d_ar"], t["d_en"])
             for i, t in enumerate(rows))
         blocks.append(
             '      <div class="sec-head" id="%s">\n'

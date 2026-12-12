@@ -1062,3 +1062,36 @@ html.reveal-all .reveal, html:not(.js) .reveal { opacity: 1 !important; transfor
   .row { padding-block: 16px; gap: 12px; }
   .row-ic { width: 42px; height: 42px; border-radius: 12px; font-size: 11px; }
 }
+
+/* ===== IBM Plex Sans Arabic everywhere ===== */
+:root { --display:'IBM Plex Sans Arabic','Alexandria',system-ui,sans-serif; --body:'IBM Plex Sans Arabic','Cairo',system-ui,sans-serif; }
+h1, h2, h3, h4, .sec-bar, .row-title, .card-title, .icard-k { font-weight: 700; letter-spacing: -.005em; }
+.row-ic { border-radius: 14px; }
+.row-ic svg { width: 22px; height: 22px; }
+
+/* ===== orbs: deeper blue, quicker drift ===== */
+.blob { background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.92), rgba(58,107,232,.72) 42%, rgba(47,91,208,.5) 100%); }
+
+/* ===== section bar motion: rise in, one olive sheen, hover lifts the icon ===== */
+html.js .sec-bar { opacity: 0; transform: translateY(14px); }
+html.js .sec-bar.is-in { opacity: 1; transform: none; }
+.sec-bar {
+  position: relative; overflow: hidden;
+  transition: opacity .4s ease, transform .4s ease, filter .22s ease;
+}
+.sec-bar::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent 22%, rgba(255,255,255,.20) 46%, transparent 70%);
+  transform: translateX(-130%);
+}
+.sec-bar.is-in::after { animation: barSheen .95s ease .2s 1 both; }
+@keyframes barSheen { from { transform: translateX(-130%); } to { transform: translateX(130%); } }
+.sec-bar .sec-ic svg { transition: transform .22s ease; }
+html.js .sec-bar.is-in:hover { transform: translateY(-1px); filter: brightness(1.08); }
+@media (hover: hover) { .sec-bar:hover .sec-ic svg { transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) {
+  html.js .sec-bar { opacity: 1; transform: none; }
+  .sec-bar { transition: none; }
+  .sec-bar::after { display: none; }
+  .sec-bar .sec-ic svg { transition: none; }
+}
