@@ -1095,3 +1095,7 @@ html.js .sec-bar.is-in:hover { transform: translateY(-1px); filter: brightness(1
   .sec-bar::after { display: none; }
   .sec-bar .sec-ic svg { transition: none; }
 }
+
+/* ===== hero orbs keep off the text column: they live on the opposite half ===== */
+.hero > .blob-layer { inset-inline-start: auto; inset-inline-end: 0; width: 52%; }
+@media (max-width: 899px) { .hero > .blob-layer { width: 46%; } }

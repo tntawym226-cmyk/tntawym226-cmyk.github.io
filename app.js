@@ -590,7 +590,7 @@ function visibleArticles(list) {
     [62, 76, 22, 0.12], [34, 88, 30, 0.08], [46, 8, 12, 0.07], [84, 82, 26, 0.10],
     [16, 40, 38, 0.06], [70, 54, 14, 0.09]
   ];
-  function layer(host, n, seed) {
+  function layer(host, n, seed, base) {
     var box = document.createElement("div");
     box.className = "blob-layer";
     box.setAttribute("aria-hidden", "true");
@@ -603,7 +603,7 @@ function visibleArticles(list) {
       b.style.height = size + "px";
       b.style.left = s[0] + "%";
       b.style.top = s[1] + "%";
-      b.style.setProperty("--o", (0.26 + (i % 3) * 0.02).toFixed(2));
+      b.style.setProperty("--o", (base + (i % 3) * 0.02).toFixed(2));
       b.style.setProperty("--d", (12 + ((i * 5 + seed * 3) % 9)) + "s");
       b.style.setProperty("--delay", "-" + ((i * 3 + seed) % 17) + "s");
       b.style.setProperty("--dx", ((i % 2 ? 1 : -1) * (10 + (i * 4) % 26)) + "px");
@@ -613,9 +613,9 @@ function visibleArticles(list) {
     host.insertBefore(box, host.firstChild);
   }
   var hero = document.querySelector(".hero");
-  if (hero) layer(hero, 14, 0);
+  if (hero) layer(hero, 14, 0, 0.26);
   var secs = document.querySelectorAll("main .section");
-  Array.prototype.forEach.call(secs, function (sec, i) { layer(sec, 8, i + 1); });
+  Array.prototype.forEach.call(secs, function (sec, i) { layer(sec, 8, i + 1, 0.16); });
 })();
 
 /* section bars: rise in once, then stay put */
