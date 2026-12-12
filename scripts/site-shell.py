@@ -920,7 +920,7 @@ PRODUCTS = [
                     ("التحكم", "Controls", "لمس · ماوس", "Touch, mouse"),
                     ("التثبيت", "Install", "أندرويد APK", "Android APK")],
         "app": "/games/candy/", "app_ar": "العب دلوقتي", "app_en": "Play now",
-        "dl": "downloads/sugarfall.apk",
+        "dl": "downloads/halwa.apk",
     },
     {
         "slug": "game-shebin", "kind": "games", "cover": "images/game-cover.jpg",
