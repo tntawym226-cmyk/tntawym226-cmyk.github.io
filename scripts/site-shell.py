@@ -278,7 +278,7 @@ def header_html(page, titles=None):
     return ('<header class="head" id="head">\n  <div class="head-inner">\n'
             '    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" '
             'aria-controls="site-nav" aria-label="القائمة / Menu"><span></span><span></span><span></span></button>\n'
-            '    <a class="brand head-brand" href="/index.html" aria-label="TANTAWE">' + mark_svg(18) +
+            '    <a class="brand head-brand" href="/index.html" aria-label="TANTAWE">' + mark_svg(24) +
             '<span class="brand-name">TANTAWE</span></a>\n    ' + crumb_html(page, titles) +
             '<span class="head-sp"></span>\n'
             '    ' + LANG_TOGGLE.replace('class="lang"', 'class="lang lang-top"') + '\n'
