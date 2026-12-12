@@ -992,3 +992,14 @@ html.reveal-all .reveal, html:not(.js) .reveal { opacity: 1 !important; transfor
 @media (max-width: 640px) { .blob:nth-of-type(n+5) { display: none; } }
 @media (prefers-reduced-motion: reduce) { .blob { animation: none !important; } }
 .blob { background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.9), rgba(127,166,247,.7) 42%, rgba(76,125,240,.45) 100%); }
+@media (min-width: 900px) {
+  .hero-art img { mix-blend-mode: multiply; }
+}
+.icard-i { width: 46px; height: 46px; border-radius: 14px; }
+.icard-i svg { width: 26px; height: 26px; stroke-width: 1.7; }
+.icard--soft .icard-i { background: #5C6B2E; color: #fff; }
+.icard--games .icard-i { background: #6E7F34; color: #fff; }
+.icard--tools .icard-i { background: #46531F; color: #fff; }
+.icard { min-height: 96px; padding: 24px 24px; }
+.icard-k { font-size: clamp(19px, 1.7vw, 23px); }
+.icard-c { font-size: 16px; color: var(--ink-soft); }
