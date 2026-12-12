@@ -129,7 +129,7 @@ window.ACT = window.ACT || {};
         '<div class="stat-h">اتسدد منه ' + C.fmtP(rep.allocatedP) + ' · ناقص ' + C.fmtP(rep.remainingP) + '</div></div>' +
       '<div class="stat ' + (rep.arrearsP ? 'tone-bad' : 'tone-ok') + '"><div class="stat-l">' + UI.icon('alert') + ' متأخرات لحد الشهر</div>' +
         '<div class="stat-v">' + UI.money(rep.arrearsP) + '</div>' +
-        '<div class="stat-h">' + rep.arrearsStudents + ' طالب</div></div>' +
+        '<div class="stat-h">' + (month > C.mNow() ? 'لحد النهارده · ' : '') + rep.arrearsStudents + ' طالب</div></div>' +
     '</div>';
 
     body += '<div class="grid g-2 sec">' +

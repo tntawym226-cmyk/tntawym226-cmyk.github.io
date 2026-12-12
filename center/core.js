@@ -556,10 +556,13 @@
     });
 
     var arrearsP = 0, arrearsStudents = 0;
+    // Arrears are what is late today, never a projection: looking at a future
+    // month must not turn that month's charges into money already overdue.
+    var arrearsUpTo = month < C.mNow() ? month : C.mNow();
     Object.keys(al.byStudent).forEach(function (sid) {
       var sum = 0;
       al.byStudent[sid].charges.forEach(function (c) {
-        if (c.month > month) return;
+        if (c.month > arrearsUpTo) return;
         sum += c.amountP - c.paidP;
       });
       if (sum > 0) { arrearsP += sum; arrearsStudents++; }
