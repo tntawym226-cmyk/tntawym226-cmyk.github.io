@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /pos/
 
 Sitemap: https://tantawe.pages.dev/sitemap.xml
