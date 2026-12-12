@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TANTAWE — الاتجاه الثاني</title>
+<style>
+@font-face{font-family:Alex;src:url(fonts/alexandria-arabic.woff2) format("woff2");font-weight:400 800}
+@font-face{font-family:Cairo;src:url(fonts/cairo-arabic.woff2) format("woff2");font-weight:300 800}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--paper:#F5F3EC;--ink:#14140F;--soft:#6B6A60;--rule:#DCD8CB;--blue:#4D9BFF;--deep:#173A66}
+body{width:390px;background:var(--paper);color:var(--ink);font-family:Cairo,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+
+.top{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-bottom:1px solid var(--rule)}
+.brand{display:flex;align-items:center;gap:9px}
+.brand b{font-family:Alex;font-weight:800;font-size:14px;letter-spacing:.04em}
+.top nav{display:flex;gap:13px;font-size:11.5px;font-weight:800;color:var(--soft)}
+.lang{font-size:11px;font-weight:800;color:var(--soft);border:1px solid var(--rule);border-radius:99px;padding:4px 9px}
+
+/* hero: type first, no picture */
+.hero{padding:30px 18px 0;position:relative;overflow:hidden}
+.hero .watermark{position:absolute;inset-inline-start:-58px;bottom:-58px;opacity:.06;pointer-events:none}
+h1{font-family:Alex;font-weight:800;font-size:38px;line-height:1.14;letter-spacing:-.02em}
+h1 span{display:block}
+h1 .thin{font-weight:400;color:var(--soft)}
+.hero p{margin-top:14px;font-size:13.5px;line-height:1.9;color:var(--soft);max-width:29ch}
+.hero .rule{height:1px;background:var(--rule);margin:22px 0 0}
+.hero .nums{display:flex;gap:22px;padding:13px 0 0}
+.hero .nums div{font-size:11px;font-weight:800;color:var(--soft)}
+.hero .nums b{display:block;font-family:Alex;font-weight:800;font-size:20px;color:var(--ink);line-height:1.2}
+
+/* three entries */
+.entries{display:grid;gap:0;margin:26px 18px 0;border:1px solid var(--rule);border-radius:16px;overflow:hidden;background:#FBFAF6}
+.entry{display:flex;align-items:center;gap:12px;padding:15px 14px;border-bottom:1px solid var(--rule)}
+.entry:last-child{border:0}
+.entry .n{font-family:Alex;font-weight:800;font-size:13px;color:var(--blue);width:22px}
+.entry b{font-family:Alex;font-weight:800;font-size:15px}
+.entry span{font-size:10.5px;color:var(--soft);font-weight:700;margin-top:2px;display:block}
+.entry .arrow{margin-inline-start:auto;color:var(--soft);font-size:15px}
+
+/* featured: the new tool set, drawn not photographed */
+.feat{margin:26px 18px 0;background:var(--ink);color:#fff;border-radius:18px;padding:18px 16px 15px}
+.feat .tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;color:#0B1B2E;background:var(--blue);border-radius:99px;padding:4px 9px}
+.feat h2{font-family:Alex;font-weight:800;font-size:19px;margin-top:11px;line-height:1.35}
+.feat p{font-size:11.5px;color:#B9C4D4;margin-top:6px;line-height:1.7}
+.feat .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:13px}
+.feat .chips span{font-size:10.5px;font-weight:700;color:#DCE6F5;border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:5px 8px}
+.feat .open{margin-top:14px;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;color:var(--blue)}
+
+/* index rows */
+.sec{padding:28px 18px 0}
+.sec h2{font-family:Alex;font-weight:800;font-size:12px;letter-spacing:.12em;color:var(--soft);margin-bottom:8px}
+.row{display:flex;align-items:baseline;gap:10px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.row .t{font-size:13.5px;font-weight:700}
+.row .m{margin-inline-start:auto;font-size:10.5px;font-weight:800;color:var(--soft)}
+.row .t small{display:block;font-size:10px;color:var(--soft);font-weight:700;margin-top:2px}
+
+.posts .post{display:block;padding:12px 0;border-bottom:1px solid var(--rule)}
+.posts .post b{display:block;font-size:12.5px;font-weight:700;line-height:1.55}
+.posts .post span{font-size:10px;color:var(--soft);font-weight:700}
+
+.foot{margin-top:26px;padding:15px 18px 24px;border-top:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;font-size:10.5px;font-weight:700;color:var(--soft)}
+.foot .b{display:flex;align-items:center;gap:7px;color:var(--ink);font-family:Alex;font-weight:800;font-size:12px}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="brand">
+    <svg width="21" height="21" viewBox="0 0 512 512"><path fill="#4D9BFF" d="M 106 111 H 406 A 20 20 0 0 1 426 131 V 199 H 302 V 391 A 10 10 0 0 1 292 401 H 220 A 10 10 0 0 1 210 391 V 199 H 86 V 131 A 20 20 0 0 1 106 111 Z"/></svg>
+    <b>TANTAWE</b>
+  </div>
+  <nav><a>الأدوات</a><a>الألعاب</a><a>المقالات</a></nav>
+  <span class="lang">AR · EN</span>
+</div>
+
+<div class="hero">
+  <svg class="watermark" width="230" height="230" viewBox="0 0 512 512"><path fill="#14140F" d="M 106 111 H 406 A 20 20 0 0 1 426 131 V 199 H 302 V 391 A 10 10 0 0 1 292 401 H 220 A 10 10 0 0 1 210 391 V 199 H 86 V 131 A 20 20 0 0 1 106 111 Z"/></svg>
+  <h1><span>كل اللي بعمله</span><span class="thin">في مكان واحد.</span></h1>
+  <p>أدوات بتخلّص شغل، ألعاب صغيرة، وبرامج بتدير محل أو سنتر. مفيش حساب ومفيش تحميل.</p>
+  <div class="rule"></div>
+  <div class="nums">
+    <div><b>١٧</b>أداة</div>
+    <div><b>٣</b>ألعاب</div>
+    <div><b>٣</b>برامج</div>
+    <div><b>٥٥</b>مقالة</div>
+  </div>
+</div>
+
+<div class="entries">
+  <a class="entry"><span class="n">٠١</span><span><b>الأدوات</b><span>فواتير، سيرة ذاتية، ملفات، حسابات</span></span><span class="arrow">←</span></a>
+  <a class="entry"><span class="n">٠٢</span><span><b>الألعاب</b><span>الدوري المصري، حلوى، سواقة شبين</span></span><span class="arrow">←</span></a>
+  <a class="entry"><span class="n">٠٣</span><span><b>البرامج</b><span>ERP، كاشير، سنتر تعليمي</span></span><span class="arrow">←</span></a>
+</div>
+
+<div class="feat">
+  <span class="tag">جديد</span>
+  <h2>أدوات الملفات</h2>
+  <p>ادمج وقسّم واضغط PDF، وحوّل الصور لملف واحد أو العكس، وصغّر صورك.</p>
+  <div class="chips"><span>دمج PDF</span><span>تقسيم</span><span>ضغط</span><span>صور ← PDF</span><span>PDF ← صور</span><span>تصغير صور</span></div>
+  <div class="open"><span>افتح الأدوات</span><span>←</span></div>
+</div>
+
+<section class="sec">
+  <h2>فهرس</h2>
+  <a class="row"><span class="t">أدوات الملفات<small>دمج، تقسيم، ضغط، تحويل</small></span><span class="m">جديد</span></a>
+  <a class="row"><span class="t">فاتورة وعرض سعر<small>PDF جاهز للطباعة</small></span><span class="m">←</span></a>
+  <a class="row"><span class="t">سيرة ذاتية<small>عربي وإنجليزي من نفس البيانات</small></span><span class="m">←</span></a>
+  <a class="row"><span class="t">حاسبة الأقساط<small>قبل ما توقّع أي عقد</small></span><span class="m">←</span></a>
+</section>
+
+<section class="sec posts">
+  <h2>آخر المقالات</h2>
+  <a class="post"><b>إيه اللي بيحصل في الجسم لما البعوضة تقرصك</b><span>صحة · ٤ دقايق قراءة</span></a>
+  <a class="post"><b>ليه الملح بيبوظ الأكل المحفوظ</b><span>علوم · ٣ دقايق</span></a>
+  <a class="post"><b>الدوري المصري: اللي هيحصل في الجولات الجاية</b><span>رياضة · ٥ دقايق</span></a>
+</section>
+
+<footer class="foot"><span>© ٢٠٢٦ — محمد طنطاوي</span><span class="b"><svg width="15" height="15" viewBox="0 0 512 512"><path fill="#4D9BFF" d="M 106 111 H 406 A 20 20 0 0 1 426 131 V 199 H 302 V 391 A 10 10 0 0 1 292 401 H 220 A 10 10 0 0 1 210 391 V 199 H 86 V 131 A 20 20 0 0 1 106 111 Z"/></svg>TANTAWE</span></footer>
+
+</body>
+</html>
