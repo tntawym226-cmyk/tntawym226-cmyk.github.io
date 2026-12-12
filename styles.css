@@ -709,3 +709,15 @@ html.reveal-all .reveal, html:not(.js) .reveal { opacity: 1 !important; transfor
   .product-grid { grid-template-columns: 1.02fr .98fr; gap: var(--s-5); }
   .product-cols { grid-template-columns: 340px 1fr; }
 }
+
+/* each tool: its own mark, its own shade, one grid */
+.row-ic {
+  flex: none; width: 40px; height: 40px; border-radius: 12px;
+  display: grid; place-items: center;
+  font-family: var(--num); font-size: 12px; font-weight: 700;
+  color: hsl(var(--t-h, 74) 38% 26%);
+  background: hsl(var(--t-h, 74) 34% 95%);
+  border: 1px solid hsl(var(--t-h, 74) 26% 86%);
+}
+.tool-row:hover { border-color: hsl(var(--t-h, 74) 26% 82%); }
+.tool-row:hover .row-go { color: hsl(var(--t-h, 74) 38% 30%); }

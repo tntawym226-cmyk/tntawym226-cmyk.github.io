@@ -453,11 +453,11 @@ def build_tools_index():
         if not rows:
             continue
         items = "".join(
-            '<a class="row reveal" href="%s"><span class="row-idx" aria-hidden="true">%02d</span>'
+            '<a class="row reveal tool-row" href="%s" style="--t-h:%d"><span class="row-ic" aria-hidden="true">%s</span>'
             '<span class="row-main"><span class="row-title"><span data-l="ar">%s</span>'
             '<span data-l="en">%s</span></span><span class="row-desc"><span data-l="ar">%s</span>'
             '<span data-l="en">%s</span></span></span><span class="row-go" aria-hidden="true">←</span></a>'
-            % (tool_href(t), i + 1, t["ar"], t["en"], t["d_ar"], t["d_en"])
+            % (tool_href(t), tool_hue(t), TOOL_GLYPH.get(t["slug"], "•"), t["ar"], t["en"], t["d_ar"], t["d_en"])
             for i, t in enumerate(rows))
         blocks.append(
             '      <div class="sec-head" id="%s">\n'
@@ -877,6 +877,49 @@ PRODUCTS = [
 PRODUCT_BY_SLUG = {p["slug"]: p for p in PRODUCTS}
 
 
+
+# each tool keeps its own mark and its own shade, all inside one olive-green family
+TOOL_GLYPH = {'invoice': 'INV', 'cv': 'CV', 'tools-loan': 'قسط', 'tools-percent': '٪', 'tools-savings': '↗', 'tools-bill': '÷', 'tools-files': 'PDF', 'tools-currency': '$', 'tools-gpa': 'GPA', 'tools-count': 'N', 'tools-digits': '١٢٣', 'tools-units': 'cm', 'tools-datediff': 'Δ', 'tools-age': 'ع', 'tools-password': '•••', 'tools-fuel': '⛽', 'tools-bmi': 'BMI'}
+
+
+def tool_hue(t):
+    """A shade per tool, evenly spaced inside the family, stable across builds."""
+    i = [x["slug"] for x in TOOLS].index(t["slug"])
+    return 62 + (i * 6) % 84
+
+
+def tool_tint(t):
+    h = tool_hue(t)
+    return {"accent": "hsl({} 30% 34%)".format(h),
+            "accent2": "hsl({} 32% 27%)".format(h),
+            "ink": "hsl({} 38% 24%)".format(h),
+            "wash": "hsl({} 34% 95%)".format(h),
+            "line": "hsl({} 26% 86%)".format(h)}
+
+
+def tint_style(t):
+    c = tool_tint(t)
+    return ('<style id="tool-tint">:root{--accent:' + c["accent"] + ';--accent-2:' + c["accent2"] +
+            ';--accent-ink:' + c["ink"] + ';--accent-wash:' + c["wash"] +
+            ';--accent-line:' + c["line"] + '}</style>')
+
+
+def tint_tool_pages():
+    """Give every tool page its own shade, without touching its content."""
+    done = 0
+    for t in TOOLS:
+        href = tool_href(t).lstrip("/")
+        page = href if href.endswith(".html") else (href + "index.html")
+        if not os.path.exists(page):
+            continue
+        s = read(page)
+        s = re.sub(r'<style id="tool-tint">.*?</style>', '', s, flags=re.S)
+        if "</head>" in s:
+            s = s.replace("</head>", tint_style(t) + "\n</head>", 1)
+            write(page, s)
+            done += 1
+    return done
+
 def product_href(p):
     return "/" + p["slug"] + ".html"
 
@@ -1026,6 +1069,7 @@ def main():
     changed = rewrite_shell(articles)
     hc = sync_home_counts(articles)
     sc = sync_counts(articles)
+    tinted = tint_tool_pages()
     total = build_sitemap(articles)
     print("tool pages written:", len(made), made)
     print("product pages written:", len(prods), prods)
@@ -1034,6 +1078,7 @@ def main():
     print("sitemap urls:", total)
     print("home counts (games, tools, articles):", hc)
     print("counts:", sc)
+    print("tool pages tinted:", tinted)
 
 
 if __name__ == "__main__":
