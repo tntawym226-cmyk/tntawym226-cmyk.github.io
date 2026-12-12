@@ -791,15 +791,15 @@ def head_for(t):
 <meta property="og:title" content="{ta}">
 <meta property="og:description" content="{da}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{site}/og/site.png">
-<meta property="og:image:type" content="image/png">
+<meta property="og:image" content="{site}/og/{slug}.jpg">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ar_EG">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{ta}">
 <meta name="twitter:description" content="{da}">
-<meta name="twitter:image" content="{site}/og/site.png">
+<meta name="twitter:image" content="{site}/og/{slug}.jpg">
 <script type="application/ld+json">{ld}</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png">
@@ -812,7 +812,7 @@ def head_for(t):
 <noscript><style>.reveal{{opacity:1 !important;transform:none !important}}</style></noscript>
 </head>
 """.format(ta=title_ar, te=title_en, da=t["d_ar"], de=t["d_en"], url=url,
-           site=SITE, preload=PRELOADS, ld=json.dumps(ld, ensure_ascii=False))
+           site=SITE, preload=PRELOADS, ld=json.dumps(ld, ensure_ascii=False), slug=t["slug"])
 
 
 def build_tool_pages():
@@ -1124,7 +1124,7 @@ def build_product_pages():
         desc_ar = p["tag_ar"]
         desc_en = p["tag_en"]
         url = SITE + product_href(p)
-        ld = {"@context": "https://schema.org", "@type": "SoftwareApplication",
+        ld = {"@context": "https://schema.org", "@type": "VideoGame" if p["kind"] == "games" else "SoftwareApplication",
               "name": title_en, "alternateName": title_ar, "url": url,
               "applicationCategory": "GameApplication" if p["kind"] == "games" else "BusinessApplication",
               "operatingSystem": "Web", "inLanguage": "ar", "description": desc_en,
@@ -1136,12 +1136,12 @@ def build_product_pages():
                 '<meta name="color-scheme" content="light">\n'
                 '<meta property="og:type" content="website">\n<meta property="og:title" content="%s">\n'
                 '<meta property="og:description" content="%s">\n<meta property="og:url" content="%s">\n'
-                '<meta property="og:image" content="%s/%s">\n'
+                '<meta property="og:image" content="%s/og/%s.jpg">\n'
                 '<meta name="twitter:card" content="summary_large_image">\n'
                 '<script type="application/ld+json">%s</script>\n'
                 '<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n'
                 '<link rel="stylesheet" href="/fonts.css">\n<link rel="stylesheet" href="/styles.css">\n'
-                '</head>\n<body>\n' % (title_ar, desc_ar, url, title_ar, desc_ar, url, SITE, p["cover"],
+                '</head>\n<body>\n' % (title_ar, desc_ar, url, title_ar, desc_ar, url, SITE, p["slug"],
                                          json.dumps(ld, ensure_ascii=False)))
         page = head + product_page(p) + '\n<script src="/app.js" defer></script>\n</body>\n</html>\n'
         write(name, page)
