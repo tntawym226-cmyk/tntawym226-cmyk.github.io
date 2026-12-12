@@ -16,6 +16,7 @@ so adding a tool is one entry in TOOLS and one re-run.
 
 Run:  python3 scripts/site-shell.py
 """
+import html
 import json
 import os
 import re
@@ -770,8 +771,7 @@ def head_for(t):
           "name": title_ar, "url": url, "description": t["d_ar"],
           "inLanguage": ["ar", "en"], "applicationCategory": "UtilitiesApplication",
           "operatingSystem": "Any browser", "isAccessibleForFree": True,
-          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EGP"},
-          "author": {"@type": "Person", "name": "Mohamed Tantawe"}}
+          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EGP"}}
     return """<!DOCTYPE html>
 <html lang="ar" dir="rtl" data-title-ar="{ta}" data-title-en="{te}" data-desc-ar="{da}" data-desc-en="{de}">
 <head>
@@ -783,7 +783,7 @@ def head_for(t):
 <link rel="alternate" hreflang="ar" href="{url}">
 <link rel="alternate" hreflang="en" href="{url}?lang=en">
 <link rel="alternate" hreflang="x-default" href="{url}">
-<meta name="author" content="Mohamed Tantawe">
+<meta name="author" content="TANTAWE">
 {preload}<meta name="theme-color" content="#050b14">
 <meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
@@ -836,10 +836,15 @@ def build_tool_pages():
                 '      <div class="wrap">%s</div>\n'
                 '      <div class="prose" style="margin-top:34px">\n'
                 '        <p><span data-l="ar">%s</span><span data-l="en">%s</span></p>\n'
-                '      </div>\n    </div>\n  </section>\n</main>\n'
+                '      </div>\n'
+                '      <div class="share" data-share data-share-url="%s" data-share-title-ar="%s"'
+                ' data-share-title-en="%s"></div>\n'
+                '    </div>\n  </section>\n</main>\n'
                 % (t["ar"], t["en"], t["d_ar"], t["d_en"], b["fields"], b["out"],
                    b["note_ar"], b["note_en"], slot("inarticle"),
-                   b["prose_ar"], b["prose_en"]))
+                   b["prose_ar"], b["prose_en"],
+                   html.escape(SITE + "/" + t["slug"] + ".html"),
+                   html.escape(t["ar"]), html.escape(t["en"])))
         if b.get("extra_field"):
             main = main.replace('</div>\n        <div class="tool-out">',
                                 b["extra_field"] + '\n        </div>\n        <div class="tool-out">', 1)
@@ -1094,6 +1099,8 @@ def product_page(p):
             '    </div>\n  </section>\n'
             '%s'
             '  <section class="section"><div class="wrap rate-wrap">%s</div></section>\n'
+            '  <section class="section"><div class="wrap"><div class="share" data-share'
+            ' data-share-url="%s" data-share-title-ar="%s" data-share-title-en="%s"></div></div></section>\n'
             '  <section class="section"><div class="wrap product-cols">\n'
             '    <div class="card details-card"><h3>%s</h3>%s</div>\n'
             '    <div><h2 class="rev-title">%s</h2>'
@@ -1108,6 +1115,7 @@ def product_page(p):
                _bi(p["tag_ar"], p["tag_en"]),
                p["app"], ext, _bi(p["app_ar"], p["app_en"]), dl,
                feats, p.get("hero") or p["cover"], shots, RATE_BLOCK,
+               html.escape(SITE + product_href(p)), html.escape(p["title_ar"]), html.escape(p["title_en"]),
                _bi("تفاصيل", "Details"), dets,
                _bi("آراء اللي جربوا", "Reviews"),
                _bi("لسه مفيش تقييمات — كن أول واحد يقيّم", "No ratings yet — be the first"),
@@ -1127,22 +1135,28 @@ def build_product_pages():
         ld = {"@context": "https://schema.org", "@type": "VideoGame" if p["kind"] == "games" else "SoftwareApplication",
               "name": title_en, "alternateName": title_ar, "url": url,
               "applicationCategory": "GameApplication" if p["kind"] == "games" else "BusinessApplication",
-              "operatingSystem": "Web", "inLanguage": "ar", "description": desc_en,
-              "author": {"@type": "Person", "name": "Mohamed Tantawe"}}
+              "operatingSystem": "Web", "inLanguage": "ar", "description": desc_en}
+        import re as _re
+        title_tag = (title_ar + " — TANTAWE" if _re.search(r'[\u0600-\u06FF]', title_ar)
+                     else title_ar + " — " + p["kick_ar"])
         head = ('<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n<meta charset="utf-8">\n'
                 '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
-                '<title>%s — TANTAWE</title>\n<meta name="description" content="%s">\n'
+                '<title>%s</title>\n<meta name="description" content="%s">\n'
                 '<link rel="canonical" href="%s">\n<meta name="theme-color" content="#FBF9F4">\n'
                 '<meta name="color-scheme" content="light">\n'
                 '<meta property="og:type" content="website">\n<meta property="og:title" content="%s">\n'
                 '<meta property="og:description" content="%s">\n<meta property="og:url" content="%s">\n'
                 '<meta property="og:image" content="%s/og/%s.jpg">\n'
+                '<meta property="og:image:type" content="image/jpeg">\n'
+                '<meta property="og:image:width" content="1200">\n'
+                '<meta property="og:image:height" content="630">\n'
                 '<meta name="twitter:card" content="summary_large_image">\n'
+                '<meta name="twitter:image" content="%s/og/%s.jpg">\n'
                 '<script type="application/ld+json">%s</script>\n'
                 '<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n'
                 '<link rel="stylesheet" href="/fonts.css">\n<link rel="stylesheet" href="/styles.css">\n'
-                '</head>\n<body>\n' % (title_ar, desc_ar, url, title_ar, desc_ar, url, SITE, p["slug"],
-                                         json.dumps(ld, ensure_ascii=False)))
+                '</head>\n<body>\n' % (title_tag, desc_ar, url, title_tag, desc_ar, url, SITE, p["slug"],
+                                         SITE, p["slug"], json.dumps(ld, ensure_ascii=False)))
         page = head + product_page(p) + '\n<script src="/app.js" defer></script>\n</body>\n</html>\n'
         write(name, page)
         made.append(name)
