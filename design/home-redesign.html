@@ -29,7 +29,13 @@ a{color:inherit;text-decoration:none}
 .pill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 
 /* hero */
-.hero{padding-top:64px}
+.hero{display:grid;grid-template-columns:1.04fr .96fr;gap:46px;align-items:center;padding-top:56px}
+.heroart{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.heroart a{display:block;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.heroart a.big{grid-column:1/-1}
+.heroart img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.heroart a.big img{aspect-ratio:16/8.6}
+.hcopy{min-width:0}
 .tag{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:var(--blue-ink);background:#EAF2FF;border:1px solid #D6E6FF;border-radius:99px;padding:6px 12px}
 h1{font-family:Alex;font-weight:800;font-size:56px;line-height:1.14;letter-spacing:-.02em;margin-top:18px;max-width:19ch}
 h1 em{font-style:normal;color:var(--blue)}
@@ -56,8 +62,6 @@ h1 em{font-style:normal;color:var(--blue)}
 .g .b{padding:14px 15px 16px}
 .g b{font-family:Alex;font-weight:800;font-size:15px;display:block}
 .g span{display:block;font-size:11.5px;color:var(--soft);font-weight:700;margin-top:4px}
-.g .stars{color:#E8A93B;font-size:11px;letter-spacing:1px;margin-top:8px}
-.g .stars i{font-style:normal;color:var(--soft);margin-inline-start:5px;font-family:Cairo;letter-spacing:0}
 
 /* tools */
 .tools{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
@@ -88,11 +92,13 @@ h1 em{font-style:normal;color:var(--blue)}
 
 /* phone */
 @media (max-width:899px){
-  :root{--pad:18px}
+  :root{--pad:22px}
   .links,.nav .pill{display:none}
   .nav-in{height:58px}
-  .hero{padding-top:34px}
-  h1{font-size:33px;line-height:1.24;max-width:100%}
+  .hero{grid-template-columns:1fr;gap:24px;padding-top:30px}
+  .heroart{gap:10px}
+  .heroart a.big img{aspect-ratio:16/9}
+  h1{font-size:32px;line-height:1.26;letter-spacing:0;max-width:100%;padding-inline-start:8px}
   .lede{font-size:14px}
   .btn{height:46px;flex:1}
   .cta{display:flex}
@@ -115,21 +121,28 @@ h1 em{font-style:normal;color:var(--blue)}
 </div></div>
 
 <div class="wrap hero">
-  <span class="tag">● ١٧ أداة على الموقع</span>
-  <h1>أدوات وألعاب وبرامج <em>بالعربي</em>، تشتغل من أول مرة.</h1>
-  <p class="lede">فواتير وسير ذاتية وأدوات ملفات، ألعاب صغيرة تلعبها في دقايق، وبرامج بتدير محل أو سنتر من الموبايل.</p>
-  <div class="cta"><a class="btn btn-p">شوف الأدوات</a><a class="btn btn-s">العب دلوقتي</a></div>
-  <div class="nums">
-    <div><b>١٧</b>أداة</div><div><b>٣</b>ألعاب</div><div><b>٣</b>برامج</div><div><b>٥٥</b>مقالة</div>
+  <div class="hcopy">
+    <span class="tag">● ١٧ أداة على الموقع</span>
+    <h1>أدوات وألعاب وبرامج <em>بالعربي</em>، تشتغل من أول مرة.</h1>
+    <p class="lede">فواتير وسير ذاتية وأدوات ملفات، ألعاب صغيرة تلعبها في دقايق، وبرامج بتدير محل أو سنتر من الموبايل.</p>
+    <div class="cta"><a class="btn btn-p">شوف الأدوات</a><a class="btn btn-s">العب دلوقتي</a></div>
+    <div class="nums">
+      <div><b>١٧</b>أداة</div><div><b>٣</b>ألعاب</div><div><b>٣</b>برامج</div><div><b>٥٥</b>مقالة</div>
+    </div>
   </div>
-</div>
+  <div class="heroart">
+    <a class="big"><img src="img/flat-football.png" alt=""></a>
+    <a><img src="img/flat-candy.png" alt=""></a>
+    <a><img src="img/flat-shebin.png" alt=""></a>
+  </div>
+</div></div>
 
 <section class="sec"><div class="wrap">
   <div class="head"><div><h2>الألعاب</h2><p>ثلاث ألعاب، كل واحدة تخلص في جلسة</p></div><a>كل الألعاب ←</a></div>
   <div class="games">
-    <a class="g"><img src="img/cover-football.png"><span class="b"><b>الدوري المصري</b><span>مدير فني · ٢٠٢٦</span><span class="stars">★★★★☆<i>٤٫٦ · ١٢٨</i></span></span></a>
-    <a class="g"><img src="img/cover-candy.png"><span class="b"><b>حلوى</b><span>لعبة تجميع · ٣ دقايق</span><span class="stars">★★★★★<i>٤٫٨ · ٩٤</i></span></span></a>
-    <a class="g"><img src="img/cover-shebin.png"><span class="b"><b>سواقة شبين الكوم</b><span>طريق مفتوح</span><span class="stars">★★★★☆<i>٤٫٤ · ٦١</i></span></span></a>
+    <a class="g"><img src="img/flat-football.png" alt=""><span class="b"><b>الدوري المصري</b><span>مدير فني · ٢٠٢٦</span></span></a>
+    <a class="g"><img src="img/flat-candy.png" alt=""><span class="b"><b>حلوى</b><span>لعبة تجميع · ٣ دقايق</span></span></a>
+    <a class="g"><img src="img/flat-shebin.png" alt=""><span class="b"><b>سواقة شبين الكوم</b><span>طريق مفتوح</span></span></a>
   </div>
 </div></section>
 

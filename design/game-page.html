@@ -65,7 +65,14 @@ a{color:inherit;text-decoration:none}
 .det span{color:var(--soft);font-weight:700}
 .det b{font-weight:800}
 
-.score{display:flex;align-items:center;gap:16px}
+.empty{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:6px 0 2px}
+.empty b{font-size:13px;font-weight:800;color:var(--soft)}
+.btn.wide{width:100%;height:44px;padding:0 14px;font-size:13px}
+.rh{font-family:Alex;font-weight:800;font-size:24px;margin-bottom:12px}
+.rev-empty{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 20px;min-height:190px;align-items:center;justify-content:center;text-align:center;gap:14px}
+.rev-empty b{font-size:14px;color:var(--soft);font-weight:800}
+.rev-empty .btn{width:auto;min-width:220px}
+.score{display:none}
 .score .big{font-family:Alex;font-weight:800;font-size:44px;line-height:1}
 .score .meta{font-size:12px;color:var(--soft);font-weight:700}
 .score .meta .s{color:var(--star);letter-spacing:2px;font-size:13px;display:block;margin-bottom:3px}
@@ -97,12 +104,12 @@ a{color:inherit;text-decoration:none}
 .foot .b{display:flex;align-items:center;gap:8px;color:var(--ink);font-family:Alex;font-weight:800;font-size:13px}
 
 @media (max-width:899px){
-  :root{--pad:18px}
+  :root{--pad:22px}
   .links,.nav .pill{display:none}
   .nav-in{height:58px}
   .crumb{padding:16px 0 0}
   .hero{grid-template-columns:1fr;gap:22px;padding-top:14px}
-  .hero h1{font-size:32px;line-height:1.22}
+  .hero h1{font-size:31px;line-height:1.24;letter-spacing:0}
   .hero .line{font-size:14px}
   .btn{flex:1;height:46px;padding:0 16px}
   .gal{grid-template-columns:1fr;gap:10px;padding:36px 0 0}
@@ -129,10 +136,9 @@ a{color:inherit;text-decoration:none}
   <div>
     <h1>الدوري المصري</h1>
     <p class="line">اختار فريقك، اشتري وبيع، وقود الفريق موسم كامل في دوري من ١٨ فريق.</p>
-    <div class="rating"><span class="n">٤٫٦</span><span class="s">★★★★☆</span><span class="c">١٢٨ تقييم</span></div>
     <div class="cta"><a class="btn btn-p">العب دلوقتي</a><a class="btn btn-s">شوف الصور</a></div>
   </div>
-  <div class="shot"><img src="img/cover-football.png" alt=""></div>
+  <div class="shot"><img src="img/flat-football.png" alt=""></div>
 </div>
 
 <div class="wrap gal">
@@ -146,59 +152,27 @@ a{color:inherit;text-decoration:none}
   <div class="feat">
     <div class="f"><i>١٨</i><span><b>دوري كامل</b><span>١٨ فريق، ٣٤ جولة، جدول وترتيب بيتحدّث مع كل ماتش.</span></span></div>
     <div class="f"><i>£</i><span><b>سوق انتقالات</b><span>اشتري وبيع، وميزانية كل فريق على حسب مركزه الموسم اللي فات.</span></span></div>
-    <div class="f"><i>★</i><span><b>تشكيل وتكتيك</b><span>خطة، تبديلات، وإصابات بتغيّر الماتش في نصه.</span></span></div>
+    <div class="f"><i>ت</i><span><b>تشكيل وتكتيك</b><span>خطة، تبديلات، وإصابات بتغيّر الماتش في نصه.</span></span></div>
     <div class="f"><i>↺</i><span><b>حفظ تلقائي</b><span>تقفل وترجع تكمل من نفس الجولة على نفس الجهاز.</span></span></div>
   </div>
 </div></section>
 
 <div class="wrap split">
-  <div>
-    <div class="card">
-      <h3>تفاصيل</h3>
-      <div class="det"><span>المنصة</span><b>متصفح · موبايل وكمبيوتر</b></div>
-      <div class="det"><span>اللغة</span><b>عربي</b></div>
-      <div class="det"><span>الحجم</span><b>٤ ميجا</b></div>
-      <div class="det"><span>الجلسة</span><b>١٠–١٥ دقيقة</b></div>
-      <div class="det"><span>آخر تحديث</span><b>ديسمبر ٢٠٢٦</b></div>
-      <div class="det"><span>الإصدار</span><b>1.4.0</b></div>
-    </div>
-    <div class="card" style="margin-top:14px">
-      <h3>التقييم</h3>
-      <div class="score">
-        <span class="big">٤٫٦</span>
-        <span class="meta"><span class="s">★★★★☆</span>١٢٨ تقييم</span>
-      </div>
-      <div class="bars">
-        <div class="bar"><em>٥</em><span class="track"><span class="fill" style="width:72%"></span></span><em>٩٢</em></div>
-        <div class="bar"><em>٤</em><span class="track"><span class="fill" style="width:19%"></span></span><em>٢٤</em></div>
-        <div class="bar"><em>٣</em><span class="track"><span class="fill" style="width:6%"></span></span><em>٨</em></div>
-        <div class="bar"><em>٢</em><span class="track"><span class="fill" style="width:2%"></span></span><em>٣</em></div>
-        <div class="bar"><em>١</em><span class="track"><span class="fill" style="width:1%"></span></span><em>١</em></div>
-      </div>
-    </div>
+  <div class="card">
+    <h3>تفاصيل</h3>
+    <div class="det"><span>المنصة</span><b>متصفح · موبايل وكمبيوتر</b></div>
+    <div class="det"><span>اللغة</span><b>عربي</b></div>
+    <div class="det"><span>الحجم</span><b>٤ ميجا</b></div>
+    <div class="det"><span>الجلسة</span><b>١٠–١٥ دقيقة</b></div>
+    <div class="det"><span>آخر تحديث</span><b>ديسمبر ٢٠٢٦</b></div>
+    <div class="det"><span>الإصدار</span><b>1.4.0</b></div>
   </div>
 
   <div>
-    <h2 style="font-family:Alex;font-weight:800;font-size:24px">آراء اللي لعبوا</h2>
-    <div class="reviews">
-      <div class="rev">
-        <div class="top"><span class="av">م</span><span class="who">محمود س.</span><span class="when">٣ أيام</span></div>
-        <div class="s">★★★★★</div>
-        <p>أول مرة ألعب لعبة كورة بالعربي وبتحس إنها معمولة للناس اللي بتتفرج على الدوري فعلاً. سوق الانتقالات أحلى حاجة فيها.</p>
-        <div class="help"><span>👍 ٢٤ مفيد</span><span>رد</span></div>
-      </div>
-      <div class="rev">
-        <div class="top"><span class="av">أ</span><span class="who">أحمد ع.</span><span class="when">أسبوع</span></div>
-        <div class="s">★★★★☆</div>
-        <p>حلوة وسريعة على الموبايل. نفسي يبقى فيها الدوري بيخلص في جولة واحدة بدل ما أعمل حفظ كل شوية.</p>
-        <div class="help"><span>👍 ١١ مفيد</span><span>رد</span></div>
-      </div>
-      <div class="rev">
-        <div class="top"><span class="av">ن</span><span class="who">نورا م.</span><span class="when">أسبوعين</span></div>
-        <div class="s">★★★★★</div>
-        <p>لعبتها مع أخويا وفضلنا نتخانق مين ياخد الأهلي. التصميم نضيف ومفيش إعلانات بتقاطع.</p>
-        <div class="help"><span>👍 ٣٧ مفيد</span><span>رد</span></div>
-      </div>
+    <h2 class="rh">آراء اللي لعبوا</h2>
+    <div class="empty rev-empty">
+      <b>لسه مفيش تقييمات — كن أول واحد يقيّم</b>
+      <a class="btn btn-p wide">قيّم اللعبة</a>
     </div>
   </div>
 </div>
@@ -206,8 +180,8 @@ a{color:inherit;text-decoration:none}
 <section class="sec"><div class="wrap">
   <h2>حاجات تانية</h2>
   <div class="rel">
-    <a class="r"><img src="img/cover-candy.png"><span class="b"><b>حلوى</b><span>لعبة تجميع · ٣ دقايق</span></span></a>
-    <a class="r"><img src="img/cover-shebin.png"><span class="b"><b>سواقة شبين الكوم</b><span>طريق مفتوح</span></span></a>
+    <a class="r"><img src="img/flat-candy.png" alt=""><span class="b"><b>حلوى</b><span>لعبة تجميع · ٣ دقايق</span></span></a>
+    <a class="r"><img src="img/flat-shebin.png" alt=""><span class="b"><b>سواقة شبين الكوم</b><span>طريق مفتوح</span></span></a>
     <a class="r"><img src="img/erp-demo.jpg"><span class="b"><b>TANTAWE ERP</b><span>مخزون وفواتير وحسابات</span></span></a>
   </div>
 </div></section>
