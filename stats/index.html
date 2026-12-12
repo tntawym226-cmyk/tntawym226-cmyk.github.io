@@ -37,6 +37,7 @@ section{margin-top:30px}
 h2{font-family:var(--display);font-weight:700;font-size:1.35rem;margin:0 0 4px}
 .sub{color:var(--muted);font-size:.82rem;margin:0 0 14px}
 
+.stats.one{grid-template-columns:1fr}
 .stats{display:grid;gap:12px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px}
 .stat .v{font-family:var(--display);font-weight:700;font-size:2.6rem;line-height:1.1;color:var(--accent);margin:0;letter-spacing:-.01em}
@@ -75,7 +76,7 @@ h2{font-family:var(--display);font-weight:700;font-size:1.35rem;margin:0 0 4px}
 footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:.8rem;line-height:1.8}
 
 @media (min-width:700px){
-  .stats{grid-template-columns:repeat(3,1fr)}
+  .stats:not(.one){grid-template-columns:repeat(3,1fr)}
   h1{font-size:2.4rem}
 }
 </style>
@@ -86,29 +87,17 @@ footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:v
 <header class="top">
   <h1>فلفل توونز</h1>
   <p class="when">قراءة الأرقام: 11 ديسمبر، 9:07 مساءً</p>
-  <p class="lede">شورتس صامتة: فلفل أبو بريص ضد بعوضة. كل أرقام القناة من يوتيوب ستوديو في صفحة واحدة.</p>
+  <p class="lede">شورتس صامتة: فلفل أبو بريص ضد بعوضة.</p>
 </header>
 
 <section>
-  <p class="eyebrow">من يوتيوب ستوديو</p>
-  <div class="stats">
+  <p class="eyebrow">على يوتيوب</p>
+  <div class="stats one">
     <div class="stat">
       <p class="v"><bdi dir="ltr">7</bdi></p>
       <p class="l">المشتركون</p>
-      <p class="s">زادوا واحدًا في آخر 28 يومًا</p>
-    </div>
-    <div class="stat">
-      <p class="v"><bdi dir="ltr">1.6</bdi><span class="unit">ألف</span></p>
-      <p class="l">المشاهدات في آخر 28 يومًا</p>
-      <p class="s">من ملخّص يوتيوب ستوديو</p>
-    </div>
-    <div class="stat">
-      <p class="v"><bdi dir="ltr">27%</bdi></p>
-      <p class="l">أكملوا الفيلم</p>
-      <p class="s">سحب 73 بالمئة الفيلم قبل نهايته</p>
     </div>
   </div>
-  <p class="note">الأرقام مأخوذة من ملخّص يوتيوب ستوديو، وهو يتأخر عن الأرقام اللحظية: في اللحظة نفسها تعرض قائمة الأفلام <bdi dir="ltr">855</bdi> مشاهدة للمنخار وإحصاءاته تعرض <bdi dir="ltr">867</bdi>.</p>
 </section>
 
 <section>
@@ -128,17 +117,12 @@ footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:v
       <li><b><bdi dir="ltr">0</bdi></b><span>مشاهدة</span></li>
       <li><b><bdi dir="ltr">0</bdi></b><span>إعجاب</span></li>
       <li><b><bdi dir="ltr">0</bdi></b><span>تعليق</span></li>
-      <li><b><bdi dir="ltr">0</bdi></b><span>مشترك</span></li>
     </ul>
-    <div class="kept">
-      <div class="row"><span>أكملوا المشاهدة</span><b>لا بيانات بعد</b></div>
-      <p class="swipe">يوتيوب يبدأ يعرض النسبة بعد ما يجمع مشاهدات كفاية.</p>
-    </div>
   </article>
 
   <article class="film">
     <div class="head">
-      <img class="thumb" src="img/nose.jpg" width="76" height="135" alt="فلفل واقف في المطبخ ومنخاره منتفخ كالبالون">
+      <img class="thumb" src="img/nose.jpg" width="76" height="135" alt="فلفل واقف في المطبخ ومنخاره منتفخ كالبالون" loading="lazy">
       <div class="t">
         <h3>منخار فلفل يصبح بالونًا</h3>
         <p class="orig">Felfel's Nose Becomes a Balloon</p>
@@ -149,13 +133,7 @@ footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:v
       <li><b><bdi dir="ltr">867</bdi></b><span>مشاهدة</span></li>
       <li><b><bdi dir="ltr">5</bdi></b><span>إعجاب</span></li>
       <li><b><bdi dir="ltr">0</bdi></b><span>تعليق</span></li>
-      <li><b><bdi dir="ltr">0</bdi></b><span>مشترك</span></li>
     </ul>
-    <div class="kept">
-      <div class="row"><span>أكملوا المشاهدة</span><b><bdi dir="ltr">13.8%</bdi></b></div>
-      <div class="bar"><i style="width:13.8%"></i></div>
-      <p class="swipe">سحب <bdi dir="ltr">86.2%</bdi></p>
-    </div>
   </article>
 
   <article class="film">
@@ -171,13 +149,7 @@ footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:v
       <li><b><bdi dir="ltr">714</bdi></b><span>مشاهدة</span></li>
       <li><b><bdi dir="ltr">5</bdi></b><span>إعجاب</span></li>
       <li><b><bdi dir="ltr">0</bdi></b><span>تعليق</span></li>
-      <li><b><bdi dir="ltr">0</bdi></b><span>مشترك</span></li>
     </ul>
-    <div class="kept">
-      <div class="row"><span>أكملوا المشاهدة</span><b><bdi dir="ltr">19.4%</bdi></b></div>
-      <div class="bar"><i style="width:19.4%"></i></div>
-      <p class="swipe">سحب <bdi dir="ltr">80.6%</bdi></p>
-    </div>
   </article>
 
   <article class="film">
@@ -187,20 +159,13 @@ footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:v
         <h3>بعوضة واحدة. أبو بريص. لا فرصة</h3>
         <p class="orig">One Mosquito. One Gecko. No Chance.</p>
         <p class="date">11 ديسمبر، 7:31 ص، المدة <bdi dir="ltr">0:48</bdi></p>
-        <span class="badge">الأفضل أداءً</span>
       </div>
     </div>
     <ul class="metrics">
       <li><b><bdi dir="ltr">1,104</bdi></b><span>مشاهدة</span></li>
       <li><b><bdi dir="ltr">3</bdi></b><span>إعجاب</span></li>
       <li><b><bdi dir="ltr">0</bdi></b><span>تعليق</span></li>
-      <li><b><bdi dir="ltr">0</bdi></b><span>مشترك</span></li>
     </ul>
-    <div class="kept">
-      <div class="row"><span>أكملوا المشاهدة</span><b><bdi dir="ltr">40.9%</bdi></b></div>
-      <div class="bar"><i style="width:40.9%"></i></div>
-      <p class="swipe">سحب <bdi dir="ltr">59.1%</bdi></p>
-    </div>
   </article>
 
   <article class="film">
@@ -216,35 +181,12 @@ footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:v
       <li><b><bdi dir="ltr">1,068</bdi></b><span>مشاهدة</span></li>
       <li><b><bdi dir="ltr">7</bdi></b><span>إعجاب</span></li>
       <li><b><bdi dir="ltr">0</bdi></b><span>تعليق</span></li>
-      <li><b><bdi dir="ltr">+1</bdi></b><span>مشترك</span></li>
     </ul>
-    <div class="kept">
-      <div class="row"><span>أكملوا المشاهدة</span><b><bdi dir="ltr">29.7%</bdi></b></div>
-      <div class="bar"><i style="width:29.7%"></i></div>
-      <p class="swipe">سحب <bdi dir="ltr">70.3%</bdi></p>
-    </div>
   </article>
 </section>
 
-<section>
-  <h2>منصات أخرى</h2>
-  <p class="sub">ستظهر هنا عندما تربطها</p>
-  <div class="plat"><span class="n">TikTok</span><span class="st">لم يتم الربط بعد</span></div>
-  <div class="plat"><span class="n">Instagram</span><span class="st">لم يتم الربط بعد</span></div>
-</section>
-
-<section class="read">
-  <h2>ما ينقص وما تفعله</h2>
-  <p class="sub">ثلاث نقاط من الأرقام فوق</p>
-  <ol>
-    <li>الأرقام صغيرة: <bdi dir="ltr">7</bdi> مشتركين و<bdi dir="ltr">5</bdi> أفلام، فلا حكم بعد.</li>
-    <li>الفيلم الجديد «ذيل فلفل يصبح زنبركًا» نزل الساعة <bdi dir="ltr">7:05</bdi> مساءً ولسه <bdi dir="ltr">0</bdi> مشاهدة.</li>
-    <li>«بعوضة واحدة» (<bdi dir="ltr">48</bdi> ثانية) أكمله <bdi dir="ltr">41%</bdi>، و«المنخار» (<bdi dir="ltr">26</bdi> ثانية) أكمله <bdi dir="ltr">14%</bdi>.</li>
-  </ol>
-</section>
-
 <footer>
-  قُرئت الأرقام من يوتيوب ستوديو الساعة 9:07 مساءً يوم 11 ديسمبر 2026. لم يتغيّر شيء على القناة: لا رفع ولا تعديل. فيلم «Three Biscuits» له نسخة خاصة مكرّرة بمشاهدة واحدة، وهي غير محسوبة هنا.
+  قُرئت الأرقام من يوتيوب الساعة 9:07 مساءً يوم 11 ديسمبر 2026.
 </footer>
 
 </div>
