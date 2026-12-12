@@ -234,8 +234,6 @@ def nav_for(page, counts=None, titles=None):
             + item(ERP_URL, None, "TANTAWE ERP", "TANTAWE ERP", "erp", ext=True)
             + item("/invoice/", None, "الفاتورة", "Invoice", "invoice")
             + item("/cv/", None, "السيرة الذاتية", "CV", "cv")
-            + '<p class="nav-sec">%s</p>' % _bi("الموقع", "Site")
-            + item("/about.html", "about", "عني", "About", "about")
             + '</nav>')
 
 
@@ -248,14 +246,11 @@ def rail_html(page, counts=None, titles=None):
     return ('<aside class="rail" id="rail">\n'
             '  <div class="rail-head">\n'
             '    <a class="brand" href="/index.html" aria-label="TANTAWE">' + mark_svg(28) +
-            '<span class="brand-text"><span class="brand-name">TANTAWE</span>'
-            '<span class="brand-role">' + _bi("محمد طنطاوي", "Mohamed Tantawe") + '</span></span></a>\n'
+            '<span class="brand-text"><span class="brand-name">TANTAWE</span></span></a>\n'
             '    <button class="rail-close" id="railClose" type="button" aria-label="اقفل القائمة / Close">&#215;</button>\n'
             '  </div>\n  ' + nav_for(page, counts, titles) + '\n'
             '  <div class="rail-foot">\n'
             '    ' + LANG_TOGGLE + '\n'
-            '    <a class="rf" href="https://github.com/tntawym226-cmyk" target="_blank" rel="noopener noreferrer" aria-label="GitHub">GH</a>\n'
-            '    <a class="rf" href="https://www.youtube.com/@mmmkf" target="_blank" rel="noopener noreferrer" aria-label="YouTube">YT</a>\n'
             '  </div>\n</aside>')
 
 
@@ -300,18 +295,13 @@ def footer_html(articles=None):
     links = [("/index.html", "الرئيسية", "Home"), ("/games.html", "الألعاب", "Games"),
              ("/tools.html", "الأدوات", "Tools"), ("/articles.html", "المقالات", "Articles"),
              ("/felfel.html", "فلفل", "Felfel"),
-             ("/software.html", "البرامج", "Software"), ("/about.html", "عني", "About")]
+             ("/software.html", "البرامج", "Software")]
     return ('<footer class="foot"><div class="wrap foot-inner">'
-            '<span class="foot-name">' + mark_svg(20) + '<b>TANTAWE</b> · ' + _bi("محمد طنطاوي", "Mohamed Tantawe") +
-            ' · <span data-year>2026</span></span>'
+            '<span class="foot-name">' + mark_svg(20) + '<b>TANTAWE</b> · <span data-year>2026</span></span>'
             '<nav class="foot-links" aria-label="روابط الموقع / Site links">'
             + "".join('<a href="%s">%s</a>' % (h, _bi(ar, en)) for h, ar, en in links) +
             '</nav>'
-            '<span class="foot-note">' + _bi("بدون تتبع", "No trackers") + '</span>'
-            '<span class="foot-links">'
-            '<a href="https://github.com/tntawym226-cmyk" target="_blank" rel="noopener noreferrer">GitHub</a>'
-            '<a href="https://www.youtube.com/@mmmkf" target="_blank" rel="noopener noreferrer">YouTube</a>'
-            '</span></div></footer>')
+            '</div></footer>')
 
 
 def page_name(ident):
@@ -754,7 +744,7 @@ def build_sitemap(articles):
     today = datetime.date.today().isoformat()
     urls = [("/", today, "1.0"), ("/games.html", today, "0.9"), ("/software.html", today, "0.8"),
             ("/articles.html", today, "0.8"), ("/tools.html", today, "0.9"),
-            ("/about.html", today, "0.6")]
+            ]
     for extra in ("/games/candy/", "/games/football/", "/shebin-game/", "/tantawe-erp/", "/felfel.html"):
         urls.append((extra, today, "0.7"))
     for t in TOOLS:
