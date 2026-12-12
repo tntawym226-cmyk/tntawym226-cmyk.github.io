@@ -1038,7 +1038,7 @@ def sync_counts(articles):
     """Write those counts into the pages that print them, in both digit sets."""
     c = site_counts(articles)
     s = read("index.html")
-    for key in ("games", "tools", "articles"):
+    for key in ("games", "tools", "articles", "software"):
         s = re.sub(r'(<(?:b|span) data-n="%s">)\d+(</(?:b|span)>)' % key,
                    lambda m, k=key: m.group(1) + str(c[k]) + m.group(2), s)
     write("index.html", s)

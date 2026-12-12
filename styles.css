@@ -778,3 +778,68 @@ html.reveal-all .reveal, html:not(.js) .reveal { opacity: 1 !important; transfor
 }
 .hero-name { font-size: clamp(2rem, 3.7vw, 3.2rem); max-width: 21ch; line-height: 1.16; }
 .hero-name { font-size: clamp(1.9rem, 3.3vw, 2.9rem); max-width: 30ch; }
+
+/* ============================================================
+   black bar, calmer motion, section rhythm
+   ============================================================ */
+.rail { background: #0E0E0E; border-bottom: 1px solid #0E0E0E; }
+.rail .brand-name { color: #fff; }
+.rail .mark { color: #fff; background: #fff; border-radius: 7px; padding: 3px; box-sizing: content-box; }
+.rail .mark path, .rail .mark rect, .rail .mark circle { fill: #5C6B2E; stroke: #5C6B2E; }
+.nav a.nav-item { color: #fff; }
+.nav a.nav-item:hover { color: #fff; opacity: .68; }
+.nav a.nav-item[aria-current="page"] { color: #fff; }
+.nav a.nav-item[aria-current="page"]::after { background: #fff; }
+.nav a.nav-ext { color: rgba(255,255,255,.72) !important; }
+.nav a.nav-ext:hover { color: #fff !important; }
+.rail .lang { background: transparent; border-color: rgba(255,255,255,.26); }
+.rail .lang-btn { color: rgba(255,255,255,.7); }
+.rail .lang-btn.is-on { background: #fff; color: #0E0E0E; }
+.rail .rail-foot a.rf { border-color: rgba(255,255,255,.26); color: #fff; }
+.rail .rail-foot a.rf:hover { background: #fff; border-color: #fff; color: #0E0E0E; }
+.rail .rail-close { color: #fff; }
+#head { background: #0E0E0E; padding-bottom: 10px; }
+#head .brand-name { color: #fff; }
+#head .mark { color: #fff; background: #fff; border-radius: 7px; padding: 3px; box-sizing: content-box; }
+#head .menu-btn span { background: #fff; }
+
+/* consistent section rhythm */
+.section { padding-block: clamp(56px, 6.6vw, 100px) 0; }
+.sec-head { margin-bottom: clamp(18px, 2vw, 26px); }
+
+/* calm motion: under 300ms, opt-out honoured */
+.card, .row, .art, .btn, .chip, .nav-item, .rf { transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease, color .22s ease, background-color .22s ease; }
+@media (hover: hover) {
+  .card:hover, .art:hover { transform: translateY(-2px); }
+  .btn:hover { transform: translateY(-1px); }
+}
+.js-rev { opacity: 0; transform: translateY(12px); transition: opacity .28s ease, transform .28s ease; }
+.js-rev-in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .js-rev, .js-rev-in { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .card:hover, .art:hover, .btn:hover { transform: none; }
+}
+
+/* three calm category cards under the hero */
+.igrid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+.icard {
+  position: relative; display: flex; align-items: baseline; gap: 12px;
+  padding: 22px 24px; border: 1px solid var(--line); border-radius: 18px;
+  background: #fff; color: var(--ink); text-decoration: none;
+}
+.icard-k { font-family: var(--display); font-weight: 800; font-size: clamp(17px, 1.5vw, 21px); }
+.icard-c { margin-inline-start: auto; font-family: var(--num); font-weight: 800; font-size: 15px; color: var(--muted); }
+.icard-go { color: var(--accent); font-weight: 800; }
+.icard:hover { border-color: var(--accent); }
+@media (min-width: 760px) { .igrid { grid-template-columns: repeat(3, 1fr); gap: 18px; } }
+
+/* games: a clean grid of cards, covers kept small */
+@media (min-width: 900px) {
+  #games .cards { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  #games .card-cover--img img, #games .card-cover { max-height: 190px; }
+  #games .card-cover--img img { height: 190px; object-fit: cover; }
+}
+@media (min-width: 900px) { .hero-art img { aspect-ratio: 5 / 4; } }
+#head .menu-btn { background: transparent; border-color: rgba(255,255,255,.28); }
+#head .menu-btn span { background: #fff; }
+#head .head-brand .brand-name { color: #fff; }
