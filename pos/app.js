@@ -61,10 +61,11 @@
   function setupHtml(msg) {
     return '<h1>كاشير</h1>' +
       '<p class="lead">برنامج كاشير بيشتغل على الجهاز ده من غير نت. اختار كود تدخله كل مرة يفتح البرنامج، والبيانات بتتحفظ مشفّرة بيه.</p>' +
-      '<label class="field"><span>الكود (٤ أرقام أو أكتر)</span>' +
+      '<label class="field"><span>الكود (٦ أرقام على الأقل)</span>' +
       '<input class="pin-in" id="pin-a" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" placeholder="••••••"></label>' +
       '<label class="field"><span>اكتب الكود تاني</span>' +
       '<input class="pin-in" id="pin-b" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" placeholder="••••••"></label>' +
+      '<p class="note" style="margin:-6px 0 0">٦ أرقام على الأقل — الأطول أأمن</p>' +
       '<div class="warnbox" style="margin:14px 0 18px">' + icon('alert', 18) +
       '<div>الكود ده مش محفوظ عند حد غيرك. خليه في مكان، وفي الشاشة اللي جاية هتلاقي كود استرجاع من ١٢ كلمة — ده اللي بيرجّعلك البيانات لو نسيت الكود.</div></div>' +
       '<div class="err" id="gate-err">' + esc(msg || '') + '</div>' +
@@ -428,7 +429,7 @@
   ACTIONS['setup-go'] = function () {
     var a = $('#pin-a'), b = $('#pin-b');
     var pin = (a.value || '').trim(), pin2 = (b.value || '').trim();
-    if (!/^\d{4,8}$/.test(pin)) { gateError('الكود لازم يكون من ٤ لـ ٨ أرقام.'); return; }
+    if (!/^\d{6,8}$/.test(pin)) { gateError('الكود لازم ٦ أرقام على الأقل (لحد ٨).'); return; }
     if (pin !== pin2) { gateError('الكودين مش زي بعض.'); return; }
     P.setup(pin).then(function (words) { recoveryScreen(words); })
       .catch(function () { gateError('حصلت مشكلة، جرّب تاني.'); });

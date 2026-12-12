@@ -407,13 +407,14 @@
       '<label class="field"><span>الكود الحالي</span><input class="pin-in" id="pin-old" type="password" inputmode="numeric" maxlength="8"></label>' +
       '<label class="field"><span>الكود الجديد</span><input class="pin-in" id="pin-new" type="password" inputmode="numeric" maxlength="8"></label>' +
       '<label class="field"><span>الكود الجديد تاني</span><input class="pin-in" id="pin-new2" type="password" inputmode="numeric" maxlength="8"></label>' +
+      '<p class="note">٦ أرقام على الأقل — الأطول أأمن</p>' +
       '<p class="note">لو نسيت الكود الجديد البيانات مش هتتفتح. اكتبه في مكان تعرفه.</p>',
       '<button class="btn" data-act="sheet-close">إلغاء</button>' +
       '<button class="btn primary" data-act="pin-change-save">حفظ الكود</button>'));
   };
   A['pin-change-save'] = function () {
     var o = ($('#pin-old').value || '').trim(), n = ($('#pin-new').value || '').trim(), n2 = ($('#pin-new2').value || '').trim();
-    if (!/^\d{4,8}$/.test(n)) { toast('الكود الجديد من ٤ لـ ٨ أرقام', 'bad'); return; }
+    if (!/^\d{6,8}$/.test(n)) { toast('الكود الجديد ٦ أرقام على الأقل (لحد ٨)', 'bad'); return; }
     if (n !== n2) { toast('الكودين مش زي بعض', 'bad'); return; }
     P.changePin(o, n).then(function () {
       closeSheet();
