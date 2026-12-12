@@ -150,7 +150,7 @@ body.nav-open::after {
   padding: 14px 15px; min-height: var(--head-h);
   border-bottom: 1px solid var(--line-2, rgba(255,255,255,.06));
 }
-.brand { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.brand { display: inline-flex; align-items: center; gap: 12px; min-width: 0; }
 .mark { color: var(--accent); flex: none; }
 .brand-tile {
   width: 36px; height: 36px; flex: none; display: grid; place-items: center;
@@ -772,7 +772,7 @@ html.no-ads .ad-slot { display: none; }
   padding-block: var(--s-3); font-size: var(--fs-2xs); color: var(--muted);
 }
 .foot-name { font-weight: 700; color: var(--ink-soft); }
-.foot-name .mark { display: inline-block; vertical-align: -2px; margin-inline-end: 6px; }
+.foot-name .mark { display: inline-block; vertical-align: -4px; margin-inline-end: 8px; }
 .foot-name b { font-family: var(--display); letter-spacing: .1em; color: #fff; }
 .foot-links { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .foot-links a { color: var(--ink-soft); font-weight: 700; }
@@ -797,7 +797,7 @@ html.no-ads .ad-slot { display: none; }
 
 /* the brand in the top bar is for phones only; the rail carries it on desktop */
 #head .head-brand { display: inline-flex; }
-#head .head-brand .mark { width: 18px; height: 18px; }
+#head .head-brand .mark { width: 24px; height: 24px; }
 #head .head-brand .brand-name { color: #fff; }
 
 .sr-only {

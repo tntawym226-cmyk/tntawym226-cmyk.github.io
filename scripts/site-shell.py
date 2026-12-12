@@ -243,7 +243,7 @@ LANG_TOGGLE = ('<div class="lang" role="group" aria-label="Language / اللغة
 def rail_html(page, counts=None, titles=None):
     return ('<aside class="rail" id="rail">\n'
             '  <div class="rail-head">\n'
-            '    <a class="brand" href="/index.html" aria-label="TANTAWE">' + mark_svg(22) +
+            '    <a class="brand" href="/index.html" aria-label="TANTAWE">' + mark_svg(28) +
             '<span class="brand-text"><span class="brand-name">TANTAWE</span>'
             '<span class="brand-role">' + _bi("محمد طنطاوي", "Mohamed Tantawe") + '</span></span></a>\n'
             '    <button class="rail-close" id="railClose" type="button" aria-label="اقفل القائمة / Close">&#215;</button>\n'
@@ -298,7 +298,7 @@ def footer_html(articles=None):
              ("/felfel.html", "فلفل", "Felfel"),
              ("/software.html", "البرامج", "Software"), ("/about.html", "عني", "About")]
     return ('<footer class="foot"><div class="wrap foot-inner">'
-            '<span class="foot-name">' + mark_svg(14) + '<b>TANTAWE</b> · ' + _bi("محمد طنطاوي", "Mohamed Tantawe") +
+            '<span class="foot-name">' + mark_svg(20) + '<b>TANTAWE</b> · ' + _bi("محمد طنطاوي", "Mohamed Tantawe") +
             ' · <span data-year>2026</span></span>'
             '<nav class="foot-links" aria-label="روابط الموقع / Site links">'
             + "".join('<a href="%s">%s</a>' % (h, _bi(ar, en)) for h, ar, en in links) +
