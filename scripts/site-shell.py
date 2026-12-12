@@ -345,12 +345,14 @@ ADS_SCRIPTS = '<script src="/site-config.js"></script>\n<script src="/ads.js" de
 
 def fix_head(s):
     """One dark theme, and font preloads that point at files that exist."""
+    s = s.replace('<meta name="theme-color" content="#050b14">',
+                  '<meta name="theme-color" content="#FBF9F4">')
     s = s.replace('<meta name="theme-color" content="#FAF8F3">',
-                  '<meta name="theme-color" content="#050b14">')
+                  '<meta name="theme-color" content="#FBF9F4">')
     s = s.replace('<meta name="theme-color" content="#0A0A0B">',
-                  '<meta name="theme-color" content="#050b14">')
-    s = s.replace('<meta name="color-scheme" content="light">',
-                  '<meta name="color-scheme" content="dark">')
+                  '<meta name="theme-color" content="#FBF9F4">')
+    s = s.replace('<meta name="color-scheme" content="dark">',
+                  '<meta name="color-scheme" content="light">')
     s = re.sub(r'<link rel="preload" href="/fonts/(almarai|ibm-plex|alexandria)[^"]*"[^>]*>\n?', '', s)
     if 'rel="preload" href="/fonts/alexandria-arabic.woff2"' not in s:
         s = s.replace('<meta name="theme-color" content="#050b14">',
@@ -757,6 +759,8 @@ def build_sitemap(articles):
         urls.append((extra, today, "0.7"))
     for t in TOOLS:
         urls.append((tool_href(t), today, "0.6"))
+    for p in PRODUCTS:
+        urls.append((product_href(p), today, "0.8"))
     urls += [("/" + page_name(a["id"]), a["date"], "0.7") for a in articles]
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
@@ -768,16 +772,246 @@ def build_sitemap(articles):
     return len(urls)
 
 
+
+# --------------------------------------------------------------------------- #
+# one page per game and per program
+# --------------------------------------------------------------------------- #
+PRODUCTS = [
+    {
+        "slug": "game-football", "kind": "games", "cover": "images/game-football-cover.jpg",
+        "title_ar": "الدوري المصري", "title_en": "Egyptian League",
+        "kick_ar": "لعبة كورة", "kick_en": "Football",
+        "tag_ar": "كورة بالدوري المصري: الأهلي والزمالك وبيراميدز، ماتش ١١ ضد ١١ أو ٧ ضد ٧، باللمس على الموبايل أو بالكيبورد.",
+        "tag_en": "Egyptian league football: Al Ahly, Zamalek and Pyramids, 11-a-side or 7-a-side, touch on the phone or keyboard.",
+        "shots": [("images/shot-football.jpg", "اختيار الفريق والخطة", "Team and formation"),
+                  ("images/game-football-play.jpg", "الماتش", "The match"),
+                  ("images/game-town.jpg", "خريطة الموسم والجولات", "Season map")],
+        "features": [("١٨ فريق من الدوري المصري", "18 Egyptian league teams"),
+                     ("ماتش ١١ ضد ١١ أو ٧ ضد ٧", "11-a-side or 7-a-side"),
+                     ("تحكم باللمس على الموبايل أو بالكيبورد", "Touch on the phone, keyboard on the desktop"),
+                     ("بتشتغل في المتصفح من غير تثبيت", "Runs in the browser, nothing to install")],
+        "details": [("المنصة", "Platform", "متصفح · موبايل وكمبيوتر", "Browser, phone and desktop"),
+                    ("اللغة", "Language", "عربي", "Arabic"),
+                    ("التحكم", "Controls", "لمس · كيبورد", "Touch, keyboard"),
+                    ("التثبيت", "Install", "أندرويد APK · ٦٫٩ ميجا", "Android APK, 6.9 MB")],
+        "app": "/games/football/", "app_ar": "العب دلوقتي", "app_en": "Play now",
+        "dl": "downloads/el-dawry.apk",
+    },
+    {
+        "slug": "game-candy", "kind": "games", "cover": "images/halwa-cover.jpg",
+        "title_ar": "حلوى", "title_en": "Sugarfall",
+        "kick_ar": "لعبة تجميع", "kick_en": "Match three",
+        "tag_ar": "مطابقة الحلويات: اسحب حلوى وجمّع ٣ أو أكتر، مستويات بتزيد صعوبتها، وحركة واحدة بتفرق.",
+        "tag_en": "Match the sweets: drag a piece, line up three or more, levels that get harder and one move that changes everything.",
+        "shots": [("images/shot-candy.jpg", "اختيار المستوى", "Level select")],
+        "features": [("مستويات متتالية بصعوبة بتزيد", "Levels that get harder"),
+                     ("سحب وإفلات باللمس", "Drag and drop by touch"),
+                     ("بتشتغل في المتصفح من غير تثبيت", "Runs in the browser, nothing to install")],
+        "details": [("المنصة", "Platform", "متصفح · موبايل وكمبيوتر", "Browser, phone and desktop"),
+                    ("اللغة", "Language", "عربي", "Arabic"),
+                    ("التحكم", "Controls", "لمس · ماوس", "Touch, mouse"),
+                    ("التثبيت", "Install", "أندرويد APK", "Android APK")],
+        "app": "/games/candy/", "app_ar": "العب دلوقتي", "app_en": "Play now",
+        "dl": "downloads/sugarfall.apk",
+    },
+    {
+        "slug": "game-shebin", "kind": "games", "cover": "images/game-cover.jpg",
+        "title_ar": "سواقة شبين الكوم", "title_en": "Shebin Drive",
+        "kick_ar": "لعبة سواقة", "kick_en": "Driving",
+        "tag_ar": "لعبة سواقة ثلاثية الأبعاد في شوارع شبين الكوم الحقيقية: كاميرا من جوه العربية، ١٣ عربية، ليل ومطر.",
+        "tag_en": "A 3D driving game in the real streets of Shebin El Kom: cockpit camera, 13 vehicles, night and rain.",
+        "shots": [],
+        "features": [("شوارع شبين الكوم الحقيقية", "The real streets of Shebin El Kom"),
+                     ("كاميرا من جوه العربية", "Cockpit camera"),
+                     ("١٣ عربية وليل ومطر", "13 vehicles, night and rain")],
+        "details": [("المنصة", "Platform", "متصفح · موبايل وكمبيوتر", "Browser, phone and desktop"),
+                    ("اللغة", "Language", "عربي", "Arabic"),
+                    ("التحكم", "Controls", "لمس · كيبورد", "Touch, keyboard")],
+        "app": "https://tntawym226-cmyk.github.io/shebin-game/", "app_ar": "العب دلوقتي", "app_en": "Play now",
+        "ext": True,
+    },
+    {
+        "slug": "software-erp", "kind": "software", "cover": "images/erp-demo.jpg",
+        "title_ar": "TANTAWE ERP", "title_en": "TANTAWE ERP",
+        "kick_ar": "نظام إدارة أعمال", "kick_en": "Business system",
+        "tag_ar": "حسابات، مبيعات، مشتريات، مخازن وموارد بشرية في نظام واحد مترابط. كل عملية تتسجل مرة واحدة وتظهر في كل مكان.",
+        "tag_en": "Accounting, sales, purchases, inventory and HR in one connected system. Every entry is recorded once and shows up everywhere.",
+        "shots": [],
+        "features": [("الفاتورة بتخصم من المخزن", "An invoice draws down stock"),
+                     ("القيد بيمشي على دفتر الأستاذ", "Every entry posts to the ledger"),
+                     ("التقرير بيتقرأ من نفس الدفتر", "Reports read from that same ledger"),
+                     ("نسخة تجريبية تفتح على طول", "A demo that opens straight away")],
+        "details": [("المنصة", "Platform", "ويب · أي متصفح", "Web, any browser"),
+                    ("اللغة", "Language", "عربي", "Arabic"),
+                    ("النسخة", "Build", "تجريبية", "Demo"),
+                    ("التثبيت", "Install", "من غير تثبيت", "Nothing to install")],
+        "app": "https://tntawym226-cmyk.github.io/tantawe-erp/?demo=1&v=20261211",
+        "app_ar": "افتح النسخة التجريبية", "app_en": "Open the demo", "ext": True,
+    },
+    {
+        "slug": "software-cashier", "kind": "software", "cover": "images/shot-pos.jpg",
+        "title_ar": "الكاشير", "title_en": "Cashier",
+        "kick_ar": "نقطة بيع", "kick_en": "Point of sale",
+        "tag_ar": "نقطة بيع للكافيه والمحل: أصناف وسلة ودفع وطباعة إيصال، وتقفيل وردية في دقيقة.",
+        "tag_en": "A till for the cafe and the shop: items, cart, payment, printed receipt, and a shift closed in a minute.",
+        "shots": [("images/shot-pos.jpg", "شاشة الدخول", "Sign-in screen")],
+        "features": [("أصناف وسلة ودفع", "Items, cart, payment"),
+                     ("طباعة إيصال", "Printed receipt"),
+                     ("تقفيل وردية", "Shift close"),
+                     ("البيانات على جهازك", "Data stays on your device")],
+        "details": [("المنصة", "Platform", "متصفح · موبايل وكمبيوتر", "Browser, phone and desktop"),
+                    ("اللغة", "Language", "عربي", "Arabic"),
+                    ("الدخول", "Access", "بكود", "Code"),
+                    ("التثبيت", "Install", "من غير تثبيت", "Nothing to install")],
+        "app": "/pos/", "app_ar": "افتح الكاشير", "app_en": "Open the cashier",
+    },
+    {
+        "slug": "software-center", "kind": "software", "cover": "images/shot-center.jpg",
+        "title_ar": "مدار — إدارة سنتر تعليمي", "title_en": "Madar — learning centre",
+        "kick_ar": "إدارة سنتر", "kick_en": "Learning centre",
+        "tag_ar": "طلبة ومجموعات واشتراك شهري وحضور وإيصالات ومتأخرات وتقارير، في مكان واحد على جهازك.",
+        "tag_en": "Students, groups, a monthly subscription, attendance, receipts, arrears and reports, in one place on your device.",
+        "shots": [("images/shot-center.jpg", "أول تشغيل", "First run")],
+        "features": [("طلبة ومجموعات", "Students and groups"),
+                     ("اشتراك شهري وحضور", "Monthly subscription and attendance"),
+                     ("إيصالات ومتأخرات", "Receipts and arrears"),
+                     ("تقارير شهرية", "Monthly reports")],
+        "details": [("المنصة", "Platform", "متصفح · موبايل وكمبيوتر", "Browser, phone and desktop"),
+                    ("اللغة", "Language", "عربي", "Arabic"),
+                    ("الدخول", "Access", "بكود", "Code"),
+                    ("التثبيت", "Install", "من غير تثبيت", "Nothing to install")],
+        "app": "/center/", "app_ar": "افتح مدار", "app_en": "Open Madar",
+    },
+]
+
+PRODUCT_BY_SLUG = {p["slug"]: p for p in PRODUCTS}
+
+
+def product_href(p):
+    return "/" + p["slug"] + ".html"
+
+
+def product_page(p):
+    shots = ""
+    if p["shots"]:
+        figs = "".join(
+            '<figure><img src="/%s" alt="" loading="lazy"><figcaption>%s</figcaption></figure>'
+            % (src, _bi(cap_ar, cap_en)) for src, cap_ar, cap_en in p["shots"])
+        shots = ('  <section class="section"><div class="wrap">\n'
+                 '    <div class="sec-head"><h2 class="sec-label">%s</h2></div>\n'
+                 '    <div class="feature-shots">%s</div>\n  </div></section>\n'
+                 % (_bi("صور من جوه", "Screenshots"), figs))
+    feats = "".join('<li>%s</li>' % _bi(a, b) for a, b in p["features"])
+    dets = "".join('<div class="det"><span>%s</span><b>%s</b></div>' % (_bi(ka, ke), _bi(va, ve))
+                   for ka, ke, va, ve in p["details"])
+    rel = [q for q in PRODUCTS if q["slug"] != p["slug"]][:3]
+    rels = "".join(
+        '<a class="card rel-card" href="%s"><span class="card-cover card-cover--img"><img src="/%s" alt="" loading="lazy"></span>'
+        '<span class="card-body"><b class="card-title">%s</b><span class="card-sub">%s</span></span></a>'
+        % (product_href(q), q["cover"], _bi(q["title_ar"], q["title_en"]), _bi(q["kick_ar"], q["kick_en"]))
+        for q in rel)
+    ext = ' target="_blank" rel="noopener noreferrer"' if p.get("ext") else ""
+    dl = ""
+    if p.get("dl"):
+        dl = ('<a class="btn btn-ghost" href="/%s" download>%s</a>'
+              % (p["dl"], _bi("نزّل نسخة أندرويد", "Android download")))
+    return ('<main id="main">\n'
+            '  <section class="hero product-hero">\n    <div class="wrap product-grid">\n'
+            '      <div class="product-copy">\n'
+            '        <p class="eyebrow"><span class="dot" aria-hidden="true"></span>%s</p>\n'
+            '        <h1 class="page-title">%s</h1>\n'
+            '        <p class="lede">%s</p>\n'
+            '        <div class="hero-cta"><a class="btn btn-solid" href="%s"%s>%s<span class="arrow" aria-hidden="true">←</span></a>%s</div>\n'
+            '        <ul class="feature-list">%s</ul>\n'
+            '      </div>\n'
+            '      <div class="product-shot"><img src="/%s" alt="" loading="lazy"></div>\n'
+            '    </div>\n  </section>\n'
+            '%s'
+            '  <section class="section"><div class="wrap product-cols">\n'
+            '    <div class="card details-card"><h3>%s</h3>%s</div>\n'
+            '    <div><h2 class="rev-title">%s</h2>'
+            '<div class="empty-state"><b>%s</b><a class="btn btn-solid" href="%s">%s</a></div></div>\n'
+            '  </div></section>\n'
+            '  <section class="section"><div class="wrap">\n'
+            '    <div class="sec-head"><h2 class="sec-label">%s</h2></div>\n'
+            '    <div class="cards">%s</div>\n  </div></section>\n'
+            '</main>\n'
+            % (_bi(p["kick_ar"], p["kick_en"]),
+               _bi(p["title_ar"], p["title_en"]),
+               _bi(p["tag_ar"], p["tag_en"]),
+               p["app"], ext, _bi(p["app_ar"], p["app_en"]), dl,
+               feats, p["cover"], shots,
+               _bi("تفاصيل", "Details"), dets,
+               _bi("آراء اللي جربوا", "Reviews"),
+               _bi("لسه مفيش تقييمات — كن أول واحد يقيّم", "No ratings yet — be the first"),
+               p["app"], _bi("قيّم بعد ما تجرب", "Rate it after you try"),
+               _bi("حاجات تانية", "More"), rels))
+
+
+def build_product_pages():
+    made = []
+    for p in PRODUCTS:
+        name = p["slug"] + ".html"
+        title_ar = p["title_ar"]
+        title_en = p["title_en"]
+        desc_ar = p["tag_ar"]
+        desc_en = p["tag_en"]
+        url = SITE + product_href(p)
+        ld = {"@context": "https://schema.org", "@type": "SoftwareApplication",
+              "name": title_en, "alternateName": title_ar, "url": url,
+              "applicationCategory": "GameApplication" if p["kind"] == "games" else "BusinessApplication",
+              "operatingSystem": "Web", "inLanguage": "ar", "description": desc_en,
+              "author": {"@type": "Person", "name": "Mohamed Tantawe"}}
+        head = ('<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n<meta charset="utf-8">\n'
+                '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+                '<title>%s — TANTAWE</title>\n<meta name="description" content="%s">\n'
+                '<link rel="canonical" href="%s">\n<meta name="theme-color" content="#FBF9F4">\n'
+                '<meta name="color-scheme" content="light">\n'
+                '<meta property="og:type" content="website">\n<meta property="og:title" content="%s">\n'
+                '<meta property="og:description" content="%s">\n<meta property="og:url" content="%s">\n'
+                '<meta property="og:image" content="%s/%s">\n'
+                '<meta name="twitter:card" content="summary_large_image">\n'
+                '<script type="application/ld+json">%s</script>\n'
+                '<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n'
+                '<link rel="stylesheet" href="/fonts.css">\n<link rel="stylesheet" href="/styles.css">\n'
+                '</head>\n<body>\n' % (title_ar, desc_ar, url, title_ar, desc_ar, url, SITE, p["cover"],
+                                         json.dumps(ld, ensure_ascii=False)))
+        page = head + product_page(p) + '\n<script src="/app.js" defer></script>\n</body>\n</html>\n'
+        write(name, page)
+        made.append(name)
+    return made
+
+
+def sync_home_counts(articles):
+    """The hero numbers are the counts the site actually has, not typed-in values."""
+    counts = {}
+    for a in articles:
+        if a.get("date") and a.get("category"):
+            counts[a["category"]] = counts.get(a["category"], 0) + 1
+    total = sum(counts.values())
+    games = len([p for p in PRODUCTS if p["kind"] == "games"])
+    s = read("index.html")
+    s = re.sub(r'(<b data-n="games">)\d+(</b>)', lambda m: m.group(1) + str(games) + m.group(2), s)
+    s = re.sub(r'(<b data-n="tools">)\d+(</b>)', lambda m: m.group(1) + str(len(TOOLS)) + m.group(2), s)
+    s = re.sub(r'(<b data-n="articles">)\d+(</b>)', lambda m: m.group(1) + str(total) + m.group(2), s)
+    write("index.html", s)
+    return games, len(TOOLS), total
+
+
 def main():
     articles = load_articles()
     made = build_tool_pages()
+    prods = build_product_pages()
     n = build_tools_index()
     changed = rewrite_shell(articles)
+    hc = sync_home_counts(articles)
     total = build_sitemap(articles)
     print("tool pages written:", len(made), made)
+    print("product pages written:", len(prods), prods)
     print("tools in the index:", n)
     print("pages rewritten:", len(changed))
     print("sitemap urls:", total)
+    print("home counts (games, tools, articles):", hc)
 
 
 if __name__ == "__main__":
