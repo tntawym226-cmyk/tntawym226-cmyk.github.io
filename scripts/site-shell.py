@@ -482,13 +482,16 @@ def bar_svg(name):
             'stroke-linecap="round" stroke-linejoin="round">%s</svg>' % BAR_ICONS.get(name, BAR_ICONS["gear"]))
 
 
+BAR_KINDS = ["tools", "software", "games", "articles"]
+
+
 def sec_bar(inner_html, label_ar, idx, num=None, tag="p", variant=None):
-    if variant is None:
-        variant = (sum(ord(c) for c in label_ar) % 6) + 1
+    """Four genuinely different bars, dealt out so no two neighbours match."""
+    kind = variant if variant in BAR_KINDS else BAR_KINDS[idx % 4]
     num_html = ('<span class="sec-num" aria-hidden="true">%02d</span>' % num) if num else ""
-    return ('<%s class="sec-label sec-bar sec-bar--v%d"><span class="sec-ic" aria-hidden="true">%s</span>'
+    return ('<%s class="sec-label sec-bar sec-bar--%s"><span class="sec-ic" aria-hidden="true">%s</span>'
             '<span class="sec-t">%s</span>%s</%s>'
-            % (tag, variant, bar_svg(bar_icon(label_ar)), inner_html, num_html, tag))
+            % (tag, kind, bar_svg(bar_icon(label_ar)), inner_html, num_html, tag))
 
 
 def bars_pass():
@@ -577,7 +580,7 @@ def build_tools_index():
         blocks.append(
             '      <div class="sec-head" id="%s">\n'
             '        %s\n'
-            '      </div>\n      <div class="rows">%s</div>\n' % (cid, sec_bar('<span data-l="ar">%s</span><span data-l="en">%s</span>' % (ar, en), ar, i, i + 1, variant=i + 1), items))
+            '      </div>\n      <div class="rows">%s</div>\n' % (cid, sec_bar('<span data-l="ar">%s</span><span data-l="en">%s</span>' % (ar, en), ar, i, i + 1, variant=BAR_KINDS[i % 4]), items))
     body = "".join(blocks)
     s = read("tools.html")
     pat = r'(<section class="section">\s*<div class="wrap">).*?(      <div class="prose")'
