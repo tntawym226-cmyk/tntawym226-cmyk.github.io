@@ -24,6 +24,18 @@ import io
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://tantawe.pages.dev"
 
+# The mark is one file: brand/tantawe-t.svg. Everything here reads it, so the
+# header, the rail, the footer and the icon set cannot drift from each other.
+BRAND_SVG = os.path.join(ROOT, "brand", "tantawe-t.svg")
+
+
+def mark_svg(size, style=""):
+    svg = io.open(BRAND_SVG, encoding="utf-8").read()
+    inner = re.search(r"<svg[^>]*>(.*)</svg>", svg, re.S).group(1).strip()
+    return ('<svg class="mark" width="%d" height="%d" viewBox="0 0 512 512" '
+            'aria-hidden="true" focusable="false"%s>%s</svg>'
+            % (size, size, (' style="%s"' % style) if style else "", inner))
+
 CATS = [
     ("money", "الفلوس والحساب", "Money and numbers"),
     ("study", "الدراسة والنصوص", "Study and text"),
@@ -231,7 +243,7 @@ LANG_TOGGLE = ('<div class="lang" role="group" aria-label="Language / اللغة
 def rail_html(page, counts=None, titles=None):
     return ('<aside class="rail" id="rail">\n'
             '  <div class="rail-head">\n'
-            '    <a class="brand" href="/index.html" aria-label="TANTAWE">' +
+            '    <a class="brand" href="/index.html" aria-label="TANTAWE">' + mark_svg(22) +
             '<span class="brand-text"><span class="brand-name">TANTAWE</span>'
             '<span class="brand-role">' + _bi("محمد طنطاوي", "Mohamed Tantawe") + '</span></span></a>\n'
             '    <button class="rail-close" id="railClose" type="button" aria-label="اقفل القائمة / Close">&#215;</button>\n'
@@ -266,7 +278,7 @@ def header_html(page, titles=None):
     return ('<header class="head" id="head">\n  <div class="head-inner">\n'
             '    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" '
             'aria-controls="site-nav" aria-label="القائمة / Menu"><span></span><span></span><span></span></button>\n'
-            '    <a class="brand head-brand" href="/index.html" aria-label="TANTAWE">' +
+            '    <a class="brand head-brand" href="/index.html" aria-label="TANTAWE">' + mark_svg(18) +
             '<span class="brand-name">TANTAWE</span></a>\n    ' + crumb_html(page, titles) +
             '<span class="head-sp"></span>\n'
             '    ' + LANG_TOGGLE.replace('class="lang"', 'class="lang lang-top"') + '\n'
@@ -286,7 +298,7 @@ def footer_html(articles=None):
              ("/felfel.html", "فلفل", "Felfel"),
              ("/software.html", "البرامج", "Software"), ("/about.html", "عني", "About")]
     return ('<footer class="foot"><div class="wrap foot-inner">'
-            '<span class="foot-name"><b>TANTAWE</b> · ' + _bi("محمد طنطاوي", "Mohamed Tantawe") +
+            '<span class="foot-name">' + mark_svg(14) + '<b>TANTAWE</b> · ' + _bi("محمد طنطاوي", "Mohamed Tantawe") +
             ' · <span data-year>2026</span></span>'
             '<nav class="foot-links" aria-label="روابط الموقع / Site links">'
             + "".join('<a href="%s">%s</a>' % (h, _bi(ar, en)) for h, ar, en in links) +
@@ -668,6 +680,7 @@ def head_for(t):
 <meta name="twitter:image" content="{site}/og/site.png">
 <script type="application/ld+json">{ld}</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
