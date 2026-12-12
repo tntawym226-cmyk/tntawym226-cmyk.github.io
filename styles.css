@@ -843,3 +843,7 @@ html.reveal-all .reveal, html:not(.js) .reveal { opacity: 1 !important; transfor
 #head .menu-btn { background: transparent; border-color: rgba(255,255,255,.28); }
 #head .menu-btn span { background: #fff; }
 #head .head-brand .brand-name { color: #fff; }
+@media (min-width: 900px) {
+  .hero-art { margin-top: var(--s-5); margin-inline-start: calc(-1 * var(--gutter)); }
+  .hero-art img { border-radius: 0 20px 20px 0; }
+}

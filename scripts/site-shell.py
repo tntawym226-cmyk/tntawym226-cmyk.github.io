@@ -227,13 +227,9 @@ def nav_for(page, counts=None, titles=None):
             + games_sub
             + item("/tools.html", "tools", "الأدوات", "Tools", "tools", len(TOOLS))
             + '<div class="nav-sub">' + cats + '</div>'
+            + item("/software.html", "software", "البرامج", "Software", "software")
             + item("/articles.html", "articles", "المقالات", "Articles", "articles", total_articles or None)
             + '<div class="nav-sub">' + art_links + '</div>'
-            + '<p class="nav-sec">%s</p>' % _bi("البرامج", "Software")
-            + item("/software.html", "software", "البرامج", "Software", "software")
-            + item(ERP_URL, None, "TANTAWE ERP", "TANTAWE ERP", "erp", ext=True)
-            + item("/invoice/", None, "الفاتورة", "Invoice", "invoice")
-            + item("/cv/", None, "السيرة الذاتية", "CV", "cv")
             + '</nav>')
 
 
@@ -294,7 +290,9 @@ def footer_html(articles=None):
     links = [("/index.html", "الرئيسية", "Home"), ("/games.html", "الألعاب", "Games"),
              ("/tools.html", "الأدوات", "Tools"), ("/articles.html", "المقالات", "Articles"),
              ("/felfel.html", "فلفل", "Felfel"),
-             ("/software.html", "البرامج", "Software")]
+             ("/software.html", "البرامج", "Software"),
+             (ERP_URL, "TANTAWE ERP", "TANTAWE ERP"),
+             ("/invoice/", "الفاتورة", "Invoice"), ("/cv/", "السيرة الذاتية", "CV")]
     return ('<footer class="foot"><div class="wrap foot-inner">'
             '<span class="foot-name">' + mark_svg(20) + '<b>TANTAWE</b> · <span data-year>2026</span></span>'
             '<nav class="foot-links" aria-label="روابط الموقع / Site links">'
