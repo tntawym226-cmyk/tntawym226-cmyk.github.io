@@ -1061,6 +1061,47 @@ def sync_home_counts(articles):
     return games, len(TOOLS), total
 
 
+# --------------------------------------------------------------------------- #
+# asset versioning: the HTML and the CSS it loads always travel together
+# --------------------------------------------------------------------------- #
+
+def _asset_hash(path):
+    import hashlib
+    try:
+        with open(path, "rb") as f:
+            return hashlib.sha1(f.read()).hexdigest()[:8]
+    except OSError:
+        return None
+
+
+def version_assets():
+    """Stamp ?v=<content hash> on every local css/js/image a page loads."""
+    changed = 0
+    html_files = []
+    for root, dirs, files in os.walk("."):
+        dirs[:] = [d for d in dirs if not d.startswith(".") and d not in ("node_modules", "scripts", "images", "fonts", "brand")]
+        for f in files:
+            if f.endswith(".html"):
+                html_files.append(os.path.join(root, f))
+    for page in html_files:
+        s = read(page)
+        orig = s
+
+        def stamp(m):
+            attr, path = m.group(1), m.group(2)
+            base = path.split("?")[0]
+            fs = base.lstrip("/") if base.startswith("/") else os.path.join(os.path.dirname(page), base)
+            h = _asset_hash(fs)
+            return '%s="%s?v=%s"' % (attr, base, h) if h else m.group(0)
+
+        s = re.sub(r'(href|src)="(/(?:styles\.css|fonts\.css|app\.js|site-config\.js|ads\.js))(\?[^"]*)?"', stamp, s)
+        s = re.sub(r'(href|src)="(/?images/[^"?]+\.(?:jpg|jpeg|png|svg|webp|avif))(\?[^"]*)?"', stamp, s)
+        if s != orig:
+            write(page, s)
+            changed += 1
+    return changed
+
+
 def main():
     articles = load_articles()
     made = build_tool_pages()
@@ -1070,6 +1111,7 @@ def main():
     hc = sync_home_counts(articles)
     sc = sync_counts(articles)
     tinted = tint_tool_pages()
+    versioned = version_assets()
     total = build_sitemap(articles)
     print("tool pages written:", len(made), made)
     print("product pages written:", len(prods), prods)
@@ -1079,6 +1121,7 @@ def main():
     print("home counts (games, tools, articles):", hc)
     print("counts:", sc)
     print("tool pages tinted:", tinted)
+    print("pages with versioned assets:", versioned)
 
 
 if __name__ == "__main__":
