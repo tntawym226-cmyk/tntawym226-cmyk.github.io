@@ -634,3 +634,34 @@ function visibleArticles(list) {
   }, { threshold: 0.25 });
   Array.prototype.forEach.call(bars, function (b) { io.observe(b); });
 })();
+
+/* the five stars: the visitor's own rating is kept on their device, nothing is invented */
+(function () {
+  var groups = document.querySelectorAll(".rate-stars");
+  if (!groups.length) return;
+  var key = "tantawe-rate:" + location.pathname;
+  Array.prototype.forEach.call(groups, function (group) {
+    var stars = Array.prototype.slice.call(group.querySelectorAll(".star"));
+    var box = group.parentNode;
+    var out = box.querySelector(".rate-you");
+    var num = box.querySelector(".rate-you-n");
+    function paint(v) {
+      stars.forEach(function (s, i) { s.classList.toggle("is-on", i < v); });
+    }
+    var saved = parseInt(localStorage.getItem(key) || "0", 10);
+    if (saved > 0) { paint(saved); if (out) { out.hidden = false; if (num) num.textContent = saved; } }
+    stars.forEach(function (s) {
+      var v = parseInt(s.getAttribute("data-v"), 10);
+      s.addEventListener("mouseenter", function () { paint(v); });
+      s.addEventListener("focus", function () { paint(v); });
+      s.addEventListener("click", function () {
+        localStorage.setItem(key, String(v));
+        paint(v);
+        if (out) { out.hidden = false; if (num) num.textContent = v; }
+      });
+    });
+    group.addEventListener("mouseleave", function () {
+      paint(parseInt(localStorage.getItem(key) || "0", 10));
+    });
+  });
+})();

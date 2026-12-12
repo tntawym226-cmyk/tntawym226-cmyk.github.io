@@ -1039,6 +1039,15 @@ def tint_tool_pages():
             done += 1
     return done
 
+RATE_BLOCK = ('<div class="rate"><p class="rate-l">%s</p>'
+              '<div class="rate-stars" role="group" aria-label="rating / 5"><button type="button" class="star" data-v="1" aria-label="1 / 5">&#9733;</button><button type="button" class="star" data-v="2" aria-label="2 / 5">&#9733;</button><button type="button" class="star" data-v="3" aria-label="3 / 5">&#9733;</button><button type="button" class="star" data-v="4" aria-label="4 / 5">&#9733;</button><button type="button" class="star" data-v="5" aria-label="5 / 5">&#9733;</button></div>'
+              '<p class="rate-none">%s</p>'
+              '<p class="rate-you" hidden>%s</p></div>')
+RATE_BLOCK = RATE_BLOCK % (_bi('قيّم اللعبة', 'Rate the game'),
+                           _bi('لسه مفيش تقييمات', 'No ratings yet'),
+                           _bi('تقييمك: <b class="rate-you-n">0</b> من ٥', 'Your rating: <b class="rate-you-n">0</b> of 5'))
+
+
 def product_href(p):
     return "/" + p["slug"] + ".html"
 
@@ -1048,7 +1057,8 @@ def product_page(p):
     if p["shots"]:
         figs = "".join(
             '<figure><img src="/%s" alt="" loading="lazy"><figcaption>%s</figcaption></figure>'
-            % (src, _bi(cap_ar, cap_en)) for src, cap_ar, cap_en in p["shots"])
+            % (src, _bi(cap_ar, cap_en)) for src, cap_ar, cap_en in p["shots"]
+            if "game-town" not in src)
         shots = ('  <section class="section"><div class="wrap">\n'
                  '    <div class="sec-head"><h2 class="sec-label">%s</h2></div>\n'
                  '    <div class="feature-shots">%s</div>\n  </div></section>\n'
@@ -1081,7 +1091,7 @@ def product_page(p):
             '%s'
             '  <section class="section"><div class="wrap product-cols">\n'
             '    <div class="card details-card"><h3>%s</h3>%s</div>\n'
-            '    <div><h2 class="rev-title">%s</h2>'
+            '    <div>%s<h2 class="rev-title">%s</h2>'
             '<div class="empty-state"><b>%s</b><a class="btn btn-solid" href="%s">%s</a></div></div>\n'
             '  </div></section>\n'
             '  <section class="section"><div class="wrap">\n'
@@ -1094,7 +1104,7 @@ def product_page(p):
                p["app"], ext, _bi(p["app_ar"], p["app_en"]), dl,
                feats, p.get("hero") or p["cover"], shots,
                _bi("تفاصيل", "Details"), dets,
-               _bi("آراء اللي جربوا", "Reviews"),
+               RATE_BLOCK, _bi("آراء اللي جربوا", "Reviews"),
                _bi("لسه مفيش تقييمات — كن أول واحد يقيّم", "No ratings yet — be the first"),
                p["app"], _bi("قيّم بعد ما تجرب", "Rate it after you try"),
                _bi("حاجات تانية", "More"), rels))

@@ -1169,3 +1169,26 @@ h1, h2, h3, h4, .sec-bar, .row-title, .card-title, .icard-k, .nav-item, .sec-mor
 
 /* numbers inside the black cards stay white (the global <b> rule was darkening them) */
 .icard .icard-c b, .icard .icard-c { color: #fff; }
+
+/* ===== inside-the-game gallery: an even grid ===== */
+.feature-shots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.feature-shots figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.feature-shots img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 14px; border: 1px solid var(--line); background: #F2F1E9; }
+.feature-shots figcaption { font-size: 13px; color: #4A4A42; }
+@media (max-width: 600px) { .feature-shots { gap: 10px; } .feature-shots figcaption { font-size: 12px; } }
+
+/* ===== the rating block ===== */
+.rate { margin-bottom: 18px; }
+.rate-l { margin: 0 0 8px; font-family: 'Cairo', system-ui, sans-serif; font-weight: 700; font-size: 16px; color: var(--ink); }
+.rate-stars { display: flex; gap: 6px; }
+.star {
+  appearance: none; background: none; border: 0; padding: 2px; cursor: pointer;
+  font-size: 30px; line-height: 1; color: #D9D8CE;
+  transition: color .18s ease, transform .18s ease;
+}
+.star:hover, .star:focus-visible { color: #6E7F34; transform: translateY(-1px); }
+.star.is-on { color: #6E7F34; }
+.star:focus-visible { outline: 2px solid #46531F; outline-offset: 2px; border-radius: 6px; }
+.rate-none { margin: 8px 0 0; font-size: 13px; color: #4A4A42; }
+.rate-you { margin: 6px 0 0; font-size: 14px; color: #46531F; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .star { transition: none; } }
