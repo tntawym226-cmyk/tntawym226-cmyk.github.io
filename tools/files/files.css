@@ -178,3 +178,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); height: 34px; }
 @media (min-width: 900px) {
   .ft-tab { font-size: var(--fs-sm); padding: 10px 16px; }
 }
+
+/* the browser's hidden attribute has to win over the flex/grid rules above,
+   otherwise an empty result or file list draws as a bare outlined box */
+[hidden] { display: none !important; }
