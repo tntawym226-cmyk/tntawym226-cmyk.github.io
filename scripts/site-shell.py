@@ -1089,6 +1089,7 @@ def product_page(p):
             '      <div class="hero-art"><img src="/%s" alt="" loading="lazy"></div>\n'
             '    </div>\n  </section>\n'
             '%s'
+            '  <section class="section"><div class="wrap rate-wrap">%s</div></section>\n'
             '  <section class="section"><div class="wrap product-cols">\n'
             '    <div class="card details-card"><h3>%s</h3>%s</div>\n'
             '    <div><h2 class="rev-title">%s</h2>'
@@ -1102,7 +1103,7 @@ def product_page(p):
                _bi(p["title_ar"], p["title_en"]),
                _bi(p["tag_ar"], p["tag_en"]),
                p["app"], ext, _bi(p["app_ar"], p["app_en"]), dl,
-               feats, p.get("hero") or p["cover"], shots,
+               feats, p.get("hero") or p["cover"], shots, RATE_BLOCK,
                _bi("تفاصيل", "Details"), dets,
                _bi("آراء اللي جربوا", "Reviews"),
                _bi("لسه مفيش تقييمات — كن أول واحد يقيّم", "No ratings yet — be the first"),
