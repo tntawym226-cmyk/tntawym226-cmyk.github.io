@@ -72,6 +72,10 @@ TOOLS = [
      "ar": "تقسيم الفاتورة", "en": "Split the bill",
      "d_ar": "فاتورة مطعم أو مشوار مشترك: الخدمة والضريبة، والنصيب بالظبط لكل واحد.",
      "d_en": "A shared bill with service and tax, split exactly between the people at the table.", "new": True},
+    {"slug": "tools-files", "cat": "convert", "path": "tools/files/",
+     "ar": "أدوات الملفات: دمج وتقسيم وضغط PDF والصور", "en": "File tools: merge, split, compress PDFs and images",
+     "d_ar": "ادمج ملفات PDF ورتّبها، قسّمها أو خد منها صفحات، اضغطها، حوّل الصور لـ PDF والعكس، وصغّر صورك. كل ده جوه المتصفح: مفيش رفع ولا حساب، وملفاتك مش بتطلع من جهازك.",
+     "d_en": "Merge PDFs in the order you choose, split or extract pages, compress, turn photos into a PDF or a PDF into images, and shrink pictures. All in the browser: no upload, no account.", "new": True},
     {"slug": "tools-currency", "cat": "money",
      "ar": "محوّل العملات", "en": "Currency converter",
      "d_ar": "حوّل مبلغ لعملة تانية بسعر الصرف اللي تكتبه أنت، من غير سعر ثابت بيبقى غلط.",
@@ -402,6 +406,12 @@ def add_ads(s, mode=None):
 # the shell, applied to every page
 # --------------------------------------------------------------------------- #
 
+SHELL_SUBPAGES = [
+    # (file, the nav entry it belongs to)
+    ("tools/files/index.html", "tools.html"),
+]
+
+
 def rewrite_shell(articles):
     """Put every page inside the one shell: rail, top bar, footer."""
     counts = {}
@@ -414,12 +424,14 @@ def rewrite_shell(articles):
     for a in articles:
         titles[page_name(a["id"])] = a["title"].get("ar") or a["title"].get("en") or ""
     pages = sorted(f for f in os.listdir(ROOT) if f.endswith(".html"))
+    # pages that live in a folder but carry the same shell; (path, nav id)
+    targets = [(p, p) for p in pages] + SHELL_SUBPAGES
     changed = []
-    for p in pages:
+    for p, page_id in targets:
         s = read(p)
         before = s
         s = re.sub(r'<body>.*?<main id="main"[^>]*>',
-                   lambda m: '<body>\n' + shell_open(p, counts, titles)
+                   lambda m: '<body>\n' + shell_open(page_id, counts, titles)
                    + re.search(r'<main id="main"[^>]*>', m.group(0)).group(0),
                    s, count=1, flags=re.S)
         if "</main>" in s:
@@ -696,6 +708,8 @@ def head_for(t):
 def build_tool_pages():
     made = []
     for t in NEW_TOOLS:
+        if t.get("path") or t["slug"] not in TOOL_BODIES:
+            continue  # a page that lives in its own folder is written by hand
         b = TOOL_BODIES[t["slug"]]
         main = ('<main id="main">\n'
                 '  <div class="page-head">\n    <div class="wrap">\n'

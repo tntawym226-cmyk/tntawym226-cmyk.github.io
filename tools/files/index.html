@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-title-ar="أدوات الملفات — دمج وتقسيم وضغط PDF والصور — TANTAWE" data-title-en="File tools — merge, split, compress PDFs and images — TANTAWE" data-desc-ar="ادمج ملفات PDF، قسّمها، اضغطها، حوّل الصور لـ PDF أو PDF لصور، وصغّر صورك. كل ده جوه متصفحك: مفيش رفع، مفيش حساب، وملفاتك مش بتطلع من جهازك." data-desc-en="Merge, split and compress PDFs, turn images into a PDF or a PDF into images, and shrink your photos. All in your browser: no upload, no account, files never leave your device.">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>أدوات الملفات — دمج وتقسيم وضغط PDF والصور — TANTAWE</title>
+<meta name="description" content="ادمج ملفات PDF، قسّمها، اضغطها، حوّل الصور لـ PDF أو PDF لصور، وصغّر صورك. كل ده جوه متصفحك: مفيش رفع، مفيش حساب، وملفاتك مش بتطلع من جهازك.">
+<link rel="canonical" href="https://tantawe.pages.dev/tools/files/">
+<link rel="alternate" hreflang="ar" href="https://tantawe.pages.dev/tools/files/">
+<link rel="alternate" hreflang="en" href="https://tantawe.pages.dev/tools/files/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://tantawe.pages.dev/tools/files/">
+<meta name="author" content="Mohamed Tantawe">
+<link rel="preload" href="/fonts/alexandria-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#050b14">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TANTAWE">
+<meta property="og:title" content="أدوات الملفات — دمج وتقسيم وضغط PDF والصور">
+<meta property="og:description" content="ست أدوات لملفاتك بتشتغل جوه المتصفح: دمج، تقسيم، ضغط، صور إلى PDF، PDF إلى صور، وتصغير الصور. مفيش رفع ومفيش حساب.">
+<meta property="og:url" content="https://tantawe.pages.dev/tools/files/">
+<meta property="og:image" content="https://tantawe.pages.dev/og/site.png">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="أدوات الملفات — دمج وتقسيم وضغط PDF والصور">
+<meta name="twitter:description" content="ست أدوات لملفاتك بتشتغل جوه المتصفح. ملفاتك مش بتطلع من جهازك.">
+<meta name="twitter:image" content="https://tantawe.pages.dev/og/site.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"أدوات الملفات — TANTAWE","url":"https://tantawe.pages.dev/tools/files/","description":"دمج وتقسيم وضغط PDF، وتحويل الصور إلى PDF والعكس، وتصغير الصور، بالكامل داخل المتصفح بدون رفع أي ملف.","inLanguage":["ar","en"],"applicationCategory":"UtilitiesApplication","operatingSystem":"Any browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EGP"},"author":{"@type":"Person","name":"Mohamed Tantawe"}}</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/tools/files/files.css">
+<script>document.documentElement.classList.add("js");window.__mtFallback=setTimeout(function(){document.documentElement.classList.add("reveal-all")},2600);</script>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<a class="skip" href="#main"><span data-l="ar">تخطَّ إلى المحتوى</span><span data-l="en">Skip to content</span></a>
+<div class="shell">
+<aside class="rail" id="rail">
+  <div class="rail-head">
+    <a class="brand" href="/index.html" aria-label="TANTAWE"><svg class="mark" width="28" height="28" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><g transform="translate(256,256) scale(1.0000) translate(-256,-256)"><path fill="#4d9bff" d="M 106 111 H 406 A 20 20 0 0 1 426 131 V 199 H 302 V 391 A 10 10 0 0 1 292 401 H 220 A 10 10 0 0 1 210 391 V 199 H 86 V 131 A 20 20 0 0 1 106 111 Z"/></g></svg><span class="brand-text"><span class="brand-name">TANTAWE</span><span class="brand-role"><span data-l="ar">محمد طنطاوي</span><span data-l="en">Mohamed Tantawe</span></span></span></a>
+    <button class="rail-close" id="railClose" type="button" aria-label="اقفل القائمة / Close">&#215;</button>
+  </div>
+  <nav class="nav" id="site-nav" aria-label="أقسام الموقع / Sections"><p class="nav-sec"><span data-l="ar">الأقسام</span><span data-l="en">Sections</span></p><a class="nav-item" href="/index.html"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10.5V20h11v-9.5"/></svg><span class="lb"><span data-l="ar">الرئيسية</span><span data-l="en">Home</span></span></a><a class="nav-item" href="/games.html"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7.5" width="18" height="10.5" rx="4"/><path d="M7.4 12.7h2.4M8.6 11.5v2.4"/><circle cx="15.3" cy="12" r=".95" fill="currentColor" stroke="none"/><circle cx="17.3" cy="13.9" r=".95" fill="currentColor" stroke="none"/></svg><span class="lb"><span data-l="ar">الألعاب</span><span data-l="en">Games</span></span><span class="cnt">3</span></a><div class="nav-sub"><a href="/games/football/"><span data-l="ar">الدوري المصري</span><span data-l="en">Egyptian League</span></a><a href="/games/candy/"><span data-l="ar">حلوى</span><span data-l="en">Sugarfall</span></a><a class="nav-ext" href="https://tntawym226-cmyk.github.io/shebin-game/" target="_blank" rel="noopener noreferrer"><span data-l="ar">سواقة شبين الكوم</span><span data-l="en">Shebin Drive</span></a></div><a class="nav-item" href="/tools.html" aria-current="page"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="3.5" width="15" height="17" rx="3"/><path d="M8 8h8M8 12h3.4M8 16h3.4"/><rect x="13.6" y="11.6" width="4" height="5.4" rx="1"/></svg><span class="lb"><span data-l="ar">الأدوات</span><span data-l="en">Tools</span></span><span class="cnt">17</span></a><div class="nav-sub"><a href="/tools.html#money"><span data-l="ar">الفلوس والحساب</span><span data-l="en">Money and numbers</span></a><a href="/tools.html#study"><span data-l="ar">الدراسة والنصوص</span><span data-l="en">Study and text</span></a><a href="/tools.html#convert"><span data-l="ar">التحويلات</span><span data-l="en">Conversions</span></a><a href="/tools.html#time"><span data-l="ar">الوقت والأمان</span><span data-l="en">Time and security</span></a><a href="/tools.html#transport"><span data-l="ar">المواصلات</span><span data-l="en">Transport</span></a><a href="/tools.html#health"><span data-l="ar">الصحة</span><span data-l="en">Health</span></a></div><a class="nav-item" href="/articles.html"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h8L18 7v13.5H6.5z"/><path d="M9.5 9h6M9.5 12.6h6M9.5 16.2h4"/></svg><span class="lb"><span data-l="ar">المقالات</span><span data-l="en">Articles</span></span><span class="cnt">55</span></a><div class="nav-sub"><a href="/articles.html?cat=news"><span data-l="ar">أخبار</span><span data-l="en">News</span> <span class="cnt">18</span></a><a href="/articles.html?cat=sport"><span data-l="ar">رياضة</span><span data-l="en">Sport</span> <span class="cnt">23</span></a><a href="/articles.html?cat=world"><span data-l="ar">عالمي</span><span data-l="en">World</span> <span class="cnt">14</span></a></div><p class="nav-sec"><span data-l="ar">البرامج</span><span data-l="en">Software</span></p><a class="nav-item" href="/software.html"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="13" rx="2.5"/><path d="M8 20.5h8M12 17.5v3"/></svg><span class="lb"><span data-l="ar">البرامج</span><span data-l="en">Software</span></span></a><a class="nav-item nav-ext" href="https://tntawym226-cmyk.github.io/tantawe-erp/?demo=1&v=20261211" target="_blank" rel="noopener noreferrer"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V9.5L12 4l8 5.5V20"/><path d="M9.5 20v-6h5v6"/></svg><span class="lb"><span data-l="ar">TANTAWE ERP</span><span data-l="en">TANTAWE ERP</span></span></a><a class="nav-item" href="/invoice/"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-3-1.8-3 1.8-3-1.8-3 1.8z"/><path d="M9 8.5h6M9 12.5h6"/></svg><span class="lb"><span data-l="ar">الفاتورة</span><span data-l="en">Invoice</span></span></a><a class="nav-item" href="/cv/"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17H6z"/><circle cx="12" cy="9.2" r="2.2"/><path d="M8.6 16.6a3.6 3.6 0 0 1 6.8 0"/></svg><span class="lb"><span data-l="ar">السيرة الذاتية</span><span data-l="en">CV</span></span></a><p class="nav-sec"><span data-l="ar">الموقع</span><span data-l="en">Site</span></p><a class="nav-item" href="/about.html"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5.2 20a6.8 6.8 0 0 1 13.6 0"/></svg><span class="lb"><span data-l="ar">عني</span><span data-l="en">About</span></span></a></nav>
+  <div class="rail-foot">
+    <div class="lang" role="group" aria-label="Language / اللغة"><button type="button" class="lang-btn is-on" data-lang="ar" aria-pressed="true">AR</button><button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button></div>
+    <a class="rf" href="https://github.com/tntawym226-cmyk" target="_blank" rel="noopener noreferrer" aria-label="GitHub">GH</a>
+    <a class="rf" href="https://www.youtube.com/@mmmkf" target="_blank" rel="noopener noreferrer" aria-label="YouTube">YT</a>
+  </div>
+</aside>
+<div class="work">
+<header class="head" id="head">
+  <div class="head-inner">
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="القائمة / Menu"><span></span><span></span><span></span></button>
+    <a class="brand head-brand" href="/index.html" aria-label="TANTAWE"><svg class="mark" width="24" height="24" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><g transform="translate(256,256) scale(1.0000) translate(-256,-256)"><path fill="#4d9bff" d="M 106 111 H 406 A 20 20 0 0 1 426 131 V 199 H 302 V 391 A 10 10 0 0 1 292 401 H 220 A 10 10 0 0 1 210 391 V 199 H 86 V 131 A 20 20 0 0 1 106 111 Z"/></g></svg><span class="brand-name">TANTAWE</span></a>
+    <nav class="crumb" aria-label="المسار / Breadcrumb"><a href="/index.html"><span data-l="ar">الرئيسية</span><span data-l="en">Home</span></a><span class="sep">/</span><span class="here"><span data-l="ar">الأدوات</span><span data-l="en">Tools</span></span></nav>
+    <span class="head-sp"></span>
+    <div class="lang lang-top" role="group" aria-label="Language / اللغة"><button type="button" class="lang-btn is-on" data-lang="ar" aria-pressed="true">AR</button><button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+<main id="main">
+  <div class="page-head">
+    <div class="wrap">
+      <p class="eyebrow"><span class="dot" aria-hidden="true"></span><span data-l="ar">أدوات</span><span data-l="en">Tools</span></p>
+      <h1 class="page-title"><span data-l="ar">أدوات الملفات</span><span data-l="en">File tools</span></h1>
+      <p class="page-sub"><span data-l="ar">ادمج، قسّم، اضغط PDF، حوّل الصور لـ PDF أو العكس، وصغّر صورك. كل حاجة بتحصل جوه المتصفح بتاعك: ملفاتك مش بتترفع على أي سيرفر، ومحدش بيشوفها — ولا إحنا.</span><span data-l="en">Merge, split and compress PDFs, turn photos into a PDF or a PDF into images, and shrink your pictures. Everything runs inside your browser: nothing is uploaded and nobody sees your files, us included.</span></p>
+      <ul class="ft-facts">
+        <li><span data-l="ar">مفيش رفع: الملف بيفضل على جهازك من أوله لآخره.</span><span data-l="en">No upload: the file stays on your device from start to finish.</span></li>
+        <li><span data-l="ar">مفيش حساب، ومفيش علامة مائية، ومفيش حد أقصى لعدد المرات.</span><span data-l="en">No account, no watermark, no limit on how often you use it.</span></li>
+        <li><span data-l="ar">بيشتغل على الموبايل زي الكمبيوتر.</span><span data-l="en">Works the same on a phone as on a desktop.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="ft-tabs" role="tablist" aria-label="أدوات الملفات">
+        <button class="ft-tab is-on" type="button" role="tab" data-panel="merge" aria-selected="true"><span data-l="ar">دمج PDF</span><span data-l="en">Merge PDF</span></button>
+        <button class="ft-tab" type="button" role="tab" data-panel="split" aria-selected="false"><span data-l="ar">تقسيم PDF</span><span data-l="en">Split PDF</span></button>
+        <button class="ft-tab" type="button" role="tab" data-panel="compress" aria-selected="false"><span data-l="ar">ضغط PDF</span><span data-l="en">Compress PDF</span></button>
+        <button class="ft-tab" type="button" role="tab" data-panel="i2p" aria-selected="false"><span data-l="ar">صور إلى PDF</span><span data-l="en">Images to PDF</span></button>
+        <button class="ft-tab" type="button" role="tab" data-panel="p2i" aria-selected="false"><span data-l="ar">PDF إلى صور</span><span data-l="en">PDF to images</span></button>
+        <button class="ft-tab" type="button" role="tab" data-panel="ie" aria-selected="false"><span data-l="ar">أدوات الصور</span><span data-l="en">Image tools</span></button>
+      </div>
+
+      <!-- 1 · merge ------------------------------------------------------- -->
+      <div class="ft-panel" data-panel="merge">
+        <div class="ft-drop" id="merge-drop" tabindex="0" role="button" aria-label="اختار ملفات PDF">
+          <span class="ft-drop-icon" aria-hidden="true">＋</span>
+          <span class="ft-drop-t"><span data-l="ar">اسحب ملفات PDF هنا، أو اضغط للاختيار</span><span data-l="en">Drop PDF files here, or tap to choose</span></span>
+          <span class="ft-drop-s"><span data-l="ar">PDF فقط · الترتيب اللي تحت هو ترتيب الصفحات في النتيجة</span><span data-l="en">PDF only · the order below is the page order in the result</span></span>
+          <input type="file" id="merge-input" accept="application/pdf,.pdf" multiple hidden>
+        </div>
+        <ol class="ft-list" id="merge-list"></ol>
+        <div class="ft-actions">
+          <button class="btn btn-solid" type="button" id="merge-btn" disabled><span data-l="ar">ادمج الملفات</span><span data-l="en">Merge files</span></button>
+          <span class="ft-status" id="merge-status" hidden></span>
+        </div>
+        <div class="ft-prog" id="merge-prog" hidden><span class="ft-bar"></span><span class="ft-bar-label"></span></div>
+        <div class="ft-out" id="merge-out" hidden></div>
+      </div>
+
+      <!-- 2 · split ------------------------------------------------------- -->
+      <div class="ft-panel" data-panel="split" hidden>
+        <div class="ft-drop" id="split-drop" tabindex="0" role="button" aria-label="اختار ملف PDF">
+          <span class="ft-drop-icon" aria-hidden="true">＋</span>
+          <span class="ft-drop-t"><span data-l="ar">اسحب ملف PDF هنا، أو اضغط للاختيار</span><span data-l="en">Drop one PDF here, or tap to choose</span></span>
+          <span class="ft-drop-s"><span data-l="ar">ملف واحد في المرة</span><span data-l="en">One file at a time</span></span>
+          <input type="file" id="split-input" accept="application/pdf,.pdf" hidden>
+        </div>
+        <p class="ft-file" id="split-file" hidden></p>
+        <div class="ft-opts">
+          <div class="ft-opt">
+            <span class="ft-lbl"><span data-l="ar">إيه اللي عايزه؟</span><span data-l="en">What do you want?</span></span>
+            <label class="ft-radio"><input type="radio" name="split-mode" value="range" checked><span data-l="ar">صفحات محددة في ملف واحد</span><span data-l="en">A page range in one file</span></label>
+            <label class="ft-radio"><input type="radio" name="split-mode" value="each"><span data-l="ar">كل صفحة في ملف لوحدها</span><span data-l="en">Every page as its own file</span></label>
+          </div>
+          <div class="ft-opt" id="split-range-wrap">
+            <label class="ft-lbl" for="split-range"><span data-l="ar">الصفحات</span><span data-l="en">Pages</span></label>
+            <input class="ft-inp" type="text" id="split-range" value="1-3" inputmode="numeric" dir="ltr" placeholder="1-3,7,10-">
+            <span class="ft-hint"><span data-l="ar">مثال: 1-3 أو 1,4,9 أو 5- (من 5 لآخر صفحة)</span><span data-l="en">e.g. 1-3, or 1,4,9, or 5- for page 5 to the end</span></span>
+          </div>
+        </div>
+        <div class="ft-actions">
+          <button class="btn btn-solid" type="button" id="split-btn" disabled><span data-l="ar">قسّم الملف</span><span data-l="en">Split</span></button>
+          <span class="ft-status" id="split-status" hidden></span>
+        </div>
+        <div class="ft-prog" id="split-prog" hidden><span class="ft-bar"></span><span class="ft-bar-label"></span></div>
+        <div class="ft-out" id="split-out" hidden></div>
+      </div>
+
+      <!-- 3 · compress ---------------------------------------------------- -->
+      <div class="ft-panel" data-panel="compress" hidden>
+        <div class="ft-drop" id="comp-drop" tabindex="0" role="button" aria-label="اختار ملف PDF">
+          <span class="ft-drop-icon" aria-hidden="true">＋</span>
+          <span class="ft-drop-t"><span data-l="ar">اسحب ملف PDF هنا، أو اضغط للاختيار</span><span data-l="en">Drop one PDF here, or tap to choose</span></span>
+          <span class="ft-drop-s"><span data-l="ar">ملف واحد في المرة</span><span data-l="en">One file at a time</span></span>
+          <input type="file" id="comp-input" accept="application/pdf,.pdf" hidden>
+        </div>
+        <p class="ft-file" id="comp-file" hidden></p>
+        <div class="ft-opts">
+          <div class="ft-opt">
+            <label class="ft-lbl" for="comp-dpi"><span data-l="ar">الدقة</span><span data-l="en">Resolution</span></label>
+            <select class="ft-inp" id="comp-dpi">
+              <option value="96" data-ar="96 نقطة/بوصة — أصغر حجم" data-en="96 dpi — smallest">96 نقطة/بوصة — أصغر حجم</option>
+              <option value="150" selected data-ar="150 نقطة/بوصة — متوازن" data-en="150 dpi — balanced">150 نقطة/بوصة — متوازن</option>
+              <option value="200" data-ar="200 نقطة/بوصة — أوضح" data-en="200 dpi — sharper">200 نقطة/بوصة — أوضح</option>
+            </select>
+          </div>
+          <div class="ft-opt">
+            <label class="ft-lbl" for="comp-q"><span data-l="ar">الجودة</span><span data-l="en">Quality</span> <b id="comp-qv" dir="ltr">70٪</b></label>
+            <input type="range" id="comp-q" min="0.3" max="0.95" step="0.05" value="0.7">
+          </div>
+        </div>
+        <p class="ft-warn"><span data-l="ar">خد بالك: الضغط بيحوّل كل صفحة لصورة. النص بعد كده مش هيتحدد ولا هيتنسخ، والملف اللي أصله صور ممكن ميكسبش حاجة من الضغط. عشان كده بنوريك الحجم قبل وبعد.</span><span data-l="en">Careful: compressing turns each page into an image, so text is no longer selectable or searchable. A PDF that is already scanned images may not get smaller. That is why the size before and after is shown.</span></p>
+        <div class="ft-actions">
+          <button class="btn btn-solid" type="button" id="comp-btn" disabled><span data-l="ar">اضغط الملف</span><span data-l="en">Compress</span></button>
+          <span class="ft-status" id="comp-status" hidden></span>
+        </div>
+        <div class="ft-prog" id="comp-prog" hidden><span class="ft-bar"></span><span class="ft-bar-label"></span></div>
+        <div class="ft-out" id="comp-out" hidden></div>
+      </div>
+
+      <!-- 4 · images to PDF ------------------------------------------------ -->
+      <div class="ft-panel" data-panel="i2p" hidden>
+        <div class="ft-drop" id="i2p-drop" tabindex="0" role="button" aria-label="اختار صور">
+          <span class="ft-drop-icon" aria-hidden="true">＋</span>
+          <span class="ft-drop-t"><span data-l="ar">اسحب صور هنا، أو اضغط للاختيار</span><span data-l="en">Drop photos here, or tap to choose</span></span>
+          <span class="ft-drop-s"><span data-l="ar">JPG أو PNG أو WebP · كل صورة في صفحة</span><span data-l="en">JPG, PNG or WebP · one photo per page</span></span>
+          <input type="file" id="i2p-input" accept="image/*" multiple hidden>
+        </div>
+        <ol class="ft-list" id="i2p-list"></ol>
+        <div class="ft-opts">
+          <div class="ft-opt">
+            <label class="ft-lbl" for="i2p-size"><span data-l="ar">مقاس الورقة</span><span data-l="en">Page size</span></label>
+            <select class="ft-inp" id="i2p-size">
+              <option value="a4" selected data-ar="A4" data-en="A4">A4</option>
+              <option value="letter" data-ar="Letter" data-en="Letter">Letter</option>
+              <option value="fit" data-ar="بمقاس الصورة" data-en="Same as the photo">بمقاس الصورة</option>
+            </select>
+          </div>
+          <div class="ft-opt">
+            <label class="ft-lbl" for="i2p-orient"><span data-l="ar">الاتجاه</span><span data-l="en">Orientation</span></label>
+            <select class="ft-inp" id="i2p-orient">
+              <option value="auto" selected data-ar="تلقائي حسب الصورة" data-en="Automatic">تلقائي حسب الصورة</option>
+              <option value="portrait" data-ar="طولي" data-en="Portrait">طولي</option>
+              <option value="landscape" data-ar="عرضي" data-en="Landscape">عرضي</option>
+            </select>
+          </div>
+        </div>
+        <div class="ft-actions">
+          <button class="btn btn-solid" type="button" id="i2p-btn" disabled><span data-l="ar">اعمل PDF</span><span data-l="en">Make the PDF</span></button>
+          <span class="ft-status" id="i2p-status" hidden></span>
+        </div>
+        <div class="ft-prog" id="i2p-prog" hidden><span class="ft-bar"></span><span class="ft-bar-label"></span></div>
+        <div class="ft-out" id="i2p-out" hidden></div>
+      </div>
+
+      <!-- 5 · PDF to images ------------------------------------------------ -->
+      <div class="ft-panel" data-panel="p2i" hidden>
+        <div class="ft-drop" id="p2i-drop" tabindex="0" role="button" aria-label="اختار ملف PDF">
+          <span class="ft-drop-icon" aria-hidden="true">＋</span>
+          <span class="ft-drop-t"><span data-l="ar">اسحب ملف PDF هنا، أو اضغط للاختيار</span><span data-l="en">Drop one PDF here, or tap to choose</span></span>
+          <span class="ft-drop-s"><span data-l="ar">كل صفحة هتطلع صورة، ولو أكتر من صفحة هتنزل في ملف مضغوط</span><span data-l="en">Each page becomes an image; more than one page arrives as a zip</span></span>
+          <input type="file" id="p2i-input" accept="application/pdf,.pdf" hidden>
+        </div>
+        <p class="ft-file" id="p2i-file" hidden></p>
+        <div class="ft-opts">
+          <div class="ft-opt">
+            <label class="ft-lbl" for="p2i-dpi"><span data-l="ar">الدقة</span><span data-l="en">Resolution</span></label>
+            <select class="ft-inp" id="p2i-dpi">
+              <option value="96" data-ar="96 — للشاشة" data-en="96 — for screens">96 — للشاشة</option>
+              <option value="150" selected data-ar="150 — للطباعة العادية" data-en="150 — normal printing">150 — للطباعة العادية</option>
+              <option value="300" data-ar="300 — طباعة عالية" data-en="300 — high quality print">300 — طباعة عالية</option>
+            </select>
+          </div>
+          <div class="ft-opt">
+            <label class="ft-lbl" for="p2i-fmt"><span data-l="ar">الصيغة</span><span data-l="en">Format</span></label>
+            <select class="ft-inp" id="p2i-fmt">
+              <option value="png" selected data-ar="PNG — أوضح للنص" data-en="PNG — sharpest for text">PNG — أوضح للنص</option>
+              <option value="jpeg" data-ar="JPEG — أصغر حجماً" data-en="JPEG — smaller files">JPEG — أصغر حجماً</option>
+            </select>
+          </div>
+        </div>
+        <div class="ft-actions">
+          <button class="btn btn-solid" type="button" id="p2i-btn" disabled><span data-l="ar">حوّل لصور</span><span data-l="en">Convert to images</span></button>
+          <span class="ft-status" id="p2i-status" hidden></span>
+        </div>
+        <div class="ft-prog" id="p2i-prog" hidden><span class="ft-bar"></span><span class="ft-bar-label"></span></div>
+        <div class="ft-out" id="p2i-out" hidden></div>
+      </div>
+
+      <!-- 6 · image tools -------------------------------------------------- -->
+      <div class="ft-panel" data-panel="ie" hidden>
+        <div class="ft-drop" id="ie-drop" tabindex="0" role="button" aria-label="اختار صور">
+          <span class="ft-drop-icon" aria-hidden="true">＋</span>
+          <span class="ft-drop-t"><span data-l="ar">اسحب صور هنا، أو اضغط للاختيار</span><span data-l="en">Drop photos here, or tap to choose</span></span>
+          <span class="ft-drop-s"><span data-l="ar">تصغير، ضغط، وتحويل بين JPG و PNG و WebP</span><span data-l="en">Resize, compress and convert between JPG, PNG and WebP</span></span>
+          <input type="file" id="ie-input" accept="image/*" multiple hidden>
+        </div>
+        <ol class="ft-list" id="ie-list"></ol>
+        <div class="ft-opts ft-opts-3">
+          <div class="ft-opt">
+            <label class="ft-lbl" for="ie-w"><span data-l="ar">أقصى عرض (بكسل)</span><span data-l="en">Max width (px)</span></label>
+            <input class="ft-inp" type="number" id="ie-w" min="16" max="8000" inputmode="numeric" dir="ltr" placeholder="1600">
+          </div>
+          <div class="ft-opt">
+            <label class="ft-lbl" for="ie-h"><span data-l="ar">أقصى طول (بكسل)</span><span data-l="en">Max height (px)</span></label>
+            <input class="ft-inp" type="number" id="ie-h" min="16" max="8000" inputmode="numeric" dir="ltr" placeholder="1600">
+          </div>
+          <div class="ft-opt">
+            <label class="ft-lbl" for="ie-fmt"><span data-l="ar">الصيغة</span><span data-l="en">Format</span></label>
+            <select class="ft-inp" id="ie-fmt">
+              <option value="jpeg" selected data-ar="JPEG" data-en="JPEG">JPEG</option>
+              <option value="png" data-ar="PNG" data-en="PNG">PNG</option>
+              <option value="webp" data-ar="WebP" data-en="WebP">WebP</option>
+            </select>
+          </div>
+        </div>
+        <div class="ft-opts">
+          <div class="ft-opt">
+            <label class="ft-lbl" for="ie-q"><span data-l="ar">الجودة (لـ JPEG و WebP)</span><span data-l="en">Quality (JPEG and WebP)</span></label>
+            <input type="range" id="ie-q" min="0.3" max="0.95" step="0.05" value="0.8">
+          </div>
+        </div>
+        <div class="ft-actions">
+          <button class="btn btn-solid" type="button" id="ie-btn" disabled><span data-l="ar">طبّق على الصور</span><span data-l="en">Apply to the photos</span></button>
+          <span class="ft-status" id="ie-status" hidden></span>
+        </div>
+        <div class="ft-prog" id="ie-prog" hidden><span class="ft-bar"></span><span class="ft-bar-label"></span></div>
+        <div class="ft-out" id="ie-out" hidden></div>
+      </div>
+
+      <div class="prose ft-privacy">
+        <h2><span data-l="ar">ليه ملفاتك مش بتطلع من جهازك؟</span><span data-l="en">Why your files never leave your device</span></h2>
+        <p><span data-l="ar">الصفحة دي مش بترفع حاجة. مفيش سيرفر بيستقبل الملف، ومفيش خدمة تانية بتشتغل جواها. المتصفح بيقرأ الملف من جهازك، بيشتغل عليه في الذاكرة، وبيعملك الملف الجديد للتنزيل. لو فصلت النت بعد ما الصفحة تفتح، الأدوات هتفضل شغالة.</span><span data-l="en">This page does not upload anything. There is no server receiving the file and no third-party service running inside it. Your browser reads the file from your device, works on it in memory, and hands you the new file to download. If you go offline after the page opens, the tools keep working.</span></p>
+        <ul>
+          <li><span data-l="ar">الحد الأقصى للملف الواحد ٢٠٠ ميجا. أكبر من كده بنقولك قبل ما نبدأ بدل ما الصفحة تعلّق.</span><span data-l="en">One file can be up to 200 MB. Beyond that we say so before starting instead of freezing the page.</span></li>
+          <li><span data-l="ar">الملفات المحمية بكلمة سر لازم تفك حمايتها الأول.</span><span data-l="en">Password-protected files need the password removed first.</span></li>
+          <li><span data-l="ar">مفيش تتبع ومفيش تحليلات على الصفحة دي.</span><span data-l="en">No tracking and no analytics on this page.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="foot"><div class="wrap foot-inner"><span class="foot-name"><svg class="mark" width="20" height="20" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><g transform="translate(256,256) scale(1.0000) translate(-256,-256)"><path fill="#4d9bff" d="M 106 111 H 406 A 20 20 0 0 1 426 131 V 199 H 302 V 391 A 10 10 0 0 1 292 401 H 220 A 10 10 0 0 1 210 391 V 199 H 86 V 131 A 20 20 0 0 1 106 111 Z"/></g></svg><b>TANTAWE</b> · <span data-l="ar">محمد طنطاوي</span><span data-l="en">Mohamed Tantawe</span> · <span data-year>2026</span></span><nav class="foot-links" aria-label="روابط الموقع / Site links"><a href="/index.html"><span data-l="ar">الرئيسية</span><span data-l="en">Home</span></a><a href="/games.html"><span data-l="ar">الألعاب</span><span data-l="en">Games</span></a><a href="/tools.html"><span data-l="ar">الأدوات</span><span data-l="en">Tools</span></a><a href="/articles.html"><span data-l="ar">المقالات</span><span data-l="en">Articles</span></a><a href="/felfel.html"><span data-l="ar">فلفل</span><span data-l="en">Felfel</span></a><a href="/software.html"><span data-l="ar">البرامج</span><span data-l="en">Software</span></a><a href="/about.html"><span data-l="ar">عني</span><span data-l="en">About</span></a></nav><span class="foot-note"><span data-l="ar">بدون تتبع</span><span data-l="en">No trackers</span></span><span class="foot-links"><a href="https://github.com/tntawym226-cmyk" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://www.youtube.com/@mmmkf" target="_blank" rel="noopener noreferrer">YouTube</a></span></div></footer>
+</div>
+</div>
+
+<script src="/app.js" defer></script>
+<script src="/tools/files/files.js" defer></script>
+<script src="/site-config.js"></script>
+<script src="/ads.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+/* TANTAWE — أدوات الملفات
+   Only what this page needs; the rest of the look comes from /styles.css. */
+
+.ft-facts {
+  display: flex; flex-direction: column; gap: 6px;
+  margin-top: var(--s-3); padding: 0; list-style: none;
+  font-size: var(--fs-xs); color: var(--ink-soft);
+}
+.ft-facts li { position: relative; padding-inline-start: 18px; }
+.ft-facts li::before {
+  content: ""; position: absolute; inset-inline-start: 0; top: .52em;
+  width: 7px; height: 7px; border-radius: 2px; background: var(--ok);
+}
+
+/* ---- tabs ---- */
+.ft-tabs {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin-bottom: var(--s-3);
+  padding-bottom: var(--s-3); border-bottom: 1px solid var(--line);
+}
+.ft-tab {
+  appearance: none; cursor: pointer;
+  padding: 9px 13px; border-radius: var(--radius-pill);
+  font-family: var(--body); font-size: var(--fs-xs); font-weight: 700;
+  color: var(--ink-soft); background: rgba(255,255,255,.045);
+  border: 1px solid rgba(255,255,255,.1);
+  transition: background .15s, color .15s, border-color .15s;
+}
+.ft-tab:hover { background: rgba(255,255,255,.09); color: #fff; }
+.ft-tab.is-on {
+  color: #04182e; background: linear-gradient(180deg, #8ec4ff, var(--accent) 60%, var(--accent-2));
+  border-color: transparent; box-shadow: var(--glow);
+}
+
+/* ---- panel ---- */
+.ft-panel {
+  padding: var(--s-3);
+  background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+  border: 1px solid rgba(255,255,255,.09); border-radius: var(--radius);
+  box-shadow: var(--shadow-1);
+}
+
+/* ---- drop zone ---- */
+.ft-drop {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 26px 16px; text-align: center; cursor: pointer;
+  background: rgba(255,255,255,.03);
+  border: 1.5px dashed rgba(255,255,255,.18); border-radius: var(--radius);
+  transition: border-color .15s, background .15s, transform .15s;
+}
+.ft-drop:hover, .ft-drop:focus-visible { border-color: rgba(77,155,255,.55); background: rgba(77,155,255,.06); outline: 0; }
+.ft-drop.is-over { border-color: var(--accent); background: rgba(77,155,255,.12); transform: scale(.995); }
+.ft-drop-icon {
+  display: grid; place-items: center;
+  width: 38px; height: 38px; margin-bottom: 6px;
+  border-radius: 50%; font-size: 20px; line-height: 1;
+  color: var(--accent); background: rgba(77,155,255,.12);
+  border: 1px solid rgba(77,155,255,.3);
+}
+.ft-drop-t { font-size: var(--fs-sm); font-weight: 700; color: #fff; }
+.ft-drop-s { font-size: var(--fs-2xs); color: var(--muted); }
+
+/* ---- file list ---- */
+.ft-list { display: flex; flex-direction: column; gap: 6px; margin: var(--s-2) 0 0; padding: 0; list-style: none; }
+.ft-item {
+  display: grid; grid-template-columns: 26px minmax(0,1fr) auto auto;
+  align-items: center; gap: 8px;
+  padding: 8px 10px;
+  background: rgba(255,255,255,.04); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); font-size: var(--fs-xs);
+}
+.ft-num {
+  display: grid; place-items: center; width: 22px; height: 22px;
+  border-radius: 6px; font-family: var(--num); font-size: 11px; font-weight: 700;
+  color: var(--accent); background: rgba(77,155,255,.12);
+}
+.ft-name { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ft-size { color: var(--muted); font-size: var(--fs-2xs); white-space: nowrap; }
+.ft-ord, .ft-del {
+  appearance: none; cursor: pointer; width: 26px; height: 26px;
+  display: grid; place-items: center; padding: 0;
+  font-size: 11px; line-height: 1; color: var(--ink-soft);
+  background: rgba(255,255,255,.06); border: 1px solid var(--line);
+  border-radius: 7px;
+}
+.ft-ord:hover:not(:disabled), .ft-del:hover { background: rgba(255,255,255,.12); color: #fff; }
+.ft-ord:disabled { opacity: .3; cursor: default; }
+.ft-del:hover { border-color: rgba(255,128,114,.5); color: var(--bad); }
+.ft-file {
+  margin-top: var(--s-2); padding: 8px 10px; font-size: var(--fs-xs); color: var(--ink-soft);
+  background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: var(--radius-sm);
+}
+
+/* ---- options ---- */
+.ft-opts { display: grid; grid-template-columns: 1fr; gap: var(--s-2) var(--s-3); margin-top: var(--s-3); }
+.ft-opt { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.ft-lbl { font-size: var(--fs-2xs); font-weight: 700; color: var(--ink-soft); }
+.ft-lbl b { font-family: var(--num); color: var(--accent); margin-inline-start: 4px; }
+.ft-inp {
+  width: 100%; padding: 10px 12px; min-height: 42px;
+  font-family: var(--body); font-size: var(--fs-sm); color: var(--ink);
+  background: rgba(255,255,255,.045);
+  border: 1px solid rgba(255,255,255,.12); border-radius: var(--radius-sm);
+  transition: border-color .15s, box-shadow .15s;
+}
+.ft-inp:focus { outline: 0; border-color: rgba(77,155,255,.6); box-shadow: 0 0 0 4px rgba(77,155,255,.12); }
+.ft-inp option { background: #08131f; color: var(--ink); }
+.ft-hint { font-size: var(--fs-2xs); color: var(--muted); }
+.ft-radio {
+  display: flex; align-items: center; gap: 8px; padding: 9px 11px;
+  font-size: var(--fs-xs); color: var(--ink-soft);
+  background: rgba(255,255,255,.04); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); cursor: pointer;
+}
+.ft-radio:has(input:checked) { border-color: rgba(77,155,255,.55); background: rgba(77,155,255,.09); color: #fff; }
+.ft-radio input { accent-color: var(--accent); width: 16px; height: 16px; }
+input[type="range"] { width: 100%; accent-color: var(--accent); height: 34px; }
+
+/* ---- actions, status, progress ---- */
+.ft-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: var(--s-3); }
+.ft-status { font-size: var(--fs-xs); color: var(--ink-soft); }
+.ft-status.is-work { color: var(--accent-strong); }
+.ft-status.is-err { color: var(--bad); }
+.btn.is-busy { opacity: .6; cursor: progress; }
+.ft-prog {
+  --p: 4%;
+  position: relative; height: 6px; margin-top: var(--s-2);
+  background: rgba(255,255,255,.08); border-radius: 99px; overflow: hidden;
+}
+.ft-bar {
+  position: absolute; inset-inline-start: 0; top: 0; bottom: 0; width: var(--p);
+  background: linear-gradient(90deg, var(--accent-2), var(--accent));
+  border-radius: 99px; transition: width .2s linear;
+}
+.ft-bar-label {
+  position: absolute; inset-inline-start: 0; top: 12px;
+  font-size: var(--fs-2xs); color: var(--muted); white-space: nowrap;
+}
+.ft-prog + .ft-out { margin-top: var(--s-3); }
+
+/* ---- result ---- */
+.ft-out {
+  margin-top: var(--s-3); padding: var(--s-3);
+  background: radial-gradient(120% 140% at 100% 0%, rgba(77,155,255,.14), rgba(9,20,34,.9) 62%);
+  border: 1px solid rgba(77,155,255,.26); border-radius: var(--radius);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.ft-out-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.ft-out-title { font-size: var(--fs-sm); font-weight: 700; color: #fff; }
+.ft-stat { font-size: var(--fs-2xs); font-family: var(--num); color: var(--ink-soft); }
+.ft-stat.is-good { color: var(--ok); }
+.ft-stat.is-bad { color: var(--warn); }
+.ft-note { font-size: var(--fs-xs); color: var(--muted); }
+.ft-rowstat { font-size: var(--fs-2xs); color: var(--ink-soft); font-family: var(--num); }
+.ft-dl {
+  display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: 10px;
+  padding: 12px 14px; text-decoration: none;
+  background: rgba(77,155,255,.12); border: 1px solid rgba(77,155,255,.4);
+  border-radius: var(--radius-sm); color: #fff;
+  transition: background .15s, border-color .15s, transform .15s;
+}
+.ft-dl:hover { background: rgba(77,155,255,.2); border-color: var(--accent); transform: translateY(-1px); }
+.ft-dl-name { font-size: var(--fs-sm); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ft-dl-size { font-size: var(--fs-2xs); color: var(--accent-soft); font-family: var(--num); }
+.ft-dl-icon { font-size: 18px; color: var(--accent-strong); }
+.ft-warn {
+  font-size: var(--fs-2xs); color: var(--warn);
+  padding: 8px 10px; border-radius: var(--radius-sm);
+  background: rgba(255,194,102,.08); border: 1px solid rgba(255,194,102,.25);
+}
+.ft-privacy { margin-top: var(--s-5); }
+
+@media (min-width: 560px) {
+  .ft-opts { grid-template-columns: 1fr 1fr; }
+  .ft-opts-3 { grid-template-columns: repeat(3, 1fr); }
+  .ft-panel { padding: var(--s-4); }
+}
+@media (min-width: 900px) {
+  .ft-tab { font-size: var(--fs-sm); padding: 10px 16px; }
+}
