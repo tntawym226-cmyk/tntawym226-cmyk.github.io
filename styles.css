@@ -1166,3 +1166,6 @@ h1, h2, h3, h4, .sec-bar, .row-title, .card-title, .icard-k, .nav-item, .sec-mor
 .tlink-n { grid-column: 2; }
 .tlink-d { grid-column: 2; }
 @media (max-width: 600px) { .tlink-ic { width: 42px; height: 42px; border-radius: 12px; } }
+
+/* numbers inside the black cards stay white (the global <b> rule was darkening them) */
+.icard .icard-c b, .icard .icard-c { color: #fff; }
