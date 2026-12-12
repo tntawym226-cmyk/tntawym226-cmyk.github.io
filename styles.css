@@ -758,3 +758,23 @@ html.reveal-all .reveal, html:not(.js) .reveal { opacity: 1 !important; transfor
 @media (min-width: 900px) {
   .hero-text { max-width: 46ch; }
 }
+
+/* ============================================================
+   match the reference frame: one thin white bar, black title,
+   big image cornered at the top and right, nothing decorative
+   ============================================================ */
+.grain { display: none; }
+.hero-glow { display: none; }
+.hero-name em { color: inherit; }
+.hero .lede { max-width: 34ch; }
+.nav { margin-inline-start: 0; }
+.rail-foot { margin-inline-start: auto; }
+.hero-cta .btn { padding: 11px 20px; font-size: 15px; }
+@media (min-width: 900px) {
+  #head { display: none; }
+  .hero { padding-block: clamp(44px, 5.4vw, 84px) 0; }
+  .hero-art img { border-radius: 20px 20px 20px 0; max-height: none; }
+  .hero-text > .hero-stats { margin-top: var(--s-5); }
+}
+.hero-name { font-size: clamp(2rem, 3.7vw, 3.2rem); max-width: 21ch; line-height: 1.16; }
+.hero-name { font-size: clamp(1.9rem, 3.3vw, 2.9rem); max-width: 30ch; }
