@@ -257,8 +257,7 @@ def rail_html(page, counts=None, titles=None):
 def crumb_html(page, titles=None):
     sec = section_for(page)
     if page == "index.html":
-        return ('<nav class="crumb" aria-label="المسار / Breadcrumb">'
-                '<span class="here">%s</span></nav>\n    ' % _bi("الرئيسية", "Home"))
+        return ""
     if not sec:
         return ""
     href, ar, en = SECTION[sec]
@@ -913,7 +912,8 @@ def tint_tool_pages():
         if not os.path.exists(page):
             continue
         s = read(page)
-        s = re.sub(r'<style id="tool-tint">.*?</style>', '', s, flags=re.S)
+        s = re.sub(r'\n*<style id="tool-tint">.*?</style>', '', s, flags=re.S)
+        s = re.sub(r'\n{3,}(</head>)', r'\n\1', s)
         if "</head>" in s:
             s = s.replace("</head>", tint_style(t) + "\n</head>", 1)
             write(page, s)
@@ -946,18 +946,18 @@ def product_page(p):
     ext = ' target="_blank" rel="noopener noreferrer"' if p.get("ext") else ""
     dl = ""
     if p.get("dl"):
-        dl = ('<a class="btn btn-ghost" href="/%s" download>%s</a>'
+        dl = ('<a class="dl-link" href="/%s" download>%s</a>'
               % (p["dl"], _bi("نزّل نسخة أندرويد", "Android download")))
     return ('<main id="main">\n'
-            '  <section class="hero product-hero">\n    <div class="wrap product-grid">\n'
-            '      <div class="product-copy">\n'
+            '  <section class="hero">\n    <div class="wrap hero-grid">\n'
+            '      <div class="hero-text">\n'
             '        <p class="eyebrow"><span class="dot" aria-hidden="true"></span>%s</p>\n'
             '        <h1 class="page-title">%s</h1>\n'
             '        <p class="lede">%s</p>\n'
             '        <div class="hero-cta"><a class="btn btn-solid" href="%s"%s>%s<span class="arrow" aria-hidden="true">←</span></a>%s</div>\n'
             '        <ul class="feature-list">%s</ul>\n'
             '      </div>\n'
-            '      <div class="product-shot"><img src="/%s" alt="" loading="lazy"></div>\n'
+            '      <div class="hero-art"><img src="/%s" alt="" loading="lazy"></div>\n'
             '    </div>\n  </section>\n'
             '%s'
             '  <section class="section"><div class="wrap product-cols">\n'
@@ -973,7 +973,7 @@ def product_page(p):
                _bi(p["title_ar"], p["title_en"]),
                _bi(p["tag_ar"], p["tag_en"]),
                p["app"], ext, _bi(p["app_ar"], p["app_en"]), dl,
-               feats, p["cover"], shots,
+               feats, p.get("hero") or p["cover"], shots,
                _bi("تفاصيل", "Details"), dets,
                _bi("آراء اللي جربوا", "Reviews"),
                _bi("لسه مفيش تقييمات — كن أول واحد يقيّم", "No ratings yet — be the first"),
