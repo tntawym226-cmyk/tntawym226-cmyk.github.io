@@ -615,7 +615,7 @@ function visibleArticles(list) {
   var hero = document.querySelector(".hero");
   if (hero) layer(hero, 14, 0, 0.26);
   var secs = document.querySelectorAll("main .section");
-  Array.prototype.forEach.call(secs, function (sec, i) { layer(sec, 8, i + 1, 0.16); });
+  Array.prototype.forEach.call(secs, function (sec, i) { layer(sec, 8, i + 1, 0.19); });
 })();
 
 /* section bars: rise in once, then stay put */

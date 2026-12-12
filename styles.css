@@ -1118,3 +1118,15 @@ html.js .sec-bar.is-in:hover { transform: translateY(-1px); filter: brightness(1
   .icard:hover .icard-go { color: #fff; }
 }
 @media (prefers-reduced-motion: reduce) { .icard { transition: none; } .icard:hover { transform: none; } }
+
+/* ===== clearer everywhere ===== */
+.row-desc, .tlink-d, .card-desc, .art-sum { color: #4A4A42; }
+.icard-c, .icard-go { color: #fff; }
+.icard-i svg { stroke-width: 1.8; }
+/* ===== Cairo 700 for the tabs and the headings ===== */
+h1, h2, h3, h4, .sec-bar, .row-title, .card-title, .icard-k, .nav-item, .sec-more, .btn {
+  font-family: 'Cairo', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  font-weight: 700;
+}
+.nav-item { font-size: 18px; letter-spacing: 0; }
+@media (max-width: 899px) { .nav-item { font-size: 16px; } }
