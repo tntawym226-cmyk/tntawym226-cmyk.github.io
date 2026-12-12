@@ -665,3 +665,32 @@ function visibleArticles(list) {
     });
   });
 })();
+
+/* gallery images open large */
+(function () {
+  var imgs = document.querySelectorAll(".feature-shots img");
+  if (!imgs.length) return;
+  var box = document.createElement("div");
+  box.className = "lightbox";
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-modal", "true");
+  box.innerHTML = '<button type="button" class="lightbox-x" aria-label="close">&times;</button><img alt="">';
+  document.body.appendChild(box);
+  var pic = box.querySelector("img");
+  function close() { box.classList.remove("is-open"); document.body.style.overflow = ""; }
+  function open(src, alt) {
+    pic.src = src; pic.alt = alt || "";
+    box.classList.add("is-open"); document.body.style.overflow = "hidden";
+    box.querySelector(".lightbox-x").focus();
+  }
+  Array.prototype.forEach.call(imgs, function (img) {
+    img.addEventListener("click", function () { open(img.currentSrc || img.src, img.alt); });
+    img.setAttribute("tabindex", "0");
+    img.setAttribute("role", "button");
+    img.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(img.currentSrc || img.src, img.alt); }
+    });
+  });
+  box.addEventListener("click", function (e) { if (e.target !== pic) close(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+})();

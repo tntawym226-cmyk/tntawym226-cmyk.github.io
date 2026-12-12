@@ -1204,3 +1204,20 @@ h1, h2, h3, h4, .sec-bar, .row-title, .card-title, .icard-k, .nav-item, .sec-mor
 .rate-none { margin: 0; font-size: 13px; color: #4A4A42; }
 .rate-you { margin: 0; font-size: 14px; font-weight: 700; color: #46531F; }
 @media (prefers-reduced-motion: reduce) { .star { transition: none; } }
+
+/* ===== gallery images open large ===== */
+.feature-shots img { cursor: zoom-in; }
+.lightbox {
+  position: fixed; inset: 0; z-index: 90; display: grid; place-items: center;
+  background: rgba(14,14,14,.92); padding: 24px; opacity: 0; pointer-events: none;
+  transition: opacity .2s ease;
+}
+.lightbox.is-open { opacity: 1; pointer-events: auto; }
+.lightbox img { max-width: min(1100px, 94vw); max-height: 86vh; width: auto; height: auto; border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+.lightbox-x {
+  position: absolute; top: 16px; inset-inline-end: 18px; width: 42px; height: 42px;
+  border-radius: 50%; border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.08);
+  color: #fff; font-size: 22px; line-height: 1; cursor: pointer;
+}
+.lightbox-x:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .lightbox { transition: none; } }
