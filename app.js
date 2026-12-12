@@ -554,3 +554,65 @@ function visibleArticles(list) {
     els.forEach(function (el) { el.classList.add("js-rev-in"); });
   }, 2600);
 })();
+
+/* the numbers count up once, when they first come into view */
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var nums = Array.prototype.slice.call(document.querySelectorAll("[data-n]"));
+  if (reduce || !nums.length || !("IntersectionObserver" in window)) return;
+  function run(el) {
+    var target = parseInt(el.getAttribute("data-n") || el.textContent, 10);
+    if (!target || isNaN(target)) return;
+    var start = null, from = 0;
+    function step(ts) {
+      if (start === null) start = ts;
+      var p = Math.min((ts - start) / 700, 1);
+      el.textContent = String(Math.round(from + (target - from) * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) requestAnimationFrame(step);
+      else el.textContent = String(target);
+    }
+    el.textContent = "0";
+    requestAnimationFrame(step);
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { run(e.target); io.unobserve(e.target); } });
+  }, { threshold: 0.6 });
+  nums.forEach(function (el) { io.observe(el); });
+})();
+
+/* the drifting orbs: 10 per hero, 6 per section, 4 on small screens */
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) return;
+  var spots = [
+    [8, 14, 26, 0.13], [78, 10, 18, 0.10], [90, 46, 34, 0.11], [4, 62, 16, 0.09],
+    [62, 76, 22, 0.12], [34, 88, 30, 0.08], [46, 8, 12, 0.07], [84, 82, 26, 0.10],
+    [16, 40, 38, 0.06], [70, 54, 14, 0.09]
+  ];
+  function layer(host, n, seed) {
+    var box = document.createElement("div");
+    box.className = "blob-layer";
+    box.setAttribute("aria-hidden", "true");
+    for (var i = 0; i < n; i++) {
+      var s = spots[(i + seed) % spots.length];
+      var b = document.createElement("span");
+      b.className = "blob";
+      var size = 10 + ((i * 7 + seed * 5) % 31);
+      b.style.width = size + "px";
+      b.style.height = size + "px";
+      b.style.left = s[0] + "%";
+      b.style.top = s[1] + "%";
+      b.style.setProperty("--o", s[3]);
+      b.style.setProperty("--d", (18 + ((i * 5 + seed * 3) % 23)) + "s");
+      b.style.setProperty("--delay", "-" + ((i * 3 + seed) % 17) + "s");
+      b.style.setProperty("--dx", ((i % 2 ? 1 : -1) * (10 + (i * 4) % 26)) + "px");
+      b.style.setProperty("--dy", (-1 * (14 + (i * 6) % 30)) + "px");
+      box.appendChild(b);
+    }
+    host.insertBefore(box, host.firstChild);
+  }
+  var hero = document.querySelector(".hero");
+  if (hero) layer(hero, 10, 0);
+  var secs = document.querySelectorAll("main .section");
+  Array.prototype.forEach.call(secs, function (sec, i) { layer(sec, 6, i + 1); });
+})();
