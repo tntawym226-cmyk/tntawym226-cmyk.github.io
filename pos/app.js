@@ -84,6 +84,7 @@
       '<div>مفيش استرجاع من عندنا. لو ضاع الكود والورقة، البيانات مش هتفتح.</div></div>' +
       '<label class="field"><span>اكتب آخر ٣ كلمات عشان تتأكد إنك كتبتهم</span>' +
       '<input class="input" id="rc-check" autocomplete="off" placeholder="' + esc(last3.join(' ')) + '"></label>' +
+      '<label class="chk"><input type="checkbox" id="rc-ack"><span>حفظت الكلمات دي في مكان أمين</span></label>' +
       '<div class="err" id="gate-err"></div>' +
       '<button class="btn primary block lg" data-act="rc-done" data-last="' + esc(last3.join(' ')) + '">كتبتهم، ابدأ</button>');
   }
@@ -464,6 +465,8 @@
     var want = (el.getAttribute('data-last') || '').trim();
     var got = ($('#rc-check').value || '').replace(/\s+/g, ' ').trim();
     if (got !== want) { gateError('الكلمات مش زي اللي فوق. بص عليهم تاني واكتبهم.'); return; }
+    var ack = $('#rc-ack');
+    if (!ack || !ack.checked) { gateError('علّم على «حفظت الكلمات دي في مكان أمين» عشان تكمل.'); return; }
     enterApp();
   };
 
@@ -685,6 +688,10 @@
     if (!el) return;
     var fn = INPUTS[el.getAttribute('data-inp')];
     if (fn) fn(el.value, el);
+  });
+
+  document.addEventListener('change', function (e) {
+    if (e.target.id === 'rc-ack' && e.target.checked) gateError('');
   });
 
   document.addEventListener('keydown', function (e) {
