@@ -63,7 +63,9 @@ window.MODALS = (function () {
 
       h += '<div class="grid2" style="margin-top:4px">' +
         '<label class="field"><span class="label">التاريخ <span class="req">*</span></span>' +
-          '<input class="input" name="date" type="date" value="' + esc(date) + '" required></label>' +
+          '<input type="hidden" name="date" value="' + esc(date) + '">' +
+          '<button class="btn datebtn block" type="button" data-m="pickdate">' + icon('calendar') +
+            '<span data-datelabel>' + esc(C.fmtDateAr(date)) + '</span></button></label>' +
         '<label class="field"><span class="label">الوقت <span class="req">*</span></span>' +
           '<input class="input" name="time" type="time" step="' + (s.slotMin * 60) + '" value="' +
           esc(opts.time || s.openTime) + '" required></label>' +
@@ -139,6 +141,18 @@ window.MODALS = (function () {
         return;
       }
       if (act === 'unpick') { chosen = null; redraw(); return; }
+      if (act === 'pickdate') {
+        var hid = document.querySelector('[name=date]');
+        var lab = document.querySelector('[data-datelabel]');
+        PICKER.day({
+          value: hid.value, title: 'يوم الزيارة',
+          onPick: function (d) {
+            hid.value = d;
+            if (lab) lab.textContent = C.fmtDateAr(d);
+          }
+        });
+        return;
+      }
       if (act === 'newpat') {
         chosen = null;
         opts.newPatient = true;

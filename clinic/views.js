@@ -53,11 +53,12 @@ window.VIEWS = window.VIEWS || {};
     h += '<div class="daterail">' +
       '<div class="datenav">' +
         '<button type="button" data-act="day-prev" aria-label="اليوم السابق">' + icon('prev') + '</button>' +
-        '<input type="date" id="dayDate" value="' + esc(date) + '" aria-label="التاريخ">' +
+        '<button type="button" class="datebtn" data-act="pick-day" aria-label="اختار اليوم">' +
+          icon('calendar') + '<span>' + esc(C.fmtNumDateAr(date)) + '</span></button>' +
         '<button type="button" data-act="day-next" aria-label="اليوم التالي">' + icon('next') + '</button>' +
       '</div>' +
       '<button class="btn sm ghost" type="button" data-act="day-today"' + (isToday ? ' disabled' : '') + '>النهاردة</button>' +
-      '<span class="daytag">' + esc(C.longDate(date)) + '</span>' +
+      '<span class="daytag">' + esc(C.arDigits(C.longDate(date))) + '</span>' +
       '</div>';
 
     h += '<div class="stats">' +

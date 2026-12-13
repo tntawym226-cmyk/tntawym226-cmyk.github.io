@@ -317,6 +317,17 @@
       case 'day-prev': App.ui.date = C.addDays(App.ui.date, -1); render(); break;
       case 'day-next': App.ui.date = C.addDays(App.ui.date, 1); render(); break;
       case 'day-today': App.ui.date = C.today(); render(); break;
+      case 'pick-day':
+        PICKER.day({ value: App.ui.date, onPick: function (d) { App.ui.date = d; render(); } });
+        break;
+      case 'pick-rep-day':
+        PICKER.day({ value: App.ui.repDate || C.today(), title: 'يوم التقرير',
+          onPick: function (d) { App.ui.repDate = d; render(); } });
+        break;
+      case 'pick-rep-month':
+        PICKER.month({ value: App.ui.repMonth || C.mNow(), title: 'شهر التقرير',
+          onPick: function (m) { App.ui.repMonth = m; render(); } });
+        break;
       case 'book': e.preventDefault(); MODALS.book({ date: App.ui.date }); break;
       case 'visit-status': {
         var v = App.S.visits.filter(function (x) { return x.id === id; })[0];

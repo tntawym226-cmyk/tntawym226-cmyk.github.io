@@ -231,8 +231,8 @@ window.VIEWS = window.VIEWS || {};
       var max = Math.max.apply(null, series.map(function (s) { return s.collectedP; }).concat([1]));
 
       h += '<div class="card"><div class="card-h">' +
-        '<input class="input" id="repDate" type="date" value="' + esc(date) + '" style="max-width:170px">' +
-        '<span class="sub">' + esc(C.longDate(date)) + '</span>' +
+        '<button class="btn datebtn" type="button" data-act="pick-rep-day">' + icon('calendar') +
+          '<span>' + esc(C.fmtDateAr(date)) + '</span></button>' +
         '<div class="sp"><button class="btn sm" type="button" data-act="print-report" data-kind="day" data-key="' + esc(date) + '">' +
         icon('print') + ' طباعة</button></div></div><div class="card-b">';
 
@@ -272,8 +272,8 @@ window.VIEWS = window.VIEWS || {};
     var maxDay = Math.max.apply(null, m.days.map(function (s) { return s.collectedP; }).concat([1]));
 
     h += '<div class="card"><div class="card-h">' +
-      '<input class="input" id="repMonth" type="month" value="' + esc(month) + '" style="max-width:170px">' +
-      '<span class="sub">' + esc(C.mLabel(month)) + '</span>' +
+      '<button class="btn datebtn" type="button" data-act="pick-rep-month">' + icon('calendar') +
+        '<span>' + esc(C.mLabelAr(month)) + '</span></button>' +
       '<div class="sp"><button class="btn sm" type="button" data-act="print-report" data-kind="month" data-key="' + esc(month) + '">' +
       icon('print') + ' طباعة</button></div></div><div class="card-b">';
 

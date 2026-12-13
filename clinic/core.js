@@ -156,6 +156,30 @@
     if (isNaN(dt.getTime())) return '';
     return dt.getDate() + ' ' + MONTHS_AR[dt.getMonth()];
   };
+  // Arabic-Indic digits, so a date never breaks the line of Arabic text.
+  var WEST = '0123456789';
+  var ARAB = '٠١٢٣٤٥٦٧٨٩';
+  C.arDigits = function (v) {
+    return String(v === null || v === undefined ? '' : v).replace(/[0-9]/g, function (d) {
+      return ARAB.charAt(WEST.indexOf(d));
+    });
+  };
+
+  // «١٣ ديسمبر ٢٠٢٦» — the date the way it is read, never 12/13/2026.
+  C.fmtDateAr = function (s) { return C.arDigits(C.fmtDate(s)); };
+  C.fmtDateShortAr = function (s) { return C.arDigits(C.fmtDateShort(s)); };
+  // «١٣/١٢/٢٠٢٦»
+  C.fmtNumDateAr = function (s) {
+    var dt = C.parseDate(s);
+    if (isNaN(dt.getTime())) return '';
+    return C.arDigits(pad2(dt.getDate()) + '/' + pad2(dt.getMonth() + 1) + '/' + dt.getFullYear());
+  };
+  C.mLabelAr = function (key) { return C.arDigits(C.mLabel(key)); };
+  C.timeLabelAr = function (t) {
+    var l = C.timeLabel(t);
+    return C.arDigits(l);
+  };
+
   C.dayName = function (s) {
     var dt = C.parseDate(s);
     return isNaN(dt.getTime()) ? '' : DAYS_AR[dt.getDay()];
