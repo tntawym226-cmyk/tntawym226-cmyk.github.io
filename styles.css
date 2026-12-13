@@ -616,7 +616,7 @@ html.reveal-all .reveal, html:not(.js) .reveal { opacity: 1 !important; transfor
   .nav-sub a:hover { color: #fff; }
   html[dir="rtl"] .nav-sub a { padding-inline-start: 40px; }
   html[dir="ltr"] .nav-sub a { padding-inline-start: 40px; }
-  .nav-sub a:hover { color: var(--ink); background: var(--bg-soft); }
+  .nav-sub a:hover { color: #fff; background: rgba(255, 255, 255, .07); }
   .nav-sub a[aria-current="page"] { color: var(--accent-ink); background: var(--accent-wash); font-weight: 700; }
   .nav-ext { color: var(--accent-ink) !important; }
 
