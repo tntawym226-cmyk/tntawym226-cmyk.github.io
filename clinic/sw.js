@@ -1,12 +1,17 @@
 /* ============================================================
    نبض — sw.js
-   Makes the program open with the network off. The whole app is a
-   handful of small files, so every one of them is cached on install
-   and served from the cache first; the network only refreshes the
-   copy in the background. Scope is /clinic/, so nothing else on the
-   site is touched.
+   Makes the program open with the network off.
+
+   Two rules learned the hard way:
+   1. A page load goes to the network first. Only when the network
+      is gone does the cached copy answer. Serving the cached shell
+      ahead of the network is what made a second visit fail.
+   2. Nothing is ever served from the cache unless it is a real,
+      complete 200 answer. A redirect or a partial body is skipped,
+      because handing one of those to the browser kills the page.
+   Scope is /clinic/, so nothing else on the site is touched.
    ============================================================ */
-var VERSION = 'nabd-v1';
+var VERSION = 'nabd-v2';
 var SHELL = [
   '/clinic/',
   '/clinic/index.html',
@@ -51,25 +56,30 @@ self.addEventListener('activate', function (event) {
   );
 });
 
-var OFFLINE_HTML = '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">' +
-  '<meta name="viewport" content="width=device-width,initial-scale=1">' +
-  '<title>نبض</title><body style="margin:0;padding:26px;' +
-  'font:16px/1.8 \'IBM Plex Sans Arabic\',system-ui,sans-serif;color:#0b2226;background:#eef3f4">' +
-  '<h1 style="font-size:1.15rem;margin:0 0 10px">نبض مش قادر يفتح دلوقتي</h1>' +
-  '<p style="margin:0 0 14px">النت واقع والنسخة المحفوظة على الجهاز مش موجودة. ' +
-  'البيانات اللي سجلتها قبل كده محفوظة على الجهاز ومش هتتأثر.</p>' +
-  '<p style="margin:0"><a href="/clinic/" style="color:#0a7d74">جرّب تاني</a></p></body></html>';
-
-function offlinePage() {
-  return new Response(OFFLINE_HTML, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+// A response worth handing to the page: complete, 200, not a redirect.
+function good(res) {
+  return !!res && res.status === 200 && res.ok && res.type !== 'opaqueredirect' && !res.redirected;
 }
 
-function anyShell() {
+function offlinePage() {
+  var html = '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>نبض</title><body style="margin:0;padding:26px;' +
+    'font:16px/1.8 \'IBM Plex Sans Arabic\',system-ui,sans-serif;color:#0b2226;background:#eef3f4">' +
+    '<h1 style="font-size:1.15rem;margin:0 0 10px">نبض مش قادر يفتح دلوقتي</h1>' +
+    '<p style="margin:0 0 14px">النت واقع والنسخة المحفوظة على الجهاز مش موجودة. ' +
+    'البيانات اللي سجلتها قبل كده محفوظة على الجهاز ومش هتتأثر.</p>' +
+    '<p style="margin:0"><a href="/clinic/" style="color:#0a7d74">جرّب تاني</a></p></body></html>';
+  return new Response(html, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+}
+
+// The shell the browser gets when the network is down.
+function cachedShell() {
   return caches.match('/clinic/index.html').then(function (hit) {
-    return hit || caches.match('/clinic/');
+    return good(hit) ? hit : caches.match('/clinic/');
   }).then(function (hit) {
-    return hit || offlinePage();
-  });
+    return good(hit) ? hit : null;
+  }).catch(function () { return null; });
 }
 
 self.addEventListener('fetch', function (event) {
@@ -78,31 +88,35 @@ self.addEventListener('fetch', function (event) {
   var url = new URL(req.url);
   if (url.origin !== location.origin) return;
 
+  // A page load: the network decides, the cache is the safety net.
   if (req.mode === 'navigate') {
     event.respondWith(
-      caches.match('/clinic/index.html').then(function (hit) {
-        return hit || fetch(req);
+      fetch(req).then(function (res) {
+        if (good(res)) {
+          var copy = res.clone();
+          caches.open(VERSION).then(function (c) { c.put('/clinic/index.html', copy); }).catch(function () { });
+        }
+        return res;
       }).catch(function () {
-        return anyShell();
-      }).then(function (res) {
-        return res || anyShell();
+        return cachedShell().then(function (hit) { return hit || offlinePage(); });
       })
     );
     return;
   }
 
+  // Everything else: the cache first, then the network.
   event.respondWith(
     caches.match(req).then(function (hit) {
-      if (hit) return hit;
+      if (good(hit)) return hit;
       return fetch(req).then(function (res) {
-        if (res && res.ok) {
+        if (good(res)) {
           var copy = res.clone();
-          caches.open(VERSION).then(function (c) { c.put(req, copy); });
+          caches.open(VERSION).then(function (c) { c.put(req, copy); }).catch(function () { });
         }
         return res;
-      }).catch(function () {
-        return new Response('', { status: 504, statusText: 'Offline' });
       });
+    }).catch(function () {
+      return new Response('', { status: 504, statusText: 'Offline' });
     })
   );
 });
