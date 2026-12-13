@@ -364,23 +364,26 @@
   function syncNow(force) {
     if (!state.session) return Promise.resolve(false);
     var m = meta();
-    var lastPull = m.__pulled || 0;
-    var doPull = force || (now() - lastPull > PULL_GAP);
-    var chain = doPull ? pullAll() : Promise.resolve(true);
-    return chain.then(function () {
-      if (doPull) { var m2 = meta(); m2.__pulled = now(); setMeta(m2); }
-      var dirty = [];
-      var keys = localKeys();
-      var m3 = meta();
-      for (var i = 0; i < keys.length; i++) {
-        var k = keys[i];
-        var mine = m3[k] || 0;
-        if (!mine) dirty.push(k);
+    var doPull = force || (now() - (m.__pulled || 0) > PULL_GAP);
+    var touched = false;
+    var chain = doPull ? pullAll() : Promise.resolve(null);
+    return chain.then(function (pulled) {
+      /* مفيش سحب ناجح = مفيش وقت مزامنة جديد، ومش بنقول للزائر إنه اتزامن */
+      if (doPull && pulled) {
+        var m2 = meta(); m2.__pulled = now(); setMeta(m2); touched = true;
       }
-      return dirty.length ? pushKeys(dirty) : Promise.resolve();
+      var dirty = [], keys = localKeys(), m3 = meta();
+      for (var i = 0; i < keys.length; i++) {
+        if (!(m3[keys[i]] || 0)) dirty.push(keys[i]);
+      }
+      if (!dirty.length) return null;
+      touched = true;
+      return pushKeys(dirty);
     }).then(function () {
-      if (state.status !== "error") { state.status = "synced"; emit(); }
-      return state.status !== "error";
+      if (state.status === "error") { emit(); return false; }
+      if (touched) { state.status = "synced"; state.lastSync = now(); }
+      emit();
+      return true;
     });
   }
 
@@ -838,6 +841,7 @@
     if (!READY) return;
     var stored = readJSON(SESSION_KEY);
     if (stored && stored.access_token) { state.session = stored; state.user = stored.user || null; }
+    state.lastSync = (readJSON(META_KEY) || {}).__pulled || 0;
 
     var wasRecovery = takeRecoveryFromHash();
 
