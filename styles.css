@@ -1459,3 +1459,7 @@ h1, h2, h3, h4, .sec-bar, .row-title, .card-title, .icard-k, .nav-item, .sec-mor
 
 /* rate widget must sit above the drifting orbs */
 .rate { position: relative; z-index: 1; }
+
+/* rating widget: plain surface, no orbs behind it, firmer empty stars */
+.rate-sec .blob-layer { display: none; }
+.star { color: #CFCDC0; }

@@ -1079,6 +1079,16 @@ RATE_BLOCK = ('<div class="rate"><p class="rate-l">%s</p>'
               '<p class="rate-you" hidden>%s</p></div>')
 
 
+def shots_label(kind):
+    return (_bi("لقطات من اللعبة", "Screenshots") if kind == "games"
+            else _bi("لقطات من البرنامج", "Screenshots"))
+
+
+def more_label(kind):
+    return (_bi("ألعاب أخرى", "More games") if kind == "games"
+            else _bi("برامج أخرى", "More programs"))
+
+
 def rate_block(kind):
     """Games get «قيّم اللعبة», programs get «قيّم البرنامج»."""
     label = (_bi('قيّم اللعبة', 'Rate the game') if kind == 'games'
@@ -1102,11 +1112,11 @@ def product_page(p):
         shots = ('  <section class="section"><div class="wrap">\n'
                  '    <div class="sec-head"><h2 class="sec-label">%s</h2></div>\n'
                  '    <div class="feature-shots">%s</div>\n  </div></section>\n'
-                 % (_bi("صور من جوه", "Screenshots"), figs))
+                 % (shots_label(p["kind"]), figs))
     feats = "".join('<li>%s</li>' % _bi(a, b) for a, b in p["features"])
     dets = "".join('<div class="det"><span>%s</span><b>%s</b></div>' % (_bi(ka, ke), _bi(va, ve))
                    for ka, ke, va, ve in p["details"])
-    rel = [q for q in PRODUCTS if q["slug"] != p["slug"]][:3]
+    rel = [q for q in PRODUCTS if q["slug"] != p["slug"] and q["kind"] == p["kind"]][:3]
     rels = "".join(
         '<a class="card rel-card" href="%s"><span class="card-cover card-cover--img"><img src="/%s" alt="" loading="lazy"></span>'
         '<span class="card-body"><b class="card-title">%s</b><span class="card-sub">%s</span></span></a>'
@@ -1129,7 +1139,7 @@ def product_page(p):
             '      <div class="hero-art"><img src="/%s" alt="" loading="lazy"></div>\n'
             '    </div>\n  </section>\n'
             '%s'
-            '  <section class="section"><div class="wrap rate-wrap">%s</div></section>\n'
+            '  <section class="section rate-sec"><div class="wrap rate-wrap">%s</div></section>\n'
             '  <section class="section"><div class="wrap"><div class="share" data-share'
             ' data-share-url="%s" data-share-title-ar="%s" data-share-title-en="%s"></div></div></section>\n'
             '  <section class="section"><div class="wrap product-cols">\n'
@@ -1148,10 +1158,10 @@ def product_page(p):
                feats, p.get("hero") or p["cover"], shots, rate_block(p["kind"]),
                html.escape(SITE + product_href(p)), html.escape(p["title_ar"]), html.escape(p["title_en"]),
                _bi("تفاصيل", "Details"), dets,
-               _bi("آراء اللي جربوا", "Reviews"),
-               _bi("لسه مفيش تقييمات — كن أول واحد يقيّم", "No ratings yet — be the first"),
-               p["app"], _bi("قيّم بعد ما تجرب", "Rate it after you try"),
-               _bi("حاجات تانية", "More"), rels))
+               _bi("التقييمات", "Ratings"),
+               _bi("مفيش تقييمات لسه", "No ratings yet"),
+               p["app"], _bi("أضف تقييمك", "Add your rating"),
+               more_label(p["kind"]), rels))
 
 
 def build_product_pages():
