@@ -1437,3 +1437,16 @@ h1, h2, h3, h4, .sec-bar, .row-title, .card-title, .icard-k, .nav-item, .sec-mor
 @media (prefers-reduced-motion: reduce) {
   .sec-label.sec-bar, .sec-label.sec-bar:hover { transform: none; }
 }
+
+/* compact top bar for the 900–1140 band: the five tabs must never push the bar wider than the screen */
+@media (min-width: 900px) and (max-width: 1139px) {
+  :root { --nav-h: 74px; }
+  .rail { padding-inline: 12px; }
+  .rail .nav { gap: 6px; }
+  .rail .nav > a.nav-item { padding: 9px 11px; font-size: 14px; gap: 6px; }
+  .rail .nav > a.nav-item .ni { width: 16px; height: 16px; }
+  .rail .nav > a.nav-item .cnt { display: none; }
+  .rail .brand b { font-size: 15px; }
+  .rail .brand .mark, .rail .brand svg { width: 24px; height: 24px; }
+  .rail .lang-btn { padding: 4px 9px; font-size: 11px; }
+}
