@@ -97,13 +97,14 @@
       <div class="tool reveal" style="margin-top:22px">
         <h2 class="sec-label sec-bar sec-bar--v5"><span class="sec-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.2v2.4M12 18.4v2.4M3.2 12h2.4M18.4 12h2.4M5.9 5.9l1.7 1.7M16.4 16.4l1.7 1.7M18.1 5.9l-1.7 1.7M7.6 16.4l-1.7 1.7"/></svg></span><span class="sec-t"><span data-l="ar">ضريبة القيمة المضافة</span><span data-l="en">VAT</span></span></h2>
         <div class="tool-grid">
-          <div class="field"><label for="p3a"><span data-l="ar">المبلغ</span><span data-l="en">Amount</span></label><input id="p3a" type="number" inputmode="decimal" value="1000"></div>
+          <div class="field"><label for="p3a"><span data-l="ar">المبلغ غير شامل الضريبة</span><span data-l="en">Amount without VAT</span></label><input id="p3a" type="number" inputmode="decimal" value="1000"></div>
           <div class="field"><label for="p3b"><span data-l="ar">النسبة ٪</span><span data-l="en">Rate %</span></label><input id="p3b" type="number" inputmode="decimal" value="14"></div>
-          <div class="field"><label for="p3c"><span data-l="ar">المبلغ شامل الضريبة؟</span><span data-l="en">Amount includes VAT?</span></label><select id="p3c"><option value="ex">لأ، من غير الضريبة</option><option value="in">نعم، شامل</option></select></div>
+          <div class="field"><label for="p3gross"><span data-l="ar">المبلغ شامل الضريبة</span><span data-l="en">Amount with VAT</span></label><input id="p3gross" type="number" inputmode="decimal" value="1140"></div>
         </div>
         <div class="tool-out"><span data-l="ar">الإجمالي</span><span data-l="en">Total</span> <strong id="p3out">1,140</strong>
           <div class="tool-stats">
             <div class="stat"><b id="p3vat">140</b><span data-l="ar">قيمة الضريبة</span><span data-l="en">VAT</span></div>
+            <div class="stat"><b id="p3netout">1,000</b><span data-l="ar">غير شامل الضريبة</span><span data-l="en">Without VAT</span></div>
           </div>
         </div>
         <p class="page-sub" style="margin-top:16px"><span data-l="ar">١٤٪ هو السعر العام في مصر، ولو عندك سعر مختلف (٥٪ مثلًا) غيّره في الخانة.</span><span data-l="en">14% is the standard rate in Egypt; change the field if yours differs.</span></p>
@@ -124,20 +125,40 @@
 
 function n(id){return parseFloat(document.getElementById(id).value)||0;}
 function fmt(x){return (Math.round(x*100)/100).toLocaleString("en-US");}
+function vatRun(src){
+  var r=(parseFloat(document.getElementById("p3b").value)||0)/100;
+  var netEl=document.getElementById("p3a"), grossEl=document.getElementById("p3gross");
+  var net, gross;
+  if(src==="gross"){
+    gross=parseFloat(grossEl.value)||0;
+    net=gross/((1+r)||1);
+  }else{
+    net=parseFloat(netEl.value)||0;
+    gross=net*(1+r);
+  }
+  net=Math.round(net*100)/100; gross=Math.round(gross*100)/100;
+  var vat=Math.round((gross-net)*100)/100;
+  if(src!=="gross") grossEl.value=gross;
+  if(src!=="net") netEl.value=net;
+  document.getElementById("p3out").textContent=fmt(gross);
+  document.getElementById("p3vat").textContent=fmt(vat);
+  document.getElementById("p3netout").textContent=fmt(net);
+}
 function run(){
   document.getElementById("p1out").textContent = fmt(n("p1a")/100*n("p1b"));
   var orig=n("p2a"), d=n("p2b"), pay=orig*(1-d/100);
   document.getElementById("p2out").textContent = fmt(pay);
   document.getElementById("p2save").textContent = fmt(orig-pay);
-  var amt=n("p3a"), rate=n("p3b")/100, incl=document.getElementById("p3c").value==="in";
-  var vat = incl ? amt - amt/(1+rate) : amt*rate;
-  var tot = incl ? amt : amt + vat;
-  document.getElementById("p3out").textContent = fmt(tot);
-  document.getElementById("p3vat").textContent = fmt(vat);
+  vatRun("net");
 }
-["p1a","p1b","p2a","p2b","p3a","p3b"].forEach(function(id){document.getElementById(id).addEventListener("input",run);});
-document.getElementById("p3c").addEventListener("change",run);
+["p1a","p1b","p2a","p2b"].forEach(function(id){document.getElementById(id).addEventListener("input",run);});
+["p3a","p3b","p3gross"].forEach(function(id){
+  document.getElementById(id).addEventListener("input",function(){
+    vatRun(id==="p3gross"?"gross":(id==="p3b"?"rate":"net"));
+  });
+});
 run();
+vatRun("net");
 
 </script>
 <script src="/site-config.js?v=00d647a1"></script>
