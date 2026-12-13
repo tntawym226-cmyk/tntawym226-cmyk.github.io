@@ -612,7 +612,8 @@ html.reveal-all .reveal, html:not(.js) .reveal { opacity: 1 !important; transfor
   .nav-item .lb { flex: 1; }
   .nav-item .cnt { display: inline-block; font-family: var(--num); font-size: 10.5px; font-weight: 700; background: var(--bg-soft); color: var(--ink-soft); padding: 1px 7px; border-radius: var(--radius-pill); }
   .nav-sub { display: flex; flex-direction: column; gap: 1px; padding: 3px 0 6px; }
-  .nav-sub a { color: var(--muted); font-size: var(--fs-xs); padding: 7px 12px; border-radius: 9px; }
+  .nav-sub a { color: #b4b4b4; font-size: var(--fs-xs); padding: 7px 12px; border-radius: 9px; }
+  .nav-sub a:hover { color: #fff; }
   html[dir="rtl"] .nav-sub a { padding-inline-start: 40px; }
   html[dir="ltr"] .nav-sub a { padding-inline-start: 40px; }
   .nav-sub a:hover { color: var(--ink); background: var(--bg-soft); }
