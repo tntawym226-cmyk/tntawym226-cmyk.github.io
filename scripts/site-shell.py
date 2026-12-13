@@ -25,6 +25,14 @@ import io
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://tantawe.pages.dev"
 
+# Cloudflare Web Analytics: one beacon, every page, right before </body>.
+# The token is the site's own public beacon token (it ships in the page).
+CF_BEACON_TOKEN = "f78a8e7176c4497d8364e80ecf978dc9"
+CF_BEACON = ("<!-- Cloudflare Web Analytics --><script type='module' "
+             "src='https://static.cloudflareinsights.com/beacon.min.js' "
+             "data-cf-beacon='{\"token\": \"%s\"}'></script>"
+             "<!-- End Cloudflare Web Analytics -->\n" % CF_BEACON_TOKEN)
+
 # The mark is one file: brand/tantawe-t.svg. Everything here reads it, so the
 # header, the rail, the footer and the icon set cannot drift from each other.
 BRAND_SVG = os.path.join(ROOT, "brand", "tantawe-t.svg")
@@ -317,6 +325,23 @@ def read(p):
 
 def write(p, s):
     io.open(os.path.join(ROOT, p), "w", encoding="utf-8").write(s)
+
+
+def beacon_pass():
+    """Put the Cloudflare beacon before </body> on every page. Idempotent."""
+    done = 0
+    for base, dirs, files in os.walk(ROOT):
+        dirs[:] = [d for d in dirs if d not in (".git", "build", "scripts", "node_modules")]
+        for f in files:
+            if not f.endswith(".html"):
+                continue
+            p = os.path.relpath(os.path.join(base, f), ROOT)
+            s = read(p)
+            if CF_BEACON_TOKEN in s or "</body>" not in s:
+                continue
+            write(p, s.replace("</body>", CF_BEACON + "</body>", 1))
+            done += 1
+    return done
 
 
 def slot(kind):
@@ -1273,6 +1298,7 @@ def main():
     tinted = tint_tool_pages()
     bars = bars_pass()
     versioned = version_assets()
+    beacons = beacon_pass()
     total = build_sitemap(articles)
     print("tool pages written:", len(made), made)
     print("product pages written:", len(prods), prods)
@@ -1284,6 +1310,7 @@ def main():
     print("tool pages tinted:", tinted)
     print("pages given section bars:", bars)
     print("pages with versioned assets:", versioned)
+    print("pages given the analytics beacon:", beacons)
 
 
 if __name__ == "__main__":
