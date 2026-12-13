@@ -1450,3 +1450,9 @@ h1, h2, h3, h4, .sec-bar, .row-title, .card-title, .icard-k, .nav-item, .sec-mor
   .rail .brand .mark, .rail .brand svg { width: 24px; height: 24px; }
   .rail .lang-btn { padding: 4px 9px; font-size: 11px; }
 }
+
+/* program icons on the name line */
+.row-title { display: flex; align-items: center; gap: 9px; }
+.row-ti { width: 22px; height: 22px; flex: none; color: var(--accent-ink); }
+.row-tname { min-width: 0; }
+@media (max-width: 560px) { .row-title { gap: 8px; } .row-ti { width: 20px; height: 20px; } }
