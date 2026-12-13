@@ -356,6 +356,20 @@ PRELOADS = ('<link rel="preload" href="/fonts/alexandria-arabic.woff2" as="font"
 ADS_SCRIPTS = '<script src="/site-config.js"></script>\n<script src="/ads.js" defer></script>\n'
 
 
+ACCOUNT_CSS = '<link rel="stylesheet" href="/account.css?v=1">'
+ACCOUNT_JS = ('<script src="/account-config.js?v=1"></script>\n'
+              '<script src="/account.js?v=1" defer></script>')
+
+
+def add_account(s):
+    """Every page carries the account layer: the styles and the two scripts."""
+    if "/account.css" not in s and "</head>" in s:
+        s = s.replace("</head>", ACCOUNT_CSS + "\n</head>", 1)
+    if "/account.js" not in s and "</body>" in s:
+        s = s.replace("</body>", ACCOUNT_JS + "\n</body>", 1)
+    return s
+
+
 def fix_head(s):
     """One dark theme, and font preloads that point at files that exist."""
     s = s.replace('<meta name="theme-color" content="#050b14">',
@@ -384,7 +398,7 @@ def fix_head(s):
                 continue
             seen.add(m.group(1))
         lines.append(line)
-    return "\n".join(lines)
+    return add_account("\n".join(lines))
 
 
 def add_ads(s, mode=None):
