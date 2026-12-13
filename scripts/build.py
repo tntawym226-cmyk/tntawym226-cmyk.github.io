@@ -232,9 +232,7 @@ def write_card_manifest(manifest):
 
 def build_cards(games, software, articles):
     os.makedirs(OG_DIR, exist_ok=True)
-    cards = {"site": ("برمجيات · ألعاب · مقالات", "محمد طنطاوي",
-                      "ببني برامج وألعاب بالعربي، وبكتب أخبار ورياضة ومقالات.",
-                      "محمد طنطاوي · TANTAWE", "Software, games and writing", None)}
+    cards = {}
     for g in games:
         cards["game-" + safe_id(g["id"])] = (
             "%s · %s" % (g["kind"]["ar"], g["status"]["ar"]) if g.get("status") else g["kind"]["ar"],
@@ -281,6 +279,7 @@ def build_cards(games, software, articles):
 # --------------------------------------------------------------------------- #
 def head_block(title, desc, path, image, og_type="website", jsonld=None, alt=None):
     url = SITE + path
+    img_type = "image/png" if image.lower().endswith(".png") else "image/jpeg"
     ld = ""
     if jsonld:
         ld = ('\n<script type="application/ld+json">'
@@ -293,18 +292,17 @@ def head_block(title, desc, path, image, og_type="website", jsonld=None, alt=Non
         '<link rel="alternate" hreflang="en" href="' + url + '?lang=en">\n'
         '<link rel="alternate" hreflang="x-default" href="' + url + '">\n'
         '<link rel="alternate" type="application/rss+xml" title="TANTAWE — المقالات" href="' + SITE + '/feed.xml">\n'
-        '<meta name="author" content="Mohamed Tantawe">\n'
-        '<link rel="preload" href="/fonts/alexandria-arabic.woff2" as="font" type="font/woff2" crossorigin>\n'
+        '<meta name="author" content="TANTAWE">\n'
         '<link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>\n'
-        '<meta name="theme-color" content="#050b14">\n'
-        '<meta name="color-scheme" content="dark">\n'
+        '<meta name="theme-color" content="#FBF9F4">\n'
+        '<meta name="color-scheme" content="light">\n'
         '<meta property="og:type" content="' + og_type + '">\n'
         '<meta property="og:site_name" content="TANTAWE">\n'
         '<meta property="og:title" content="' + e(title) + '">\n'
         '<meta property="og:description" content="' + e(desc) + '">\n'
         '<meta property="og:url" content="' + url + '">\n'
         '<meta property="og:image" content="' + image + '">\n'
-        '<meta property="og:image:type" content="image/png">\n'
+        '<meta property="og:image:type" content="' + img_type + '">\n'
         '<meta property="og:image:width" content="1200">\n'
         '<meta property="og:image:height" content="630">\n'
         '<meta property="og:image:alt" content="' + e(alt or title) + '">\n'
@@ -314,13 +312,6 @@ def head_block(title, desc, path, image, og_type="website", jsonld=None, alt=Non
         '<meta name="twitter:title" content="' + e(title) + '">\n'
         '<meta name="twitter:description" content="' + e(desc) + '">\n'
         '<meta name="twitter:image" content="' + image + '">' + ld)
-
-
-PERSON = {
-    "@type": "Person", "name": "Mohamed Tantawe", "alternateName": "محمد طنطاوي",
-    "url": SITE + "/", "jobTitle": "Software and game developer",
-    "sameAs": ["https://github.com/tntawym226-cmyk", "https://www.youtube.com/@mmmkf"],
-}
 
 
 def patch_head(page, title, desc, path, image, og_type="website", jsonld=None, alt=None):
@@ -434,7 +425,7 @@ def build_feed(articles):
             "    <title>TANTAWE — المقالات</title>\n"
             "    <link>" + SITE + "/articles.html</link>\n"
             '    <atom:link href="' + SITE + '/feed.xml" rel="self" type="application/rss+xml"/>\n'
-            "    <description>أخبار ورياضة وعالمي — مقالات قصيرة ومباشرة من محمد طنطاوي.</description>\n"
+            "    <description>أخبار ورياضة وعالمي — مقالات قصيرة ومباشرة.</description>\n"
             "    <language>ar</language>\n"
             "    <lastBuildDate>" + last + "</lastBuildDate>\n"
             + "\n".join(items) + "\n"
@@ -521,7 +512,7 @@ def article_page(template, a, cards, articles):
         "url": url,
         "mainEntityOfPage": {"@type": "WebPage", "@id": url},
         "articleSection": cat["ar"],
-        "author": PERSON,
+        "author": {"@type": "Organization", "name": "TANTAWE"},
         "publisher": {"@type": "Organization", "name": "TANTAWE", "url": SITE + "/"},
     }
     breadcrumb = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
@@ -627,16 +618,21 @@ def main():
                       key=lambda a: a["date"], reverse=True)
     cards = build_cards(games, software, articles)
 
-    site_ld = {"@context": "https://schema.org", "@graph": [
-        {"@type": "WebSite", "name": "TANTAWE", "alternateName": "محمد طنطاوي",
-         "url": SITE + "/", "inLanguage": ["ar", "en"], "description":
-         "محمد طنطاوي — برمجيات وألعاب ومقالات. Software, games and writing.",
-         "author": PERSON, "publisher": PERSON},
-        PERSON]}
+    # The hand-written pages carry a card of their own in og/: 1200x630, under
+    # 100 KB, and it ships as a file rather than being rendered here.
+    page_cards = {"index.html": SITE + "/og/site.jpg",
+                  "games.html": SITE + "/og/games.jpg",
+                  "software.html": SITE + "/og/software.jpg",
+                  "articles.html": SITE + "/og/site.jpg",
+                  "404.html": SITE + "/og/site.jpg"}
 
-    patch_head("index.html", "TANTAWE — محمد طنطاوي · برمجيات وألعاب ومقالات",
-               "محمد طنطاوي — ببني برامج وألعاب بالعربي، وبنشر أخبار ورياضة ومقالات.",
-               "/", cards["site"], "website", site_ld,
+    site_ld = {"@context": "https://schema.org", "@type": "WebSite", "name": "TANTAWE",
+               "url": SITE + "/", "inLanguage": ["ar", "en"],
+               "description": "أدوات وألعاب وبرامج بالعربي."}
+
+    patch_head("index.html", "TANTAWE — أدوات وألعاب وبرامج بالعربي",
+               "أدوات وألعاب وبرامج بالعربي، بتشتغل في المتصفح من غير تثبيت.",
+               "/", page_cards["index.html"], "website", site_ld,
                "TANTAWE — بطاقة الموقع")
 
     games_ld = {"@context": "https://schema.org", "@type": "CollectionPage",
@@ -649,12 +645,12 @@ def main():
                         "description": g["summary"]["ar"], "inLanguage": ["ar", "en"],
                         "genre": g["tags"]["ar"], "applicationCategory": "Game",
                         "operatingSystem": "Web browser, Android",
-                        "author": {"@type": "Person", "name": "Mohamed Tantawe"},
+                        "author": {"@type": "Organization", "name": "TANTAWE"},
                         "image": cards["game-" + safe_id(g["id"])]}}
                     for i, g in enumerate(games)]}}
     patch_head("games.html", "TANTAWE — الألعاب",
-               "ألعاب من صنع محمد طنطاوي، تتلعب من المتصفح على الموبايل والكمبيوتر.",
-               "/games.html", cards["site"],
+               "تلات ألعاب عربية تتلعب من المتصفح على الموبايل والكمبيوتر.",
+               "/games.html", page_cards["games.html"],
                "website", games_ld, "TANTAWE — الألعاب")
 
     soft_ld = {"@context": "https://schema.org", "@type": "CollectionPage",
@@ -667,12 +663,11 @@ def main():
                        "description": s["summary"]["ar"], "inLanguage": ["ar", "en"],
                        "applicationCategory": s["kind"]["en"],
                        "operatingSystem": "Web browser",
-                       "author": {"@type": "Person", "name": "Mohamed Tantawe"},
                        "image": cards["software-" + safe_id(s["id"])]}}
                    for i, s in enumerate(software)]}}
     patch_head("software.html", "TANTAWE — البرامج",
-               "برامج وأنظمة بالعربي من صنع محمد طنطاوي، شغالة على النت.",
-               "/software.html", cards["site"], "website", soft_ld, "TANTAWE — البرامج")
+               "برامج وأنظمة بالعربي شغالة على النت.",
+               "/software.html", page_cards["software.html"], "website", soft_ld, "TANTAWE — البرامج")
 
     arts_ld = {"@context": "https://schema.org", "@type": "CollectionPage",
                "name": "TANTAWE — المقالات", "url": SITE + "/articles.html",
@@ -684,19 +679,12 @@ def main():
                        "alternativeHeadline": a["title"].get("en") or a["title"].get("ar"),
                        "url": SITE + "/" + page_name(a["id"]),
                        "datePublished": a["date"], "inLanguage": ["ar", "en"],
-                       "author": {"@type": "Person", "name": "Mohamed Tantawe"},
+                       "author": {"@type": "Organization", "name": "TANTAWE"},
                        "image": cards["article-" + safe_id(a["id"])]}}
                    for i, a in enumerate(articles)]}}
     patch_head("articles.html", "TANTAWE — المقالات",
                "أخبار ورياضة وعالمي — مقالات قصيرة ومباشرة، بتتنشر هنا أول بأول.",
-               "/articles.html", cards["site"], "website", arts_ld, "TANTAWE — المقالات")
-
-    patch_head("about.html", "TANTAWE — عني",
-               "محمد طنطاوي — برمجيات وألعاب وفيديو.",
-               "/about.html", cards["site"], "profile",
-               {"@context": "https://schema.org", "@type": "ProfilePage",
-                "url": SITE + "/about.html", "inLanguage": ["ar", "en"], "mainEntity": PERSON},
-               "TANTAWE — عني")
+               "/articles.html", page_cards["articles.html"], "website", arts_ld, "TANTAWE — المقالات")
 
     # home page: the latest articles, and the live counts in the hero and the
     # section links, so no number on the page is a hand-typed guess
@@ -714,7 +702,7 @@ def main():
 
     patch_head("404.html", "مش لاقي الصفحة — TANTAWE",
                "الصفحة المطلوبة مش موجودة على موقع TANTAWE. دي روابط لأحسن حتت تبدأ منها.",
-               "/404.html", cards["site"], "website", None, "TANTAWE — 404")
+               "/404.html", page_cards["404.html"], "website", None, "TANTAWE — 404")
     nf = read("404.html")
     if '<meta name="robots" content="noindex">' not in nf:
         nf = nf.replace("<!-- seo:end -->",
@@ -729,7 +717,7 @@ def main():
 
     # sitemap
     urls = [("/", TODAY, "1.0"), ("/games.html", TODAY, "0.9"), ("/software.html", TODAY, "0.8"),
-            ("/articles.html", TODAY, "0.8"), ("/about.html", TODAY, "0.6"),
+            ("/articles.html", TODAY, "0.8"),
             ("/tools.html", TODAY, "0.9")]
     # same host, separate repos/deployments: the games and the ERP
     for extra in ("/games/candy/", "/games/football/", "/shebin-game/", "/tantawe-erp/", "/felfel.html"):
