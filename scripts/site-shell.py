@@ -1052,9 +1052,15 @@ RATE_BLOCK = ('<div class="rate"><p class="rate-l">%s</p>'
               '<div class="rate-stars" role="group" aria-label="rating / 5"><button type="button" class="star" data-v="1" aria-label="1 / 5">&#9733;</button><button type="button" class="star" data-v="2" aria-label="2 / 5">&#9733;</button><button type="button" class="star" data-v="3" aria-label="3 / 5">&#9733;</button><button type="button" class="star" data-v="4" aria-label="4 / 5">&#9733;</button><button type="button" class="star" data-v="5" aria-label="5 / 5">&#9733;</button></div>'
               '<p class="rate-none">%s</p>'
               '<p class="rate-you" hidden>%s</p></div>')
-RATE_BLOCK = RATE_BLOCK % (_bi('قيّم اللعبة', 'Rate the game'),
-                           _bi('لسه مفيش تقييمات', 'No ratings yet'),
-                           _bi('تقييمك: <b class="rate-you-n">0</b> من ٥', 'Your rating: <b class="rate-you-n">0</b> of 5'))
+
+
+def rate_block(kind):
+    """Games get «قيّم اللعبة», programs get «قيّم البرنامج»."""
+    label = (_bi('قيّم اللعبة', 'Rate the game') if kind == 'games'
+             else _bi('قيّم البرنامج', 'Rate the program'))
+    return RATE_BLOCK % (label,
+                         _bi('لسه مفيش تقييمات', 'No ratings yet'),
+                         _bi('تقييمك: <b class="rate-you-n">0</b> من ٥', 'Your rating: <b class="rate-you-n">0</b> of 5'))
 
 
 def product_href(p):
@@ -1114,7 +1120,7 @@ def product_page(p):
                _bi(p["title_ar"], p["title_en"]),
                _bi(p["tag_ar"], p["tag_en"]),
                p["app"], ext, _bi(p["app_ar"], p["app_en"]), dl,
-               feats, p.get("hero") or p["cover"], shots, RATE_BLOCK,
+               feats, p.get("hero") or p["cover"], shots, rate_block(p["kind"]),
                html.escape(SITE + product_href(p)), html.escape(p["title_ar"]), html.escape(p["title_en"]),
                _bi("تفاصيل", "Details"), dets,
                _bi("آراء اللي جربوا", "Reviews"),
