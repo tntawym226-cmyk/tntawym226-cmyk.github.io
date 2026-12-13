@@ -327,6 +327,27 @@ def write(p, s):
     io.open(os.path.join(ROOT, p), "w", encoding="utf-8").write(s)
 
 
+def account_pass():
+    """The account layer stays on every page the shell rewrites.
+
+    Top-level pages only: /pos/, /center/, /clinic/, the games and /tools/files/
+    keep exactly the account layer they were given, so a regen here can never
+    restyle another agent's app.
+    """
+    done = 0
+    for f in sorted(os.listdir(ROOT)):
+        if not f.endswith(".html"):
+            continue
+        s = read(f)
+        if 'http-equiv="refresh"' in s:
+            continue  # a redirect stub does not need the layer
+        t = add_account(s)
+        if t != s:
+            write(f, t)
+            done += 1
+    return done
+
+
 def beacon_pass():
     """Put the Cloudflare beacon before </body> on every page. Idempotent."""
     done = 0
@@ -356,17 +377,25 @@ PRELOADS = ('<link rel="preload" href="/fonts/alexandria-arabic.woff2" as="font"
 ADS_SCRIPTS = '<script src="/site-config.js"></script>\n<script src="/ads.js" defer></script>\n'
 
 
-ACCOUNT_CSS = '<link rel="stylesheet" href="/account.css?v=1">'
-ACCOUNT_JS = ('<script src="/account-config.js?v=1"></script>\n'
-              '<script src="/account.js?v=1" defer></script>')
+def _account_v(fname):
+    """The account layer's version tag: sha256 of the file, first 8 chars."""
+    import hashlib
+    try:
+        with open(os.path.join(ROOT, fname), "rb") as f:
+            return hashlib.sha256(f.read()).hexdigest()[:8]
+    except OSError:
+        return "1"
 
 
 def add_account(s):
     """Every page carries the account layer: the styles and the two scripts."""
     if "/account.css" not in s and "</head>" in s:
-        s = s.replace("</head>", ACCOUNT_CSS + "\n</head>", 1)
+        s = s.replace("</head>", '<link rel="stylesheet" href="/account.css?v=%s">\n</head>'
+                      % _account_v("account.css"), 1)
     if "/account.js" not in s and "</body>" in s:
-        s = s.replace("</body>", ACCOUNT_JS + "\n</body>", 1)
+        s = s.replace("</body>", '<script src="/account-config.js?v=%s"></script>\n'
+                      '<script src="/account.js?v=%s" defer></script>\n</body>'
+                      % (_account_v("account-config.js"), _account_v("account.js")), 1)
     return s
 
 
@@ -398,7 +427,7 @@ def fix_head(s):
                 continue
             seen.add(m.group(1))
         lines.append(line)
-    return add_account("\n".join(lines))
+    return "\n".join(lines)
 
 
 def add_ads(s, mode=None):
@@ -435,6 +464,9 @@ def add_ads(s, mode=None):
 # the shell, applied to every page
 # --------------------------------------------------------------------------- #
 
+# pages another agent owns end to end: the shell never rewrites them
+SHELL_EXCLUDE = {"account.html"}
+
 SHELL_SUBPAGES = [
     # (file, the nav entry it belongs to)
     ("tools/files/index.html", "tools.html"),
@@ -452,7 +484,8 @@ def rewrite_shell(articles):
         titles[t["slug"] + ".html"] = t["ar"]
     for a in articles:
         titles[page_name(a["id"])] = a["title"].get("ar") or a["title"].get("en") or ""
-    pages = sorted(f for f in os.listdir(ROOT) if f.endswith(".html"))
+    pages = sorted(f for f in os.listdir(ROOT)
+                   if f.endswith(".html") and f not in SHELL_EXCLUDE)
     # pages that live in a folder but carry the same shell; (path, nav id)
     targets = [(p, p) for p in pages] + SHELL_SUBPAGES
     changed = []
@@ -1082,7 +1115,12 @@ def tint_tool_pages():
         s = re.sub(r'\n*<style id="tool-tint">.*?</style>', '', s, flags=re.S)
         s = re.sub(r'\n{3,}(</head>)', r'\n\1', s)
         if "</head>" in s:
-            s = s.replace("</head>", tint_style(t) + "\n</head>", 1)
+            tint = tint_style(t) + "\n"
+            acct = '<link rel="stylesheet" href="/account.css'
+            if acct in s:
+                s = s.replace(acct, tint + acct, 1)
+            else:
+                s = s.replace("</head>", tint + "</head>", 1)
             write(page, s)
             done += 1
     return done
@@ -1323,6 +1361,7 @@ def main():
     bars = bars_pass()
     versioned = version_assets()
     beacons = beacon_pass()
+    accounts = account_pass()
     total = build_sitemap(articles)
     print("tool pages written:", len(made), made)
     print("product pages written:", len(prods), prods)
@@ -1335,6 +1374,7 @@ def main():
     print("pages given section bars:", bars)
     print("pages with versioned assets:", versioned)
     print("pages given the analytics beacon:", beacons)
+    print("pages given the account layer:", accounts)
 
 
 if __name__ == "__main__":
