@@ -1,7 +1,237 @@
 {
  "version": 1,
- "note": "أخبار ورياضة وعالمي - محدَّث 12 ديسمبر 2026 / News, sport and world, updated 12 December 2026",
+ "note": "أخبار ورياضة وعالمي - محدَّث 13 ديسمبر 2026 / News, sport and world, updated 13 December 2026",
  "articles": [
+  {
+   "id": "bivol-beats-smith",
+   "category": "sport",
+   "date": "2026-12-13",
+   "title": {
+    "ar": "بيفول يهزم كالوم سميث بالنقاط ويحافظ على أحزمة الوزن الثقيل الخفيف",
+    "en": "Bivol outpoints Callum Smith to keep his light-heavyweight belts"
+   },
+   "summary": {
+    "ar": "دميتري بيفول كسب كالوم سميث بقرار إجماعي في يكاترينبورغ وحافظ على أحزمة WBA وIBF وWBO، وسميث خسر للمرة التالتة في مسيرته.",
+    "en": "Dmitry Bivol beat Callum Smith by unanimous decision in Yekaterinburg to retain the WBA, IBF and WBO light-heavyweight titles."
+   },
+   "body": {
+    "ar": [
+     "دميتري بيفول كسب الملاكم الإنجليزي كالوم سميث بقرار إجماعي من الحكام في يكاترينبورغ في روسيا، وحافظ على أحزمة WBA وIBF وWBO في الوزن الثقيل الخفيف.",
+     "الحكام سجلوا 119-109 و119-109 و118-110. سميث (36 سنة) حاول يلعب من بعيد ويعتمد على طوله، لكن بيفول (35 سنة) كان أسرع في التركيبات وضغط في النص التاني من المباراة بعد جَبْس محكم فتح دفاع سميث.",
+     "سميث كانت ليه لحظات في المباراة، وأحسن فتراته كانت نهاية الجولة التالتة وبداية الرابعة، وفي الجولة الخامسة حصل تصادم رؤوس جاب جرح في وش الملاكم الإنجليزي.",
+     "دي الخسارة التالتة في مسيرة سميث، وكانت محاولته التانية إنه يبقى بطل عالم في وزن تاني بعد ما خسر قدام أرتور بيتربييف في 2024، وكان بعيد عن الحلبة حوالي سنتين بعد فوزه على جوشوا بواتسي في فبراير 2025."
+    ],
+    "en": [
+     "Dmitry Bivol beat Britain's Callum Smith by unanimous decision in Yekaterinburg, Russia, to retain the WBA, IBF and WBO light-heavyweight titles.",
+     "The judges scored it 119-109, 119-109 and 118-110. Smith, 36, had his moments, with a strong finish to the third round and a good fourth, but Bivol, 35, was sharper with his combinations and turned up the pace in the second half once his jab had opened up Smith's defence.",
+     "A clash of heads in the fifth round left the English fighter with a cut, and he could not take the Russian out of his rhythm after that.",
+     "It is the third defeat of Smith's career and his second failed attempt to become a two-weight world champion, after losing to Artur Beterbiev in 2024. He had been out of the ring for almost two years since beating Joshua Buatsi in February 2025."
+    ]
+   }
+  },
+  {
+   "id": "greaves-beats-wade",
+   "category": "sport",
+   "date": "2026-12-13",
+   "title": {
+    "ar": "جريفس تبقى تاني ست تكسب مباراة في مونديال الدارتس بعد فوزها على ويد",
+    "en": "Greaves becomes the second woman to win a match at the World Darts Championship"
+   },
+   "summary": {
+    "ar": "بو جريفس كسبت جيمس ويد، المصنف التامن، 3-0 في أول دور من بطولة العالم للدارتس، بمعدل 94.81.",
+    "en": "Beau Greaves beat eighth seed James Wade 3-0 at the PDC World Championship, averaging 94.81."
+   },
+   "body": {
+    "ar": [
+     "بو جريفس بقت تاني ست تكسب مباراة في بطولة العالم للدارتس، بعد فوزها 3-0 على جيمس ويد المصنف التامن في الدور الأول.",
+     "فالون شيروك كانت كسبت مباراتين في أليكساندرا بالاس سنة 2019، لكن مفيش واحدة منهم كانت بالشكل ده ولا قدام لاعب بحجم ويد اللي عنده 11 لقب كبير.",
+     "جريفس (22 سنة، من دونكاستر) كانت مسيطرة من أول رميه، وبدأت بـ180، وويد ما لقاش أي حل وكسب 3 مجموعات بس في مباراة من طرف واحد.",
+     "معدلها في المباراة 94.81 وسجلت 6 رميات 180، وده سابع أعلى معدل في البطولة لحد دلوقتي، وهو نفس عدد الـ180 اللي عملهم لوك ليتلر.",
+     "دي كانت مشاركتها التالتة في البطولة، وخسرت في أول دور في المرتين اللي فاتوا، لكن مستواها في لاعبة شبه مفيش حد بيغلبها في بطولات السيدات، وبقت واخدة كارت جولة PDC بدوام كامل."
+    ],
+    "en": [
+     "Beau Greaves became the second woman to win a match at the PDC World Darts Championship, beating eighth seed James Wade 3-0 in the first round.",
+     "Fallon Sherrock won twice at Alexandra Palace in 2019, but not as comprehensively and not against an opponent with 11 major titles.",
+     "Greaves, 22, from Doncaster, was in control from her first throw, which was a 180. Wade had no answer and won just three legs in a one-sided match.",
+     "She averaged 94.81 and hit six 180s, the seventh-highest average of the tournament so far and the same number of maximums Luke Littler managed.",
+     "It was third time lucky for Greaves, who lost in the first round on her two previous appearances. She is close to untouchable in the women's game and is now in her first full season with a PDC Tour Card."
+    ]
+   }
+  },
+  {
+   "id": "barcelona-malaga-six",
+   "category": "sport",
+   "date": "2026-12-13",
+   "title": {
+    "ar": "برشلونة يسجل ستة في مالاجا ويبعد 11 نقطة في صدارة الليجا",
+    "en": "Barcelona hit six at Malaga to move 11 points clear in La Liga"
+   },
+   "summary": {
+    "ar": "فيرمين لوبيز وجابرييل جيسوس سجلوا هدفين لكل واحد، وبرشلونة كسب مالاجا بستة أهداف وحقق فوزه العاشر على التوالي.",
+    "en": "Fermin Lopez and Gabriel Jesus scored twice each as Barcelona beat bottom club Malaga, a 10th successive win in all competitions."
+   },
+   "body": {
+    "ar": [
+     "برشلونة سجل ستة أهداف في مرمى مالاجا صاحب المركز الأخير، وابعد 11 نقطة في صدارة الدوري الإسباني، وحقق فوزه العاشر على التوالي في كل البطولات.",
+     "فيرمين لوبيز سجل هدفين، وجابرييل جيسوس (لاعب أرسنال ومانشستر سيتي السابق) سجل هدفين كمان، ورافينيا سجل من ركلة جزاء، وكريم أديمي سجل الهدف السادس.",
+     "برشلونة بدأ التسجيل في الدقيقة 15 لما حول لوبيز عرضية جيرارد مارتن بعد لمسة من رافينيا، وبعدها براس لوبيز عرضية تانية لهدف تاني.",
+     "الهدف التالت جم من ركلة جزاء بعد ما حارس مالاجا ألفونسو هيريرو عرقل أديمي، ورافينيا سجلها.",
+     "مالاجا كان قريب من هدف في الشوط التاني لما أدريان نينو ضرب العارضة، لكن جيسوس سجل هدفين ورا بعض وحسم المباراة، وبعدهم أديمي سجل الهدف السادس في الشبكة الجانبية."
+    ],
+    "en": [
+     "Barcelona scored six against bottom club Malaga to move 11 points clear at the top of La Liga and record a 10th successive win in all competitions.",
+     "Fermin Lopez and Gabriel Jesus both scored twice, Raphinha converted a penalty and Karim Adeyemi added the sixth.",
+     "Barcelona went ahead on 15 minutes when Lopez converted after Raphinha flicked on Gerard Martin's cross, then the Spain midfielder headed in another delivery.",
+     "The third came from the spot after Malaga goalkeeper Alfonso Herroro brought down Adeyemi.",
+     "Malaga came close to pulling one back in the second half when Adrian Nino struck the crossbar, but Jesus then scored two in quick succession, and Adeyemi rifled the sixth in off the near post."
+    ]
+   }
+  },
+  {
+   "id": "chelsea-london-city-lionesses",
+   "category": "sport",
+   "date": "2026-12-13",
+   "title": {
+    "ar": "تشيلسي يهزم لندن سيتي ليونيسيس 5-1 ويبعد 5 نقاط في قمة السوبر ليج",
+    "en": "Chelsea beat London City Lionesses 5-1 to go five points clear in the WSL"
+   },
+   "summary": {
+    "ar": "تشيلسي كسب لندن سيتي ليونيسيس 5-1 في ستامفورد بريدج وابعد 5 نقاط في صدارة الدوري الإنجليزي للسيدات.",
+    "en": "Chelsea beat London City Lionesses 5-1 at Stamford Bridge to move five points clear at the top of the Women's Super League."
+   },
+   "body": {
+    "ar": [
+     "تشيلسي كسب لندن سيتي ليونيسيس 5-1 في ستامفورد بريدج، وابعد 5 نقاط في صدارة الدوري الإنجليزي للسيدات.",
+     "المباراة كانت من طرف واحد، وتشيلسي وصل لـ3.96 في مؤشر الأهداف المتوقعة (xG) قدام فريق ما لقاش رد، والجمهور في المدرجات بدأ يطلب هدف سادس.",
+     "المدربة سونيا بومباستور قالت بعد المباراة: «استمتعت بالمباراة جدًا. الأجواء كانت حلوة وأظن إحنا عملنا فرحة للجماهير».",
+     "تشيلسي كان كسب كل الألقاب المحلية في المواسم الأخيرة، وما خسرش ولا مباراة في 2024-25 مع بومباستور. أرسنال كسب دوري أبطال أوروبا في الفترة دي لكن ما قدرش ياخد لقب السوبر ليج.",
+     "لندن سيتي ليونيسيس، تحت ملكية ميشيل كانج، دخلت الموسم بتعاقدات كبيرة وبداية قوية وكانت بتقدم نفسها كفريق كبير في الدوري، لكن المباراة في ستامفورد بريدج حسمت مين الأقوى في لندن."
+    ],
+    "en": [
+     "Chelsea beat London City Lionesses 5-1 at Stamford Bridge to move five points clear at the top of the Women's Super League.",
+     "It was one-way from the start: Chelsea racked up an expected goals figure of 3.96 and had the home end chanting for a sixth.",
+     "\"I really enjoyed today,\" manager Sonia Bompastor said. \"The atmosphere was good and I think we brought joy to the fans.\"",
+     "Chelsea have taken the domestic titles in recent seasons and went unbeaten through the whole of 2024-25 under Bompastor. Arsenal won a Champions League in that time but could not take the WSL title off them.",
+     "London City Lionesses, under owner Michele Kang, had made statement signings and a strong start to present themselves as WSL heavyweights, but the afternoon at Stamford Bridge settled who owns London."
+    ]
+   }
+  },
+  {
+   "id": "australia-new-zealand-first-test",
+   "category": "sport",
+   "date": "2026-12-13",
+   "title": {
+    "ar": "أستراليا في موقف صعب قدام نيوزيلندا في الاختبار الأول بعد يوم رابع تعبان",
+    "en": "Australia face a fight to save the first Test after a difficult fourth day"
+   },
+   "summary": {
+    "ar": "أستراليا خلصت اليوم الرابع على 185-4 بفارق 84 نقطة، بعد ما نيوزيلندا سجلت 480 في بيرث.",
+    "en": "Australia closed day four on 185-4, a lead of 84, after New Zealand made 480 in Perth."
+   },
+   "body": {
+    "ar": [
+     "أستراليا خلصت اليوم الرابع من الاختبار الأول قدام نيوزيلندا في بيرث على 185-4، وبفارق 84 نقطة، بعد ما كانت خسرت أفضلية 101 نقطة في الشوط الأول.",
+     "نيوزيلندا كملت 480 في الجلسة الصباحية، وتوم بلاندل سجل 100 بالظبط، وبعدها ويل أووروك خد 3-32 وحط أصحاب الأرض في موقف صعب.",
+     "جاك كلايتون سجل 65 وستيف سميث 44، وعملوا شراكة 94 نقطة، لكن الاتنين وقعوا ورا بعض قدام أووروك في الجلسة المسائية.",
+     "أستراليا هتبدأ يوم الخامس بكاميرون جرين وجوش إنجليس (19 و6)، ومحتاجة إنهم يفضلوا في الملعب أطول وقت ممكن عشان يبعدوا الخسارة.",
+     "نيوزيلندا كسبت مباراة واحدة بس من آخر 27 اختبار في أستراليا، وكانت في هوبارت سنة 2011، لكن الفوز بقى قريب لو قدروا يخلصوا على ضرب أستراليا بسرعة يوم الخامس."
+    ],
+    "en": [
+     "Australia closed day four of the first Test against New Zealand in Perth on 185-4, a lead of 84, after conceding a 101-run first-innings deficit.",
+     "New Zealand were bowled out for 480 in the morning session, with Tom Blundell making exactly 100, before Will O'Rourke took 3-32 to put the home side in trouble.",
+     "Jack Clayton made 65 and Steve Smith 44 in a 94-run partnership, but both fell to O'Rourke in quick succession in the evening session.",
+     "Australia will resume with Cameron Green on 19 and Josh Inglis on six, needing them to hold out on the fifth morning.",
+     "New Zealand have won only one of their past 27 Tests in Australia, in Hobart in 2011, but victory is in sight in Perth if they can wrap up the Australia innings quickly."
+    ]
+   }
+  },
+  {
+   "id": "ryanair-jet2-apexx-breach",
+   "category": "news",
+   "date": "2026-12-13",
+   "title": {
+    "ar": "جيت 2: 75 ألف عميل اتأثروا في اختراق APEXX وراين إير",
+    "en": "Jet2 says 75,000 customers were affected in the Apexx breach that hit Ryanair"
+   },
+   "summary": {
+    "ar": "جيت 2 قالت إن بيانات 75 ألف عميل اتأثرت في اختراق خدمة الدفع APEXX، و23 عميل اتوصل لحد لبيانات دفعهم، بعد ما راين إير أعلنت تأثر حوالي 500 ألف مسافر.",
+    "en": "Jet2 said 75,000 customers had personal data affected in the Apexx breach, with 23 having payment details accessed, after Ryanair reported about 500,000 passengers hit."
+   },
+   "body": {
+    "ar": [
+     "شركة جيت 2 قالت إن بيانات 75 ألف عميل اتأثرت في اختراق خدمة الدفع الخارجية APEXX، وإن 23 عميل اتوصل لحد لبيانات الدفع بتاعتهم واتواصلوا معاهم كلهم.",
+     "الشركة وصفت البيانات اللي اتأثرت بأنها «محدودة»، والكلام جم بعد ما راين إير أعلنت يوم الجمعة إن الاختراق طال بيانات شخصية لحوالي 500 ألف مسافر، من غير ما بيانات دفع تتلمس.",
+     "شركة APEXX أكدت لهيئة الإذاعة البريطانية إنها لقت «حادثة أمنية» طالت عملاء راين إير وجيت 2، وقالت إنها «اتحُوِّطت بسرعة». وفيرجين أتلانتيك قالت إن حوالي 100 عميل عندها اتأثروا.",
+     "وفي نفس اليوم، منصة جَم تري في بريطانيا أعلنت حادثة أمن سيبراني طالت معلومات خاصة بالعملاء، وسلسلة فنادق بريمير إن أعلنت مساء الجمعة إنها بتحقق في وصول غير مصرح بيه لمعلومات حجوزات العملاء، من غير بيانات دفع، وأكدت إن الحادثة دي مش مرتبطة بـAPEXX.",
+     "الحوادث جم في أسبوع فيه اختراقات كتير: وولوورثز وأستراليا بوست في أستراليا قالوا إن هجمات سيبرانية طالت ملايين العملاء، ومطار شانجي في سنغافورة أعلن سرقة بيانات حوالي 1.7 مليون مسافر، وقبلها بأسبوع كان في تعطيل لعدة أيام في وزارة العمل والمعاشات البريطانية."
+    ],
+    "en": [
+     "Jet2 said 75,000 customers had personal data affected in the breach at third-party payment service Apexx, and that 23 customers had payment details accessed and have all been contacted.",
+     "The airline described the affected data as limited. It came after Ryanair said on Friday that the same breach had affected the personal information of about 500,000 passengers, with no payment information accessed.",
+     "Apexx confirmed to the BBC that it had identified a security incident affecting Ryanair and Jet2 customers and said it was quickly contained. Virgin Atlantic said about 100 of its customers were affected.",
+     "UK sales platform Gumtree also reported a cyber-security incident on Friday affecting private customer information, and Premier Inn said on Friday evening it was investigating unauthorised access to customers' booking information, with no payment data involved, and that this was not related to Apexx.",
+     "The reports came in a week of similar incidents: Woolworths and Australia Post in Australia said cyber-attacks affected millions of customers, Changi airport in Singapore said the data of about 1.7 million passengers had been stolen, and the UK's Department for Work and Pensions had several days of disruption last month."
+    ]
+   }
+  },
+  {
+   "id": "canada-india-tariffs-deal",
+   "category": "world",
+   "date": "2026-12-13",
+   "title": {
+    "ar": "كندا والهند هتقللوا أو تشيلوا الرسوم على 95% من التجارة بينهم",
+    "en": "Canada and India will cut or remove tariffs on 95% of their trade"
+   },
+   "summary": {
+    "ar": "كندا والهند خلصوا مفاوضات اتفاق تجاري شامل، والرسوم هتتقلل أو تتشال على 95% من السلع والخدمات، والهدف 70 مليار دولار كندي تجارة بحلول 2030.",
+    "en": "Canada and India have concluded talks on a trade deal cutting or removing tariffs on 95% of goods and services, with a target of C$70bn in trade by 2030."
+   },
+   "body": {
+    "ar": [
+     "كندا والهند خلصوا مفاوضات اتفاق تجاري شامل اسمه «اتفاق الشراكة الاقتصادية الشاملة» (CEPA)، والاتفاق لسه ما اتنفذش ولا اتمضى، لكن الاتنين أعلنوا إنه خلص.",
+     "رئيس الوزراء الكندي مارك كارني قال إن الرسوم هتتقلل أو تتشال على 95% من السلع والخدمات اللي بتتاجر بين البلدين، ووصف الاتفاق بأنه «تاريخي في سرعة التفاوض وفي حجم الأسواق اللي بيفتحها».",
+     "رئيس الوزراء الهندي ناريندرا مودي قال إن الاتفاق هيساعد البلدين يوصلوا لهدف 70 مليار دولار كندي (حوالي 49 مليار دولار أمريكي) في التجارة بحلول 2030.",
+     "الاتفاق جم في وقت علاقة كندا بأمريكا، أكبر شريك تجاري ليها، بتسوأ، وكارني بيحاول يبني تحالفات مع قوى تانية.",
+     "الهند وكندا كان بينهم توتر دبلوماسي في السنين الأخيرة، والزيارة دي أول زيارة لمودي لكندا من أكتر من عشر سنين."
+    ],
+    "en": [
+     "Canada and India have concluded negotiations on a Comprehensive Economic Partnership Agreement (CEPA). The deal has not been finalised or signed yet.",
+     "Canadian Prime Minister Mark Carney said tariffs would be reduced or eliminated on 95% of the goods and services traded between the two countries, and called the agreement historic in the speed it was negotiated and the markets it opens.",
+     "Indian Prime Minister Narendra Modi said the agreement would help the countries reach a target of C$70bn ($49bn) in trade by 2030.",
+     "The deal comes as Canada's relationship with the US, one of its top trading partners, deteriorates, and as Carney builds alliances with other powers.",
+     "It was Modi's first visit to Canada in more than a decade, after years of diplomatic tension between the two countries."
+    ]
+   }
+  },
+  {
+   "id": "china-graduate-job-search",
+   "category": "world",
+   "date": "2026-12-13",
+   "title": {
+    "ar": "أكتر من 500 تقديم ومافيش شغل: خريجين الصين في سوق عمل صعب",
+    "en": "More than 500 applications and no job: Chinese graduates face a hard market"
+   },
+   "summary": {
+    "ar": "خريجة إعلام عندها 22 سنة قدمت على أكتر من 500 وظيفة في سنة من غير نتيجة، في وقت بطالة الشباب في الصين وصلت 18.9% في أغسطس.",
+    "en": "A 22-year-old media graduate applied for more than 500 jobs in a year without success, as youth unemployment in China reached 18.9% in August."
+   },
+   "body": {
+    "ar": [
+     "خريجة إعلام عندها 22 سنة من جامعة مرموقة قدمت على أكتر من 500 وظيفة في سنة، من غير ما تلاقي شغل، وبدأت البحث من أوضتها في السكن الجامعي في بكين وكملته من بيت عيلتها في مدينة أشينج في الشمال.",
+     "القصة دي مش حالة فردية: في الصيف اللي فات كانت واحدة من حوالي 12 مليون خريج بيدوروا على شغل محترم، وفي أغسطس وصلت بطالة الشباب بين 16 و24 سنة لـ18.9%، وهو رقم قياسي من بعد ما اتعدلت الإحصاءات سنة 2023 عشان تشيل الطلبة الجامعيين بدوام كامل من الحساب.",
+     "الخريجة قالت إنها عملت كل حاجة صح وهي طالبة، وإنها رجعت لبكين لأنها افتكرت إن فرصها هتتحسن في مدينة فيها 21 مليون ساكن، لكن ده ما حصلش.",
+     "قصص البحث العقيم عن شغل بين الخريجين بقت منتشرة على النت في الصين، والموضوع بقى جزء من نقاش أوسع عن سوق العمل للشباب المتعلم.",
+     "الخريجة لسه بتقدم، وبتقول إن جيلها حاسس إنه اتولد في وقت غلط، في وقت بيحاول فيه خريجين كتير يقبلوا شغل أقل من شهاداتهم أو يغيروا مسارهم خالص."
+    ],
+    "en": [
+     "A 22-year-old media graduate from a top-ranked Chinese university applied for more than 500 jobs over a year without success. The search began in her university dorm in Beijing and continued from her family home in Acheng, part of the rustbelt in the north.",
+     "Her case is not unusual. That summer she was one of around 12 million graduates looking for decent work, and by August youth unemployment among 16 to 24-year-olds had reached a record 18.9%, since figures were revised in 2023 to exclude full-time university students.",
+     "She had done everything expected of a star student and moved back to Beijing, a city of 21 million, believing her chances would improve. They did not.",
+     "Stories of futile job searches by graduates have become commonplace online in China, part of a wider debate about the job market facing educated young people.",
+     "She is still applying, and says many of her generation feel they were born at the wrong time, as graduates increasingly accept work below their qualifications or change direction entirely."
+    ]
+   }
+  },
   {
    "id": "joshua-fury-result",
    "category": "sport",
