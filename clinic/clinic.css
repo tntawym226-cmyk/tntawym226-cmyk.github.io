@@ -359,11 +359,11 @@ img,svg{ display:block; max-width:100%; }
 #pickerHost .pk-card{ max-width:360px; }
 #pickerHost .modal-body{ padding:14px; }
 .pk-head{ margin-top:0; }
-.datenav .datebtn{ border:0; background:transparent; height:30px; padding:0 6px; border-radius:var(--r-pill); font-weight:600; }
-.datenav .datebtn span{ min-width:0; padding:0; font-size:var(--t-sm); }
-.datenav .datebtn svg{ width:15px; height:15px; }
-.datebtn{ display:inline-flex; align-items:center; gap:7px; height:34px; padding:0 12px; border-radius:var(--r-pill);
-  border:1px solid var(--line); background:var(--surface); font-size:var(--t-sm); font-weight:600; color:var(--ink); }
+.datebtn{ white-space:nowrap; }
+.datebtn span{ white-space:nowrap; }
+.datebtn{ display:inline-flex; align-items:center; gap:7px; height:34px; padding:0 13px; border-radius:var(--r-pill);
+  border:1px solid var(--line); background:var(--surface); font-size:var(--t-sm); font-weight:600; color:var(--ink);
+  white-space:nowrap; }
 .datebtn:hover{ background:var(--surface-3); }
 .datebtn svg{ width:15px; height:15px; color:var(--muted); }
 .datebtn.block{ width:100%; height:40px; border-radius:var(--r-sm); justify-content:flex-start; font-weight:500; }

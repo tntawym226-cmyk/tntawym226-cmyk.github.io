@@ -51,12 +51,10 @@ window.VIEWS = window.VIEWS || {};
       '</div></div>';
 
     h += '<div class="daterail">' +
-      '<div class="datenav">' +
-        '<button type="button" data-act="day-prev" aria-label="اليوم السابق">' + icon('prev') + '</button>' +
-        '<button type="button" class="datebtn" data-act="pick-day" aria-label="اختار اليوم">' +
-          icon('calendar') + '<span>' + esc(C.fmtNumDateAr(date)) + '</span></button>' +
-        '<button type="button" data-act="day-next" aria-label="اليوم التالي">' + icon('next') + '</button>' +
-      '</div>' +
+      '<button class="btn icon sm" type="button" data-act="day-prev" aria-label="اليوم السابق">' + icon('prev') + '</button>' +
+      '<button class="btn datebtn" type="button" data-act="pick-day" aria-label="اختار اليوم">' +
+        icon('calendar') + '<span>' + esc(C.fmtNumDateAr(date)) + '</span></button>' +
+      '<button class="btn icon sm" type="button" data-act="day-next" aria-label="اليوم التالي">' + icon('next') + '</button>' +
       '<button class="btn sm ghost" type="button" data-act="day-today"' + (isToday ? ' disabled' : '') + '>النهاردة</button>' +
       '<span class="daytag">' + esc(C.arDigits(C.dayName(date))) + '</span>' +
       '</div>';
