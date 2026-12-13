@@ -198,7 +198,7 @@ window.VIEWS = window.VIEWS || {};
         '<button class="btn primary" type="button" data-act="new-visit" data-id="' + p.id + '">' + icon('plus') + ' زيارة جديدة</button>' +
       '</div></div>';
 
-    h += '<div class="stats" style="grid-template-columns:repeat(4,1fr)">' +
+    h += '<div class="stats c4">' +
       '<div class="stat"><span class="stat-l">' + icon('receipt') + ' مستحق</span>' +
         '<span class="stat-v sm">' + UI.money(acc.chargedP) + '</span><span class="stat-s">' + acc.rows.length + ' زيارة</span></div>' +
       '<div class="stat ok"><span class="stat-l">' + icon('cash') + ' مدفوع</span>' +

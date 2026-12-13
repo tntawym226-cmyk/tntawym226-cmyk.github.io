@@ -44,7 +44,7 @@ window.VIEWS = window.VIEWS || {};
         '<div class="sp"><button class="btn sm ghost" type="button" data-act="mclear">تغيير المريض</button></div></div>' +
         '<div class="card-b">';
 
-      h += '<div class="stats" style="grid-template-columns:repeat(3,1fr);margin-bottom:14px">' +
+      h += '<div class="stats c3" style="margin-bottom:14px">' +
         '<div class="stat"><span class="stat-l">مستحق</span><span class="stat-v sm">' + UI.money(acc.chargedP) + '</span></div>' +
         '<div class="stat ok"><span class="stat-l">مدفوع</span><span class="stat-v sm">' + UI.money(acc.paidP) + '</span></div>' +
         '<div class="stat' + (acc.arrearsP ? ' bad' : '') + '"><span class="stat-l">متأخر</span>' +
@@ -172,7 +172,7 @@ window.VIEWS = window.VIEWS || {};
 
   function moneyArrears() {
     var ar = C.arrears(App.S);
-    var h = '<div class="stats" style="grid-template-columns:repeat(2,1fr)">' +
+    var h = '<div class="stats c2">' +
       '<div class="stat bad"><span class="stat-l">' + icon('alert') + ' إجمالي المتأخرات</span>' +
         '<span class="stat-v">' + UI.money(ar.totalP) + '</span>' +
         '<span class="stat-s">' + ar.count + ' مريض</span></div>' +
@@ -236,7 +236,7 @@ window.VIEWS = window.VIEWS || {};
         '<div class="sp"><button class="btn sm" type="button" data-act="print-report" data-kind="day" data-key="' + esc(date) + '">' +
         icon('print') + ' طباعة</button></div></div><div class="card-b">';
 
-      h += '<div class="stats" style="grid-template-columns:repeat(3,1fr)">' +
+      h += '<div class="stats c3">' +
         '<div class="stat"><span class="stat-l">مواعيد</span><span class="stat-v">' + r.visits + '</span>' +
           '<span class="stat-s">' + r.count.done + ' خلص · ' + r.count.noshow + ' مجاش</span></div>' +
         '<div class="stat ok"><span class="stat-l">محصّل</span><span class="stat-v sm">' + UI.money(r.collectedP) + '</span>' +
@@ -277,7 +277,7 @@ window.VIEWS = window.VIEWS || {};
       '<div class="sp"><button class="btn sm" type="button" data-act="print-report" data-kind="month" data-key="' + esc(month) + '">' +
       icon('print') + ' طباعة</button></div></div><div class="card-b">';
 
-    h += '<div class="stats" style="grid-template-columns:repeat(3,1fr)">' +
+    h += '<div class="stats c3">' +
       '<div class="stat brand"><span class="stat-l">محصّل في الشهر</span><span class="stat-v sm">' + UI.money(m.collectedP) + '</span>' +
         '<span class="stat-s">' + m.paymentsCount + ' إيصال</span></div>' +
       '<div class="stat"><span class="stat-l">مستحق على زيارات الشهر</span><span class="stat-v sm">' + UI.money(m.chargedP) + '</span>' +
@@ -286,7 +286,7 @@ window.VIEWS = window.VIEWS || {};
         '<span class="stat-v sm">' + UI.money(m.unSettledP) + '</span></div>' +
       '</div>';
 
-    h += '<div class="stats" style="grid-template-columns:repeat(4,1fr)">' +
+    h += '<div class="stats c4">' +
       '<div class="stat"><span class="stat-l">مواعيد</span><span class="stat-v sm">' + m.visits + '</span></div>' +
       '<div class="stat"><span class="stat-l">مرضى جدد</span><span class="stat-v sm">' + m.newPatients + '</span></div>' +
       '<div class="stat"><span class="stat-l">متوسط الكشف</span><span class="stat-v sm">' + UI.money(m.avgFeeP) + '</span></div>' +
