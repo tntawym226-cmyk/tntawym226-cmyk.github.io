@@ -58,7 +58,7 @@ window.VIEWS = window.VIEWS || {};
         '<button type="button" data-act="day-next" aria-label="اليوم التالي">' + icon('next') + '</button>' +
       '</div>' +
       '<button class="btn sm ghost" type="button" data-act="day-today"' + (isToday ? ' disabled' : '') + '>النهاردة</button>' +
-      '<span class="daytag">' + esc(C.arDigits(C.longDate(date))) + '</span>' +
+      '<span class="daytag">' + esc(C.arDigits(C.dayName(date))) + '</span>' +
       '</div>';
 
     h += '<div class="stats">' +
