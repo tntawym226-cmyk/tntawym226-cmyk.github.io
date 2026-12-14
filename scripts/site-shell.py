@@ -1016,8 +1016,8 @@ function h2g(hy,hm,hd){
 function paint(g){
  var h=P(g);
  document.getElementById('hout').textContent=h.d+' '+(en()?ME[h.m-1]:MA[h.m-1])+' '+h.y+(en()?' AH':' هـ');
- document.getElementById('gout').textContent=g.toLocaleDateString(en()?'en-GB':'ar-EG',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
- document.getElementById('dout').textContent=g.toLocaleDateString(en()?'en-GB':'ar-EG',{weekday:'long',timeZone:'UTC'});
+ document.getElementById('gout').textContent=g.toLocaleDateString(en()?'en-GB':'ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+ document.getElementById('dout').textContent=g.toLocaleDateString(en()?'en-GB':'ar-EG-u-nu-latn',{weekday:'long',timeZone:'UTC'});
  document.getElementById('hd').value=h.d;
  document.getElementById('hm').value=h.m;
  document.getElementById('hy').value=h.y;
