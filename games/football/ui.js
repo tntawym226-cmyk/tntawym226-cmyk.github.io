@@ -1256,6 +1256,7 @@
     FB.input.x = 0; FB.input.y = 0; FB.input.sprint = false;
     FB.input.pass = false; FB.input.tackle = false; FB.input.cross = false;
     FB.input.shootHeld = false; FB.input.shootPress = false;
+    FB.input.crossHeld = false; FB.input.crossFire = false; FB.input.crossLow = false;
   }
 
   function bindStick() {
@@ -1307,7 +1308,7 @@
           var act = btn.getAttribute('data-act');
           downAt = Date.now();
           if (act === 'press') FB.input.tackle = true;
-          if (act === 'cross') { FB.input.cross = true; FB.input.crossHeld = true; }
+          if (act === 'cross') FB.input.crossHeld = true;
           if (act === 'sprint') FB.input.sprint = true;
           if (act === 'lift') FB.input.liftPass = true;
           if (act === 'shoot') { FB.input.shootHeld = true; FB.input.shootPress = true; }
@@ -1323,7 +1324,12 @@
           }
           if (act === 'sprint') FB.input.sprint = false;
           if (act === 'shoot') FB.input.shootHeld = false;
-          if (act === 'cross') FB.input.crossHeld = false;
+          if (act === 'cross') {
+            /* item 14: a tap is the low driven cross, a hold is the floated one */
+            FB.input.crossHeld = false;
+            FB.input.crossLow = Date.now() - downAt < 160;
+            FB.input.crossFire = true;
+          }
         }
         btn.addEventListener('pointerup', up);
         btn.addEventListener('pointercancel', up);
@@ -1348,7 +1354,7 @@
       if (m > 1) { FB.input.x /= m; FB.input.y /= m; }
       FB.input.sprint = !!held.sprint;
     }
-    var passAt = 0;
+    var passAt = 0, crossAt = 0;
     window.addEventListener('keydown', function (e) {
       var k = map[e.code];
       if (!k) return;
@@ -1356,7 +1362,7 @@
       if (match && !match.done) e.preventDefault();
       if (k === 'pass' && !held.pass) passAt = Date.now();
       if (k === 'press' && !held.press) FB.input.tackle = true;
-      if (k === 'cross' && !held.cross) { FB.input.cross = true; FB.input.crossHeld = true; }
+      if (k === 'cross' && !held.cross) { crossAt = Date.now(); FB.input.crossHeld = true; }
       if (k === 'lift' && !held.lift) FB.input.liftPass = true;
       if (k === 'shoot' && !held.shoot) { FB.input.shootHeld = true; FB.input.shootPress = true; }
       if (k === 'switch' && !held.switch && match && FB.switchPlayer) FB.switchPlayer(match, match.ctrl);
@@ -1368,7 +1374,11 @@
       if (!k) return;
       held[k] = false;
       if (k === 'shoot') FB.input.shootHeld = false;
-      if (k === 'cross') FB.input.crossHeld = false;
+      if (k === 'cross') {
+        FB.input.crossHeld = false;
+        FB.input.crossLow = Date.now() - crossAt < 160;
+        FB.input.crossFire = true;
+      }
       /* same rule as the touch button: a tap is along the deck, a hold lifts it */
       if (k === 'pass') { if (Date.now() - passAt > 150) FB.input.liftPass = true; else FB.input.pass = true; }
       sync();

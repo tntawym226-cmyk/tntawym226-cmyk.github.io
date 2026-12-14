@@ -489,7 +489,9 @@
   /* ==================================================================
      Part 2/3 — input, movement, ball, kicks, keeper
      ================================================================== */
-  FB.input = { x: 0, y: 0, sprint: false, pass: false, tackle: false, cross: false, shootHeld: false, shootPress: false };
+  FB.input = { x: 0, y: 0, sprint: false, pass: false, tackle: false, cross: false,
+               crossHeld: false, crossFire: false, crossLow: false,
+               shootHeld: false, shootPress: false };
 
   function angLerp(a, b, t) {
     var d = b - a;
@@ -644,7 +646,10 @@
     var inp = FB.input;
     var jx = inp.x, jy = inp.y;
     var mag = Math.hypot(jx, jy);
-    if (mag < 0.08 && !inp.pass && !inp.liftPass && !inp.tackle && !inp.shootHeld && !inp.shootPress && !inp.cross) {
+    /* item 14: a charged shot has to fire even when the stick is neutral - standing still
+       and releasing the shoot button is how most shots are taken on a phone */
+    if (mag < 0.08 && !inp.pass && !inp.liftPass && !inp.tackle && !inp.shootHeld && !inp.shootPress &&
+        !inp.cross && !inp.crossFire && !inp.crossHeld && (m.charge || 0) <= 0.05) {
       // keys up: he brakes with his own momentum and stays under your control. He is
       // never handed to the AI, so letting go stops him instead of running him on.
       moveTo(m, p, p.x, p.y, dt, false, 0);
@@ -689,12 +694,16 @@
       else startSlide(m, p);
     }
 
-    if (inp.cross) {
-      inp.cross = false;
-      // a lifted ball into the box, not a pass along the ground
-      if (m.ball.owner === p) doCross(m, p, ax, ay);
+    if (inp.crossFire) {
+      /* item 14: the cross fires on release, so a tap is the low driven one and a hold
+         is the floated one - the same button, two balls, like a modern football game */
+      inp.crossFire = false;
+      var lowCross = !!inp.crossLow;
+      inp.crossLow = false;
+      if (m.ball.owner === p) doCross(m, p, ax, ay, lowCross);
       else if (!m.ball.owner && Math.hypot(p.x - m.ball.x, p.y - m.ball.y) < 2.2) takeBall(m, p);
     }
+    if (inp.cross) inp.cross = false;
 
     if (inp.shootPress) { inp.shootPress = false; m.charge = Math.max(m.charge || 0, 0.16); }
     if (m.ball.owner === p) {
@@ -1138,7 +1147,7 @@
 
   /* a real cross: the ball is lifted, not drilled along the ground, and it is aimed
      at the man in the box rather than at whoever scores best in open play */
-  function doCross(m, p, aimx, aimy) {
+  function doCross(m, p, aimx, aimy, low) {
     var P = m.pitch, boxY = p.attackY * (P.l / 2);
     var hasAim = Math.hypot(aimx, aimy) > 0.28;
     var best = null, bestS = -1e9;
@@ -1167,14 +1176,16 @@
       ty = boxY - p.attackY * 9;
       speed = 22;
     }
-    // arc it: gravity in ballStep is 19, so a hang time of flight means this lands
-    // on the target with the ball still above head height for the man arriving
+    /* item 14: the ball has to arrive at head height, not roll along the grass. A held
+       cross hangs and drops on the man; a tapped one is whipped flat and hard across
+       the face of goal, which is the low cross. */
     var dist = Math.hypot(tx - p.x, ty - p.y);
-    var flight = clamp(dist / 25, 0.8, 1.7);
-    speed = clamp(dist / flight, 12, 32);
-    var loft = 19 * flight * 0.5;
+    var plan = low
+      ? flightPlan(p.x, p.y, 0.05, tx, ty, 0.55, { minT: 0.3, maxT: 0.75, hangPerM: 0.010 })
+      : flightPlan(p.x, p.y, 0.05, tx, ty, 1.75, { minT: 0.85, maxT: 1.9, hangPerM: 0.030 });
     var a = Math.atan2(ty - p.y, tx - p.x);
-    kick(m, p, Math.cos(a), Math.sin(a), speed, loft);
+    kick(m, p, Math.cos(a), Math.sin(a), clamp(Math.hypot(plan.vx, plan.vy), 10, 34), 0);
+    m.ball.vx = plan.vx; m.ball.vy = plan.vy; m.ball.vz = plan.vz; m.ball.z = 0.05;
     m.ball.curve = clamp((aimx || 0) * 1.6, -1.6, 1.6);
     m.stats.passes[p.team]++;
   }
@@ -1929,6 +1940,17 @@
       taker.vx = taker.vy = 0;
       taker.dir = Math.atan2(sp.aim.y - b.y, sp.aim.x - b.x);
     }
+    /* the dotted line on the pitch is the flight the ball is about to take */
+    var pvp = setPiecePlan(m, sp, Math.max(0.2, sp.charge || 0.35));
+    if (pvp && pvp.plan) {
+      var pvpts = [], pvi, pvT = pvp.plan.T;
+      for (pvi = 0; pvi <= 16; pvi++) {
+        var pvt = (pvi / 16) * pvT;
+        pvpts.push({ x: b.x + pvp.plan.vx * pvt, y: b.y + pvp.plan.vy * pvt,
+                     z: 0.02 + pvp.plan.vz * pvt - 0.5 * 19 * pvt * pvt });
+      }
+      sp.preview = pvpts;
+    } else sp.preview = null;
     if (sp.type === 'throwIn' && !sp.target) sp.target = throwTarget(m, sp, sp.aim.x, sp.aim.y);
     if ((sp.charge > 0 && !FB.input.shootHeld && !crossHeld) || sp.t > 8) deliverSetPiece(m, sp);
   }
@@ -1944,6 +1966,97 @@
       if (d < bd && d < 14) { bd = d; best = q; }
     }
     return best;
+  }
+
+  /* ---------------- ball flight ---------------- */
+  /* One arc, worked out from the same gravity the ball obeys (19 in ballStep). Give it
+     where the ball starts, where it should arrive and how high it should be when it gets
+     there, and it returns the velocity for that. clearAt/clearZ is the extra demand a
+     free kick has: at that distance along the way the ball must still be above that
+     height, which is what lifts it over the wall and back down under the bar. */
+  function flightPlan(sx, sy, sz, tx, ty, tz, opts) {
+    opts = opts || {};
+    var d = Math.hypot(tx - sx, ty - sy);
+    var T = opts.T || clamp(0.55 + d * (opts.hangPerM || 0.028),
+                            opts.minT || 0.55, opts.maxT || 2.0);
+    var vz = 0, wallZ = 0, tries = 0;
+    while (true) {
+      vz = (tz - sz + 0.5 * 19 * T * T) / T;
+      if (opts.clearAt > 0) {
+        var horiz = d / Math.max(0.001, T);
+        var tw = Math.min(T * 0.95, opts.clearAt / Math.max(0.001, horiz));
+        wallZ = sz + vz * tw - 0.5 * 19 * tw * tw;
+        if (wallZ < opts.clearZ && tries < 7) { T *= 1.08; tries++; continue; }
+      }
+      break;
+    }
+    return { vx: (tx - sx) / T, vy: (ty - sy) / T, vz: vz, T: T, d: d,
+             apex: sz + Math.max(0, vz) * Math.max(0, vz) / 38, wallZ: wallZ, tries: tries };
+  }
+
+  /* the man a floated free kick is aimed at: the nearest teammate in the box to the aim */
+  function boxTarget(m, sp) {
+    var P = m.pitch, best = null, bd = 1e9;
+    var gy = sp.player ? sp.player.attackY * (P.l / 2) : -P.l / 2;
+    var ax = sp.aim ? sp.aim.x : 0, ay = sp.aim ? sp.aim.y : gy;
+    for (var i = 0; i < m.players.length; i++) {
+      var q = m.players[i];
+      if (q.team !== sp.team || q.isGK || q === sp.player || q.off) continue;
+      if (Math.abs(q.y - gy) > P.boxD + 6) continue;
+      if (Math.abs(q.x) > P.boxW / 2 + 8) continue;
+      var d = Math.hypot(q.x - ax, q.y - ay);
+      if (d < bd) { bd = d; best = q; }
+    }
+    return best;
+  }
+
+  /* the flight a set piece is going to take: from the flag or the spot, up, and down
+     where it is aimed. One function so the dotted line on the pitch and the ball itself
+     cannot disagree, and so every one of them is a real arc rather than a guess. */
+  function setPiecePlan(m, sp, power) {
+    var P = m.pitch, b = m.ball, taker = sp.player;
+    if (sp.type !== 'corner' && sp.type !== 'freeKick') return null;
+    var aimX = clamp(sp.aim ? sp.aim.x : 0, -P.w / 2 + 1.5, P.w / 2 - 1.5);
+    var aimY = clamp(sp.aim ? sp.aim.y : 0, -P.l / 2 + 1.5, P.l / 2 - 1.5);
+    var gy = taker ? taker.attackY * (P.l / 2) : -P.l / 2;
+    if (sp.type === 'corner') {
+      var tgt = sp.target;
+      var cx = clamp(tgt ? tgt.x + tgt.vx * 0.45 : aimX, -P.w / 2 + 1.5, P.w / 2 - 1.5);
+      var cy = clamp(tgt ? tgt.y + tgt.vy * 0.45 : aimY, -P.l / 2 + 1.5, P.l / 2 - 1.5);
+      // a corner swung in at the near post is flatter and quicker than one floated to the far
+      var near = Math.abs(cy - gy) < 7;
+      var hang = (near ? 0.024 : 0.030) * (1.25 - (power || 0.7) * 0.45);
+      return { kind: 'corner', target: tgt,
+               plan: flightPlan(b.x, b.y, 0.02, cx, cy, near ? 1.9 : 1.65,
+                                { minT: 0.8, maxT: 2.0, hangPerM: hang }) };
+    }
+    /* where the aim points, not how far away the ring is: the ring sits at most 19 units
+       from the ball, so a free kick from 30 out could never be aimed *at* the goal. What
+       matters is whether the line you are pointing down crosses the goal line in the mouth. */
+    var adx = aimX - b.x, ady = aimY - b.y, toGoal = gy - b.y;
+    var crossX = null;
+    if (Math.abs(ady) > 0.06 && toGoal / ady > 0) crossX = b.x + adx * (toGoal / ady);
+    var atMouth = crossX !== null && Math.abs(crossX) < P.goalW * 0.85;
+    if (sp.loft) {
+      var boxMan = boxTarget(m, sp);
+      return { kind: 'loft', target: boxMan,
+               plan: flightPlan(b.x, b.y, 0.05,
+                                boxMan ? clamp(boxMan.x, -P.w / 2 + 1.5, P.w / 2 - 1.5) : aimX,
+                                boxMan ? clamp(boxMan.y, -P.l / 2 + 1.5, P.l / 2 - 1.5) : aimY,
+                                1.8, { minT: 0.95, maxT: 2.0, hangPerM: 0.033 }) };
+    }
+    if (atMouth) {
+      // over the wall: above 3.15 at 9.15 units out (a jumping wall reaches about 3), then under the bar
+      var gxF = clamp(crossX, -P.goalW * 0.46, P.goalW * 0.46);
+      var distGoal = Math.hypot(gxF - b.x, gy - b.y);
+      return { kind: 'shot', target: null,
+               plan: flightPlan(b.x, b.y, 0.05, gxF, gy + (taker ? taker.attackY * 0.7 : 0), 1.05,
+                                { T: clamp(distGoal / (15 + (power || 0.7) * 12), 0.55, 1.7),
+                                  clearAt: 9.15, clearZ: 3.15 }) };
+    }
+    return { kind: 'drive', target: null,
+             plan: flightPlan(b.x, b.y, 0.05, aimX, aimY, 0.9,
+                              { minT: 0.5, maxT: 1.2, hangPerM: 0.016 }) };
   }
 
   function deliverSetPiece(m, sp) {
@@ -1975,42 +2088,31 @@
       m.onEvent('play', {});
       return;
     }
-    if (taker) {
-      if (corner && sp.target) {
-        // ballistic delivery onto the target's head, leading his run a little
-        var T = clamp(0.6 + Math.hypot(sp.target.x - b.x, sp.target.y - b.y) * 0.030, 0.7, 1.6);
-        var tx = clamp(sp.target.x + sp.target.vx * T * 0.5, -P.w / 2 + 1, P.w / 2 - 1);
-        var ty = clamp(sp.target.y + sp.target.vy * T * 0.5, -P.l / 2 + 1, P.l / 2 - 1);
+    if (taker && (sp.type === 'corner' || sp.type === 'freeKick')) {
+      /* item 14: every set piece leaves the ground on a real arc, and the plan it is
+         kicked from is the same one the dotted line on the pitch is drawn from */
+      var spp = setPiecePlan(m, sp, power);
+      if (spp) {
+        var pl = spp.plan;
         b.owner = null;
-        b.vx = (tx - b.x) / T;
-        b.vy = (ty - b.y) / T;
-        b.z = 0.02;
-        b.vz = (1.75 - b.z + 0.5 * 19 * T * T) / T;
-        b.curve = -(sp.curl || 0) * 2.2;   // item 13: a corner bent in from the stick (stick right bends right)
-        b.shotInfo = null;
-        b._kc = 0;
+        b.vx = pl.vx; b.vy = pl.vy; b.vz = pl.vz; b.z = 0.02;
+        b.curve = spp.kind === 'corner' ? -(sp.curl || 0) * 2.2 : 0;
+        b.shotInfo = null; b._kc = 0;
         b.last = taker; b.lastTeam = taker.team;
-        taker.touchLock = 0.25;
+        taker.touchLock = 0.22;
         m.poss = taker.team;
-        m.passTo = sp.target; m.passT = 2.0;
+        m.passTo = spp.target || null;
+        m.passT = spp.target ? 2.0 : 0;
+        m.lastFlight = { kind: spp.kind, apex: pl.apex, T: pl.T, wallZ: pl.wallZ };
         puff(m, b.x, b.y, 3);
-        if (FB.Audio) FB.Audio.kick(0.75);
-      } else {
-        kick(m, taker, Math.cos(a), Math.sin(a),
-             (corner ? 17 : 13) + power * (corner ? 8 : 11),
-             corner ? (6.5 + power * 2.2) : (1.4 + power * 1.6) + (sp.loft ? 5.2 + power * 1.8 : 0));
+        if (FB.Audio) FB.Audio.kick(Math.min(1, Math.hypot(pl.vx, pl.vy) / 30));
         /* the wall jumps at the strike, so a low one can be charged down and a lifted one can clear them */
         for (var dw = 0; dw < m.players.length; dw++) {
           var dp = m.players[dw];
           if (dp.team === taker.team || dp.isGK || dp.off) continue;
           if (Math.hypot(dp.x - b.x, dp.y - b.y) < 13) dp.hopT = 0.5;
         }
-        m.passTo = null;
-        /* item 13: a free kick struck at the mouth is a shot, so the keeper can save it and it counts */
-        if (!sp.shoot && !sp.ai && sp.aim) {
-          var gy3 = taker.attackY * (P.l / 2);
-          if (Math.abs(sp.aim.y - gy3) < 3.4 && Math.abs(sp.aim.x) < P.goalW * 0.8) sp.shoot = true;
-        }
+        if (spp.kind === 'shot') sp.shoot = true;
         if (sp.shoot) {
           // a struck free kick is a shot: the keeper can save it and it counts
           // item 13: the curl is the taker's, and only the AI improvises

@@ -449,6 +449,22 @@
       g.beginPath(); g.arc(aim.x, aim.y, 1.5, 0, TAU);
       g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 0.16; g.stroke();
     }
+    /* item 14: the flight the ball is about to take, so you can see it lift before you kick */
+    if (sp.preview && sp.preview.length > 1) {
+      g.save();
+      g.setLineDash([0.5, 0.55]);
+      g.lineWidth = 0.17;
+      for (var pi = 1; pi < sp.preview.length; pi++) {
+        var q0 = sp.preview[pi - 1], q1 = sp.preview[pi];
+        var al = Math.min(0.6, 0.12 + ((q0.z + q1.z) / 2) * 0.07);
+        g.strokeStyle = 'rgba(246,243,236,' + al.toFixed(2) + ')';
+        g.beginPath();
+        g.moveTo(q0.x, q0.y - q0.z * 0.4);
+        g.lineTo(q1.x, q1.y - q1.z * 0.4);
+        g.stroke();
+      }
+      g.restore();
+    }
     g.restore();
   }
 
@@ -629,12 +645,23 @@
     }
 
     var by = b.y - z * 0.4;   // height reads: a lob looks high, a throw sits in his hands
+    /* item 14: a ball in the air carries a riser up from its shadow, and the shadow
+       shrinks as it climbs, so height reads at a glance on a phone held at arm's length */
+    if (z > 0.55) {
+      g.beginPath();
+      g.moveTo(b.x, b.y); g.lineTo(b.x, by);
+      g.strokeStyle = 'rgba(246,243,236,' + Math.min(0.34, 0.05 + z * 0.04).toFixed(2) + ')';
+      g.lineWidth = 0.07;
+      g.stroke();
+    }
+    var shrink = 1 - Math.min(0.45, z * 0.03);
     // shadow on the grass under it, so height reads and it never vanishes into a shirt
     g.beginPath();
-    g.ellipse(b.x, b.y, 0.34, 0.2, 0, 0, TAU);
+    g.ellipse(b.x, b.y, 0.34 * shrink, 0.2 * shrink, 0, 0, TAU);
     g.fillStyle = 'rgba(0,0,0,' + (0.28 - Math.min(0.18, z * 0.05)).toFixed(2) + ')';
     g.fill();
-    g.beginPath(); g.arc(b.x, by, 0.37, 0, TAU);
+    var brad = 0.37 * (1 + Math.min(0.30, z * 0.024));
+    g.beginPath(); g.arc(b.x, by, brad, 0, TAU);
     g.fillStyle = '#FFFFFF'; g.fill();
     g.strokeStyle = 'rgba(10,12,10,.85)'; g.lineWidth = 0.12; g.stroke();
     g.fillStyle = 'rgba(22,22,24,.78)';
