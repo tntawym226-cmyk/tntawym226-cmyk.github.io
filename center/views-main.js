@@ -238,7 +238,7 @@ window.ACT = window.ACT || {};
           '<td><div class="t-name">' + UI.avatar(r.s.name, 'sm') +
             '<div><b>' + esc(r.s.name) + '</b>' +
             '<div class="row-sub">' + (r.s.grade ? esc(r.s.grade) : '') +
-            (r.active ? '' : ' <span class="badge">موقوف</span>') + '</div></div></div></td>' +
+            (r.active ? '' : (r.anyGroup ? ' <span class="badge">موقوف</span>' : ' <span class="badge">مش مشترك</span>')) + '</div></div></div></td>' +
           '<td class="hide-sm">' + (gNames ? '<span class="row-sub">' + esc(gNames) + '</span>' : '<span class="muted">—</span>') + '</td>' +
           '<td class="hide-sm"><span class="row-sub">' + esc(r.s.guardian || '—') +
             (r.s.guardianPhone ? ' · <span class="num">' + esc(r.s.guardianPhone) + '</span>' : '') + '</span></td>' +
