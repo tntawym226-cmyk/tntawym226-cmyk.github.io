@@ -6,7 +6,7 @@
    copy in the background. Scope is /center/, so nothing else on the
    site is touched.
    ============================================================ */
-var VERSION = 'madar-v4';
+var VERSION = 'madar-v5';
 var SHELL = [
   '/center/',
   '/center/index.html',
