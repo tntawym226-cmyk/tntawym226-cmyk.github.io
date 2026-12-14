@@ -358,6 +358,30 @@ CF_BEACON_SKIP = {
 }
 
 
+def stamp_account_assets():
+    """Keep ?v= on the account layer current on every page, even the ones the
+    shell does not rewrite (account.html, the app pages). Only the version tag
+    changes; nothing else in those files is touched."""
+    pairs = [("account.css", _account_v("account.css")),
+             ("account-config.js", _account_v("account-config.js")),
+             ("account.js", _account_v("account.js"))]
+    done = 0
+    for base, dirs, files in os.walk(ROOT):
+        dirs[:] = [d for d in dirs if d not in (".git", "build", "scripts", "node_modules")]
+        for f in files:
+            if not f.endswith(".html"):
+                continue
+            p = os.path.relpath(os.path.join(base, f), ROOT)
+            s = read(p)
+            t = s
+            for name, h in pairs:
+                t = re.sub(r'(%s\?v=)[a-f0-9]+' % re.escape(name), r'\g<1>' + h, t)
+            if t != s:
+                write(p, t)
+                done += 1
+    return done
+
+
 def beacon_pass():
     """Put the Cloudflare beacon before </body> on every page. Idempotent.
 
@@ -1384,6 +1408,7 @@ def main():
     versioned = version_assets()
     beacons = beacon_pass()
     accounts = account_pass()
+    stamped = stamp_account_assets()
     total = build_sitemap(articles)
     print("tool pages written:", len(made), made)
     print("product pages written:", len(prods), prods)
@@ -1397,6 +1422,7 @@ def main():
     print("pages with versioned assets:", versioned)
     print("pages given the analytics beacon:", beacons)
     print("pages given the account layer:", accounts)
+    print("pages with the account layer re-stamped:", stamped)
 
 
 if __name__ == "__main__":
