@@ -110,7 +110,7 @@
   // The current month. The tests pin it; the app never does.
   C._now = null;
   C.mNow = function () { return C._now || C.mKey(new Date()); };
-  C.today = function () { return C._now ? C._now + '-01' : C.dateKey(new Date()); };
+  C.today = function () { return C._today || (C._now ? C._now + '-01' : C.dateKey(new Date())); };
 
   C.isMonth = function (s) { return typeof s === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(s); };
   C.isDate = function (s) {
@@ -470,6 +470,23 @@
      7. who owes what
      ============================================================ */
 
+  /* ---- when a month's charge stops being "due" and starts being "late" ----
+     A centre collects through the month: on the 3rd, this month's fee is owed
+     but it is not late. It only becomes arrears after the collection day set
+     in Settings (default the 5th). Every arrears figure in the program goes
+     through isOverdue(), so no screen can disagree with another. */
+  C.dueDay = function (state) {
+    var d = state && state.settings ? parseInt(state.settings.dueDay, 10) : NaN;
+    return (d >= 1 && d <= 28) ? d : 5;
+  };
+  C.dueDate = function (month, dueDay) {
+    var d = dueDay || 5;
+    return month + '-' + (d < 10 ? '0' + d : String(d));
+  };
+  C.isOverdue = function (month, state, today) {
+    return (today || C.today()) > C.dueDate(month, C.dueDay(state));
+  };
+
   C.arrears = function (state, month) {
     month = month || C.mNow();
     var horizon = C.horizon(state);
@@ -484,6 +501,7 @@
       var sum = 0;
       b.charges.forEach(function (c) {
         if (c.month > month) return;
+        if (!C.isOverdue(c.month, state)) return;
         var due = c.amountP - c.paidP;
         if (due <= 0) return;
         // one row per month, even when the student is in two groups
@@ -563,6 +581,7 @@
       var sum = 0;
       al.byStudent[sid].charges.forEach(function (c) {
         if (c.month > arrearsUpTo) return;
+        if (!C.isOverdue(c.month, state)) return;
         sum += c.amountP - c.paidP;
       });
       if (sum > 0) { arrearsP += sum; arrearsStudents++; }
@@ -822,6 +841,7 @@
         codeSalt: '',
         receiptSeq: 0,
         receiptPrefix: 'إيصال',
+        dueDay: 5,
         theme: 'light',
         lockMin: 30,
         createdAt: new Date().toISOString()

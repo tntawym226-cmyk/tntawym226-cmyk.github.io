@@ -154,8 +154,13 @@ st.payments.push({ id: 'p1', no: 1, studentId: 's1', date: '2026-12-01', amountP
 let ar = C.arrears(st, '2026-12');
 eq(ar.count, 1, 'one student owes');
 eq(ar.rows[0].studentId, 's2', 'it is s2');
-eq(ar.totalP, 180000, 's2 owes 1800');
-eq(ar.rows[0].months.length, 3, 'three months listed');
+eq(ar.totalP, 120000, 'on the 1st s2 owes 1200: december is due, not late');
+eq(ar.rows[0].months.length, 2, 'two late months on the 1st');
+C._today = '2026-12-06';
+ar = C.arrears(st, '2026-12');
+eq(ar.totalP, 180000, 'after the collection day (5th) the whole 1800 is late');
+eq(ar.rows[0].months.length, 3, 'three late months once the 5th has passed');
+C._today = null;
 eq(ar.rows[0].oldestMonth, '2026-10', 'oldest month first');
 
 /* ---------- month report ---------- */

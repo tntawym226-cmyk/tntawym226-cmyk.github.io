@@ -59,6 +59,17 @@ window.VIEWS = window.VIEWS || {};
       '<span class="daytag">' + esc(C.arDigits(C.dayName(date))) + '</span>' +
       '</div>';
 
+    var bk = App.S.settings.lastBackupAt ? new Date(App.S.settings.lastBackupAt) : null;
+    var bkDays = bk ? Math.floor((Date.now() - bk.getTime()) / 86400000) : null;
+    if (!bk || bkDays >= 7) {
+      h += '<div class="card" style="margin-bottom:12px"><div style="display:flex;align-items:center;gap:12px;padding:10px 14px">' +
+        '<span style="flex:1;font-size:var(--t-sm);color:var(--muted)">' +
+          (bk ? 'آخر نسخة احتياطية من ' + C.arDigits(bkDays) + ' يوم' : 'لسه مفيش نسخة احتياطية') +
+        '</span>' +
+        '<button class="btn sm" type="button" data-act="backup">' + icon('down') + ' نزّل نسخة</button>' +
+        '</div></div>';
+    }
+
     h += '<div class="stats">' +
       '<div class="stat brand"><span class="stat-l">' + icon('list') + ' مواعيد</span>' +
         '<span class="stat-v">' + r.visits + '</span>' +

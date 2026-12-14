@@ -53,6 +53,17 @@ window.ACT = window.ACT || {};
         '<button class="btn" type="button" data-act="student-new">' + UI.icon('users') + ' طالب جديد</button></div></div>';
     }
 
+    var bk = st.settings.lastBackupAt ? new Date(st.settings.lastBackupAt) : null;
+    var bkDays = bk ? Math.floor((Date.now() - bk.getTime()) / 86400000) : null;
+    if (!bk || bkDays >= 7) {
+      body += '<div class="card" style="margin-bottom:14px"><div class="row">' +
+        '<div class="row-main"><span class="row-sub">' +
+          (bk ? 'آخر نسخة احتياطية من ' + bkDays + ' يوم — البيانات على الجهاز ده بس' : 'لسه مفيش نسخة احتياطية من الشغل ده') +
+        '</span></div>' +
+        '<div class="row-end"><button class="btn soft sm" type="button" data-act="backup-export">' + UI.icon('down') + ' نزّل نسخة</button></div>' +
+        '</div></div>';
+    }
+
     var pct = rep.chargedP > 0 ? Math.round((rep.allocatedP / rep.chargedP) * 100) : 0;
     var attTxt = rep.attendance.ratePct === null ? 'لسه' : rep.attendance.ratePct + '%';
 

@@ -39,6 +39,18 @@ window.ACT = window.ACT || {};
         '<div class="stat-h">أول شهر لسه متسددش</div></div>' +
     '</div>';
 
+    var rep = C.monthReport(st, m);
+    var dueDay = C.dueDay(st);
+    var late = C.isOverdue(m, st);
+    if (rep.remainingP > 0) {
+      body += '<div class="card" style="margin-bottom:14px"><div class="row"><div class="row-main">' +
+        '<b>' + (late ? 'شهر ' + esc(C.mName(m)) + ' اتأخر' : 'شهر ' + esc(C.mName(m)) + ' مستحق، مش متأخر') + '</b>' +
+        '<span class="row-sub">' + C.fmtP(rep.remainingP) + ' ج.م لسه متسددين · يوم التحصيل ' + dueDay + ' ' + esc(C.mName(m)) +
+          (late ? ' — عدّى' : ' — لسه مجاش') + '</span></div>' +
+        '<div class="row-end"><button class="btn ghost sm" type="button" data-act="goto" data-go="#/settings">غيّر اليوم</button></div>' +
+        '</div></div>';
+    }
+
     if (!arr.rows.length) {
       body += '<div class="card"><div class="empty">' + UI.icon('check') +
         '<b>مفيش متأخرات</b><p>كل الطلاب متظبطين لحد ' + esc(C.mLabel(m)) + '. ده رقم بيتحسب من الشهور والدفعات، مش من الذاكرة.</p></div></div>';
@@ -306,6 +318,8 @@ window.ACT = window.ACT || {};
             '<label class="field"><span>بداية أرقام الإيصالات</span><input class="input num" name="receiptSeq" inputmode="numeric" value="' + (set.receiptSeq || 0) + '">' +
               '<span class="hint">آخر رقم مستخدم. اللي بعده ' + C.nextReceiptNo(st) + '.</span></label>' +
           '</div>' +
+          '<label class="field"><span>يوم التحصيل في الشهر</span><input class="input num" name="dueDay" inputmode="numeric" value="' + C.dueDay(st) + '">' +
+            '<span class="hint">شهر ما بيتحولش لمتأخرات غير بعد اليوم ده. المستحق قبل كده اسمه «مستحق»، مش «متأخر».</span></label>' +
           '<label class="field"><span>العنوان</span><input class="input" name="address" value="' + esc(set.address || '') + '"></label>' +
           '<button class="btn primary" type="submit">حفظ البيانات</button>' +
         '</form>' +
@@ -409,6 +423,8 @@ window.ACT = window.ACT || {};
     st.settings.address = form.elements.address.value.trim();
     var seq = parseInt(form.elements.receiptSeq.value, 10);
     if (!isNaN(seq) && seq >= 0) st.settings.receiptSeq = seq;
+    var dd = parseInt(form.elements.dueDay.value, 10);
+    st.settings.dueDay = (!isNaN(dd) && dd >= 1 && dd <= 28) ? dd : 5;
     window.App.commit('اتحفظت بيانات السنتر');
   };
 
