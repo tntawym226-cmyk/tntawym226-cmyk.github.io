@@ -89,6 +89,10 @@ TOOLS = [
      "ar": "محوّل العملات", "en": "Currency converter",
      "d_ar": "حوّل مبلغ لعملة تانية بسعر الصرف اللي تكتبه أنت، من غير سعر ثابت بيبقى غلط.",
      "d_en": "Convert with a rate you type in, not a stale fixed one."},
+    {"slug": "tools-salary", "cat": "money",
+     "ar": "حاسبة الراتب والصافي", "en": "Salary and net pay",
+     "d_ar": "من الراتب الإجمالي للصافي: تأمينات الموظف، وضريبة المرتبات، وصافي السنة.",
+     "d_en": "From gross salary to net: employee insurance, salary tax, and the yearly net.", "new": True},
     # ---- study -------------------------------------------------------------
     {"slug": "tools-gpa", "cat": "study",
      "ar": "حاسبة المعدل التراكمي", "en": "GPA calculator",
@@ -116,6 +120,10 @@ TOOLS = [
      "ar": "حاسبة العمر", "en": "Age calculator",
      "d_ar": "عمرك بالسنة والشهر واليوم، وفاضل قد إيه لعيد ميلادك.",
      "d_en": "Your age in years, months and days, plus days to your birthday."},
+    {"slug": "tools-hijri", "cat": "time",
+     "ar": "التاريخ الهجري والميلادي", "en": "Hijri and Gregorian dates",
+     "d_ar": "تحويل بين الهجري والميلادي في الاتجاهين، والتاريخ النهارده في التقويمين.",
+     "d_en": "Convert between Hijri and Gregorian both ways, and see today in both calendars.", "new": True},
     {"slug": "tools-password", "cat": "time",
      "ar": "مولّد كلمة مرور", "en": "Password generator",
      "d_ar": "كلمة مرور قوية بتتولد في المتصفح ومش بتتبعت لأي مكان.",
@@ -933,6 +941,118 @@ def head_for(t):
            site=SITE, preload=PRELOADS, ld=json.dumps(ld, ensure_ascii=False), slug=t["slug"])
 
 
+TOOL_BODIES["tools-salary"] = {
+    "fields": """
+          <div class="field"><label for="gross"><span data-l="ar">الراتب الإجمالي في الشهر</span><span data-l="en">Gross salary per month</span></label><input id="gross" type="number" inputmode="decimal" value="10000"></div>""",
+    "out": '<span data-l="ar">الصافي في الشهر</span><span data-l="en">Net per month</span> <strong id="net">—</strong>\n'
+           '          <div class="tool-stats">\n'
+           '            <div class="stat"><b id="ins">0</b><span data-l="ar">تأمينات الموظف</span><span data-l="en">employee insurance</span></div>\n'
+           '            <div class="stat"><b id="tax">0</b><span data-l="ar">ضريبة المرتبات</span><span data-l="en">salary tax</span></div>\n'
+           '            <div class="stat"><b id="mar">0</b><span data-l="ar">صندوق الشهداء</span><span data-l="en">martyrs fund</span></div>\n'
+           '            <div class="stat"><b id="ynet">0</b><span data-l="ar">الصافي في السنة</span><span data-l="en">net per year</span></div>\n'
+           '          </div>',
+    "note_ar": "الحساب على شرائح ضريبة المرتبات المنشورة، وتأمينات الموظف ١١٪ على أجر تأميني من ٢٧٠٠ لـ١٦٧٠٠ جنيه.",
+    "note_en": "Uses the published salary tax bands and the employee insurance share of 11% on an insurable wage of 2,700 to 16,700.",
+    "prose_ar": "",
+    "prose_en": "",
+    "js": """
+(function(){
+var MIN=2700,MAX=16700,EX=20000;
+var B=[[40000,0],[55000,.1],[70000,.15],[200000,.2],[400000,.225],[1200000,.25],[1e15,.275]];
+function tax(a){var t=0,p=0,i,cap,r;for(i=0;i<B.length;i++){cap=B[i][0];r=B[i][1];if(a>p){t+=(Math.min(a,cap)-p)*r;p=cap;}else break;}return t;}
+function n2(v){return (Math.round(v*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function run(){
+ var g=parseFloat(document.getElementById('gross').value)||0;
+ var ins=Math.min(Math.max(g,MIN),MAX)*0.11;
+ var mar=g*0.0005;
+ var ann=Math.floor(((g-ins)*12-EX)/10)*10;
+ var yr=ann>0?tax(ann):0;
+ var mt=yr/12;
+ var net=g-ins-mar-mt;
+ document.getElementById('net').textContent=n2(net);
+ document.getElementById('ins').textContent=n2(ins);
+ document.getElementById('tax').textContent=n2(mt);
+ document.getElementById('mar').textContent=n2(mar);
+ document.getElementById('ynet').textContent=n2(net*12);
+}
+document.getElementById('gross').addEventListener('input',run);
+run();})();
+""",
+}
+
+TOOL_BODIES["tools-hijri"] = {
+    "fields": """
+          <div class="field" style="grid-column:1/-1"><label for="gd"><span data-l="ar">التاريخ الميلادي</span><span data-l="en">Gregorian date</span></label><input id="gd" type="date"></div>
+          <div class="field"><label for="hd"><span data-l="ar">اليوم الهجري</span><span data-l="en">Hijri day</span></label><input id="hd" type="number" inputmode="numeric" min="1" max="30" value="1"></div>
+          <div class="field"><label for="hm"><span data-l="ar">الشهر الهجري</span><span data-l="en">Hijri month</span></label><select id="hm">__MONTHS__</select></div>
+          <div class="field"><label for="hy"><span data-l="ar">السنة الهجرية</span><span data-l="en">Hijri year</span></label><input id="hy" type="number" inputmode="numeric" min="1200" max="1600" value="1447"></div>""",
+    "out": '<span data-l="ar">التاريخ الهجري</span><span data-l="en">Hijri date</span> <strong id="hout">—</strong>\n'
+           '          <div class="tool-stats">\n'
+           '            <div class="stat"><b id="gout">—</b><span data-l="ar">الميلادي</span><span data-l="en">Gregorian</span></div>\n'
+           '            <div class="stat"><b id="dout">—</b><span data-l="ar">اليوم</span><span data-l="en">Weekday</span></div>\n'
+           '          </div>',
+    "note_ar": "التقويم الهجري بأم القرى.",
+    "note_en": "Hijri dates follow Umm al-Qura.",
+    "prose_ar": "",
+    "prose_en": "",
+    "js": """
+(function(){
+var MA=["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"];
+var ME=["Muharram","Safar","Rabi I","Rabi II","Jumada I","Jumada II","Rajab","Sha'ban","Ramadan","Shawwal","Dhu al-Qi'dah","Dhu al-Hijjah"];
+var HF=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric',timeZone:'UTC'});
+function P(d){var o={};HF.formatToParts(d).forEach(function(p){if(p.type!=='literal')o[p.type]=p.value;});return {y:+o.year,m:+o.month,d:+o.day};}
+function U(y,m,d){return new Date(Date.UTC(y,m-1,d,12));}
+function en(){return document.documentElement.lang==='en';}
+function pad(n){return n<10?'0'+n:''+n;}
+function h2g(hy,hm,hd){
+ var lo=U(1900,1,1).getTime(),hi=U(2170,1,1).getTime(),mid,p;
+ while(hi-lo>86400000){
+  mid=Math.floor((lo+hi)/2/86400000)*86400000;
+  p=P(new Date(mid));
+  if(p.y<hy||(p.y===hy&&(p.m<hm||(p.m===hm&&p.d<hd))))lo=mid+86400000;else hi=mid;
+ }
+ return new Date(hi);
+}
+function paint(g){
+ var h=P(g);
+ document.getElementById('hout').textContent=h.d+' '+(en()?ME[h.m-1]:MA[h.m-1])+' '+h.y+(en()?' AH':' هـ');
+ document.getElementById('gout').textContent=g.toLocaleDateString(en()?'en-GB':'ar-EG',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+ document.getElementById('dout').textContent=g.toLocaleDateString(en()?'en-GB':'ar-EG',{weekday:'long',timeZone:'UTC'});
+ document.getElementById('hd').value=h.d;
+ document.getElementById('hm').value=h.m;
+ document.getElementById('hy').value=h.y;
+ document.getElementById('gd').value=g.getUTCFullYear()+'-'+pad(g.getUTCMonth()+1)+'-'+pad(g.getUTCDate());
+}
+function fromGreg(){
+ var v=document.getElementById('gd').value;
+ if(!v){var t=new Date();v=t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate());document.getElementById('gd').value=v;}
+ var a=v.split('-');
+ paint(U(+a[0],+a[1],+a[2]));
+}
+function fromHijri(){
+ var d=parseInt(document.getElementById('hd').value,10)||1;
+ var m=parseInt(document.getElementById('hm').value,10)||1;
+ var y=parseInt(document.getElementById('hy').value,10)||1447;
+ paint(h2g(y,m,d));
+}
+function localizeMonths(){var e=en();Array.prototype.forEach.call(document.getElementById('hm').options,function(o){o.textContent=e?o.getAttribute('data-en'):o.getAttribute('data-ar');});}
+document.getElementById('gd').addEventListener('input',fromGreg);
+['hd','hm','hy'].forEach(function(id){document.getElementById(id).addEventListener('input',fromHijri);document.getElementById(id).addEventListener('change',fromHijri);});
+Array.prototype.forEach.call(document.querySelectorAll('.lang-btn'),function(b){b.addEventListener('click',function(){setTimeout(function(){localizeMonths();var v=document.getElementById('gd').value;if(v){var a=v.split('-');paint(U(+a[0],+a[1],+a[2]));}},30);});});
+localizeMonths();fromGreg();})();
+""",
+}
+_HM = "".join('<option value="%d" data-ar="%s" data-en="%s">%s</option>' % (i + 1, ar, en, ar)
+              for i, (ar, en) in enumerate([
+                  ("محرم", "Muharram"), ("صفر", "Safar"), ("ربيع الأول", "Rabi I"),
+                  ("ربيع الآخر", "Rabi II"), ("جمادى الأولى", "Jumada I"),
+                  ("جمادى الآخرة", "Jumada II"), ("رجب", "Rajab"), ("شعبان", "Sha'ban"),
+                  ("رمضان", "Ramadan"), ("شوال", "Shawwal"), ("ذو القعدة", "Dhu al-Qi'dah"),
+                  ("ذو الحجة", "Dhu al-Hijjah")]))
+TOOL_BODIES["tools-hijri"]["fields"] = TOOL_BODIES["tools-hijri"]["fields"].replace("__MONTHS__", _HM)
+
+
+
 def build_tool_pages():
     made = []
     for t in NEW_TOOLS:
@@ -963,6 +1083,8 @@ def build_tool_pages():
                    b["prose_ar"], b["prose_en"],
                    html.escape(SITE + "/" + t["slug"] + ".html"),
                    html.escape(t["ar"]), html.escape(t["en"])))
+        if not b.get("prose_ar") and not b.get("prose_en"):
+            main = re.sub(r'\s*<div class="prose"[^>]*>\s*<p>.*?</p>\s*</div>', '', main, count=1, flags=re.S)
         if b.get("extra_field"):
             main = main.replace('</div>\n        <div class="tool-out">',
                                 b["extra_field"] + '\n        </div>\n        <div class="tool-out">', 1)
