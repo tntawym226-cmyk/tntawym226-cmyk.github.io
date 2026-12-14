@@ -241,6 +241,9 @@ def nav_for(page, counts=None, titles=None):
     art_links = "".join('<a href="/articles.html?cat=%s">%s <span class="cnt">%d</span></a>'
                         % (c, _bi(ar, en), counts.get(c, 0)) for c, ar, en in labels)
     total_articles = sum(counts.values()) if counts else 0
+    software_sub = ('<div class="nav-sub">'
+                    '<a href="/room/">%s</a>'
+                    '</div>' % _bi("صمّم أوضتك", "Design your room"))
     games_sub = ('<div class="nav-sub">'
                  '<a href="/games/football/">%s</a>'
                  '<a href="/games/candy/">%s</a>'
@@ -255,6 +258,7 @@ def nav_for(page, counts=None, titles=None):
             + item("/tools.html", "tools", "الأدوات", "Tools", "tools", len(TOOLS))
             + '<div class="nav-sub">' + cats + '</div>'
             + item("/software.html", "software", "البرامج", "Software", "software")
+            + software_sub
             + item("/articles.html", "articles", "المقالات", "Articles", "articles", total_articles or None)
             + '<div class="nav-sub">' + art_links + '</div>'
             + '</nav>')
@@ -319,6 +323,7 @@ def footer_html(articles=None):
              ("/felfel.html", "فلفل", "Felfel"),
              ("/software.html", "البرامج", "Software"),
              (ERP_URL, "TANTAWE ERP", "TANTAWE ERP"),
+             ("/room/", "صمّم أوضتك", "Design your room"),
              ("/invoice/", "الفاتورة", "Invoice"), ("/cv/", "السيرة الذاتية", "CV")]
     return ('<footer class="foot"><div class="wrap foot-inner">'
             '<span class="foot-name">' + mark_svg(20) + '<b>TANTAWE</b> · <span data-year>2026</span></span>'
@@ -543,6 +548,7 @@ SHELL_EXCLUDE = {"account.html"}
 SHELL_SUBPAGES = [
     # (file, the nav entry it belongs to)
     ("tools/files/index.html", "tools.html"),
+    ("room/index.html", "software.html"),
 ]
 
 
@@ -1155,6 +1161,7 @@ def build_sitemap(articles):
     # so they go in without a lastmod rather than with an invented one
     urls.append(("/shebin-game/", None, "0.7"))
     urls.append(("/tantawe-erp/", None, "0.7"))
+    urls.append(("/room/", "room/index.html", "0.8"))
     for t in TOOLS:
         urls.append((tool_href(t), tool_href(t).lstrip("/"), "0.6"))
     for p in PRODUCTS:

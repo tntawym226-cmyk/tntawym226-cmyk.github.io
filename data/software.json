@@ -3,6 +3,34 @@
   "note": "Software and side projects. Add an object to this list to add a card.",
   "software": [
     {
+      "id": "room-planner",
+      "url": "https://tantawe.pages.dev/room/",
+      "kind": {
+        "ar": "تصميم أوض",
+        "en": "Room design"
+      },
+      "title": {
+        "ar": "صمّم أوضتك",
+        "en": "Design your room"
+      },
+      "summary": {
+        "ar": "ارسم الأوضة بمقاساتها بالسنتيمتر، اسحب أثاث وحرّكه ولفّه، وشوفها من فوق بمقياس حقيقي — ومعاها كام متر سيراميك ودهان وستارة وكام يتكلفوا.",
+        "en": "Draw the room at its real size, drag furniture around, and see it from above at true scale, with the tiles, paint and curtain you need and what they cost."
+      },
+      "tags": {
+        "ar": [
+          "مخطط",
+          "أثاث",
+          "تكلفة"
+        ],
+        "en": [
+          "Plan",
+          "Furniture",
+          "Cost"
+        ]
+      }
+    },
+    {
       "id": "tantawe-erp",
       "url": "https://tntawym226-cmyk.github.io/tantawe-erp/?demo=1&v=20261207",
       "kind": {
