@@ -26,7 +26,6 @@
   /* اللي بيتزامن: بيانات الشغل بس. إعدادات الشكل واللغة بتفضل على الجهاز. */
   var SYNC = {
     "madar.center.v1":   { ar: "نظام إدارة الأعمال", en: "Business system" },
-    "nabd.clinic.v1":    { ar: "برنامج العيادة", en: "Clinic" },
     "tantawe_pos_v1":    { ar: "الكاشير", en: "Cashier" },
     "tantawe_pos_cfg_v1":{ ar: "إعدادات الكاشير", en: "Cashier settings" },
     "tantawe.invoice.v1":{ ar: "الفاتورة", en: "Invoice" },

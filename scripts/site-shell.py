@@ -348,8 +348,22 @@ def account_pass():
     return done
 
 
+# Pages whose own copy says nothing leaves the device, or that no server is
+# involved, must not load the analytics beacon. The beacon sends a pageview to
+# Cloudflare, so on those pages it would make the page lie.
+CF_BEACON_SKIP = {
+    "tools/files/index.html",   # "ملفاتك مش بتطلع من جهازك"
+    "tools-gpa.html",           # "مفيش حاجة بتتبعت لأي سيرفر"
+    "invoice/index.html",       # "مفيش رفع ولا سيرفر"
+}
+
+
 def beacon_pass():
-    """Put the Cloudflare beacon before </body> on every page. Idempotent."""
+    """Put the Cloudflare beacon before </body> on every page. Idempotent.
+
+    Pages in CF_BEACON_SKIP are cleaned instead: a beacon already there is
+    removed, so the promise and the page agree.
+    """
     done = 0
     for base, dirs, files in os.walk(ROOT):
         dirs[:] = [d for d in dirs if d not in (".git", "build", "scripts", "node_modules")]
@@ -358,6 +372,14 @@ def beacon_pass():
                 continue
             p = os.path.relpath(os.path.join(base, f), ROOT)
             s = read(p)
+            if p in CF_BEACON_SKIP:
+                if CF_BEACON_TOKEN in s:
+                    s = s.replace(CF_BEACON, "").replace("<!-- Cloudflare Web Analytics -->", "")
+                    s = re.sub(r"<!-- Cloudflare Web Analytics -->.*?<!-- End Cloudflare Web Analytics -->\n?",
+                               "", s, flags=re.S)
+                    write(p, s)
+                    done += 1
+                continue
             if CF_BEACON_TOKEN in s or "</body>" not in s:
                 continue
             write(p, s.replace("</body>", CF_BEACON + "</body>", 1))
