@@ -363,6 +363,7 @@ CF_BEACON_SKIP = {
     "tools/files/index.html",   # "ملفاتك مش بتطلع من جهازك"
     "tools-gpa.html",           # "مفيش حاجة بتتبعت لأي سيرفر"
     "invoice/index.html",       # "مفيش رفع ولا سيرفر"
+    "broiler/index.html",       # برنامج العنبر: البيانات على الجهاز ومفيش سيرفر
 }
 
 
