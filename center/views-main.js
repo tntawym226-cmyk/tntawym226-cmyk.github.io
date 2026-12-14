@@ -733,7 +733,6 @@ window.ACT = window.ACT || {};
         x.fromMonth <= month;
     })[0];
     if (dup) { UI.toast('الطالب مشترك في المجموعة دي بالفعل', { kind: 'bad' }); return; }
-    var fromName = groupOf(e.groupId) ? groupOf(e.groupId).name : '';
     // the old subscription ends the month before, so the moving month is billed once
     e.toMonth = C.mAdd(month, -1);
     st.enrollments.push({
@@ -741,7 +740,7 @@ window.ACT = window.ACT || {};
       fromMonth: month, toMonth: null, priceP: g.priceP, priceChanges: []
     });
     UI.closeModal();
-    window.App.commit('اتنقل من ' + fromName + ' لـ ' + g.name + ' من ' + C.mLabel(month));
+    window.App.commit('اتنقل لـ ' + g.name + ' من ' + C.mLabel(month));
   };
 
   window.ACT['enroll-stop'] = function (btn) {
