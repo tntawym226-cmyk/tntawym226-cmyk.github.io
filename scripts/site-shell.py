@@ -980,24 +980,58 @@ def load_articles():
                   key=lambda a: a["date"], reverse=True)
 
 
-def build_sitemap(articles):
+def _lastmod(path):
+    """The date this file really last changed.
+
+    Today if it has uncommitted changes (they go into the commit being built),
+    otherwise the date of the commit that last touched it. None when git cannot
+    answer, and then the URL carries no lastmod at all rather than a made-up one.
+    """
     import datetime
-    today = datetime.date.today().isoformat()
-    urls = [("/", today, "1.0"), ("/games.html", today, "0.9"), ("/software.html", today, "0.8"),
-            ("/articles.html", today, "0.8"), ("/tools.html", today, "0.9"),
+    import subprocess
+    if not os.path.exists(os.path.join(ROOT, path)):
+        return None
+    try:
+        dirty = subprocess.run(["git", "diff", "--quiet", "HEAD", "--", path],
+                               cwd=ROOT, capture_output=True).returncode
+        if dirty == 1:
+            return datetime.date.today().isoformat()
+        r = subprocess.run(["git", "log", "-1", "--format=%cs", "--", path],
+                           cwd=ROOT, capture_output=True, text=True)
+        return (r.stdout or "").strip() or None
+    except Exception:
+        return None
+
+
+def build_sitemap(articles):
+    urls = [("/", "index.html", "1.0"), ("/games.html", "games.html", "0.9"),
+            ("/software.html", "software.html", "0.8"), ("/articles.html", "articles.html", "0.8"),
+            ("/tools.html", "tools.html", "0.9"),
             ]
-    for extra in ("/games/candy/", "/games/football/", "/shebin-game/", "/tantawe-erp/", "/felfel.html"):
-        urls.append((extra, today, "0.7"))
+    for extra in ("/games/candy/", "/games/football/", "/felfel.html"):
+        urls.append((extra, extra.strip("/") + "/index.html" if extra.endswith("/") else extra.strip("/"), "0.7"))
+    # served from this domain but not from this repo: real URLs, unknown dates,
+    # so they go in without a lastmod rather than with an invented one
+    urls.append(("/shebin-game/", None, "0.7"))
+    urls.append(("/tantawe-erp/", None, "0.7"))
     for t in TOOLS:
-        urls.append((tool_href(t), today, "0.6"))
+        urls.append((tool_href(t), tool_href(t).lstrip("/"), "0.6"))
     for p in PRODUCTS:
-        urls.append((product_href(p), today, "0.8"))
-    urls += [("/" + page_name(a["id"]), a["date"], "0.7") for a in articles]
+        urls.append((product_href(p), product_href(p).lstrip("/"), "0.8"))
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    for path, lastmod, prio in urls:
-        out.append("  <url><loc>" + SITE + path + "</loc><lastmod>" + lastmod +
-                   "</lastmod><priority>" + prio + "</priority></url>")
+    for path, page, prio in urls:
+        lm = _lastmod(page) if page else None
+        body = "<loc>" + SITE + path + "</loc>"
+        if lm:
+            body += "<lastmod>" + lm + "</lastmod>"
+        out.append("  <url>" + body + "<priority>" + prio + "</priority></url>")
+    for a in articles:
+        lm = a.get("date")
+        body = "<loc>" + SITE + "/" + page_name(a["id"]) + "</loc>"
+        if lm:
+            body += "<lastmod>" + lm + "</lastmod>"
+        out.append("  <url>" + body + "<priority>0.7</priority></url>")
     out.append("</urlset>")
     write("sitemap.xml", "\n".join(out) + "\n")
     return len(urls)
