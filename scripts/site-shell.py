@@ -59,6 +59,7 @@ CATS = [
     ("money", "الفلوس والحساب", "Money and numbers"),
     ("study", "الدراسة والنصوص", "Study and text"),
     ("convert", "التحويلات", "Conversions"),
+    ("photos", "الصور", "Photos"),
     ("time", "الوقت والأمان", "Time and security"),
     ("transport", "المواصلات", "Transport"),
     ("health", "الصحة", "Health"),
@@ -148,6 +149,11 @@ TOOLS = [
      "ar": "حاسبة كتلة الجسم", "en": "BMI calculator",
      "d_ar": "كتلة الجسم والمدى الصحي لطولك، بالأرقام اللي بتتكتب في العيادة.",
      "d_en": "Body mass index and the healthy weight range for your height.", "new": True},
+    # ---- photos ------------------------------------------------------------
+    {"slug": "tools-photo", "cat": "photos", "path": "tools/photo/",
+     "ar": "صورة المستندات", "en": "Document photo",
+     "d_ar": "صورة شخصية بمقاس رسمي: باسبور مصر ٤×٦، شنغن ٣٥×٤٥، أمريكا ٢×٢، و٢×٣ و٣×٤. قص وخلفية بيضا، وتنزيل صورة أو ورقة A4 جاهزة للطباعة — كله في متصفحك.",
+     "d_en": "A portrait at an official size: Egypt passport 40×60, Schengen 35×45, US 2×2, and 20×30 / 30×40. Crop, white background, then a photo or a print-ready A4 sheet — all in your browser.", "new": True},
 ]
 
 def tool_href(t):
@@ -376,6 +382,7 @@ def account_pass():
 # Cloudflare, so on those pages it would make the page lie.
 CF_BEACON_SKIP = {
     "tools/files/index.html",   # "ملفاتك مش بتطلع من جهازك"
+    "tools/photo/index.html",   # «الصورة مش بتطلع من جهازك»
     "tools-gpa.html",           # "مفيش حاجة بتتبعت لأي سيرفر"
     "invoice/index.html",       # "مفيش رفع ولا سيرفر"
     "broiler/index.html",       # برنامج العنبر: البيانات على الجهاز ومفيش سيرفر
@@ -549,6 +556,7 @@ SHELL_SUBPAGES = [
     # (file, the nav entry it belongs to)
     ("tools/files/index.html", "tools.html"),
     ("room/index.html", "software.html"),
+    ("tools/photo/index.html", "tools.html"),
 ]
 
 
@@ -698,6 +706,7 @@ TOOL_ICON = {
     "tools-password": '<circle cx="8.6" cy="12" r="3.6"/><path d="M12.2 12H20M17.4 12v3M19.8 12v2.4"/>',
     "tools-fuel": '<path d="M4.8 20V6.5A2.5 2.5 0 0 1 7.3 4h3.4a2.5 2.5 0 0 1 2.5 2.5V20"/><path d="M3.5 20h11.5M7 9.5h4"/><path d="M13.6 8.6h2.1a2 2 0 0 1 2 2v5.9a1.7 1.7 0 0 0 3.4 0v-6.1l-2.2-2.3"/>',
     "tools-bmi": '<path d="M4 17.6a8 8 0 1 1 16 0"/><path d="M12 17.6l3.6-5.4"/><circle cx="12" cy="17.6" r="1.1" fill="currentColor" stroke="none"/>',
+    "tools-photo": '<rect x="3.6" y="4.4" width="16.8" height="15.2" rx="2.6"/><circle cx="12" cy="10.6" r="2.6"/><path d="M7.6 17.4c.8-2.2 2.4-3.3 4.4-3.3s3.6 1.1 4.4 3.3"/>',
 }
 
 PRODUCT_ICON = {
