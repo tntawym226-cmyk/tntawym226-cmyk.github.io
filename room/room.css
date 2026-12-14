@@ -479,6 +479,12 @@
   .rm-st b { font-size: .8rem; }
 }
 
+/* الشريط اللاصق على الموبايل: يفضل غامق زي حالته فوق بالظبط،
+   بدل ما يبقى ورقي فاتح والنص الأبيض يختفي (ده كان بيخلي الهيدر يبان مكسور). */
+@media (max-width: 899px) {
+  #head.is-stuck { background: #0E0E0E; box-shadow: 0 10px 26px -20px rgba(0,0,0,.8); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rm * { transition: none !important; }
 }
