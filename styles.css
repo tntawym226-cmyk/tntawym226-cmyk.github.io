@@ -629,7 +629,7 @@ html.reveal-all .reveal, html:not(.js) .reveal { opacity: 1 !important; transfor
     background: rgba(251,249,244,.94); border-bottom: 1px solid var(--line);
     -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   }
-  #head.is-stuck { background: rgba(251,249,244,.98); box-shadow: 0 8px 24px -22px rgba(16,20,24,.5); }
+  #head.is-stuck { background: #0E0E0E; box-shadow: 0 10px 26px -20px rgba(0,0,0,.8); }
   #head .head-brand { display: inline-flex; }
   #head .head-brand .brand-name { font-size: var(--fs-xs); }
   #head .head-sp { display: block; flex: 1; }
