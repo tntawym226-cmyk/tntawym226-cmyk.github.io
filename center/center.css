@@ -238,7 +238,7 @@ img,svg{ display:block; max-width:100%; }
 }
 .hero > *{ position:relative; }
 .hero-l{ font-size:var(--t-sm); opacity:.88; display:flex; align-items:center; gap:7px; }
-.hero-v{ font-family:var(--display); font-size:clamp(2rem,4.4vw,2.7rem); font-weight:700; line-height:1.15; margin-top:4px; letter-spacing:-.02em; }
+.hero-v{ font-family:var(--display); font-size:clamp(2rem,4.4vw,2.7rem); font-weight:700; line-height:1.15; margin-top:4px; letter-spacing:-.02em; white-space:nowrap; }
 .hero-v small{ font-size:.5em; font-weight:600; opacity:.85; margin-inline-start:8px; }
 .hero-h{ font-size:var(--t-sm); opacity:.9; margin-top:4px; }
 .hero-bar{ height:7px; border-radius:99px; background:rgba(255,255,255,.25); margin-top:16px; overflow:hidden; }
@@ -501,7 +501,7 @@ textarea.input{ height:auto; min-height:76px; padding:10px 12px; line-height:1.6
   .attend-row .st-seg{ flex:1 1 100%; }
   .st-seg button{ flex:1; }
   .stat-v{ font-size:1.15rem; }
-  .hero-v{ font-size:2rem; }
+  .hero-v{ font-size:clamp(1.55rem,7.6vw,2rem); }
   .t-name b{ max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:block; }
 }
 @media (prefers-reduced-motion:reduce){

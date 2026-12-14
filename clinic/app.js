@@ -382,6 +382,7 @@
       case 'lock': lockNow(); break;
       case 'wipe': wipe(); break;
       case 'forgot': forgot(); break;
+      case 'gate-restore': document.getElementById('gateRestoreFile').click(); break;
       case 'close': document.getElementById('modalHost').innerHTML = ''; break;
     }
   });
@@ -417,6 +418,7 @@
     else if (t.id === 'repDate' && C.isDate(t.value)) { App.ui.repDate = t.value; render(); }
     else if (t.id === 'repMonth' && C.isMonth(t.value)) { App.ui.repMonth = t.value; render(); }
     else if (t.id === 'restoreFile' && t.files && t.files[0]) restoreFile(t.files[0]);
+    else if (t.id === 'gateRestoreFile' && t.files && t.files[0]) restoreFile(t.files[0]);
   });
 
   /* ---------- forms ---------- */
@@ -536,7 +538,9 @@
         '<p style="font-size:var(--t-md);line-height:1.9;margin-top:10px">اللي ينفع: لو عندك نسخة احتياطية، ترجّعها من ملف. ' +
         'النسخة الاحتياطية بترجّع البيانات والكود مع بعض زي ما كانوا وقت التنزيل.</p>' +
         '<p style="font-size:var(--t-sm);color:var(--muted);line-height:1.9;margin-top:10px">ولو مفيش نسخة، البيانات اللي على الجهاز مش هتضيع، بس مش هتقدر تفتحها من غير الكود.</p>',
-      foot: '<button class="btn" type="button" data-act="close">تمام</button>'
+      foot: '<button class="btn" type="button" data-act="close">تمام</button>' +
+        '<span class="spacer"></span>' +
+        '<button class="btn primary" type="button" data-act="gate-restore">' + icon('up') + ' استرجع من ملف</button>'
     });
   }
 
@@ -583,6 +587,8 @@
     var s = App.S.settings;
     var name = 'nabd-' + (s.clinicName || 'clinic').replace(/[^\w\u0600-\u06FF]+/g, '-').slice(0, 24) +
       '-' + C.today() + '.json';
+    App.S.settings.lastBackupAt = new Date().toISOString();
+    save();
     UI.download(name, JSON.stringify(App.S, null, 1));
     UI.toast('اتنزلت النسخة الاحتياطية', { kind: 'ok' });
   }
