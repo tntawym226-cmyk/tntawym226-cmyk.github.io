@@ -173,7 +173,12 @@
       '<div><span>الهامش</span><b>' + (r.margin === null ? '—' : C.fmtNum(r.margin, 1) + '%') + '</b></div>' +
       '</div>' +
       '<div class="grid2"><div class="card"><div class="card-h"><h2>الحساب</h2></div>' + pnl + '</div>' +
-      '<div class="card"><div class="card-h"><h2>الفرزة</h2></div><p class="card-note">السماد اللي بيتباع آخر الدورة. سجله عشان يدخل في الإيراد.</p>' +
+      '<div class="card"><div class="card-h"><h2>الفرزة</h2></div>' +
+      '<div class="pnl">' +
+      '<div class="pnl-row"><span>مرات مسجلة</span><b>' + C.fmtInt((cy.sales || []).filter(function (x) { return x.kind === 'manure'; }).length) + '</b></div>' +
+      '<div class="pnl-row pnl-row--tot"><span>إجمالي الفرزة</span><b>' + C.fmtMoney(r.manure) + '</b></div>' +
+      '</div>' +
+      '<p class="card-note">السماد اللي بيتباع آخر الدورة. سجله عشان يدخل في الإيراد.</p>' +
       '<button class="btn btn--ghost" data-act="manure:add">' + U.icon('plus') + 'أضف فرزة</button></div></div>' +
       (rows.length ? table(['تاريخ', 'النوع', 'طيور', 'كجم', 'سعر الكيلو', 'المبلغ', 'ملاحظة', ''], rows)
         : U.empty('مفيش بيع مسجل', 'لما تبيع أول دفعة، سجلها هنا عشان الأرقام تبقى حقيقية.', 'سجّل بيعة', '#/sales'));
@@ -188,8 +193,8 @@
       var isCur = cy.id === core.S.cur;
       return [
         '<b>' + esc(cy.name) + '</b>' + (isCur ? ' <span class="pill pill--sm">الحالية</span>' : '') + (cy.closed ? '' : ' <span class="pill pill--sm pill--open">مفتوحة</span>'),
-        cy.start,
-        r.day + (cy.closed ? '' : '*'),        C.fmtInt(r.chicks),
+        '<span dir="ltr">' + C.fmtDate(cy.start) + '</span>',
+        '<span dir="ltr">' + r.day + (cy.closed ? '' : '*') + '</span>',        C.fmtInt(r.chicks),
         C.fmtNum(r.mortPct, 2) + '%',
         C.fmtNum(r.avgWeight, 3),
         r.fcr === null ? '—' : C.fmtNum(r.fcr, 3),
@@ -199,7 +204,8 @@
         '<span class="row-act">' +
         (isCur ? '' : '<button class="icon-btn" data-act="cycle:set" data-id="' + cy.id + '" aria-label="افتح">' + U.icon('back') + '</button>') +
         '<a class="icon-btn" href="#/report/' + cy.id + '" aria-label="تقرير">' + U.icon('print') + '</a>' +
-        (cy.closed ? '<button class="icon-btn" data-act="cycle:reopen" data-id="' + cy.id + '" aria-label="أعد الفتح">' + U.icon('unlock') + '</button>' : '') +
+        (cy.closed ? '<button class="icon-btn" data-act="cycle:reopen" data-id="' + cy.id + '" aria-label="أعد الفتح">' + U.icon('unlock') + '</button>'
+                   : '<button class="icon-btn" data-act="cycle:close" data-id="' + cy.id + '" aria-label="اقفل الدورة">' + U.icon('lock') + '</button>') +
         '<button class="icon-btn icon-btn--bad" data-act="cycle:del" data-id="' + cy.id + '" aria-label="مسح">' + U.icon('trash') + '</button>' +
         '</span>'
       ];
@@ -342,7 +348,7 @@
       '<span>' + esc(S.farm.owner || '') + (S.farm.place ? ' — ' + esc(S.farm.place) : '') + '</span></div>' +
       '<div class="rep-meta"><b>' + esc(cy.name) + '</b><span>بدأت ' + C.fmtDate(cy.start) + ' · يوم ' + r.day + '</span></div></div>' +
       '<table class="rep-kv"><tbody>' +
-      '<tr><td>عدد الكتاكيت</td><td>' + C.fmtInt(r.chicks) + '</td><td>الطيور الحية</td><td>' + C.fmtInt(r.liveBirds) + '</td></tr>' +      '<tr><td>النافق الكلي</td><td>' + C.fmtInt(r.deadTotal) + ' (' + C.fmtNum(r.mortPct, 2) + '%)</td><td>المسموح</td><td>' + C.fmtNum(r.mortTarget, 2) + '%</td></tr>' +
+      '<tr><td>عدد الكتاكيت</td><td>' + C.fmtInt(r.chicks) + '</td><td>الطيور الحية</td><td>' + C.fmtInt(r.liveBirds) + '</td></tr>' +      '<tr><td>النافق الكلي</td><td>' + C.fmtInt(r.deadTotal) + ' طير · ' + C.fmtNum(r.mortPct, 2) + '%</td><td>المسموح</td><td>' + C.fmtNum(r.mortTarget, 2) + '%</td></tr>' +
       '<tr><td>متوسط الوزن</td><td>' + C.fmtNum(r.avgWeight, 3) + ' كجم</td><td>المعيار</td><td>' + C.fmtNum(r.stdWeight, 3) + ' كجم</td></tr>' +
       '<tr><td>علف مستهلك</td><td>' + C.fmtInt(r.feed.total) + ' كجم</td><td>علف للطير</td><td>' + C.fmtNum(r.feedPerBird, 2) + ' كجم</td></tr>' +
       '<tr><td>التحويل FCR</td><td>' + (r.fcr === null ? '—' : C.fmtNum(r.fcr, 3)) + '</td><td>الكفاءة الأوروبي</td><td>' + (r.eef === null ? '—' : C.fmtNum(r.eef, 0)) + '</td></tr>' +

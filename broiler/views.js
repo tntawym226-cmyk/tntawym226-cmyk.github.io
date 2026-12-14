@@ -127,11 +127,19 @@
     var last = (cy.daily || []).slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).pop();
     var lastTxt = last ? ('آخر إدخال: يوم ' + C.dayNo(cy.start, last.date) + ' · ' + C.fmtInt(C.num(last.dead) + C.num(last.cull)) + ' نافق · ' + C.fmtInt(C.num(last.feed && last.feed.s) + C.num(last.feed && last.feed.g) + C.num(last.feed && last.feed.f)) + ' كجم علف') : 'مفيش إدخالات لسه';
 
-    return pageTitle(cy.name + (cy.house ? ' · ' + cy.house : ''), 'يوم ' + r.day + ' من ' + (cy.targetDays || 35) + ' · بدأت ' + C.fmtDate(cy.start), '') +
-      '<div class="quick">' +
-      '<button class="btn btn--primary btn--lg" data-act="daily:quick">' + U.icon('plus') + (hasToday ? 'عدّل إدخال النهارده' : 'سجّل النهارده') + '</button>' +
-      '<span class="quick-note">' + esc(lastTxt) + '</span>' +
-      '</div>' +
+    var headAct = cy.closed
+      ? '<button class="btn btn--ghost btn--sm" data-act="cycle:reopen" data-id="' + cy.id + '">' + U.icon('unlock') + 'أعد فتح الدورة</button>'
+      : '<button class="btn btn--ghost btn--sm" data-act="cycle:close">' + U.icon('lock') + 'اقفل الدورة</button>';
+
+    return pageTitle(cy.name + (cy.house ? ' · ' + cy.house : ''),
+      (cy.closed ? 'مقفولة على يوم ' + r.day + ' · بدأت ' : 'يوم ' + r.day + ' من ' + (cy.targetDays || 35) + ' · بدأت ') + C.fmtDate(cy.start),
+      headAct) +
+      (cy.closed
+        ? '<div class="quick quick--closed"><span class="quick-note">الدورة مقفولة، والأرقام مثبتة على يوم ' + r.day + '. لو رجعت تسجل، افتحها تاني.</span></div>'
+        : '<div class="quick">' +
+          '<button class="btn btn--primary btn--lg" data-act="daily:quick">' + U.icon('plus') + (hasToday ? 'عدّل إدخال النهارده' : 'سجّل النهارده') + '</button>' +
+          '<span class="quick-note">' + esc(lastTxt) + '</span>' +
+          '</div>') +
       '<div class="kpis">' + kpis + '</div>' +
       alerts +
       '<div class="grid2">' +
@@ -183,9 +191,31 @@
       '<div><span>مياه</span><b>' + C.fmtInt(r.water) + ' لتر</b></div>' +
       '</div>';
 
+    /* على الموبايل الجدول بيتحول لكروت طويلة (١٠ سطور لليوم)، فبنعرض سطرين مختصرين
+       لكل يوم، والتفاصيل الكاملة تفضل على الشاشة الكبيرة. */
+    var compact = (cy.daily || []).slice().sort(function (a, b) { return a.date > b.date ? -1 : 1; }).map(function (e) {
+      var d = C.dayNo(cy.start, e.date), f = e.feed || {};
+      var ft = C.num(f.s) + C.num(f.g) + C.num(f.f), dd = C.num(e.dead) + C.num(e.cull);
+      var bits = [];
+      if (ft) bits.push(C.fmtInt(ft) + ' كجم علف');
+      if (dd) bits.push(C.fmtInt(dd) + ' نافق');
+      if (C.num(e.water)) bits.push(C.fmtInt(C.num(e.water)) + ' لتر مياه');
+      if (C.num(e.temp)) bits.push(C.fmtNum(C.num(e.temp), 1) + '°');
+      return '<div class="day-row">' +
+        '<div class="day-top"><b>يوم ' + d + '</b><span class="day-date" dir="ltr">' + C.fmtDate(e.date) + '</span></div>' +
+        '<div class="day-bits">' + (bits.length ? esc(bits.join(' · ')) : '<span class="muted">مفيش أرقام</span>') + '</div>' +
+        (e.note ? '<div class="day-note">' + esc(e.note) + '</div>' : '') +
+        '<div class="day-act">' +
+        '<button class="icon-btn" data-act="daily:edit" data-id="' + e.id + '" aria-label="تعديل">' + U.icon('edit') + '</button>' +
+        '<button class="icon-btn icon-btn--bad" data-act="daily:del" data-id="' + e.id + '" aria-label="مسح">' + U.icon('trash') + '</button>' +
+        '</div></div>';
+    }).join('');
+
     return pageTitle('اليوميات', 'كل يوم سطر: نافق وعلف ومياه وحرارة', '<button class="btn btn--primary" data-act="daily:add">' + U.icon('plus') + 'إدخال</button>') +
       totals +
-      (rows.length ? table(['يوم', 'تاريخ', 'نافق', 'بادي', 'نامي', 'ناهي', 'علف كلي', 'مياه', 'حرارة', 'ملاحظات', ''], rows)
+      (rows.length
+        ? '<div class="log-t">' + table(['يوم', 'تاريخ', 'نافق', 'بادي', 'نامي', 'ناهي', 'علف كلي', 'مياه', 'حرارة', 'ملاحظات', ''], rows) + '</div>' +
+          '<div class="log-m">' + compact + '</div>'
         : U.empty('مفيش إدخالات', 'أول إدخال هو نافق اليوم الأول وعلفه.', 'سجّل النهارده', '#/'));
   }
 
@@ -226,9 +256,15 @@
       ], xMin: 1, xMax: Math.max(r.day, 1), dec: 1, height: 220
     });
 
-    var nextW = (cy.weights || []).length ? C.addDays(cy.weights[cy.weights.length - 1].date, 7) : C.addDays(cy.start, 6);
+    var wSorted = (cy.weights || []).slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+    var nextW = wSorted.length ? C.addDays(wSorted[wSorted.length - 1].date, 7) : C.addDays(cy.start, 6);
+    var nextDay = C.dayNo(cy.start, nextW);
+    var targetDays = cy.targetDays || core.S.std.saleAge || 35;
+    var nextTxt = nextDay > targetDays
+      ? 'الوزنة اللي بعدها بعد نهاية الدورة (يوم ' + targetDays + ') — مفيش وزنة جاية.'
+      : 'الوزنة الجاية: ' + C.fmtDate(nextW) + ' (يوم ' + nextDay + ').';
     return pageTitle('الأوزان', 'وزنة كل أسبوع: ٥٠ طير من أماكن مختلفة في العنبر', '<button class="btn btn--primary" data-act="w:add">' + U.icon('plus') + 'وزنة</button>') +
-      '<div class="card">' + chart + '<p class="card-note">الوزنة الجاية: ' + C.fmtDate(nextW) + ' (يوم ' + C.dayNo(cy.start, nextW) + ').</p></div>' +
+      '<div class="card">' + chart + '<p class="card-note">' + nextTxt + '</p></div>' +
       (rows.length ? table(['يوم', 'تاريخ', 'عدد', 'وزن كلي', 'متوسط', 'المعيار', 'الفرق', ''], rows)
         : U.empty('مفيش وزنات', 'أول وزنة يوم ٧. وزن ٥٠ طير واكتب الوزن الكلي.', 'سجّل وزنة', '#/'));
   }

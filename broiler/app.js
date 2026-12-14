@@ -85,7 +85,7 @@
       '</a>' +
       (r ? '<div class="top-day"><b>يوم ' + r.day + '</b><span>من ' + (cy.targetDays || 35) + '</span></div>' : '') +
       '<div class="top-a">' +
-      (cy ? '<button class="btn btn--primary btn--sm" data-act="daily:quick">' + U.icon('plus') + '<span class="hide-xs">سجّل</span></button>' : '') +
+      (cy && !cy.closed ? '<button class="btn btn--primary btn--sm" data-act="daily:quick">' + U.icon('plus') + '<span class="hide-xs">سجّل</span></button>' : '') +
       '<a class="icon-btn" href="#/settings" aria-label="الإعدادات">' + U.icon('gear') + '</a>' +
       '</div>' +
       '</header>';

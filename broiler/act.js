@@ -53,11 +53,12 @@
       U.row(U.field({ label: 'حرارة العنبر (اختياري)', name: 'temp', type: 'number', inputmode: 'decimal', step: '0.5', value: e.temp !== undefined ? e.temp : '' }) +
         U.field({ label: 'ملاحظة (اختياري)', name: 'note', type: 'text', value: e.note || '', placeholder: 'تحصين، تغيير علف...' })) +
       '<div class="form-err" hidden></div>' +
+      '<p class="dup-note" hidden>اليوم ده متسجل قبل كده. الأرقام اللي فوق هي المسجلة، والحفظ هيستبدلها.</p>' +
       '<p class="card-note">المرحلة الحالية: <b>' + C.phaseName(ph) + '</b> — الأيام ' +
       (ph === 's' ? '١–' + S().std.phaseEnd.starter : (ph === 'g' ? (S().std.phaseEnd.starter + 1) + '–' + S().std.phaseEnd.grower : (S().std.phaseEnd.grower + 1) + '–البيع')) + '.</p>' +
       '</form>';
 
-    U.sheet({
+    var sh = U.sheet({
       title: entry ? 'تعديل إدخال يوم ' + C.dayNo(cy.start, entry.date) : 'إدخال يوم ' + r.day,
       sub: cy.name, html: html, ok: 'حفظ',
       onOk: function (wrap) {
@@ -68,10 +69,18 @@
         if (d > C.dayNo(cy.start, C.todayISO())) return fail(form, 'التاريخ بعد النهارده.');
         var dead = C.num(v.dead), cull = C.num(v.cull);
         if (dead < 0 || cull < 0) return fail(form, 'الأرقام مش ممكن تكون سالبة.');
-        var total = dead + cull + (cur().daily || []).reduce(function (s, x) {
-          return s + (entry && x.id === entry.id ? 0 : (x.date === v.date ? C.num(x.dead) + C.num(x.cull) : 0));
+        var dup = (cur().daily || []).filter(function (x) { return x.date === v.date && (!entry || x.id !== entry.id); })[0];
+        if (dup && entry) return fail(form, 'فيه إدخال تاني في اليوم ده. عدّله هو، أو امسحه الأول.');
+        /* النافق التراكمي + المباع ما يعديش عدد الكتاكيت، مش نافق اليوم لوحده */
+        var others = (cur().daily || []).reduce(function (sum, x) {
+          if (x.date === v.date) return sum;
+          if (entry && x.id === entry.id) return sum;
+          return sum + C.num(x.dead) + C.num(x.cull);
         }, 0);
-        if (total > C.num(cur().chicks)) return fail(form, 'النافق أكبر من عدد الكتاكيت.');
+        var soldNow = core.compute(cur()).soldBirds;
+        if (others + dead + cull + soldNow > C.num(cur().chicks)) {
+          return fail(form, 'النافق كلي مع المباع أكبر من عدد الكتاكيت (' + C.fmtInt(C.num(cur().chicks)) + '). راجع الأرقام.');
+        }
         var rec = {
           id: entry ? entry.id : core.uid('d'),
           date: v.date,
@@ -93,6 +102,20 @@
         }
         after('تم الحفظ');
       }
+    });
+
+    /* لو التاريخ اللي اختاره متسجل قبل كده، بنجيب أرقامه بدل ما الحفظ يكتب فوقها أصفار */
+    var dateEl = sh.el.querySelector('[name="date"]');
+    if (dateEl) dateEl.addEventListener('change', function () {
+      var ex = (cur().daily || []).filter(function (x) { return x.date === dateEl.value && (!entry || x.id !== entry.id); })[0];
+      var note = sh.el.querySelector('.dup-note');
+      if (!ex) { if (note) note.hidden = true; return; }
+      var f2 = ex.feed || {};
+      var set = function (n, val) { var i = sh.el.querySelector('[name="' + n + '"]'); if (i) i.value = val; };
+      set('dead', ex.dead || 0); set('cull', ex.cull || 0);
+      set('water', ex.water || ''); set('fs', f2.s || ''); set('fg', f2.g || ''); set('ff', f2.f || '');
+      set('temp', ex.temp || ''); set('note', ex.note || '');
+      if (note) note.hidden = false;
     });
   }
 
@@ -391,8 +414,8 @@
     });
   }
 
-  function cycleClose() {
-    var cy = cur();
+  function cycleClose(id) {
+    var cy = id ? core.cycleById(id) : cur();
     if (!cy) return;
     var r = core.compute(cy);
     var msg = 'هتقفل الدورة على يوم ' + r.day + '، وكل الأرقام بتتثبت.';

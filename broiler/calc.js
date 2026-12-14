@@ -53,7 +53,8 @@
       out = s.charAt(i) + out;
       if (++c % 3 === 0 && i > 0) out = ',' + out;
     }
-    return (n < 0 ? '-' : '') + out;
+    /* LRM قبل السالب: من غيرها علامة السالب بتقفز لناحية الشمال في النص العربي */
+    return (n < 0 ? '\u200e-' : '') + out;
   }
   function fmtNum(v, dp) {
     if (v === null || v === undefined || !isFinite(v)) return '—';
@@ -62,7 +63,7 @@
     var parts = f.split('.');
     var s = fmtInt(+parts[0]);
     if (d > 0 && parts[1]) s += '.' + parts[1];
-    return (v < 0 && +f !== 0 ? '-' : '') + s;
+    return (v < 0 && +f !== 0 ? '\u200e-' : '') + s;
   }
   function fmtDate(iso) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
@@ -320,10 +321,11 @@
     var fcrVsStd = (fcr && stdFcr) ? (fcr / stdFcr - 1) * 100 : null;
     var mortVsTarget = mortPct - mortTarget(std, day);
 
-    /* توقع البيع */
+    /* توقع البيع — هدف الدورة اللي المستخدم كتبه هو اللي بيمشي، مش الافتراضي */
+    var target = num(cy.targetDays) || num(std.saleAge) || 35;
     var proj = null;
     if (!cy.closed && chicks > 0 && day >= 1) {
-      var end = stdRow(std, num(std.saleAge) || 35);
+      var end = stdRow(std, target);
       var wRatio = lastW && stdNow.w > 0 ? liveAvgW / (stdNow.w / 1000) : 1;
       var projWeight = (end.w / 1000) * wRatio;
       var fpNow = feedPerBird || 0;
@@ -336,8 +338,8 @@
       var projRevenue = revBirds + manure + liveBirds * projWeight * num(std.salePrice);
       var projCost = totalCost + addFeedCost;
       proj = {
-        day: num(std.saleAge) || 35,
-        daysLeft: Math.max(0, (num(std.saleAge) || 35) - day),
+        day: target,
+        daysLeft: Math.max(0, target - day),
         weight: projWeight,
         feedPerBird: projFeedPerBird,
         addFeedKg: addFeed,
@@ -369,7 +371,7 @@
     }
 
     var result = {
-      day: day, rawDay: rawDay, closed: !!cy.closed,
+      day: day, rawDay: rawDay, closed: !!cy.closed, target: target,
       chicks: chicks,
       dead: dead, cull: cull, deadTotal: dead + cull,
       soldBirds: soldBirds, liveBirds: liveBirds,
@@ -474,7 +476,7 @@
     }
 
     /* البيع */
-    var saleAge = num(std.saleAge) || 35;
+    var saleAge = c.target || num(std.saleAge) || 35;
     if (c.day >= saleAge) {
       out.push({ k: 'sale', level: 'warn', title: 'العمر وصل للبيع', body: 'يوم ' + c.day + ' والهدف ' + saleAge + ' يوم. الوزن ' + fmtNum(c.avgWeight, 3) + ' كجم.' });
     } else if (c.liveAvgWeight && c.liveAvgWeight >= num(std.saleWeight)) {
