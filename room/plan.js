@@ -518,17 +518,23 @@
 
     // الاسم أفقي دايمًا، في نص القطعة، وبخلفية فاتحة تخلّيه مقروء
     var label = it.name || "";
-    if (label && W > 54 && D > 26) {
+    if (label && W > 46 && D > 22) {
       ctx.save();
-      ctx.font = "600 " + Math.min(12, Math.max(9, D * 0.15)) + "px Cairo, system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      var maxW = W - 12;
-      var txt = label;
-      if (ctx.measureText(txt).width > maxW) {
-        while (txt.length > 2 && ctx.measureText(txt + "\u2026").width > maxW) txt = txt.slice(0, -1);
-        txt += "\u2026";
+      var size = Math.min(12, Math.max(9, D * 0.15));
+      var maxW = W - 8;
+      ctx.font = "600 " + size + "px Cairo, system-ui, sans-serif";
+      if (ctx.measureText(label).width > maxW) {
+        // خط أصغر، ولو لسه مش داخل، الاسم بيتشال بدل ما يتقص
+        size = 8;
+        ctx.font = "600 " + size + "px Cairo, system-ui, sans-serif";
+        if (ctx.measureText(label).width > maxW) {
+          ctx.restore();
+          return;
+        }
       }
+      var txt = label;
       var ty = cy + Math.min(D / 2 - 10, Math.max(-D / 2 + 10, 0));
       ctx.lineWidth = 3.5;
       ctx.strokeStyle = "rgba(255,255,255,.92)";
