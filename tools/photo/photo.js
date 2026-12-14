@@ -100,8 +100,8 @@
       for (var i = 0; i < arr.length; i += 3) { var d = arr[i] - m; t += d * d; }
       return Math.sqrt(t / (arr.length / 3));
     }
-    var sd = (spread(rs, R) + spread(gs, G) + spread(bs, B)) / 3;
-    if (sd > 24) { st.maskSkip = true; return null; }
+    var sd = Math.max(spread(rs, R), spread(gs, G), spread(bs, B));
+    if (sd > 12) { st.maskSkip = true; return null; }
     st.maskSkip = false;
 
     var mask = new Uint8Array(w * h);        // 1 = خلفية
@@ -148,10 +148,51 @@
       }
     }
 
+    // تنضيف الحواف: قشر ثم تمديد ببكسل واحد، فالأصابع الرفيعة بتختفي
+    function morph(srcArr, erode) {
+      var tmp = new Uint8Array(w * h), out = new Uint8Array(w * h), x, y, k, v;
+      for (y = 0; y < h; y++) {
+        for (x = 0; x < w; x++) {
+          v = erode ? 1 : 0;
+          for (k = -1; k <= 1; k++) {
+            var xx2 = x + k; if (xx2 < 0 || xx2 >= w) continue;
+            var s0 = srcArr[y * w + xx2];
+            if (erode) { if (!s0) { v = 0; break; } } else if (s0) { v = 1; break; }
+          }
+          tmp[y * w + x] = v;
+        }
+      }
+      for (x = 0; x < w; x++) {
+        for (y = 0; y < h; y++) {
+          v = erode ? 1 : 0;
+          for (k = -1; k <= 1; k++) {
+            var yy2 = y + k; if (yy2 < 0 || yy2 >= h) continue;
+            var s1 = tmp[yy2 * w + x];
+            if (erode) { if (!s1) { v = 0; break; } } else if (s1) { v = 1; break; }
+          }
+          out[y * w + x] = v;
+        }
+      }
+      return out;
+    }
+    mask = morph(morph(mask, true), false);
+
+    // نقط جوه الخلفية ما اتقفلتش: نوصّل من بره ونقفل اللي مش متوصل
+    var outside = new Uint8Array(w * h), oq = new Int32Array(w * h), oh = 0, ot = 0;
+    function opush(i) { if (!mask[i] && !outside[i]) { outside[i] = 1; oq[ot++] = i; } }
+    for (var ox = 0; ox < w; ox++) { opush(ox); opush((h - 1) * w + ox); }
+    for (var oy = 0; oy < h; oy++) { opush(oy * w); opush(oy * w + w - 1); }
+    while (oh < ot) {
+      var oi = oq[oh++], oix = oi % w, oiy = (oi / w) | 0;
+      var onb = [oiy > 0 ? oi - w : -1, oiy < h - 1 ? oi + w : -1, oix > 0 ? oi - 1 : -1, oix < w - 1 ? oi + 1 : -1];
+      for (var ok = 0; ok < 4; ok++) { var oj = onb[ok]; if (oj >= 0 && !mask[oj] && !outside[oj]) opush(oj); }
+    }
+    for (var oi2 = 0; oi2 < mask.length; oi2++) if (!mask[oi2] && !outside[oi2]) mask[oi2] = 1;
+
     // لو الحساسية عالية لدرجة إنها مسحت أغلب الصورة، منلمسش حاجة
     var hit = 0;
     for (var m0 = 0; m0 < mask.length; m0++) hit += mask[m0];
-    if (hit > mask.length * 0.9) { return null; }
+    if (hit > mask.length * 0.9 || hit < mask.length * 0.05) { return null; }
 
     // تنعيم الحرف: بلور صندوقي مرتين على الخريطة
     var soft = new Float32Array(w * h);
@@ -311,7 +352,8 @@
       st.ppm = headPx / p.head;
       var ch = st.ppm * p.h;
       st.cx = st.headCx;
-      st.cy = (st.headTop - p.top * st.ppm) + ch / 2;
+      // هامش أمان فوق الراس: الكشف بيقرب، والزيادة دي بتمنع قص أول الشعر
+      st.cy = (st.headTop - (p.top + 1.5) * st.ppm) + ch / 2;
     } else {
       // مفيش كشف: نغطّي الصورة كلها ونرفعها لفوق شوية، والمستخدم يظبّط
       st.ppm = Math.max(W / p.w, H / p.h);
