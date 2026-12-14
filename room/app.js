@@ -149,14 +149,35 @@
   }
 
   /* ---------------- الأثاث ---------------- */
+  function hits(x, y, w, d) {
+    return state.items.some(function (it) {
+      var e = RoomCalc.itemExtent(it);
+      return Math.abs(x - it.x) < (w + e.w) / 2 - 0.01 &&
+             Math.abs(y - it.y) < (d + e.d) / 2 - 0.01;
+    });
+  }
+
+  /* أول مكان فاضي في الأوضة، عشان القطع ما تنزلش فوق بعضها. */
+  function freeSpot(w, d) {
+    var W = state.room.w, L = state.room.l;
+    var step = 10;
+    for (var y = d / 2; y <= L - d / 2 + 0.01; y += step) {
+      for (var x = w / 2; x <= W - w / 2 + 0.01; x += step) {
+        if (!hits(x, y, w, d)) return { x: x, y: y };
+      }
+    }
+    return { x: W / 2, y: L / 2 };
+  }
+
   function addItem(ty) {
     var c = byType[ty];
     if (!c) return;
-    var w = Math.min(c.w, state.room.w - 20);
-    var d = Math.min(c.d, state.room.l - 20);
+    var w = Math.min(c.w, Math.max(20, state.room.w - 10));
+    var d = Math.min(c.d, Math.max(20, state.room.l - 10));
+    var spot = freeSpot(w, d);
     var it = {
       id: "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
-      t: ty, x: state.room.w / 2, y: state.room.l / 2, rot: 0, w: w, d: d
+      t: ty, x: spot.x, y: spot.y, rot: 0, w: w, d: d
     };
     state.items.push(it);
     plan.select(it.id);
