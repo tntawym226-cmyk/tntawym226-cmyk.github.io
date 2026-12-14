@@ -1,7 +1,251 @@
 {
  "version": 1,
- "note": "أخبار ورياضة وعالمي - محدَّث 13 ديسمبر 2026 / News, sport and world, updated 13 December 2026",
+ "note": "أخبار ورياضة وعالمي - محدَّث 14 ديسمبر 2026 / News, sport and world, updated 14 December 2026",
  "articles": [
+  {
+   "id": "kane-sports-personality",
+   "category": "sport",
+   "date": "2026-12-14",
+   "title": {
+    "ar": "هاري كين يفوز بجائزة شخصية العام الرياضية في بريطانيا 2026",
+    "en": "Harry Kane wins BBC Sports Personality of the Year 2026"
+   },
+   "summary": {
+    "ar": "كابتن إنجلترا هاري كين خد جائزة شخصية العام الرياضية في بريطانيا بعد سنة كسب فيها الكرة الذهبية ووصل مع منتخبه لنص نهائي كأس العالم.",
+    "en": "England captain Harry Kane has been named BBC Sports Personality of the Year 2026 after winning the Ballon d'Or and leading England to a World Cup semi-final."
+   },
+   "body": {
+    "ar": [
+     "هاري كين، كابتن منتخب إنجلترا ولاعب بايرن ميونخ، خد جائزة شخصية العام الرياضية في بريطانيا (BBC Sports Personality of the Year) لعام 2026.",
+     "كين عنده 33 سنة، وبقى خامس إنجليزي في التاريخ يكسب الكرة الذهبية لما اتوج أفضل لاعب في العالم في أكتوبر، بعد ستانلي ماثيوز (1956) وبوبي تشارلتون (1966) وكيفن كيجان (1978 و1979) ومايكل أوين (2001).",
+     "مع منتخب إنجلترا وصل للمركز التالت في كأس العالم الصيف اللي فات وسجل 6 أهداف، والمنتخب وصل لنص النهائي في أمريكا. وفي نوفمبر سجل في الفوز على كرواتيا وإسبانيا، وساعد إنجلترا تتصدر مجموعتها في دوري الأمم، وبقى أكثر لاعب مشاركة في تاريخ المنتخب.",
+     "الوصيف في تصويت الجمهور كانت أيمي هانت لاعبة ألعاب القوى، والتالت متسابق الـskeleton مات ويستون.",
+     "كين استلم الجائزة عبر فيديو من ميونخ وقال: «شكرًا جدًا. الأولاد معايا هنا بيحتفلوا»."
+    ],
+    "en": [
+     "England captain Harry Kane has been named BBC Sports Personality of the Year 2026.",
+     "The 33-year-old Bayern Munich striker became only the fifth Englishman to win the Ballon d'Or when he was crowned the world's best player in October, following Stanley Matthews (1956), Bobby Charlton (1966), Kevin Keegan (1978 and 1979) and Michael Owen (2001).",
+     "He led England to third place at the World Cup in the summer, scoring six goals as the side reached the semi-finals in the United States. He also scored in wins against Croatia and Spain in November to help England top their Nations League group, becoming the men's team's all-time leading appearance-maker.",
+     "Athlete Amy Hunt was runner-up in the public vote, with skeleton racer Matt Weston third.",
+     "\"Thank you so much,\" Kane said as he accepted the award via videolink from Munich. \"I have got the kids here celebrating.\""
+    ]
+   }
+  },
+  {
+   "id": "real-madrid-osasuna",
+   "category": "sport",
+   "date": "2026-12-14",
+   "title": {
+    "ar": "ريال مدريد يكسب أوساسونا 5-0 وبرناردو سيلفا يسجل أول هدف ليه في الليجا",
+    "en": "Real Madrid beat Osasuna 5-0 as Bernardo Silva scores his first La Liga goal"
+   },
+   "summary": {
+    "ar": "ريال مدريد كسب أوساسونا 5-0 في البرنابيو، والمباراة شهدت أول هدف لبرناردو سيلفا في الدوري الإسباني.",
+    "en": "Real Madrid beat Osasuna 5-0 at the Bernabeu, a game that brought Bernardo Silva his first La Liga goal."
+   },
+   "body": {
+    "ar": [
+     "ريال مدريد كسب أوساسونا 5-0 في البرنابيو يوم الأحد، في مباراة كان فيها برناردو سيلفا ضمن التشكيل الأساسي.",
+     "برناردو سيلفا سجل أول هدف ليه في الدوري الإسباني، بحسب عنوان التقرير الرسمي للمباراة على موقع بي بي سي سبورت.",
+     "كارلوس إسبي سجل هدف لريال مدريد من جوه منطقة الجزاء بالقدم اليمنى في الزاوية اليسرى، والهدف اتحسب بعد مراجعة الـVAR.",
+     "ريال مدريد كان تاني الجدول بـ40 نقطة قبل المباراة، وأوساسونا كان في المركز الـ12 بـ19 نقطة.",
+     "المباراة كانت في نفس الجولة اللي برشلونة المتصدر لعب فيها، وهو كان كسب 16 من 17 مباراة."
+    ],
+    "en": [
+     "Real Madrid beat Osasuna 5-0 at the Bernabeu on Sunday, with Bernardo Silva in the starting side.",
+     "Silva scored his first La Liga goal, as the match report on BBC Sport records.",
+     "Carlos Espi scored one of Madrid's goals from the centre of the box with a right-footed shot into the bottom left corner, awarded after a VAR review.",
+     "Madrid went into the game second in the table on 40 points, with Osasuna 12th on 19.",
+     "The match came in the same round in which Barcelona, the leaders, had won 16 of their 17 games."
+    ]
+   }
+  },
+  {
+   "id": "bayern-first-defeat-hoffenhaim",
+   "category": "sport",
+   "date": "2026-12-14",
+   "title": {
+    "ar": "بايرن يخسر أول مباراة ليه في الدوري الألماني الموسم ده أمام هوفنهايم",
+    "en": "Bayern suffer their first Bundesliga defeat of the season at Hoffenheim"
+   },
+   "summary": {
+    "ar": "هوفنهايم كسب بايرن بهدفين لأدام هولوزيك مقابل هدف لناثانيال براون، وبايرن بقى متأخر 4 نقاط عن دورتموند.",
+    "en": "Hoffenheim beat an injury-hit Bayern with two Adam Hlozek goals to one from Nathaniel Brown, leaving Bayern four points behind Dortmund."
+   },
+   "body": {
+    "ar": [
+     "بايرن ميونخ خسر أول مباراة ليه في الدوري الألماني الموسم ده، بعد ما هوفنهايم كسب بهدفين سجلهم أدام هولوزيك مقابل هدف لناثانيال براون.",
+     "هولوزيك سجل الأول من ركلة جزاء بعد ما لويس دياز (لاعب ليفربول السابق) عرقل فلاديمير كوفال (ظهير وست هام السابق) جوه المنطقة.",
+     "براون عادل النتيجة لبايرن بعد 10 دقايق لما سدد بالشمال في الزاوية العليا بعد تبادل كرة مع لينارت كارل.",
+     "بايرن ما كانش مستقر، ونجا لما الحارس سفين أولريش طلع ركلة جزاء نفذها فيسنيك أسلاني بطريقة الـ«بانينكا» فوق العارضة، بعد ما ألكسندر بافلوفيتش عرقل هولوزيك.",
+     "هوفنهايم رجعوا متقدمين في نص الشوط التاني بهدف تاني لهولوزيك من تسديدة منخفضة بعد تبادل كرات منظم، وبايرن اللي كان بدون المصابين هاري كين ومايكل أوليس وجمال موسيالا ما قدرش يهدد دفاع هوفنهايم كتير.",
+     "الخسارة جم بعد خسارة 5-3 قدام سلافيا براج في دوري أبطال أوروبا في نص الأسبوع، وبايرن بقى متأخر 4 نقاط عن المتصدر بوروسيا دورتموند."
+    ],
+    "en": [
+     "Bayern Munich lost their first Bundesliga match of the season as Adam Hlozek scored twice in a Hoffenheim win, with Nathaniel Brown scoring for Bayern.",
+     "Hlozek put Hoffenheim ahead from the penalty spot after former Liverpool forward Luis Diaz brought down ex-West Ham defender Vladimir Coufal in the box.",
+     "Brown levelled 10 minutes later, firing a left-footed effort into the top corner after a one-two with Lennart Karl.",
+     "Bayern never looked steady and were fortunate when goalkeeper Sven Ulreich tipped Fisnik Asllani's attempted panenka over the bar after Aleksandar Pavlovic fouled Hlozek.",
+     "Hoffenheim regained the lead midway through the second half when Hlozek drilled a low effort into the bottom corner after a passing move. Bayern, without the injured Harry Kane, Michael Olise and Jamal Musiala, struggled to trouble the home defence.",
+     "The defeat followed a 5-3 loss to Slavia Prague in the Champions League in midweek and leaves Bayern four points behind leaders Borussia Dortmund."
+    ]
+   }
+  },
+  {
+   "id": "chawinga-womens-footballer",
+   "category": "sport",
+   "date": "2026-12-14",
+   "title": {
+    "ar": "تيموا تشاوينجا تفوز بجائزة أفضل لاعبة كرة قدم في العالم من بي بي سي",
+    "en": "Temwa Chawinga voted BBC Women's Footballer of the Year"
+   },
+   "summary": {
+    "ar": "مهاجمة مالاوي وكانساس سيتي كورنت خدت جائزة أفضل لاعبة في العالم من الخدمة العالمية لبي بي سي بعد سنة كسبت فيها دوري أمريكا وسجلت 12 هدف.",
+    "en": "Malawi and Kansas City Current forward Temwa Chawinga has won the BBC World Service Women's Footballer of the Year award."
+   },
+   "body": {
+    "ar": [
+     "تيموا تشاوينجا، مهاجمة كانساس سيتي كورنت ومنتخب مالاوي، فازت بجائزة أفضل لاعبة كرة قدم في العالم من الخدمة العالمية لهيئة الإذاعة البريطانية (بي بي سي) لعام 2026.",
+     "اللاعبة عندها 28 سنة، وكانت أساسية في فوز كانساس سيتي بأول لقب في دوري NWSL الأمريكي في نوفمبر، وسجلت 12 هدف في الدوري في موسم 2026.",
+     "في موسم 2025 سجلت 15 هدف وبقت أول لاعبة تاخد جائزة أفضل لاعبة في الدوري (MVP) مرتين ورا بعض، وخدت الحذاء الذهبي للسنة التانية على التوالي.",
+     "مع مالاوي سجلت 5 أهداف في كأس أمم أفريقيا للسيدات وساعدت المنتخب يوصل للنهائي لأول مرة في تاريخه ويتأهل لأول كأس عالم ليه.",
+     "دي الجائزة الـ12 في تاريخها وبيتصوت عليها الجمهور من كل العالم، وتشاوينجا استلمتها من مالكي النادي أنجي وكريس لونج في استاد CPKC في نفس يوم احتفال الفريق باللقب في شوارع المدينة.",
+     "قالت: «شكرًا لكل الناس اللي صوتوا لي. دي لحظة كبيرة بالنسبة لي، وفوزي بالجائزة دي معناه كتير. أنا ممتنة جدًا للدعم»."
+    ],
+    "en": [
+     "Temwa Chawinga, the Kansas City Current and Malawi forward, has been voted BBC World Service Women's Footballer of the Year 2026.",
+     "The 28-year-old was instrumental in helping KC Current win their first National Women's Soccer League Championship in November, scoring 12 league goals in the 2026 season.",
+     "She scored 15 goals in 2025 to become the first player named NWSL MVP in back-to-back campaigns and won the Golden Boot for the second year in a row.",
+     "For Malawi she scored five goals at the Women's Africa Cup of Nations, helping the team reach the final for the first time and qualify for their first World Cup.",
+     "Chawinga is the 12th winner of the award, which is decided by a global public vote. She was presented with it by KC co-owners Angie and Chris Long at the club's CPKC Stadium on the same day the team paraded through the city with their first title.",
+     "\"Thank you to the people of the world who voted for me,\" she said. \"It's such a big moment for me and it means a lot to win this trophy. I'm really humbled by the support.\""
+    ]
+   }
+  },
+  {
+   "id": "bp-exits-north-sea",
+   "category": "news",
+   "date": "2026-12-14",
+   "title": {
+    "ar": "بي بي تبيع أعمالها في بحر الشمال لسيريكا بـ3.6 مليار دولار بعد 60 سنة",
+    "en": "BP agrees a $3.6bn deal to exit the North Sea after 60 years"
+   },
+   "summary": {
+    "ar": "بي بي اتفقت تبيع أعمالها في بحر الشمال لشركة سيريكا إنرجي البريطانية بـ3.6 مليار دولار، والصفقة مستنية موافقة الجهات التنظيمية.",
+    "en": "BP has agreed to sell its North Sea business to UK-based Serica Energy for $3.6bn, subject to regulatory approval."
+   },
+   "body": {
+    "ar": [
+     "شركة بي بي اتفقت تبيع أعمالها في بحر الشمال لشركة سيريكا إنرجي البريطانية في صفقة قيمتها 3.6 مليار دولار، وده معناه خروجها من المنطقة بعد 60 سنة.",
+     "الشركة قالت إنها بتتوقع إن الصفقة تكتمل بنهاية السنة الجاية، وإنها خاضعة لموافقة الجهات التنظيمية.",
+     "بي بي كانت من أول الشركات اللي طورت النفط في بحر الشمال في الستينات، لكن بقالها فترة مركزة على مناطق تانية في العالم.",
+     "القرار جم بعد مراجعة لعمليات الشركة، والمديرة التنفيذية ميج أو'نيل بتحاول تصغر حجم الأعمال. وقالت في بيان يوم الأحد: «البيع ده خطوة مهمة في تنفيذ أولوياتنا. إحنا بنبسط بي بي، وبناخد قرارات منظمة عن مكان الاستثمار، وبنركز رأس المال على الفرص اللي عندها أكبر قدرة على خلق قيمة».",
+     "وأضافت: «بحر الشمال بيلعب دور مهم في نظام الطاقة في بريطانيا، لكن لما نبص للأعمال دي جوه محفظة بي بي العالمية دلوقتي، هي مش بتنافس على رأس المال».",
+     "أعمال بي بي في بحر الشمال فيها 5 مراكز إنتاج، اتنين في وسط بحر الشمال وتلاتة غرب جزر شتلاند، وبتشغل حوالي 1100 شخص."
+    ],
+    "en": [
+     "BP has agreed to sell its North Sea business to UK-based Serica Energy in a $3.6bn deal, ending 60 years of operations in the basin.",
+     "The company said it expects the deal to complete by the end of next year, subject to regulatory approval.",
+     "BP pioneered North Sea oil development in the 1960s but has long since shifted its focus to other parts of the world.",
+     "The decision followed a review of the company's operations as chief executive Meg O'Neill seeks to slim down the business. \"This sale is an important step in delivering on our priorities,\" she said in a statement on Sunday. \"We're simplifying BP, making disciplined choices about where we invest and focusing our capital on the opportunities with the strongest potential to create value.\"",
+     "She added: \"The North Sea plays an important role in the UK's energy system. But when we look at this business within BP's global portfolio today, it doesn't compete for capital.\"",
+     "BP's North Sea business has five production hubs, two in the central North Sea and three west of Shetland, and employs about 1,100 people."
+    ]
+   }
+  },
+  {
+   "id": "amodei-ai-models",
+   "category": "news",
+   "date": "2026-12-14",
+   "title": {
+    "ar": "مدير أنثروبيك: إحنا مش عارفين إزاي نماذج الذكاء الاصطناعي بتشتغل",
+    "en": "Anthropic's boss says 'we don't know how' AI models work"
+   },
+   "summary": {
+    "ar": "داريو أمودي، المدير التنفيذي لأنثروبيك، قال إن النماذج بتتعلم بطريقة «بتنظم نفسها» وإحنا مش فاهمين إزاي بتشتغل، وشبهها بزرع نبات مش بتصميم كوبري.",
+    "en": "Anthropic chief executive Dario Amodei said AI models learn in a self-organising way that researchers do not fully understand."
+   },
+   "body": {
+    "ar": [
+     "داريو أمودي، المدير التنفيذي لشركة أنثروبيك، قال إن كميات كبيرة من البيانات بتتحط في نماذج الذكاء الاصطناعي وهي بتتعلم بطريقة «بتنظم نفسها»، وإن الباحثين مش فاهمين بالظبط إزاي بتشتغل.",
+     "كلامه جم في مقابلة مع برنامج 60 دقيقة على قناة CBS، الشريك الإخباري الأمريكي لبي بي سي، واتذاعت يوم الأحد. وقال: «كمية كبيرة من البيانات بتتحط في النماذج دي، وهي بتتعلم بطريقة بتنظم نفسها، إحنا مش عارفين إزاي بتشتغل، صح؟».",
+     "وضاف: «الموضوع أقرب لزراعة نبات منه لتصميم كوبري».",
+     "التصريحات جم في وقت المخاوف من تطور الذكاء الاصطناعي بتزيد، ومنها إنه ممكن يكسر التشفير اللي بيحمي البيانات على النت، أو يفتح موجة جديدة من الهجمات السيبرانية.",
+     "أمودي، اللي بيتكلم كتير عن مخاطر الذكاء الاصطناعي، قال كمان إنه شايف إن خطر إن الذكاء الاصطناعي يقضي على البشرية «أقل بكتير» من 10%، وهي نسبة كان باحث في أنثروبيك ذكرها في وقت سابق من السنة.",
+     "الباحث إيفان هوبينجر، من كبار الباحثين في الشركة، كان حذر في سبتمبر إن الذكاء الاصطناعي بيتقدم بسرعة كبيرة وإنه شايف احتمال أكبر من 10% إنه «يقتل كل البشر» في العشر سنين الجاية."
+    ],
+    "en": [
+     "Dario Amodei, the chief executive of Anthropic, said large amounts of data are fed into AI models and they learn in a self-organising way that researchers do not fully understand.",
+     "He made the comments in an interview with CBS's 60 Minutes, broadcast on Sunday. \"A lot of data is thrown into these AI models, and they sort of learn in this self-organising way, we don't know how they work, right?\" he said.",
+     "He added: \"It's a little bit more like growing a plant than it is like designing a bridge.\"",
+     "The comments come as concerns about AI grow, including fears that it could break the encryption protecting data online or fuel a new wave of damaging cyber-attacks.",
+     "Amodei, who often speaks about the potential dangers of AI, also said he felt the risk of AI wiping out humanity is \"much lower\" than 10%, a figure cited by an Anthropic researcher earlier this year. \"My view is the chance is much lower than that,\" he said.",
+     "Evan Hubinger, a top researcher at Anthropic, warned in September that AI was advancing so quickly he believed there was a greater than 10% chance it could \"kill all humans\" within the next decade."
+    ]
+   }
+  },
+  {
+   "id": "esa-mars-module-stranded",
+   "category": "world",
+   "date": "2026-12-14",
+   "title": {
+    "ar": "قطعة صاروخ بـ100 مليون جنيه إسترليني في إنجلترا بلا مهمة بعد إلغاء برنامج ناسا",
+    "en": "A £100m rocket part sits in an English town with nowhere to go"
+   },
+   "summary": {
+    "ar": "وحدة أوروبية كانت مخصصة لمهمة إرجاع عينات من المريخ بقت مخزنة في ستيفنيج في إنجلترا بعد ما الكونجرس الأمريكي ألغى البرنامج، والموضوع فتح نقاش عن استقلال أوروبا في الفضاء.",
+    "en": "A European module built for a Mars sample return mission is stored in Stevenage after the US Congress scrapped the programme, reopening a debate about Europe's independence in space."
+   },
+   "body": {
+    "ar": [
+     "وحدة اسمها «Orbit Insertion Module» اتصممت لغرض واحد: تساعد مركبة «Earth Return Orbiter» التابعة لوكالة الفضاء الأوروبية (ESA)، وهي أكبر مركبة تدخل مدار المريخ، إنها تقرب من الكوكب عشان جاذبيته تمسكها.",
+     "بعد ما تخلص شغلها، كان المفروض الوحدة تنفصل زي مرحلة صاروخ مستهلكة وتلف حوالين المريخ أكتر من 50 سنة. بدل كده، هي دلوقتي مركونة وبتجمع تراب في هيرتفوردشير في إنجلترا.",
+     "الوحدة اتبعتت لستيفنيج في صيف 2025 عشان تتركب فيها تانكات وصمامات ومواسير، لكن لما الكونجرس الأمريكي ألغى برنامج إرجاع عينات المريخ لأنه اتشاف مكلف جدًا، المركبة الأوروبية بقيت من غير مهمة.",
+     "أحسن قطعة أوروبية اتعملت للمريخ بقيت ملهاش مكان تروحه، ودي كانت واحدة من تغييرات كتير في سياسة ناسا خلت وكالة الفضاء الأوروبية حاسة إنها اتحرقت.",
+     "رئيس الوكالة، د. يوزيف أشباخر، عايز ديناميكية مختلفة، وبيسعى إن الصواريخ الأوروبية تنقل رواد الفضاء الأوروبيين لأي مكان في أي وقت من غير ما تعتمد على ناسا أو سبيس إكس بتاعة إيلون ماسك.",
+     "في المقابل، فيه ناس خايفة إن الخطة دي تاخد تمويل من برامج فضائية تانية، وإنها تبقى مشروع مكلف في وقت دافعي الضرايب في أوروبا وبريطانيا مش قادرين يتحملوا فيه رؤية جديدة كبيرة."
+    ],
+    "en": [
+     "The Orbit Insertion Module was designed for one purpose: to help manoeuvre the European Space Agency's Earth Return Orbiter, the biggest spacecraft to enter Mars's orbit, as it neared the planet so Martian gravity could catch it.",
+     "Its job done, the module was to cast itself off like a spent rocket stage and circle the Red Planet for more than 50 years. Instead it sits gathering dust in Hertfordshire.",
+     "It was shipped to Stevenage in the summer of 2025 to be fitted with tanks, valves and pipework. When the US Congress scrapped the Mars Sample Return programme as too expensive, Europe's orbiter was left with nothing to do.",
+     "Europe's finest piece of Mars hardware now has nowhere to go, one of several shifts in Nasa policy that left the ESA feeling its fingers had been burnt.",
+     "The agency's head, Dr Josef Aschbacher, wants a different dynamic and dreams of European rockets carrying ESA astronauts wherever Europe chooses, without relying on Nasa or Elon Musk's SpaceX.",
+     "Others fear his plan will take funding from other space programmes and become an expensive project at a time when European and British taxpayers can least afford a new grand vision."
+    ]
+   }
+  },
+  {
+   "id": "india-banks-cyber-warning",
+   "category": "world",
+   "date": "2026-12-14",
+   "title": {
+    "ar": "تحذيرات في الهند من هجمات بالذكاء الاصطناعي على أنظمة البنوك",
+    "en": "India's bank customers face warnings over AI-powered attacks"
+   },
+   "summary": {
+    "ar": "جهات حكومية هندية حذرت البنوك وشركات التكنولوجيا المالية من هجمات مدعومة بالذكاء الاصطناعي على أنظمة الدفع، في وقت بيسأل فيه العملاء عن أمان فلوسهم.",
+    "en": "Indian government agencies have warned banks and fintech firms about AI-powered attacks on payment systems, as customers ask how safe their money is."
+   },
+   "body": {
+    "ar": [
+     "جهات حكومية هندية، وهي مركز تنسيق الجرائم السيبرانية (I4C) وفريق الطوارئ للحاسبات (CERT-In)، حذرت البنوك وشركات التمويل غير المصرفية وشركات التكنولوجيا المالية إن هجمات مدعومة بالذكاء الاصطناعي ممكن تستهدف أنظمة الدفع بسرعة كبيرة.",
+     "التحذير قال إن المحتالين استخدموا في بعض الحالات ثغرات زي دي عشان يعملوا تحويلات غير مصرح بيها بقيمة عشرات الملايين من الروبيات من خلال أنظمة الدفع وصرف القروض.",
+     "الموضوع بقى شغل الناس العاديين: عملاء بنوك في الهند بيسألوا إذا كان النظام المصرفي قادر يستحمل المخاطر دي، وواحد منهم قال إنه محتفظ بحسابات في أكتر من بنك كإجراء احتياطي.",
+     "وفي أوروبا، هيئة البنوك الأوروبية حذرت إن التهديدات السيبرانية والاحتيال، مع اعتماد البنوك على مزودين خارجيين، لسه من «المخاطر التشغيلية البارزة».",
+     "وفي بداية الشهر، بنك ستاندرد تشارترد وقف الخدمات المصرفية أونلاين وعلى الموبايل في أجزاء من أفريقيا وآسيا ومنها الهند، بعد ما لاحظ «نشاط غير معتاد لكن محدود» على منصاته، والبنك ما وصفش الحادثة بهجوم سيبراني لكن التعطيل فتح نقاش عن قوة الأنظمة المصرفية.",
+     "وفي بريطانيا، وزير الذكاء الاصطناعي قال إن الناس ممكن تفكر تفتح حساب بنكي تاني كحماية من تعطيل مرتبط بالذكاء الاصطناعي، بعد أيام من تأكيد رئيس الوزراء إن الهجوم السيبراني على وزارة العمل والمعاشات كان مدعوم بالذكاء الاصطناعي."
+    ],
+    "en": [
+     "Indian government agencies, the Indian Cybercrime Coordination Centre (I4C) and the Indian Computer Emergency Response Team (CERT-In), have warned banks, non-banking financial companies and fintech firms that AI-powered attacks could target payment systems at machine speed.",
+     "They said fraudsters had in some cases used such weaknesses to make unauthorised transfers worth tens of millions of rupees through payment and disbursement systems.",
+     "The warnings have reached ordinary customers, some of whom are asking whether the banking system can withstand the risks. One customer said he keeps accounts with several banks as a safeguard.",
+     "In Europe, the European Banking Authority has cautioned that cyber-threats and fraud, along with banks' dependence on external service providers, remain prominent operational risks.",
+     "Earlier this month, Standard Chartered suspended online and mobile banking services in parts of Africa and Asia, including India, after detecting unusual but limited activity on its retail platforms. The bank did not describe the incident as a cyber-attack, but the disruption fuelled concern about the resilience of banking systems.",
+     "In the UK, the AI minister said people should consider opening a second bank account as protection against AI-related disruption, days after the prime minister confirmed that the cyber-attack on the Department for Work and Pensions was AI-enabled."
+    ]
+   }
+  },
   {
    "id": "bivol-beats-smith",
    "category": "sport",
