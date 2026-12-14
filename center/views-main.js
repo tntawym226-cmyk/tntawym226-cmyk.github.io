@@ -648,6 +648,7 @@ window.ACT = window.ACT || {};
       slim: true,
       body: '<div class="btn-row" style="flex-direction:column;align-items:stretch">' +
         '<button class="btn block" type="button" data-act="enroll-price" data-id="' + e.id + '">' + UI.icon('edit') + ' تغيير السعر من شهر</button>' +
+        (e.toMonth ? '' : '<button class="btn block" type="button" data-act="enroll-move" data-id="' + e.id + '">' + UI.icon('groups') + ' نقل لمجموعة تانية</button>') +
         (e.toMonth ? '' : '<button class="btn block" type="button" data-act="enroll-stop" data-id="' + e.id + '">' + UI.icon('x') + ' إيقاف الاشتراك</button>') +
         '<button class="btn block danger" type="button" data-act="enroll-remove" data-id="' + e.id + '">' + UI.icon('trash') + ' حذف الاشتراك</button>' +
         '</div>' +
@@ -689,6 +690,58 @@ window.ACT = window.ACT || {};
     if (from <= e.fromMonth) e.priceP = p;
     UI.closeModal();
     window.App.commit('السعر بقى ' + C.fmtP(p) + ' ج.م من ' + C.mLabel(from));
+  };
+
+  window.ACT['enroll-move'] = function (btn) {
+    var st = S();
+    var e = st.enrollments.filter(function (x) { return x.id === btn.dataset.id; })[0];
+    if (!e) return;
+    var others = st.groups.filter(function (g) { return g.id !== e.groupId && g.active !== false; });
+    if (!others.length) { UI.toast('مفيش مجموعة تانية تنقله عليها', { kind: 'bad' }); return; }
+    var months = C.mRange(C.mAdd(monthNow(), -6), C.mAdd(monthNow(), 3));
+    var from = monthNow() < e.fromMonth ? e.fromMonth : monthNow();
+    UI.modal({
+      title: 'نقل لمجموعة تانية',
+      slim: true,
+      body: '<form data-form="enroll-move" data-id="' + e.id + '">' +
+        '<label class="field"><span>المجموعة الجديدة</span><select class="select" name="groupId">' +
+          others.map(function (g) {
+            return '<option value="' + g.id + '">' + esc(g.name) + ' — ' + C.fmtP(g.priceP) + ' ج.م/شهر</option>';
+          }).join('') + '</select></label>' +
+        '<label class="field"><span>ينقل من شهر</span><select class="select" name="fromMonth">' +
+          months.map(function (m) {
+            return '<option value="' + m + '"' + (m === from ? ' selected' : '') + '>' + esc(C.mLabel(m)) + '</option>';
+          }).join('') + '</select></label>' +
+        '<p class="hint">الشهر اللي بيتنقل فيه بيتحسب بسعر المجموعة الجديدة مرة واحدة، والمجموعة القديمة بتوقف الشهر اللي قبله. مش بيتحسب شهرين ولا بيتشال شهر.</p>' +
+        '<div class="modal-foot" style="margin:12px -18px -18px;padding:14px 18px">' +
+          '<button class="btn" type="button" data-act="modal-close">إلغاء</button><span class="spacer"></span>' +
+          '<button class="btn primary" type="submit">انقل</button></div></form>'
+    });
+  };
+
+  window.ACT['form:enroll-move'] = function (form) {
+    var st = S();
+    var e = st.enrollments.filter(function (x) { return x.id === form.dataset.id; })[0];
+    if (!e) return;
+    var toGroupId = form.elements.groupId.value;
+    var month = form.elements.fromMonth.value;
+    var g = st.groups.filter(function (x) { return x.id === toGroupId; })[0];
+    if (!g) { UI.toast('اختار مجموعة', { kind: 'bad' }); return; }
+    if (month < e.fromMonth) { UI.toast('مينفعش ينقل قبل أول شهر في الاشتراك', { kind: 'bad' }); return; }
+    var dup = st.enrollments.filter(function (x) {
+      return x.studentId === e.studentId && x.groupId === toGroupId && !x.toMonth &&
+        x.fromMonth <= month;
+    })[0];
+    if (dup) { UI.toast('الطالب مشترك في المجموعة دي بالفعل', { kind: 'bad' }); return; }
+    var fromName = groupOf(e.groupId) ? groupOf(e.groupId).name : '';
+    // the old subscription ends the month before, so the moving month is billed once
+    e.toMonth = C.mAdd(month, -1);
+    st.enrollments.push({
+      id: C.uid('en'), studentId: e.studentId, groupId: toGroupId,
+      fromMonth: month, toMonth: null, priceP: g.priceP, priceChanges: []
+    });
+    UI.closeModal();
+    window.App.commit('اتنقل من ' + fromName + ' لـ ' + g.name + ' من ' + C.mLabel(month));
   };
 
   window.ACT['enroll-stop'] = function (btn) {

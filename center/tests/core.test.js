@@ -148,6 +148,28 @@ eq(acc.payments.length, 2, 'two payments');
 eq(acc.payments[0].id, 'p2', 'payments newest first');
 eq(acc.payments[0].parts.reduce((a, p) => a + p.amountP, 0), 100000, 'parts sum to payment');
 
+/* ---------- moving a student from a 600 group to a 400 group on the 12th ----------
+   The move closes the old subscription the month before and opens the new one in
+   the moving month, so that month is billed once, at the new price. */
+st = fixture();
+st.groups.push({ id: 'g2', name: 'مجموعة ب', priceP: 40000, sessions: [{ d: 1, f: '18:00', t: '20:00' }] });
+// s1 leaves g1 for g2 in december
+st.enrollments[0].toMonth = '2026-11';
+st.enrollments.push({ id: 'e3', studentId: 's1', groupId: 'g2', fromMonth: '2026-12', toMonth: null, priceP: 40000 });
+ch = C.chargesFor(st, '2026-12').filter(c => c.studentId === 's1');
+eq(ch.filter(c => c.month === '2026-12').length, 1, 'december is billed once after the move');
+eq(ch.filter(c => c.month === '2026-12')[0].amountP, 40000, 'december is billed at the new 400 price');
+eq(ch.filter(c => c.month === '2026-12')[0].groupId, 'g2', 'december belongs to the new group');
+eq(ch.reduce((a, c) => a + c.amountP, 0), 160000, 'oct 600 + nov 600 + dec 400 = 1600, nothing lost');
+// a student who had already paid the old 600 for december keeps the extra 200 as credit
+st.payments.push({ id: 'po', no: 7, studentId: 's1', date: '2026-10-03', amountP: 60000, method: 'cash' });
+st.payments.push({ id: 'pn', no: 8, studentId: 's1', date: '2026-11-03', amountP: 60000, method: 'cash' });
+st.payments.push({ id: 'pm', no: 9, studentId: 's1', date: '2026-12-12', amountP: 60000, method: 'cash' });
+let acc2 = C.studentAccount(st, 's1', '2026-12');
+eq(acc2.arrearsP, 0, 'paid 600 against a 400 month: nothing owed');
+eq(acc2.creditP, 20000, 'the extra 200 stays as credit, not lost');
+eq(acc2.paidP, 160000, 'allocated = 1800 paid minus the 200 credit, so 1600');
+
 /* ---------- arrears list ---------- */
 st = fixture();
 st.payments.push({ id: 'p1', no: 1, studentId: 's1', date: '2026-12-01', amountP: 180000, method: 'cash' });
