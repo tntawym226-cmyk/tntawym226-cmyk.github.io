@@ -54,7 +54,7 @@
         U.field({ label: 'ملاحظة (اختياري)', name: 'note', type: 'text', value: e.note || '', placeholder: 'تحصين، تغيير علف...' })) +
       '<div class="form-err" hidden></div>' +
       '<p class="dup-note" hidden>اليوم ده متسجل قبل كده. الأرقام اللي فوق هي المسجلة، والحفظ هيستبدلها.</p>' +
-      '<p class="card-note">المرحلة الحالية: <b>' + C.phaseName(ph) + '</b> — الأيام ' +
+      '<p class="card-note ph-note">المرحلة الحالية: <b>' + C.phaseName(ph) + '</b> — الأيام ' +
       (ph === 's' ? '١–' + S().std.phaseEnd.starter : (ph === 'g' ? (S().std.phaseEnd.starter + 1) + '–' + S().std.phaseEnd.grower : (S().std.phaseEnd.grower + 1) + '–البيع')) + '.</p>' +
       '</form>';
 
@@ -106,7 +106,23 @@
 
     /* لو التاريخ اللي اختاره متسجل قبل كده، بنجيب أرقامه بدل ما الحفظ يكتب فوقها أصفار */
     var dateEl = sh.el.querySelector('[name="date"]');
+    var titleEl = sh.el.querySelector('.sheet-title');
+    var phNote = sh.el.querySelector('.ph-note');
+    /* العنوان والمرحلة بيتحركوا مع التاريخ، مش بيفضلوا على اليوم اللي اتفتح بيه الشيت */
+    function syncHead() {
+      var d = C.dayNo(cy.start, dateEl.value);
+      if (d < 1) return;
+      if (titleEl) titleEl.textContent = (entry ? 'تعديل إدخال يوم ' : 'إدخال يوم ') + d;
+      var p = C.phaseOf(S().std, d);
+      if (phNote) {
+        phNote.innerHTML = 'المرحلة الحالية: <b>' + C.phaseName(p) + '</b> — الأيام ' +
+          (p === 's' ? '١–' + S().std.phaseEnd.starter : (p === 'g' ? (S().std.phaseEnd.starter + 1) + '–' + S().std.phaseEnd.grower : (S().std.phaseEnd.grower + 1) + '–البيع')) + '.';
+      }
+      var phs = sh.el.querySelectorAll('.field--ph');
+      for (var i = 0; i < phs.length; i++) phs[i].classList.toggle('on', ['s', 'g', 'f'][i] === p);
+    }
     if (dateEl) dateEl.addEventListener('change', function () {
+      syncHead();
       var ex = (cur().daily || []).filter(function (x) { return x.date === dateEl.value && (!entry || x.id !== entry.id); })[0];
       var note = sh.el.querySelector('.dup-note');
       if (!ex) { if (note) note.hidden = true; return; }

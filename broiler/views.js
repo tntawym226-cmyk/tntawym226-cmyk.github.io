@@ -200,7 +200,7 @@
       if (ft) bits.push(C.fmtInt(ft) + ' كجم علف');
       if (dd) bits.push(C.fmtInt(dd) + ' نافق');
       if (C.num(e.water)) bits.push(C.fmtInt(C.num(e.water)) + ' لتر مياه');
-      if (C.num(e.temp)) bits.push(C.fmtNum(C.num(e.temp), 1) + '°');
+      if (C.num(e.temp)) bits.push('\u200e' + C.fmtNum(C.num(e.temp), 1) + '°');
       return '<div class="day-row">' +
         '<div class="day-top"><b>يوم ' + d + '</b><span class="day-date" dir="ltr">' + C.fmtDate(e.date) + '</span></div>' +
         '<div class="day-bits">' + (bits.length ? esc(bits.join(' · ')) : '<span class="muted">مفيش أرقام</span>') + '</div>' +
