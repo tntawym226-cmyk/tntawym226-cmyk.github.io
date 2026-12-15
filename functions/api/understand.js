@@ -146,7 +146,16 @@ export async function onRequestPost(context) {
       lastErr = "model_call_failed: " + (e && e.message ? e.message : "unknown");
       continue;
     }
-    const raw = typeof out === "string" ? out : (out && (out.response || out.result)) || "";
+    // Workers AI answers in OpenAI shape: choices[0].message.content.
+    let raw = "";
+    if (typeof out === "string") raw = out;
+    else if (out) {
+      const msg = out.choices && out.choices[0] && out.choices[0].message && out.choices[0].message.content;
+      if (typeof msg === "string") raw = msg;
+      else if (typeof out.response === "string") raw = out.response;
+      else if (out.response && typeof out.response === "object") raw = JSON.stringify(out.response);
+      else if (typeof out.result === "string") raw = out.result;
+    }
     const parsed = firstJsonObject(raw);
     if (!parsed) {
       lastErr = "model_output_not_json";
