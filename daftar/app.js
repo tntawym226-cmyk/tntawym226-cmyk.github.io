@@ -189,6 +189,9 @@
       m.text = 'الحساب «' + partial.name + '» لسه مش في الشجرة — أضيفه تحت ' + (TYPE_LABEL[partial.type] || 'المصروفات') + '؟';
       m.options = [{ label: 'تمام، ضيفه', answer: { addAccount: true } },
                    { label: 'لأ', answer: { addAccount: false } }];
+    } else if (kind === 'paid_big') {
+      m.text = 'المدفوع أكتر من إجمالي الفاتورة. إجمالي الفاتورة كام؟';
+      S.awaiting = { field: 'amount', partial: partial };
     } else if (kind === 'party_ask') {
       m.text = 'البيعة دي على حساب مين؟ اكتب الاسم.';
       S.awaiting = { field: 'party', partial: partial };

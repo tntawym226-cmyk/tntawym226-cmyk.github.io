@@ -358,6 +358,21 @@
     return out.filter(function (s) { return s.length > 1; });
   }
 
+  /* ---------- الدفع الجزئي ---------- */
+  var PAY_VERB = /(?:و?دفعت|و?دفعنا|و?حصلت|و?حصلنا|و?استلمت|و?سددت|و?قبضت)/;
+  function findPartialPay(text) {
+    var t = norm(text);
+    var m = t.match(PAY_VERB);
+    if (!m || m.index === 0) return null;              // «دفعت إيجار» مش دفع جزئي
+    var rest = t.slice(m.index);
+    if (/(?:و?دفعت|و?حصلت|و?استلمت|و?سددت|و?قبضت)\s*(?:النص|نصف)/.test(rest)) return { fraction: 0.5 };
+    if (/(?:و?دفعت|و?حصلت|و?استلمت|و?سددت|و?قبضت)\s*(?:التلت|الثلث)/.test(rest)) return { fraction: 1 / 3 };
+    var f = findAmount(rest);
+    if (!f) return null;
+    var method = /بنك|تحويل|فيزا|انستاباي|محفظه/.test(rest) ? 'bank' : 'cash';
+    return { amount: f.value, method: method };
+  }
+
   /* ---------- 7) فهم جملة واحدة ---------- */
   var vatRate = 14;                      // النسبة الافتراضية، وتتغير من الإعدادات
   function setVatRate(r) { vatRate = (r == null || isNaN(r)) ? 0 : Math.max(0, Math.min(100, Number(r))); }
@@ -399,6 +414,8 @@
     else if (hasAny(clean, KW.transfer) && (clean.indexOf('بنك') >= 0 || clean.indexOf('البنك') >= 0)) kind = 'transfer';
     else if (hasAny(clean, KW.capital)) kind = 'capital';
     else if (hasAny(clean, KW.draw)) kind = 'draw';
+    else if (/^(بعت|بعتنا|بيعنا|بعنا|بيعة)/.test(clean) && hasAny(clean, KW.sale)) kind = 'sale';
+    else if (/^(اشتريت|شريت|جبت|اشترينا|شترينا)/.test(clean) && hasAny(clean, KW.purchase)) kind = 'purchase';
     else if (hasAny(clean, KW.collect)) kind = 'collect';
     else if (hasAny(clean, KW.purchase) && hasAny(clean, KW.sale)) {
       var ip = clean.indexOf(hasAny(clean, KW.purchase)), is2 = clean.indexOf(hasAny(clean, KW.sale));
@@ -416,7 +433,13 @@
     if (!amt && kind !== 'unknown' && !hasAny(clean, VERBS)) kind = 'unknown';
     var isAsset = isAssetBuy(clean);
     if (['draw', 'capital', 'transfer', 'loanIn', 'loanPay', 'expense'].indexOf(kind) >= 0) party = null;
+    var res_partial = null;
+    if ((kind === 'purchase' || kind === 'sale') && amt) {
+      var pp = findPartialPay(raw);
+      if (pp) res_partial = pp;
+    }
     var res = { kind: kind, amount: amt ? amt.value : null, method: method, party: party, cat: cat, asset: isAsset, text: raw, missing: null };
+    if (typeof res_partial !== 'undefined' && res_partial) { res.partial_pay = res_partial; res.method = res_partial.method || 'cash'; }
     // خصم وضريبة (بيع أو شراء)
     if (kind === 'sale' || kind === 'purchase') {
       var disc = findDiscount(clean);
@@ -439,6 +462,10 @@
     if (!res.missing && kind === 'expense' && !cat) res.missing = 'category';
     if (!res.missing && kind === 'collect' && !party) res.missing = 'party_collect';
     if (partyBad) res.missing = 'party_clean';
+    if (res.partial_pay && res.amount) {
+      var paid = res.partial_pay.fraction ? round2(res.amount * res.partial_pay.fraction) : round2(res.partial_pay.amount);
+      if (paid > res.amount) res.missing = 'paid_big';
+    }
     if (res.missing === 'disc_base' && !amt) res.missing = 'amount';
 
     res.lines = res.missing ? [] : buildLines(res);
@@ -470,6 +497,13 @@
     return lines;
   }
 
+  function partialPaid(p) {
+    if (!p.partial_pay) return null;
+    var a = p.amount;
+    var paid = p.partial_pay.fraction ? round2(a * p.partial_pay.fraction) : round2(p.partial_pay.amount);
+    return paid;
+  }
+
   function buildLines(p) {
     var a = p.amount, lines = [];
     function dr(role, party) { lines.push({ role: role, party: party || null, debit: a }); }
@@ -479,16 +513,34 @@
       return taxLines(p);
     }
     switch (p.kind) {
-      case 'purchase':
-        if (p.asset) dr('fixed'); else dr('purchases');
-        if (p.method === 'credit' || (!p.method && p.party)) cr('payable', p.party);
-        else cr(cashLike);
+      case 'purchase': {
+        var paidP = partialPaid(p);
+        if (paidP == null) {
+          if (p.asset) dr('fixed'); else dr('purchases');
+          if (p.method === 'credit' || (!p.method && p.party)) cr('payable', p.party);
+          else cr(cashLike);
+        } else {
+          if (p.asset) dr('fixed'); else dr('purchases');
+          if (paidP > 0) lines.push({ role: p.partial_pay && p.partial_pay.method === 'bank' ? 'bank' : 'cash', party: null, credit: paidP });
+          var restP = round2(a - paidP);
+          if (restP > 0) lines.push({ role: 'payable', party: p.party, credit: restP });
+        }
         break;
-      case 'sale':
-        if (p.method === 'credit' || (!p.method && p.party)) dr('receivable', p.party);
-        else dr(cashLike);
-        cr(p.asset ? 'fixed' : 'revenue');
+      }
+      case 'sale': {
+        var paidS = partialPaid(p);
+        if (paidS == null) {
+          if (p.method === 'credit' || (!p.method && p.party)) dr('receivable', p.party);
+          else dr(cashLike);
+          cr(p.asset ? 'fixed' : 'revenue');
+        } else {
+          if (paidS > 0) lines.push({ role: p.partial_pay && p.partial_pay.method === 'bank' ? 'bank' : 'cash', party: null, debit: paidS });
+          var restS = round2(a - paidS);
+          if (restS > 0) lines.push({ role: 'receivable', party: p.party, debit: restS });
+          cr(p.asset ? 'fixed' : 'revenue');
+        }
         break;
+      }
       case 'expense':
         dr(p.cat || 'exp_other');
         cr(cashLike);
@@ -770,6 +822,10 @@
   function understandLocal(text) {
     var clauses = splitClauses(text);
     if (!clauses.length) clauses = [String(text || '')];
+    // جملة فيها شراء/بيع + دفع جزئي تتحسب قيد واحد بثلاث سطور، مش قيدين
+    if (clauses.length > 1 && findPartialPay(text) && /(اشتريت|شريت|بعت|جبت|بيعة|مبيعات)/.test(norm(text))) {
+      clauses = [String(text)];
+    }
     var items = [], asked = false;
     clauses.forEach(function (c) {
       var p = parseOne(c);
