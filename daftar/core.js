@@ -205,18 +205,22 @@
     purchase: ['اشتريت', 'اشتري', 'شريت', 'اشترينا', 'شترينا', 'جبت بضاعه', 'بضاعه', 'مشتريات', 'شراء', 'وارد بضاعه'],
     sale: ['بعت', 'بعتنا', 'بيعنا', 'مبيعات', 'اتبيع', 'كاشير', 'ايراد', 'دخل', 'بيعه', 'بيعة', 'بيع'],
     pay: ['دفعت', 'صرفت', 'دفعنا', 'صرفنا', 'اتدفع', 'مدفوع'],
-    collect: ['حصلت', 'استلمت', 'قبضت', 'خدت من', 'وصلني', 'تحصيل', 'اتحصل'],
+    collect: ['حصلت', 'استلمت', 'قبضت', 'خدت من', 'وصلني', 'تحصيل', 'اتحصل', 'رجعلي', 'رجع لي', 'رد لي', 'رجعوا لي'],
     settle: ['سددت', 'سداد', 'سددنا', 'دفعت ل', 'دفعتل', 'قفلت حساب'],
     capital: ['راس المال', 'راس مال', 'حطيت في الشركه', 'بدات ب', 'افتتحت', 'بدايه المشروع', 'حطيت'],
     draw: ['سحبت', 'خدت لنفسي', 'مصروفي', 'سحب شخصي', 'سحبت لنفسي', 'خدت من الشركه'],
     loanIn: ['قرض', 'استلفت', 'سلفه', 'اخدت تمويل', 'تمويل'],
     stock: ['عندي بضاعه', 'بضاعه اخر المده', 'بضاعه في المخزن', 'جرد', 'بضاعه المخزن', 'باقي بضاعه'],
     loanPay: ['قسط', 'سددت قرض', 'سداد قرض', 'سددت القرض'],
-    transfer: ['حولت', 'تحويل', 'نقلت من الكاش']
+    transfer: ['حولت', 'تحويل', 'نقلت من الكاش', 'وديت'],
+    empLoan: ['سلفه لموظف', 'سلفة لموظف', 'سلفه لعامل', 'سلفت', 'سلفه ل', 'سلفة ل'],
+    prepaid: ['عربون', 'مقدم', 'دفعه مقدمه', 'دفعة مقدمة'],
+    salesReturn: ['رجعت بضاعه', 'رجعت بضاعة', 'مردودات بيع', 'مردود بيع', 'رجعت البضاعه'],
+    purchReturn: ['رجعت للمورد', 'مردودات شراء', 'مردود شراء']
   };
   var EXP_CATS = [
-    { role: 'exp_rent',      words: ['ايجار', 'ايجار المحل', 'ايجار المخزن', 'ايجار المكان'] },
-    { role: 'exp_utilities', words: ['كهربا', 'كهرباء', 'نور', 'مياه', 'ميه', 'غاز', 'فاتوره', 'فاتورة', 'انترنت', 'تليفون', 'موبايل'] },
+    { role: 'exp_rent',      words: ['ايجار', 'اجار', 'ايجار المحل', 'ايجار المخزن', 'ايجار المكان'] },
+    { role: 'exp_utilities', words: ['كهربا', 'كهرباء', 'مياه', 'ميه', 'غاز', 'فاتوره', 'فاتورة', 'انترنت', 'نت', 'تليفون', 'موبايل'] },
     { role: 'exp_salaries',  words: ['مرتب', 'مرتبات', 'رواتب', 'اجر', 'اجور', 'عمال', 'عامل', 'موظف', 'موظفين'] },
     { role: 'exp_fuel',      words: ['بنزين', 'سولار', 'ديزل', 'وقود', 'غاز عربيه'] },
     { role: 'exp_transport', words: ['نقل', 'شحن', 'توصيل', 'مواصلات', 'تاكسي', 'اوبر', 'كريم', 'سواق'] },
@@ -238,9 +242,37 @@
     for (var i = 0; i < list.length; i++) if (text.indexOf(list[i]) >= 0) return list[i];
     return null;
   }
+  // تطبيع الكلمة: نشيل «و/ل/ب/ال/وال/بال/لل» من أولها عشان «للعمال» = «عمال»
+  function stripAffixes(w) {
+    var pre = ['وال', 'بال', 'كال', 'فال', 'لل', 'ال', 'و', 'ل', 'ب'];
+    var changed = true, guard = 0;
+    while (changed && guard < 4) {
+      changed = false; guard++;
+      for (var i = 0; i < pre.length; i++) {
+        var p = pre[i];
+        if (w.length > p.length + 2 && w.indexOf(p) === 0) { w = w.slice(p.length); changed = true; break; }
+      }
+    }
+    return w;
+  }
+  function hasWord(text, list) {
+    var toks = String(text || '').split(/\s+/).filter(Boolean).map(stripAffixes);
+    if (!toks.length) return null;
+    var joined = ' ' + toks.join(' ') + ' ';
+    for (var i = 0; i < list.length; i++) {
+      var parts = String(list[i]).split(/\s+/).map(stripAffixes);
+      if (parts.length === 1) {
+        if (toks.indexOf(parts[0]) >= 0) return list[i];
+      } else if (joined.indexOf(' ' + parts.join(' ') + ' ') >= 0) {
+        return list[i];
+      }
+    }
+    return null;
+  }
+
   function expRole(text) {
     for (var i = 0; i < EXP_CATS.length; i++) {
-      if (hasAny(text, EXP_CATS[i].words)) {
+      if (hasWord(text, EXP_CATS[i].words) || hasAny(text, EXP_CATS[i].words.filter(function (w) { return w.length > 6; }))) {
         var r = EXP_CATS[i].role;
         var a = BY_ROLE[r];
         if (a && a.off) continue;
@@ -365,7 +397,7 @@
   }
 
   /* ---------- الدفع الجزئي ---------- */
-  var PAY_VERB = /(?:و?دفعت|و?دفعنا|و?حصلت|و?حصلنا|و?استلمت|و?سددت|و?قبضت)/;
+  var PAY_VERB = /(?:و?دفعت|و?دفعنا|و?حصلت|و?حصلنا|و?استلمت|و?سددت|و?قبضت|و?وديت|و?ديت|و?خدت)/;
   function findPartialPay(text) {
     var t = norm(text);
     var m = t.match(PAY_VERB);
@@ -426,6 +458,10 @@
     else if (/^(بعت|بعتنا|بيعنا|بعنا|بيعة)/.test(clean) && hasAny(clean, KW.sale)) kind = 'sale';
     else if (/^(اشتريت|شريت|جبت|اشترينا|شترينا)/.test(clean) && hasAny(clean, KW.purchase)) kind = 'purchase';
     else if (hasAny(clean, REVENUE_W) && !party) { kind = 'income'; if (!method) method = 'cash'; }
+    else if (hasAny(clean, KW.empLoan)) kind = 'empLoan';
+    else if (hasAny(clean, KW.prepaid) && !hasAny(clean, KW.purchase)) kind = 'prepaid';
+    else if (hasAny(clean, KW.salesReturn)) kind = 'salesReturn';
+    else if (hasAny(clean, KW.purchReturn)) kind = 'purchReturn';
     else if (hasAny(clean, KW.collect)) kind = 'collect';
     else if (hasAny(clean, KW.purchase) && hasAny(clean, KW.sale)) {
       var ip = clean.indexOf(hasAny(clean, KW.purchase)), is2 = clean.indexOf(hasAny(clean, KW.sale));
@@ -435,7 +471,8 @@
     else if (hasAny(clean, KW.purchase)) kind = 'purchase';
     else if (hasAny(clean, KW.loanIn)) kind = 'loanIn';
     else if (cat) kind = 'expense';
-    else if (party && (hasAny(clean, KW.settle) || hasAny(clean, KW.pay))) kind = 'settle';
+    else if (hasAny(clean, KW.settle)) kind = 'settle';
+    else if (party && hasAny(clean, KW.pay)) kind = 'settle';
     else if (isAssetBuy(clean) && hasAny(clean, ['جبت', 'اشتريت', 'شريت', 'اخدت'])) kind = 'purchase';
     else if (hasAny(clean, KW.pay)) kind = 'expense';
     else if (party && /^(دفعت|سددت)/.test(clean)) kind = 'settle';
@@ -456,7 +493,7 @@
       var vat = findVat(clean);
       if (disc) {
         res.disc = disc;
-        if (disc.pct && !/(قبل الخصم|بعد الخصم|قبل|بعد|صافي)/.test(clean)) res.missing = 'disc_base';
+        res.discBase = /(بعد الخصم|صافي)/.test(clean) ? 'after' : 'before';
       }
       if (vat != null) res.vatRate = vat;
     }
@@ -466,11 +503,13 @@
 
     // أسئلة محددة: المبلغ الأول، وبعده طريقة الدفع
     if (!amt && kind !== 'unknown') res.missing = 'amount';
+    if ((kind === 'purchase' || kind === 'sale') && !res.method && !party) res.method = 'cash';
     if (!res.missing && (kind === 'purchase' || kind === 'sale')) {
-      if (!method && !party) res.missing = 'method';
+      if (!res.method && !party) res.missing = 'method';
     }
     if (!res.missing && kind === 'expense' && !cat) res.missing = 'category';
     if (!res.missing && kind === 'collect' && !party) res.missing = 'party_collect';
+    if (!res.missing && kind === 'settle' && !party) res.missing = 'settle_ask';
     if (partyBad) res.missing = 'party_clean';
     if (res.partial_pay && res.amount) {
       var paid = res.partial_pay.fraction ? round2(res.amount * res.partial_pay.fraction) : round2(res.partial_pay.amount);
@@ -558,6 +597,22 @@
       case 'income':
         dr(cashLike);
         cr('revenue');
+        break;
+      case 'empLoan':
+        dr('emp_loan');
+        cr(cashLike);
+        break;
+      case 'prepaid':
+        dr('prepaid');
+        cr(cashLike);
+        break;
+      case 'salesReturn':
+        dr('sales_return');
+        if (p.party) cr('receivable', p.party); else cr(cashLike);
+        break;
+      case 'purchReturn':
+        if (p.party) dr('payable', p.party); else dr(cashLike);
+        cr('purch_return');
         break;
       case 'collect':
         dr(cashLike);
@@ -837,13 +892,22 @@
     var clauses = splitClauses(text);
     if (!clauses.length) clauses = [String(text || '')];
     // جملة فيها شراء/بيع + دفع جزئي تتحسب قيد واحد بثلاث سطور، مش قيدين
-    if (clauses.length > 1 && findPartialPay(text) && /(اشتريت|شريت|بعت|جبت|بيعة|مبيعات)/.test(norm(text))) {
-      clauses = [String(text)];
+    if (clauses.length > 1 && /(اشتريت|شريت|بعت|جبت|بيعة|مبيعات)/.test(norm(text))) {
+      var pp0 = findPartialPay(text);
+      var am0 = findAmount(norm(text));
+      if (pp0 && pp0.amount && am0 && pp0.amount < am0.value) clauses = [String(text)];
+      else if (pp0 && pp0.fraction) clauses = [String(text)];
     }
-    var items = [], asked = false;
+    var items = [], asked = false, lastParty = null;
     clauses.forEach(function (c) {
       var p = parseOne(c);
       p.date = extractDate(c);
+      if ((p.kind === 'settle' || p.kind === 'collect') && !p.party && lastParty) {
+        p.party = lastParty;
+        p.missing = null;
+        p.lines = buildLines(p);
+      }
+      if (p.party) lastParty = p.party;
       p.confidence = p.missing ? 0 : (p.party ? 0.85 : 0.95);
       if (p.missing && !asked) { asked = true; items.push({ type: 'question', kind: p.missing, partial: p }); }
       else if (!p.missing && p.lines.length) items.push({ type: 'proposal', proposal: p });
