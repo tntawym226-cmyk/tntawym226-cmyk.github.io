@@ -124,7 +124,15 @@ function checkLines(proposal, tree, today) {
     }
 
     if (side === "debit") debit += amount; else credit += amount;
-    lines.push(side === "debit" ? { account: hit.name, debit: amount } : { account: hit.name, credit: amount });
+    // Both shapes in one line: side/amount for the new client, debit/credit for
+    // the one already in the wild.
+    lines.push({
+      account: hit.name,
+      side,
+      amount,
+      debit: side === "debit" ? amount : 0,
+      credit: side === "credit" ? amount : 0
+    });
   }
 
   if (Math.abs(debit - credit) > 0.01) {
@@ -176,7 +184,7 @@ ${listed.join("\n")}
 قواعد القيد المزدوج:
 - كل سطر: حساب من الشجرة بالحرف + side (debit أو credit) + amount.
 - الأصول والمصروفات بتزيد بالمدين. الالتزامات وحقوق الملكية والإيرادات بتزيد بالدائن.
-- لو السطر عكس طبيعة الحساب (مردودات، خصم مسموح، إهلاك مجمع، حساب مقابل) حط "contra":true.
+- أي سطر بيقلل رصيد الحساب (كاش خارج، سداد، مردودات، خصم مسموح، إهلاك مجمع) لازم "contra":true، وإلا السطر هيترفض.
 - مجموع المدين = مجموع الدائن بالظبط، وقيد واحد لكل جملة.
 - الغطّي: خصم، ضريبة قيمة مضافة، بيع وشراء آجل، تحصيل أو سداد جزئي، مردودات، إهلاك، سلف، إيداع وسحب مالك، قروض، تحويل بين كاش وبنك، مصروف مقدم، جرد.
 - ممنوع تخترع حساب مش في الشجرة. لو محتاج حساب مش موجود، ارجع سؤال.
