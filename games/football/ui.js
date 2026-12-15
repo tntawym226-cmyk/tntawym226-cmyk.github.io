@@ -1536,8 +1536,11 @@
       for (i = 0; i < subsLog.length; i++) {
         (function (s) {
           var dn = document.createElement('div');
-          dn.className = 'subs-row subs-done';
-          dn.innerHTML = '<span><b>' + plabel(s.into) + '</b> \u2190 ' + plabel(s.out) + '</span>';
+          // the log is a sequence: one change per line, full width, in the order they
+          // happened, and it always reads the same way - who came off, then who came on
+          dn.className = 'subs-row subs-done subs-wide';
+          dn.innerHTML = '<span>' + FB.t('subOut') + ' <b>' + plabel(s.out) + '</b> \u00b7 ' +
+            FB.t('subIn') + ' <b>' + plabel(s.into) + '</b></span>';
           box.appendChild(dn);
         })(subsLog[i]);
       }
