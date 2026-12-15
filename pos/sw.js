@@ -4,7 +4,7 @@
    cache first and quietly refreshes the copy in the background, so a new
    deploy lands on the next open instead of a stale one sticking forever.
    Scope is /pos/ only; the rest of the site is untouched. */
-const CACHE = 'tantawe-pos-v1';
+const CACHE = 'tantawe-pos-v2';
 const ASSETS = [
   './', './index.html', './pos.css', './manifest.webmanifest',
   './pos.js', './util.js', './print.js', './views-sale.js', './views-rest.js', './acts.js', './app.js',
