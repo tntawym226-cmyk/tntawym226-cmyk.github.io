@@ -33,7 +33,7 @@
     pts[1] = -2; pts[12] = -5; pts[17] = -3; pts[19] = -5;
     return {
       pts: pts, bar: { w: 0, b: 0 }, off: { w: 0, b: 0 },
-      turn: "w", dice: [], rolled: null, phase: "roll",
+      turn: "w", dice: [], rolled: null, phase: "roll", token: 1,
       scoreMe: keepScore ? keepScore.scoreMe : 0,
       scoreAi: keepScore ? keepScore.scoreAi : 0,
       moves: 0, msg: "", lastTo: null
@@ -44,7 +44,7 @@
     return {
       pts: st.pts.slice(), bar: { w: st.bar.w, b: st.bar.b }, off: { w: st.off.w, b: st.off.b },
       turn: st.turn, dice: st.dice.slice(), rolled: st.rolled ? st.rolled.slice() : null,
-      phase: st.phase, scoreMe: st.scoreMe, scoreAi: st.scoreAi, moves: st.moves, msg: st.msg, lastTo: st.lastTo
+      phase: st.phase, token: st.token, scoreMe: st.scoreMe, scoreAi: st.scoreAi, moves: st.moves, msg: st.msg, lastTo: st.lastTo
     };
   }
 
@@ -250,7 +250,10 @@
 
   function save() {
     if (!S) return;
-    T.state.bg.saved = S.phase === "over" ? null : S;
+    if (S.phase === "over") { T.state.bg.saved = null; T.save(); return; }
+    var copy = {};
+    for (var k in S) if (k !== "history") copy[k] = S[k];
+    T.state.bg.saved = copy;
     T.save();
   }
 
@@ -275,7 +278,8 @@
     render();
     if (!anyMove(S, pl)) {
       setMsg(pl === "w" ? "الزهر ده مفيش بيه حركة، الدور بيروح للكمبيوتر." : "الكمبيوتر مفيش عنده حركة.");
-      later(function () { endTurn(); }, 1200);
+      var tok = S.token;
+      later(function () { if (S && S.token === tok) endTurn(); }, 1200);
       return false;
     }
     return true;
@@ -285,10 +289,12 @@
     clearTimers();
     if (!S || S.phase === "over") return;
     sel = null;
+    S.history = [];
     S.dice = [];
     S.rolled = null;
     S.phase = "roll";
     S.turn = other(S.turn);
+    S.token = (S.token || 0) + 1;
     save();
     render();
     if (S.turn === "w") setMsg("دورك، ارمي الزهر.");
@@ -313,13 +319,18 @@
     T.sfx(mv.to === "off" ? "good" : (mv.hit ? "hit" : "place"));
     sel = null;
     if (S.off[S.turn] >= 15) { finish(); return; }
-    if (!anyMove(S, S.turn)) {
-      save(); render();
-      setMsg(S.turn === "w" ? "مفيش حركة بالزهر اللي فاضل." : "الكمبيوتر خلّص حركته.");
-      later(endTurn, 900);
-      return;
-    }
     save(); render();
+  }
+
+  /* one place decides what happens after a move, so a timer can never both
+     end the turn and keep playing the same dice */
+  function afterHumanMove() {
+    if (!S || S.phase === "over") return;
+    if (!anyMove(S, "w")) {
+      setMsg("مفيش حركة بالزهر اللي فاضل.");
+      var tok = S.token;
+      later(function () { if (S && S.token === tok) endTurn(); }, 900);
+    }
   }
 
   function humanTapPoint(p) {
@@ -331,7 +342,7 @@
     }
     if (sel.from === p) { sel = null; T.sfx("tap"); render(); return; }
     var mv = pickMove(sel.from, p);
-    if (mv) { doMove(mv); return; }
+    if (mv) { doMove(mv); afterHumanMove(); return; }
     if (S.pts[p] * sign > 0) { sel = { from: p }; T.sfx("tick"); render(); return; }
     T.sfx("bad");
   }
@@ -368,7 +379,7 @@
   function humanOff() {
     if (!S || S.turn !== "w" || S.phase !== "move" || !sel) return;
     var mv = pickMove(sel.from, "off");
-    if (mv) doMove(mv);
+    if (mv) { doMove(mv); afterHumanMove(); }
     else T.sfx("bad");
   }
 
@@ -379,7 +390,9 @@
     }
     var h = S.history.pop();
     var diceLeft = S.dice;
+    var keepTok = S.token;
     S = h.st;
+    S.token = keepTok;
     S.history = S.history || [];
     S.dice = diceLeft;
     sel = null;
@@ -448,20 +461,39 @@
   /* ---------------- computer ---------------- */
   function aiTurn() {
     if (!S || S.turn !== "b" || S.phase === "over") return;
+    var tok = S.token;
     if (S.phase === "roll") {
       if (!rollDice("b")) return;
     }
     var play = bestPlay(S, "b");
-    if (!play || !play.moves.length) { later(endTurn, 800); return; }
-    stepAi(play.moves, 0);
+    if (!play || !play.moves.length) {
+      later(function () { if (S && S.token === tok) endTurn(); }, 800);
+      return;
+    }
+    stepAi(play.moves, 0, tok);
   }
 
-  function stepAi(moves, i) {
-    if (!S || S.phase === "over") return;
-    if (i >= moves.length) { later(endTurn, 620); return; }
-    doMove(moves[i]);
+  function stepAi(moves, i, tok) {
+    if (!S || S.phase === "over" || S.token !== tok) return;
+    if (i >= moves.length || !anyMove(S, "b")) {
+      later(function () { if (S && S.token === tok) endTurn(); }, 620);
+      return;
+    }
+    var mv = moves[i];
+    var legal = false;
+    if (S.dice.indexOf(mv.die) >= 0) {
+      var list = movesFor(S, "b", mv.die);
+      for (var k = 0; k < list.length; k++) {
+        if (list[k].from === mv.from && list[k].to === mv.to) { legal = true; break; }
+      }
+    }
+    if (!legal) {
+      later(function () { if (S && S.token === tok) endTurn(); }, 300);
+      return;
+    }
+    doMove(mv);
     if (S.phase === "over") return;
-    later(function () { stepAi(moves, i + 1); }, 430);
+    later(function () { stepAi(moves, i + 1, tok); }, 430);
   }
 
   /* ---------------- rendering ---------------- */
@@ -658,6 +690,9 @@
     if (saved.phase === "over") return false;
     S = saved;
     S.history = [];
+    S.token = (S.token || 0) + 1;
+    if (typeof S.phase !== "string") S.phase = "roll";
+    if (!S.dice) S.dice = [];
     if (!S.msg) S.msg = S.turn === "w" ? "دورك." : "الكمبيوتر بيلعب…";
     sel = null;
     render();
