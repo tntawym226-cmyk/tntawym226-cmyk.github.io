@@ -473,9 +473,155 @@
     save();
   }
 
+  /* ============================================================
+     الموديل على السيرفر — المكان الوحيد اللي فيه نداء شبكة
+     POST /api/understand  →  {engine:'model', items:[...]}
+     أي فشل أو timeout أو رد مش مفهوم = المحلل المحلي يكمّل عادي.
+     المفتاح: ?model=0 يطفي الموديل، ?model=1 يشغّله.
+     ============================================================ */
+  var MODEL_KEY = 'daftar.model';
+  var MODEL_URL = '/api/understand';
+  var MODEL_TIMEOUT = 5000;
+  var modelOff = false;          // السيرفر مش موجود (404/501) → نبطّل نحاول في الجلسة دي
+  var modelCool = 0;             // فشل مؤقت → نستنى شوية قبل ما نحاول تاني
+
+  function modelEnabled() {
+    var q = '';
+    try { q = new URLSearchParams(location.search).get('model') || ''; } catch (e) {}
+    if (q === '0') { try { localStorage.setItem(MODEL_KEY, '0'); } catch (e) {} return false; }
+    if (q === '1') { try { localStorage.setItem(MODEL_KEY, '1'); } catch (e) {} return true; }
+    try { if (localStorage.getItem(MODEL_KEY) === '0') return false; } catch (e) {}
+    return true;
+  }
+
+  function accountsPayload() {
+    var list = D.ACCOUNTS.map(function (a) { return { name: a.name }; });
+    var pb = D.partyBalances(S.entries);
+    pb.receivables.forEach(function (x) { list.push({ name: 'عملاء · ' + x.party }); });
+    pb.payables.forEach(function (x) { list.push({ name: 'موردين · ' + x.party }); });
+    return list;
+  }
+
+  function num(v) {
+    if (typeof v === 'number') return v;
+    if (v == null) return 0;
+    var s = D.norm(String(v)).replace(/[^\d.]/g, '');
+    var n = parseFloat(s);
+    return isNaN(n) ? 0 : n;
+  }
+
+  function lineFromSpec(spec) {
+    var s = String(spec == null ? '' : spec).trim();
+    if (!s) return null;
+    var parts = s.split('·');
+    var base = parts[0].trim(), party = (parts[1] || '').trim() || null;
+    var found = null;
+    for (var i = 0; i < D.ACCOUNTS.length; i++) {
+      var a = D.ACCOUNTS[i];
+      if (a.role === base || D.norm(a.name) === D.norm(base)) { found = a; break; }
+    }
+    if (!found) return null;
+    return { role: found.role, party: party, debit: 0, credit: 0 };
+  }
+
+  function mapProposal(p) {
+    if (!p || typeof p !== 'object') return null;
+    var out = {
+      kind: p.kind || p.op || 'other',
+      amount: num(p.amount),
+      party: p.party || null,
+      method: p.method || null,
+      cat: p.cat || null,
+      asset: !!p.asset,
+      date: p.date || today(),
+      confidence: p.confidence != null ? p.confidence : 0.7,
+      text: p.text || '',
+      lines: []
+    };
+    var lines = p.lines || [];
+    if (lines.length) {
+      for (var i = 0; i < lines.length; i++) {
+        var l = lines[i] || {};
+        var base = (l.role ? lineFromSpec(l.role) : null) || lineFromSpec(l.account || l.name || l.account_name);
+        if (!base) return null;                       // حساب مش من شجرتنا = رد مرفوض
+        base.party = l.party || base.party || null;
+        base.debit = num(l.debit);
+        base.credit = num(l.credit);
+        out.lines.push(base);
+      }
+      var dr = 0, cr = 0;
+      out.lines.forEach(function (l) { dr += l.debit; cr += l.credit; });
+      if (dr <= 0 || Math.abs(dr - cr) > 0.005) return null;   // قيد مش متوازن = مرفوض
+    } else if (out.amount > 0) {
+      out.lines = D.plan(out);
+    } else {
+      return null;
+    }
+    if (!out.lines.length) return null;
+    return out;
+  }
+
+  function mergeLocalPartial(items, text) {
+    // لو السؤال رجع من غير تفاصيل، نكمّله من المحلل المحلي
+    var local = null;
+    items.forEach(function (it) {
+      if (it && it.type === 'question' && (!it.partial || !it.partial.kind)) {
+        if (!local) local = D.understandLocal(text).items;
+        var match = null;
+        local.forEach(function (li) {
+          if (!match && li.type === 'question' && li.kind === it.kind) match = li.partial;
+        });
+        if (!match) local.forEach(function (li) { if (!match && li.partial) match = li.partial; });
+        if (match) it.partial = match;
+      }
+    });
+    return items;
+  }
+
+  function remoteUnderstand(text) {
+    if (!modelEnabled() || modelOff) return Promise.reject(new Error('model off'));
+    if (modelCool && Date.now() < modelCool) return Promise.reject(new Error('cooling'));
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return Promise.reject(new Error('offline'));
+    if (location.protocol === 'file:') return Promise.reject(new Error('no host'));
+    var ctrl = null, timer = null;
+    try { ctrl = new AbortController(); } catch (e) { ctrl = null; }
+    var opts = {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ text: text, accounts: accountsPayload(), today: today() })
+    };
+    if (ctrl) { opts.signal = ctrl.signal; timer = setTimeout(function () { ctrl.abort(); }, MODEL_TIMEOUT); }
+    return fetch(MODEL_URL, opts).then(function (r) {
+      if (timer) clearTimeout(timer);
+      if (!r) throw new Error('status');
+      if (r.status === 404 || r.status === 501 || r.status === 405) { modelOff = true; throw new Error('no endpoint'); }
+      if (r.status !== 200) { modelCool = Date.now() + 60000; throw new Error('status'); }
+      return r.json();
+    }).then(function (j) {
+      if (!j || j.error || !Array.isArray(j.items) || !j.items.length) throw new Error('shape');
+      var items = [];
+      j.items.forEach(function (it) {
+        if (!it || !it.type) return;
+        if (it.type === 'proposal') {
+          var p = mapProposal(it.proposal || it);
+          if (p) items.push({ type: 'proposal', proposal: p });
+        } else if (it.type === 'question' && it.kind) {
+          items.push({ type: 'question', kind: it.kind, partial: it.partial || {} });
+        }
+      });
+      if (!items.length) throw new Error('unusable');
+      return { engine: 'model', items: mergeLocalPartial(items, text) };
+    }).catch(function (e) {
+      if (timer) clearTimeout(timer);
+      if (!modelCool && String(e && e.message) !== 'no endpoint') modelCool = Date.now() + 60000;
+      throw e;
+    });
+  }
+
   function init() {
     load();
     seed();
+    try { D.setRemoteEngine(remoteUnderstand); } catch (e) {}
     renderLog(); renderSum(); renderNums();
     $('composer').addEventListener('submit', function (ev) {
       ev.preventDefault();
@@ -494,5 +640,5 @@
   }
 
   document.addEventListener('DOMContentLoaded', init);
-  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard };
+  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled };
 })();
