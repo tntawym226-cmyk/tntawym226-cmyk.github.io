@@ -618,7 +618,7 @@
       var cand = null, bd = -1;
       for (j = 0; j < bench.length; j++) {
         var b = bench[j];
-        if (!b.name) continue;
+        if (!b.name || b.subbedOff) continue;
         var score = (b.role === p.role ? 2 : 0) + (b.speed || 5);
         if (score > bd) { bd = score; cand = b; }
       }
@@ -632,6 +632,7 @@
     if (!m || !m.bench || !outP || !inP) return false;
     // item 19: three changes is the limit, enforced here and not only by the panel
     if (m.subsLeft && (m.subsLeft[m.userTeam] || 0) <= 0) return false;
+    if (outP.subbedOff || inP.subbedOff) return false;   // already changed: no way back on
     var i = m.players.indexOf(outP);
     var bench = m.bench[m.userTeam] || [];
     var j = bench.indexOf(inP);
@@ -642,6 +643,8 @@
     inP.stamina = 1; inP.vx = inP.vy = 0; inP.want = { x: outP.x, y: outP.y };
     m.players[i] = inP;
     bench[j] = outP; outP.isBench = true;
+    // a change is final: the man who came off cannot come back on, so he is no bench option
+    outP.subbedOff = true; inP.subbedOn = true;
     if (m.ctrl === outP) m.ctrl = inP;
     if (m.subsLeft) m.subsLeft[m.userTeam] = Math.max(0, (m.subsLeft[m.userTeam] || 0) - 1);
     // item 19: the change is an event like a goal or a card, so the commentary can name it
