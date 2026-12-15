@@ -4,7 +4,7 @@
   var D = window.DAFTAR;
   var KEY = 'daftar.v1';
 
-  var S = { entries: [], chat: [], awaiting: null, editing: null, submitSeq: 0 };
+  var S = { entries: [], chat: [], changes: [], awaiting: null, editing: null, submitSeq: 0 };
 
   /* ---------- تخزين ---------- */
   var BAK = KEY + '.bak';
@@ -46,6 +46,7 @@
       }
       S.entries = cleaned;
       S.chat = Array.isArray(main.chat) ? main.chat : [];
+      S.changes = Array.isArray(main.changes) ? main.changes : [];
       return;
     }
     if (!raw) return;
@@ -54,6 +55,7 @@
     if (bak) {
       S.entries = cleanEntries(bak.entries);
       S.chat = Array.isArray(bak.chat) ? bak.chat : [];
+      S.changes = Array.isArray(bak.changes) ? bak.changes : [];
       STORE.loadNote = 'الملف المحفوظ على الجهاز كان بايظ، رجّعت آخر نسخة سليمة.';
       STORE.broken = true;
       save();
@@ -64,7 +66,7 @@
   }
 
   function save() {
-    var payload = JSON.stringify({ v: 1, entries: S.entries, chat: S.chat });
+    var payload = JSON.stringify({ v: 1, entries: S.entries, chat: S.chat, changes: S.changes.slice(0, 200) });
     try {
       var prev = localStorage.getItem(KEY);
       if (prev && readStore(KEY)) {
@@ -155,8 +157,9 @@
       // شبكة أمان: مفيش كارت فاضي في الشات أبداً
       return el('div', 'msg app', m.status === 'pending' ? 'محتاج أعرف المبلغ كام.' : 'اتلغى.');
     }
-    var c = el('div', 'card' + (m.status === 'done' ? ' done' : '') + (m.status === 'canceled' ? ' canceled' : ''));
-    var headTxt = m.status === 'done' ? ('اتسجل في ' + fmtDate(p.date)) : (m.status === 'canceled' ? 'قيد ملغي' : 'هسجل:');
+    var c = el('div', 'card' + (m.status === 'done' ? ' done' : '') + (m.status === 'canceled' || m.status === 'deleted' ? ' canceled' : ''));
+    var headTxt = m.status === 'done' ? ('اتسجل في ' + fmtDate(p.date))
+      : (m.status === 'canceled' ? 'قيد ملغي' : (m.status === 'deleted' ? 'قيد محذوف' : 'هسجل:'));
     var headEl = el('div', 'head', headTxt);
     if (m.status === 'canceled') headEl.appendChild(el('span', 'tagx', 'اتلغى'));
     c.appendChild(headEl);
@@ -196,9 +199,17 @@
       no.onclick = function () { cancelCard(i); };
       acts.appendChild(ok); acts.appendChild(ed); acts.appendChild(no);
     } else if (m.status === 'done' && m.entryId) {
+      var ed2 = el('button', 'btn', 'تعديل'); ed2.type = 'button';
+      ed2.onclick = function () {
+        var e = null;
+        S.entries.forEach(function (x) { if (x.id === m.entryId) e = x; });
+        if (e) openSheet(null, e, i);
+      };
       var pr = el('button', 'btn', 'طباعة'); pr.type = 'button';
       pr.onclick = function () { openPrintEntry(m.entryId); };
-      acts.appendChild(pr);
+      var dl = el('button', 'btn ghost', 'حذف'); dl.type = 'button';
+      dl.onclick = function () { askDelete(m.entryId, i); };
+      acts.appendChild(ed2); acts.appendChild(pr); acts.appendChild(dl);
     }
     c.appendChild(acts);
     return c;
@@ -209,13 +220,19 @@
     wrap.style.display = 'contents';
     var b = el('div', 'msg app');
     b.appendChild(document.createTextNode(m.text));
+    if (m.sub) { var sb = el('div', 'sub'); sb.textContent = m.sub; b.appendChild(sb); }
     wrap.appendChild(b);
     if (m.options && m.options.length) {
       var box = el('div', 'chips');
       m.options.forEach(function (o) {
         var btn = el('button', 'chip', o.label);
         btn.type = 'button';
-        btn.onclick = function () { answer(m, o.answer); };
+        btn.onclick = function () {
+          if (o.act === 'del') { removeEntry(m.partial.entryId, m.partial.chatIndex); return; }
+          if (o.act === 'restore') { restoreEntry(o.entry, o.index, m); return; }
+          if (o.act === 'keep') { m.text = 'تمام، سيبه زي ما هو.'; m.options = []; save(); renderLog(); return; }
+          answer(m, o.answer);
+        };
         box.appendChild(btn);
       });
       wrap.appendChild(box);
@@ -380,6 +397,10 @@
     if (!text) return;
     push({ who: 'me', text: text });
 
+    if (!S.awaiting && /(اخر التغييرات|آخر التغييرات|التغييرات|اللي عملته|السجل)/.test(D.norm(text))) {
+      push({ who: 'app', type: 'report', report: changesCard() });
+      return;
+    }
     if (!S.awaiting) {
       var det = detectReport(text);
       if (det) {
@@ -729,6 +750,7 @@
     }
     var e = D.makeEntry(p.lines, p.text || '', p.date || today(), { kind: p.kind, raw: p.text });
     S.entries.push(e);
+    logChange('add', e);
     m.status = 'done'; m.entryId = e.id;
     save(); renderLog();
     var changes = D.changesText(before, S.entries);
@@ -791,6 +813,13 @@
       var idx = S.entries.findIndex(function (x) { return x.id === ed.entry.id; });
       var neu = D.makeEntry(lines, ed.entry.memo, date, { kind: ed.entry.kind, id: ed.entry.id, raw: ed.entry.raw, ts: ed.entry.ts });
       if (idx >= 0) S.entries[idx] = neu;
+      logChange('edit', neu);
+      S.chat.forEach(function (msg) {
+        if (msg.type === 'card' && msg.entryId === neu.id && msg.proposal) {
+          msg.proposal.lines = neu.lines;
+          msg.proposal.date = neu.date;
+        }
+      });
       save();
       var changes = D.changesText(before, S.entries);
       push({ who: 'app', text: 'اتعدل القيد.', sub: changes });
@@ -941,14 +970,7 @@
     wrap.appendChild(p6.panel);
   }
 
-  function deleteEntry(id) {
-    var before = S.entries.slice();
-    S.entries = S.entries.filter(function (e) { return e.id !== id; });
-    save();
-    var changes = D.changesText(before, S.entries);
-    push({ who: 'app', text: 'اتشال القيد.', sub: changes });
-    renderSum(); renderNums();
-  }
+  function deleteEntry(id) { removeEntry(id, null); }
 
   /* ---------- التابات ---------- */
   function setTab(which) {
@@ -1811,6 +1833,70 @@
     closeAcc();
     renderAccs();
     renderLog();
+  }
+
+
+  /* ---------- سجل التغييرات والحذف ---------- */
+  function logChange(action, e) {
+    if (!e) return;
+    S.changes.unshift({ ts: Date.now(), action: action, id: e.id, memo: e.memo || '', amount: entryAmount(e) });
+    if (S.changes.length > 200) S.changes.length = 200;
+  }
+
+  function findEntryIndex(id) {
+    var idx = -1;
+    S.entries.forEach(function (x, i) { if (x.id === id) idx = i; });
+    return idx;
+  }
+
+  function askDelete(entryId, chatIndex) {
+    var idx = findEntryIndex(entryId);
+    var e = idx >= 0 ? S.entries[idx] : null;
+    var what = e ? ('«' + (e.memo || 'قيد') + '» بمبلغ ' + D.money(entryAmount(e))) : 'القيد ده';
+    var m = { who: 'app', type: 'q', qkind: 'del', partial: { entryId: entryId, chatIndex: chatIndex }, text: 'أحذف ' + what + '؟' };
+    m.options = [{ label: 'أيوه احذفه', act: 'del' }, { label: 'لأ، سيبه', act: 'keep' }];
+    push(m);
+  }
+
+  function removeEntry(entryId, chatIndex) {
+    var idx = findEntryIndex(entryId);
+    if (idx < 0) return;
+    var e = S.entries[idx];
+    logChange('delete', e);
+    S.entries.splice(idx, 1);
+    var m = chatIndex == null ? null : S.chat[chatIndex];
+    if (m && m.entryId === entryId) m.status = 'deleted';
+    save();
+    renderLog(); renderSum(); renderNums();
+    push({ who: 'app', type: 'q', qkind: 'undo', partial: {}, text: 'اتحذف القيد، والأرقام اتحدثت.', sub: 'لو ده بالغلط، دوس «رجّع القيد».',
+      options: [{ label: 'رجّع القيد', act: 'restore', entry: e, index: idx }] });
+  }
+
+  function restoreEntry(entry, index, msg) {
+    if (!entry) return;
+    var at = typeof index === 'number' ? Math.min(index, S.entries.length) : S.entries.length;
+    S.entries.splice(at, 0, entry);
+    logChange('restore', entry);
+    S.chat.forEach(function (x) {
+      if (x.type === 'card' && x.entryId === entry.id && x.status === 'deleted') x.status = 'done';
+    });
+    if (msg) { msg.options = []; msg.sub = 'اترجّع القيد.'; }
+    save();
+    renderLog(); renderSum(); renderNums();
+    push({ who: 'app', text: 'رجّع القيد تاني، والأرقام رجعت زي ما كانت.' });
+  }
+
+  function changesCard() {
+    var rows = S.changes.slice(0, 30).map(function (c) {
+      var d = new Date(c.ts);
+      var p2 = function (x) { return (x < 10 ? '0' : '') + x; };
+      var when = p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+      var act = c.action === 'delete' ? 'حذف' : (c.action === 'edit' ? 'تعديل'
+        : (c.action === 'restore' ? 'ترجيع' : 'تسجيل'));
+      return [when, act, c.memo || 'قيد', D.money(c.amount)];
+    });
+    return { title: 'آخر التغييرات', period: rows.length ? ('آخر ' + rows.length + ' حركة') : 'لسه مفيش حاجة',
+      cols: ['الوقت', 'الحركة', 'القيد', 'المبلغ'], rows: rows, note: rows.length ? '' : 'لسه مفيش تغييرات.' };
   }
 
   function init() {
