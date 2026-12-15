@@ -1518,7 +1518,8 @@
       if (!match) return;
       var box = $('subsBody');
       var left = (match.subsLeft && match.subsLeft[match.userTeam]) || 0;
-      var bench = (match.bench && match.bench[match.userTeam]) || [];
+      // the bench is who is available: a man who has already come off is not on it
+      var bench = ((match.bench && match.bench[match.userTeam]) || []).filter(function (b) { return !b.subbedOff; });
       var list = FB.suggestSub ? FB.suggestSub(match) : [];
       var i, k;
       box.innerHTML = '';
