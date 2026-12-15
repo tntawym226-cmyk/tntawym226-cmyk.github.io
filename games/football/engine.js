@@ -160,7 +160,8 @@
         m.bench[bs].push(q2);
       }
     }
-    m.subsLeft = [5, 5];
+    /* item 19: three changes per side, and the panel counts them down */
+    m.subsLeft = [3, 3];
     return m;
   };
 
@@ -622,13 +623,15 @@
         if (score > bd) { bd = score; cand = b; }
       }
       if (!cand) continue;
-      list.push({ out: p, into: cand, reason: p.stamina < 0.2 ? 'خلصان خالص، مبقى يجري' : 'تعبان، سرعته قلت' });
+      list.push({ out: p, into: cand, reason: p.stamina < 0.2 ? 'subWhy1' : 'subWhy2' });
     }
     return list;
   };
 
   FB.makeSub = function (m, outP, inP) {
     if (!m || !m.bench || !outP || !inP) return false;
+    // item 19: three changes is the limit, enforced here and not only by the panel
+    if (m.subsLeft && (m.subsLeft[m.userTeam] || 0) <= 0) return false;
     var i = m.players.indexOf(outP);
     var bench = m.bench[m.userTeam] || [];
     var j = bench.indexOf(inP);
@@ -641,6 +644,8 @@
     bench[j] = outP; outP.isBench = true;
     if (m.ctrl === outP) m.ctrl = inP;
     if (m.subsLeft) m.subsLeft[m.userTeam] = Math.max(0, (m.subsLeft[m.userTeam] || 0) - 1);
+    // item 19: the change is an event like a goal or a card, so the commentary can name it
+    m.onEvent('sub', { team: inP.team, out: outP, into: inP, left: m.subsLeft ? m.subsLeft[inP.team] : 0 });
     return true;
   };
 
