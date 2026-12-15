@@ -205,6 +205,7 @@
 
   /* ---------------- screens ---------------- */
   function showMap() {
+    hideOverlay();
     el.mapScreen.hidden = false;
     el.gameScreen.hidden = true;
     G.phase = "idle";
