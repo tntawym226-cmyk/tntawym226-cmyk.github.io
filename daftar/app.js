@@ -8,6 +8,7 @@
 
   /* ---------- تخزين ---------- */
   var BAK = KEY + '.bak';
+  var BEFORE = KEY + '.before-import';
   var BROKEN = KEY + '.broken';
   var STORE = { loadNote: '', saveWarned: false, broken: false };
 
@@ -230,6 +231,7 @@
         btn.onclick = function () {
           if (o.act === 'del') { removeEntry(m.partial.entryId, m.partial.chatIndex); return; }
           if (o.act === 'restore') { restoreEntry(o.entry, o.index, m); return; }
+          if (o.act === 'doimport') { doImport(m); return; }
           if (o.act === 'keep') { m.text = 'تمام، سيبه زي ما هو.'; m.options = []; save(); renderLog(); return; }
           answer(m, o.answer);
         };
@@ -397,7 +399,11 @@
     if (!text) return;
     push({ who: 'me', text: text });
 
-    if (!S.awaiting && /(اخر التغييرات|آخر التغييرات|التغييرات|اللي عملته|السجل)/.test(D.norm(text))) {
+    var nt = D.norm(text);
+    if (!S.awaiting && /(^|\s)(صدر|صدروا|تصدير|اصدر)(\s|$)/.test(nt) ||
+        !S.awaiting && /(احفظ نسخه|نزل نسخه|نسخه احتياطيه|باك اب|نسخه من الكتب|خد نسخه)/.test(nt)) { exportBooks(); return; }
+    if (!S.awaiting && /(استورد|استيراد|ارفع نسخه|حمل نسخه|افتح نسخه|رجّع نسخه|رجع نسخه)/.test(nt)) { pickImport(); return; }
+    if (!S.awaiting && /(اخر التغييرات|آخر التغييرات|التغييرات|اللي عملته|السجل)/.test(nt)) {
       push({ who: 'app', type: 'report', report: changesCard() });
       return;
     }
@@ -1836,6 +1842,83 @@
   }
 
 
+
+  /* ---------- تصدير واستيراد ---------- */
+  function exportPayload() {
+    return JSON.stringify({ v: 1, app: 'daftar', exportedAt: new Date().toISOString(),
+      entries: S.entries, chat: S.chat, changes: S.changes.slice(0, 200) }, null, 1);
+  }
+
+  function exportBooks() {
+    var payload = exportPayload();
+    var name = 'daftar-' + today() + '.json';
+    try {
+      var blob = new Blob([payload], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); URL.revokeObjectURL(url); }, 3000);
+      push({ who: 'app', text: 'نزّلت نسخة من كتبك: ' + name,
+        sub: 'احفظ الملف ده على تليفونك أو على درايف. تقدر تفتحه في دفتر على أي تليفون تاني بـ «استورد».' });
+    } catch (err) {
+      push({ who: 'app', text: 'مش قادر أنزّل الملف على المتصفح ده.',
+        sub: 'افتح دفتر على كروم أو سفاري وجرب تاني.' });
+    }
+  }
+
+  function pickImport() {
+    var inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = '.json,application/json';
+    inp.style.position = 'fixed'; inp.style.left = '-9999px';
+    document.body.appendChild(inp);
+    inp.onchange = function () {
+      var f = inp.files && inp.files[0];
+      if (inp.parentNode) inp.parentNode.removeChild(inp);
+      if (!f) return;
+      var fr = new FileReader();
+      fr.onload = function () { readImport(String(fr.result || '')); };
+      fr.onerror = function () { push({ who: 'app', text: 'مش قادر أقرا الملف ده.' }); };
+      fr.readAsText(f);
+    };
+    inp.click();
+  }
+
+  function readImport(txt) {
+    var data = null;
+    try { data = JSON.parse(txt); } catch (e) { data = null; }
+    if (!data || !Array.isArray(data.entries)) {
+      push({ who: 'app', text: 'الملف ده مش نسخة من دفتر.' });
+      return;
+    }
+    var clean = cleanEntries(data.entries);
+    if (!clean.length && data.entries.length) {
+      push({ who: 'app', text: 'الملف فيه قيود مش مفهومة، مش هفتحه.' });
+      return;
+    }
+    var when = '';
+    try { when = fmtDate(String(data.exportedAt || '').slice(0, 10)); } catch (e2) { when = ''; }
+    var m = { who: 'app', type: 'q', qkind: 'import', partial: { data: data, clean: clean },
+      text: 'هستبدل اللي عندي بـ ' + clean.length + ' قيد' + (when ? (' من نسخة ' + when) : '') + '. أعمل كده؟',
+      options: [{ label: 'أيوه استورد', act: 'doimport' }, { label: 'لأ، سيبها', act: 'keep' }] };
+    push(m);
+  }
+
+  function doImport(m) {
+    var d = m.partial.data, clean = m.partial.clean || [];
+    try { localStorage.setItem(BEFORE, localStorage.getItem(KEY) || ''); } catch (e) {}
+    S.entries = clean;
+    S.chat = Array.isArray(d.chat) ? d.chat : [];
+    S.changes = Array.isArray(d.changes) ? d.changes : [];
+    S.awaiting = null;
+    m.options = [];
+    m.sub = 'اتعمل.';
+    save();
+    renderLog(); renderSum(); renderNums();
+    push({ who: 'app', text: 'تم. الكتب بقت ' + S.entries.length + ' قيد.',
+      sub: 'النسخة اللي كانت عندك محفوظة عندي لو احتجتها.' });
+  }
+
   /* ---------- سجل التغييرات والحذف ---------- */
   function logChange(action, e) {
     if (!e) return;
@@ -1940,5 +2023,5 @@
   }
 
   document.addEventListener('DOMContentLoaded', init);
-  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled };
+  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled, exportPayload: exportPayload, readImport: readImport, exportBooks: exportBooks };
 })();
