@@ -409,8 +409,8 @@
 
   function render() {
     if (!S) return;
-    $("dScoreMe").textContent = num(S.scoreMe);
-    $("dScoreAi").textContent = num(S.scoreAi);
+    $("dScoreMe").textContent = num(S.scoreMe) + " / " + num(TARGET);
+    $("dScoreAi").textContent = num(S.scoreAi) + " / " + num(TARGET);
     $("dRound").textContent = num(S.round);
     $("dCount").textContent = num(S.hand.length) + " " + (S.hand.length === 1 ? "حجر" : "أحجار") + " في إيدك";
     $("dAiCount").textContent = "الكمبيوتر: " + num(S.ai.length);
