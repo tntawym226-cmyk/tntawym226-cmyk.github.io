@@ -97,6 +97,11 @@
   ];
   function suitName(s) { return SUIT_NAME[s][lang === "en" ? 1 : 0]; }
   function isRed(s) { return s === 1 || s === 2; }
+  /* a negative score reads "-10"; keep the sign on the left of the digits */
+  function scoreText(n) {
+    var v = num(n);
+    return n < 0 ? "\u2066" + v + "\u2069" : v;
+  }
   function trickWord(n) {
     if (lang === "en") return n === 1 ? "trick" : "tricks";
     if (n === 1) return "لمّة";
@@ -410,8 +415,8 @@
 
   function renderScore() {
     if (!m) return;
-    el.scoreUs.textContent = num(m.scores[0]);
-    el.scoreThem.textContent = num(m.scores[1]);
+    el.scoreUs.textContent = scoreText(m.scores[0]);
+    el.scoreThem.textContent = scoreText(m.scores[1]);
     el.scoreTarget.textContent = t("target") + " " + num(m.target);
     el.pipsUs.style.width = Math.min(100, 100 * m.scores[0] / m.target) + "%";
   }
@@ -550,7 +555,7 @@
     showOverlay({
       title: t("roundTitle"),
       sub: line,
-      stats: fmt(t("matchLine"), { us: num(m.scores[0]), them: num(m.scores[1]) }),
+      stats: fmt(t("matchLine"), { us: scoreText(m.scores[0]), them: scoreText(m.scores[1]) }),
       actions: [{ label: t("nextRound"), cls: "primary", fn: beginRound }]
     });
   }
@@ -564,7 +569,7 @@
 
   function showMatchResult() {
     var won = m.winner === 0;
-    var line = fmt(t("matchLine"), { us: num(m.scores[0]), them: num(m.scores[1]) });
+    var line = fmt(t("matchLine"), { us: scoreText(m.scores[0]), them: scoreText(m.scores[1]) });
     var last = m.history.length ? sentenceFor(r.result) : "";
     var stars = won ? starCount() : 0;
     if (won) {
