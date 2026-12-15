@@ -328,7 +328,7 @@ body {
   font-size: 14px; color: var(--brass-light);
 }
 .bid-sub { margin: 0 0 9px; font-size: 11px; color: rgba(246, 241, 228, .55); min-height: 15px; }
-.bid-nums { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.bid-nums { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 .bid-num {
   font: inherit; font-size: 14px; font-weight: 700; unicode-bidi: isolate;
   padding: 7px 0; border-radius: 9px;

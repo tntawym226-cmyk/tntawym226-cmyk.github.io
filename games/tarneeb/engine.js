@@ -76,6 +76,7 @@
       phase: "bid",
       turn: (m.dealer + 1) % 4,
       bids: [null, null, null, null],
+      active: [true, true, true, true],
       high: 0, highP: -1,
       trick: [], leader: -1,
       tricksWon: [0, 0, 0, 0],
@@ -87,17 +88,41 @@
     };
   }
 
-  function placeBid(r, p, v) {
-    if (r.phase !== "bid" || r.turn !== p) return false;
-    if (v !== 0 && (v < 2 || v > 13 || v <= r.high)) return false;
-    r.bids[p] = v;
-    if (v > r.high) { r.high = v; r.highP = p; }
-    r.turn = (p + 1) % 4;
-    var done = r.bids.every(function (x) { return x !== null; });
-    if (done) {
-      if (r.high === 0) { r.phase = "redeal"; }
-      else { r.bidder = r.highP; r.bid = r.high; r.phase = "trump"; }
+  var BID_MIN = 7, BID_MAX = 13;
+
+  function nextActive(r, from) {
+    for (var i = 1; i <= 4; i++) {
+      var q = (from + i) % 4;
+      if (r.active[q]) return q;
     }
+    return -1;
+  }
+
+  function activeCount(r) {
+    var n = 0;
+    for (var i = 0; i < 4; i++) if (r.active[i]) n++;
+    return n;
+  }
+
+  function placeBid(r, p, v) {
+    if (r.phase !== "bid" || r.turn !== p || !r.active[p]) return false;
+    if (v !== 0 && (v < BID_MIN || v > BID_MAX || v <= r.high)) return false;
+    r.bids[p] = v;
+    if (v === 0) {
+      r.active[p] = false;
+    } else {
+      r.high = v; r.highP = p;
+    }
+    /* a bid of 13 cannot be beaten, and the auction is over when everyone
+       else has passed */
+    if (r.high === BID_MAX || activeCount(r) <= 1) {
+      if (r.high === 0) { r.phase = "redeal"; return true; }
+      r.bidder = r.highP; r.bid = r.high; r.phase = "trump";
+      return true;
+    }
+    var n = nextActive(r, p);
+    if (n < 0) { r.phase = "redeal"; return true; }
+    r.turn = n;
     return true;
   }
 
@@ -165,18 +190,34 @@
   function scoreRound(m, r) {
     var bt = team(r.bidder);
     var got = r.tricksWon[bt] + r.tricksWon[bt + 2];
+    var oppTricks = 13 - got;
     var made = got >= r.bid;
-    var pts = r.bid;
-    if (made) m.scores[bt] += pts; else m.scores[1 - bt] += pts;
-    r.result = { team: bt, got: got, bid: r.bid, made: made, pts: pts, trump: r.trump, bidder: r.bidder };
+    var pts = 0, oppPts = 0, note = "";
+    if (made) {
+      if (r.bid === 13) { pts = 26; note = "bid13"; }
+      else if (got === 13) { pts = 16; note = "kaboot"; }
+      else pts = got;
+      m.scores[bt] += pts;
+    } else {
+      if (r.bid === 13) { pts = -16; oppPts = 2 * oppTricks; note = "bid13fail"; }
+      else { pts = -r.bid; oppPts = oppTricks; }
+      m.scores[bt] += pts;
+      m.scores[1 - bt] += oppPts;
+    }
+    r.result = {
+      team: bt, got: got, bid: r.bid, made: made, pts: pts, oppPts: oppPts,
+      note: note, trump: r.trump, bidder: r.bidder
+    };
     m.history.push({
       round: m.round, bidder: r.bidder, bid: r.bid, trump: r.trump,
-      tricks: got, made: made, team: bt, pts: pts,
+      tricks: got, made: made, team: bt, pts: pts, oppPts: oppPts, note: note,
       scores: [m.scores[0], m.scores[1]]
     });
     if (m.scores[0] >= m.target || m.scores[1] >= m.target) {
-      m.over = true;
-      m.winner = m.scores[0] >= m.target ? 0 : 1;
+      if (m.scores[0] !== m.scores[1]) {
+        m.over = true;
+        m.winner = m.scores[0] > m.scores[1] ? 0 : 1;
+      }
     }
     return r.result;
   }
@@ -265,11 +306,11 @@
   /* Team-level bid: my own tricks plus what an average partner adds. */
   function bidValue(h) {
     var b = bestTrumpFor(h);
-    var v = b.value + 2.9;
+    var v = b.value + 2.9;          /* my tricks plus what a partner adds */
     var n = Math.round(v);
-    if (n < 2) n = 2;
-    if (n > 13) n = 13;
-    return { bid: n, suit: b.suit, raw: v };
+    if (n < BID_MIN) n = BID_MIN;
+    if (n > BID_MAX) n = BID_MAX;
+    return { bid: n, suit: b.suit, raw: v, open: v >= BID_MIN + 0.3 };
   }
 
   /* tier: 1 careless, 2 ordinary, 3 sharp, 4 ruthless */
@@ -286,8 +327,8 @@
     } else if (tier === 3) {
       if (rnd() < 0.15) n += rnd() < 0.5 ? -1 : 1;
     }
-    if (n > 13) n = 13;
-    if (n < 2) n = 2;
+    if (n > BID_MAX) n = BID_MAX;
+    if (n < BID_MIN) n = BID_MIN;
 
     /* stay out of partner's way: only raise a partner who is already high
        when the hand is genuinely better than what was promised */
@@ -297,8 +338,14 @@
       var spare = est.raw - (promised - 2.9);
       if (spare < 1.1) return { pass: true };
       n = Math.max(n, promised + 1);
-      if (n > 13) return { pass: true };
+      if (n > BID_MAX) return { pass: true };
     }
+    /* a tarneeb is a promise: open only with a hand that supports seven,
+       and go over someone else's bid only when the hand really carries it */
+    if (!est.open) return { pass: true };
+    if (r.high > 0 && est.raw < r.high + 1.2) return { pass: true };
+    n = Math.floor(est.raw - 0.3);
+    if (n < BID_MIN) n = BID_MIN;
     if (n <= r.high) return { pass: true };
     return { bid: n, suit: est.suit };
   }
@@ -469,7 +516,7 @@
   function playRound(m, rnd, tierOf) {
     var r = startRound(m, rnd);
     var guard = 0;
-    while (r.phase === "bid" && guard++ < 20) {
+    while (r.phase === "bid" && guard++ < 40) {
       var p = r.turn;
       var b = aiBid(r, p, tierOf(p), rnd);
       if (!placeBid(r, p, b.pass ? 0 : b.bid)) placeBid(r, p, 0);
@@ -486,7 +533,7 @@
   }
 
   return {
-    SUITS: SUITS, SUIT_AR: SUIT_AR, SUIT_GLYPH: SUIT_GLYPH,
+    SUITS: SUITS, BID_MIN: BID_MIN, BID_MAX: BID_MAX, SUIT_AR: SUIT_AR, SUIT_GLYPH: SUIT_GLYPH,
     rankLabel: rankLabel, cardCode: cardCode,
     team: team, partnerOf: partnerOf,
     mulberry32: mulberry32, makeDeck: makeDeck, shuffle: shuffle, cmpCard: cmpCard,

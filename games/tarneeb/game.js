@@ -12,10 +12,10 @@
   /* ---------------- text ---------------- */
   var T = {
     tagline: ["أربعة على الطاولة", "Four at the table"],
-    intro: ["أربعة لاعبين، وشريكك قاعد قدامك. كل جولة ١٣ لمّة: زايد على عدد اللمّات اللي فريقك هياخدها، واللي يزايد أعلى يختار الطرنيب. كسبت المزايدة خدت نقطها، خسرتها النقط للخصوم. أول فريق يوصل الهدف يكسب الماتش.",
-      "Four players, your partner sits across from you. Thirteen tricks a round: bid how many your team will take, and the highest bidder names the trump. Make the bid and you score it; miss it and the other team does. First team to the target wins the match."],
-    tip: ["النجوم على الهامش: ٣ نجوم لو الخصوم وقفوا عند حد قليل، ونجمتين لو قربوا، ونجمة لو الماتش كان شديد.",
-      "Stars come from the margin: three if the opponents stay low, two if they get close, one if it went to the wire."],
+    intro: ["أربعة لاعبين، وشريكك قاعد قدامك. كل جولة ١٣ لمّة: زايد من ٧ لـ١٣ لمّة، واللي يزايد أعلى يختار الطرنيب. كسبت المزايدة بتاخد اللمّات اللي كسبتها، خسرتها بيتخصم منك عدد المزايدة والخصوم بياخدوا لمّاتهم. أول فريق يوصل الهدف يكسب الماتش.",
+      "Four players, your partner sits across from you. Thirteen tricks a round: bid seven to thirteen, and the highest bidder names the trump. Make it and you score the tricks you took; miss it and you lose the bid while the opponents score theirs. First team to the target wins."],
+    tip: ["النجوم على الهامش: ٣ نجوم لو الخصوم وقفوا عند حد قليل، ونجمتين لو قربوا، ونجمة لو الماتش كان شديد. القواعد على طريقة الطاولة المصرية: المزايدة من ٧، والنقط على اللمّات اللي كسبتها فعلًا.",
+      "Stars come from the margin: three if the opponents stay low, two if they get close, one if it went to the wire. Rules as played at an Egyptian table: bids from seven, and you score the tricks you actually took."],
     levels: ["الماتشات", "Matches"],
     restart: ["من الأول", "Restart"],
     help: ["طريقة اللعب", "How to play"],
@@ -56,21 +56,27 @@
     logFoot: ["كل سطر: مين زايد كام، وطلع كام لمّة، ومين خد النقط.", "Each line: who bid what, how many tricks came in, who scored."],
     helpTitle: ["طريقة اللعب", "How to play"],
     h1: ["<b>الشريك:</b> إنت واللي قدامك فريق واحد، والاتنين اللي على يمينك وشمالك الفريق التاني.", "<b>Partners:</b> you and the player across from you are one team; the two on your sides are the other."],
-    h2: ["<b>المزايدة:</b> كل واحد يقول عدد اللمّات اللي فريق هياخدها من ١٣، أو يقول «بس». لازم تزايد أعلى من اللي قبلك.", "<b>Bidding:</b> each player names how many of the 13 tricks their team will take, or passes. Each bid must beat the one before it."],
+    h2: ["<b>المزايدة:</b> من ٧ لـ١٣ لمّة. أقل مزايدة ٧ لأنها أكتر من نص اللمّات. كل مزايدة لازم تعلّي على اللي قبلها، واللي يقول «بس» بيخرج من المزايدة خلاص. لو الكل قال «بس» الورق بيتوزّع تاني.", "<b>Bidding:</b> seven to thirteen tricks. Seven is the floor because it is more than half the tricks. Every bid must beat the last one, and a pass takes you out of the auction for good. If all four pass, the hand is dealt again."],
     h3: ["<b>الطرنيب:</b> أعلى مزايد يختار نوع الورق اللي يكسر كل حاجة. أي ورقة طرنيب تغلب أي ورقة من الأنواع التانية.", "<b>Trump:</b> the highest bidder picks the suit that beats everything else. Any trump beats any card of another suit."],
     h4: ["<b>اللعب:</b> لازم تتبع نفس نوع أول ورقة نزلت. لو مش معاك، نزّل أي حاجة، وده وقت الطرنيب.", "<b>Playing:</b> you must follow the suit that was led. If you have none, play anything, and that is when trumps come out."],
-    h5: ["<b>النقط:</b> فريق المزايد لازم ياخد عدد اللمّات اللي زايد بيه. كسبها، النقط ليه؛ خسرها، النقط كلها للخصوم.", "<b>Scoring:</b> the bidding team must take the number of tricks they named. Make it and they score it; miss it and the opponents score it."],
-    h6: ["<b>الماتش:</b> الجولات بتكمل لحد ما فريق يوصل الهدف. لو زايدت ٧ وأنت مش متأكد، اعرف إن الطرنيب الطويل والقصير في الأيدي التانية هو اللي بيفرق.", "<b>The match:</b> rounds continue until a team reaches the target. If you are unsure about bidding 7, remember that a long trump suit and a short side suit are what make the difference."],
+    h5: ["<b>النقط:</b> لو فريق المزايد كسب العدد اللي وعد بيه، بياخد عدد اللمّات اللي كسبها فعلًا (زايد ٨ وطلع ٩، ياخد ٩)، والخصوم صفر. لو قصّر، بيتخصم منه عدد المزايدة، والخصوم بياخدوا اللمّات اللي كسبوها. النقط ممكن تنزل تحت الصفر.", "<b>Scoring:</b> make the bid and you score every trick you actually took (bid 8, take 9, score 9); the opponents score nothing. Fall short and you lose the bid, while the opponents score the tricks they took. Scores can go below zero."],
+    h6: ["<b>كبووت:</b> لو كسبتوا الـ١٣ كلها على مزايدة أقل من ١٣، بتاخدوا ١٦ نقطة. زايدت ١٣ وكسبتها، ٢٦. زايدت ١٣ وخسرت لمّة، ناقص ١٦ والخصوم بياخدوا لمّاتهم مضاعفة. والجولات بتكمل لحد ما فريق يوصل الهدف.", "<b>Kaboot:</b> take all thirteen tricks on a bid under thirteen and you score 16. Bid thirteen and make it for 26. Bid thirteen and drop a trick and it is minus 16 with the opponents scoring double. Rounds continue until a team reaches the target."],
     starLine: ["الخصوم وقفوا عند", "Opponents finished on"],
     youBid: ["إنت زايدت", "You bid"],
     usMade: ["زايدتوا {bid} وطلعوا {got} لمّة، {pts} نقط ليكم.",
       "You bid {bid} and took {got}: {pts} points to you."],
-    usMiss: ["زايدتوا {bid} وطلعوا {got} بس، {pts} نقط للخصوم.",
-      "You bid {bid} but took only {got}: {pts} points to them."],
+    usMiss: ["زايدتوا {bid} وطلعوا {got} بس، ناقص {bid} عليكم و{opp} للخصوم.",
+      "You bid {bid} but took only {got}: minus {bid} for you, {opp} to them."],
     themMade: ["الخصوم زايدوا {bid} وطلعوا {got} لمّة، {pts} نقط ليهم.",
       "The opponents bid {bid} and took {got}: {pts} points to them."],
-    themMiss: ["الخصوم زايدوا {bid} وطلعوا {got} بس، {pts} نقط ليكم.",
-      "The opponents bid {bid} but took only {got}: {pts} points to you."],
+    themMiss: ["الخصوم زايدوا {bid} وطلعوا {got} بس، ناقص {bid} عليهم و{opp} ليكم.",
+      "The opponents bid {bid} but took only {got}: minus {bid} for them, {opp} to you."],
+    kaboot: ["كبووت، كل الـ١٣ لمّة على مزايدة {bid}، ١٦ نقطة.",
+      "Kaboot, all thirteen tricks on a bid of {bid}: 16 points."],
+    bid13: ["زايدوا ١٣ وكسبوها كلها، ٢٦ نقطة.",
+      "Bid thirteen and took every trick: 26 points."],
+    bid13fail: ["زايدوا ١٣ وما كملوهاش، ناقص ١٦، والخصوم خدوا {opp} مضاعفة.",
+      "Bid thirteen and missed: minus 16, and the opponents score {opp} doubled."],
     matchLine: ["{us} ضد {them}", "{us} to {them}"],
     shareText: ["طرنيب: {line} في ماتش رقم {n}.", "Tarneeb: {line} in match {n}."]
   };
@@ -348,7 +354,7 @@
     el.bidTitle.textContent = t("bidTitle");
     el.bidSub.textContent = r.high ? t("bidHigh") + ": " + num(r.high) + " · " + seatName(r.highP) : t("bidNone");
     el.bidNums.innerHTML = "";
-    for (var v = 2; v <= 13; v++) {
+    for (var v = E.BID_MIN; v <= E.BID_MAX; v++) {
       var b = document.createElement("button");
       b.type = "button";
       b.className = "bid-num";
@@ -451,7 +457,7 @@
   function renderHand() {
     if (!r) { el.hand.innerHTML = ""; return; }
     var hand = r.hands[0] || [];
-    var W = el.hand.clientWidth || 360;
+    var W = (el.hand.clientWidth || 370) - 20;
     var cw = Math.max(40, Math.min(62, Math.round(W * 0.148)));
     var step = hand.length > 1 ? Math.min((W - cw - 4) / (hand.length - 1), cw * 0.68) : 0;
     var total = cw + step * Math.max(0, hand.length - 1);
@@ -519,8 +525,15 @@
   /* ---------------- results ---------------- */
   function sentenceFor(res) {
     var mine = res.team === 0;
+    if (res.note) {
+      var k = res.note;
+      return fmt(t(k), { bid: num(res.bid), got: num(res.got), opp: num(res.oppPts) });
+    }
     var key = mine ? (res.made ? "usMade" : "usMiss") : (res.made ? "themMade" : "themMiss");
-    return fmt(t(key), { bid: num(res.bid), got: num(res.got), pts: num(res.pts) });
+    return fmt(t(key), {
+      bid: num(res.bid), got: num(res.got),
+      pts: num(Math.abs(res.pts)), opp: num(res.oppPts)
+    });
   }
 
   function showRoundResult() {

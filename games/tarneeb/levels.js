@@ -11,15 +11,15 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
   return [
-    { n: 1, target: 21, tier: 1, star3: 4, star2: 9, title: { ar: "أول ماتش", en: "First match" } },
-    { n: 2, target: 31, tier: 1, star3: 6, star2: 17, title: { ar: "الطاولة بتسخن", en: "The table warms up" } },
-    { n: 3, target: 21, tier: 2, star3: 5, star2: 12, title: { ar: "شريكك بيلعب", en: "Your partner plays" } },
-    { n: 4, target: 31, tier: 2, star3: 12, star2: 19, title: { ar: "مزايدة أطول", en: "Longer bidding" } },
-    { n: 5, target: 41, tier: 2, star3: 14, star2: 24, title: { ar: "أربعين نقطة", en: "Forty points" } },
-    { n: 6, target: 21, tier: 3, star3: 5, star2: 12, title: { ar: "الخصوم بيعدّوا", en: "They count cards" } },
-    { n: 7, target: 31, tier: 3, star3: 12, star2: 20, title: { ar: "ضغط", en: "Pressure" } },
-    { n: 8, target: 41, tier: 3, star3: 15, star2: 25, title: { ar: "محترفين", en: "Professionals" } },
-    { n: 9, target: 51, tier: 3, star3: 18, star2: 30, title: { ar: "ماراثون", en: "Marathon" } },
-    { n: 10, target: 61, tier: 4, star3: 33, star2: 46, title: { ar: "الطاولة الكبيرة", en: "The big table" } }
+    { n: 1, target: 21, tier: 1, star3: 0, star2: 8, title: { ar: "أول ماتش", en: "First match" } },
+    { n: 2, target: 31, tier: 1, star3: 2, star2: 12, title: { ar: "الطاولة بتسخن", en: "The table warms up" } },
+    { n: 3, target: 21, tier: 2, star3: 0, star2: 10, title: { ar: "شريكك بيلعب", en: "Your partner plays" } },
+    { n: 4, target: 31, tier: 2, star3: 2, star2: 16, title: { ar: "مزايدة أطول", en: "Longer bidding" } },
+    { n: 5, target: 41, tier: 2, star3: 6, star2: 24, title: { ar: "أربعين نقطة", en: "Forty-one" } },
+    { n: 6, target: 21, tier: 3, star3: 0, star2: 9, title: { ar: "الخصوم بيعدّوا", en: "They count cards" } },
+    { n: 7, target: 31, tier: 3, star3: 2, star2: 15, title: { ar: "ضغط", en: "Pressure" } },
+    { n: 8, target: 41, tier: 3, star3: 8, star2: 25, title: { ar: "محترفين", en: "Professionals" } },
+    { n: 9, target: 51, tier: 3, star3: 12, star2: 31, title: { ar: "ماراثون", en: "Marathon" } },
+    { n: 10, target: 61, tier: 4, star3: 16, star2: 43, title: { ar: "الطاولة الكبيرة", en: "The big table" } }
   ];
 });
