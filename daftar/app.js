@@ -476,7 +476,7 @@
       if (!r.rows.length) return { title: 'كشف حساب «' + arg + '»', period: per.label, cols: [], rows: [],
         note: 'مفيش حركة للطرف ده في الفترة دي.' };
       return { title: 'كشف حساب «' + arg + '»', period: per.label, cols: ['التاريخ', 'البيان', 'مدين', 'دائن', 'الرصيد'],
-        rows: r.rows.map(function (x) { return [fmtDate(x.date), x.memo, money2(x.debit), money2(x.credit), money2(x.balance)]; }),
+        rows: r.rows.map(function (x) { return [fmtDate(x.date), x.memo, money2(x.debit), money2(x.credit), money2(Math.abs(x.balance))]; }),
         totals: ['الإجمالي', '', money2(r.rows.reduce(function (a, x) { return a + x.debit; }, 0)), money2(r.rows.reduce(function (a, x) { return a + x.credit; }, 0)), money2(Math.abs(r.closing))],
         note: r.closing >= 0 ? ('مطلوب منه ' + money2(r.closing)) : ('مستحق له ' + money2(-r.closing)) };
     }
@@ -1175,6 +1175,36 @@
           return it.type === 'question' && it.kind && it.kind !== 'what';
         });
         if (locOk) return { engine: 'local', items: loc };
+      }
+      // شبكة أمان: الموديل حطّ موردين/عملاء من غير اسم، والمحلل المحلي شايف حساب محدد بنفس المبلغ
+      var bareParty = items.some(function (it) {
+        if (!it || it.type !== 'proposal' || !it.proposal) return false;
+        return (it.proposal.lines || []).some(function (l) {
+          return (l.role === 'payable' || l.role === 'receivable') && !l.party && ((l.debit || 0) > 0 || (l.credit || 0) > 0);
+        });
+      });
+      if (bareParty && clauses.length === 1) {
+        var locItems = (D.understandLocal(text) || {}).items || [];
+        var locProp = null;
+        locItems.forEach(function (it) {
+          if (!locProp && it.type === 'proposal' && it.proposal && (it.proposal.lines || []).length) locProp = it.proposal;
+        });
+        if (locProp) {
+          var locParty = locProp.lines.some(function (l) { return l.role === 'payable' || l.role === 'receivable'; });
+          var locSpecific = locProp.lines.some(function (l) {
+            return l.role && l.role !== 'cash' && l.role !== 'bank' && l.role !== 'exp_other' &&
+              l.role !== 'vat' && l.role !== 'vat_in' && l.role !== 'discount';
+          });
+          var locAmt = locProp.lines.reduce(function (a, l) { return a + (l.debit || 0); }, 0);
+          var modAmt = 0;
+          items.forEach(function (it) {
+            if (modAmt || it.type !== 'proposal' || !it.proposal) return;
+            (it.proposal.lines || []).forEach(function (l) { modAmt += (l.debit || 0); });
+          });
+          if (!locParty && locSpecific && locAmt > 0 && Math.abs(locAmt - modAmt) < 0.01) {
+            return { engine: 'local-guard', items: locItems };
+          }
+        }
       }
       return { engine: 'model', items: mergeLocalPartial(items, text) };
     });
