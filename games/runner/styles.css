@@ -212,6 +212,7 @@ body.is-muted #soundBtn { color: var(--muted); }
 .death span { font-size: 11.5px; color: rgba(255, 233, 196, .68); }
 .death i { font-size: 10.5px; color: #5FD3B4; font-style: normal; margin-top: 2px; }
 @keyframes deathIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.death[hidden] { display: none; }
 
 .prog { height: 6px; border-radius: 99px; background: rgba(255, 239, 214, .1); overflow: hidden; flex: 0 0 auto; margin: 0 2px; }
 .prog i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--teal), var(--coral)); }
@@ -266,6 +267,7 @@ body.is-muted #soundBtn { color: var(--muted); }
   background: rgba(255, 239, 214, .03);
   color: var(--cream-2);
   font-size: 12.5px;
+  white-space: nowrap;
 }
 .pad-ic { display: grid; place-items: center; color: var(--coral-2); }
 .pad-slide .pad-ic { color: var(--teal); }
@@ -387,9 +389,9 @@ body.is-muted #soundBtn { color: var(--muted); }
 @media (min-width: 860px) {
   .app { padding-inline: 20px; }
   .chip-coins, .chip-chain { font-size: 15px; padding: 6px 12px; }
-  .pad { min-height: 64px; font-size: 14.5px; gap: 10px; }
+  .pad { min-height: 60px; font-size: 13.5px; gap: 10px; }
   .pad-ic svg { width: 28px; height: 28px; }
-  .deck-pads { max-width: 640px; }
+  .deck-pads { max-width: 720px; width: 100%; }
   .deck-meters { max-width: 640px; margin-inline: auto; }
   .screen--map > * { max-width: 700px; }
   .levels { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
