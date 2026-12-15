@@ -121,7 +121,7 @@ body {
   background: linear-gradient(90deg, var(--brass-dark), var(--brass-light));
   border-radius: 99px; transition: width .4s ease;
 }
-.map-progress-txt { font-size: 12px; color: rgba(246, 241, 228, .6); font-variant-numeric: tabular-nums; }
+.map-progress-txt { font-size: 12px; color: rgba(246, 241, 228, .6); font-variant-numeric: tabular-nums; unicode-bidi: isolate; }
 
 .levels {
   display: grid;
@@ -198,6 +198,7 @@ body {
 .score-team { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
 .score-k { font-size: 10.5px; color: rgba(246, 241, 228, .55); white-space: nowrap; }
 .score-v {
+  direction: ltr; unicode-bidi: isolate;
   font-family: "Cairo", sans-serif; font-size: 22px; color: var(--brass-light);
   font-variant-numeric: tabular-nums; line-height: 1.1;
   min-width: 34px; text-align: center;
@@ -268,7 +269,7 @@ body {
 .seat--left .seat-av::before { content: "♣"; }
 .seat--right .seat-av::before { content: "♠"; }
 .seat-name { font-size: 10px; color: rgba(246, 241, 228, .6); white-space: nowrap; }
-.seat-bid, .seat-tricks { font-size: 10px; white-space: nowrap; }
+.seat-bid, .seat-tricks { font-size: 10px; white-space: nowrap; unicode-bidi: isolate; }
 .seat-bid { color: var(--brass-light); }
 .seat-tricks { color: rgba(246, 241, 228, .5); }
 .seat.is-turn { border-color: var(--brass); box-shadow: 0 0 0 1px rgba(201, 162, 39, .5), 0 0 18px rgba(201, 162, 39, .25); }
@@ -329,7 +330,7 @@ body {
 .bid-sub { margin: 0 0 9px; font-size: 11px; color: rgba(246, 241, 228, .55); min-height: 15px; }
 .bid-nums { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
 .bid-num {
-  font: inherit; font-size: 14px; font-weight: 700;
+  font: inherit; font-size: 14px; font-weight: 700; unicode-bidi: isolate;
   padding: 7px 0; border-radius: 9px;
   border: 1px solid rgba(201, 162, 39, .4);
   background: rgba(246, 241, 228, .06);
