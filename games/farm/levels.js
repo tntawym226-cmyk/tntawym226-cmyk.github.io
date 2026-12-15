@@ -48,7 +48,7 @@ window.FARM_LEVELS = [
     n: 4,
     name: { ar: "وسّع شوية", en: "A little more land" },
     start: { coins: 16, plots: 3, well: 1, scare: 0, day: 1 },
-    days: 8, par: { three: 5, two: 8 },
+    days: 8, par: { three: 6, two: 8 },
     goal: { kind: "harvest", count: 6 },
     tip: {
       ar: "الأرض هنا ٣ بس. من الدكان تقدر تشتري حتة زيادة بالفلوس اللي كسبتها.",
