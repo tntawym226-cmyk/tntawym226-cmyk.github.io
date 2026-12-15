@@ -465,6 +465,7 @@
       '<span>أحسن مسافة ليك ' + num(best) + '٪ · حلقات ' + num(coins || 0) + '</span>' +
       '<i>دوس تاني على طول</i>';
     el.hidden = false;
+    resize();
   }
 
   function dust(n, y) {
@@ -547,7 +548,8 @@
     run.state = "ready";
     run.coins = 0; run.chain = 0; run.chainT = 0;
     if (lvl && lvl.coins) for (var ci2 = 0; ci2 < lvl.coins.length; ci2++) lvl.coins[ci2].got = 0;
-    var dc = document.getElementById("deathCard"); if (dc) dc.hidden = true;
+    var dc = document.getElementById("deathCard");
+    if (dc && !dc.hidden) { dc.hidden = true; resize(); } else if (dc) dc.hidden = true;
     input.jumpBuf = 0; input.jumpQueued = false; input.slide = false;
     run.camX = p.x - (W / scale) * 0.30;
     if (lvl) {

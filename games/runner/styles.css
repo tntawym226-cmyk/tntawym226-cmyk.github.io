@@ -200,7 +200,9 @@ body.is-muted #soundBtn { color: var(--muted); }
 @keyframes chainPop { from { transform: scale(.7); } to { transform: scale(1); } }
 
 .death {
-  position: absolute; inset-inline: 12px; bottom: 12px;
+  flex: 0 0 auto;
+  width: 100%; max-width: 720px;
+  margin: 2px auto 0;
   display: flex; flex-direction: column; align-items: center; gap: 2px;
   padding: 10px 12px; border-radius: 14px;
   background: rgba(10, 7, 24, .82); border: 1px solid rgba(255, 122, 92, .45);
@@ -399,6 +401,8 @@ body.is-muted #soundBtn { color: var(--muted); }
 
 /* على الشاشات العريضة البانل يبقى سطر صغير عشان المسرح يفضل كبير */
 @media (min-width: 900px) {
+  .death { flex-direction: row; justify-content: center; gap: 16px; padding: 11px 18px; }
+  .death span, .death i { width: auto; margin-top: 0; }
   .side { max-height: 152px; }
   .strip { grid-template-columns: repeat(9, 1fr); grid-auto-rows: minmax(40px, 1fr); }
   .st { padding: 4px 0 5px; }

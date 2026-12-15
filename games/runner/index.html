@@ -32,7 +32,7 @@
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="../../fonts.css">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
 <div class="app" id="app">
@@ -98,9 +98,10 @@
     <div class="stage" id="stage">
       <canvas id="cv" aria-label="مسار الجري"></canvas>
       <div class="stage-chips"><span class="chip-coins" id="chipCoins">٠</span><span class="chip-chain" id="chipChain" hidden>×٢</span></div>
-      <div class="death" id="deathCard" hidden></div>
       <div class="stage-msg" id="stageMsg" hidden></div>
     </div>
+
+    <div class="death" id="deathCard" hidden></div>
 
     <div class="side">
       <div class="next">
@@ -138,7 +139,7 @@
 <script src="brand.js?v=2"></script>
 <script src="sim.js?v=1"></script>
 <script src="levels.js?v=7"></script>
-<script src="game.js?v=7"></script>
+<script src="game.js?v=8"></script>
 <script>if("serviceWorker" in navigator && location.protocol==="https:"){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});}</script>
 <script src="/account-config.js?v=c783a273"></script>
 <script src="/account.js?v=885d9eef" defer></script>
