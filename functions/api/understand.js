@@ -1,36 +1,23 @@
 // POST /api/understand — read one Egyptian-Arabic sentence into a balanced entry.
 //
 // Request:  {"text":"...","accounts":[{"name":"...","type":"asset|liability|equity|revenue|expense"}],"today":"2026-12-15"}
-// Success:  {"engine":"model","model":"...","items":[{"type":"proposal","proposal":{summary,confidence,lines:[{account,debit|credit}]}}]}
+// Success:  {"engine":"model","model":"...","items":[{"type":"proposal","proposal":{summary,confidence,lines:[{account,side,amount,debit,credit}]}}]}
 // Question: {"engine":"model","items":[{"type":"question","kind":"...","partial":{}}]}
 // Failure:  non-200 with {"error":"..."} — the client falls back to its local parser.
 //
-// The model writes the lines. This function is the gate: every account must be
-// in the tree the client sent, the entry must balance, and each line must sit on
-// the normal side of its account type unless the model marks it contra. A line
-// that fails any of those never reaches the app.
+// One path only: the model returns the fields it understood and never journal
+// lines. This function builds the entry from those fields and does every sum —
+// discount, VAT on the net, totals, down payments and what is left. A model
+// answer that carries its own lines is thrown away and answered with a question.
 
 const MODELS = [
   "@cf/meta/llama-4-scout-17b-16e-instruct",
   "@cf/qwen/qwen2.5-coder-32b-instruct"
 ];
 
-const QUESTION_KINDS = ["amount", "method", "account", "unclear", "direction", "balance"];
-
-// Which side increases each kind of account. Anything else is a contra line and
-// has to say so.
-// Only these two are real accounting errors when they come out reversed:
-// a revenue line on the debit side, an expense line on the credit side.
-// Assets, liabilities and equity move both ways in ordinary entries.
-const WRONG_SIDE = { revenue: "debit", expense: "credit" };
-
-const TYPE_ALIASES = {
-  asset: ["asset", "assets", "أصول", "أصل", "اصول"],
-  liability: ["liability", "liabilities", "التزام", "التزامات", "خصوم", "التزامات متداولة"],
-  equity: ["equity", "حقوق ملكية", "حقوق الملكية", "ملكية", "رأس المال"],
-  revenue: ["revenue", "revenues", "إيراد", "إيرادات", "ايراد", "ايرادات", "دخل"],
-  expense: ["expense", "expenses", "مصروف", "مصروفات", "تكلفة", "تكاليف"]
-};
+const QUESTION_KINDS = ["amount", "method", "account", "unclear", "direction", "balance", "party"];
+const KINDS = ["sale", "purchase", "asset", "expense", "collection", "payment", "transfer",
+  "return", "capital", "loan_in", "loan_repay", "advance", "draw", "depreciation", "stock_count"];
 
 function json(status, body) {
   return new Response(JSON.stringify(body), {
@@ -53,15 +40,6 @@ function fold(s) {
     .replace(/\s+/g, " ")
     .trim()
     .toLowerCase();
-}
-
-function normType(t) {
-  const k = fold(t);
-  if (!k) return null;
-  for (const [type, list] of Object.entries(TYPE_ALIASES)) {
-    if (list.some((a) => fold(a) === k)) return type;
-  }
-  return null;
 }
 
 function firstJsonObject(text) {
@@ -92,131 +70,160 @@ function firstJsonObject(text) {
 }
 
 function isDate(v) { return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v); }
+const money = (v) => Math.round(v * 100) / 100;
 
-// The model is not asked to do arithmetic. When it hands back the fields it
-// understood, the entry is built and the discount, VAT and totals are computed
-// here; only the fallback path trusts the model's own lines.
-function codeEntry(p, tree, today) {
-  const kind = typeof p.kind === "string" ? p.kind : "";
+function buildEntry(p, tree, today) {
+  const kind = KINDS.includes(p.kind) ? p.kind : null;
+  if (!kind) return { ok: false, kind: "unclear", detail: "kind " + (p.kind || "") };
+
   const amount = Number(p.amount);
-  const method = p.method === "credit" ? "credit" : (p.method ? "cash" : "");
-  if (!kind || !isFinite(amount) || amount <= 0 || !method) return null;
-  if (!["sale", "purchase", "asset"].includes(kind)) return null;
+  if (!isFinite(amount) || amount <= 0) return { ok: false, kind: "amount", detail: "amount" };
 
-  const find = (n) => {
-    const hit = tree.get(fold(n));
-    return hit ? hit.name : null;
-  };
+  const method = p.method === "credit" ? "credit" : "cash";
   const party = typeof p.party === "string" ? p.party.trim() : "";
+  const cat = typeof p.cat === "string" ? p.cat.trim() : "";
+
+  // Discount and VAT: the model only says the rate, the sums happen here, and
+  // VAT is charged on the net after the discount.
   const disc = p.discount && typeof p.discount === "object" ? p.discount : null;
   const dv = disc ? Number(disc.value) : 0;
-  const discount = !disc || !isFinite(dv) || dv <= 0 ? 0 : (disc.type === "percent" ? amount * dv / 100 : dv);
-  const vatPct = Number(p.vat_percent) || 0;
+  const discount = !disc || !isFinite(dv) || dv <= 0 ? 0 : (disc.type === "amount" ? dv : amount * dv / 100);
   const net = amount - discount;
-  const vat = net * vatPct / 100;
+  if (net <= 0) return { ok: false, kind: "amount", detail: "discount eats the amount" };
+  const vatPct = Number(p.vat_percent) || 0;
+  const vat = vatPct > 0 ? net * vatPct / 100 : 0;
   const total = net + vat;
-  if (net <= 0 || vat < 0) return null;
 
-  const money = (v) => Math.round(v * 100) / 100;
-  const lines = [];
-  const push = (account, side, v) => {
-    const name = find(account);
-    if (!name || v <= 0) return false;
-    const a = money(v);
-    lines.push({ account: name, side, amount: a, debit: side === "debit" ? a : 0, credit: side === "credit" ? a : 0 });
-    return true;
+  const paidGiven = p.paid != null && isFinite(Number(p.paid)) ? Number(p.paid) : null;
+  const paid = paidGiven == null ? total : paidGiven;
+  const remaining = Math.max(0, money(amount - (paidGiven == null ? amount : paidGiven)));
+
+  const find = (n) => { const hit = tree.get(fold(n)); return hit ? hit.name : null; };
+  const need = (candidates, what) => {
+    for (const c of candidates) { const hit = find(c); if (hit) return hit; }
+    return { missing: what || candidates[0] };
+  };
+  const partyAcct = (base) => {
+    if (!party) return { missing: base + " (party)" };
+    return need([base + " · " + party, base], base + " · " + party);
   };
 
-  const settleAcct = method === "credit"
-    ? (kind === "sale" ? "عملاء · " + party : (kind === "purchase" ? "موردين · " + party : "موردين · " + party))
-    : "كاش";
-  if (method === "credit" && !party) return null;
+  const lines = [];
+  const add = (acct, side, v) => {
+    if (typeof acct !== "string") return acct;          // {missing}
+    const a = money(v);
+    if (!(a > 0)) return null;
+    lines.push({ account: acct, side, amount: a, debit: side === "debit" ? a : 0, credit: side === "credit" ? a : 0 });
+    return null;
+  };
 
-  if (kind === "sale") {
-    const sales = find("مبيعات");
-    if (!sales) return null;
-    if (!push(settleAcct, "debit", total)) return null;
-    if (discount > 0 && !push("خصم مسموح", "debit", discount)) return null;
-    if (!push("مبيعات", "credit", amount)) return null;
-    if (vat > 0 && !push("ضريبة قيمة مضافة مبيعات", "credit", vat)) return null;
-  } else if (kind === "purchase") {
-    if (!push("مشتريات بضاعة", "debit", net)) return null;
-    if (vat > 0 && !push("ضريبة قيمة مضافة مشتريات", "debit", vat)) return null;
-    if (!push(settleAcct, "credit", total)) return null;
-    if (discount > 0 && !push("خصم مكتسب", "credit", discount)) return null;
-  } else {
-    if (!push("أصول (معدات)", "debit", amount)) return null;
-    const paid = Number(p.paid) >= 0 && p.paid != null ? Number(p.paid) : amount;
-    if (paid > 0 && !push("كاش", "credit", paid)) return null;
-    if (amount - paid > 0 && !push("موردين · " + party, "credit", amount - paid)) return null;
+  let missing = null;
+  const put = (acct, side, v) => { const m = add(acct, side, v); if (m) missing = m; };
+
+  switch (kind) {
+    case "sale": {
+      const settle = method === "credit" ? partyAcct("عملاء") : need(["كاش"]);
+      put(settle, "debit", total);
+      if (discount > 0) put(need(["خصم مسموح"]), "debit", discount);
+      put(need(["مبيعات"]), "credit", amount);
+      if (vat > 0) put(need(["ضريبة قيمة مضافة مبيعات", "ضريبة القيمة المضافة مبيعات", "ض.ق.م مبيعات"]), "credit", vat);
+      break;
+    }
+    case "purchase": {
+      put(need(["مشتريات بضاعة", "مشتريات"]), "debit", net);
+      if (vat > 0) put(need(["ضريبة قيمة مضافة مشتريات", "ض.ق.م مشتريات", "ضريبة قيمة مضافة"]), "debit", vat);
+      const settle = method === "credit" ? partyAcct("موردين") : need(["كاش"]);
+      put(settle, "credit", total);
+      if (discount > 0) put(need(["خصم مكتسب"]), "credit", discount);
+      break;
+    }
+    case "asset": {
+      put(need(["أصول (معدات)", "أصول", "معدات"]), "debit", amount);
+      put(need(["كاش"]), "credit", paid);
+      if (remaining > 0) put(partyAcct("موردين"), "credit", remaining);
+      break;
+    }
+    case "expense": {
+      const exp = cat ? need([cat, cat + " ومرافق"], cat) : need(["مصروفات عمومية", "مصروفات"]);
+      put(exp, "debit", net);
+      const settle = method === "credit" ? partyAcct("موردين") : need(["كاش"]);
+      put(settle, "credit", total);
+      break;
+    }
+    case "collection": {
+      put(need(["كاش"]), "debit", paidGiven == null ? amount : paidGiven);
+      put(partyAcct("عملاء"), "credit", amount);
+      break;
+    }
+    case "payment": {
+      put(partyAcct("موردين"), "debit", amount);
+      put(need(["كاش"]), "credit", paidGiven == null ? amount : paidGiven);
+      break;
+    }
+    case "transfer": {
+      put(need([p.to_account, "بنك"]), "debit", amount);
+      put(need([p.from_account, "كاش"]), "credit", amount);
+      break;
+    }
+    case "return": {
+      put(need(["مردودات مبيعات"]), "debit", amount);
+      const settle = method === "credit" ? partyAcct("عملاء") : need(["كاش"]);
+      put(settle, "credit", total);
+      break;
+    }
+    case "capital": {
+      put(need(["كاش"]), "debit", amount);
+      put(need(["رأس المال"]), "credit", amount);
+      break;
+    }
+    case "loan_in": {
+      put(need(["كاش"]), "debit", amount);
+      put(partyAcct("قروض"), "credit", amount);
+      break;
+    }
+    case "loan_repay": {
+      put(partyAcct("قروض"), "debit", amount);
+      put(need(["كاش"]), "credit", amount);
+      break;
+    }
+    case "advance": {
+      put(partyAcct("سلف موظفين"), "debit", amount);
+      put(need(["كاش"]), "credit", amount);
+      break;
+    }
+    case "draw": {
+      put(need(["مسحوبات المالك", "مسحوبات"]), "debit", amount);
+      put(need(["كاش"]), "credit", amount);
+      break;
+    }
+    case "depreciation": {
+      put(need(["إهلاك"]), "debit", amount);
+      put(need(["مجمع إهلاك", "مجمع الإهلاك"]), "credit", amount);
+      break;
+    }
+    case "stock_count": {
+      put(need(["بضاعة"]), "debit", amount);
+      put(need(["مشتريات بضاعة"]), "credit", amount);
+      break;
+    }
+    default:
+      return { ok: false, kind: "unclear", detail: "kind " + kind };
   }
+
+  if (missing) return { ok: false, kind: "account", detail: missing.missing };
 
   let dr = 0, cr = 0;
   for (const l of lines) { dr += l.debit; cr += l.credit; }
-  if (Math.abs(dr - cr) > 0.02 || dr <= 0) return null;
-
-  return {
-    summary: typeof p.summary === "string" ? p.summary.trim() : "",
-    confidence: Math.max(0, Math.min(1, Number(p.confidence) || 0)),
-    date: isDate(p.date) ? p.date : today,
-    amount: money(dr),
-    lines
-  };
-}
-
-function checkLines(proposal, tree, today) {
-  const raw = Array.isArray(proposal.lines) ? proposal.lines : null;
-  if (!raw || raw.length < 2) return { ok: false, kind: "account", detail: "no lines" };
-
-  const lines = [];
-  let debit = 0, credit = 0;
-  for (const l of raw) {
-    if (!l || typeof l !== "object") return { ok: false, kind: "account", detail: "bad line" };
-    const name = l.account || l.name || l.account_name;
-    const hit = tree.get(fold(name));
-    if (!hit) return { ok: false, kind: "account", detail: String(name) };
-
-    let side = typeof l.side === "string" ? fold(l.side) : "";
-    if (side === "مدين") side = "debit";
-    if (side === "دائن") side = "credit";
-    let amount = Number(l.amount);
-    if (!isFinite(amount) || amount <= 0) {
-      const d = Number(l.debit || 0), c = Number(l.credit || 0);
-      if (d > 0 && c > 0) return { ok: false, kind: "amount", detail: name + " both sides" };
-      amount = d > 0 ? d : c;
-      side = d > 0 ? "debit" : "credit";
-    }
-    if (!isFinite(amount) || amount <= 0) return { ok: false, kind: "amount", detail: String(name) };
-    if (side !== "debit" && side !== "credit") return { ok: false, kind: "amount", detail: "no side" };
-
-    if (hit.type && WRONG_SIDE[hit.type] === side && l.contra !== true) {
-      return { ok: false, kind: "direction", detail: hit.name + " (" + hit.type + ") on " + side };
-    }
-
-    if (side === "debit") debit += amount; else credit += amount;
-    // Both shapes in one line: side/amount for the new client, debit/credit for
-    // the one already in the wild.
-    lines.push({
-      account: hit.name,
-      side,
-      amount,
-      debit: side === "debit" ? amount : 0,
-      credit: side === "credit" ? amount : 0
-    });
-  }
-
-  if (Math.abs(debit - credit) > 0.01) {
-    return { ok: false, kind: "balance", detail: debit + " != " + credit };
-  }
-  if (debit <= 0) return { ok: false, kind: "amount", detail: "zero entry" };
+  if (Math.abs(dr - cr) > 0.02) return { ok: false, kind: "balance", detail: money(dr) + " != " + money(cr) };
+  if (dr <= 0) return { ok: false, kind: "amount", detail: "zero entry" };
 
   return {
     ok: true,
     proposal: {
-      summary: typeof proposal.summary === "string" ? proposal.summary.trim() : "",
-      confidence: Math.max(0, Math.min(1, Number(proposal.confidence) || 0)),
-      date: isDate(proposal.date) ? proposal.date : today,
-      amount: debit,
+      summary: typeof p.summary === "string" ? p.summary.trim() : "",
+      confidence: Math.max(0, Math.min(1, Number(p.confidence) || 0)),
+      date: isDate(p.date) ? p.date : today,
+      amount: money(dr),
       lines
     }
   };
@@ -241,29 +248,28 @@ export async function onRequestPost(context) {
   for (const a of accounts) {
     const n = a && typeof a.name === "string" ? a.name.trim() : "";
     if (!n) continue;
-    const t = normType(a.type || a.kind || "");
-    tree.set(fold(n), { name: n, type: t });
-    listed.push("- " + n + (t ? "  [" + t + "]" : ""));
+    tree.set(fold(n), { name: n, type: a.type || a.kind || null });
+    listed.push("- " + n);
   }
   if (!tree.size) return json(400, { error: "no_accounts" });
 
-  const system = `أنت محاسب مصري بتكتب قيود اليومية. بتقرا جملة واحدة وترجّع JSON بس، من غير أي كلام قبله أو بعده.
-شجرة الحسابات بأنواعها:
+  const system = `أنت محاسب مصري بتقرا جملة واحدة وترجّع JSON بس، من غير أي كلام قبله أو بعده.
+شجرة الحسابات:
 ${listed.join("\n")}
 
-قواعد القيد المزدوج:
-- كل سطر: حساب من الشجرة بالحرف + side (debit أو credit) + amount.
-- الأصول والمصروفات بتزيد بالمدين. الالتزامات وحقوق الملكية والإيرادات بتزيد بالدائن.
-- أي سطر بيقلل رصيد الحساب (كاش خارج، سداد، مردودات، خصم مسموح، إهلاك مجمع) لازم "contra":true، وإلا السطر هيترفض.
-- مجموع المدين = مجموع الدائن بالظبط، وقيد واحد لكل جملة.
-- الغطّي: خصم، ضريبة قيمة مضافة، بيع وشراء آجل، تحصيل أو سداد جزئي، مردودات، إهلاك، سلف، إيداع وسحب مالك، قروض، تحويل بين كاش وبنك، مصروف مقدم، جرد.
-- ممنوع تخترع حساب مش في الشجرة. لو محتاج حساب مش موجود، ارجع سؤال.
-
-الشكل المفضل (من غير أي حساب — الكود هو اللي يحسب):
-{"type":"proposal","proposal":{"kind":"sale|purchase|asset|expense|collection|payment|transfer|loan_in|loan_repay|capital|draw|return|depreciation|advance|other","amount":0,"discount":{"type":"percent|amount","value":0},"vat_percent":0,"method":"cash|credit","paid":0,"party":"","date":"YYYY-MM-DD","summary":"","confidence":0.0,"lines":[]}}
-سيب lines فاضية لو الحقول فوق كافية. لو مش قادر تحدد النوع أو الحقول، ارجع سطور كاملة في lines. متحسبش خصم ولا ضريبة ولا إجمالي بنفسك.
+مهمتك إنك تفهم الجملة وترجّع الحقول بس. ممنوع تكتب سطور قيد أو مدين ودائن أو أي حساب — البرنامج هو اللي يكتب القيد ويحسب.
+الشكل:
+{"type":"proposal","proposal":{"kind":"sale|purchase|asset|expense|collection|payment|transfer|return|capital|loan_in|loan_repay|advance|draw|depreciation|stock_count","amount":0,"discount":{"type":"percent|amount","value":0},"vat_percent":0,"method":"cash|credit","party":"","cat":"","paid":0,"from_account":"","to_account":"","date":"YYYY-MM-DD","summary":"","confidence":0.0}}
 أو
-{"type":"question","kind":"amount|account|unclear|direction","partial":{}}`;
+{"type":"question","kind":"amount|account|party|unclear","partial":{}}
+قواعد:
+- amount = المبلغ قبل الخصم والضريبة زي ما اتقال.
+- discount = الخصم لو موجود (نسبة أو مبلغ). vat_percent = نسبة الضريبة لو اتقالت.
+- method = credit لو آجل أو على الحساب أو هيتبقى فلوس. غير كده cash.
+- paid = اللي اتدفع مقدم لو الجملة فيها مقدم.
+- party = اسم الطرف (عميل/مورد/موظف/بنك) زي ما هو في الجملة.
+- kind: sale بيع، purchase شراء بضاعة، asset شراء أصل أو مكنة، expense مصروف، collection تحصيل من عميل، payment سداد لمورد، transfer تحويل بين كاش وبنك، return مردود، capital رأس مال، loan_in قرض جديد، loan_repay سداد قرض، advance سلفة لموظف، draw مسحوبات مالك، depreciation إهلاك، stock_count جرد.
+- لو مش قادر تحدد النوع أو المبلغ، ارجع سؤال. متخمنش.`;
 
   const user = "تاريخ النهاردة: " + today + "\nالجملة: " + text + "\nارجع JSON بس.";
 
@@ -276,7 +282,7 @@ ${listed.join("\n")}
           { role: "system", content: system },
           { role: "user", content: user }
         ],
-        max_tokens: 700,
+        max_tokens: 400,
         temperature: 0
       });
     } catch (e) {
@@ -297,6 +303,16 @@ ${listed.join("\n")}
     if (!parsed) { lastErr = "model_output_not_json"; continue; }
 
     const item = parsed.items && parsed.items[0] ? parsed.items[0] : parsed;
+    const body2 = item.proposal || item;
+
+    // One path only: a model that writes its own lines is not trusted at all.
+    if (item.type === "proposal" && Array.isArray(body2.lines) && body2.lines.length) {
+      return json(200, {
+        engine: "model",
+        model,
+        items: [{ type: "question", kind: "unclear", partial: { reason: "model_wrote_lines" } }]
+      });
+    }
     if (item.type === "question") {
       return json(200, {
         engine: "model",
@@ -309,19 +325,14 @@ ${listed.join("\n")}
       });
     }
     if (item.type === "proposal") {
-      const body = item.proposal || item;
-      const byCode = codeEntry(body, tree, today);
-      if (byCode) {
-        return json(200, { engine: "model", model, items: [{ type: "proposal", proposal: byCode }] });
-      }
-      const checked = checkLines(body, tree, today);
-      if (checked.ok) {
-        return json(200, { engine: "model", model, items: [{ type: "proposal", proposal: checked.proposal }] });
+      const built = buildEntry(body2, tree, today);
+      if (built.ok) {
+        return json(200, { engine: "model", model, items: [{ type: "proposal", proposal: built.proposal }] });
       }
       return json(200, {
         engine: "model",
         model,
-        items: [{ type: "question", kind: checked.kind, partial: { reason: checked.detail } }]
+        items: [{ type: "question", kind: built.kind, partial: { reason: built.detail } }]
       });
     }
     lastErr = "model_output_unknown_type";
