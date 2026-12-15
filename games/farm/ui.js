@@ -305,28 +305,29 @@ window.FarmUI = (function () {
     var s = state(), box = $("market");
     var day = Math.floor((F.now() - (s.epoch || F.now())) / 86400000) + 1;
     $("marketDay").textContent = T("day") + " " + N(day);
-    var keys = Object.keys(s.barn).filter(function (k) { return s.barn[k] > 0; });
-    if (!keys.length) {
-      box.innerHTML = '<div class="empty-state">' + T("barnEmpty") + "</div>";
-      return;
-    }
-    keys.sort(function (a, b) { return D.itemBase(b) - D.itemBase(a); });
+    /* the price list is always the whole list: a new player opens this tab to
+       learn what to grow, so an empty barn must not hide the prices */
+    var all = D.CROPS.map(function (c) { return c.id; }).concat(D.PRODUCTS.map(function (c) { return c.id; }));
+    all.sort(function (a, b) { return D.itemBase(b) - D.itemBase(a); });
     var total = 0;
-    keys.forEach(function (k) { total += F.priceOf(k) * s.barn[k]; });
+    all.forEach(function (k) { total += F.priceOf(k) * (s.barn[k] || 0); });
+    var anyStock = all.some(function (k) { return (s.barn[k] || 0) > 0; });
     box.innerHTML = '<div class="market-total"><span class="coin-dot"></span>' + T("barnWorth") + " <b>" + N(total) + "</b> " + T("coins") + "</div>" +
-      keys.map(function (k) {
+      all.map(function (k) {
       var tr = F.marketTrend(k);
+      var qty = s.barn[k] || 0;
       var arrow = tr === "up" ? A.icon("arrowUp") : tr === "down" ? A.icon("arrowDown") : "";
       var word = tr === "flat" ? T("flat") : tr === "up" ? T("up") : T("down");
-      return '<div class="mrow">' +
+      return '<div class="mrow' + (qty ? "" : " is-out") + '">' +
         '<span class="mrow-ic">' + A.itemArt(k) + "</span>" +
         '<span class="mrow-txt"><b class="mrow-n">' + D.itemName(k, F.lang()) + "</b>" +
-        '<span class="mrow-q">' + N(s.barn[k]) + " " + T("inBarn") + "</span></span>" +
+        '<span class="mrow-q">' + (qty ? N(qty) + " " + T("inBarn") : T("barnEmpty")) + "</span></span>" +
         '<span class="mrow-price"><b class="mrow-p">' + N(F.priceOf(k)) + "</b>" +
         '<span class="trend ' + tr + '">' + arrow + word + "</span></span>" +
-        '<button class="mrow-sell" type="button" data-sell="' + k + '">' + T("sell") + "</button>" +
+        (qty ? '<button class="mrow-sell" type="button" data-sell="' + k + '">' + T("sell") + "</button>" : '<span class="mrow-sell is-off"></span>') +
         "</div>";
-    }).join("");
+    }).join("") +
+      (anyStock ? "" : '<p class="view-note">' + T("barnEmpty") + "</p>");
   }
 
   /* ---------------- shop ---------------- */
