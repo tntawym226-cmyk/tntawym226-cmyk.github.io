@@ -163,6 +163,7 @@
     var c = el('div', 'card' + (m.status === 'done' ? ' done' : '') + (m.status === 'canceled' || m.status === 'deleted' ? ' canceled' : ''));
     var headTxt = m.status === 'done' ? ('اتسجل في ' + fmtDate(p.date))
       : (m.status === 'canceled' ? 'قيد ملغي' : (m.status === 'deleted' ? 'قيد محذوف' : 'هسجل:'));
+    if (p.invNo) headTxt += ' · فاتورة ' + p.invNo;
     var headEl = el('div', 'head', headTxt);
     if (m.status === 'canceled') headEl.appendChild(el('span', 'tagx', 'اتلغى'));
     c.appendChild(headEl);
@@ -465,6 +466,15 @@
       }
     }
 
+    // دفع من غير رقم فاتورة وعنده فواتير مفتوحة: نسأل واحدة واحدة
+    if (!S.awaiting) {
+      var np = D.parseOne(text);
+      var pv = (np && np.items && np.items[0] && np.items[0].proposal) || np;
+      if (pv && (pv.kind === 'collect' || pv.kind === 'settle') && pv.party && pv.amount && !pv.invNo) {
+        var side2 = pv.kind === 'collect' ? 'sale' : 'purchase';
+        if (askInvoice(pv.party, side2, pv.amount, text)) return;
+      }
+    }
     var think = showThinking();
     D.understand(text).then(function (res) {
       hideThinking(think);
@@ -585,6 +595,10 @@
     if (!t) return null;
     var words = t.split(' ').filter(Boolean).length;
     var startsWithAsk = /^(?:تقرير|التقرير|اعرضلي|اعرض|وريني|هات|كشف)\b/.test(t);
+    // «فواتير» كلمة تقرير هنا، مع إن «فاتورة» من كلمات القيود
+    var invQ = t.match(/(?:^|\s)فواتير\s+(.+)/);
+    if (invQ) return { kind: 'invoices', arg: cleanArg(invQ[1]) };
+    if (/(^|\s)فواتير(\s|$)|الفواتير/.test(t)) return { kind: 'invoices', arg: null };
     // «سنة 2025» مش مبلغ، فمنخليهوش يوقف طلب التقرير
     var amtText = t.replace(/(?:سنه|عام)\s*\d{4}/g, ' ');
     // جملة فيها مبلغ = قيد، مش طلب تقرير (إلا لو بدأت بـ«تقرير/كشف/اعرض»)
@@ -611,6 +625,7 @@
     if (anyIn(t, ['حركة الخزنة', 'حركه الخزنه', 'حركة الكاش', 'حركه الكاش', 'الخزنة', 'الخزنه'])) return { kind: 'cash', arg: null };
     if (anyIn(t, ['حركة البنك', 'حركه البنك'])) return { kind: 'bank', arg: null };
     if (anyIn(t, ['مصروفات'])) return { kind: 'expenses', arg: null };
+
     if (anyIn(t, ['تقرير المبيعات', 'مبيعات الشهر', 'مبيعات الفتره', 'مبيعات الفترة', 'مبيعات النهارده', 'مبيعات النهاردة'])) return { kind: 'sales', arg: null };
     return null;
   }
@@ -706,6 +721,17 @@
       bs.equity.forEach(function (x) { rows3.push(['حقوق ملكية: ' + x.name, money2(x.amount)]); });
       return { title: 'المركز المالي', period: 'لحد النهارده', cols: ['البند', 'المبلغ'], rows: rows3,
         totals: ['الأصول / (الالتزامات + الحقوق)', money2(bs.totalAssets) + ' / ' + money2(bs.totalLiabsEquity)] };
+    }
+    if (kind === 'invoices') {
+      var inv = arg ? D.invoices(E, arg, null) : D.invoices(E, null, null);
+      var open = inv.filter(function (x) { return x.due > 0.004; });
+      var rowsI = inv.map(function (x) {
+        return ['فاتورة ' + x.no + ' · ' + (x.party || ''), fmtDate(x.date), money2(x.total), money2(x.paid), money2(x.due)];
+      });
+      return { title: arg ? ('فواتير ' + arg) : 'الفواتير المفتوحة', period: 'لحد النهارده',
+        cols: ['الفاتورة', 'التاريخ', 'الإجمالي', 'المدفوع', 'الباقي'], rows: rowsI,
+        totals: ['الباقي على الكل', money2(open.reduce(function (a, x) { return a + x.due; }, 0))],
+        note: rowsI.length ? '' : 'مفيش فواتير مسجلة لسه.' };
     }
     if (kind === 'vat') {
       var v = D.vatReport(E, from, to);
@@ -816,12 +842,16 @@
     }
     if (yearClosed(p.date || today())) { closedYearMsg(p.date || today()); return; }
     var e = D.makeEntry(p.lines, p.text || '', p.date || today(), { kind: p.kind, raw: p.text });
+    attachInvoice(e, p);
     S.entries.push(e);
+    var payRes = applyInvoicePayment(e, p);
     logChange('add', e);
     m.status = 'done'; m.entryId = e.id;
     save(); renderLog();
     var changes = D.changesText(before, S.entries);
-    push({ who: 'app', text: 'تمام، اتسجل في ' + fmtDate(e.date) + '.' + note, sub: changes || '' });
+    var extra = '';
+    if (payRes) extra = ' اتخصم ' + D.money(payRes.took) + ' من فاتورة ' + payRes.no + '، والباقي عليها ' + D.money(payRes.due) + '.';
+    push({ who: 'app', text: 'تمام، اتسجل في ' + fmtDate(e.date) + '.' + note + extra, sub: changes || '' });
     renderSum(); renderNums();
   }
 
@@ -1976,6 +2006,47 @@
   }
 
 
+
+  /* ---------- الفواتير ---------- */
+  function entryTotal(e) {
+    return D.round2((e.lines || []).reduce(function (a, l) { return a + (l.debit || 0); }, 0));
+  }
+
+  function attachInvoice(e, p) {
+    if (!p.invNo || !e) return;
+    if (p.kind === 'sale' || p.kind === 'purchase') {
+      e.invoice = { no: p.invNo, party: (p.party || ''), side: p.kind === 'sale' ? 'sale' : 'purchase',
+        total: entryTotal(e), paid: 0 };
+    }
+  }
+
+  function applyInvoicePayment(e, p) {
+    if (!p.invNo || !e) return null;
+    if (p.kind !== 'collect' && p.kind !== 'settle') return null;
+    var hit = null;
+    S.entries.forEach(function (x) {
+      if (x.invoice && x.invoice.no === p.invNo && (!p.party || D.norm(x.invoice.party) === D.norm(p.party))) hit = x;
+    });
+    if (!hit) return null;
+    var pay = p.amount || 0;
+    var due = D.round2((hit.invoice.total || 0) - (hit.invoice.paid || 0));
+    var take = Math.min(pay, due);
+    hit.invoice.paid = D.round2((hit.invoice.paid || 0) + take);
+    return { no: hit.invoice.no, took: take, due: D.round2((hit.invoice.total || 0) - hit.invoice.paid) };
+  }
+
+  function askInvoice(party, side, amount, text) {
+    var list = D.openInvoices(S.entries, party, side);
+    if (!list.length) return false;
+    var m = { who: 'app', type: 'chips', text: 'عند ' + party + ' ' + list.length + ' فاتورة مفتوحة. دفع على أنهي واحدة؟' };
+    m.options = list.slice(0, 6).map(function (x) {
+      return { label: 'فاتورة ' + x.no + ' · باقي ' + D.money(x.due),
+        fill: (side === 'sale' ? party + ' دفع ' : 'دفعت ل' + party + ' ') + D.money(amount) + ' عن فاتورة ' + x.no };
+    });
+    push(m);
+    return true;
+  }
+
   /* ---------- إقفال السنة ---------- */
   function askClose(year) {
     var c = D.closeYear(S.entries, year);
@@ -2120,5 +2191,5 @@
   }
 
   document.addEventListener('DOMContentLoaded', init);
-  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled, askClose: askClose, reopenYear: reopenYear, exportPayload: exportPayload, readImport: readImport, exportBooks: exportBooks, periodOf: periodOf, buildReport: buildReport };
+  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled, askClose: askClose, reopenYear: reopenYear, askInvoice: askInvoice, exportPayload: exportPayload, readImport: readImport, exportBooks: exportBooks, periodOf: periodOf, buildReport: buildReport };
 })();

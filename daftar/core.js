@@ -508,7 +508,16 @@
         kind = 'opening'; openRole = oRole;
       }
     }
-    if (kind === 'opening') { /* خلاص */ }
+    // «عن فاتورة 101»: دفع على فاتورة، مش مصروف
+    var invPayM = clean.match(/فاتوره\s*(?:رقم\s*)?(\d{1,6})/);
+    var payVerbM = /(دفع|سدد|حول|حصل|قبض|استلم)/.test(clean);
+    var partyForPay = party;
+    if (!partyForPay && partyFirst && !/^(دفعت|دفعنا|سددت|سددنا|حولت|حولنا)$/.test(partyFirst[1])) partyForPay = partyFirst[1];
+    if (kind === 'unknown' && invPayM && payVerbM && partyForPay && !hasAny(clean, KW.purchase) && !hasAny(clean, KW.sale)) {
+      kind = /^(دفعت|سددت|حولت|دفعنا|سددنا)/.test(clean) ? 'settle' : 'collect';
+      party = cleanParty(partyForPay) || partyForPay;
+    }
+    if (kind !== 'unknown') { /* النوع محسوم فوق */ }
     else if (/اهلاك|إهلاك/.test(clean)) kind = 'depreciation';
     else if (/(تلفت|تلف|بايت|هالك)/.test(clean) && /بضاعه|بضاعة/.test(clean)) kind = 'shrinkage';
     else if (/(خدت|اخدت|سحبت)/.test(clean) && /بضاعه|بضاعة/.test(clean) && /(لنفسي|للبيت|شخصي)/.test(clean)) kind = 'drawGoods';
@@ -564,6 +573,8 @@
     }
     var res = { kind: kind, amount: amt ? amt.value : null, method: method, party: party, cat: cat, asset: isAsset, text: raw, missing: null };
     if (openRole) res.openRole = openRole;
+    var invM = clean.match(/فاتوره\s*(?:رقم\s*)?(\d{1,6})/) || clean.match(/invoice\s*(\d{1,6})/i);
+    if (invM && ['sale', 'purchase', 'collect', 'settle'].indexOf(kind) >= 0) res.invNo = parseInt(invM[1], 10);
     if (typeof res_partial !== 'undefined' && res_partial) { res.partial_pay = res_partial; res.method = res_partial.method || 'cash'; }
     // خصم وضريبة (بيع أو شراء)
     if (kind === 'sale' || kind === 'purchase') {
@@ -1286,6 +1297,26 @@
     return null;
   }
 
+  // فواتير مفتوحة: كل فاتورة متخزنة على قيد البيع/الشراء
+  function invoices(entries, party, side) {
+    var out = [];
+    (entries || []).forEach(function (e) {
+      if (!e || !e.invoice) return;
+      if (party && norm(e.invoice.party || '') !== norm(party)) return;
+      if (side && e.invoice.side !== side) return;
+      var total = round2(e.invoice.total || 0);
+      var paid = round2(e.invoice.paid || 0);
+      out.push({ no: e.invoice.no, party: e.invoice.party || '', side: e.invoice.side,
+        date: e.date, entryId: e.id, total: total, paid: paid, due: round2(total - paid) });
+    });
+    out.sort(function (a, b) { return (a.no || 0) - (b.no || 0); });
+    return out;
+  }
+
+  function openInvoices(entries, party, side) {
+    return invoices(entries, party, side).filter(function (x) { return x.due > 0.004; });
+  }
+
   // إقفال سنة: تصفية الإيرادات والمصروفات على «أرباح محتجزة»
   function closeYear(entries, year) {
     var y = parseInt(year, 10);
@@ -1333,7 +1364,8 @@
     byAccountTotals: byAccountTotals, movement: movement, inRange: inRange, filtered: filtered,
     guessRole: guessRole, entryForRole: entryForRole, isPeriodNumber: isPeriodNumber,
     renameAccount: renameAccount, deactivateAccount: deactivateAccount, activateAccount: activateAccount,
-    accountUsage: accountUsage, isOff: isOff, closeYear: closeYear
+    accountUsage: accountUsage, isOff: isOff, closeYear: closeYear,
+    invoices: invoices, openInvoices: openInvoices
   };
   root.DAFTAR = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
