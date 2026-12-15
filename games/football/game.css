@@ -918,3 +918,15 @@ button.mkt-row:active { transform: scale(.995); }
 .keys-go { flex: none; font-size: .72rem; color: #9a968d; }
 
 @media (max-height: 520px) { .keys-list { grid-template-columns: 1fr 1fr; } .keys-row { min-height: 40px; padding: 6px 10px; } }
+
+/* the subs panel on a phone held sideways: the bench is a grid, so all five men are
+   on screen at once instead of one at a time behind a 190px scroll box */
+@media (orientation: landscape) and (max-height: 520px) {
+  .pause-card--subs { width: min(760px, 96vw); max-height: 96vh; padding: 8px 12px 10px; gap: 6px; }
+  .pause-card--subs h2 { font-size: .92rem; margin-bottom: 2px; }
+  .pause-card--subs .subs-body { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; align-content: start; }
+  .pause-card--subs .subs-row { padding: 5px 8px; font-size: .78rem; }
+  .pause-card--subs .subs-row small { font-size: .66rem; }
+  .pause-card--subs .subs-row.subs-head { grid-column: 1 / -1; padding: 2px 6px; background: transparent; border-color: transparent; }
+  .pause-card--subs #btnSubsClose { padding: 6px; }
+}
