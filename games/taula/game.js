@@ -91,6 +91,10 @@ window.TAULA = (function () {
     else if (name === "dice") { beep("square", 240, 0.05, 0.03, 170); setTimeout(function () { beep("square", 300, 0.05, 0.028, 200); }, 70); }
     else if (name === "bad") { beep("sawtooth", 190, 0.14, 0.035, 120); }
     else if (name === "hit") { beep("square", 200, 0.13, 0.05, 90); }
+    else if (name === "clack") {
+      beep("square", 175, 0.09, 0.05, 110);
+      setTimeout(function () { beep("square", 148, 0.07, 0.032, 96); }, 58);
+    }
     else if (name === "good") { beep("triangle", 560, 0.1, 0.05); setTimeout(function () { beep("triangle", 760, 0.14, 0.05); }, 90); }
     else if (name === "win") {
       beep("triangle", 523, 0.13, 0.06); setTimeout(function () { beep("triangle", 659, 0.13, 0.06); }, 110);

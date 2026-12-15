@@ -36,7 +36,7 @@
       turn: "w", dice: [], rolled: null, phase: "roll", token: 1,
       scoreMe: keepScore ? keepScore.scoreMe : 0,
       scoreAi: keepScore ? keepScore.scoreAi : 0,
-      moves: 0, msg: "", lastTo: null
+      moves: 0, msg: "", lastTo: null, lastFrom: null, lastMover: null
     };
   }
 
@@ -44,7 +44,7 @@
     return {
       pts: st.pts.slice(), bar: { w: st.bar.w, b: st.bar.b }, off: { w: st.off.w, b: st.off.b },
       turn: st.turn, dice: st.dice.slice(), rolled: st.rolled ? st.rolled.slice() : null,
-      phase: st.phase, token: st.token, scoreMe: st.scoreMe, scoreAi: st.scoreAi, moves: st.moves, msg: st.msg, lastTo: st.lastTo
+      phase: st.phase, token: st.token, scoreMe: st.scoreMe, scoreAi: st.scoreAi, moves: st.moves, msg: st.msg, lastTo: st.lastTo, lastFrom: st.lastFrom, lastMover: st.lastMover
     };
   }
 
@@ -259,6 +259,7 @@
 
   function newGame(keep) {
     clearTimers();
+    closeWarn = { w: false, b: false };
     sel = null;
     S = blankState(keep ? { scoreMe: S.scoreMe, scoreAi: S.scoreAi } : null);
     S.phase = "roll";
@@ -276,6 +277,7 @@
     sel = null;
     T.sfx("dice");
     render();
+    tumble(S.token);
     if (!anyMove(S, pl)) {
       setMsg(pl === "w" ? "الزهر ده مفيش بيه حركة، الدور بيروح للكمبيوتر." : "الكمبيوتر مفيش عنده حركة.");
       var tok = S.token;
@@ -302,6 +304,7 @@
   }
 
   function humanRoll() {
+    if (rolling) return;
     if (!S || S.turn !== "w" || S.phase !== "roll") return;
     T.sfx("tap");
     rollDice("w");
@@ -311,12 +314,17 @@
   function doMove(mv) {
     S.history = S.history || [];
     S.history.push({ st: clone(S), sel: sel });
-    applyMove(S, S.turn, mv);
+    var mover = S.turn;
+    var wasHit = mv.to !== "off" && S.pts[mv.to] === -mineSign(mover);
+    applyMove(S, mover, mv);
     var i = S.dice.indexOf(mv.die);
     if (i >= 0) S.dice.splice(i, 1);
     S.lastTo = mv.to;
+    S.lastFrom = mv.from;
+    S.lastMover = mover;
     S.moves++;
-    T.sfx(mv.to === "off" ? "good" : (mv.hit ? "hit" : "place"));
+    T.sfx(mv.to === "off" ? "good" : (wasHit || mv.hit ? "hit" : "place"));
+    if (wasHit) T.toast(mover === "w" ? "قتلته! حجره رجع للبار" : "قتلك — حجرك في البار");
     sel = null;
     if (S.off[S.turn] >= 15) { finish(); return; }
     save(); render();
@@ -334,6 +342,7 @@
   }
 
   function humanTapPoint(p) {
+    if (rolling) return;
     if (!S || S.turn !== "w" || S.phase !== "move") return;
     var sign = mineSign("w");
     if (sel === null) {
@@ -464,7 +473,14 @@
     var tok = S.token;
     if (S.phase === "roll") {
       if (!rollDice("b")) return;
+      later(function () { if (S && S.token === tok && S.phase !== "over") aiPlay(tok); }, 430);
+      return;
     }
+    aiPlay(tok);
+  }
+
+  function aiPlay(tok) {
+    if (!S || S.token !== tok || S.phase === "over") return;
     var play = bestPlay(S, "b");
     if (!play || !play.moves.length) {
       later(function () { if (S && S.token === tok) endTurn(); }, 800);
@@ -513,8 +529,13 @@
     if (!S) return;
     $("bScoreMe").textContent = num(S.scoreMe);
     $("bScoreAi").textContent = num(S.scoreAi);
-    $("bPipMe").textContent = num(pipCount(S, "w"));
-    $("bPipAi").textContent = num(pipCount(S, "b"));
+    $("bPipMe").textContent = "خرج " + num(S.off.w) + "/١٥";
+    $("bPipAi").textContent = "خرج " + num(S.off.b) + "/١٥";
+    var meChip = $("bPipMe").closest(".bchip"), aiChip = $("bPipAi").closest(".bchip");
+    if (meChip) meChip.classList.toggle("is-close", S.off.w === 14);
+    if (aiChip) aiChip.classList.toggle("is-close", S.off.b === 14);
+    if (S.off.w === 14 && !closeWarn.w) { closeWarn.w = true; T.toast("آخر حجر ليك — قرّبت تخلص!"); }
+    if (S.off.b === 14 && !closeWarn.b) { closeWarn.b = true; T.toast("الكمبيوتر فضله حجر واحد"); }
 
     var board = $("bBoard");
     var canAct = S.turn === "w" && S.phase === "move";
@@ -562,6 +583,7 @@
       if (srcs[p]) cell.classList.add("is-src");
       if (sel && sel.from === p) cell.classList.add("is-sel");
       if (S.lastTo === p) cell.classList.add("is-last");
+      if (S.lastFrom === p) cell.classList.add("is-from");
       board.appendChild(cell);
     });
 
@@ -576,6 +598,7 @@
       if (pl === "w" && sel && sel.from === "bar") cell.classList.add("is-sel");
       if (pl === "w" && srcs["bar"]) cell.classList.add("is-src");
       if (pl === "w" && dests["bar"]) cell.classList.add("is-dest");
+      if (S.lastFrom === "bar" && S.lastMover === pl) cell.classList.add("is-from");
       var stack = document.createElement("div");
       stack.className = "bg-stack";
       var cnt = S.bar[pl];
@@ -632,9 +655,34 @@
     return d;
   }
 
+  var rolling = false, rollTimer = null, closeWarn = { w: false, b: false };
+
+  function tumble(tok) {
+    rolling = true;
+    var frames = 0;
+    clearTimeout(rollTimer);
+    (function tick() {
+      if (!S || S.token !== tok || frames >= 5) {
+        rolling = false;
+        if (S) { $("bDice").classList.remove("is-rolling"); renderDice(); }
+        T.sfx("clack");
+        return;
+      }
+      frames++;
+      renderDice();
+      rollTimer = setTimeout(tick, 62);
+    })();
+  }
+
   function renderDice() {
     var box = $("bDice");
     box.innerHTML = "";
+    box.classList.toggle("is-rolling", !!rolling);
+    if (rolling) {
+      box.appendChild(dieEl(1 + Math.floor(Math.random() * 6), false));
+      box.appendChild(dieEl(1 + Math.floor(Math.random() * 6), false));
+      return;
+    }
     if (S.phase === "roll") {
       box.appendChild(dieEl(0, true));
       box.appendChild(dieEl(0, true));
@@ -700,6 +748,14 @@
     render();
     if (S.turn === "b") later(aiTurn, 800);
     return true;
+  }
+
+  if (location.hash === "#dev") {
+    window.TAULA_BG_DEV = {
+      get: function () { return S; },
+      set: function (o) { if (!S || !o) return; for (var k in o) S[k] = o[k]; render(); },
+      roll: humanRoll, move: doMove, ai: aiTurn, state: function () { return { off: S.off, turn: S.turn, phase: S.phase, dice: S.dice, lastFrom: S.lastFrom, lastMover: S.lastMover, pts: S.pts.slice() }; }
+    };
   }
 
   T.register("bg", {
