@@ -508,7 +508,7 @@
     var p = DEF.posAt(e.d);
     var a = p.a;
     var ang = Math.atan2(a.dy, a.dx);
-    var s = (DEF.ENEMY[e.type].r * 2) * T * 1.55;
+    var s = (DEF.ENEMY[e.type].r * 2) * T * 1.18;
     var x = p.x * T, y = p.y * T;
     var wob = Math.sin((e.d * 6 + e.id) * 1.4) * 0.06;
     var col = ECO[e.type];
