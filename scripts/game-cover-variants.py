@@ -11,7 +11,7 @@ from PIL import Image
 
 root = Path(__file__).resolve().parents[1]
 page = root / 'games.html'
-hero_src = 'images/hero-games.jpg'  # Keep the progressive JPEG: it paints sooner in the cold test.
+hero_src = 'images/hero-games.jpg'  # Keep the original JPEG: the hero painted sooner in cold tests.
 card_sizes = ('(max-width: 559px) calc(100vw - 2 * clamp(18px, 4vw, 32px)), '
               '(max-width: 899px) calc((100vw - 2 * clamp(18px, 4vw, 32px) - 16px) / 2), '
               '(max-width: 1199px) calc((100vw - 104px) / 3), 380px')
