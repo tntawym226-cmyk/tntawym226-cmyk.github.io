@@ -355,27 +355,11 @@ body.is-muted #soundBtn { color: var(--muted); }
   .dash-k { display: none; }
 }
 @media (min-width: 900px) {
-  .app { max-width: 900px; padding-inline: 20px; }
-  .screen {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 264px;
-    grid-template-rows: auto 1fr auto;
-    grid-template-areas: "arena hud" "arena dock" "arena hint";
-    gap: 12px;
-    align-content: stretch;
-  }
-  .arena-wrap { grid-area: arena; }
-  .hud { grid-area: hud; grid-template-columns: 1fr; align-content: start; gap: 8px; }
-  .hud-cell { padding: 9px 10px 10px; align-items: flex-start; }
-  .hud-k { font-size: 10px; }
-  .hud-v { font-size: 24px; }
-  .hp-track { height: 4px; }
-  .dock { grid-area: dock; flex-direction: column-reverse; align-items: stretch; justify-content: flex-end; gap: 10px; }
-  .chips { flex: 0 0 auto; justify-content: flex-start; }
-  .dash-btn { width: 100%; height: 64px; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; }
-  .dash-btn::after { border-radius: 16px; }
-  .dash-k { font-size: 13px; letter-spacing: .1em; }
-  .dock-hint { grid-area: hint; font-size: 10.5px; text-align: start; }
+  .app { max-width: 580px; }
+  .dash-btn { width: 86px; height: 86px; }
+  .dash-k { font-size: 10.5px; }
+  .dock-hint { font-size: 11px; }
+  .hud-v { font-size: 21px; }
 }
 @media (min-width: 700px) and (max-width: 899px) {
   .app { max-width: 660px; }

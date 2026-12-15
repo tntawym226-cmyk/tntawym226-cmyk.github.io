@@ -3,7 +3,7 @@
 window.SURV = (function () {
   "use strict";
 
-  var W = 620, H = 980;           /* logical arena, portrait */
+  var W = 520, H = 820;           /* logical arena, portrait */
   var MAX_WAVE = 12;
 
   /* ---------------- seeded random ---------------- */
@@ -25,11 +25,11 @@ window.SURV = (function () {
      brute    = a wall that splits into crawlers
      diver    = circles you, then dives                                     */
   var ENEMY = {
-    crawler: { key: "crawler", name: "زاحف", hp: 20, speed: 64, r: 15, dmg: 7, pts: 10, color: "#FF4D6D" },
-    spitter: { key: "spitter", name: "رامي", hp: 26, speed: 44, r: 17, dmg: 6, pts: 18, color: "#FFC24B" },
-    leaper:  { key: "leaper",  name: "نطّاط", hp: 30, speed: 52, r: 16, dmg: 13, pts: 22, color: "#FF8A3D" },
-    brute:   { key: "brute",   name: "حجري", hp: 150, speed: 33, r: 28, dmg: 17, pts: 45, color: "#8492B4" },
-    diver:   { key: "diver",   name: "خطّاف", hp: 34, speed: 120, r: 15, dmg: 11, pts: 26, color: "#B36BFF" }
+    crawler: { key: "crawler", name: "زاحف", hp: 20, speed: 56, r: 19, dmg: 7, pts: 10, color: "#FF4D6D" },
+    spitter: { key: "spitter", name: "رامي", hp: 26, speed: 38, r: 21, dmg: 6, pts: 18, color: "#FFC24B" },
+    leaper:  { key: "leaper",  name: "نطّاط", hp: 30, speed: 45, r: 20, dmg: 13, pts: 22, color: "#FF8A3D" },
+    brute:   { key: "brute",   name: "حجري", hp: 150, speed: 29, r: 34, dmg: 17, pts: 45, color: "#8492B4" },
+    diver:   { key: "diver",   name: "خطّاف", hp: 34, speed: 102, r: 19, dmg: 11, pts: 26, color: "#B36BFF" }
   };
 
   /* ---------------- weapons ---------------- */
@@ -45,10 +45,10 @@ window.SURV = (function () {
     beam:  { key: "beam",  name: "شعاع",  role: "خط بيشق", color: "#FFE066" }
   };
 
-  var BOLT = { rate: 0.30, dmg: 11, speed: 640, life: 0.9, r: 5, range: 430 };
-  var PULSE = { rate: 1.85, dmg: 16, radius: 116, wide: 168, windup: 0.12 };
-  var ORBS = { count: 2, radius: 64, spin: 2.5, dmg: 10, hitCd: 0.42 };
-  var BEAM = { dmg: 30, width: 14, range: 390, tick: 0.1 };
+  var BOLT = { rate: 0.30, dmg: 11, speed: 600, life: 0.9, r: 6, range: 385 };
+  var PULSE = { rate: 1.85, dmg: 16, radius: 104, wide: 150, windup: 0.12 };
+  var ORBS = { count: 2, radius: 58, spin: 2.5, dmg: 10, hitCd: 0.42 };
+  var BEAM = { dmg: 30, width: 15, range: 340, tick: 0.1 };
 
   /* ---------------- upgrades ---------------- */
   /* Every card changes what you do, not a percentage. Weapons first, then rules. */
@@ -85,16 +85,16 @@ window.SURV = (function () {
   var WAVES = [
     { hp: 1.00, groups: [{ t: "crawler", n: 18, gap: 1.00 }] },
     { hp: 1.05, groups: [{ t: "crawler", n: 22, gap: 0.86 }] },
-    { hp: 1.10, groups: [{ t: "crawler", n: 20, gap: 0.82 }, { t: "spitter", n: 3, gap: 3.2, at: 4.0 }] },
-    { hp: 1.15, groups: [{ t: "crawler", n: 22, gap: 0.78 }, { t: "leaper", n: 3, gap: 3.4, at: 3.0 }] },
-    { hp: 1.22, groups: [{ t: "spitter", n: 5, gap: 2.6 }, { t: "crawler", n: 20, gap: 0.86, at: 1.2 }] },
-    { hp: 1.28, groups: [{ t: "leaper", n: 5, gap: 2.6 }, { t: "crawler", n: 20, gap: 0.80, at: 1.6 }] },
-    { hp: 1.34, groups: [{ t: "brute", n: 2, gap: 6.0 }, { t: "crawler", n: 22, gap: 0.76, at: 1.4 }, { t: "spitter", n: 4, gap: 2.8, at: 3.2 }] },
-    { hp: 1.40, groups: [{ t: "diver", n: 4, gap: 3.4 }, { t: "crawler", n: 20, gap: 0.76, at: 1.0 }, { t: "leaper", n: 4, gap: 3.0, at: 4.0 }] },
-    { hp: 1.48, groups: [{ t: "brute", n: 3, gap: 5.4 }, { t: "spitter", n: 6, gap: 2.4, at: 1.0 }, { t: "crawler", n: 24, gap: 0.70, at: 2.0 }] },
-    { hp: 1.56, groups: [{ t: "diver", n: 5, gap: 3.0 }, { t: "leaper", n: 6, gap: 2.6, at: 1.0 }, { t: "crawler", n: 24, gap: 0.66, at: 2.4 }] },
-    { hp: 1.66, groups: [{ t: "brute", n: 4, gap: 4.6 }, { t: "diver", n: 5, gap: 3.0, at: 1.4 }, { t: "spitter", n: 7, gap: 2.2, at: 0.8 }, { t: "crawler", n: 26, gap: 0.62, at: 2.6 }] },
-    { hp: 1.78, groups: [{ t: "brute", n: 5, gap: 4.2 }, { t: "diver", n: 6, gap: 2.8, at: 1.0 }, { t: "leaper", n: 8, gap: 2.2, at: 0.6 }, { t: "spitter", n: 8, gap: 2.0, at: 2.0 }, { t: "crawler", n: 28, gap: 0.58, at: 3.0 }] }
+    { hp: 1.10, groups: [{ t: "crawler", n: 26, gap: 0.70 }, { t: "spitter", n: 4, gap: 2.80, at: 3.0 }] },
+    { hp: 1.15, groups: [{ t: "crawler", n: 28, gap: 0.66 }, { t: "leaper", n: 4, gap: 2.80, at: 2.5 }] },
+    { hp: 1.22, groups: [{ t: "spitter", n: 5, gap: 2.60 }, { t: "crawler", n: 20, gap: 0.86, at: 1.2 }] },
+    { hp: 1.28, groups: [{ t: "leaper", n: 5, gap: 2.60 }, { t: "crawler", n: 20, gap: 0.80, at: 1.6 }] },
+    { hp: 1.34, groups: [{ t: "brute", n: 2, gap: 6.00 }, { t: "crawler", n: 22, gap: 0.76, at: 1.4 }, { t: "spitter", n: 4, gap: 2.80, at: 3.2 }] },
+    { hp: 1.40, groups: [{ t: "diver", n: 4, gap: 3.40 }, { t: "crawler", n: 20, gap: 0.76, at: 1.0 }, { t: "leaper", n: 4, gap: 3.00, at: 4.0 }] },
+    { hp: 1.48, groups: [{ t: "brute", n: 3, gap: 5.40 }, { t: "spitter", n: 6, gap: 2.40, at: 1.0 }, { t: "crawler", n: 24, gap: 0.70, at: 2.0 }] },
+    { hp: 1.56, groups: [{ t: "diver", n: 5, gap: 3.00 }, { t: "leaper", n: 6, gap: 2.60, at: 1.0 }, { t: "crawler", n: 24, gap: 0.66, at: 2.4 }] },
+    { hp: 1.66, groups: [{ t: "brute", n: 4, gap: 4.60 }, { t: "diver", n: 5, gap: 3.00, at: 1.4 }, { t: "spitter", n: 7, gap: 2.20, at: 0.8 }, { t: "crawler", n: 26, gap: 0.62, at: 2.6 }] },
+    { hp: 1.78, groups: [{ t: "brute", n: 5, gap: 4.20 }, { t: "diver", n: 6, gap: 2.80, at: 1.0 }, { t: "leaper", n: 8, gap: 2.20, at: 0.6 }, { t: "spitter", n: 8, gap: 2.00, at: 2.0 }, { t: "crawler", n: 28, gap: 0.58, at: 3.0 }] }
   ];
 
   /* ---------------- world ---------------- */
@@ -108,8 +108,8 @@ window.SURV = (function () {
       spawnQ: [],
       enemies: [], bolts: [], ebolts: [], fx: [],
       player: {
-        x: W / 2, y: H / 2, vx: 0, vy: 0, r: 17, hp: 120, maxHp: 120,
-        speed: 214, dashT: 0, dashCd: 0, inv: 0, faceX: 0, faceY: -1,
+        x: W / 2, y: H / 2, vx: 0, vy: 0, r: 22, hp: 120, maxHp: 120,
+        speed: 188, dashT: 0, dashCd: 0, inv: 0, faceX: 0, faceY: -1,
         shield: 0, shieldCd: 0, hurt: 0
       },
       weapons: { bolt: { on: true, cd: 0 }, pulse: { on: false, cd: 0 }, orbs: { on: false, cd: 0 }, beam: { on: false, cd: 0 } },
@@ -135,7 +135,11 @@ window.SURV = (function () {
     var out = [];
     for (var g = 0; g < wv.groups.length; g++) {
       var grp = wv.groups[g], at = grp.at || 0;
-      for (var i = 0; i < grp.n; i++) out.push({ at: at + i * grp.gap, type: grp.t, hp: wv.hp });
+      /* crawlers arrive in clumps: a wave should look like a swarm, not a queue */
+      var clump = grp.clump || (grp.t === "crawler" ? 3 : grp.t === "diver" ? 2 : 1);
+      for (var i = 0; i < grp.n; i++) {
+        out.push({ at: at + Math.floor(i / clump) * grp.gap * clump, type: grp.t, hp: wv.hp });
+      }
     }
     out.sort(function (a, b) { return a.at - b.at; });
     return out;
@@ -169,7 +173,7 @@ window.SURV = (function () {
       else if (side === 2) { x = 40; y = 40 + world.rnd() * (H - 80); }
       else { x = W - 40; y = 40 + world.rnd() * (H - 80); }
       tries++;
-    } while (tries < 12 && Math.hypot(x - p.x, y - p.y) < 260);
+    } while (tries < 12 && Math.hypot(x - p.x, y - p.y) < 215);
     return { x: x, y: y };
   }
 
@@ -192,10 +196,11 @@ window.SURV = (function () {
   }
 
   /* ---------------- damage ---------------- */
-  function hurtEnemy(world, e, dmg, kind) {
+  function hurtEnemy(world, e, dmg, kind, kx, ky) {
     if (e.dead) return;
     e.hp -= dmg;
-    e.hurt = 0.14;
+    e.hurt = 0.16;
+    if (kx || ky) { e.kx = (e.kx || 0) + kx; e.ky = (e.ky || 0) + ky; }
     if (e.hp <= 0) killEnemy(world, e, kind);
   }
 
@@ -204,7 +209,8 @@ window.SURV = (function () {
     e.dead = true;
     world.kills++;
     world.score += e.pts;
-    world.fx.push({ k: "burst", x: e.x, y: e.y, color: ENEMY[e.type].color, r: e.r });
+    world.fx.push({ k: "burst", x: e.x, y: e.y, color: ENEMY[e.type].color, r: e.r, big: e.r > 26 });
+    world.fx.push({ k: "bits", x: e.x, y: e.y, color: ENEMY[e.type].color, r: e.r, a0: world.rnd() * 6.283 });
     if (world.mods.leech) heal(world, 2);
     if (world.mods.chain) {
       world.fx.push({ k: "ring", x: e.x, y: e.y, r: 58, color: "#C8FF4D", life: 0.35, max: 0.35 });
@@ -418,7 +424,7 @@ window.SURV = (function () {
             if (e.dead) continue;
             var d = Math.hypot(e.x - p.x, e.y - p.y);
             if (d < rad + e.r) {
-              hurtEnemy(world, e, PULSE.dmg, "pulse");
+              hurtEnemy(world, e, PULSE.dmg, "pulse", (e.x - p.x) * 2.4, (e.y - p.y) * 2.4);
               if (world.mods.pulse_wide) e.slow = Math.max(e.slow, 1.6);
             }
           }
@@ -481,6 +487,12 @@ window.SURV = (function () {
       if (e.hurt > 0) e.hurt -= dt;
       if (e.hitCd > 0) e.hitCd -= dt;
       if (e.slow > 0) e.slow -= dt;
+      if (e.kx || e.ky) {
+        e.x += e.kx * dt; e.y += e.ky * dt;
+        var dmp = Math.min(1, 11 * dt);
+        e.kx -= e.kx * dmp; e.ky -= e.ky * dmp;
+        if (Math.abs(e.kx) < 2 && Math.abs(e.ky) < 2) { e.kx = 0; e.ky = 0; }
+      }
       if (e.burn > 0) {
         e.burn -= dt;
         e.hp -= 7 * dt;
@@ -578,7 +590,7 @@ window.SURV = (function () {
         var e = world.enemies[j];
         if (e.dead || e === b.hit) continue;
         if (Math.hypot(e.x - b.x, e.y - b.y) < e.r + b.r) {
-          hurtEnemy(world, e, b.dmg, "bolt");
+          hurtEnemy(world, e, b.dmg, "bolt", b.vx * 0.045, b.vy * 0.045);
           world.fx.push({ k: "spark", x: b.x, y: b.y, color: WEAPON.bolt.color });
           if (b.bounce > 0) {
             var nxt = nearestEnemy(world, b.x, b.y, 220, e);
