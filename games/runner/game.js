@@ -857,6 +857,9 @@
     loadSave();
     sfx.set(save.sound);
     document.body.classList.toggle("is-muted", !save.sound);
+    var bl = $("brandLogo"), ml = $("mapLogo");
+    if (bl && B.logo) bl.innerHTML = B.logo;
+    if (ml && B.logo) ml.innerHTML = B.logo;
     buildMap();
 
     var levels = $("levels");
@@ -927,7 +930,8 @@
     restart: function () { restart(); },
     map: function () { toMap(); },
     unlockAll: function () { save.unlocked = LEVELS.length; writeSave(); buildMap(); },
-    setAuto: function (v) { run.auto = !!v; }
+    setAuto: function (v) { run.auto = !!v; },
+    tick: function (n) { for (var i = 0; i < (n || 1); i++) step(1 / 60); }
   };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
