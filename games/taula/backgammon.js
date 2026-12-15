@@ -529,8 +529,8 @@
     if (!S) return;
     $("bScoreMe").textContent = num(S.scoreMe);
     $("bScoreAi").textContent = num(S.scoreAi);
-    $("bPipMe").textContent = "خرج " + num(S.off.w) + "/١٥";
-    $("bPipAi").textContent = "خرج " + num(S.off.b) + "/١٥";
+    $("bPipMe").textContent = "خرج " + num(S.off.w) + "/" + num(15);
+    $("bPipAi").textContent = "خرج " + num(S.off.b) + "/" + num(15);
     var meChip = $("bPipMe").closest(".bchip"), aiChip = $("bPipAi").closest(".bchip");
     if (meChip) meChip.classList.toggle("is-close", S.off.w === 14);
     if (aiChip) aiChip.classList.toggle("is-close", S.off.b === 14);
@@ -636,7 +636,12 @@
     var cell = b.querySelector(".bg-pt");
     if (!cell) return;
     var w = cell.getBoundingClientRect().width;
-    if (w > 0) b.style.setProperty("--ck", Math.max(11, Math.round(w * 0.84)) + "px");
+    var rowH = b.getBoundingClientRect().height / 2;
+    if (w > 0) {
+      /* الحجر بيملأ عرض النقطة، وبس صف ٥ حجار لازم يدخل في المثلث */
+      var ck = Math.min(w * 1.15, rowH / 5.15);
+      b.style.setProperty("--ck", Math.max(11, Math.round(ck)) + "px");
+    }
     var barCell = b.querySelector(".bg-barcell");
     if (barCell) {
       var bw = barCell.getBoundingClientRect().width;
