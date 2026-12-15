@@ -1617,8 +1617,44 @@ def _asset_hash(path):
         return None
 
 
+def og_stamp_pass(only=None, dry=False):
+    """Keep the share image reference honest: ?v=<hash> on og/twitter images.
+
+    The game pages under games/ are hand-authored, so a rebuild never
+    regenerates their <head>; without a content stamp a replaced
+    og/<slug>.jpg keeps feeding every share cache the old picture. The stamp
+    is derived from the file itself, so it cannot drift from the picture, and
+    a page that already carries the right hash is left untouched. Idempotent.
+    """
+    import re as _re
+    if only is None:
+        pages = []
+        for base, dirs, files in os.walk(os.path.join(ROOT, "games")):
+            dirs[:] = [d for d in dirs if d not in (".git", "build", "node_modules")]
+            for f in files:
+                if f.endswith(".html"):
+                    pages.append(os.path.relpath(os.path.join(base, f), ROOT))
+    else:
+        pages = list(only)
+    pat = _re.compile(r'(<meta (?:property="og:image"|name="twitter:image") content="%s/(og/[^"?]+\.(?:jpg|jpeg|png)))(?:\?[^"]*)?(")'
+                      % _re.escape(SITE))
+
+    def fix(m):
+        h = _asset_hash(os.path.join(ROOT, m.group(2)))
+        return (m.group(1) + "?v=" + h + m.group(3)) if h else m.group(0)
+
+    changed = []
+    for page in pages:
+        s = read(page)
+        s2 = pat.sub(fix, s)
+        if s2 != s:
+            changed.append(page)
+            if not dry:
+                write(page, s2)
+    return changed
+
+
 def version_assets():
-    """Stamp ?v=<content hash> on every local css/js/image a page loads."""
     changed = 0
     html_files = []
     for root, dirs, files in os.walk("."):
@@ -1656,6 +1692,7 @@ def main():
     tinted = tint_tool_pages()
     bars = bars_pass()
     versioned = version_assets()
+    ogstamped = og_stamp_pass()
     beacons = beacon_pass()
     accounts = account_pass()
     stamped = stamp_account_assets()
@@ -1670,6 +1707,7 @@ def main():
     print("tool pages tinted:", tinted)
     print("pages given section bars:", bars)
     print("pages with versioned assets:", versioned)
+    print("pages with a share-image stamp:", len(ogstamped), ogstamped)
     print("pages given the analytics beacon:", beacons)
     print("pages given the account layer:", accounts)
     print("pages with the account layer re-stamped:", stamped)
