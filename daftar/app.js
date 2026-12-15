@@ -137,6 +137,10 @@
       var no = el('button', 'btn ghost', 'إلغاء'); no.type = 'button';
       no.onclick = function () { cancelCard(i); };
       acts.appendChild(ok); acts.appendChild(ed); acts.appendChild(no);
+    } else if (m.status === 'done' && m.entryId) {
+      var pr = el('button', 'btn', 'طباعة'); pr.type = 'button';
+      pr.onclick = function () { openPrintEntry(m.entryId); };
+      acts.appendChild(pr);
     }
     c.appendChild(acts);
     return c;
@@ -607,6 +611,11 @@
     c.appendChild(wrap);
     if (rep.rows.length > max) c.appendChild(el('div', 'rep-more', 'والباقي ' + (rep.rows.length - max) + ' صف'));
     if (rep.note) c.appendChild(el('div', 'calc', rep.note));
+    var racts = el('div', 'acts');
+    var rp = el('button', 'btn', 'طباعة'); rp.type = 'button';
+    rp.onclick = function () { openPrintReport(rep); };
+    racts.appendChild(rp);
+    c.appendChild(racts);
     return c;
   }
 
@@ -1221,6 +1230,247 @@
     $('set-wrap').setAttribute('aria-hidden', 'false');
   }
 
+
+  /* ---------- الطباعة: فاتورة بيع/شراء وطباعة التقارير ---------- */
+  var INV_KEY = 'daftar.inv';
+  function loadInv() {
+    try { var o = JSON.parse(localStorage.getItem(INV_KEY) || ''); if (o && typeof o === 'object' && o.map) return o; } catch (e) {}
+    return { seq: 0, map: {} };
+  }
+  function saveInv(o) { try { localStorage.setItem(INV_KEY, JSON.stringify(o)); } catch (e) {} }
+  function invNo(entryId) {
+    var o = loadInv();
+    if (!o.map[entryId]) { o.seq = (o.seq || 0) + 1; o.map[entryId] = o.seq; saveInv(o); }
+    return o.map[entryId];
+  }
+  function pad4(n) { n = String(n); while (n.length < 4) n = '0' + n; return n; }
+
+  var PRINT = { entryId: null, rep: null, size: 'a4' };
+
+  function bizName() {
+    try { return (JSON.parse(localStorage.getItem('daftar.biz') || '""') || '').trim(); } catch (e) { return ''; }
+  }
+
+  function docKind(kind) {
+    if (kind === 'sale') return 'فاتورة بيع';
+    if (kind === 'purchase') return 'فاتورة شراء';
+    if (kind === 'expense') return 'سند صرف';
+    if (kind === 'collect') return 'سند تحصيل';
+    if (kind === 'settle') return 'سند سداد';
+    if (kind === 'capital') return 'قيد رأس المال';
+    return 'قيد يومية';
+  }
+
+  function entryAmount(e) {
+    var dr = 0;
+    (e.lines || []).forEach(function (l) { dr += (l.debit || 0); });
+    return D.round2(dr);
+  }
+
+  function entryParty(e) {
+    var p = null;
+    (e.lines || []).forEach(function (l) { if (!p && l.party) p = l.party; });
+    return p;
+  }
+
+  function mainRole(e) {
+    var skip = { cash: 1, bank: 1, payable: 1, receivable: 1, vat: 1, discount: 1 };
+    var role = null;
+    (e.lines || []).forEach(function (l) { if (!role && !skip[l.role]) role = l.role; });
+    return role;
+  }
+
+  function entryItems(e) {
+    if (e.items && e.items.length) return e.items;
+    var nm = mainRole(e) ? D.accName(mainRole(e)) : (e.memo || 'قيمة القيد');
+    return [{ name: nm, qty: 1, price: entryAmount(e) }];
+  }
+
+  function itemSum(items) {
+    var t = 0;
+    items.forEach(function (x) { t += (Number(x.qty) || 0) * (Number(x.price) || 0); });
+    return D.round2(t);
+  }
+
+  function findEntry(id) {
+    var e = null;
+    S.entries.forEach(function (x) { if (x.id === id) e = x; });
+    return e;
+  }
+
+  function openPrintEntry(entryId) {
+    if (!findEntry(entryId)) return;
+    PRINT.entryId = entryId; PRINT.rep = null;
+    renderDoc();
+    $('print-wrap').classList.add('on');
+    $('print-wrap').setAttribute('aria-hidden', 'false');
+    fitDoc();
+  }
+
+  function openPrintReport(rep) {
+    PRINT.entryId = null; PRINT.rep = rep;
+    renderDoc();
+    $('print-wrap').classList.add('on');
+    $('print-wrap').setAttribute('aria-hidden', 'false');
+    fitDoc();
+  }
+
+  function closePrint() {
+    $('print-wrap').classList.remove('on');
+    $('print-wrap').setAttribute('aria-hidden', 'true');
+    PRINT.entryId = null; PRINT.rep = null;
+    $('doc').innerHTML = '';
+  }
+
+  function renderDoc() {
+    var doc = $('doc');
+    doc.className = 'sheet-doc' + (PRINT.size === 'a5' ? ' a5' : '');
+    doc.innerHTML = '';
+    if (PRINT.rep) { renderRepDoc(doc, PRINT.rep); fitDoc(); return; }
+    var e = findEntry(PRINT.entryId);
+    if (e) renderInvDoc(doc, e);
+    fitDoc();
+  }
+
+  function docHead(title, meta) {
+    var head = el('div', 'doc-head');
+    var b = el('div', 'doc-brand');
+    b.appendChild(el('div', 'doc-mark', 'د'));
+    var nm = el('div', '');
+    nm.appendChild(el('div', 'doc-name', 'دفتر'));
+    var bn = bizName();
+    if (bn) nm.appendChild(el('div', 'doc-biz', bn));
+    b.appendChild(nm);
+    head.appendChild(b);
+    var t = el('div', 'doc-title');
+    t.appendChild(document.createTextNode(title));
+    if (meta) t.appendChild(el('div', 'doc-meta', meta));
+    head.appendChild(t);
+    return head;
+  }
+
+  function renderInvDoc(doc, e) {
+    doc.appendChild(docHead(docKind(e.kind), 'رقم ' + pad4(invNo(e.id)) + ' · ' + fmtDate(e.date)));
+    var party = entryParty(e);
+    if (party) {
+      var pl = el('div', 'doc-party');
+      pl.appendChild(document.createTextNode(e.kind === 'purchase' ? 'من: ' : (e.kind === 'sale' ? 'إلى: ' : 'الطرف: ')));
+      pl.appendChild(el('b', '', party));
+      doc.appendChild(pl);
+    }
+    var items = entryItems(e).slice();
+    var tbl = el('table', 'doc');
+    var th = el('thead'), trh = el('tr');
+    ['البند', 'الكمية', 'السعر', 'الإجمالي'].forEach(function (h, i) { trh.appendChild(el('th', i === 0 ? '' : 'n', h)); });
+    th.appendChild(trh); tbl.appendChild(th);
+    var tb = el('tbody');
+    items.forEach(function (it, idx) {
+      var tr = el('tr');
+      var c0 = el('td', '');
+      var inp = el('input', 'it-name');
+      inp.type = 'text'; inp.value = it.name || ''; inp.placeholder = 'اسم البند';
+      inp.onchange = function () { setItem(idx, 'name', this.value); };
+      c0.appendChild(inp); tr.appendChild(c0);
+      var c1 = el('td', 'n');
+      var q = el('input', 'it-qty');
+      q.type = 'number'; q.min = '0'; q.step = '1'; q.value = (it.qty || 1);
+      q.onchange = function () { setItem(idx, 'qty', this.value); };
+      c1.appendChild(q); tr.appendChild(c1);
+      var c2 = el('td', 'n');
+      var pr = el('input', 'it-price');
+      pr.type = 'number'; pr.min = '0'; pr.step = '0.01'; pr.value = (it.price || 0);
+      pr.onchange = function () { setItem(idx, 'price', this.value); };
+      c2.appendChild(pr); tr.appendChild(c2);
+      var c3 = el('td', 'n it-tot', D.money((Number(it.qty) || 0) * (Number(it.price) || 0)));
+      tr.appendChild(c3);
+      tb.appendChild(tr);
+    });
+    tbl.appendChild(tb);
+    doc.appendChild(tbl);
+    var sum = itemSum(items);
+    var tot = el('div', 'doc-tot');
+    tot.appendChild(el('span', '', 'الإجمالي'));
+    tot.appendChild(el('b', '', D.money(sum)));
+    doc.appendChild(tot);
+    var amt = entryAmount(e);
+    if (Math.abs(sum - amt) > 0.005) doc.appendChild(el('div', 'doc-note', 'قيمة القيد في الدفاتر: ' + D.money(amt)));
+    doc.appendChild(el('div', 'doc-foot', 'اتعمل بـ دفتر'));
+  }
+
+  function setItem(idx, field, val) {
+    var e = findEntry(PRINT.entryId);
+    if (!e) return;
+    var items = entryItems(e).map(function (x) { return { name: x.name, qty: x.qty, price: x.price }; });
+    if (!items[idx]) return;
+    items[idx][field] = (field === 'name') ? String(val || '') : (Number(val) || 0);
+    e.items = items;
+    save();
+    renderDoc();
+  }
+
+  function addItem() {
+    var e = findEntry(PRINT.entryId);
+    if (!e) return;
+    var items = entryItems(e).map(function (x) { return { name: x.name, qty: x.qty, price: x.price }; });
+    items.push({ name: '', qty: 1, price: 0 });
+    e.items = items;
+    save();
+    renderDoc();
+  }
+
+  function renderRepDoc(doc, rep) {
+    doc.appendChild(docHead(rep.title, rep.period || ''));
+    var tbl = el('table', 'doc');
+    var th = el('thead'), trh = el('tr');
+    rep.cols.forEach(function (c, i) { trh.appendChild(el('th', i === 0 ? '' : 'n', c)); });
+    th.appendChild(trh); tbl.appendChild(th);
+    var tb = el('tbody');
+    rep.rows.forEach(function (r) {
+      var tr = el('tr');
+      r.forEach(function (cell, i) { tr.appendChild(el('td', i === 0 ? '' : 'n', cell)); });
+      tb.appendChild(tr);
+    });
+    tbl.appendChild(tb);
+    if (rep.totals) {
+      var tf = el('tfoot'), trf = el('tr');
+      rep.totals.forEach(function (cell, i) { trf.appendChild(el('td', i === 0 ? '' : 'n', cell)); });
+      tf.appendChild(trf); tbl.appendChild(tf);
+    }
+    doc.appendChild(tbl);
+    if (rep.note) doc.appendChild(el('div', 'doc-note', rep.note));
+    doc.appendChild(el('div', 'doc-foot', 'اتعمل بـ دفتر'));
+  }
+
+  function setPaper(size) {
+    PRINT.size = size;
+    var st = $('page-rule');
+    if (st) st.textContent = size === 'a5' ? '@page{size:A5;margin:10mm}' : '@page{size:A4;margin:12mm}';
+    var a4 = $('p-a4'), a5 = $('p-a5');
+    if (a4) a4.classList.toggle('on', size === 'a4');
+    if (a5) a5.classList.toggle('on', size === 'a5');
+    var doc = $('doc');
+    if (doc) doc.className = 'sheet-doc' + (size === 'a5' ? ' a5' : '');
+    fitDoc();
+  }
+
+  function fitDoc() {
+    var doc = $('doc'), wrap = $('print-wrap'), sc = $('doc-scale');
+    if (!doc || !wrap || !sc) return;
+    doc.style.transform = '';
+    doc.style.transformOrigin = 'top left';
+    sc.style.width = '';
+    sc.style.height = '';
+    var avail = wrap.clientWidth - 28;
+    var w = doc.offsetWidth || 794;
+    var h = doc.offsetHeight || 1123;
+    var k = Math.min(1, avail / w);
+    if (k < 1) {
+      sc.style.width = Math.round(w * k) + 'px';
+      sc.style.height = Math.round(h * k) + 'px';
+      doc.style.transform = 'scale(' + k + ')';
+    }
+  }
+
   function init() {
     load();
     seed();
@@ -1244,6 +1494,13 @@
     $('s-save').onclick = saveVat;
     $('s-cancel').onclick = function () { $('set-wrap').classList.remove('on'); };
     $('sheet-wrap').addEventListener('click', function (ev) { if (ev.target === $('sheet-wrap')) closeSheet(); });
+    $('p-close').onclick = closePrint;
+    $('p-do').onclick = function () { window.print(); };
+    $('p-add').onclick = addItem;
+    $('p-a4').onclick = function () { setPaper('a4'); };
+    $('p-a5').onclick = function () { setPaper('a5'); };
+    setPaper('a4');
+    window.addEventListener('resize', function () { if ($('print-wrap').classList.contains('on')) fitDoc(); });
     window.addEventListener('resize', function () { if (!$('view-nums').classList.contains('hidden')) renderNums(); });
   }
 
