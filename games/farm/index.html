@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>مزرعة — لعبة الأرض والحصاد</title>
-<meta name="description" content="مزرعة: ازرع واسقي واحصد. محاصيل بأوقات وأسعار مختلفة، مواسم بتتغير، آفات وعطش لو سبتهم، و٢٠ مرحلة بأهداف بتتغير.">
+<meta name="description" content="مزرعة: ازرع واسقي واحصد، وسّع أرضك، ربّي دجاج وبقر، وبيع في السوق. مزرعتك بتكبر وانت بعيد عنها.">
 <meta name="author" content="Mohamed Tantawe">
 <link rel="canonical" href="https://tantawe.pages.dev/games/farm/">
-<meta name="theme-color" content="#B4552D">
+<meta name="theme-color" content="#4E7A2C">
 <meta name="color-scheme" content="light">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TANTAWE">
 <meta property="og:locale" content="ar_EG">
 <meta property="og:title" content="مزرعة — لعبة الأرض والحصاد">
-<meta property="og:description" content="ازرع واسقي واحصد: مواسم بتتغير، آفات وعطش لو سبتهم، و٢٠ مرحلة بأهداف بتتغير.">
+<meta property="og:description" content="ازرع واسقي واحصد، ربّي دجاج وبقر، وبيع في السوق. مزرعة بتكبر مع الوقت.">
 <meta property="og:url" content="https://tantawe.pages.dev/games/farm/">
 <meta property="og:image" content="https://tantawe.pages.dev/og/farm.jpg?v=cd7610ea">
 <meta property="og:image:type" content="image/jpeg">
@@ -21,7 +21,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="مزرعة — لعبة الأرض والحصاد">
-<meta name="twitter:description" content="ازرع واسقي واحصد: ٢٠ مرحلة، مواسم، آفات وعطش.">
+<meta name="twitter:description" content="ازرع واسقي واحصد، وسّع أرضك، وبيع في السوق.">
 <meta name="twitter:image" content="https://tantawe.pages.dev/og/farm.jpg?v=cd7610ea">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -32,10 +32,10 @@
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="../../fonts.css">
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
-<div class="app" id="app">
+<div class="app" id="app" data-tab="field">
 
   <header class="bar">
     <a class="bar-btn bar-back" href="../../games.html" aria-label="TANTAWE" title="TANTAWE">
@@ -46,11 +46,14 @@
       <span class="brand-logo" id="brandLogo" aria-hidden="true"></span>
       <span class="brand-text">
         <span class="brand-name" id="brandName">مزرعة</span>
-        <span class="brand-sub" data-i18n="tagline">أرض وحصاد</span>
+        <span class="brand-sub" data-i18n="tagline">مزرعتك بتكبر</span>
       </span>
     </a>
 
     <div class="bar-tools">
+      <button class="bar-btn" id="helpBtn" type="button" aria-label="طريقة اللعب">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.2a2.7 2.7 0 0 1 5.2.9c0 1.8-2.6 2-2.6 3.6"/><circle cx="12" cy="17.2" r=".9" fill="currentColor" stroke="none"/></svg>
+      </button>
       <button class="bar-btn" id="langBtn" type="button" aria-label="العربية / English"><span>EN</span></button>
       <button class="bar-btn" id="soundBtn" type="button" aria-label="الصوت" aria-pressed="true">
         <svg class="ic-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
@@ -59,81 +62,121 @@
     </div>
   </header>
 
-  <main class="screen screen--map" id="mapScreen">
-    <div class="map-hero">
-      <span class="map-logo" id="mapLogo" aria-hidden="true"></span>
-      <h1 class="map-title" id="mapTitle">مزرعة</h1>
-      <p class="map-sub" data-i18n="tagline">أرض وحصاد</p>
-      <p class="map-intro" data-i18n="intro">ازرع، اسقي، احصد. كل محصول له وقته وسعره، والمواسم بتتغير وانت بتلعب. سيب النبتة عطشانة أو فيها حشرة وهتخسرها. ٢٠ مرحلة، وكل مرحلة بتحتاج خطة مختلفة.</p>
-    </div>
-
-    <div class="map-progress">
-      <span class="map-progress-bar"><i id="mapBar"></i></span>
-      <span class="map-progress-txt" id="mapProgress">٠ / ٦٠</span>
-    </div>
-
-    <div class="levels" id="levels" role="list"></div>
-
-    <p class="map-tip" data-i18n="mapTip">النجوم: ٣ نجوم لو خلّصت الهدف بسرعة ومن غير ولا نبتة تموت، نجمتين لو اتأخرت شوية أو ضاعت نبتة أو اتنين، نجمة لو خلّصت الهدف بس.</p>
-    <p class="map-foot">TANTAWE · MAZRAA</p>
-  </main>
-
-  <main class="screen screen--game" id="gameScreen" hidden>
-    <div class="sky" id="sky">
-      <div class="sky-row">
-        <div class="chip chip-day">
-          <span class="chip-k" data-i18n="day">اليوم</span>
-          <b class="chip-v" id="hudDay">١</b>
-        </div>
-        <div class="chip chip-season" id="seasonChip">
-          <i class="season-dot" id="seasonDot" aria-hidden="true"></i>
-          <span id="seasonName">الربيع</span>
-        </div>
-        <div class="chip chip-days" id="leftChip">
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.6V12l3 1.8"/></svg>
-          <b class="chip-v" id="hudLeft">٦ أيام</b>
-        </div>
-        <div class="chip chip-coins">
-          <i class="coin" aria-hidden="true"></i>
-          <b class="chip-v" id="hudCoins">٢٦</b>
-        </div>
+  <section class="scene" id="scene">
+    <div class="scene-art" id="sceneArt" aria-hidden="true"></div>
+    <div class="scene-fade" aria-hidden="true"></div>
+    <div class="hud">
+      <div class="hud-pill hud-coins">
+        <i class="hud-ic" id="icCoin" aria-hidden="true"></i>
+        <b id="hudCoins">0</b>
       </div>
-      <div class="sun-track" aria-hidden="true"><span class="sun" id="sunDot"></span></div>
-      <div class="goal-strip" id="goalStrip">
-        <span class="goal-k" data-i18n="goal">هدفك</span>
-        <span class="goal-v" id="goalText"></span>
-        <span class="goal-count" id="goalCount"></span>
+      <div class="hud-lvl">
+        <span class="hud-badge"><b id="hudLevel">1</b></span>
+        <span class="hud-xp"><i id="hudXpBar"></i></span>
+      </div>
+      <div class="hud-pill hud-barn" id="hudBarnPill">
+        <i class="hud-ic" id="icBarn" aria-hidden="true"></i>
+        <b id="hudBarn">0/60</b>
       </div>
     </div>
+  </section>
 
-    <div class="field-wrap">
+  <div class="views" id="views">
+
+    <section class="view is-on" id="view-field" data-view="field">
+      <div class="ribbon">
+        <span class="ribbon-k" data-i18n="orders">طلبات السوق</span>
+        <div class="orders" id="orders"></div>
+      </div>
       <div class="field" id="field" role="group" aria-label="الحقل"></div>
-    </div>
+      <p class="hint" id="fieldHint"></p>
+    </section>
 
-    <div class="dock">
-      <div class="seeds" id="seeds" role="group" aria-label="البذور"></div>
-      <div class="tools">
-        <button class="tool tool-shop" id="shopBtn" type="button" data-i18n="shop">الدكان</button>
-        <button class="tool" id="helpBtn" type="button" data-i18n="help">طريقة اللعب</button>
-        <button class="tool" id="mapBtn" type="button" data-i18n="mapShort">المراحل</button>
-        <button class="tool tool-speed" id="speedBtn" type="button" aria-label="السرعة">×١</button>
+    <section class="view" id="view-animals" data-view="animals" hidden>
+      <div class="sec-head">
+        <h2 class="sec-title" data-i18n="tabAnimals">الحيوانات</h2>
+        <span class="sec-count" id="animalsCount"></span>
       </div>
-    </div>
-  </main>
+      <div class="pens" id="pens"></div>
+    </section>
 
-  <div class="overlay" id="overlay" hidden>
-    <div class="ov-card" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
-      <button class="ov-x" id="ovClose" type="button" aria-label="قفل">×</button>
-      <div class="ov-body" id="ovBody"></div>
-    </div>
+    <section class="view" id="view-barn" data-view="barn" hidden>
+      <div class="sec-head">
+        <h2 class="sec-title" data-i18n="tabBarn">المخزن</h2>
+        <span class="sec-count" id="barnCount"></span>
+      </div>
+      <div class="cap">
+        <span class="cap-bar"><i id="capBar"></i></span>
+      </div>
+      <div class="barn" id="barn"></div>
+    </section>
+
+    <section class="view" id="view-market" data-view="market" hidden>
+      <div class="sec-head">
+        <h2 class="sec-title" data-i18n="marketToday">أسعار النهاردة</h2>
+        <span class="sec-count" id="marketDay"></span>
+      </div>
+      <div class="market" id="market"></div>
+    </section>
+
+    <section class="view" id="view-shop" data-view="shop" hidden>
+      <div class="sec-head">
+        <h2 class="sec-title" data-i18n="tabShop">الدكان</h2>
+      </div>
+      <div class="shop" id="shop"></div>
+    </section>
+
   </div>
 
-  <div class="toast" id="toast" aria-live="polite"></div>
+  <nav class="tabs" id="tabs" aria-label="أقسام المزرعة">
+    <button class="tab is-on" type="button" data-tab="field">
+      <i class="tab-ic" data-ic="sprout" aria-hidden="true"></i>
+      <span data-i18n="tabField">الحقل</span>
+      <em class="tab-dot" id="dotField" hidden></em>
+    </button>
+    <button class="tab" type="button" data-tab="animals">
+      <i class="tab-ic" data-ic="paw" aria-hidden="true"></i>
+      <span data-i18n="tabAnimals">الحيوانات</span>
+      <em class="tab-dot" id="dotAnimals" hidden></em>
+    </button>
+    <button class="tab" type="button" data-tab="barn">
+      <i class="tab-ic" data-ic="barn" aria-hidden="true"></i>
+      <span data-i18n="tabBarn">المخزن</span>
+      <em class="tab-dot" id="dotBarn" hidden></em>
+    </button>
+    <button class="tab" type="button" data-tab="market">
+      <i class="tab-ic" data-ic="cart" aria-hidden="true"></i>
+      <span data-i18n="tabMarket">السوق</span>
+    </button>
+    <button class="tab" type="button" data-tab="shop">
+      <i class="tab-ic" data-ic="bag" aria-hidden="true"></i>
+      <span data-i18n="tabShop">الدكان</span>
+    </button>
+  </nav>
+
+  <div class="floats" id="floats" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 
-<script src="brand.js?v=4"></script>
-<script src="levels.js?v=4"></script>
-<script src="game.js?v=4"></script>
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-bg" data-close="1"></div>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h3 id="sheetTitle"></h3>
+      <button class="sheet-x" type="button" data-close="1" aria-label="قفل">×</button>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+    <div class="sheet-foot" id="sheetFoot"></div>
+  </div>
+</div>
+
+<script src="brand.js?v=5"></script>
+<script src="data.js?v=5"></script>
+<script src="art.js?v=5"></script>
+<script src="game.js?v=5"></script>
+<script src="ui.js?v=5"></script>
+<script src="app.js?v=5"></script>
 <script>if("serviceWorker" in navigator && location.protocol==="https:"){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});}</script>
 <script src="/account-config.js?v=c783a273"></script>
 <script src="/account.js?v=885d9eef" defer></script>

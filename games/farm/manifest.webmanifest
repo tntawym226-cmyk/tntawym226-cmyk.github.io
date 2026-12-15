@@ -1,7 +1,7 @@
 {
   "name": "مزرعة — MAZRAA",
   "short_name": "مزرعة",
-  "description": "مزرعة: ازرع واسقي واحصد. ٢٠ مرحلة، مواسم بتتغير، وآفات وعطش لو سبتهم.",
+  "description": "مزرعة: ازرع واسقي واحصد، وسّع أرضك، ربّي دجاج وبقر، وبيع في السوق.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
@@ -10,12 +10,34 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#F7EEDC",
-  "theme_color": "#B4552D",
-  "categories": ["games", "entertainment"],
+  "theme_color": "#4E7A2C",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "logo.svg", "sizes": "any", "type": "image/svg+xml" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
   ]
 }
