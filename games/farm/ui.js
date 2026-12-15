@@ -312,7 +312,7 @@ window.FarmUI = (function () {
     var total = 0;
     all.forEach(function (k) { total += F.priceOf(k) * (s.barn[k] || 0); });
     var anyStock = all.some(function (k) { return (s.barn[k] || 0) > 0; });
-    box.innerHTML = '<div class="market-total"><span class="coin-dot"></span>' + T("barnWorth") + " <b>" + N(total) + "</b> " + T("coins") + "</div>" +
+    box.innerHTML = '<div class="market-total"><span class="coin-dot"></span>' + T("barnWorth") + ' <b' + (total ? "" : ' class="is-zero"') + ">" + N(total) + "</b> " + T("coins") + "</div>" +
       all.map(function (k) {
       var tr = F.marketTrend(k);
       var qty = s.barn[k] || 0;

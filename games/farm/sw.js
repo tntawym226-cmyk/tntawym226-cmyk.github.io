@@ -1,6 +1,6 @@
 /* مزرعة (MAZRAA) service worker — versioned cache so a new deploy lands.
    Bump CACHE_VERSION (and the ?v= in index.html) when you ship changes. */
-var CACHE_VERSION = "mazraa-v7";
+var CACHE_VERSION = "mazraa-v9";
 var ASSETS = [
   "./",
   "./index.html",
