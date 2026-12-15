@@ -33,6 +33,107 @@ CATS = {
     "sport": {"ar": "رياضة", "en": "Sport"},
     "world": {"ar": "عالمي", "en": "World"},
 }
+# --------------------------------------------------------------------------- #
+# the one program a story points at
+# --------------------------------------------------------------------------- #
+# Only where the story is genuinely about that thing: a match report points at
+# the football game, a rate story at the loan calculator, a breach at the
+# password generator. An article with no honest match gets no link at all, so
+# this is a hand-kept list of ids, never a rule by category.
+ARTICLE_PROGRAM = {
+    # football: match reports, transfers, the football business
+    "erasmus-six-match-ban": "game-football",
+    "kane-sports-personality": "game-football",
+    "real-madrid-osasuna": "game-football",
+    "bayern-first-defeat-hoffenhaim": "game-football",
+    "chawinga-womens-footballer": "game-football",
+    "barcelona-malaga-six": "game-football",
+    "chelsea-london-city-lionesses": "game-football",
+    "lloris-retires": "game-football",
+    "england-womens-world-cup-draw": "game-football",
+    "fox-netflix-world-cup-rights": "game-football",
+    "celtic-europa-late-wins": "game-football",
+    "eriksen-retires": "game-football",
+    "real-madrid-arsenal-champions-league": "game-football",
+    "rice-arsenal-contract": "game-football",
+    "messi-year-by-year": "game-football",
+    "liverpool-bezos-stake-approved": "game-football",
+    "fa-cup-third-round-draw": "game-football",
+    "real-madrid-athletic": "game-football",
+    "man-city-ruling": "game-football",
+    "arsenal-tottenham-derby": "game-football",
+    "euro-2028-draw": "game-football",
+    # motorsport: the driving game
+    "vasseur-resigns-ferrari": "game-shebin",
+    "mclaren-360-appeal": "game-shebin",
+    "mclaren-norris-penalty-review": "game-shebin",
+    "verstappen-abu-dhabi": "game-shebin",
+    # a breach or an account warning: the password generator
+    "india-banks-cyber-warning": "tools-password",
+    "ryanair-jet2-apexx-breach": "tools-password",
+    "ryanair-data-breach": "tools-password",
+    "passport-data-exposure": "tools-password",
+    "woolworths-cyber-attack": "tools-password",
+    "openai-anthropic-encryption": "tools-password",
+    # money: the thing the story is about, with the numbers in hand
+    "trump-fed-rate-cut": "tools-loan",
+    "nvidia-huang-pay-cut": "tools-salary",
+    "euro-banknotes-redesign": "tools-currency",
+    # a hard job market: the CV builder
+    "china-graduate-job-search": "cv",
+}
+
+
+def _site_shell():
+    """The tools and the programs are named and described in
+    scripts/site-shell.py, which writes their pages. Reading that list here
+    keeps one name and one description per program across the site."""
+    import importlib.util
+    path = os.path.join(ROOT, "scripts", "site-shell.py")
+    spec = importlib.util.spec_from_file_location("tantawe_site_shell", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _programs():
+    shell = _site_shell()
+    out = {}
+    for t in shell.TOOLS:
+        out[t["slug"]] = {"href": shell.tool_href(t), "ar": t["ar"], "en": t["en"],
+                          "d_ar": t["d_ar"], "d_en": t["d_en"],
+                          "go_ar": "افتح الأداة", "go_en": "Open the tool"}
+    for p in shell.PRODUCTS:
+        game = p.get("kind") == "games"
+        out[p["slug"]] = {"href": shell.product_href(p), "ar": p["title_ar"],
+                          "en": p["title_en"], "d_ar": p["tag_ar"], "d_en": p["tag_en"],
+                          "go_ar": "العب دلوقتي" if game else "افتح البرنامج",
+                          "go_en": "Play now" if game else "Open it"}
+    return out
+
+
+PROGRAMS = _programs()
+
+
+def program_block(article_id):
+    """The card that ends a story with the one program it belongs with."""
+    p = PROGRAMS.get(ARTICLE_PROGRAM.get(article_id, ""))
+    if not p:
+        return ""
+    return ('<section class="art-tool">'
+            '<a class="art-tool-card" href="' + p["href"] + '">'
+            '<span class="art-tool-kicker"><span data-l="ar">جرّب كمان</span>'
+            '<span data-l="en">Try this too</span></span>'
+            '<span class="art-tool-title"><span data-l="ar">' + e(p["ar"]) + '</span>'
+            '<span data-l="en">' + e(p["en"]) + '</span></span>'
+            '<span class="art-tool-desc"><span data-l="ar">' + e(p["d_ar"]) + '</span>'
+            '<span data-l="en">' + e(p["d_en"]) + '</span></span>'
+            '<span class="art-tool-go"><span data-l="ar">' + e(p["go_ar"]) + '</span>'
+            '<span data-l="en">' + e(p["go_en"]) + '</span>'
+            '<span class="arrow" aria-hidden="true">←</span></span>'
+            '</a></section>\n')
+
+
 MONTHS_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
              "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
 MONTHS_EN = ["January", "February", "March", "April", "May", "June",
@@ -559,7 +660,7 @@ def article_page(template, a, cards, articles):
         related_html = ('<section class="art-related"><h2 class="art-related-title">'
                         '<span data-l="ar">اقرا كمان</span><span data-l="en">Read next</span></h2>'
                         '<div class="rel-list">' + "".join(rows) + "</div></section>\n")
-    foot = pager_html + related_html
+    foot = pager_html + related_html + program_block(a["id"])
     src = template
     src = re.sub(r'<html lang="ar" dir="rtl"[^>]*>',
                  '<html lang="ar" dir="rtl" data-title-ar="' + e(title) +
