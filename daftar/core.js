@@ -368,6 +368,7 @@
     var disc = 0;
     if (p.disc) disc = round2(p.disc.pct ? gross * p.disc.pct / 100 : p.disc.amount);
     var net = round2(gross - disc);
+    if (!(gross > 0) || net <= 0) return [];          // خصم 100% أو أكبر من المبلغ
     var vat = p.vatRate ? round2(net * p.vatRate / 100) : 0;
     var due = round2(net + vat);
     var lines = [];

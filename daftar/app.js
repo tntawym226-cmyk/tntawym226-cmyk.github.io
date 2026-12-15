@@ -73,8 +73,13 @@
   }
 
   function renderCard(m, i) {
-    var c = el('div', 'card' + (m.status === 'done' ? ' done' : ''));
     var p = m.proposal || {};
+    var valid = (p.lines || []).some(function (l) { return (l.debit || 0) > 0 || (l.credit || 0) > 0; });
+    if (!valid) {
+      // شبكة أمان: مفيش كارت فاضي في الشات أبداً
+      return el('div', 'msg app', m.status === 'pending' ? 'محتاج أعرف المبلغ كام.' : 'اتلغى.');
+    }
+    var c = el('div', 'card' + (m.status === 'done' ? ' done' : ''));
     c.appendChild(el('div', 'head', m.status === 'done' ? ('اتسجل في ' + fmtDate(p.date)) : 'هسجل:'));
     var lines = el('div', 'lines');
     (p.lines || []).forEach(function (l) {
@@ -154,6 +159,9 @@
       m.text = 'الفلوس دي من مين؟ اكتب الاسم، أو لو دي مبيعات كاش اختار من تحت.';
       m.options = [{ label: 'دي مبيعات كاش', answer: { kind: 'sale', method: 'cash' } }];
       S.awaiting = { field: 'party', partial: partial };
+    } else if (kind === 'disc_big') {
+      m.text = 'الخصم أكبر من المبلغ، فمش فاضل صافي. المبلغ الصح كام؟';
+      S.awaiting = { field: 'amount', partial: partial };
     } else if (kind === 'disc_base') {
       m.text = 'المبلغ ده قبل الخصم ولا بعده؟';
       m.options = [{ label: 'قبل الخصم', answer: { discBase: 'before' } },
@@ -175,12 +183,43 @@
     push(m);
   }
 
+  /* ---------- بوابة واحدة: مفيش كارت فاضي أبداً ---------- */
+  function sanitize(p) {
+    if (!p || !p.lines || !p.lines.length) return null;
+    var ok = true, dr = 0, cr = 0;
+    var lines = [];
+    p.lines.forEach(function (l) {
+      var d = Math.round((l.debit || 0) * 100) / 100;
+      var c = Math.round((l.credit || 0) * 100) / 100;
+      if (!l.role || !D.acc(l.role)) { ok = false; return; }
+      if ((d <= 0 && c <= 0) || (d > 0 && c > 0)) { ok = false; return; }
+      dr += d; cr += c;
+      lines.push({ role: l.role, party: l.party || null, debit: d, credit: c });
+    });
+    if (!ok || !lines.length || dr <= 0) return null;
+    if (Math.abs(dr - cr) > 0.005) return null;
+    p.lines = lines;
+    return p;
+  }
+
+  // المكان الوحيد اللي بيعرض اقتراح. لو مش سليم، بيبقى سؤال محدد.
+  function present(p) {
+    if (!p) { ask('what', {}); return; }
+    if (p.missing) { ask(p.missing, p); return; }
+    var clean = sanitize(p);
+    if (!clean) {
+      if (p.disc && p.amount) { ask('disc_big', p); return; }
+      if (!p.amount || p.amount <= 0) { ask('amount', p); return; }
+      ask('what', p);
+      return;
+    }
+    push({ who: 'app', type: 'card', proposal: clean, status: 'pending' });
+  }
+
   function answer(qmsg, ans) {
     if (!ans) return;
     S.awaiting = null;
-    var p = D.resolveAnswer(qmsg.partial, ans);
-    if (p.missing) { ask(p.missing, p); return; }
-    push({ who: 'app', type: 'card', proposal: p, status: 'pending' });
+    present(D.resolveAnswer(qmsg.partial, ans));
   }
 
   /* ---------- استلام جملة ---------- */
@@ -196,7 +235,7 @@
         if (f) {
           S.awaiting = null;
           var p1 = D.resolveAnswer(a.partial, { amount: f.value });
-          if (p1.missing) ask(p1.missing, p1); else push({ who: 'app', type: 'card', proposal: p1, status: 'pending' });
+          present(p1);
           return;
         }
         S.awaiting = null;   // مش مبلغ؟ نرجع نفهم الجملة من الأول
@@ -204,7 +243,7 @@
         if (!/\d/.test(text)) {
           S.awaiting = null;
           var p2 = D.resolveAnswer(a.partial, { party: text });
-          if (p2.missing) ask(p2.missing, p2); else push({ who: 'app', type: 'card', proposal: p2, status: 'pending' });
+          present(p2);
           return;
         }
         S.awaiting = null;
@@ -218,7 +257,7 @@
       var shown = 0;
       (res.items || []).forEach(function (it) {
         if (it.type === 'proposal') {
-          push({ who: 'app', type: 'card', proposal: it.proposal, status: 'pending' });
+          present(it.proposal);
           shown++;
         }
       });
@@ -735,7 +774,7 @@
           if (p) {
             p = refine(p, clause);
             if (p.missing) items.push({ type: 'question', kind: p.missing, partial: p });
-            else items.push({ type: 'proposal', proposal: p });
+            else if (sanitize(p)) items.push({ type: 'proposal', proposal: p });
           } else bad = true;
         } else if (it.type === 'question' && it.kind) {
           var k = it.kind;
