@@ -980,6 +980,11 @@
     if (won) {
       var boxes = el.ovStars.querySelectorAll("i");
       for (var i = 0; i < boxes.length; i++) if (i < stars) boxes[i].className = "on";
+      /* the pop-in is decoration: once it has played, drop it so the stars
+         always rest in their final look */
+      setTimeout(function () {
+        for (var k = 0; k < boxes.length; k++) boxes[k].style.animation = "none";
+      }, 620);
     }
     el.ovTitle.textContent = won ? t("win") : t("lose");
     el.ovSub.textContent = won ? t("winSub") : t("loseSub");
