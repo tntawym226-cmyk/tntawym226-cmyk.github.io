@@ -481,9 +481,16 @@
   function restore() {
     var saved = T.state.dom.saved;
     if (!saved || !saved.hand) return false;
+    if (saved.phase === "roundOver") {
+      /* the page was closed while the round result was showing: the points are
+         already banked, so carry them into the next round instead of leaving a
+         dead table with no way forward. */
+      newRound({ scoreMe: saved.scoreMe || 0, scoreAi: saved.scoreAi || 0, round: (saved.round || 1) + 1 });
+      return true;
+    }
     if (!saved.hand.length && !saved.ai.length) return false;
     S = saved;
-    if (typeof S.knownMissing !== "string") S.knownMissing = S.knownMissing || [];
+    S.knownMissing = S.knownMissing || [];
     pending = null;
     busy = false;
     render();
