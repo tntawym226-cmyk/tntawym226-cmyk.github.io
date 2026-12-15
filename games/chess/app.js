@@ -54,6 +54,7 @@
   // ---------- dom ----------
   function $(id) { return document.getElementById(id); }
   var boardEl = $('board'), boardWrap = $('boardWrap'), statusEl = $('status');
+  var evalBar = $('evalBar'), evalFill = $('evalFill'), evalTxt = $('evalTxt');
   var movesEl = $('moves'), panelLevel = $('panelLevel');
   var oppRow = $('oppRow'), meRow = $('meRow'), oppMeta = $('oppMeta'), meMeta = $('meMeta');
   var oppTaken = $('oppTaken'), meTaken = $('meTaken');
@@ -75,6 +76,7 @@
     lastMoveAt: 0,
     moves: [],          // {uci, san, type, color, to, capType}
     snapshots: [],      // for undo
+    evals: [],
     depth: 0
   };
 
@@ -272,6 +274,22 @@
     }
   }
 
+  /* الميزان: تقييم ساكن من محرك اللعبة نفسه، من ناحية اللاعب */
+  function evalMine() {
+    try { return AI.evaluate(pos) / 100; } catch (e) { return 0; }
+  }
+  function renderEval() {
+    if (!evalBar || !pos) return;
+    var mine = game.playerColor === C.WHITE ? evalMine() : -evalMine();
+    var cl = Math.max(-6, Math.min(6, mine));
+    var pct = 50 + (cl / 6) * 46;
+    evalFill.style.width = pct.toFixed(1) + "%";
+    var cls = mine > 0.6 ? "is-good" : mine < -0.6 ? "is-bad" : "";
+    if (evalBar.className !== "eval " + cls) evalBar.className = "eval " + cls;
+    var t = Math.abs(mine) < 0.3 ? "ميزان متعادل" : (mine > 0 ? "متقدّم +" : "متأخر −") + Math.abs(mine).toFixed(1);
+    if (evalTxt.textContent !== t) evalTxt.textContent = t;
+  }
+
   function renderStatus() {
     if (game.over) { statusEl.textContent = ''; return; }
     var html;
@@ -293,6 +311,7 @@
     renderPlayers();
     renderMoves();
     renderStatus();
+    renderEval();
     fitBoard();
   }
 
@@ -301,6 +320,7 @@
     C.loadFen(pos, game.startFen || C.FEN_START);
     game.moves = [];
     game.snapshots = [];
+    game.evals = [];
     game.lastMove = null;
     game.selected = -1;
     game.legal = [];
@@ -328,6 +348,7 @@
     if (!C.play(pos, move)) return false;
 
     game.moves.push({ uci: C.moveStr(move), san: san, type: type, color: pos.turn ^ 8, to: to, cap: capType });
+    game.evals.push({ ply: game.moves.length, mine: game.playerColor === C.WHITE ? evalMine() : -evalMine() });
     game.lastMoveAt = Date.now();
     game.lastMove = { from: from, to: to };
     game.selected = -1;
@@ -381,8 +402,25 @@
     $('overIcon').innerHTML = icon ? '<span style="font-size:40px;line-height:1">' + icon + '</span>' : '';
     $('overStats').innerHTML = '<span><b>' + num(Math.ceil(game.moves.length / 2)) + '</b>نقلة</span>' +
       '<span><b>' + num(game.level) + '</b>مستوى</span>';
+    var swing = biggestSwing();
+    if (swing) {
+      $('overSub').textContent = sub + " أكبر انقلاب كان في النقلة " + num(swing.ply) +
+        ": الميزان مال من " + fmtEval(swing.from) + " لـ " + fmtEval(swing.to) + ". دوس تراجع ترجع قبلها.";
+    }
     showOverlay('overOverlay');
     sfx.end();
+  }
+
+  function fmtEval(v) { return (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1); }
+  /* أكبر خسارة في الميزان بين حركتين بتاعتك: هي النقطة اللي اللعبة اتكسرت فيها */
+  function biggestSwing() {
+    var ev = game.evals || [], worst = null;
+    for (var i = 1; i < ev.length; i++) {
+      if (ev[i].ply % 2 === 0) continue;                 /* your moves land on odd plies */
+      var d = ev[i - 1].mine - ev[i].mine;
+      if (d > 1.2 && (!worst || d > worst.d)) worst = { d: d, ply: (ev[i].ply + 1) / 2, from: ev[i - 1].mine, to: ev[i].mine };
+    }
+    return worst;
   }
 
   function restore(snap) {
@@ -836,7 +874,7 @@
             game.moves.push({ uci: d.moves[i], san: san, type: type, color: pos.turn ^ 8, to: to, cap: 0 });
             game.lastMove = { from: from, to: to };
           }
-          if (!ok) { game.startFen = C.FEN_START; C.loadFen(pos, C.FEN_START); game.moves = []; game.snapshots = []; game.lastMove = null; }
+          if (!ok) { game.startFen = C.FEN_START; C.loadFen(pos, C.FEN_START); game.moves = []; game.snapshots = []; game.evals = []; game.lastMove = null; }
           return;
         }
       } catch (e) {}
