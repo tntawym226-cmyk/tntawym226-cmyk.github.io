@@ -110,6 +110,17 @@
     s = s.replace(/\s+/g, ' ').trim();
     return s;
   }
+  // هل الرقم ده شهر/يوم/سنة في الجملة؟ (بيفرق مع الموديل)
+  function isPeriodNumber(text, value) {
+    var t = norm(text || '');
+    var v = Number(value);
+    if (!v) return false;
+    var re = /(?:شهر|الشهر|يوم|اليوم|سنه|السنه|سنة|السنة)\s+(\d{1,2})(?!\d)/g;
+    var m;
+    while ((m = re.exec(t)) !== null) { if (parseFloat(m[1]) === v) return true; }
+    return false;
+  }
+
   function dePunct(s) { return s.replace(/[؟?!…:;"'«»()\[\]{}]/g, ' ').replace(/\s+/g, ' ').trim(); }
 
   /* ---------- 3) الأرقام: أرقام وحروف ---------- */
@@ -162,7 +173,7 @@
   function findAmount(text) {
     var t = ' ' + text + ' ';
     // أ) أرقام مكتوبة — لو فيه أكتر من رقم، نختار اللي قبله «بـ» أو اللي بعده «جنيه»
-    var re = /(^|[^\d])(\d{1,3}(?:[ ,]\d{3})+|\d+)(?:\.(\d{1,2}))?(?:\s*(جنيه|جنية|الف|ألف|آلاف|الاف|ك|مليون|k)(?![\u0600-\u06FF\w]))?/g;
+    var re = /(^|[^\d])(\d{1,3}(?:[ ,]\d{3})+(?!\d)|\d+)(?:\.(\d{1,2}))?(?:\s*(جنيه|جنية|الف|ألف|آلاف|الاف|ك|مليون|k)(?![\u0600-\u06FF\w]))?/g;
     var best = null, m;
     while ((m = re.exec(t)) !== null) {
       var raw = m[2].replace(/[ ,]/g, '');
@@ -172,6 +183,12 @@
       if (suf === 'مليون') num *= 1000000;
       if (isNaN(num)) { if (re.lastIndex === m.index) re.lastIndex++; continue; }
       var before = t.slice(Math.max(0, m.index + m[1].length - 8), m.index + m[1].length);
+      // «شهر 11» أو «فاتورة شهر 10» — الرقم ده شهر، مش مبلغ
+      var pre = t.slice(Math.max(0, m.index + m[1].length - 14), m.index + m[1].length);
+      if (/(?:شهر|الشهر|يوم|اليوم|سنه|السنه|سنة|السنة)\s*$/.test(pre) && num <= 31 && !suf) {
+        if (re.lastIndex === m.index) re.lastIndex++;
+        continue;
+      }
       var score = 0;
       if (/(^|\s)(ب|بقيمه|بسعر|بمبلغ|بـ)\s*$/.test(before)) score += 3;
       if (suf) score += 2;
@@ -1195,7 +1212,7 @@
     cleanParty: cleanParty, addAccount: addAccount, validateEntry: validateEntry, signedBal: signedBal,
     journal: journal, ledger: ledger, statement: statement, aging: aging, vatReport: vatReport,
     byAccountTotals: byAccountTotals, movement: movement, inRange: inRange, filtered: filtered,
-    guessRole: guessRole, entryForRole: entryForRole,
+    guessRole: guessRole, entryForRole: entryForRole, isPeriodNumber: isPeriodNumber,
     renameAccount: renameAccount, deactivateAccount: deactivateAccount, activateAccount: activateAccount,
     accountUsage: accountUsage, isOff: isOff
   };

@@ -1088,6 +1088,8 @@
   var QKINDS = { method: 1, category: 1, amount: 1, party_collect: 1, what: 1 };
 
   function refine(p, clause) {
+    // رقم جاي بعد «شهر/يوم/سنة» مش مبلغ — الموديل بيغلط فيه، والمحلي بيفهمها صح
+    if (p.amount && D.isPeriodNumber(clause || '', p.amount)) { p.reject = true; return p; }
     // قاعدة ثابتة: طرف مسمّى ومن غير «كاش/بنك» = على الحساب
     if (!p.text) p.text = String(clause || '').trim();   // الوصف في التقارير = جملة صاحب الدفتر
     var t = D.norm(clause || '');
@@ -1164,7 +1166,8 @@
           var p = mapProposal(raw);
           if (p) {
             p = refine(p, clause);
-            if (p.missing) items.push({ type: 'question', kind: p.missing, partial: p });
+            if (p.reject) bad = true;
+            else if (p.missing) items.push({ type: 'question', kind: p.missing, partial: p });
             else if (sanitize(p)) items.push({ type: 'proposal', proposal: p });
           } else bad = true;
         } else if (it.type === 'question' && it.kind) {
