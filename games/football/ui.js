@@ -1467,8 +1467,28 @@
 
     paintComm();
     function pname(p) {
-      var n = p && p.name ? (p.name[FB.lang] || p.name.ar) : '';
+      // a squad record can carry only one language, so fall back to the other before a dash
+      var n = p && p.name ? (p.name[FB.lang] || p.name.ar || p.name.en) : '';
       return n || '\u2014';
+    }
+    /* most squads name only the eleven, so a man on the bench is known by his shirt:
+       we say "number 16" rather than invent a name for a real club's player */
+    function hasName(p) { return !!(p && p.name && (p.name.ar || p.name.en)); }
+    function plabel(p) {
+      if (hasName(p)) return pname(p);
+      return p && p.num ? FB.t('subNoNum') + ' ' + FB.dig(p.num) : '\u2014';
+    }
+    function roleWord(r) {
+      if (!r) return '';
+      if (r === 'GK') return FB.t('posGK');
+      if (/^(CB|RB|LB|DF|SW)$/.test(r)) return FB.t('posDF');
+      if (/^(CM|DM|AM|RM|LM|MF)$/.test(r)) return FB.t('posMF');
+      return FB.t('posFW');
+    }
+    function ptitle(p) {
+      if (!p) return '\u2014';
+      if (hasName(p)) return (p.num ? FB.dig(p.num) + ' \u00b7 ' : '') + pname(p);
+      return plabel(p) + (p.role ? ' \u00b7 ' + roleWord(p.role) : '');
     }
     /* the man who comes off for him: same role if there is one, else the tiredest */
     function tiredFor(b) {
@@ -1478,10 +1498,20 @@
       pool.sort(function (a, c) { return a.stamina - c.stamina; });
       return pool[0] || null;
     }
+    /* item 19: every change is named - in the commentary, on the ticker and in the panel -
+       so nobody has to remember who came off for whom */
+    var subsLog = [], subPick = null;
+    function subLine(inP, outP) {
+      return FB.t('subSay').replace('{in}', plabel(inP)).replace('{out}', plabel(outP));
+    }
     function doSub(outP, inP) {
       if (!FB.makeSub(match, outP, inP)) return;
       if (FB.Audio && FB.Audio.subOn) FB.Audio.subOn();
       if (FB.Audio && FB.Audio.pa) setTimeout(function () { FB.Audio.pa(); }, 900);
+      subsLog.push({ into: inP, out: outP });
+      subPick = null;
+      say(null, { text: subLine(inP, outP) });
+      ticker(FB.t('tickSub') + ' \u00b7 ' + plabel(inP) + ' \u2190 ' + plabel(outP));
       openSubs();
     }
     function openSubs() {
@@ -1496,7 +1526,48 @@
       head.className = 'subs-row subs-head';
       head.innerHTML = '<span><b>' + FB.t('subsTitle') + '</b> \u00b7 ' + FB.t('subsLeftLbl') + ' ' + FB.dig(left) + '</span>';
       box.appendChild(head);
-      if (!left) {
+      /* the confirmation stays in the panel: this is who came off for whom */
+      for (i = 0; i < subsLog.length; i++) {
+        (function (s) {
+          var dn = document.createElement('div');
+          dn.className = 'subs-row subs-done';
+          dn.innerHTML = '<span><b>' + plabel(s.into) + '</b> \u2190 ' + plabel(s.out) + '</span>';
+          box.appendChild(dn);
+        })(subsLog[i]);
+      }
+      if (left && subPick) {
+        /* step two of the bench flow: who makes way for the man he picked */
+        var ph = document.createElement('div');
+        ph.className = 'subs-row subs-head';
+        ph.innerHTML = '<span><b>' + FB.t('subsPick') + '</b> ' + ptitle(subPick) + '</span>';
+        box.appendChild(ph);
+        var mine = match.players.filter(function (p) {
+          return p.team === match.userTeam && !p.off && !p.isGK;
+        });
+        mine.sort(function (a, c) { return a.stamina - c.stamina; });
+        for (i = 0; i < mine.length; i++) {
+          (function (out) {
+            var r2 = document.createElement('div');
+            r2.className = 'subs-row';
+            var pc2 = Math.round((out.stamina || 1) * 100);
+            r2.innerHTML = '<span><b>' + ptitle(out) + '</b>' +
+              '<small>' + roleWord(out.role) + ' \u00b7 ' + FB.dig(pc2) + '%</small></span>';
+            var b3 = document.createElement('button');
+            b3.type = 'button'; b3.className = 'btn-solid'; b3.textContent = FB.t('subsDo');
+            b3.addEventListener('click', function () { doSub(out, subPick); });
+            r2.appendChild(b3);
+            box.appendChild(r2);
+          })(mine[i]);
+        }
+        var backRow = document.createElement('div');
+        backRow.className = 'subs-row';
+        backRow.innerHTML = '<span></span>';
+        var bb = document.createElement('button');
+        bb.type = 'button'; bb.className = 'btn-ghost'; bb.textContent = FB.t('subsBack');
+        bb.addEventListener('click', function () { subPick = null; openSubs(); });
+        backRow.appendChild(bb);
+        box.appendChild(backRow);
+      } else if (!left) {
         var d0 = document.createElement('div');
         d0.className = 'subs-row';
         d0.innerHTML = '<span>' + FB.t('subsUsed') + '</span>';
@@ -1511,8 +1582,8 @@
           (function (row) {
             var el = document.createElement('div');
             el.className = 'subs-row';
-            el.innerHTML = '<span><b>' + pname(row.into) + '</b> \u2190 ' + pname(row.out) +
-              '<small>' + row.reason + '</small></span>';
+            el.innerHTML = '<span><b>' + plabel(row.into) + '</b> \u2190 ' + plabel(row.out) +
+              '<small>' + FB.t(row.reason) + '</small></span>';
             var b2 = document.createElement('button');
             b2.type = 'button'; b2.className = 'btn-solid'; b2.textContent = FB.t('subsDo');
             b2.addEventListener('click', function () { doSub(row.out, row.into); });
@@ -1532,13 +1603,13 @@
             var row = document.createElement('div');
             row.className = 'subs-row';
             var pc = Math.round((b.stamina || 1) * 100);
-            row.innerHTML = '<span><b>' + (b.num ? FB.dig(b.num) + ' \u00b7 ' : '') + pname(b) + '</b>' +
-              '<small>' + (b.role || '') + ' \u00b7 ' + FB.t('subsFresh') + ' ' + FB.dig(pc) + '%</small></span>';
+            row.innerHTML = '<span><b>' + ptitle(b) + '</b>' +
+              '<small>' + roleWord(b.role) + ' \u00b7 ' + FB.t('subsFresh') + ' ' + FB.dig(pc) + '%</small></span>';
             var bt = document.createElement('button');
             bt.type = 'button'; bt.className = 'btn-solid'; bt.textContent = FB.t('subsDo');
             bt.addEventListener('click', function () {
-              var out = tiredFor(b);
-              if (out) doSub(out, b);
+              subPick = b;
+              openSubs();
             });
             row.appendChild(bt);
             box.appendChild(row);
