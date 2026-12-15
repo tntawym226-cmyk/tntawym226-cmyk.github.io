@@ -1,0 +1,2382 @@
+/* EGYPTIAN LEAGUE · الدوري المصري · engine: match state, physics, AI.
+   Part 1/3 — setup. (Appended below: movement, AI, rules.) */
+(function () {
+  'use strict';
+  var FB = window.FB;
+
+  var clamp = FB.clamp = function (v, a, b) { return v < a ? a : (v > b ? b : v); };
+  var dist = FB.dist = function (a, b) { return Math.hypot(a.x - b.x, a.y - b.y); };
+  var dxy = FB.dxy = function (ax, ay, bx, by) { return Math.hypot(ax - bx, ay - by); };
+  var rand = FB.rand = function (a, b) { return a + Math.random() * (b - a); };
+  function norm(x, y) { var d = Math.hypot(x, y) || 1; return { x: x / d, y: y / d, d: d }; }
+
+  FB.PITCH = {
+    11: { w: 80, l: 112, goalW: 8.0, goalD: 2.2, boxW: 42.32, boxD: 17.5, sixW: 18.32, sixD: 5.5, spot: 11, r: 9.15 },
+    7: { w: 50, l: 74, goalW: 5.2, goalD: 1.8, boxW: 30, boxD: 12, sixW: 14, sixD: 4, spot: 8, r: 7 }
+  };
+
+  var DIFF = FB.DIFF = {
+    easy:   { think: 0.46, speed: 0.93, pass: 0.66, shoot: 0.58, tackle: 0.36, gk: 0.66, react: 0.26, press: 1, line: -2, slip: 0.10, mark: 0.55 },
+    normal: { think: 0.34, speed: 0.95, pass: 0.72, shoot: 0.66, tackle: 0.42, gk: 0.72, react: 0.21, press: 1, line: 0,  slip: 0.07, mark: 0.7 },
+    hard:   { think: 0.22, speed: 1.04, pass: 0.84, shoot: 0.78, tackle: 0.56, gk: 0.82, react: 0.15, press: 2, line: 4,  slip: 0.03, mark: 1.0 },
+    pro:    { think: 0.16, speed: 1.09, pass: 0.91, shoot: 0.86, tackle: 0.66, gk: 0.88, react: 0.11, press: 2, line: 6,  slip: 0.01, mark: 1.0 }
+  };
+
+  function hex2rgb(h) {
+    h = h.replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  function colorGap(a, b) {
+    var x = hex2rgb(a), y = hex2rgb(b);
+    return Math.abs(x[0] - y[0]) + Math.abs(x[1] - y[1]) + Math.abs(x[2] - y[2]);
+  }
+
+  /* ------------------------------------------------------------------ */
+  FB.createMatch = function (o) {
+    var fmt = o.format === 7 ? 7 : 11;
+    var pitch = FB.PITCH[fmt];
+    var home = o.homeClub || FB.TEAMS[o.home], away = o.awayClub || FB.TEAMS[o.away];
+    // a club outside the league table (an African side) still gets a full squad
+    function squadFor(club, n) {
+      var ci = FB.TEAMS.indexOf(club);
+      if (ci >= 0) return FB.squad(ci, n);
+      return FB.squadClub ? FB.squadClub(club, n) : FB.squad(-1, n);
+    }
+
+    var kitA = { c1: home.c1, c2: home.c2, ink: home.ink, gk: '#1E6E4C' };
+    var kitB = { c1: away.c1, c2: away.c2, ink: away.ink, gk: '#3A3F8F' };
+    if (colorGap(kitA.c1, kitB.c1) < 110) {
+      kitB.c1 = away.c2;
+      kitB.ink = (colorGap('#FFFFFF', kitB.c1) < 120) ? '#141414' : '#FFFFFF';
+      if (colorGap(kitA.c1, kitB.c1) < 110) { kitB.c1 = '#2C2C31'; kitB.ink = '#F4F1EA'; }
+    }
+    if (colorGap(kitA.c1, kitA.gk) < 110) kitA.gk = '#E3A857';
+    if (colorGap(kitB.c1, kitB.gk) < 110) kitB.gk = '#E3A857';
+
+    var m = {
+      fmt: fmt, pitch: pitch,
+      mode: o.mode || 'quick',
+      diff: DIFF[o.difficulty] || DIFF.normal,
+      diffKey: o.difficulty || 'normal',
+      halfLen: o.halfLen || 180,
+      score: [0, 0], half: 1, clock: 0, elapsed: 0,
+      extra: 0, extraLeft: 0, addedMin: [0, 0],
+      state: 'kickoff', timer: 1.4,
+      ball: { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, owner: null, last: null, lastTeam: -1, spin: 0 },
+      players: [], teams: [], fx: [], shake: 0, flash: 0,
+      ctrl: null, poss: -1, done: false, paused: false, result: null,
+      restart: null, celebrate: 0, lastGoalTeam: -1,
+      human: !!o.human, setPiece: null, scorers: [], elapsed: 0, charge: 0,
+      stats: {
+        shots: [0, 0], onTarget: [0, 0], tackles: [0, 0], saves: [0, 0], headers: [0, 0],
+        corners: [0, 0], fouls: [0, 0],
+        passes: [0, 0], possFrames: [0, 0],
+        // item 10: what the proof counts, kept in the match so the tester reads them off the engine
+        crosses: [0, 0], through: [0, 0], off: [0, 0]
+      },
+      onEvent: o.onEvent || function () {},
+      userTeam: 0,
+      // item 10: auto-switch is a setting, full / semi / off, with a switching sensitivity
+      autoSwitch: o.autoSwitch || 'full',
+      switchSens: (o.switchSens == null ? 0.5 : o.switchSens),
+      // item 14: seconds since each side last shot, so shots come on a rhythm
+      shotClock: [99, 99]
+    };
+
+    m.teams = [
+      { club: home, side: 0, attackY: -1, kit: kitA, name: FB.name(home) },
+      { club: away, side: 1, attackY: 1, kit: kitB, name: FB.name(away) }
+    ];
+
+    for (var s = 0; s < 2; s++) {
+      var club = m.teams[s].club;
+      var forms = FB.FORMATIONS[fmt];
+      var slots = forms[club.form] || forms[Object.keys(forms)[0]];
+      var names = squadFor(club, slots.length + 5);
+      // pick by the slot's role, not by list order: a forward plays up front and a midfielder
+      // plays in midfield, so a club with five real midfielders does not put one at centre forward
+      var ROLEPOS = { GK: 'GK', CB: 'DF', RB: 'DF', LB: 'DF', DM: 'MF', CM: 'MF', RM: 'MF', LM: 'MF', AM: 'MF', RW: 'FW', LW: 'FW', ST: 'FW', CF: 'FW' };
+      var poolN = names.slice(), picked = [];
+      function pickRole(r2) {
+        var want = ROLEPOS[r2] || 'MF';
+        for (var q = 0; q < poolN.length; q++) {
+          if (poolN[q] && poolN[q].pos === want) { var got = poolN[q]; poolN[q] = null; return got; }
+        }
+        return null;
+      }
+      for (var kk = 0; kk < slots.length; kk++) picked.push(pickRole(slots[kk].r));
+      for (kk = 0; kk < slots.length; kk++) {
+        if (picked[kk]) continue;
+        for (var qq = 0; qq < poolN.length; qq++) if (poolN[qq]) { picked[kk] = poolN[qq]; poolN[qq] = null; break; }
+      }
+      for (var k = 0; k < slots.length; k++) {
+        var slot = slots[k];
+        var isGK = slot.r === 'GK';
+        var quick = (slot.r === 'ST' || slot.r === 'RW' || slot.r === 'LW' || slot.r === 'RM' || slot.r === 'LM');
+        m.players.push({
+          i: m.players.length, team: s, idx: k, role: slot.r, slot: slot,
+          x: 0, y: 0, vx: 0, vy: 0, dir: 0, want: { x: 0, y: 0 },
+          stamina: 1, isGK: isGK, num: (picked[k] && picked[k].no) ? picked[k].no : (isGK ? 1 : k + 1),
+          real: !!(picked[k] && picked[k].real),
+          pos: (picked[k] && picked[k].pos) || slot.r,
+          name: picked[k],
+          c1: isGK ? m.teams[s].kit.gk : m.teams[s].kit.c1,
+          c2: isGK ? '#101010' : m.teams[s].kit.c2,
+          ink: isGK ? '#FFFFFF' : m.teams[s].kit.ink,
+          attackY: m.teams[s].attackY,
+          think: Math.random() * 0.2, slide: 0, dive: 0, diveX: 0, touchLock: 0, blockT: 0,
+          celebrate: 0, run: 0,
+          speed: ((isGK ? 4.7 : 5.5) + (quick ? 0.35 : 0) + (slot.r === 'CB' ? -0.15 : 0)) * (s === 1 ? (DIFF[o.difficulty] || DIFF.normal).speed : 1),
+          accel: isGK ? 12 : 24, controlR: isGK ? 1.85 : 1.05,
+          mark: null
+        });
+      }
+    }
+
+    placeFormation(m, true);
+    setKickoff(m, 0, true);
+    // the bench: five men per side, clones of the shape with their own name and legs
+    m.bench = [[], []];
+    for (var bs = 0; bs < 2; bs++) {
+      var bnames = squadFor(m.teams[bs].club, 16).slice(11, 16);
+      var pool = m.players.filter(function (q) { return q.team === bs && !q.isGK; });
+      for (var bj = 0; bj < bnames.length; bj++) {
+        var base = pool[bj % pool.length], q2 = {};
+        for (var kk in base) q2[kk] = base[kk];
+        // item 14: the bench carries the squad record's own numbers and positions
+        var rec = bnames[bj] || {};
+        var taken = {}, num2 = 0;
+        for (var sk = 0; sk < m.players.length; sk++) if (m.players[sk].team === bs) taken[m.players[sk].num] = 1;
+        for (var bk = 0; bk < m.bench[bs].length; bk++) if (m.bench[bs][bk].num) taken[m.bench[bs][bk].num] = 1;
+        if (rec.no && !taken[rec.no]) num2 = rec.no;
+        else { num2 = 12; while (taken[num2]) num2++; }
+        var roleMap = { GK: 'CB', DF: 'CB', MF: 'CM', FW: 'ST' };
+        q2.name = bnames[bj];
+        q2.num = num2;
+        if (rec.pos && roleMap[rec.pos]) q2.role = roleMap[rec.pos];
+        q2.stamina = 1; q2.isBench = true;
+        q2.want = { x: 0, y: 0 }; q2.vx = q2.vy = 0; q2.slide = 0; q2.touchLock = 0;
+        m.bench[bs].push(q2);
+      }
+    }
+    m.subsLeft = [5, 5];
+    return m;
+  };
+
+  /* place everyone on their formation spot (kickoff: own half only) */
+  function placeFormation(m, kickoff) {
+    var P = m.pitch;
+    for (var i = 0; i < m.players.length; i++) {
+      var p = m.players[i], atk = p.attackY;
+      var tx = p.slot.x * P.w * 0.40;
+      var ty = atk * p.slot.y * P.l * 0.46;
+      if (kickoff && (ty * -atk) < 0) ty = (-atk) * P.l * 0.10 * (1 - Math.abs(p.slot.x) * 0.3);
+      if (p.isGK) { tx = 0; ty = (-atk) * (P.l / 2 - 1.6); }
+      p.x = clamp(tx, -P.w / 2 + 2, P.w / 2 - 2);
+      p.y = clamp(ty, -P.l / 2 + 1, P.l / 2 - 1);
+      p.vx = p.vy = 0;
+      p.celeb = null;
+      p.neutralT = 0;
+      p.dir = atk < 0 ? -Math.PI / 2 : Math.PI / 2;
+    }
+  }
+  FB.placeFormation = placeFormation;
+
+  function setKickoff(m, team, instant) {
+    m.rec = { t: 0, frames: [] };
+    placeFormation(m, true);
+    m.ball.x = 0; m.ball.y = 0; m.ball.z = 0;
+    m.ball.vx = m.ball.vy = m.ball.vz = 0;
+    m.ball.owner = null; m.ball.last = null; m.ball.lastTeam = -1;
+    m.poss = -1;
+    m.restart = null;
+    // the kicking side's most advanced player takes the ball
+    var best = null, bd = 1e9;
+    for (var i = 0; i < m.players.length; i++) {
+      var p = m.players[i];
+      if (p.team !== team || p.isGK) continue;
+      var d = Math.hypot(p.x, p.y - 1.2);
+      if (d < bd) { bd = d; best = p; }
+    }
+    if (best) {
+      // the ball stays on the centre spot and he stands over it: the whistle starts the
+      // game, not the placement
+      best.x = 0; best.y = -best.attackY * 0.6; best.vx = best.vy = 0;
+      best.dir = best.attackY < 0 ? -Math.PI / 2 : Math.PI / 2;
+      m.kickoffTaker = best;
+    }
+    m.ball.owner = null;
+    m.ball.x = 0; m.ball.y = 0;
+    m.state = instant ? 'play' : 'kickoff';
+    m.timer = instant ? 0 : 1.1;
+    m.kickoffTeam = team;
+    // every kickoff gets the whistle and the line, including the first one of the match
+    m.onEvent('kickoff', { team: team, half: m.half || 1 });
+  }
+  FB.setKickoff = setKickoff;
+
+  /* item 7: one answer to "is this man on the pitch". The renderer, the name loop, the
+     number loop, the radar, the substitution list, the lineup card and the HUD count all
+     read these two functions, so a sent-off man cannot survive in one list and vanish from
+     another. shown() is the single exception: for the two seconds the card is held up he is
+     still drawn, because that is the sending-off being presented, but onPitch() is already
+     false for him, so nothing that counts men counts him. */
+  FB.onPitch = function (p) { return !!p && !p.off; };
+  FB.shown = function (p) { return !!p && (!p.off || !!p.cardShow); };
+
+  /* ------------------------------------------------------------------ */
+  FB.step = function (m, dt) {
+    if (m.paused || m.done) return;
+    if (dt > 0.06) dt = 0.06;
+
+    updateFx(m, dt);
+    /* item 13: a man who jumped is off the ground for half a second */
+    for (var hj = 0; hj < m.players.length; hj++) {
+      var hp = m.players[hj];
+      if (hp.hopT > 0) {
+        hp.hopT -= dt;
+        hp.hopH = hp.hopT > 0 ? Math.sin(Math.PI * (1 - hp.hopT / 0.5)) * 0.62 : 0;
+      } else if (hp.hopH) hp.hopH = 0;
+    }
+    if (m.shake > 0) m.shake = Math.max(0, m.shake - dt * 3.2);
+    if (m.flash > 0) m.flash = Math.max(0, m.flash - dt * 1.8);
+
+    /* item 6: a goal is shown again, so the last three seconds are kept while the ball is live */
+    if (!m.paused && (m.state === 'play' || m.state === 'setpiece' || m.state === 'penalty')) {
+      if (!m.rec) m.rec = { t: 0, frames: [] };
+      m.rec.t += dt;
+      if (m.rec.t >= 1 / 30) {
+        m.rec.t = 0;
+        var rc = [m.ball.x, m.ball.y, m.ball.z, m.ball.vx, m.ball.vy];
+        for (var rk = 0; rk < m.players.length; rk++) {
+          var rq = m.players[rk];
+          rc.push(rq.x, rq.y, rq.dir, rq.celeb ? 1 : 0);
+        }
+        m.rec.frames.push(rc);
+        if (m.rec.frames.length > 90) m.rec.frames.shift();
+      }
+    }
+    if (m.state === 'replay') {
+      var rv = m.replay;
+      if (!rv || !rv.frames || !rv.frames.length) { setKickoff(m, 1 - m.lastGoalTeam, false); return; }
+      rv.t += dt * 0.8;
+      var ridx = Math.min(rv.frames.length - 1, Math.floor(rv.t * 30));
+      var fr = rv.frames[ridx];
+      m.ball.x = fr[0]; m.ball.y = fr[1]; m.ball.z = fr[2]; m.ball.vx = fr[3]; m.ball.vy = fr[4];
+      for (var rj = 0; rj < m.players.length; rj++) {
+        var rpl = m.players[rj], ro = 5 + rj * 4;
+        if (ro + 2 < fr.length) { rpl.x = fr[ro]; rpl.y = fr[ro + 1]; rpl.dir = fr[ro + 2]; rpl.celeb = null; }
+      }
+      if (rv.t >= rv.dur) setKickoff(m, 1 - m.lastGoalTeam, false);
+      return;
+    }
+    if (m.state === 'goal') {
+      m.timer -= dt;
+      m.celebrate += dt;
+      var scor = m.lastScorer || null;
+      for (var g = 0; g < m.players.length; g++) {
+        var gp = m.players[g];
+        if (gp.team !== m.lastGoalTeam || gp.off) continue;
+        // the scorer slides, the rest of the side runs to him with their arms up:
+        // a goal has to look like one from the first second
+        if (!gp.celeb) gp.celeb = { type: gp === scor ? 'slide' : (gp.isGK ? 'arms' : (g % 2 ? 'jump' : 'arms')), t: 2.7 };
+        if (scor && gp !== scor) {
+          var cdx = scor.x - gp.x, cdy = scor.y - gp.y, cdd = Math.hypot(cdx, cdy) || 1;
+          if (cdd > 2.6) {
+            var step = Math.min(cdd - 2.6, 6.4 * dt);
+            gp.x += (cdx / cdd) * step; gp.y += (cdy / cdd) * step;
+            gp.dir = Math.atan2(cdy, cdx);
+            gp.celeb = { type: 'arms', t: 2.7 };
+          } else {
+            gp.dir = Math.atan2(cdy, cdx);
+            gp.celeb = { type: 'jump', t: 2.7 };
+          }
+        } else if (scor) {
+          gp.dir = Math.atan2(m.ball.y - gp.y, m.ball.x - gp.x);
+          gp.x += Math.cos(gp.dir) * 0.02;
+        }
+      }
+      if (m.timer <= 0) {
+        if (m.extra && m.extraLeft <= 0) { endHalf(m); return; }
+        var conceded = 1 - m.lastGoalTeam;
+        /* Auto Replay is a setting: with it off the celebration goes straight to the kickoff */
+        if (m.replay && FB.autoReplay !== false) {
+          m.state = 'replay';
+          m.replay.t = 0;
+          m.timer = 0;
+          return;
+        }
+        setKickoff(m, conceded, false);
+      }
+      return;
+    }
+
+    if (m.state === 'ended') return;
+
+    if (m.state === 'penalty') { penStep(m, dt); return; }
+    if (m.state === 'setpiece') { setPieceStep(m, dt); return; }
+
+    if (m.state === 'halftime') {
+      m.timer -= dt;
+      if (m.timer <= 0) {
+        m.half = 2; m.clock = 0; m.extra = 0; m.extraLeft = 0; m.state = 'kickoff'; m.timer = 1.0;
+        setKickoff(m, 1, false);
+        m.onEvent('secondHalf', {});
+      }
+      return;
+    }
+
+    if (m.state === 'kickoff') {
+      m.timer -= dt;
+      // players drift to shape while the whistle is coming
+      for (var k = 0; k < m.players.length; k++) {
+        var kp = m.players[k];
+        if (m.ball.owner === kp) continue;
+        if (kp === m.kickoffTaker) {
+          // the taker stays over the ball through the countdown, not walking back to shape
+          kp.x = m.ball.x; kp.y = m.ball.y - (kp.attackY || 0) * 0.6;
+          kp.vx = kp.vy = 0;
+          kp.dir = (kp.attackY || 1) > 0 ? 0 : Math.PI;
+          continue;
+        }
+        aiMove(m, kp, dt, 0.5);
+      }
+      if (m.timer <= 0) {
+        // the whistle: the taker gets the ball where he stands over the spot
+        if (m.kickoffTaker && !m.kickoffTaker.off && !m.ball.owner) {
+          // he may have drifted a step off the spot while the whistle was coming: he still
+          // takes it, and the ball goes to his feet
+          m.ball.owner = m.kickoffTaker;
+        }
+        m.state = 'play'; m.onEvent('play', {});
+      }
+      return;
+    }
+
+    if (m.state === 'restart') {
+      m.timer -= dt;
+      for (var r = 0; r < m.players.length; r++) {
+        var rp = m.players[r];
+        if (m.restart && rp === m.restart.player) {
+          // he waits over the ball instead of wandering off it
+          rp.x = m.ball.x; rp.y = m.ball.y - (rp.attackY || 0) * 0.55; rp.vx = rp.vy = 0;
+          continue;
+        }
+        aiMove(m, rp, dt, 0.6);
+      }
+      if (m.timer <= 0) {
+        var rs = m.restart;
+        m.restart = null;
+        m.state = 'play';
+        if (rs && rs.player) {
+          m.ball.owner = rs.player;
+          m.ball.x = rs.player.x; m.ball.y = rs.player.y;
+          m.ball.vx = m.ball.vy = 0;
+        }
+        m.onEvent('play', {});
+      }
+      return;
+    }
+
+    /* ---- live play ---- */
+    m.clock += dt;
+    m.elapsed += dt;
+    if (m.shotClock) { m.shotClock[0] += dt; m.shotClock[1] += dt; }
+    if (!m.extra && m.clock >= m.halfLen) {
+      // the referee adds time; the whistle waits for the ball to go dead
+      var add = clamp(m.halfLen * (0.04 + 0.015 * (m.score[0] + m.score[1]) + rand(0, 0.02)), m.halfLen * 0.03, m.halfLen * 0.16);
+      m.extra = add;
+      m.extraLeft = add;
+      m.addedMin[m.half - 1] = Math.max(1, Math.round(add / m.halfLen * 45));
+      m.onEvent('stoppage', { half: m.half, minutes: m.addedMin[m.half - 1] });
+    }
+    if (m.extra) {
+      m.extraLeft -= dt;
+      if (m.extraLeft <= -m.extra * 0.5) { endHalf(m); return; }
+    }
+
+    updateControl(m);
+    for (var ci = 0; ci < m.players.length; ci++) {
+      var cpi = m.players[ci];
+      if (cpi.cardShow) { cpi.cardShow.t -= dt; if (cpi.cardShow.t <= 0) cpi.cardShow = null; }
+      if (cpi.celeb) { cpi.celeb.t -= dt; if (cpi.celeb.t <= 0) cpi.celeb = null; }
+      if (m.tackleCd) m.tackleCd = Math.max(0, m.tackleCd - dt);
+    }
+    for (var i = 0; i < m.players.length; i++) {
+      var p = m.players[i];
+      p.touchLock = Math.max(0, p.touchLock - dt);
+      p.shield = Math.max(0, (p.shield || 0) - dt);
+      p.slide = Math.max(0, p.slide - dt);
+      p.dive = Math.max(0, p.dive - dt);
+      /* item 10: a controlled player is driven by the thumb, so with no human in the match
+         nobody is controlled and every player thinks for himself */
+      if (m.human && p === m.ctrl) controlledMove(m, p, dt);
+      else if (m.ball.owner === p) carrierMove(m, p, dt);
+      else if (p.blockT > 0) blockMove(m, p, dt);
+      else aiMove(m, p, dt, 1);
+    }
+
+    ballStep(m, dt);
+    possessionStep(m, dt);
+    checkRules(m, dt);
+
+    /* possession is a share of the time in play, not a share of the moments someone happened to
+       be holding the ball: a loose ball still belongs to the side that last touched it, so the
+       two counts always add up to the match and a clean 100 to 0 cannot come from dropped frames */
+    if (m.poss >= 0) m.stats.possFrames[m.poss] += dt;
+    else if (m.ball.lastTeam === 0 || m.ball.lastTeam === 1) m.stats.possFrames[m.ball.lastTeam] += dt;
+  };
+
+  function endHalf(m) {
+    if (m.half === 1) {
+      m.state = 'halftime'; m.timer = 2.4;
+      m.onEvent('halftime', { score: m.score.slice() });
+    } else {
+      endMatch(m);
+    }
+  }
+
+  function endMatch(m) {
+    m.state = 'ended'; m.done = true;
+    m.ball.owner = null;
+    var lineups = [[], []];
+    for (var li = 0; li < m.players.length; li++) {
+      var lp = m.players[li];
+      // item 11: what each man did, so the full-time screen can rate him and pick a man of the match
+      lineups[lp.team].push({ num: lp.num, name: lp.name, role: lp.role, off: !!lp.off, card: lp.off ? 'red' : null,
+        g: lp.nGoal || 0, sh: lp.nShot || 0, pa: lp.nPass || 0, tk: lp.nTackle || 0, sv: lp.nSave || 0 });
+    }
+    lineups[0].sort(function (a, b) { return a.num - b.num; });
+    lineups[1].sort(function (a, b) { return a.num - b.num; });
+    m.result = {
+      score: m.score.slice(), stats: m.stats, halfLen: m.halfLen,
+      scorers: m.scorers.slice(), lineups: lineups
+    };
+    m.onEvent('fulltime', m.result);
+  }
+  FB.endMatch = endMatch;
+
+  /* item 7: the sending-off in one place. The foul path calls this and so does the test
+     harness, so what is proven is the code that actually runs in a match. He leaves the
+     pitch, his side closes ranks, and if he was yours you take the next man. */
+  function sendOff(m, q) {
+    q.off = true; q.slide = 0; q.dive = 0; q.vx = q.vy = 0;
+    q.cardShow = { color: 'red', t: 2.6 };
+    m.onEvent('card', { team: q.team, player: q, color: 'red' });
+    if (m.ball.owner === q) { m.ball.owner = null; m.ball.vx = m.ball.vy = 0; }
+    reshape(m, q.team);
+    if (m.ctrl === q) switchPlayer(m, q);
+    if (m.ctrl === q) m.ctrl = null;
+  }
+  FB.sendOff = sendOff;
+
+  /* ------------------------------------------------------------------ */
+  function updateFx(m, dt) {
+    for (var i = m.fx.length - 1; i >= 0; i--) {
+      var f = m.fx[i];
+      f.x += f.vx * dt; f.y += f.vy * dt;
+      f.vx *= 0.92; f.vy *= 0.92;
+      f.life -= dt;
+      if (f.life <= 0) m.fx.splice(i, 1);
+    }
+  }
+  function puff(m, x, y, n, color) {
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2, s = rand(0.6, 2.6);
+      m.fx.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rand(0.25, 0.6), max: 0.6, c: color || 'rgba(226,239,206,' });
+    }
+  }
+  FB.puff = puff;
+
+  /* ==================================================================
+     Part 2/3 — input, movement, ball, kicks, keeper
+     ================================================================== */
+  FB.input = { x: 0, y: 0, sprint: false, pass: false, tackle: false, cross: false,
+               crossHeld: false, crossFire: false, crossLow: false,
+               shootHeld: false, shootPress: false };
+
+  function angLerp(a, b, t) {
+    var d = b - a;
+    while (d > Math.PI) d -= Math.PI * 2;
+    while (d < -Math.PI) d += Math.PI * 2;
+    return a + d * t;
+  }
+
+  function updateControl(m) {
+    var b = m.ball;
+    /* item 10: the control only belongs to a man when there is a human playing. Without one
+       (AI against AI, and the tester's per-difficulty matches) every player thinks for himself,
+       otherwise the side on the ball stands still and its numbers read as zero. */
+    if (m.human && b.owner && b.owner.team === 0) { m.ctrl = b.owner; m.ctrlLock = 0; return; }
+    // the opponent has it: you defend with the man nearest the ball without pressing
+    // anything. Not while your thumb is on the stick, and never twice in one second.
+    var steering = !!(FB.input && Math.hypot(FB.input.x || 0, FB.input.y || 0) > 0.2);
+    var autoMode = m.autoSwitch || 'full';
+    if (b.owner && b.owner.team === 1 && m.human && autoMode !== 'off') {
+      var now = m.clock || 0;
+      if (!m._autoAt || now - m._autoAt > 1.0) {
+        var nb = null, nd = 1e9, ii;
+        for (ii = 0; ii < m.players.length; ii++) {
+          var qq = m.players[ii];
+          if (qq.team !== 0) continue;
+          var dd = Math.hypot(qq.x - b.owner.x, qq.y - b.owner.y) + (qq.isGK ? 20 : 0);
+          if (dd < nd) { nd = dd; nb = qq; }
+        }
+        /* semi: he only takes over when the ball is inside his reach, so the man you picked stays yours */
+        var reach = autoMode === 'semi' ? 8 + (m.switchSens == null ? 0.5 : m.switchSens) * 18 : 1e9;
+        if (nb && nd < reach && nb !== m.ctrl && !(steering && m.ctrl)) {
+          m.ctrl = nb; m._autoAt = now; m.ctrlLock = 0; m.ctrlHold = 0;
+          return;
+        }
+      }
+    }
+    // the player you picked by hand stays yours for a moment
+    if (m.ctrlLock > 0) {
+      m.ctrlLock -= 1 / 60;
+      if (m.ctrl && m.ctrl.team === 0 && !m.ctrl.isGK) return;
+    }
+    // otherwise the closest of my outfield players to the ball
+    var best = null, bd = 1e9;
+    for (var i = 0; i < m.players.length; i++) {
+      var p = m.players[i];
+      if (p.team !== 0) continue;
+      var d = Math.hypot(p.x - b.x, p.y - b.y);
+      if (p.isGK) d += 14;
+      if (d < bd) { bd = d; best = p; }
+    }
+    // a thumb on the stick keeps the man it is driving, and the automatic switch
+    // never fires twice inside one second
+    if (m.human && steering && m.ctrl && m.ctrl.team === 0 && !m.ctrl.isGK) return;
+    if (m.human && m._autoAt && (m.clock || 0) - m._autoAt <= 1.0 && m.ctrl && m.ctrl.team === 0 && !m.ctrl.isGK) return;
+    // hysteresis: stay on the current player unless another is clearly closer
+    if (m.ctrl && m.ctrl.team === 0 && !m.ctrl.isGK && best && best !== m.ctrl) {
+      var dc = Math.hypot(m.ctrl.x - b.x, m.ctrl.y - b.y);
+      if (dc < bd + 3.5 && (m.ctrlHold || 0) > 0) { m.ctrlHold -= 1 / 60; return; }
+    }
+    if (best !== m.ctrl) { m.ctrlHold = 0.45; if (m.human) m._autoAt = m.clock || 0; }
+    m.ctrl = best;
+  }
+
+  /* the closest outfield teammate to the loose ball */
+  function nearestMine(m, not) {
+    var b = m.ball, best = null, bd = 1e9;
+    for (var i = 0; i < m.players.length; i++) {
+      var q = m.players[i];
+      if (q.team !== 0 || q.isGK || q.off) continue;
+      var d = Math.hypot(q.x - b.x, q.y - b.y);
+      if (d < bd) { bd = d; best = q; }
+    }
+    return best;
+  }
+
+  /* cycle the controlled player to the next teammate nearest the ball */
+  function switchPlayer(m, cur) {
+    var b = m.ball, list = [], i;
+    for (i = 0; i < m.players.length; i++) {
+      var q = m.players[i];
+      if (q.team !== 0 || q.isGK || q.off) continue;   // a sent-off man is never selectable
+      list.push({ p: q, d: Math.hypot(q.x - b.x, q.y - b.y) });
+    }
+    if (!list.length) return;
+    list.sort(function (a, c) { return a.d - c.d; });
+    // one press takes the man nearest the ball; pressing again cycles on from him
+    var next = (cur === list[0].p && list.length > 1) ? list[1].p : list[0].p;
+    m.ctrl = next; m.ctrlLock = 0.35; m.charge = 0;
+    if (FB.Audio && FB.Audio.switchPlayer) FB.Audio.switchPlayer();
+  }
+  FB.switchPlayer = switchPlayer;
+
+  /* a man down: the rest close ranks instead of leaving a hole where he stood */
+  function reshape(m, team) {
+    var club = m.teams[team] && m.teams[team].club;
+    if (!club) return;
+    var forms = FB.FORMATIONS[m.fmt === 7 ? 7 : 11] || FB.FORMATIONS[11];
+    var slots = (forms[club.form] || forms[Object.keys(forms)[0]]).slice();
+    var live = m.players.filter(function (p) { return p.team === team && !p.isGK && !p.off; });
+    if (!live.length) return;
+    slots.sort(function (a, b) { return a.y - b.y; });        // own half first
+    live.sort(function (a, b) { return (a.slot ? a.slot.y : 0) - (b.slot ? b.slot.y : 0); });
+    for (var i = 0; i < live.length; i++) {
+      live[i].slot = slots[i] || slots[slots.length - 1];
+      live[i].role = live[i].slot.r;
+    }
+  }
+  FB.reshape = reshape;
+
+  /* who needs to come off, and who is the best man on the bench for him */
+  FB.suggestSub = function (m) {
+    if (!m || !m.bench) return [];
+    // a man who has been sent off is not on the pitch: never offer him as the one to take off
+    var mine = m.players.filter(function (p) { return p.team === m.userTeam && !p.isGK && !p.off; });
+    mine.sort(function (a, b) { return a.stamina - b.stamina; });
+    var bench = m.bench[m.userTeam] || [], list = [], i, j;
+    for (i = 0; i < mine.length && list.length < 3; i++) {
+      var p = mine[i];
+      if (p.stamina > 0.42) continue;
+      var cand = null, bd = -1;
+      for (j = 0; j < bench.length; j++) {
+        var b = bench[j];
+        if (!b.name) continue;
+        var score = (b.role === p.role ? 2 : 0) + (b.speed || 5);
+        if (score > bd) { bd = score; cand = b; }
+      }
+      if (!cand) continue;
+      list.push({ out: p, into: cand, reason: p.stamina < 0.2 ? 'خلصان خالص، مبقى يجري' : 'تعبان، سرعته قلت' });
+    }
+    return list;
+  };
+
+  FB.makeSub = function (m, outP, inP) {
+    if (!m || !m.bench || !outP || !inP) return false;
+    var i = m.players.indexOf(outP);
+    var bench = m.bench[m.userTeam] || [];
+    var j = bench.indexOf(inP);
+    if (i < 0 || j < 0) return false;
+    inP.x = outP.x; inP.y = outP.y; inP.dir = outP.dir; inP.slot = outP.slot;
+    inP.role = outP.role; inP.attackY = outP.attackY; inP.team = outP.team;
+    inP.i = outP.i; inP.idx = outP.idx; inP.isBench = false;
+    inP.stamina = 1; inP.vx = inP.vy = 0; inP.want = { x: outP.x, y: outP.y };
+    m.players[i] = inP;
+    bench[j] = outP; outP.isBench = true;
+    if (m.ctrl === outP) m.ctrl = inP;
+    if (m.subsLeft) m.subsLeft[m.userTeam] = Math.max(0, (m.subsLeft[m.userTeam] || 0) - 1);
+    return true;
+  };
+
+  function controlledMove(m, p, dt) {
+    if (p.off) return;
+    var inp = FB.input;
+    var jx = inp.x, jy = inp.y;
+    var mag = Math.hypot(jx, jy);
+    /* item 14: a charged shot has to fire even when the stick is neutral - standing still
+       and releasing the shoot button is how most shots are taken on a phone */
+    if (mag < 0.08 && !inp.pass && !inp.liftPass && !inp.tackle && !inp.shootHeld && !inp.shootPress &&
+        !inp.cross && !inp.crossFire && !inp.crossHeld && (m.charge || 0) <= 0.05) {
+      // keys up: he brakes with his own momentum and stays under your control. He is
+      // never handed to the AI, so letting go stops him instead of running him on.
+      moveTo(m, p, p.x, p.y, dt, false, 0);
+      return;
+    }
+    // analog stick: how far you push is how fast you run. A light push walks the
+    // ball, a full push is top speed, and the curve is shallow at the top so the
+    // last part of the ring still gives finer control.
+    // analog: how far the stick is pushed is how fast he runs, not a switch at 20%
+    var push = Math.min(1, mag);
+    var sprint = inp.sprint && push > 0.5;   /* stamina is a read-out now, not a gate */
+    if (push > 0.08) moveTo(m, p, p.x + jx * 8, p.y + jy * 8, dt, sprint, push);
+    else moveTo(m, p, p.x, p.y, dt, false, 0);
+    // with the stick neutral a pass still goes where you are facing, not wherever
+    // the scoring likes best: predictable beats clever
+    var ax = jx, ay = jy;
+    if (Math.hypot(ax, ay) < 0.25) { ax = Math.cos(p.dir) * 0.7; ay = Math.sin(p.dir) * 0.7; }
+
+    if (inp.pass) {
+      inp.pass = false;
+      var owned = m.ball.owner;
+      if (owned === p) doPass(m, p, ax, ay, false);
+      else if (!owned && Math.hypot(p.x - m.ball.x, p.y - m.ball.y) < 2.2) takeBall(m, p);
+      else if (owned && owned.team !== 0) switchPlayer(m, p);   // defending: pick the next man
+      else if (!owned && nearestMine(m, p) !== p) switchPlayer(m, p);
+      else m.passBuf = 0.35;   // pressed a touch early: fire the pass as soon as the ball arrives
+    }
+    if (inp.liftPass) {
+      inp.liftPass = false;
+      var ownedL = m.ball.owner;
+      if (ownedL === p) doPass(m, p, ax, ay, true, true);
+      else if (!ownedL && Math.hypot(p.x - m.ball.x, p.y - m.ball.y) < 2.2) takeBall(m, p);
+    }
+    if ((m.passBuf || 0) > 0) {
+      m.passBuf -= dt;
+      if (m.ball.owner === p) { m.passBuf = 0; doPass(m, p, ax, ay, false); }
+    }
+    if (inp.tackle) {
+      inp.tackle = false;
+      // same button does two jobs: through ball on the ball, slide tackle without it
+      if (m.ball.owner === p) doPass(m, p, ax, ay, true);
+      else startSlide(m, p);
+    }
+
+    if (inp.crossFire) {
+      /* item 14: the cross fires on release, so a tap is the low driven one and a hold
+         is the floated one - the same button, two balls, like a modern football game */
+      inp.crossFire = false;
+      var lowCross = !!inp.crossLow;
+      inp.crossLow = false;
+      if (m.ball.owner === p) doCross(m, p, ax, ay, lowCross);
+      else if (!m.ball.owner && Math.hypot(p.x - m.ball.x, p.y - m.ball.y) < 2.2) takeBall(m, p);
+    }
+    if (inp.cross) inp.cross = false;
+
+    if (inp.shootPress) { inp.shootPress = false; m.charge = Math.max(m.charge || 0, 0.16); }
+    if (m.ball.owner === p) {
+      if (inp.shootHeld) m.charge = Math.min(1, (m.charge || 0) + dt * 1.25);
+      else if ((m.charge || 0) > 0.05) { doShoot(m, p, Math.max(0.4, m.charge), jx); m.charge = 0; }
+    } else if ((m.charge || 0) > 0) m.charge = 0;
+  }
+
+  function moveTo(m, p, tx, ty, dt, sprint, speedScale) {
+    if (p.slide > 0) {
+      p.vx *= (1 - 2.1 * dt); p.vy *= (1 - 2.1 * dt);
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      clampPitch(m, p);
+      return;
+    }
+    var dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
+    var base = p.speed;   /* never slower for being tired: stamina no longer touches speed */
+    var scale = speedScale == null ? 1 : speedScale;
+    // sprint has to be felt: your man gets a real gear the AI cannot match, and pays for it
+    var top = base * (sprint ? (p === m.ctrl ? 1.62 : 1.42) : 1) * scale;
+    var desired = Math.min(top, d * 4.2);
+    var nx = d > 0.001 ? dx / d : 0, ny = d > 0.001 ? dy / d : 0;
+    // Split the current velocity into the part along the way we want to go and the
+    // part across it. Speed along the line builds at the normal accel; the across
+    // part is scrubbed off fast, which is what a turn is. Turning this way is
+    // immediate without making the player a hovercraft or a train.
+    var along2, latx = 0, laty = 0;
+    if (p === m.ctrl) {
+      // the stick asks for a direction and a speed; he gets there at a rate his own
+      // attributes allow. He carries momentum into a turn, he cannot reverse inside one
+      // frame, and letting go brakes him instead of zeroing his velocity.
+      var curSp = Math.hypot(p.vx, p.vy);
+      var wantDir = d > 0.001 ? Math.atan2(ny, nx) : p.dir;
+      var curDir = curSp > 0.25 ? Math.atan2(p.vy, p.vx) : wantDir;
+      var quick = p.role === 'ST' || p.role === 'RW' || p.role === 'LW' ||
+                  p.role === 'RM' || p.role === 'LM';
+      var baseTurn = quick ? 400 : (p.role === 'CB' ? 240 : 320);
+      var turnMax = baseTurn * (1 - 0.45 * Math.min(1, curSp / (base * 1.55 || 1)));
+      var dd2 = wantDir - curDir;
+      while (dd2 > Math.PI) dd2 -= Math.PI * 2;
+      while (dd2 < -Math.PI) dd2 += Math.PI * 2;
+      var maxTurn = turnMax * Math.PI / 180 * dt;
+      var nd = curDir + clamp(dd2, -maxTurn, maxTurn);
+      var acc2 = (p.accel || 24) * 0.5;
+      var sp2 = desired > curSp ? Math.min(desired, curSp + acc2 * dt)
+                                : Math.max(desired, curSp - acc2 * 1.35 * dt);
+      p.vx = Math.cos(nd) * sp2;
+      p.vy = Math.sin(nd) * sp2;
+      along2 = sp2;
+      latx = 0; laty = 0;
+    } else {
+      var along = p.vx * nx + p.vy * ny;
+      latx = p.vx - along * nx; laty = p.vy - along * ny;
+      var grip = 1 - Math.min(1, dt * (p.isGK ? 8 : 13));
+      latx *= grip; laty *= grip;
+      var acc = p.accel;
+      if (along < 0) {
+        // still travelling against the way you now want to go: brake hard. This is
+        // the half of a turn you actually feel, so it is quicker than speeding up.
+        along2 = Math.min(0, along + acc * 2.6 * dt);
+      } else {
+        along2 = along + clamp(desired - along, -acc * dt, acc * dt);
+      }
+      p.vx = nx * along2 + latx;
+      p.vy = ny * along2 + laty;
+    }
+    var sp = Math.hypot(p.vx, p.vy);
+    if (sprint && sp > base * 1.02) p.stamina = Math.max(0.55, p.stamina - (p === m.ctrl ? 0.075 : 0.05) * dt);
+    else if (sp < base * 0.55) p.stamina = Math.min(1, p.stamina + 0.020 * dt);
+    else p.stamina = Math.min(1, p.stamina + 0.005 * dt);
+    p.run = (p.run || 0) + sp * dt * 1.55;
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    // bodies do not overlap: an opponent can press you, he cannot stand inside you.
+    // Without this the chaser converged on the carrier's own position and looked
+    // like he was parked on the shooter's toes.
+    for (var bi = 0; bi < m.players.length; bi++) {
+      var bo = m.players[bi];
+      if (bo === p || bo.slide > 0) continue;
+      var ox = p.x - bo.x, oy = p.y - bo.y, od = Math.hypot(ox, oy);
+      if (od > 0.0001 && od < 0.95) {
+        var push = (0.95 - od) * 0.5;
+        p.x += (ox / od) * push; p.y += (oy / od) * push;
+      }
+    }
+    clampPitch(m, p);
+    if (sp > 0.35) p.dir = angLerp(p.dir, Math.atan2(p.vy, p.vx), Math.min(1, dt * 19));
+  }
+
+  FB.moveTo = moveTo;
+
+  function clampPitch(m, p) {
+    var P = m.pitch;
+    p.x = clamp(p.x, -P.w / 2 - 2.6, P.w / 2 + 2.6);
+    p.y = clamp(p.y, -P.l / 2 - 2.6, P.l / 2 + 2.6);
+  }
+
+  /* ---------------- ball ---------------- */
+  function ballStep(m, dt) {
+    var b = m.ball;
+    if (b.owner) {
+      var p = b.owner;
+      var sp = Math.hypot(p.vx, p.vy);
+      var ahead = 0.55 + sp * 0.055;
+      var tx = p.x + Math.cos(p.dir) * ahead;
+      var ty = p.y + Math.sin(p.dir) * ahead;
+      var limY = m.pitch.l / 2 - 0.5, limX = m.pitch.w / 2 - 0.4;
+      if (ty > limY) ty = limY; else if (ty < -limY) ty = -limY;
+      if (tx > limX) tx = limX; else if (tx < -limX) tx = -limX;
+      var k = Math.min(1, dt * 15);
+      b.x += (tx - b.x) * k; b.y += (ty - b.y) * k;
+      b.z = 0; b.vz = 0; b.vx = p.vx; b.vy = p.vy;
+      b.spin += sp * dt * 2.4;
+      return;
+    }
+    if (b.curve) {
+      var cs = Math.hypot(b.vx, b.vy) || 1;
+      b.vx += (b.vy / cs) * b.curve * dt;
+      b.vy -= (b.vx / cs) * b.curve * dt;
+      b.curve *= (1 - 1.1 * dt);
+      if (Math.abs(b.curve) < 0.06) b.curve = 0;
+    }
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    if (b.z > 0 || b.vz > 0) {
+      b.vz -= 19 * dt;
+      b.z += b.vz * dt;
+      if (b.z <= 0) {
+        b.z = 0;
+        if (b.vz < -1.4) { b.vz = -b.vz * 0.5; puff(m, b.x, b.y, 3); if (FB.Audio && FB.Audio.bounce) FB.Audio.bounce(Math.min(1, -b.vz / 6)); }
+        else b.vz = 0;
+      }
+    }
+    var sp2 = Math.hypot(b.vx, b.vy);
+    if (b.z <= 0.02) {
+      var dec = 3.0 * dt + sp2 * 1.05 * dt;
+      var f = Math.max(0, sp2 - dec);
+      if (sp2 > 0.0001) { b.vx = b.vx / sp2 * f; b.vy = b.vy / sp2 * f; }
+    } else {
+      b.vx *= (1 - 0.10 * dt); b.vy *= (1 - 0.10 * dt);
+    }
+    b.spin += sp2 * dt * 3.2;
+    if (sp2 > 36) { b.vx = b.vx / sp2 * 36; b.vy = b.vy / sp2 * 36; }
+  }
+
+  /* item 10: the offside line. At the moment the pass leaves the foot a man is offside when he
+     is in the opponents' half, ahead of the ball, and beyond the second-last defender. */
+  function isOffside(m, p, q) {
+    var dir = p.attackY, ys = [], i, o;
+    if (!dir) return false;
+    for (i = 0; i < m.players.length; i++) {
+      o = m.players[i];
+      if (o.team === p.team || o.off) continue;
+      ys.push(o.y * dir);
+    }
+    if (!ys.length) return false;
+    ys.sort(function (a, b) { return b - a; });
+    var line = ys.length > 1 ? ys[1] : ys[0];
+    var ry = q.y * dir, by = m.ball.y * dir;
+    return ry > Math.max(line, by) + 0.6 && ry > 0.5;
+  }
+  function offsideCall(m, p) {
+    m.offsideFlag = null;
+    if (!m.stats.off) m.stats.off = [0, 0];
+    m.stats.off[p.team]++;
+    m.onEvent('offside', { team: p.team, player: p });
+    restartAt(m, 'freeKick', 1 - p.team, p.x, p.y);
+  }
+  FB.isOffside = isOffside;
+
+  function takeBall(m, p) {
+    if (m.offsideFlag === p) { offsideCall(m, p); return; }
+    if (m.offsideFlag) m.offsideFlag = null;   // someone else got there first: play on
+    var b = m.ball;
+    m.passTo = null;
+    p.shield = 0.55;
+    b.owner = p; b.vx = 0; b.vy = 0; b.z = 0; b.vz = 0;
+    b.last = p; b.lastTeam = p.team;
+    b.shotInfo = null; b.curve = 0; b._kc = 0;
+    m.poss = p.team;
+    p.touchLock = 0.05;
+  }
+  FB.takeBall = takeBall;
+
+  /* your side takes the ball off them: the commentator notices, but not every single time */
+  function wonIt(m, p) {
+    if (p.team !== m.userTeam || (m.tackleCd || 0) > 0) return;
+    m.tackleCd = 7;
+    m.onEvent('tackle', { team: p.team });
+  }
+
+  /* the controlled man is quicker to the ball only while the human is actually driving him */
+  function humanDriven(m, p) {
+    return !!(p && p === m.ctrl && m.human && FB.input &&
+      (Math.hypot(FB.input.x || 0, FB.input.y || 0) > 0.2 || FB.input.tackle));
+  }
+
+  function possessionStep(m, dt) {
+    var b = m.ball, P = m.pitch, i, p;
+    if (b.owner) {
+      var o = b.owner;
+      if (Math.hypot(o.x - b.x, o.y - b.y) > 2.6) { b.owner = null; b.last = o; b.lastTeam = o.team; return; }
+      for (i = 0; i < m.players.length; i++) {
+        p = m.players[i];
+        if (p.team === o.team || p.touchLock > 0 || p.off) continue;
+        var d = Math.hypot(p.x - b.x, p.y - b.y);
+        var reach = p.isGK ? 1.7 : (p.slide > 0 ? 1.65 : (humanDriven(m, p) ? 2.0 : 1.15));
+        if (d > reach) continue;
+        if (p.slide > 0 && p.slide < 0.34) {
+          // a slide that reaches the ball from the front wins it cleanly: timing, not luck
+          var fr = Math.cos(p.dir) * (b.x - p.x) + Math.sin(p.dir) * (b.y - p.y);
+          if (fr > 0.15 && Math.random() < 0.9) {
+            b.owner = null; b.last = p; b.lastTeam = p.team;
+            b.vx = Math.cos(p.dir) * 7; b.vy = Math.sin(p.dir) * 7; b.vz = 0;
+            o.touchLock = 0.4; p.touchLock = 0; m.poss = p.team;
+            puff(m, b.x, b.y, 5); m.stats.tackles[p.team]++;
+            if (FB.Audio && FB.Audio.thud) FB.Audio.thud();
+            if (FB.Audio && FB.Audio.slide) FB.Audio.slide();
+            wonIt(m, p);
+            return;
+          }
+        }
+        if (o.shield > 0) continue;
+        var facing = Math.cos(p.dir) * (b.x - p.x) + Math.sin(p.dir) * (b.y - p.y);
+        // your man wins it more often than the AI does: pressing tackle should feel like it works
+        // the human's man wins it more often only while the human is actually driving him;
+        // a stationary ctrl player is no better than anyone else, and the away side is not
+        // handicapped just because its challengers are never the controlled man
+        var driven = humanDriven(m, p);
+        var rate = p.isGK ? 2.4 : (p.slide > 0 ? 2.6 : (facing > 0 ? (driven ? 2.7 : 0.75) : (driven ? 1.3 : 0.22)));
+        if (Math.random() < rate * dt) {
+          if (p.slide > 0) { b.owner = null; b.vx = Math.cos(p.dir) * 6; b.vy = Math.sin(p.dir) * 6; b.last = p; b.lastTeam = p.team; puff(m, b.x, b.y, 4); }
+          else { takeBall(m, p); wonIt(m, p); }
+          return;
+        }
+      }
+      return;
+    }
+    var best = null, bd = 1e9;
+    var bspd = Math.hypot(b.vx, b.vy);
+    for (i = 0; i < m.players.length; i++) {
+      p = m.players[i];
+      if (p.touchLock > 0 || p.off) continue;
+      // a ball flying above a man's head is over him, not his to touch - unless he jumped
+      if (b.z > 2.2 + (p.hopH || 0) * 1.35) continue;
+      var dd = Math.hypot(p.x - b.x, p.y - b.y);
+      var rr = p.controlR * (b.z > 1.05 ? 1.15 : 1) * (p.slide > 0 ? 1.2 : 1) * (p.dive > 0 ? 1.75 : 1) * (humanDriven(m, p) ? 1.14 : 1);
+      // a struck ball is only ever touched by a body, not caught in a control zone:
+      // without this, a shot passing a body's width from any defender was vacuumed
+      // up the frame it entered his radius, whatever its speed
+      if (!p.isGK && bspd > 13 && b.shotInfo && b.shotInfo.team !== p.team) rr = Math.min(rr, 0.85);
+      if (dd < rr && dd < bd) { bd = dd; best = p; }
+    }
+    if (!best) return;
+    var speed = bspd;
+    var shot = b.shotInfo;
+    if (best.isGK && speed > 7 && b.vy * (-best.attackY) > 2 &&
+        shot && shot.team !== best.team && shot.atGoal) {
+      var skill = m.diff.gk;
+      if (Math.random() < 0.50 + skill * 0.48) {
+        m.stats.saves[best.team]++;
+        if (best.player) best.player.nSave = (best.player.nSave || 0) + 1;
+        m.onEvent('save', { team: best.team, player: best });
+        if (FB.Audio && FB.Audio.crowdSwell) FB.Audio.crowdSwell(0.35);
+        if (!shot.counted) { m.stats.onTarget[shot.team]++; shot.counted = true; }
+        if (shot.by) b.lastShot = shot.by;   // the man who struck it stays with the ball through the touch
+        b.shotInfo = null;
+        if (speed < 15) { takeBall(m, best); return; }
+        best.touchLock = 0.5;
+        var away = best.x === 0 ? (Math.random() < 0.5 ? -1 : 1) : Math.sign(b.x || 1);
+        if (Math.random() < 0.42) {
+          // fingertips: the ball is tipped over the bar and behind for a corner
+          b.vx = away * speed * 0.16;
+          b.vy = -best.attackY * speed * 1.1;
+          b.vz = 7; b.z = 1.2;
+        } else {
+          b.vx = away * speed * 0.35; b.vy = (Math.random() < 0.5 ? 1 : -1) * speed * 0.25;
+          b.vz = 2.5; b.z = 0.2;
+        }
+        b.last = best; b.lastTeam = best.team;
+        puff(m, b.x, b.y, 5);
+        return;
+      }
+      // beaten: the ball goes past the keeper
+      best.touchLock = 0.4;
+      return;
+    }
+    // a defender throws himself in front of a shot: the block can skid behind for a corner
+    if (!best.isGK && shot && shot.team !== best.team && speed > 13) {
+      if (Math.random() < 0.45) {
+        // he got his body in the way: the ball ricochets back off him
+        var backY = -best.attackY * Math.max(8, speed * 0.55);
+        b.vx = (Math.random() - 0.5) * 4;
+        b.vy = backY;
+        b.vz = 3.2; b.z = 1.1;
+        b.last = best; b.lastTeam = best.team;
+        if (b.shotInfo && b.shotInfo.by) b.lastShot = b.shotInfo.by;
+        b.shotInfo = null;
+        best.touchLock = 0.4;
+        m.stats.tackles[best.team]++;
+        m.onEvent('block', { team: best.team });
+        puff(m, b.x, b.y, 5);
+        if (FB.Audio && FB.Audio.thud) FB.Audio.thud();
+        return;
+      }
+      // beaten by the pace of it: the ball carries on past him
+      best.touchLock = 0.35;
+      return;
+    }
+    if (!best.isGK && speed > 16 && b.z < 1.2 && !(best.teamHeavy)) {
+      // a hard ball is not glued to the foot: first touch can run away from you
+      var touch = humanDriven(m, best) ? 0.22 : 0.34;
+      if (Math.random() < touch * (speed - 14) / 14) {
+        b.vx *= 0.38; b.vy *= 0.38; b.last = best; b.lastTeam = best.team;
+        best.touchLock = 0.3; m.poss = best.team;
+        puff(m, b.x, b.y, 3);
+        return;
+      }
+    }
+    // a ball in the air is headed, not trapped on the chest
+    if (!best.isGK && b.z > 1.05) {
+      headerBall(m, best, speed);
+      return;
+    }
+    takeBall(m, best);
+  }
+
+  /* ---------------- heading ---------------- */
+  function headerBall(m, p, speed) {
+    var P = m.pitch, b = m.ball;
+    var goalY = p.attackY * (P.l / 2);
+    var dGoal = Math.hypot(p.x, goalY - p.y);
+    var a, spd, loft;
+    if (dGoal < 19 && Math.random() < 0.78) {
+      var err = (p === m.ctrl ? 0.13 : 0.2);
+      var gx = rand(-1, 1) * P.goalW * 0.42;
+      a = Math.atan2(goalY - b.y, gx - b.x) + rand(-1, 1) * err;
+      spd = 12 + rand(0, 6) + Math.min(6, speed * 0.15);
+      loft = 0.5;
+      m.stats.shots[p.team]++;
+      p.nShot = (p.nShot || 0) + 1;
+      m.ball.shotInfo = { team: p.team, atGoal: true, counted: false, by: p, from: { x: m.ball.x, y: m.ball.y } };
+      if (FB.Audio && FB.Audio.crowdSwell) FB.Audio.crowdSwell(0.4);
+    } else {
+      var tgt = bestTarget(m, p, 0, 0, false).target;
+      if (tgt) {
+        a = Math.atan2(tgt.y - b.y, tgt.x - b.x) + rand(-0.18, 0.18);
+        spd = clamp(Math.hypot(tgt.x - b.x, tgt.y - b.y) * 1.2 + 6, 10, 22);
+      } else {
+        a = p.attackY > 0 ? Math.PI / 2 : -Math.PI / 2;
+        spd = 16;
+      }
+      loft = 2.6;
+    }
+    m.stats.headers[p.team]++;
+    b.owner = null;
+    b.vx = Math.cos(a) * spd; b.vy = Math.sin(a) * spd;
+    b.vz = loft; b.z = Math.max(b.z, 1.35);
+    b.curve = 0;
+    b.last = p; b.lastTeam = p.team;
+    p.touchLock = 0.4;
+    m.poss = p.team;
+    if (FB.Audio && FB.Audio.head) FB.Audio.head();
+  }
+  FB.headerBall = headerBall;
+
+  /* ---------------- kicks ---------------- */
+  function kick(m, p, dx, dy, speed, loft) {
+    var b = m.ball;
+    var n = norm(dx, dy);
+    b.owner = null;
+    b.x = p.x + n.x * 0.55; b.y = p.y + n.y * 0.55;
+    b.vx = n.x * speed; b.vy = n.y * speed;
+    b.vz = loft || 0; b.z = 0.02;
+    b.last = p; b.lastTeam = p.team;
+    b.shotInfo = null; b.curve = 0; b._kc = 0;
+    p.touchLock = 0.22;
+    m.poss = p.team;
+    puff(m, b.x, b.y, 3);
+    if (FB.Audio) FB.Audio.kick(Math.min(1, speed / 30));
+  }
+
+  function laneRisk(m, p, q) {
+    var risk = 0, dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1;
+    var nx = dx / d, ny = dy / d;
+    for (var i = 0; i < m.players.length; i++) {
+      var o = m.players[i];
+      if (o.team === p.team) continue;
+      var ox = o.x - p.x, oy = o.y - p.y;
+      var along = ox * nx + oy * ny;
+      if (along < 0.4 || along > d) continue;
+      var perp = Math.abs(ox * ny - oy * nx);
+      if (perp < 2.2) risk += (1 - perp / 2.2) * (1 - along / (d + 1));
+    }
+    return risk;
+  }
+
+  function bestTarget(m, p, aimx, aimy, through) {
+    var best = null, bestScore = -1e9, hasAim = Math.hypot(aimx, aimy) > 0.28;
+    for (var i = 0; i < m.players.length; i++) {
+      var q = m.players[i];
+      if (q.team !== p.team || q === p) continue;
+      if (q.isGK && !through) continue;
+      var dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy);
+      if (d < 3 || d > 58) continue;
+      var nx = dx / d, ny = dy / d;
+      var prog = (dy * p.attackY) / d;
+      var s = prog * 2.6 - d * 0.016 - laneRisk(m, p, q) * 1.4;
+      if (hasAim) s += (nx * aimx + ny * aimy) * 3.4;
+      if (through) s += prog * 1.6 + d * 0.01;
+      if (q.isGK) s -= 3;
+      if (s > bestScore) { bestScore = s; best = q; }
+    }
+    return { target: best, score: bestScore };
+  }
+
+  function doPass(m, p, aimx, aimy, through, lift) {
+    var res = bestTarget(m, p, aimx, aimy, through);
+    var q = res.target;
+    if (!q) {
+      var dir = Math.hypot(aimx, aimy) > 0.2 ? norm(aimx, aimy) : norm(p.x * 0.2, p.attackY);
+      kick(m, p, dir.x, dir.y, 22, 4.5);
+      return;
+    }
+    var d0 = Math.hypot(q.x - p.x, q.y - p.y);
+    var speed0 = clamp(d0 * (through ? 1.95 : 1.75) + 7, 10, through ? 32 : 28);
+    var flight = clamp(d0 / speed0, 0.1, 1.7);   // a long ball is in the air longer than 0.95 s, and the lead has to know it
+    var tx = q.x + q.vx * flight + (through ? 0 : 0);
+    var ty = q.y + q.vy * flight + (through ? p.attackY * 9 : 0) + (lift ? p.attackY * 7 : 0);
+    var d = Math.hypot(tx - p.x, ty - p.y);
+    var err = (1 - m.diff.pass) * rand(-0.11, 0.11);
+    var a = Math.atan2(ty - p.y, tx - p.x) + err;
+    var speed = clamp(d * (through ? 1.95 : 1.75) + 7, 10, through ? 32 : 28);
+    kick(m, p, Math.cos(a), Math.sin(a), lift ? speed * 1.06 : speed, lift ? 6.8 : (through ? 1.4 : 0));
+    m.passTo = q;
+    m.passT = 1.6;
+    m.stats.passes[p.team]++;
+    p.nPass = (p.nPass || 0) + 1;
+    if (through) m.stats.through[p.team]++;
+    if (q.team === p.team && isOffside(m, p, q)) m.offsideFlag = q;
+  }
+  FB.doPass = doPass;
+
+  /* a real cross: the ball is lifted, not drilled along the ground, and it is aimed
+     at the man in the box rather than at whoever scores best in open play */
+  function doCross(m, p, aimx, aimy, low) {
+    var P = m.pitch, boxY = p.attackY * (P.l / 2);
+    var hasAim = Math.hypot(aimx, aimy) > 0.28;
+    var best = null, bestS = -1e9;
+    for (var i = 0; i < m.players.length; i++) {
+      var q = m.players[i];
+      if (q.team !== p.team || q === p || q.isGK) continue;
+      var dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy);
+      if (d < 7 || d > 56) continue;
+      var nx = dx / d, ny = dy / d;
+      // the ball is meant to land in the box, so being near the box is most of the score
+      var inBox = 1 - Math.min(1, Math.abs(q.y - boxY) / 26);
+      var sc = inBox * 3.6 - laneRisk(m, p, q) * 0.5 - d * 0.012;
+      if (hasAim) sc += (nx * aimx + ny * aimy) * 2.2;
+      if (sc > bestS) { bestS = sc; best = q; }
+    }
+    var tx, ty, speed;
+    if (best) {
+      var d0 = Math.hypot(best.x - p.x, best.y - p.y);
+      speed = clamp(d0 * 1.05 + 11, 16, 30);
+      var flight = d0 / speed;
+      tx = best.x + best.vx * flight * 0.7;
+      ty = best.y + best.vy * flight * 0.7;
+      m.passTo = best; m.passT = 2.2;
+    } else {
+      tx = clamp(p.x * 0.35 + (aimx || 0) * 12, -P.goalW * 2, P.goalW * 2);
+      ty = boxY - p.attackY * 9;
+      speed = 22;
+    }
+    /* item 14: the ball has to arrive at head height, not roll along the grass. A held
+       cross hangs and drops on the man; a tapped one is whipped flat and hard across
+       the face of goal, which is the low cross. */
+    var dist = Math.hypot(tx - p.x, ty - p.y);
+    var plan = low
+      ? flightPlan(p.x, p.y, 0.05, tx, ty, 0.55, { minT: 0.3, maxT: 0.75, hangPerM: 0.010 })
+      : flightPlan(p.x, p.y, 0.05, tx, ty, 1.75, { minT: 0.85, maxT: 1.9, hangPerM: 0.030 });
+    var a = Math.atan2(ty - p.y, tx - p.x);
+    kick(m, p, Math.cos(a), Math.sin(a), clamp(Math.hypot(plan.vx, plan.vy), 10, 34), 0);
+    m.ball.vx = plan.vx; m.ball.vy = plan.vy; m.ball.vz = plan.vz; m.ball.z = 0.05;
+    m.ball.curve = clamp((aimx || 0) * 1.6, -1.6, 1.6);
+    m.stats.passes[p.team]++;
+  }
+  FB.doCross = doCross;
+
+  function doShoot(m, p, power, aimx) {
+    var P = m.pitch;
+    var goalY = p.attackY * (P.l / 2);
+    var gk = null;
+    for (var i = 0; i < m.players.length; i++) if (m.players[i].isGK && m.players[i].team !== p.team) gk = m.players[i];
+    var away = gk ? -Math.sign(gk.x || (Math.random() - 0.5)) : 1;
+    var gx = clamp(away * P.goalW * 0.28 + (aimx || 0) * P.goalW * 0.30, -P.goalW * 0.44, P.goalW * 0.44);
+    var d = Math.hypot(gx - p.x, goalY - p.y);
+    var isHuman = (p === m.ctrl);
+    var errM = isHuman ? (1.6 + d * 0.045) : (3.6 + d * 0.27);
+    // aim bends the shot: the ball starts off-line and swerves onto the target
+    var bend = isHuman ? clamp(aimx || 0, -1, 1) * 1.5 * (0.35 + power * 0.65) : rand(-0.6, 0.6);
+    // the ball leaves along the line you are shown; the swerve only shapes it
+    var a = Math.atan2(goalY - p.y, gx + rand(-1, 1) * errM - p.x);
+    var speed = 19 + power * 21;   /* harder shots: a full charge leaves at 40 m/s, not 34 */
+    kick(m, p, Math.cos(a), Math.sin(a), speed, 0.6 + power * 1.6);
+    m.ball.curve = bend * 1.1;
+    // if someone is still standing on the strike, the ball starts past him rather
+    // than dying on his shin a frame later
+    var clear = 0;
+    while (clear < 1.2) {
+      var stuck = false;
+      for (var q2 = 0; q2 < m.players.length; q2++) {
+        var opp = m.players[q2];
+        if (opp.team === p.team || opp.isGK) continue;
+        if (Math.hypot(opp.x - m.ball.x, opp.y - m.ball.y) < 0.55) { stuck = true; break; }
+      }
+      if (!stuck) break;
+      m.ball.x += Math.cos(a) * 0.3; m.ball.y += Math.sin(a) * 0.3;
+      clear += 0.3;
+    }
+    m.stats.shots[p.team]++;
+    if (m.shotClock) m.shotClock[p.team] = 0;
+    var tGoal = (goalY - p.y) / Math.sin(a);
+    var atGoal = tGoal > 0 && Math.abs(p.x + Math.cos(a) * tGoal) < P.goalW / 2;
+    // on target is an outcome, not a prediction: a shot is on target when it ends
+    // in a goal or in the keeper's hands, so goals + saves always account for it
+    m.ball.shotInfo = { team: p.team, atGoal: atGoal, counted: false, by: p, t: m.elapsed, from: { x: m.ball.x, y: m.ball.y } };
+    // defenders standing in the lane throw themselves in front of the shot
+    var bb = m.ball, ux = Math.cos(a), uy = Math.sin(a);
+    for (var di = 0; di < m.players.length; di++) {
+      var d = m.players[di];
+      if (d.team === p.team || d.isGK || d.blockT > 0) continue;
+      var rx = d.x - bb.x, ry = d.y - bb.y;
+      var along = rx * ux + ry * uy;
+      var lat = Math.abs(-rx * uy + ry * ux);
+      if (along > 0.4 && along < 9 && lat < 2.4 && Math.random() < 0.6) d.blockT = 0.45;
+    }
+    m.shake = Math.min(1, m.shake + 0.25);
+    if (FB.Audio) { FB.Audio.kick(1); if (atGoal && FB.Audio.crowdSwell) FB.Audio.crowdSwell(0.55); }
+  }
+  FB.doShoot = doShoot;
+  FB.bestTarget = function (m, p, ax, ay) { return bestTarget(m, p, ax, ay, false).target; };
+
+  function startSlide(m, p) {
+    if (p.slide > 0) return;
+    p.slide = 0.42;
+    p.vx = Math.cos(p.dir) * 8.6;
+    p.vy = Math.sin(p.dir) * 8.6;
+    p.stamina = Math.max(0.55, p.stamina - 0.07);
+    m.stats.tackles[p.team]++;
+    p.nTackle = (p.nTackle || 0) + 1;
+    puff(m, p.x, p.y, 6);
+    if (FB.Audio) FB.Audio.slide();
+  }
+  FB.startSlide = startSlide;
+
+  /* ---------------- keeper ---------------- */
+  function keeperStep(m, k, dt) {
+    var P = m.pitch, b = m.ball;
+    var ownY = -k.attackY * (P.l / 2);
+    var toBall = Math.hypot(b.x - k.x, b.y - k.y);
+    var goalX = clamp(b.x * 0.5, -P.goalW * 0.46, P.goalW * 0.46);
+    var advance = 0;
+    var threat = Math.hypot(b.x, b.y - ownY);
+    if (b.owner && b.owner.team !== k.team) {
+      advance = clamp((16 - toBall) * 0.28, 0, 4.2);
+      if (threat < 11) advance = Math.max(advance, clamp(11 - threat, 0, 7.5));
+    } else if (!b.owner) {
+      advance = clamp((14 - toBall) * 0.22, 0, 3.2);
+      if (threat < 8) advance = Math.max(advance, clamp(8 - threat, 0, 5));
+    }
+    var tx = goalX;
+    var ty = ownY + k.attackY * (1.15 + advance);
+
+    // come and claim a ball hanging in the box
+    if (!b.owner && b.z > 1.1 && b.vy * (-k.attackY) > 1) {
+      var tl = (b.vz + Math.sqrt(Math.max(0, b.vz * b.vz + 2 * 19 * b.z))) / 19;
+      var lx = b.x + b.vx * tl, ly = b.y + b.vy * tl;
+      if (tl < 2.4 && Math.abs(lx) < P.sixW / 2 + 2.5 && Math.abs(ly - ownY) < P.sixD + 3) {
+        if (!b._kc) b._kc = Math.random() < clamp(0.35 + m.diff.gk * 0.5, 0.35, 0.85) ? 1 : -1;
+        if (b._kc === 1) {
+          moveTo(m, k, lx, ly, dt, true);
+          if (Math.hypot(k.x - b.x, k.y - b.y) < 1.6 && b.z < 2.4) {
+            takeBall(m, k);
+            k.hold = 0;
+            if (FB.Audio && FB.Audio.catchBall) FB.Audio.catchBall();
+          }
+          return;
+        }
+      }
+    }
+
+    if (!b.owner) {
+      var sp = Math.hypot(b.vx, b.vy);
+      var toward = b.vy * (-k.attackY);
+      if (sp > 8 && toward > 3) {
+        var t = (ownY - b.y) / b.vy;
+        if (t > 0 && t < 1.5) {
+          var crossX = b.x + b.vx * t;
+          if (Math.abs(crossX) < P.goalW / 2 + 2) {
+            if (k.dive <= 0 && Math.random() < 0.9) {
+              k.dive = 0.62; k.diveX = clamp(crossX, -P.goalW * 0.6, P.goalW * 0.6);
+              if (FB.Audio) FB.Audio.dive();
+            }
+          }
+        }
+      }
+    }
+    if (k.dive > 0) {
+      var spd = 8 + m.diff.gk * 5.5;
+      var dx = k.diveX - k.x;
+      moveTo(m, k, k.x + Math.sign(dx) * 5, k.y, dt, true);
+      k.vx = Math.sign(dx) * Math.min(spd, Math.abs(dx) * 6);
+      k.x += k.vx * dt;
+      k.dir = Math.sign(dx) * Math.PI / 2 + (k.attackY < 0 ? 0 : Math.PI);
+    } else {
+      moveTo(m, k, tx, ty, dt, advance > 1);
+      k.dir = k.attackY < 0 ? Math.PI / 2 : -Math.PI / 2;
+    }
+  }
+  FB.keeperStep = keeperStep;
+
+  /* ==================================================================
+     Part 3/3 — team AI, rules, restarts
+     ================================================================== */
+  /* a defender in the shooting lane throws himself at the ball */
+  function blockMove(m, p, dt) {
+    p.blockT -= dt;
+    var b = m.ball;
+    moveTo(m, p, b.x + b.vx * 0.12, b.y + b.vy * 0.12, dt, true);
+  }
+
+  function nearestOpponent(m, p, x, y) {
+    var bx = x == null ? p.x : x, by = y == null ? p.y : y;
+    var best = null, bd = 1e9;
+    for (var i = 0; i < m.players.length; i++) {
+      var o = m.players[i];
+      if (o.team === p.team || o.isGK) continue;
+      var d = Math.hypot(o.x - bx, o.y - by);
+      if (d < bd) { bd = d; best = o; }
+    }
+    return best;
+  }
+  function pressureDist(m, p) {
+    var o = nearestOpponent(m, p);
+    return o ? Math.hypot(o.x - p.x, o.y - p.y) : 99;
+  }
+
+  function shapePoint(m, p, push) {
+    var P = m.pitch, b = m.ball, atk = p.attackY;
+    var bx = clamp(b.x, -P.w / 2, P.w / 2), by = clamp(b.y, -P.l / 2, P.l / 2);
+    var baseX = p.slot.x * P.w * 0.42;
+    var baseY = atk * p.slot.y * P.l * 0.44;
+    var tx = baseX * 0.62 + bx * 0.38;
+    var ty = baseY * 0.66 + by * 0.34 + atk * (push || 0);
+    return {
+      x: clamp(tx, -P.w / 2 + 2, P.w / 2 - 2),
+      y: clamp(ty, -P.l / 2 + 1.5, P.l / 2 - 1.5)
+    };
+  }
+
+  function teamTarget(m, p) {
+    var b = m.ball, P = m.pitch;
+    var mine = b.owner && b.owner.team === p.team;
+    var chase = m.chaser && m.chaser[p.team] === p.i;
+    var press2 = m.chaser2 && m.chaser2[p.team] === p.i && b.owner && b.owner.team !== p.team;
+    // team 0 is the human's side: its AI mates play at a steady normal level
+    var dl = p.team === 1 ? m.diff.line : 0;
+
+    // the player a pass was aimed at goes and meets it
+    if (!b.owner && m.passTo === p) {
+      var lead = clamp(Math.hypot(p.x - b.x, p.y - b.y) / 9, 0, 1.4);
+      return { x: b.x + b.vx * lead, y: b.y + b.vy * lead, sprint: true };
+    }
+
+    if (!b.owner) {
+      if (chase) {
+        var lead = clamp(Math.hypot(p.x - b.x, p.y - b.y) / 11, 0, 0.55);
+        return { x: b.x + b.vx * lead, y: b.y + b.vy * lead, sprint: true };
+      }
+      var s0 = shapePoint(m, p, 0);
+      return { x: s0.x, y: s0.y, sprint: false };
+    }
+
+    if (!mine) {
+      if (press2) {
+        var o2 = b.owner;
+        return { x: o2.x + Math.cos(o2.dir) * 2.4, y: o2.y + Math.sin(o2.dir) * 2.4, sprint: false };
+      }
+      if (chase) {
+        var o = b.owner;
+        // close him down goal-side, at a body's length: close enough to tackle,
+        // far enough that he is not standing on top of the man with the ball
+        var gx = 0 - o.x, gy = (-p.attackY * (P.l / 2)) - o.y;
+        var gd = Math.hypot(gx, gy) || 1;
+        var stand = 1.45;
+        return { x: o.x + (gx / gd) * stand, y: o.y + (gy / gd) * stand, sprint: true };
+      }
+      var s = shapePoint(m, p, 0);
+      var mark = nearestOpponent(m, p, s.x, s.y);
+      if (mark && Math.hypot(mark.x - s.x, mark.y - s.y) < 10) {
+        var ownY = -p.attackY * (P.l / 2);
+        s.x = mark.x * 0.72 + s.x * 0.28;
+        s.y = mark.y + Math.sign(ownY - mark.y) * 1.7;
+      }
+      return { x: s.x, y: s.y, sprint: chase };
+    }
+
+    // we have it: push up, spread, offer options
+    var carrier0 = b.owner;
+    if (m.support && (m.support[0] === p.i || m.support[1] === p.i) && carrier0) {
+      var sx = carrier0.x + (p.slot.x >= 0 ? 6.5 : -6.5);
+      var sy = carrier0.y + p.attackY * 7.5;
+      var sd = Math.hypot(sx - p.x, sy - p.y);
+      if (sd > 5) {
+        return {
+          x: clamp(sx, -P.w / 2 + 2, P.w / 2 - 2),
+          y: clamp(sy, -P.l / 2 + 1.5, P.l / 2 - 1.5),
+          sprint: sd > 11
+        };
+      }
+    }
+    var push = (p.slot.y > 0.2 ? 15 : (p.slot.y < -0.45 ? -1 : 7)) + (p.team === 1 ? m.diff.line * 0.5 : 0);
+    var sp = shapePoint(m, p, push);
+    sp.x *= 1.06;
+    var carrier = b.owner;
+    var dCar = Math.hypot(carrier.x - p.x, carrier.y - p.y);
+    if (p.slot.y < -0.4 && dCar > 22) {
+      // defenders stay compact behind the ball
+      sp.x = sp.x * 0.8 + carrier.x * 0.2;
+    }
+    return { x: sp.x, y: sp.y, sprint: p.slot.y > 0.25 && dCar < 32 };
+  }
+
+  function aiMove(m, p, dt, scale) {
+    if (p.off) return;
+    if (p.isGK) { keeperStep(m, p, dt); return; }
+    p.slideCd = Math.max(0, (p.slideCd || 0) - dt);
+    var bb = m.ball;
+    if (bb.owner && bb.owner.team !== p.team && p.slideCd <= 0 && p.slide <= 0 && scale > 0.8) {
+      var dd = Math.hypot(bb.owner.x - p.x, bb.owner.y - p.y);
+      if (dd < 1.7 && Math.random() < m.diff.tackle * dt * 0.75) {
+        p.dir = Math.atan2(bb.owner.y - p.y, bb.owner.x - p.x);
+        startSlide(m, p);
+        p.slideCd = 3.4;
+      }
+    }
+    var t = teamTarget(m, p);
+    moveTo(m, p, t.x, t.y, dt, !!t.sprint && scale > 0.8);
+  }
+
+  function carrierMove(m, p, dt) {
+    var P = m.pitch, b = m.ball;
+    if (p.isGK) {
+      // hold it a beat, then throw it upfield to a teammate
+      p.hold = (p.hold || 0) + dt;
+      moveTo(m, p, p.x, p.y, dt, false);
+      if (p.hold > 0.8) {
+        p.hold = 0;
+        var gt = bestTarget(m, p, 0, 0, false).target;
+        if (gt) {
+          var ga = Math.atan2(gt.y - p.y, gt.x - p.x);
+          kick(m, p, Math.cos(ga), Math.sin(ga), clamp(Math.hypot(gt.x - p.x, gt.y - p.y) * 1.3 + 6, 12, 30), 5.5);
+          m.passTo = gt; m.passT = 2.0;
+        } else {
+          kick(m, p, rand(-0.3, 0.3), p.attackY, 28, 6);
+        }
+        m.stats.passes[p.team]++;
+      }
+      return;
+    }
+    var goalY = p.attackY * (P.l / 2);
+    var dGoal = Math.hypot(p.x, goalY - p.y);
+    var press = pressureDist(m, p);
+    var shootRange = m.fmt === 11 ? 26 : 19;
+    p.think -= dt;
+    p.shootCd = Math.max(0, (p.shootCd || 0) - dt);
+    // item 14: a side does not shoot twice inside a few seconds, and the urge builds with
+    // the wait, so the shot count stays close from match to match instead of 3 one night, 30 the next
+    var shotWait = m.shotClock ? m.shotClock[p.team] : 99;
+    var shotUrge = clamp((shotWait - 6) / 10, 0.06, 1);
+
+    if (p.think <= 0) {
+      p.think = m.diff.think * rand(0.75, 1.3);
+      // he only pulls the trigger from range when he has a look at it, not every time he crosses the line
+      if (dGoal < shootRange && p.shootCd <= 0 && press > 1.15 && Math.random() < 0.85 * shotUrge) {
+        p.shootCd = 1.2;
+        doShoot(m, p, rand(0.5, 1), rand(-0.35, 0.35));
+        return;
+      }
+      var farRange = shootRange + (m.fmt === 11 ? 6 : 4);
+      if (dGoal < farRange && p.shootCd <= 0 &&
+          Math.random() < m.diff.shoot * 0.75 * (1 - (dGoal - shootRange) / (farRange - shootRange)) * shotUrge) {
+        p.shootCd = 2.0;
+        doShoot(m, p, rand(0.45, 1), rand(-0.35, 0.35));
+        return;
+      }
+      // from wide and deep, whip a cross into the box instead of running into trouble
+      var wide = Math.abs(p.x) > P.w * 0.26;
+      var deepAtt = (p.y * p.attackY) > (P.l * 0.5 - 26);
+      if (wide && deepAtt && Math.random() < m.diff.pass * 0.75) {
+        var ct = null, ctScore = -1e9, ci;
+        for (ci = 0; ci < m.players.length; ci++) {
+          var cq = m.players[ci];
+          if (cq.team !== p.team || cq === p || cq.isGK) continue;
+          var s2 = (cq.y * p.attackY) * 0.12 - Math.abs(cq.x) * 0.07 - Math.hypot(cq.x - p.x, cq.y - p.y) * 0.03;
+          if (s2 > ctScore) { ctScore = s2; ct = cq; }
+        }
+        if (ct) {
+          var crossX = clamp(ct.x * 0.45, -P.goalW * 1.8, P.goalW * 1.8);
+          var crossY = p.attackY * (P.l / 2 - 9);
+          var cd2 = Math.hypot(crossX - p.x, crossY - p.y);
+          var ca = Math.atan2(crossY - p.y, crossX - p.x);
+          kick(m, p, Math.cos(ca), Math.sin(ca), clamp(cd2 * 1.35 + 6, 14, 30), 7.2);
+          m.stats.crosses[p.team]++;
+          m.passTo = ct; m.passT = 2.0;
+          m.stats.passes[p.team]++;
+          return;
+        }
+      }
+      if (p.team === 1 && Math.random() < m.diff.slip * (press < 3 ? 1.5 : 0.5)) {
+        // loose touch: the carrier loses control of it for a moment
+        kick(m, p, rand(-1, 1), rand(-1, 1), 5, 0);
+        return;
+      }
+      var res = bestTarget(m, p, 0, 0, false);
+      var needPass = press < 2.0 || res.score > 1.2;
+      if (res.target && needPass && Math.random() < m.diff.pass) {
+        doPass(m, p, 0, 0, false);
+        return;
+      }
+      if (res.target && res.score > 0.6 && Math.random() < 0.18) { doPass(m, p, 0, 0, true); return; }
+      // own third means well behind halfway in his own attack direction: a third of the
+      // 56 m half, about 18 m back from the line, which is where a clearance belongs
+      var deep = (p.y * p.attackY) < -18;
+      if (press < 1.2 && deep && Math.random() < 0.5) {
+        // deep in our own third and closed down: clear it
+        kick(m, p, rand(-0.25, 0.25), p.attackY, 24, 6);
+        return;
+      }
+    }
+
+    var n = norm(0 - p.x, goalY - p.y);
+    var ax = n.x, ay = n.y;
+    var opp = nearestOpponent(m, p);
+    if (opp) {
+      var ox = p.x - opp.x, oy = p.y - opp.y, od = Math.hypot(ox, oy) || 1;
+      var w = clamp((4 - od) / 4, 0, 1) * 1.7;
+      ax += (ox / od) * w; ay += (oy / od) * w;
+    }
+    if (Math.abs(p.x) > P.w / 2 - 4) ax += -Math.sign(p.x) * 1.6;
+    moveTo(m, p, p.x + ax * 6, p.y + ay * 6, dt, press > 2.4);
+  }
+
+  function assignChasers(m) {
+    var b = m.ball;
+    if (!m.chaser) m.chaser = [-1, -1];
+    for (var t = 0; t < 2; t++) {
+      var best = null, bd = 1e9;
+      for (var i = 0; i < m.players.length; i++) {
+        var p = m.players[i];
+        if (p.team !== t || p.isGK) continue;
+        if (b.owner === p) { best = p; bd = -1; break; }
+        var d = Math.hypot(p.x - b.x, p.y - b.y);
+        var pen = Math.hypot(p.x - p.slot.x * m.pitch.w * 0.42, p.y - p.attackY * p.slot.y * m.pitch.l * 0.44) * 0.10;
+        if (d + pen < bd) { bd = d + pen; best = p; }
+      }
+      m.chaser[t] = best ? best.i : -1;
+      // harder levels send a second player to close the carrier down
+      if (!m.chaser2) m.chaser2 = [-1, -1];
+      m.chaser2[t] = -1;
+      if (m.diff.press >= 2 && b.owner && b.owner.team !== t) {
+        var b2 = null, bd2 = 1e9;
+        for (var i3 = 0; i3 < m.players.length; i3++) {
+          var q2 = m.players[i3];
+          if (q2.team !== t || q2.isGK || q2.i === m.chaser[t]) continue;
+          var d2 = Math.hypot(q2.x - b.x, q2.y - b.y);
+          if (d2 < bd2 && d2 < 16) { bd2 = d2; b2 = q2; }
+        }
+        if (b2) m.chaser2[t] = b2.i;
+      }
+    }
+    // the two nearest teammates of the carrier offer options
+    m.support = [-1, -1];
+    if (b.owner) {
+      var c = b.owner, best2 = [], i2, q;
+      for (i2 = 0; i2 < m.players.length; i2++) {
+        q = m.players[i2];
+        if (q.team !== c.team || q === c || q.isGK) continue;
+        best2.push({ i: q.i, d: Math.hypot(q.x - c.x, q.y - c.y) });
+      }
+      best2.sort(function (a2, b2) { return a2.d - b2.d; });
+      if (best2[0]) m.support[0] = best2[0].i;
+      if (best2[1]) m.support[1] = best2[1].i;
+    }
+  }
+
+  /* ---------------- rules ---------------- */
+  function checkRules(m, dt) {
+    if (m.passT > 0) {
+      m.passT -= dt;
+      if (m.passT <= 0) m.passTo = null;
+    }
+    m.assign = (m.assign || 0) - dt;
+    if (m.assign <= 0) { assignChasers(m); m.assign = 0.14; }
+    if (!m.chaser) assignChasers(m);
+
+    var b = m.ball, P = m.pitch;
+
+    // posts
+    if (Math.abs(b.y) > P.l / 2 - 0.15) {
+      var ax = Math.abs(b.x);
+      if (ax > P.goalW / 2 - 0.16 && ax < P.goalW / 2 + 0.3 && b.z < 2.5) {
+        if (b.y * Math.sign(b.y) > P.l / 2 - 0.16) {
+          b.y = Math.sign(b.y) * (P.l / 2 - 0.2);
+          b.vy *= -0.62; b.vx *= 0.75;
+          if (FB.Audio) { FB.Audio.post(); if (FB.Audio.crowdSwell) FB.Audio.crowdSwell(0.8); }
+          m.shake = Math.min(1, m.shake + 0.4);
+          if (b.shotInfo && !b.shotInfo.wood) { b.shotInfo.wood = true; m.onEvent('post', { team: b.shotInfo.team }); }
+        }
+      }
+    }
+
+    // goals
+    if (b.y < -P.l / 2 && Math.abs(b.x) < P.goalW / 2 && b.z < 2.44) { scoreGoal(m, 0); return; }
+    if (b.y > P.l / 2 && Math.abs(b.x) < P.goalW / 2 && b.z < 2.44) { scoreGoal(m, 1); return; }
+
+    // out of play
+    if (Math.abs(b.x) > P.w / 2 + 0.1) {
+      var team = b.lastTeam === 0 ? 1 : 0;
+      if (b.lastTeam < 0) team = Math.random() < 0.5 ? 0 : 1;
+      var sx = Math.sign(b.x) * (P.w / 2 - 0.35);
+      var sy = clamp(b.y, -P.l / 2 + 2, P.l / 2 - 2);
+      restartAt(m, 'throwIn', team, sx, sy);
+      return;
+    }
+    if (Math.abs(b.y) > P.l / 2 + 0.1) {
+      if (b.shotInfo && FB.Audio && FB.Audio.crowdSwell) FB.Audio.crowdSwell(0.45);
+      var att = b.y > 0 ? 1 : 0;          // team attacking that end (team 1 attacks +y)
+      var def = 1 - att;
+      if (b.lastTeam === def) {
+        // corner for the attacking side
+        var cx = Math.sign(b.x || 1) * (P.w / 2 - 0.4);
+        var cy = Math.sign(b.y) * (P.l / 2 - 0.4);
+        m.stats.corners[att]++;
+        m.onEvent('corner', { team: att });
+        restartAt(m, 'corner', att, cx, cy);
+      } else {
+        var gy = Math.sign(b.y) * (P.l / 2 - 5.5);
+        // a shot that goes wide and behind: the attacking side put it out
+        if (b.shotInfo && b.shotInfo.team === att && !b.shotInfo.wood &&
+            m.elapsed - b.shotInfo.t < 6) {
+          m.onEvent('miss', { team: att });
+        }
+        restartAt(m, 'goalKick', def, 0, gy);
+      }
+      return;
+    }
+
+    // fouls: a sliding player who takes the man, not the ball
+    for (var i = 0; i < m.players.length; i++) {
+      var p = m.players[i];
+      if (p.slide <= 0) continue;
+      for (var j = 0; j < m.players.length; j++) {
+        var q = m.players[j];
+        if (q.team === p.team) continue;
+        if (Math.hypot(q.x - p.x, q.y - p.y) > 1.15) continue;
+        if (Math.hypot(b.x - p.x, b.y - p.y) < 1.25) continue;
+        if (Math.random() < 0.62) {
+          p.slide = 0;
+          m.shake = Math.min(1, m.shake + 0.25);
+          m.stats.fouls[p.team]++;
+          m.onEvent('foul', { team: q.team, player: q });
+          // cards are rare: most fouls are nothing, a few are yellow, and a red is either a
+          // second yellow or the last man taking a man who was through on goal
+          var roll = Math.random();
+          var dgy = -p.attackY * (P.l / 2);
+          var lastMan = Math.abs(q.y - dgy) < 24 && m.players.every(function (z) {
+            return z.team !== p.team || z.isGK || z === p || Math.abs(z.y - dgy) >= Math.abs(q.y - dgy);
+          });
+          if ((q.yellow && roll < 0.05) || (lastMan && roll < 0.15)) {
+            sendOff(m, q);
+          } else if (roll < 0.13) {
+            q.yellow = (q.yellow || 0) + 1;
+            q.cardShow = { color: 'yellow', t: 2.2 };
+            m.onEvent('card', { team: q.team, player: q, color: 'yellow' });
+          }
+          if (FB.Audio) FB.Audio.whistle();
+          // a foul inside the box is a penalty
+          var defGoalY = dgy;
+          if (Math.abs(q.y - defGoalY) < P.boxD && Math.abs(q.x) < P.boxW / 2) {
+            startPenalty(m, q.team, defGoalY);
+            return;
+          }
+          restartAt(m, 'freeKick', q.team, q.x, q.y, q);
+          return;
+        }
+      }
+    }
+  }
+
+  /* ---------------- penalty ---------------- */
+  function startPenalty(m, team, goalY) {
+    var P = m.pitch, sgn = goalY > 0 ? 1 : -1, i;
+    var spotY = goalY - sgn * P.spot;
+    var taker = null, bd = 1e9, keeper = null;
+    for (i = 0; i < m.players.length; i++) {
+      var p = m.players[i];
+      if (p.isGK) { if (p.team !== team) keeper = p; continue; }
+      if (p.team !== team) continue;
+      var d = Math.hypot(p.x, p.y - spotY);
+      if (d < bd) { bd = d; taker = p; }
+    }
+    // everyone else waits outside the box
+    var lineY = goalY - sgn * (P.boxD + 4);
+    var n = 0;
+    for (i = 0; i < m.players.length; i++) {
+      var q = m.players[i];
+      q.vx = 0; q.vy = 0; q.slide = 0; q.dive = 0; q.touchLock = 0;
+      if (q === taker) continue;
+      if (q.isGK) {
+        if (q === keeper) { q.x = 0; q.y = goalY - sgn * 0.7; }
+        else { q.x = 0; q.y = -goalY * 0.72; }
+        continue;
+      }
+      q.x = clamp(-P.w * 0.40 + (n % 9) * (P.w * 0.80 / 8), -P.w / 2 + 3, P.w / 2 - 3);
+      q.y = lineY - sgn * (Math.floor(n / 9) * 3.2 + Math.random() * 1.6);
+      q.dir = goalY > 0 ? Math.PI / 2 : -Math.PI / 2;
+      n++;
+    }
+    if (taker) { taker.x = 0; taker.y = spotY; taker.dir = goalY > 0 ? Math.PI / 2 : -Math.PI / 2; }
+    m.ball.owner = null; m.ball.last = null; m.ball.lastTeam = team;
+    m.ball.x = 0; m.ball.y = spotY; m.ball.z = 0;
+    m.ball.vx = m.ball.vy = m.ball.vz = 0; m.ball.curve = 0;
+    m.ball.shotInfo = null;
+    m.state = 'penalty';
+    m.charge = 0;
+    m.pen = { team: team, goalY: goalY, sgn: sgn, taker: taker, keeper: keeper, t: 0, aim: 0, aiAim: null, charge: 0 };
+    m.onEvent('penalty', { team: team, human: team === m.userTeam });
+  }
+  FB.startPenalty = startPenalty;
+
+  function penStep(m, dt) {
+    var pen = m.pen, P = m.pitch, b = m.ball;
+    if (!pen) { m.state = 'play'; return; }
+    pen.t += dt;
+    var taker = pen.taker, k = pen.keeper;
+    if (taker) { taker.x = b.x; taker.y = b.y; taker.vx = 0; taker.vy = 0; }
+    if (k) { k.x += clamp(-k.x, -2.5 * dt, 2.5 * dt); k.vx = 0; k.vy = 0; k.dir = pen.sgn > 0 ? -Math.PI / 2 : Math.PI / 2; }
+    var human = m.human && pen.team === m.userTeam;
+    if (human) {
+      pen.aim = clamp(FB.input.x || 0, -1, 1);
+      if (FB.input.shootHeld) pen.charge = Math.min(1, pen.charge + dt * 1.1);
+      m.charge = pen.charge;
+      if (pen.t > 0.4 && ((pen.charge > 0.08 && !FB.input.shootHeld) || pen.t > 9)) firePenalty(m, pen);
+    } else {
+      if (pen.aiAim == null && pen.t > 0.5) {
+        pen.aiAim = (Math.random() < 0.5 ? -1 : 1) * rand(0.3, 0.95);
+        pen.charge = rand(0.5, 1);
+      }
+      if (pen.t > 1.6) firePenalty(m, pen);
+    }
+  }
+
+  function firePenalty(m, pen) {
+    var P = m.pitch, b = m.ball, k = pen.keeper;
+    var human = m.human && pen.team === m.userTeam;
+    var aim = human ? pen.aim : (pen.aiAim == null ? 0 : pen.aiAim);
+    var err = human ? 0.03 : (1 - m.diff.shoot) * 0.42;
+    var gx = clamp(aim * P.goalW * 0.46 + rand(-1, 1) * P.goalW * err, -P.goalW * 0.54, P.goalW * 0.54);
+    var power = Math.max(0.5, pen.charge || 0.75);
+    var speed = 24 + power * 8;
+    var a = Math.atan2(pen.goalY - b.y, gx - b.x);
+    m.pen = null; m.charge = 0; m.state = 'play';
+    b.owner = null;
+    b.vx = Math.cos(a) * speed; b.vy = Math.sin(a) * speed;
+    b.z = 0.1; b.vz = 0.6; b.curve = 0;
+    b.last = pen.taker; b.lastTeam = pen.team;
+    b.shotInfo = { team: pen.team, atGoal: true, counted: false, by: pen.taker };
+    m.stats.shots[pen.team]++;
+    if (k) {
+      var guess = 0.30 + m.diff.gk * 0.42;
+      var side = Math.random() < guess ? (gx >= 0 ? 1 : -1) : (gx >= 0 ? -1 : 1);
+      k.dive = 0.72;
+      k.diveX = clamp(side * Math.abs(gx) * rand(0.65, 1.2), -P.goalW * 0.64, P.goalW * 0.64);
+      k.touchLock = 0;
+    }
+    if (FB.Audio) { FB.Audio.kick(1); if (FB.Audio.whistle) FB.Audio.whistle(); }
+    m.onEvent('play', {});
+  }
+
+  /* the attacker in the box nearest the aim: the corner is delivered to him, not to a patch of grass */
+  function cornerTarget(m, sp, ax, ay) {
+    var P = m.pitch, best = null, bd = 1e9;
+    var gy = sp.player ? sp.player.attackY * (P.l / 2) : -P.l / 2;
+    for (var i = 0; i < m.players.length; i++) {
+      var q = m.players[i];
+      if (q.team !== sp.team || q.isGK || q === sp.player) continue;
+      if (Math.abs(q.y - gy) > P.boxD + 5 || Math.abs(q.x) > P.boxW / 2 + 6) continue;
+      var d = Math.hypot(q.x - ax, q.y - ay);
+      if (d < bd) { bd = d; best = q; }
+    }
+    return best;
+  }
+
+  /* the man the throw is aimed at: a teammate offering short on that side */
+  function throwTarget(m, sp, ax, ay) {
+    var P = m.pitch, best = null, bd = 1e9;
+    for (var i = 0; i < m.players.length; i++) {
+      var q = m.players[i];
+      if (q.team !== sp.team || q.isGK || q === sp.player || q.off) continue;
+      if (Math.hypot(q.x - m.ball.x, q.y - m.ball.y) > 19) continue;
+      var d = Math.hypot(q.x - ax, q.y - ay) * 0.7 + Math.abs(q.y - m.ball.y) * 0.3;
+      if (d < bd) { bd = d; best = q; }
+    }
+    return best;
+  }
+
+  function setPieceStep(m, dt) {
+    var sp = m.setPiece, b = m.ball, P = m.pitch, i;
+    if (!sp) { m.state = 'play'; return; }
+    sp.t += dt;
+    /* item 13: the wall jumps - press tackle while the other side stands over a free kick */
+    if (sp.type === 'freeKick' && FB.input.tackle && sp.team !== m.userTeam) {
+      FB.input.tackle = false;
+      var wallJump = 0;
+      for (var wj = 0; wj < m.players.length; wj++) {
+        var wp = m.players[wj];
+        if (wp.team === sp.team || wp.isGK || wp.off) continue;
+        if (Math.hypot(wp.x - b.x, wp.y - b.y) < 13) { wp.hopT = 0.5; wallJump++; }
+      }
+      if (wallJump && FB.Audio && FB.Audio.pa) FB.Audio.pa(0.22);
+    }
+    for (i = 0; i < m.players.length; i++) {
+      var cp = m.players[i];
+      if (sp.type === 'throwIn' && cp.team === sp.team && !cp.isGK && cp !== sp.player) {
+        // two men come short for the throw, one goes long
+        var toLine = cp.slot.x > 0 ? 1 : -1;
+        if (Math.abs(cp.slot.x) < 0.55) continue;
+        moveTo(m, cp, b.x + (b.x > 0 ? -1 : 1) * (3 + cp.slot.y * 6),
+               clamp(cp.y, b.y - 14, b.y + 14), dt, true);
+        continue;
+      }
+      if (sp.type === 'corner' && cp.team === sp.team && !cp.isGK && !cp.off && cp !== sp.player) {
+        // a real routine: near post, far post, the spot, the edge - and two men back
+        if (!sp.runks) {
+          sp.runks = m.players.filter(function (q) {
+            return q.team === sp.team && !q.isGK && !q.off && q !== sp.player;
+          });
+        }
+        var rk = sp.runks.indexOf(cp);
+        var gy2 = cp.attackY * (P.l / 2), atk2 = cp.attackY;
+        var spots = [
+          [P.goalW * 0.55, 4.0], [-P.goalW * 0.55, 5.0], [0, 9.0],
+          [P.goalW * 0.2, 13.0], [-P.goalW * 0.75, 11.0]
+        ];
+        if (rk >= 0 && rk < spots.length) {
+          moveTo(m, cp, spots[rk][0], gy2 - atk2 * spots[rk][1], dt, true);
+          continue;
+        }
+        moveTo(m, cp, clamp(cp.slot.x * P.w * 0.35, -P.goalW * 2, P.goalW * 2), gy2 - atk2 * 26, dt, false);
+        continue;
+      }
+      // nobody stands over the ball: at a free kick the defending side keeps the legal
+      // distance until the kick is actually taken, instead of walking onto it
+      if (sp.type === 'freeKick' && sp.team !== undefined && cp.team !== sp.team && !cp.isGK) {
+        var qdx = cp.x - b.x, qdy = cp.y - b.y, qd = Math.hypot(qdx, qdy);
+        if (qd < 9.15) {
+          if (qd < 0.05) { qdx = 0; qdy = (cp.attackY || 1) * -1; qd = 1; }
+          cp.x = b.x + (qdx / qd) * 9.15;
+          cp.y = b.y + (qdy / qd) * 9.15;
+          cp.vx = cp.vy = 0;
+          continue;
+        }
+      }
+      aiMove(m, cp, dt, 0.45);
+    }
+
+    var taker = sp.player;
+    var gy = taker ? taker.attackY * (P.l / 2) : -P.l / 2;
+    if (!sp.aim) {
+      if (sp.type === 'throwIn') {
+        var atk = taker ? (taker.attackY || 1) : 1;
+        sp.aim = { x: b.x + (b.x > 0 ? -8 : 8), y: b.y - atk * 5 };
+      } else {
+        sp.aim = { x: 0, y: gy + (gy > 0 ? -11 : 11) };
+      }
+    }
+
+    if (sp.ai) {
+      // he waits for his runners, then swings it in
+      if (sp.shoot) sp.charge = sp.t > 1.5 ? clamp((sp.t - 1.5) * 2.2, 0.45, 1) : 0;
+      else sp.charge = sp.t > 2.6 ? clamp((sp.t - 2.6) * 1.6, 0.25, 1) : 0;
+      if (sp.type === 'corner') sp.target = cornerTarget(m, sp, sp.aim.x, sp.aim.y);
+      if (sp.type === 'throwIn') sp.target = throwTarget(m, sp, sp.aim.x, sp.aim.y);
+      if (taker) {
+        if (sp.type === 'throwIn') {
+          taker.x = b.x + (b.x > 0 ? 0.45 : -0.45); taker.y = b.y;
+          b.z = 2.2;
+        } else if (sp.type === 'freeKick') {
+          var fx2 = sp.aim.x - b.x, fy2 = sp.aim.y - b.y, fl2 = Math.hypot(fx2, fy2) || 1;
+          taker.x = b.x - (fx2 / fl2) * 1.15; taker.y = b.y - (fy2 / fl2) * 1.15;
+        } else { taker.x = b.x; taker.y = b.y; }
+        taker.vx = taker.vy = 0;
+        taker.dir = Math.atan2(sp.aim.y - b.y, sp.aim.x - b.x);
+      }
+      if (sp.charge > 0) deliverSetPiece(m, sp);
+      return;
+    }
+
+    var ix = FB.input.x || 0, iy = FB.input.y || 0;
+    var mag = Math.hypot(ix, iy);
+    var crossHeld = !!FB.input.crossHeld;
+    var charging = !!FB.input.shootHeld || crossHeld || (sp.charge || 0) > 0;
+    if (mag > 0.25 && !charging) {
+      var reach = sp.type === 'corner' ? 26 : (sp.type === 'freeKick' ? 19 : 24);
+      sp.aim = {
+        x: clamp(b.x + (ix / mag) * reach, -P.w / 2 + 1, P.w / 2 - 1),
+        y: clamp(b.y + (iy / mag) * reach, -P.l / 2 + 1, P.l / 2 - 1)
+      };
+    }
+    /* item 13: once the shot is charging the stick bends the ball instead of moving the aim */
+    if (charging && Math.abs(ix) > 0.3) sp.curl = clamp((sp.curl || 0) + ix * dt * 1.7, -1, 1);
+    if (!charging) sp.curl = 0;
+    /* item 13: the cross button lifts the free kick over the wall instead of bending it */
+    if (charging && (FB.input.cross || crossHeld)) sp.loft = 1;
+    if (!charging) sp.loft = 0;
+    if (sp.type === 'corner') sp.target = cornerTarget(m, sp, sp.aim.x, sp.aim.y);
+    if (FB.input.shootHeld || crossHeld) sp.charge = Math.min(1, sp.charge + dt * 1.4);
+    m.charge = sp.charge;
+
+    if (taker) {
+      if (sp.type === 'throwIn') {
+        taker.x = b.x + (b.x > 0 ? 0.45 : -0.45); taker.y = b.y;
+        b.z = 2.2;
+      } else if (sp.type === 'freeKick') {
+        // behind the ball, so the ball and the aim line stay in view
+        var fx = sp.aim.x - b.x, fy = sp.aim.y - b.y, fl = Math.hypot(fx, fy) || 1;
+        taker.x = b.x - (fx / fl) * 1.15; taker.y = b.y - (fy / fl) * 1.15;
+      } else { taker.x = b.x; taker.y = b.y; }
+      taker.vx = taker.vy = 0;
+      taker.dir = Math.atan2(sp.aim.y - b.y, sp.aim.x - b.x);
+    }
+    /* the dotted line on the pitch is the flight the ball is about to take */
+    var pvp = setPiecePlan(m, sp, Math.max(0.2, sp.charge || 0.35));
+    if (pvp && pvp.plan) {
+      var pvpts = [], pvi, pvT = pvp.plan.T;
+      for (pvi = 0; pvi <= 16; pvi++) {
+        var pvt = (pvi / 16) * pvT;
+        pvpts.push({ x: b.x + pvp.plan.vx * pvt, y: b.y + pvp.plan.vy * pvt,
+                     z: 0.02 + pvp.plan.vz * pvt - 0.5 * 19 * pvt * pvt });
+      }
+      sp.preview = pvpts;
+    } else sp.preview = null;
+    if (sp.type === 'throwIn' && !sp.target) sp.target = throwTarget(m, sp, sp.aim.x, sp.aim.y);
+    if ((sp.charge > 0 && !FB.input.shootHeld && !crossHeld) || sp.t > 8) deliverSetPiece(m, sp);
+  }
+
+  /* item 13: the second taker stands over it with him, so either can strike it */
+  function secondTaker(m, sp) {
+    var b = m.ball, best = null, bd = 1e9;
+    if (sp.alt && !sp.alt.off && Math.hypot(sp.alt.x - b.x, sp.alt.y - b.y) < 8) return sp.alt;
+    for (var i = 0; i < m.players.length; i++) {
+      var q = m.players[i];
+      if (q.team !== sp.team || q === sp.player || q.isGK || q.off) continue;
+      var d = Math.hypot(q.x - b.x, q.y - b.y);
+      if (d < bd && d < 14) { bd = d; best = q; }
+    }
+    return best;
+  }
+
+  /* ---------------- ball flight ---------------- */
+  /* One arc, worked out from the same gravity the ball obeys (19 in ballStep). Give it
+     where the ball starts, where it should arrive and how high it should be when it gets
+     there, and it returns the velocity for that. clearAt/clearZ is the extra demand a
+     free kick has: at that distance along the way the ball must still be above that
+     height, which is what lifts it over the wall and back down under the bar. */
+  function flightPlan(sx, sy, sz, tx, ty, tz, opts) {
+    opts = opts || {};
+    var d = Math.hypot(tx - sx, ty - sy);
+    var T = opts.T || clamp(0.55 + d * (opts.hangPerM || 0.028),
+                            opts.minT || 0.55, opts.maxT || 2.0);
+    var vz = 0, wallZ = 0, tries = 0;
+    while (true) {
+      vz = (tz - sz + 0.5 * 19 * T * T) / T;
+      if (opts.clearAt > 0) {
+        var horiz = d / Math.max(0.001, T);
+        var tw = Math.min(T * 0.95, opts.clearAt / Math.max(0.001, horiz));
+        wallZ = sz + vz * tw - 0.5 * 19 * tw * tw;
+        if (wallZ < opts.clearZ && tries < 7) { T *= 1.08; tries++; continue; }
+      }
+      break;
+    }
+    return { vx: (tx - sx) / T, vy: (ty - sy) / T, vz: vz, T: T, d: d,
+             apex: sz + Math.max(0, vz) * Math.max(0, vz) / 38, wallZ: wallZ, tries: tries };
+  }
+
+  /* the man a floated free kick is aimed at: the nearest teammate in the box to the aim */
+  function boxTarget(m, sp) {
+    var P = m.pitch, best = null, bd = 1e9;
+    var gy = sp.player ? sp.player.attackY * (P.l / 2) : -P.l / 2;
+    var ax = sp.aim ? sp.aim.x : 0, ay = sp.aim ? sp.aim.y : gy;
+    for (var i = 0; i < m.players.length; i++) {
+      var q = m.players[i];
+      if (q.team !== sp.team || q.isGK || q === sp.player || q.off) continue;
+      if (Math.abs(q.y - gy) > P.boxD + 6) continue;
+      if (Math.abs(q.x) > P.boxW / 2 + 8) continue;
+      var d = Math.hypot(q.x - ax, q.y - ay);
+      if (d < bd) { bd = d; best = q; }
+    }
+    return best;
+  }
+
+  /* the flight a set piece is going to take: from the flag or the spot, up, and down
+     where it is aimed. One function so the dotted line on the pitch and the ball itself
+     cannot disagree, and so every one of them is a real arc rather than a guess. */
+  function setPiecePlan(m, sp, power) {
+    var P = m.pitch, b = m.ball, taker = sp.player;
+    if (sp.type !== 'corner' && sp.type !== 'freeKick') return null;
+    var aimX = clamp(sp.aim ? sp.aim.x : 0, -P.w / 2 + 1.5, P.w / 2 - 1.5);
+    var aimY = clamp(sp.aim ? sp.aim.y : 0, -P.l / 2 + 1.5, P.l / 2 - 1.5);
+    var gy = taker ? taker.attackY * (P.l / 2) : -P.l / 2;
+    if (sp.type === 'corner') {
+      var tgt = sp.target;
+      var cx = clamp(tgt ? tgt.x + tgt.vx * 0.45 : aimX, -P.w / 2 + 1.5, P.w / 2 - 1.5);
+      var cy = clamp(tgt ? tgt.y + tgt.vy * 0.45 : aimY, -P.l / 2 + 1.5, P.l / 2 - 1.5);
+      // a corner swung in at the near post is flatter and quicker than one floated to the far
+      var near = Math.abs(cy - gy) < 7;
+      var hang = (near ? 0.024 : 0.030) * (1.25 - (power || 0.7) * 0.45);
+      return { kind: 'corner', target: tgt,
+               plan: flightPlan(b.x, b.y, 0.02, cx, cy, near ? 1.9 : 1.65,
+                                { minT: 0.8, maxT: 2.0, hangPerM: hang }) };
+    }
+    /* where the aim points, not how far away the ring is: the ring sits at most 19 units
+       from the ball, so a free kick from 30 out could never be aimed *at* the goal. What
+       matters is whether the line you are pointing down crosses the goal line in the mouth. */
+    var adx = aimX - b.x, ady = aimY - b.y, toGoal = gy - b.y;
+    var crossX = null;
+    if (Math.abs(ady) > 0.06 && toGoal / ady > 0) crossX = b.x + adx * (toGoal / ady);
+    var atMouth = crossX !== null && Math.abs(crossX) < P.goalW * 0.85;
+    if (sp.loft) {
+      var boxMan = boxTarget(m, sp);
+      return { kind: 'loft', target: boxMan,
+               plan: flightPlan(b.x, b.y, 0.05,
+                                boxMan ? clamp(boxMan.x, -P.w / 2 + 1.5, P.w / 2 - 1.5) : aimX,
+                                boxMan ? clamp(boxMan.y, -P.l / 2 + 1.5, P.l / 2 - 1.5) : aimY,
+                                1.8, { minT: 0.95, maxT: 2.0, hangPerM: 0.033 }) };
+    }
+    if (atMouth) {
+      // over the wall: above 3.15 at 9.15 units out (a jumping wall reaches about 3), then under the bar
+      var gxF = clamp(crossX, -P.goalW * 0.46, P.goalW * 0.46);
+      var distGoal = Math.hypot(gxF - b.x, gy - b.y);
+      return { kind: 'shot', target: null,
+               plan: flightPlan(b.x, b.y, 0.05, gxF, gy + (taker ? taker.attackY * 0.7 : 0), 1.05,
+                                { T: clamp(distGoal / (15 + (power || 0.7) * 12), 0.55, 1.7),
+                                  clearAt: 9.15, clearZ: 3.15 }) };
+    }
+    return { kind: 'drive', target: null,
+             plan: flightPlan(b.x, b.y, 0.05, aimX, aimY, 0.9,
+                              { minT: 0.5, maxT: 1.2, hangPerM: 0.016 }) };
+  }
+
+  function deliverSetPiece(m, sp) {
+    var b = m.ball, taker = sp.player, P = m.pitch;
+    var power = clamp(0.55 + (sp.charge || 0) * 0.45, 0.55, 1);
+    var a = Math.atan2(sp.aim.y - b.y, sp.aim.x - b.x);
+    var corner = sp.type === 'corner';
+    m.setPiece = null;
+    m.charge = 0;
+    m.state = 'play';
+    if (taker && sp.type === 'throwIn') {
+      // thrown, not kicked: a lob off his hands, slower and flatter than a corner
+      var tt = sp.target;
+      var dist2 = tt ? Math.hypot(tt.x - b.x, tt.y - b.y) : 12;
+      var T2 = clamp(0.55 + dist2 * 0.028, 0.6, 1.1);
+      var tx2 = tt ? clamp(tt.x, -P.w / 2 + 1, P.w / 2 - 1) : clamp(b.x + (b.x > 0 ? -10 : 10), -P.w / 2 + 1, P.w / 2 - 1);
+      var ty2 = tt ? clamp(tt.y, -P.l / 2 + 1, P.l / 2 - 1) : b.y;
+      b.owner = null;
+      b.vx = (tx2 - b.x) / T2;
+      b.vy = (ty2 - b.y) / T2;
+      b.z = 2.2;
+      b.vz = (1.1 - b.z + 0.5 * 19 * T2 * T2) / T2;
+      b.curve = 0;
+      b.shotInfo = null;
+      b.last = taker; b.lastTeam = taker.team;
+      taker.touchLock = 0.3;
+      m.poss = taker.team;
+      m.passTo = tt; m.passT = 1.6;
+      m.onEvent('play', {});
+      return;
+    }
+    if (taker && (sp.type === 'corner' || sp.type === 'freeKick')) {
+      /* item 14: every set piece leaves the ground on a real arc, and the plan it is
+         kicked from is the same one the dotted line on the pitch is drawn from */
+      var spp = setPiecePlan(m, sp, power);
+      if (spp) {
+        var pl = spp.plan;
+        b.owner = null;
+        b.vx = pl.vx; b.vy = pl.vy; b.vz = pl.vz; b.z = 0.02;
+        b.curve = spp.kind === 'corner' ? -(sp.curl || 0) * 2.2 : 0;
+        b.shotInfo = null; b._kc = 0;
+        b.last = taker; b.lastTeam = taker.team;
+        taker.touchLock = 0.22;
+        m.poss = taker.team;
+        m.passTo = spp.target || null;
+        m.passT = spp.target ? 2.0 : 0;
+        m.lastFlight = { kind: spp.kind, apex: pl.apex, T: pl.T, wallZ: pl.wallZ };
+        puff(m, b.x, b.y, 3);
+        if (FB.Audio) FB.Audio.kick(Math.min(1, Math.hypot(pl.vx, pl.vy) / 30));
+        /* the wall jumps at the strike, so a low one can be charged down and a lifted one can clear them */
+        for (var dw = 0; dw < m.players.length; dw++) {
+          var dp = m.players[dw];
+          if (dp.team === taker.team || dp.isGK || dp.off) continue;
+          if (Math.hypot(dp.x - b.x, dp.y - b.y) < 13) dp.hopT = 0.5;
+        }
+        if (spp.kind === 'shot') sp.shoot = true;
+        if (sp.shoot) {
+          // a struck free kick is a shot: the keeper can save it and it counts
+          // item 13: the curl is the taker's, and only the AI improvises
+          var crl = sp.curl || 0;
+          m.ball.curve = Math.abs(crl) > 0.12 ? -crl * 12 : rand(-0.7, 0.7);
+          m.ball.shotInfo = { team: taker.team, atGoal: true, counted: false, by: taker };
+          m.stats.shots[taker.team]++;
+          if (FB.Audio && FB.Audio.crowdSwell) FB.Audio.crowdSwell(0.45);
+        }
+      }
+    }
+    m.onEvent('play', {});
+  }
+
+  function restartAt(m, type, team, x, y, preferred) {
+    if (m.extra && m.extraLeft <= 0) { endHalf(m); return; }
+    var P = m.pitch;
+    m.state = 'restart';
+    m.timer = type === 'goalKick' ? 1.1 : 0.95;
+    m.ball.owner = null;
+    m.ball.x = clamp(x, -P.w / 2 + 0.3, P.w / 2 - 0.3);
+    m.ball.y = clamp(y, -P.l / 2 + 0.3, P.l / 2 - 0.3);
+    m.ball.vx = m.ball.vy = m.ball.vz = 0; m.ball.z = 0;
+    m.ball.lastTeam = 1 - team;
+    m.offsideFlag = null;
+
+    var best = null, bd = 1e9;
+    for (var i = 0; i < m.players.length; i++) {
+      var p = m.players[i];
+      if (p.team !== team) continue;
+      if (p.isGK && type !== 'goalKick') continue;
+      var d = Math.hypot(p.x - m.ball.x, p.y - m.ball.y);
+      if (d < bd) { bd = d; best = p; }
+    }
+    if (!best) {
+      for (var k = 0; k < m.players.length; k++) if (m.players[k].team === team && m.players[k].isGK) best = m.players[k];
+    }
+    // the man who was fouled takes his own free kick when he is close enough
+    if (type === 'freeKick' && preferred && preferred.team === team && !preferred.isGK &&
+        Math.hypot(preferred.x - m.ball.x, preferred.y - m.ball.y) < 9) {
+      best = preferred;
+    }
+    if (best) {
+      var inward = type === 'throwIn' ? -Math.sign(m.ball.x || 1) : 0;
+      if (type === 'freeKick') {
+        // standing on it, not beside it: the ball and the taker are the same spot
+        best.x = m.ball.x; best.y = m.ball.y - (best.attackY || 0) * 0.55;
+      } else {
+        best.x = m.ball.x + inward * 0.9;
+        best.y = m.ball.y + (type === 'goalKick' ? best.attackY * 1.4 : (Math.random() < 0.5 ? -0.4 : 0.4));
+      }
+      best.vx = best.vy = 0;
+      best.touchLock = 0;
+      m.restart = { type: type, team: team, player: best };
+      // the guide belongs to the taker and nobody else, so no second player owns the aim line
+      if (m.human && team === m.userTeam) { m.ctrl = best; m.ctrlLock = 0.5; m.charge = 0; }
+    }
+    // a free kick near goal gets a wall
+    if (type === 'freeKick') {
+      var dTeam = 1 - team;
+      var dGoalY = -m.teams[dTeam].attackY * (P.l / 2);
+      var dxg = 0 - m.ball.x, dyg = dGoalY - m.ball.y;
+      var dist = Math.hypot(dxg, dyg);
+      if (dist < 34 && dist > 6) {
+        var ux = dxg / dist, uy = dyg / dist;
+        var px2 = -uy, py2 = ux;
+        var wallX = m.ball.x + ux * 9.15, wallY = m.ball.y + uy * 9.15;
+        var cand = [];
+        for (var w = 0; w < m.players.length; w++) {
+          var wp = m.players[w];
+          if (wp.team !== dTeam || wp.isGK || wp === best) continue;
+          cand.push({ p: wp, d: Math.hypot(wp.x - wallX, wp.y - wallY) });
+        }
+        cand.sort(function (a2, b2) { return a2.d - b2.d; });
+        for (var wi = 0; wi < Math.min(3, cand.length); wi++) {
+          var wq = cand[wi].p;
+          var off = (wi - 1) * 0.85;
+          wq.x = wallX + px2 * off;
+          wq.y = wallY + py2 * off;
+          wq.vx = wq.vy = 0;
+          wq.dir = Math.atan2(-uy, -ux);
+        }
+      }
+    }
+    // the wall is set the moment the kick is given: nobody starts inside the legal distance
+    if (type === 'freeKick') {
+      var kTeam = 1 - team;
+      for (var kk = 0; kk < m.players.length; kk++) {
+        var kp = m.players[kk];
+        if (kp.team !== kTeam || kp.isGK) continue;
+        var kdx = kp.x - m.ball.x, kdy = kp.y - m.ball.y, kd = Math.hypot(kdx, kdy);
+        if (kd < 9.15) {
+          if (kd < 0.05) { kdx = 0; kdy = (kp.attackY || 1) * -1; kd = 1; }
+          kp.x = m.ball.x + (kdx / kd) * 9.15;
+          kp.y = m.ball.y + (kdy / kd) * 9.15;
+          kp.vx = kp.vy = 0;
+        }
+      }
+    }
+    m.poss = team;
+    m.onEvent('restart', { type: type, team: team });
+
+    // a throw-in is a throw: the man stands on the touchline with the ball in his hands
+    if (type === 'throwIn' && best) {
+      m.state = 'setpiece';
+      m.setPiece = {
+        type: 'throwIn', team: team, player: best, t: 0, charge: 0,
+        ai: !(m.human && team === m.userTeam), aim: null
+      };
+      m.ball.owner = null;
+      m.ball.vx = m.ball.vy = m.ball.vz = 0;
+      m.ball.z = 2.2;
+      m.charge = 0;
+      return;
+    }
+
+    // the AI takes its corners properly too: a delivery into the box, not a dribble from the flag
+    if (type === 'corner' && best && !(m.human && team === m.userTeam)) {
+      var agy = best.attackY * (P.l / 2);
+      m.state = 'setpiece';
+      m.setPiece = {
+        type: type, team: team, player: best, t: 0, charge: 0, ai: true,
+        aim: { x: rand(-P.goalW * 0.55, P.goalW * 0.55), y: agy - best.attackY * rand(5, 9) }
+      };
+      m.ball.owner = null;
+      m.ball.x = best.x; m.ball.y = best.y;
+      m.ball.vx = m.ball.vy = m.ball.vz = 0; m.ball.z = 0;
+      m.charge = 0;
+      placeCorner(m, team);
+      return;
+    }
+
+    // the AI has a go from a free kick in range, once the wall is set
+    if (type === 'freeKick' && best && !(m.human && team === m.userTeam)) {
+      var fgy = best.attackY * (P.l / 2);
+      var fdist = Math.hypot(best.x, fgy - best.y);
+      if (fdist < 30 && fdist > 9) {
+        m.state = 'setpiece';
+        m.setPiece = {
+          type: type, team: team, player: best, t: 0, charge: 0, ai: true, shoot: true,
+          aim: { x: rand(-P.goalW * 0.45, P.goalW * 0.45), y: fgy }
+        };
+        m.ball.owner = null;
+        m.ball.x = best.x; m.ball.y = best.y;
+        m.ball.vx = m.ball.vy = m.ball.vz = 0; m.ball.z = 0;
+        m.charge = 0;
+        return;
+      }
+    }
+
+    if (m.human && team === m.userTeam && best && (type === 'corner' || type === 'freeKick')) {
+      m.state = 'setpiece';
+      m.setPiece = { type: type, team: team, player: best, t: 0, charge: 0, aim: null };
+      m.ball.owner = null;
+      m.ball.x = best.x; m.ball.y = best.y;
+      m.ball.vx = m.ball.vy = m.ball.vz = 0; m.ball.z = 0;
+      m.charge = 0;
+      if (type === 'corner') placeCorner(m, team);
+    }
+  }
+
+  FB.restartAt = restartAt;
+  FB.secondTaker = secondTaker;
+
+
+  /* a corner is set up, not jogged to: the box is packed the moment the kick is given */
+  function placeCorner(m, team) {
+    var P = m.pitch, atk = m.teams[team].attackY, gy = atk * (P.l / 2);
+    var spots = [[P.goalW * 0.55, 4.0], [-P.goalW * 0.55, 5.0], [0, 9.0],
+                 [P.goalW * 0.2, 13.0], [-P.goalW * 0.75, 11.0]];
+    var taker = m.restart && m.restart.player;
+    var mine = m.players.filter(function (p) { return p.team === team && !p.isGK && !p.off && p !== taker; });
+    var i, j;
+    for (i = 0; i < mine.length && i < spots.length; i++) {
+      var p = mine[i];
+      p.x = clamp(spots[i][0], -P.w / 2 + 1, P.w / 2 - 1);
+      p.y = gy - atk * spots[i][1];
+      p.vx = p.vy = 0;
+      p.dir = Math.atan2(-(0 - p.x), -(gy - p.y));
+    }
+    for (j = spots.length; j < mine.length; j++) {
+      var q = mine[j];
+      q.x = clamp(q.slot.x * P.w * 0.35, -P.goalW * 2, P.goalW * 2);
+      q.y = gy - atk * 26;
+      q.vx = q.vy = 0;
+    }
+    var def = m.players.filter(function (p) { return p.team !== team && !p.isGK && !p.off; });
+    for (i = 0; i < def.length && i < spots.length + 2; i++) {
+      var d = def[i];
+      if (i < spots.length && mine[i]) {
+        d.x = mine[i].x * 0.72;
+        d.y = gy - atk * (spots[i][1] - 1.7);
+      } else {
+        d.x = (i % 2 ? -1 : 1) * P.goalW * 0.8;
+        d.y = gy - atk * 0.9;
+      }
+      d.vx = d.vy = 0;
+    }
+    var gk = m.players.filter(function (p) { return p.team !== team && p.isGK; })[0];
+    if (gk) { gk.x = 0; gk.y = gy - atk * 0.8; gk.vx = gk.vy = 0; }
+  }
+
+  function scoreGoal(m, team) {
+    var shot = m.ball.shotInfo;
+    if (shot && !shot.counted) { m.stats.onTarget[shot.team]++; shot.counted = true; }
+    else { m.stats.shots[team]++; m.stats.onTarget[team]++; }
+    // the man who struck it gets the goal even if the keeper got a hand to it on the way in
+    var scorer = (shot && shot.by && shot.by.team === team) ? shot.by : (m.ball.last || null);
+    // a keeper who pushes a shot into his own net has not scored: the man who struck it has
+    if (scorer && scorer.team !== team && scorer.isGK) {
+      if (shot && shot.by && shot.by.team === team) scorer = shot.by;
+      else if (m.ball.lastShot && m.ball.lastShot.team === team) scorer = m.ball.lastShot;
+    }
+    var sName = scorer ? (scorer.name && scorer.name[FB.lang] ? scorer.name[FB.lang] : (scorer.name && scorer.name.ar) || '') : '';
+    if (scorer && scorer.team === team) scorer.nGoal = (scorer.nGoal || 0) + 1;
+    m.scorers.push({
+      team: team,
+      name: sName,
+      num: scorer ? scorer.num : 0,
+      og: !scorer || scorer.team !== team,
+      minute: Math.max(1, Math.round(((m.half === 1 ? 0 : m.halfLen) + m.clock) / (m.halfLen * 2) * 90))
+    });
+    m.lastScorer = scorer || null;
+    // he celebrates his own goal: a knee slide, arms wide, or a jump
+    if (scorer) {
+      var celType = ['slide', 'arms', 'jump'][Math.floor(Math.random() * 3)];
+      scorer.celeb = { type: celType, t: 2.6 };
+    }
+    /* item 6: keep what just happened, and play it back after the celebration */
+    var recs = (m.rec && m.rec.frames) ? m.rec.frames.slice(0) : [];
+    m.replay = null;
+    if (recs.length > 6) {
+      var peak = 0;
+      for (var fi = 0; fi < recs.length; fi++) {
+        var fsp = Math.hypot(recs[fi][3], recs[fi][4]);
+        if (fsp > peak) peak = fsp;
+      }
+      var fo = (shot && shot.from) ? shot.from : { x: recs[0][0], y: recs[0][1] };
+      var gy2 = team === 0 ? -m.pitch.l / 2 : m.pitch.l / 2;
+      m.replay = { frames: recs, t: 0, dur: recs.length / 30,
+                   dist: Math.hypot(m.ball.x - fo.x, gy2 - fo.y), speed: peak * 3.6 };
+    }
+    m.score[team]++;
+    m.lastGoalTeam = team;
+    m.state = 'goal';
+    m.timer = 2.9;
+    m.celebrate = 0;
+    m.shake = 1;
+    m.flash = 1;
+    m.ball.owner = null;
+    m.ball.vx *= 0.2; m.ball.vy *= 0.2;
+    if (FB.Audio) FB.Audio.goal();
+    puff(m, m.ball.x, m.ball.y, 14);
+    m.onEvent('goal', { team: team, score: m.score.slice(), scorer: m.scorers[m.scorers.length - 1] });
+  }
+  FB.scoreGoal = scoreGoal;
+
+  FB.startSlide = startSlide;
+})();
