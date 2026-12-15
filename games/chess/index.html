@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>شطرنج — لعبة الملوك | TANTAWE</title>
+<meta name="description" content="شطرنج كامل القواعد ضد الكمبيوتر: تبييت، أخذ بالتجاوز، ترقية، كش مات، وتعادل بتكرار الحركة. خمس مستويات من المبتدئ للقوي، تراجع، قلب اللوح، وتعليم بالعربي.">
+<meta name="author" content="Mohamed Tantawe">
+<link rel="canonical" href="https://tantawe.pages.dev/games/chess/">
+<meta name="theme-color" content="#0B1017">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TANTAWE">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="شطرنج — لعبة الملوك">
+<meta property="og:description" content="شطرنج كامل القواعد ضد الكمبيوتر: تبييت، أخذ بالتجاوز، ترقية، كش مات، وتعادل. خمس مستويات من المبتدئ للقوي.">
+<meta property="og:url" content="https://tantawe.pages.dev/games/chess/">
+<meta property="og:image" content="https://tantawe.pages.dev/og/chess.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="شطرنج — لعبة الملوك">
+<meta name="twitter:description" content="محرك شطرنج كامل القواعد، خمس مستويات، وتعليم حركة كل قطعة بالعربي.">
+<meta name="twitter:image" content="https://tantawe.pages.dev/og/chess.jpg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="شطرنج">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="../../fonts.css">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="bar">
+    <a class="bar-btn bar-back" href="../../games.html" aria-label="كل الألعاب" title="كل الألعاب">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+    </a>
+
+    <a class="brand" href="./">
+      <span class="brand-logo" id="brandLogo" aria-hidden="true"></span>
+      <span class="brand-text">
+        <span class="brand-name" id="brandName">شطرنج</span>
+        <span class="brand-sub">لعبة الملوك</span>
+      </span>
+    </a>
+
+    <div class="bar-tools">
+      <button class="bar-btn" id="tutorialBtn" type="button" aria-label="تعلّم حركة القطع" title="تعلّم حركة القطع">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .9-1 1.6v.4"/><path d="M12 17h.01"/></svg>
+      </button>
+      <button class="bar-btn" id="soundBtn" type="button" aria-label="الصوت" aria-pressed="true">
+        <svg class="ic-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+        <svg class="ic-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="m16 9.5 5 5m0-5-5 5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="screen">
+
+    <div class="opp" id="oppRow">
+      <span class="opp-ava opp-ava--ai" aria-hidden="true" id="oppAva"></span>
+      <span class="opp-main">
+        <span class="opp-name" id="oppName">الكمبيوتر</span>
+        <span class="opp-meta" id="oppMeta">مستوى متوسط</span>
+      </span>
+      <span class="opp-taken" id="oppTaken" aria-hidden="true"></span>
+    </div>
+
+    <div class="board-wrap" id="boardWrap">
+      <div class="board" id="board" role="grid" aria-label="رقعة الشطرنج"></div>
+      <div class="board-loading" id="boardLoading" aria-hidden="true"><span></span></div>
+    </div>
+
+    <div class="me" id="meRow">
+      <span class="opp-ava" aria-hidden="true" id="meAva"></span>
+      <span class="opp-main">
+        <span class="opp-name" id="meName">انت</span>
+        <span class="opp-meta" id="meMeta">النهار</span>
+      </span>
+      <span class="opp-taken" id="meTaken" aria-hidden="true"></span>
+    </div>
+
+    <p class="status" id="status" aria-live="polite">دورك — دوس على قطعة تشوف حركاتها</p>
+
+    <div class="acts">
+      <button class="act" id="undoBtn" type="button">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 4 10l5 5"/><path d="M4 10h9a6 6 0 0 1 0 12h-2"/></svg>
+        <span>تراجع</span>
+      </button>
+      <button class="act" id="flipBtn" type="button">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h11a6 6 0 0 1 0 12h-1"/><path d="M17 20l4-4-4-4"/><path d="M21 16H10"/></svg>
+        <span>اقلب</span>
+      </button>
+      <button class="act" id="learnBtn" type="button">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5V5.5"/><path d="M8 7.5h8"/></svg>
+        <span>تعلّم</span>
+      </button>
+      <button class="act act--new" id="newBtn" type="button">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span>لعبة جديدة</span>
+      </button>
+    </div>
+
+    <section class="panel" id="panel">
+      <div class="panel-head">
+        <span class="panel-title">الحركات</span>
+        <span class="panel-level" id="panelLevel">مستوى ٣</span>
+      </div>
+      <ol class="moves" id="moves" aria-label="قائمة الحركات"></ol>
+    </section>
+  </main>
+
+  <!-- new game -->
+  <div class="overlay" id="newOverlay" aria-hidden="true">
+    <div class="ov-card" role="dialog" aria-modal="true" aria-labelledby="newTitle">
+      <h2 class="ov-title" id="newTitle">لعبة جديدة</h2>
+      <p class="ov-sub">اختار مستوى الكمبيوتر</p>
+      <div class="levels" id="levels"></div>
+      <p class="ov-sub ov-sub--tight">تلعب بـ</p>
+      <div class="sides" id="sides">
+        <button class="side-btn is-on" data-side="w" type="button">النهار (تبدأ)</button>
+        <button class="side-btn" data-side="b" type="button">الليل</button>
+      </div>
+      <div class="ov-actions">
+        <button class="btn-solid" id="startBtn" type="button">ابدأ</button>
+        <button class="btn-ghost" id="cancelNew" type="button">رجوع</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- promotion -->
+  <div class="overlay" id="promoOverlay" aria-hidden="true">
+    <div class="ov-card ov-card--promo" role="dialog" aria-modal="true" aria-labelledby="promoTitle">
+      <h2 class="ov-title" id="promoTitle">ترقية البيدق</h2>
+      <p class="ov-sub">اختار القطعة</p>
+      <div class="promo-row" id="promoRow"></div>
+      <div class="ov-actions"><button class="btn-ghost" id="cancelPromo" type="button">رجوع</button></div>
+    </div>
+  </div>
+
+  <!-- game over -->
+  <div class="overlay" id="overOverlay" aria-hidden="true">
+    <div class="ov-card" role="dialog" aria-modal="true" aria-labelledby="overTitle">
+      <div class="ov-icon" id="overIcon"></div>
+      <h2 class="ov-title" id="overTitle"></h2>
+      <p class="ov-sub" id="overSub"></p>
+      <div class="ov-stats" id="overStats"></div>
+      <div class="ov-actions">
+        <button class="btn-solid" id="againBtn" type="button">لعبة جديدة</button>
+        <button class="btn-ghost" id="overUndo" type="button">تراجع</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- tutorial -->
+  <div class="overlay overlay--sheet" id="tutOverlay" aria-hidden="true">
+    <div class="ov-sheet" role="dialog" aria-modal="true" aria-labelledby="tutTitle">
+      <div class="sheet-head">
+        <h2 class="ov-title" id="tutTitle">تعلّم حركة القطع</h2>
+        <button class="bar-btn sheet-x" id="tutClose" type="button" aria-label="اقفل">✕</button>
+      </div>
+      <div class="tut-body" id="tutBody"></div>
+      <div class="sheet-foot">
+        <button class="btn-ghost" id="tutPrev" type="button">السابق</button>
+        <span class="tut-count" id="tutCount">١ / ٩</span>
+        <button class="btn-solid" id="tutNext" type="button">التالي</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" aria-live="polite"></div>
+</div>
+
+<script src="brand.js?v=1"></script>
+<script src="engine.js?v=1"></script>
+<script src="book.js?v=1"></script>
+<script src="ai.js?v=1"></script>
+<script src="app.js?v=1"></script>
+<script src="/account-config.js?v=c783a273"></script>
+<script src="/account.js?v=885d9eef" defer></script>
+<!-- Cloudflare Web Analytics --><script>window.addEventListener('load',function(){var s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "f78a8e7176c4497d8364e80ecf978dc9"}');document.head.appendChild(s);});</script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
