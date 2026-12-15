@@ -1268,7 +1268,8 @@
   // القيد اللي جاي من الموديل ممكن ييجي من غير نوعه، فنستنتجه من سطوره
   function inferKind(e) {
     var k = e && e.kind;
-    if (k && k !== 'chat' && k !== 'journal') return k;
+    var known = { sale: 1, purchase: 1, expense: 1, collect: 1, settle: 1, capital: 1 };
+    if (k && known[k]) return k;
     var lines = (e && e.lines) || [];
     var has = function (r) {
       return lines.some(function (l) { return l.role === r && ((l.debit || 0) > 0 || (l.credit || 0) > 0); });
