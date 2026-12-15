@@ -16,7 +16,7 @@
   };
 
   var DIFF = FB.DIFF = {
-    easy:   { think: 0.55, speed: 0.89, pass: 0.56, shoot: 0.52, tackle: 0.28, gk: 0.58, react: 0.30, press: 1, line: -4, slip: 0.16, mark: 0.35 },
+    easy:   { think: 0.46, speed: 0.93, pass: 0.66, shoot: 0.58, tackle: 0.36, gk: 0.66, react: 0.26, press: 1, line: -2, slip: 0.10, mark: 0.55 },
     normal: { think: 0.34, speed: 0.95, pass: 0.72, shoot: 0.66, tackle: 0.42, gk: 0.72, react: 0.21, press: 1, line: 0,  slip: 0.07, mark: 0.7 },
     hard:   { think: 0.22, speed: 1.04, pass: 0.84, shoot: 0.78, tackle: 0.56, gk: 0.82, react: 0.15, press: 2, line: 4,  slip: 0.03, mark: 1.0 },
     pro:    { think: 0.16, speed: 1.09, pass: 0.91, shoot: 0.86, tackle: 0.66, gk: 0.88, react: 0.11, press: 2, line: 6,  slip: 0.01, mark: 1.0 }
@@ -79,7 +79,9 @@
       userTeam: 0,
       // item 10: auto-switch is a setting, full / semi / off, with a switching sensitivity
       autoSwitch: o.autoSwitch || 'full',
-      switchSens: (o.switchSens == null ? 0.5 : o.switchSens)
+      switchSens: (o.switchSens == null ? 0.5 : o.switchSens),
+      // item 14: seconds since each side last shot, so shots come on a rhythm
+      shotClock: [99, 99]
     };
 
     m.teams = [
@@ -380,6 +382,7 @@
     /* ---- live play ---- */
     m.clock += dt;
     m.elapsed += dt;
+    if (m.shotClock) { m.shotClock[0] += dt; m.shotClock[1] += dt; }
     if (!m.extra && m.clock >= m.halfLen) {
       // the referee adds time; the whistle waits for the ball to go dead
       var add = clamp(m.halfLen * (0.04 + 0.015 * (m.score[0] + m.score[1]) + rand(0, 0.02)), m.halfLen * 0.03, m.halfLen * 0.16);
@@ -1223,6 +1226,7 @@
       clear += 0.3;
     }
     m.stats.shots[p.team]++;
+    if (m.shotClock) m.shotClock[p.team] = 0;
     var tGoal = (goalY - p.y) / Math.sin(a);
     var atGoal = tGoal > 0 && Math.abs(p.x + Math.cos(a) * tGoal) < P.goalW / 2;
     // on target is an outcome, not a prediction: a shot is on target when it ends
@@ -1478,18 +1482,22 @@
     var shootRange = m.fmt === 11 ? 26 : 19;
     p.think -= dt;
     p.shootCd = Math.max(0, (p.shootCd || 0) - dt);
+    // item 14: a side does not shoot twice inside a few seconds, and the urge builds with
+    // the wait, so the shot count stays close from match to match instead of 3 one night, 30 the next
+    var shotWait = m.shotClock ? m.shotClock[p.team] : 99;
+    var shotUrge = clamp((shotWait - 6) / 10, 0.06, 1);
 
     if (p.think <= 0) {
       p.think = m.diff.think * rand(0.75, 1.3);
       // he only pulls the trigger from range when he has a look at it, not every time he crosses the line
-      if (dGoal < shootRange && p.shootCd <= 0 && press > 1.15 && Math.random() < 1.0) {
-        p.shootCd = 1.0;
+      if (dGoal < shootRange && p.shootCd <= 0 && press > 1.15 && Math.random() < 0.85 * shotUrge) {
+        p.shootCd = 1.2;
         doShoot(m, p, rand(0.5, 1), rand(-0.35, 0.35));
         return;
       }
       var farRange = shootRange + (m.fmt === 11 ? 6 : 4);
       if (dGoal < farRange && p.shootCd <= 0 &&
-          Math.random() < m.diff.shoot * 0.75 * (1 - (dGoal - shootRange) / (farRange - shootRange))) {
+          Math.random() < m.diff.shoot * 0.75 * (1 - (dGoal - shootRange) / (farRange - shootRange)) * shotUrge) {
         p.shootCd = 2.0;
         doShoot(m, p, rand(0.45, 1), rand(-0.35, 0.35));
         return;
