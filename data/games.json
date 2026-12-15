@@ -609,6 +609,51 @@
           "Weapons"
         ]
       }
+    },
+    {
+      "id": "runner",
+      "url": "https://tantawe.pages.dev/games/runner/",
+      "kind": {
+        "ar": "لعبة جري",
+        "en": "Runner"
+      },
+      "status": {
+        "ar": "شغالة دلوقتي",
+        "en": "Live now"
+      },
+      "title": {
+        "ar": "عدّاء",
+        "en": "RUNNER"
+      },
+      "subtitle": {
+        "ar": "جري في المدينة",
+        "en": "City run"
+      },
+      "nav": {
+        "ar": "عدّاء",
+        "en": "Runner"
+      },
+      "image": "images/runner-cover.jpg",
+      "card": "og/runner.jpg",
+      "platforms": [
+        "Web browser"
+      ],
+      "summary": {
+        "ar": "عدّاء — ١٨ مرحلة جري بإيد واحدة: دوس تنط، اسحب لتحت تتزحلق. شوارع وأسطح وصحرا وليل، والسرعة بتزيد مرحلة ورا مرحلة.",
+        "en": "Runner: 18 one-hand stages. Tap to jump, swipe down to slide. Streets, rooftops, desert and night, and the speed climbs stage after stage."
+      },
+      "tags": {
+        "ar": [
+          "جري",
+          "مراحل",
+          "موبايل"
+        ],
+        "en": [
+          "Running",
+          "Stages",
+          "Mobile"
+        ]
+      }
     }
   ]
 }
