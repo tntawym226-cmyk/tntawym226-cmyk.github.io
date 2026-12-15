@@ -159,6 +159,9 @@
       m.text = 'الفلوس دي من مين؟ اكتب الاسم، أو لو دي مبيعات كاش اختار من تحت.';
       m.options = [{ label: 'دي مبيعات كاش', answer: { kind: 'sale', method: 'cash' } }];
       S.awaiting = { field: 'party', partial: partial };
+    } else if (kind === 'party_clean') {
+      m.text = 'اسم العميل/المورد إيه بالظبط؟';
+      S.awaiting = { field: 'party', partial: partial };
     } else if (kind === 'disc_big') {
       m.text = 'الخصم أكبر من المبلغ، فمش فاضل صافي. المبلغ الصح كام؟';
       S.awaiting = { field: 'amount', partial: partial };
@@ -651,6 +654,7 @@
       }
     }
     if (!found) return null;
+    party = D.cleanParty(party) || null;
     return { role: found.role, party: party, debit: 0, credit: 0 };
   }
 
@@ -717,6 +721,12 @@
   function refine(p, clause) {
     // قاعدة ثابتة: طرف مسمّى ومن غير «كاش/بنك» = على الحساب
     var t = D.norm(clause || '');
+    if (p.party) {
+      var cleaned = D.cleanParty(p.party);
+      if (!cleaned) { p.missing = 'party_clean'; p.lines = []; return p; }
+      p.party = cleaned;
+      (p.lines || []).forEach(function (l) { if (l.party) l.party = D.cleanParty(l.party) || cleaned; });
+    }
     var cashWords = /(كاش|نقدي|نقدا|في ايدي|من الدرج|فيزا|تحويل|بنك|انستاباي|محفظه)/;
     if ((p.kind === 'sale' || p.kind === 'purchase') && p.party && !p.method && !cashWords.test(t)) p.method = 'credit';
     // خصم/ضريبة: نحسبهم إحنا من الجملة ونبني القيد تاني

@@ -221,6 +221,32 @@
     if (r.slice(0, 2) === 'ال') r = r.slice(2);
     return r;
   }
+  // كلمات بتقطع اسم الطرف: أفعال وأدوات ربط وأي كلام محاسبي
+  var PARTY_CUT = ['بس', 'ثم', 'كمان', 'عشان', 'علشان', 'لسه', 'لسة', 'مدفعتش', 'مدفوع',
+    'الحساب', 'حساب', 'في', 'من', 'الي', 'عند', 'مع', 'ضريبه', 'ضريبة', 'خصم', 'وخصم', 'ايجار',
+    'دفعت', 'دفعنا', 'اديت', 'اديته', 'اديتها', 'واديت', 'واديته', 'واديتها', 'بعت', 'بعتنا',
+    'اشتريت', 'شريت', 'جبت', 'حصلت', 'استلمت', 'سددت', 'حولت', 'سحبت', 'اخدت', 'خدت', 'صرفت',
+    'جاب', 'رجع', 'حطيت', 'استلفت', 'وقبضت', 'وسددت', 'ودفعت', 'وحولت'];
+  var PARTY_VERB = {};
+  PARTY_CUT.forEach(function (w) { PARTY_VERB[w] = 1; });
+
+  function cleanParty(name) {
+    if (!name) return null;
+    var toks = String(name).replace(/[.,،؛:!؟?"'«»()]/g, ' ').split(/\s+/).filter(Boolean);
+    var out = [];
+    for (var i = 0; i < toks.length; i++) {
+      var w = toks[i];
+      if (PARTY_VERB[w]) break;
+      if (i > 0 && w[0] === 'و' && PARTY_VERB[w.slice(1)]) break;      // «واديته» / «ودفعت»
+      if (/خصم|ضريب/.test(w)) break;
+      out.push(w);
+      if (out.length >= 3) break;
+    }
+    var s2 = out.join(' ').trim();
+    if (!s2) return null;
+    return s2;
+  }
+
   function extractParty(text, orig) {
     var toks = dePunct(text).split(' ').filter(Boolean);
     var otoks = dePunct(String(orig == null ? text : orig)).split(' ').filter(Boolean);
@@ -308,7 +334,8 @@
     else if (hasAny(clean, CASH_W)) method = 'cash';
     else if (hasAny(clean, CREDIT_W)) method = 'credit';
 
-    var party = extractParty(clean, String(raw));
+    var rawParty = extractParty(clean, String(raw));
+    var party = cleanParty(rawParty);
     if (party && /^(الشركه|المحل|المخزن|البيت|الدرج|الحساب|البنك|الكاش)$/.test(party)) party = null;
     var cat = expRole(clean);
 
@@ -356,6 +383,7 @@
     }
     if (kind === 'expense' && !cat) res.missing = 'category';
     if (kind === 'collect' && !party) res.missing = 'party_collect';
+    if (rawParty && !party) res.missing = 'party_clean';          // اسم مليان كلام مش نضيف
     if (res.missing === 'disc_base' && !amt) res.missing = 'amount';
 
     res.lines = res.missing ? [] : buildLines(res);
@@ -725,7 +753,8 @@
     changesText: changesText, bal: bal, round2: round2, plan: buildLines,
     understand: understand, understandLocal: understandLocal, resolveAnswer: resolveAnswer,
     setRemoteEngine: setRemoteEngine, extractDate: extractDate, extractParty: extractParty,
-    findDiscount: findDiscount, findVat: findVat, setVatRate: setVatRate, getVatRate: getVatRate
+    findDiscount: findDiscount, findVat: findVat, setVatRate: setVatRate, getVatRate: getVatRate,
+    cleanParty: cleanParty
   };
   root.DAFTAR = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
