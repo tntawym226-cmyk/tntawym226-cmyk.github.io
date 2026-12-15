@@ -473,6 +473,7 @@ body.is-muted #soundBtn { color: var(--muted); }
 
 .bg-lower { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; min-height: 18px; }
 .bg-dice { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; cursor: pointer; min-width: 80px; }
+.bg-dice.is-empty { display: none; }
 .bg-dice.is-rolling .bg-die { animation: dieTumble .12s linear infinite; }
 @keyframes dieTumble {
   0% { transform: rotate(-7deg) translateY(0); }

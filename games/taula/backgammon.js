@@ -527,8 +527,8 @@
 
   function render() {
     if (!S) return;
-    $("bScoreMe").textContent = num(S.scoreMe);
-    $("bScoreAi").textContent = num(S.scoreAi);
+    $("bScoreMe").textContent = num(S.scoreMe) + " / " + num(5);
+    $("bScoreAi").textContent = num(S.scoreAi) + " / " + num(5);
     $("bPipMe").textContent = "خرج " + num(S.off.w) + "/" + num(15);
     $("bPipAi").textContent = "خرج " + num(S.off.b) + "/" + num(15);
     var meChip = $("bPipMe").closest(".bchip"), aiChip = $("bPipAi").closest(".bchip");
@@ -689,10 +689,10 @@
       return;
     }
     if (S.phase === "roll") {
-      box.appendChild(dieEl(0, true));
-      box.appendChild(dieEl(0, true));
+      box.classList.add("is-empty");
       return;
     }
+    box.classList.remove("is-empty");
     var shown = S.rolled ? S.rolled.slice() : [];
     var remaining = S.dice.slice();
     shown.forEach(function (v) {
