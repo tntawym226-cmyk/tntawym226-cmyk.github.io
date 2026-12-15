@@ -10,10 +10,7 @@ window.RUNNER_LEVELS = (function () {
     var speed = d.speed;
     var jumpDist = speed * AIR;
     var cur = 90;
-    var items = [];
-    var gaps = [];
-
-    function after(k) { return Math.round(speed * (k == null ? 0.62 : k)); }
+    var feats = [];
 
     for (var i = 0; i < d.seq.length; i++) {
       var t = d.seq[i];
@@ -21,24 +18,43 @@ window.RUNNER_LEVELS = (function () {
       if (k === "run") {
         cur += t[1];
       } else if (k === "b") {
-        items.push({ t: "box", x: cur, w: t[1], h: t[2], after: 0 });
-        cur += t[1] + (t[3] == null ? after() : t[3]);
+        feats.push({ t: "box", x: cur, w: t[1], h: t[2] });
+        cur += t[1] + (t[3] == null ? speed * 0.62 : t[3]);
       } else if (k === "x") {
-        items.push({ t: "box", x: cur, w: t[1], h: t[2], thorn: 1 });
-        cur += t[1] + (t[3] == null ? after(0.7) : t[3]);
+        feats.push({ t: "box", x: cur, w: t[1], h: t[2], thorn: 1 });
+        cur += t[1] + (t[3] == null ? speed * 0.7 : t[3]);
       } else if (k === "s") {
-        items.push({ t: "spike", x: cur, w: t[1], h: t[2] || 15 });
-        cur += t[1] + (t[3] == null ? after(0.58) : t[3]);
+        feats.push({ t: "spike", x: cur, w: t[1], h: t[2] || 15 });
+        cur += t[1] + (t[3] == null ? speed * 0.58 : t[3]);
       } else if (k === "bar") {
-        items.push({ t: "bar", x: cur, w: t[1], bottom: t[2] });
-        cur += t[1] + (t[3] == null ? after(0.5) : t[3]);
+        feats.push({ t: "bar", x: cur, w: t[1], bottom: t[2] });
+        cur += t[1] + (t[3] == null ? speed * 0.5 : t[3]);
       } else if (k === "g") {
-        gaps.push({ x: cur, w: t[1] });
-        cur += t[1] + (t[2] == null ? after(0.3) : t[2]);
+        feats.push({ t: "gap", x: cur, w: t[1] });
+        cur += t[1] + (t[2] == null ? speed * 0.3 : t[2]);
       }
     }
 
-    var finish = cur + Math.round(speed * 0.9);
+    /* تمريرة التباعد: مفيش عائق بيبدأ قبل ما اللاعب ينزل من العائق اللي قبله وياخد ربع ثانية يقرا.
+       المسافات المكتوبة في المراحل بتفضل زي ما هي لو كانت كافية، والناقص بيتزق لقدام لوحده. */
+    var minX = -1e9, shift = 0, j, f, jumpable;
+    for (j = 0; j < feats.length; j++) {
+      f = feats[j];
+      f.x += shift;
+      if (f.x < minX) { shift += minX - f.x; f.x = minX; }
+      jumpable = f.t !== "bar";
+      minX = f.x + (jumpable ? jumpDist : f.w) + speed * 0.25;
+    }
+
+    var items = [], gaps = [], end = 0;
+    for (j = 0; j < feats.length; j++) {
+      f = feats[j];
+      if (f.t === "gap") gaps.push({ x: f.x, w: f.w });
+      else items.push({ t: f.t, x: f.x, w: f.w, h: f.h, bottom: f.bottom, thorn: f.thorn });
+      if (f.x + f.w > end) end = f.x + f.w;
+    }
+
+    var finish = end + Math.round(speed * 0.9);
 
     /* الأرض بتتقسم حسب الحفر */
     var spans = [], sx = -900;
