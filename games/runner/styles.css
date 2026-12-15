@@ -160,7 +160,7 @@ body.is-muted #soundBtn { color: var(--muted); }
 .map-foot { text-align: center; font-size: 10.5px; letter-spacing: .2em; color: rgba(255, 239, 214, .28); margin: 18px 0 0; }
 
 /* ---------------- شاشة اللعب ---------------- */
-.screen--play { gap: 6px; }
+.screen--play { gap: 6px; justify-content: center; }
 
 .hud { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; padding-top: 2px; }
 .hud-btn {
@@ -188,7 +188,7 @@ body.is-muted #soundBtn { color: var(--muted); }
 .prog i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--teal), var(--coral)); }
 
 .stage {
-  flex: 1 1 auto; min-height: 0;
+  flex: 0 1 auto; min-height: 0;
   display: grid; place-items: center;
   position: relative;
   touch-action: none;
