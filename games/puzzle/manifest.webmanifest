@@ -1,0 +1,21 @@
+{
+  "name": "ألغاز فيزيائية — بلحة في الهوا",
+  "short_name": "ألغاز فيزيائية",
+  "description": "٤٠ لغز فيزياء: حبال تتقطع، فقاعات، مراوح، تيارات هوا، مغناطيس، وبوابات. وصّل البلحة للسبت.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "id": "/games/puzzle/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B0E1E",
+  "theme_color": "#0B0E1E",
+  "categories": ["games", "entertainment", "puzzle"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "logo.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
