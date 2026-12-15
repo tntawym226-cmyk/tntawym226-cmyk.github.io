@@ -1096,6 +1096,7 @@
       asset: !!p.asset,
       date: p.date || today(),
       confidence: p.confidence != null ? p.confidence : 0.7,
+      partial_pay: p.partial_pay || p.partialPay || null,
       text: p.text || '',
       lines: []
     };
@@ -1268,6 +1269,20 @@
           return it.type === 'question' && it.kind && it.kind !== 'what';
         });
         if (locOk) return { engine: 'local', items: loc };
+      }
+      // المحلل المحلي شايف دفع جزئي والموديل ضيّعه (الموديل ما بيرجّعش الحقل ده)
+      if (clauses.length === 1) {
+        var locAll = (D.understandLocal(text) || {}).items || [];
+        var locPay = null;
+        locAll.forEach(function (it) {
+          if (!locPay && it.type === 'proposal' && it.proposal && it.proposal.partial_pay) locPay = it;
+        });
+        if (locPay) {
+          var modHasPay = items.some(function (it) {
+            return it.type === 'proposal' && it.proposal && it.proposal.partial_pay;
+          });
+          if (!modHasPay) return { engine: 'local-partial', items: locAll };
+        }
       }
       // شبكة أمان: الموديل حطّ موردين/عملاء من غير اسم، والمحلل المحلي شايف حساب محدد بنفس المبلغ
       var bareParty = items.some(function (it) {
