@@ -1,7 +1,241 @@
 {
  "version": 1,
- "note": "أخبار ورياضة وعالمي - محدَّث 14 ديسمبر 2026 / News, sport and world, updated 14 December 2026",
+ "note": "أخبار ورياضة وعالمي - محدَّث 15 ديسمبر 2026 / News, sport and world, updated 15 December 2026",
  "articles": [
+  {
+   "id": "euro-banknotes-redesign",
+   "category": "news",
+   "date": "2026-12-15",
+   "title": {
+    "ar": "البنك المركزي الأوروبي يكشف أول تصميم جديد للأوراق من فئة اليورو",
+    "en": "The first major redesign of euro banknotes is revealed"
+   },
+   "summary": {
+    "ar": "تصميم جديد للأوراق من فئة اليورو كسب تصويت حوالي 10 مليون شخص، والموضوع اللي فاز هو الأنهار والطيور، وأول ورقة جديدة متوقعة في أوائل الثلاثينات.",
+    "en": "A new euro banknote design won an online vote of almost 10 million people, with rivers and birds as the theme. The first notes are expected in the early 2030s."
+   },
+   "body": {
+    "ar": [
+     "البنك المركزي الأوروبي كشف أول تصميم جديد كبير لأوراق اليورو، بعد تصويت أونلاين شارك فيه حوالي 10 مليون شخص، والموضوع اللي كسب هو الأنهار والطيور.",
+     "رئيسة البنك كريستين لاجارد قالت: «بعد 20 سنة، الوقت جه نراجع شكل أوراقنا عشان تبقى أقرب لكل الأوروبيين من كل الأعمار والخلفيات».",
+     "التصميم اللي اتختار اسمه «Design H»، وفيه طيور في المقدمة ورحلة المياه في الخلفية: بيبدأ على ورقة الـ5 يورو بتلج بينزل على قمم جبل.",
+     "البنك قال إن التصميم هيكون فيه تكنولوجيا تخلي الأوراق أصعب في التزييف، وإنه هيمر بمراحل تطوير كمان قبل ما يتنشر. وأول ورقة من الستة الجديدة متوقعة تدخل التداول في أوائل الثلاثينات.",
+     "الوش التاني للأوراق الجديدة هيكون فيه مباني مؤسسات الاتحاد الأوروبي المهمة. وقالت لاجارد: «الأنهار والطيور بترمز للحرية ولعلاقتنا بالطبيعة. والمؤسسات الأوروبية بتعبّر عن وحدتنا: بيت مشترك مبني على قيم مشتركة»."
+    ],
+    "en": [
+     "The European Central Bank has revealed the first major redesign of euro banknotes, after almost 10 million people voted in an online consultation. The theme of rivers and birds won.",
+     "\"After 20 years, it's time to review the look of our banknotes to make them more relatable to Europeans of all ages and backgrounds,\" ECB president Christine Lagarde said.",
+     "The chosen proposal, known as Design H, shows birds in the foreground while the journey of water plays out in the background, starting on the €5 note as snow falling on the peaks of a mountain.",
+     "The ECB said the design will include technology to make the notes harder to counterfeit and will undergo further development before being rolled out. The first of the six new notes is expected to go into circulation in the early 2030s.",
+     "The reverse of the new notes will feature the buildings of prominent European Union institutions. \"Rivers and birds symbolise freedom and our connection to nature,\" Lagarde said. \"European institutions express our unity: a shared home built on common values.\""
+    ]
+   }
+  },
+  {
+   "id": "buffett-will-employees",
+   "category": "news",
+   "date": "2026-12-15",
+   "title": {
+    "ar": "وصية وارن بافت: ملايين لموظفين قدام و100 مليون دولار لمراته",
+    "en": "Warren Buffett's will leaves millions to longtime employees"
+   },
+   "summary": {
+    "ar": "وصية وارن بافت، اللي مات الشهر ده عن 96 سنة، سابت 100 ألف دولار على الأقل لحوالي 24 موظف في مقر الشركة، و2 مليون لمدير المالية، و100 مليون لمراته.",
+    "en": "The will of Warren Buffett, who died this month at 96, set aside at least $100,000 each for nearly two dozen employees at the company's headquarters."
+   },
+   "body": {
+    "ar": [
+     "وصية وارن بافت، المدير التنفيذي السابق لشركة بيركشاير هاثاواي اللي مات الشهر ده عن 96 سنة، سابت 100 ألف دولار على الأقل لحوالي 24 موظف في مقر الشركة في ولاية نبراسكا.",
+     "مدير الشؤون المالية في الشركة خد 2 مليون دولار، ومدربه الشخصي خد 100 ألف دولار، حسب الوصية اللي كانت آخر تحديث ليها في 2024 واتقدمت لمحكمة في نبراسكا بعد وفاته.",
+     "مراته هتاخد 100 مليون دولار، وكل واحد من أولاده التلاتة هيرث 20 مليون دولار، وده أقل من 1% من ثروته اللي اتقدرت بـ157 مليار دولار.",
+     "الأولاد كمان هيرثوا 11 فدان من عقار في أوماها في نبراسكا، وحصصه في «يونيواي بارتنرز»، وهي شركة استثمار عقاري خاصة كان شريك فيها.",
+     "وأسهم بافت في بيركشاير هاثاواي، اللي قيمتها قرب 160 مليار دولار، الأولاد التلاتة هيتبرعوا بيها لصالح أعمال خيرية على 8 سنين.",
+     "وساب كمان 20 مليون دولار في صندوق ائتماني لمصاريف طبية طارئة واحتمال كوارث مالية شخصية لحوالي 24 شخص، معظمهم من عيلته."
+    ],
+    "en": [
+     "The will of Warren Buffett, the former Berkshire Hathaway chief executive who died earlier this month aged 96, set aside at least $100,000 each for nearly two dozen employees at the company's headquarters in Nebraska.",
+     "His chief financial officer was left $2m, while his personal trainer gets $100,000. The will, last updated in 2024, was filed with a court in Nebraska following his death.",
+     "His wife will receive $100m and each of his three children will inherit $20m, less than 1% of his estimated $157bn fortune.",
+     "His children are also to inherit 11 acres of a property in Omaha, Nebraska, and his interests in Uniway Partners, a private real estate investment entity co-owned by Buffett.",
+     "The three adult children are to give his shares of Berkshire Hathaway, worth nearly $160bn, to charity over eight years.",
+     "He also left $20m in a trust fund for emergency medical expenses and possible personal financial disasters for some two dozen people, mostly members of his family."
+    ]
+   }
+  },
+  {
+   "id": "meta-outage-resolved",
+   "category": "news",
+   "date": "2026-12-15",
+   "title": {
+    "ar": "ميتا تصلح عطل وقف إنستجرام وفيسبوك وواتساب لساعات",
+    "en": "Meta resolves outage that took down Instagram, Facebook and WhatsApp"
+   },
+   "summary": {
+    "ar": "ميتا قالت إنها حلت مشكلة تقنية عطلت خدماتها صباح الثلاثاء، وموقع Downdetector سجل أكتر من 30 ألف شكوى من مستخدمين في دقايق.",
+    "en": "Meta said it resolved a technical issue that disrupted its services on Tuesday morning, after more than 30,000 user reports on Downdetector."
+   },
+   "body": {
+    "ar": [
+     "شركة ميتا قالت إنها حلت مشكلة تقنية عطلت بعض خدماتها، ومنها إنستجرام وفيسبوك وواتساب، صباح يوم الثلاثاء.",
+     "موقع Downdetector، اللي بيتبع الأعطال، سجل أكتر من 30 ألف شكوى من مستخدمين بعد الساعة 5 صباحًا بتوقيت جرينتش بشوية.",
+     "الأعطال اتقال إنها حصلت في دول كتير منها أمريكا والهند، وهما من أكبر أسواق ميتا.",
+     "المتحدث باسم الشركة قال لبي بي سي: «النهاردة بدري، مشكلة تقنية عطلت بعض خدماتنا. حّلينا المشكلة بأسرع ما يمكن، وبنعتذر عن أي إزعاج»، لكن الشركة ما وضحتش سبب المشكلة.",
+     "العطل حصل بشكل أساسي بين الساعة 4 و8 صباحًا بتوقيت جرينتش، وبي بي سي فهمت إن السبب متعلق بمشكلة تقنية في نظام داخلي عند الشركة."
+    ],
+    "en": [
+     "Meta said it resolved a technical issue that disrupted some of its services, including Instagram, Facebook and WhatsApp, on Tuesday morning.",
+     "Platform monitor Downdetector received more than 30,000 reports of issues from users shortly after 05:00 GMT.",
+     "Outages were reported in several countries including the US and India, two of Meta's biggest markets.",
+     "A spokesperson for the firm told the BBC: \"Earlier today, a technical issue disrupted some of our services. We resolved the issue as quickly as possible, and we apologise for any inconvenience.\" The company did not clarify what had caused the problem.",
+     "The disruption appears to have largely occurred between 04:00 and 08:00 GMT, and the BBC understands it was related to a technical issue within an internal system."
+    ]
+   }
+  },
+  {
+   "id": "openai-skydive-voice",
+   "category": "world",
+   "date": "2026-12-15",
+   "title": {
+    "ar": "أوبن إيه آي تطلق أداة تتحكم في الكمبيوتر بالصوت",
+    "en": "OpenAI launches a tool that controls your computer by voice"
+   },
+   "summary": {
+    "ar": "أوبن إيه آي أعلنت عن واجهة اسمها «سكايدايف» بتخلي المستخدم ينفذ مهام على الكمبيوتر بالكلام، وقالت إنها أسرع من قدرات تشغيل الكمبيوتر الحالية بأكتر من 10 مرات.",
+    "en": "OpenAI has announced an interface called Skydive that lets users carry out tasks on their computer by talking to it, which it says is more than 10 times faster than its existing computer-use tools."
+   },
+   "body": {
+    "ar": [
+     "شركة أوبن إيه آي أعلنت واجهة جديدة اسمها «سكايدايف» (Skydive) بتوعد المستخدم إنه ينفذ مهام على الكمبيوتر بمجرد ما يتكلم.",
+     "الإعلان جم يوم الاثنين مع فيديو بيوضح الأداة وهي بتفتح إيميلات وبتعيد ترتيب مواعيد وبتصمم مجسمات ثلاثية الأبعاد.",
+     "الشركة قالت إن «سكايدايف» بتشتغل أسرع من قدرات تشغيل الكمبيوتر الموجودة في شات جي بي تي بأكتر من 10 مرات، لأنها بتحول «الكلام لأفعال».",
+     "وفي بيانها: «تقدر تشوف هي بتعمل إيه، وتدي ملاحظات، وتغير الاتجاه في أي وقت. لما تستخدم سكايدايف بصوتك، تقدر تنفذ أي مهمة على الكمبيوتر بمجرد ما تكلمه»، وأضافت: «سرعة سكايدايف بتخليك تشتغل بسرعة أفكارك. أنت بتاخد القرارات الإبداعية وسكايدايف بتنفذ».",
+     "الأداة دلوقتي متاحة في تطبيق شات جي بي تي لسطح المكتب على ماك، والشركة بتشتغل على نسخة ويندوز. وهي متاحة في البداية لمستخدمي شات جي بي تي برو بره المنطقة الاقتصادية الأوروبية وبريطانيا وسويسرا، ولكل مستخدمي باقة الأعمال في العالم."
+    ],
+    "en": [
+     "OpenAI has launched an interface called Skydive that promises to let users carry out tasks on their computer by talking to it.",
+     "The company announced the tool on Monday alongside a video demonstration showing it opening emails, rescheduling appointments and designing 3D models.",
+     "OpenAI said Skydive works more than 10 times faster than ChatGPT's existing computer-use capabilities by turning \"words into actions\".",
+     "\"You can watch what it's doing, give feedback, and change direction as you go. When using Skydive with your voice, you can perform any task on your computer just by talking to it,\" OpenAI said. \"Skydive's speed lets you work at the pace of your ideas. You make the creative decisions while Skydive handles the execution.\"",
+     "Skydive is currently available through the ChatGPT desktop app for macOS, with a Windows version in development. It is initially available to ChatGPT Pro users outside the European Economic Area, the United Kingdom and Switzerland, and to all Business Premium users globally."
+    ]
+   }
+  },
+  {
+   "id": "vasseur-resigns-ferrari",
+   "category": "sport",
+   "date": "2026-12-15",
+   "title": {
+    "ar": "فاسور يستقيل من إدارة فريق فيراري فورًا بعد موسم صعب",
+    "en": "Vasseur resigns as Ferrari team principal with immediate effect"
+   },
+   "summary": {
+    "ar": "فريديريك فاسور استقال من منصبه كمدير لفريق فيراري فورًا، والمدير التنفيذي بينيديتو فينيا خد المسؤولية مؤقتًا لحد ما يتعيين بديل.",
+    "en": "Frederic Vasseur has resigned as Ferrari team principal with immediate effect, with chief executive Benedetto Vigna taking interim responsibility."
+   },
+   "body": {
+    "ar": [
+     "فريديريك فاسور استقال من منصبه كمدير لفريق فيراري في الفورمولا 1 بفوران مفعول، والفريق أعلن القرار يوم الاثنين.",
+     "فيراري قالت إن المدير التنفيذي بينيديتو فينيا خد المسؤولية بشكل مؤقت وهيشرف على كل أنشطة الفريق استعدادًا لموسم 2027.",
+     "البيان قال إن اختيار بديل فاسور هيكون من «مرشحين من داخل الفريق ومن بره»، وإن الاختيار هيكتمل قبل بداية موسم 2027.",
+     "وقال فاسور في بيان فيراري: «بعد 4 سنين على رأس سكوديريا فيراري، قررت لأسباب شخصية إنهي رحلتي المهنية في مارانيلو»، وأضاف: «عايز أشكر فيراري على الثقة اللي حطتها فيّ، وكل اللي اشتغلت معاهم، والجمهور على دعمهم».",
+     "جون إلكان، رئيس الشركة، قال: «أنا مؤمن بموهبة وخبرة الناس في سكوديريا فيراري. كلنا واعيين بتوقعات اللي بيحبوا فيراري، وبنشارك الجمهور نفس الشغف والطموح إننا نبني فريق يكسب على مستوى تقاليد فيراري»."
+    ],
+    "en": [
+     "Frederic Vasseur has resigned as Ferrari team principal with immediate effect, the team announced on Monday.",
+     "Ferrari said chief executive Benedetto Vigna had assumed interim responsibility and will oversee all team activities in preparation for the 2027 season.",
+     "A statement said recruitment for Vasseur's replacement would consider both internal and external candidates and would be completed before the start of the 2027 season.",
+     "\"After four years at the helm of Scuderia Ferrari, I have decided, for personal reasons, to bring my professional journey in Maranello to an end,\" Vasseur said. \"I would like to thank Ferrari for the trust it has placed in me, everyone I have had the privilege of working with, and the tifosi for their support.\"",
+     "Chairman John Elkann said: \"I firmly believe in the talent and expertise of the people at Scuderia Ferrari. We are all fully aware of the expectations of those who love Ferrari, and we share with our tifosi the same passion and ambition to build a winning team in keeping with Ferrari's finest traditions.\""
+    ]
+   }
+  },
+  {
+   "id": "erasmus-six-match-ban",
+   "category": "sport",
+   "date": "2026-12-15",
+   "title": {
+    "ar": "إراسموس: إيقافي 6 مباريات «غريب» وبيضر الفريق أكتر مني",
+    "en": "Erasmus calls his six-match ban 'sad' and 'weird'"
+   },
+   "summary": {
+    "ar": "مدرب جنوب أفريقيا راسي إراسموس قال إن إيقافه 6 مباريات، اللي بيمنعه من أي مشاركة في يوم المباراة لحد الصيف الجاي، بيضر الفريق أكتر منه.",
+    "en": "South Africa head coach Rassie Erasmus says his six-match ban, which keeps him away from matchdays until next summer, hurts the team more than him."
+   },
+   "body": {
+    "ar": [
+     "راسي إراسموس، مدرب منتخب جنوب أفريقيا للرجبَي، قال إن إيقافه 6 مباريات «محزن»، وإنه بيمنعه من أي مشاركة في أيام المباريات لحد الصيف الجاي.",
+     "الإيقاف جم بعد ما إراسموس شبّه تحكيم مباراة فريقه اللي خسرها قدام فرنسا في باريس في نوفمبر بـ«التلاعب في النتائج» (match-fixing).",
+     "اللاعب عنده 54 سنة، والإيقاف بيغطي «أي مشاركة في يوم المباراة، ومنها التدريب، أو التواصل المباشر أو غير المباشر مع إدارة الفريق أو اللاعبين».",
+     "وقال في برنامجه على يوتيوب: «المحزن في الإيقاف، وأنا مش بنتقد حاجة، إنهم بيضروا فلوسي طبعًا، لكنهم بيضروا الفريق أكتر لأني مش بقدر أكون معاهم يوم السبت. حاسس إنه عقاب غريب. أنت بتعاقب جنوب أفريقيا وفريق الرجبَي. مش المفروض أنا اللي أتعاقب؟ غرّمني وقولي روح ساعد في مدرسة 6 أسابيع أو أي حاجة. لكن مش فاهم إزاي بياخدوك من الفريق. الفريق ما عملش حاجة غلط، واتحاد جنوب أفريقيا ما عملش حاجة غلط».",
+     "خلال الإيقاف، كان إراسموس بيشارك في بث مباشر لمتابعة المباريات من فندق الفريق، وجنوب أفريقيا خسرت أول مباراتين في فترة الإيقاف: قدام أيرلندا في دبلن، وقدام فرنسا في نهائي بطولة الأمم في استاد أليانز."
+    ],
+    "en": [
+     "South Africa head coach Rassie Erasmus says a six-match ban, which excludes him from Springboks matchdays until next summer, is \"sad\".",
+     "Erasmus was punished after he equated the officiating in his team's defeat by France in Paris in November to \"match-fixing\".",
+     "The 54-year-old says the suspension, which covers \"any matchday involvement including coaching, direct or indirect contact with team management or players\", unfairly affects his team.",
+     "\"The sad thing about the ban, and I'm not criticising anything, is that they're hurting me financially obviously, but they're hurting the team more because I can't be there on a Saturday,\" he told his Rassie+ YouTube show. \"I feel it's a weird punishment. You punish South Africa and the rugby team. Shouldn't I be punished? Fine me and tell me, 'Go and help out at the school for six weeks or whatever'. But I don't understand how they take you away from the team. It wasn't the team that did something wrong.\"",
+     "With Erasmus taking part in streamed online watchalongs from the team hotel, South Africa narrowly lost the first two matches of his ban, edged out by Ireland in Dublin and by France in the Nations Championship final at Allianz Stadium."
+    ]
+   }
+  },
+  {
+   "id": "cruz-hewitt-wildcard",
+   "category": "sport",
+   "date": "2026-12-15",
+   "title": {
+    "ar": "كروز هيويت، ابن ليتون، ياخد بطاقة دعوة لأستراليا المفتوحة",
+    "en": "Cruz Hewitt, son of Lleyton, given an Australian Open wildcard"
+   },
+   "summary": {
+    "ar": "كروز هيويت (18 سنة) هيلعب أول بطولة كبرى في مسيرته في أستراليا المفتوحة بعد ما خد بطاقة دعوة، والبطولة بتبدأ 17 يناير.",
+    "en": "Cruz Hewitt, the 18-year-old son of Lleyton Hewitt, will make his Grand Slam main draw debut at the Australian Open after receiving a wildcard."
+   },
+   "body": {
+    "ar": [
+     "كروز هيويت، ابن لاعب التنس السابق ورقم واحد في العالم ليتون هيويت، هيلعب أول بطولة كبرى في مسيرته في أستراليا المفتوحة بعد ما خد بطاقة دعوة للدور الأساسي.",
+     "اللاعب عنده 18 سنة، وموسمه في 2026 كان كويس: وصل لنهائي بطولة ويمبلدون للناشئين، وكسب أول مباريات ليه على مستوى رابطة المحترفين (ATP).",
+     "السنة دي خسر في الدور الأول من التصفيات في بطولته المحلية، وهي البطولة اللي والده لعب فيها 20 مرة في الدور الأساسي ووصل للنهائي سنة 2005.",
+     "هيويت واحد من 5 لاعبين خدوا بطاقة دعوة للبطولة اللي بتبدأ 17 يناير، ومعاه الأستراليين أليكسي بوبيرين وستورم هنتر والفرنسيين مواز كومي وكلارا بوريل.",
+     "وقال: «أنا ممتن جدًا لاتحاد التنس الأسترالي على البطاقة والفرصة إني ألعب في بطولتي المحلية. دي حلم اتحقق، ومش قادر أستنى أنزل الملعب وأحس بالأجواء في ميلبورن بارك في يناير»."
+    ],
+    "en": [
+     "Cruz Hewitt, the son of former world number one Lleyton Hewitt, will make his Grand Slam main draw debut at the Australian Open after receiving a wildcard.",
+     "The 18-year-old had a successful 2026 season, reaching the Wimbledon junior final and achieving his first wins on the ATP Tour.",
+     "He lost in the first round of qualifying this year at his home slam, where his father made 20 main draw appearances and finished runner-up in 2005.",
+     "He is one of five recipients of a place in the opening major of the year, which begins on 17 January, along with fellow Australians Alexei Popyrin and Storm Hunter and French players Moise Kouame and Clara Burel.",
+     "\"I'm very grateful to Tennis Australia for the wildcard and the opportunity to compete at my home Slam,\" Hewitt said. \"It's a dream come true and I can't wait to get out on court and experience the electric atmosphere at Melbourne Park in January.\""
+    ]
+   }
+  },
+  {
+   "id": "smith-cross-worlds",
+   "category": "sport",
+   "date": "2026-12-15",
+   "title": {
+    "ar": "مايكل سميث وروب كروس يعدّوا للدور التاني في مونديال الدارتس",
+    "en": "Michael Smith and Rob Cross move into the second round at the World Championship"
+   },
+   "summary": {
+    "ar": "البطل السابق مايكل سميث كسب 3-0 بمعدل 105.98، أعلى معدل في البطولة لحد دلوقتي، وروب كروس عدى هو كمان للدور التاني.",
+    "en": "Former champion Michael Smith won 3-0 with an average of 105.98, the highest of the tournament so far, and Rob Cross also went through."
+   },
+   "body": {
+    "ar": [
+     "البطلين السابقين مايكل سميث وروب كروس عدّوا للدور التاني في بطولة العالم للدارتس في أليكساندرا بالاس، بعد فوزين مرتاحين.",
+     "سميث كسب لقب العالم سنة 2023، لكنه نزل للمركز 37 في ترتيب النقاط ودخل البطولة من غير تصنيف، وعانى في السنين الأخيرة من مشاكل في الرسغ.",
+     "لكنه ظهر بمستواه القديم في فوز 3-0 على الأسترالي برودي كلينج، اللي كان بيلعب أول مرة في البطولة. بدأ المباراة بـ6 رميات كاملة قبل ما ياخد 167 ويكسر إرسال منافسه.",
+     "سميث كمل سيطرته وسط تشجيع جمهور أليكساندرا بالاس، وخلص بمعدل 105.98 و7 رميات 180، وهو أعلى معدل في البطولة لحد دلوقتي.",
+     "وقال لقناة سكاي سبورتس: «أنا لسه مش في أفضل حالة. في التمرين حاسس إني ممتاز لكن محتاج أنقل ده للملعب»."
+    ],
+    "en": [
+     "Former champions Michael Smith and Rob Cross put recent form issues behind them to progress to the second round of the PDC World Championship with comfortable victories.",
+     "Smith claimed the world crown in 2023 but has since slipped to 37 in the order of merit and entered the competition unseeded, having struggled with wrist issues in recent years.",
+     "He looked back to his best in a 3-0 win over Australian debutant Brody Klinge, kicking off with six perfect darts before taking out 167 to break throw.",
+     "Smith ended the night with seven 180s and an average of 105.98, the highest of the tournament so far.",
+     "\"I'm not quite there yet,\" he told Sky Sports. \"In practice, I feel amazing but I need to transfer it to the stage.\""
+    ]
+   }
+  },
   {
    "id": "kane-sports-personality",
    "category": "sport",
