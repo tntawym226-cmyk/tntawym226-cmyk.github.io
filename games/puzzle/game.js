@@ -523,10 +523,11 @@
     for (var i = 0; i < lv.winds.length; i++) {
       var w = lv.winds[i];
       var g = w.dx ? ctx.createLinearGradient(w.x, 0, w.x + w.w, 0) : ctx.createLinearGradient(0, w.y, 0, w.y + w.h);
-      var c0 = w.dx > 0 || w.dy > 0 ? 0.02 : 0.14;
-      var c1 = w.dx > 0 || w.dy > 0 ? 0.14 : 0.02;
-      g.addColorStop(0, "rgba(143,182,255," + c0 + ")");
-      g.addColorStop(1, "rgba(143,182,255," + c1 + ")");
+      var fwd = w.dx > 0 || w.dy > 0;
+      /* التيار بيبان في نصه وبيخف عند الحواف، عشان ما يبقاش صندوق */
+      g.addColorStop(0, "rgba(143,182,255,0)");
+      g.addColorStop(fwd ? 0.72 : 0.28, "rgba(143,182,255,.11)");
+      g.addColorStop(1, "rgba(143,182,255,0)");
       ctx.fillStyle = g;
       ctx.fillRect(w.x, w.y, w.w, w.h);
       // أسهم متحركة
