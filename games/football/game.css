@@ -522,6 +522,9 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
 .subs-row b { color: var(--gold); font-weight: 600; }
 .subs-row small { display: block; opacity: .7; font-size: .72rem; }
 .subs-row button { flex: 0 0 auto; }
+/* item 19: the change that was made, kept in the panel as the confirmation */
+.subs-row.subs-done { background: rgba(122, 214, 140, .13); border-color: rgba(122, 214, 140, .34); }
+.subs-row.subs-done b { color: #cfe9c9; }
 .icon-btn--comm.is-off { opacity: .38; }
 .icon-btn--comm.is-off::after { content: ''; position: absolute; left: 22%; right: 22%; top: 50%; height: 2px; background: currentColor; transform: rotate(-45deg); }
 @keyframes hintpulse { 0%,100% { box-shadow: 0 0 0 0 rgba(227,168,87,.6); } 50% { box-shadow: 0 0 0 10px rgba(227,168,87,0); } }
