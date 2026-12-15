@@ -1,0 +1,21 @@
+{
+  "name": "صمود — آخر واحد واقف",
+  "short_name": "صمود",
+  "description": "لعبة بقاء في ساحة: ١٢ موجة، خمس أنواع وحوش، أربع أسلحة، وترقية بين كل موجة.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "id": "/games/survival/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070D19",
+  "theme_color": "#070D19",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "logo.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

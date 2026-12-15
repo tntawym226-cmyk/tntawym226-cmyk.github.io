@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>صمود — آخر واحد واقف | TANTAWE</title>
+<meta name="description" content="صمود — لعبة بقاء في ساحة: ١٢ موجة وخمس أنواع وحوش، أربع أسلحة بتختلف في الإحساس، وترقية بين كل موجة بتغيّر طريقة لعبك. اسحب بإصبع واحد والعبه على الموبايل.">
+<meta name="author" content="Mohamed Tantawe">
+<link rel="canonical" href="https://tantawe.pages.dev/games/survival/">
+<meta name="theme-color" content="#070D19">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TANTAWE">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="صمود — آخر واحد واقف">
+<meta property="og:description" content="١٢ موجة، خمس أنواع وحوش، أربع أسلحة، وترقية بين كل موجة بتغيّر طريقة لعبك.">
+<meta property="og:url" content="https://tantawe.pages.dev/games/survival/">
+<meta property="og:image" content="https://tantawe.pages.dev/og/survival.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="صمود — آخر واحد واقف">
+<meta name="twitter:description" content="١٢ موجة، خمس أنواع وحوش، أربع أسلحة. اسحب بإصبع واحد.">
+<meta name="twitter:image" content="https://tantawe.pages.dev/og/survival.jpg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="صمود">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="../../fonts.css">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="bar">
+    <a class="bar-btn bar-back" href="../../games.html" aria-label="كل الألعاب" title="كل الألعاب">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+    </a>
+
+    <a class="brand" href="./">
+      <span class="brand-logo" id="brandLogo" aria-hidden="true"></span>
+      <span class="brand-text">
+        <span class="brand-name" id="brandName">صمود</span>
+        <span class="brand-sub">آخر واحد واقف</span>
+      </span>
+    </a>
+
+    <div class="bar-tools">
+      <button class="bar-btn" id="helpBtn" type="button" aria-label="طريقة اللعب" title="طريقة اللعب">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .9-1 1.6v.4"/><path d="M12 17h.01"/></svg>
+      </button>
+      <button class="bar-btn" id="soundBtn" type="button" aria-label="الصوت" aria-pressed="true">
+        <svg class="ic-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+        <svg class="ic-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="m16 9.5 5 5m0-5-5 5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="screen">
+
+    <div class="hud">
+      <div class="hud-cell hud-cell--hp" id="hpCell">
+        <span class="hud-k">صحة</span>
+        <span class="hud-v"><b id="hpVal">١٢٠</b></span>
+        <span class="hp-track"><span class="hp-bar" id="hpBar"></span></span>
+      </div>
+      <div class="hud-cell">
+        <span class="hud-k">موجة</span>
+        <span class="hud-v"><b id="waveVal">١/١٢</b></span>
+      </div>
+      <div class="hud-cell hud-cell--score">
+        <span class="hud-k">نقطة</span>
+        <span class="hud-v"><b id="scoreVal">٠</b></span>
+        <span class="hud-sub">أحسن <b id="bestVal">٠</b></span>
+      </div>
+    </div>
+
+    <div class="arena-wrap" id="arenaWrap">
+      <canvas id="arena" aria-label="ساحة اللعب"></canvas>
+    </div>
+
+    <div class="dock">
+      <button class="dash-btn" id="dashBtn" type="button" aria-label="دش">
+        <span class="dash-ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h11"/><path d="m12 7 5 5-5 5"/><path d="M19 6v12"/></svg>
+        </span>
+        <span class="dash-k">دش</span>
+      </button>
+      <div class="chips" id="chips" aria-hidden="true"></div>
+    </div>
+
+    <p class="dock-hint" id="dockHint">اسحب في الساحة تتحرك · السلاح بيضرب لوحده</p>
+  </main>
+
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <div class="ov-card" id="ovCard" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="toast" id="toast" aria-live="polite"></div>
+</div>
+
+<script src="brand.js?v=1"></script>
+<script src="core.js?v=1"></script>
+<script src="game.js?v=1"></script>
+<script src="/account-config.js?v=c783a273"></script>
+<script src="/account.js?v=885d9eef" defer></script>
+<!-- Cloudflare Web Analytics --><script>window.addEventListener('load',function(){var s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "f78a8e7176c4497d8364e80ecf978dc9"}');document.head.appendChild(s);});</script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
