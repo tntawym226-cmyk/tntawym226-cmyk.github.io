@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>طاولة — دومينو وزهر | TANTAWE</title>
+<meta name="description" content="طاولة: دومينو بقواعد مصرية وطاولة زهر كاملة، الاتنين ضد الكمبيوتر على نفس الصفحة. كل لعبة ليها سجلها ولعبتها المحفوظة لوحدها.">
+<meta name="author" content="Mohamed Tantawe">
+<link rel="canonical" href="https://tantawe.pages.dev/games/taula/">
+<meta name="theme-color" content="#14122B">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TANTAWE">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="طاولة — دومينو وزهر">
+<meta property="og:description" content="دومينو بقواعد مصرية وطاولة زهر كاملة، ضد الكمبيوتر. سجل لكل لعبة، ولعبتك محفوظة لو سبت.">
+<meta property="og:url" content="https://tantawe.pages.dev/games/taula/">
+<meta property="og:image" content="https://tantawe.pages.dev/og/taula.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="طاولة — دومينو وزهر">
+<meta name="twitter:description" content="دومينو وطاولة زهر على نفس الطاولة، والكمبيوتر قدامك في الاتنين.">
+<meta name="twitter:image" content="https://tantawe.pages.dev/og/taula.jpg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="طاولة">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="../../fonts.css">
+<link rel="stylesheet" href="styles.css?v=2">
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="bar">
+    <a class="bar-btn bar-back" href="../../games.html" aria-label="كل الألعاب" title="كل الألعاب">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+    </a>
+
+    <a class="brand" href="./">
+      <span class="brand-logo" id="brandLogo" aria-hidden="true"></span>
+      <span class="brand-text">
+        <span class="brand-name" id="brandName">طاولة</span>
+        <span class="brand-sub" id="brandSub">دومينو وزهر</span>
+      </span>
+    </a>
+
+    <div class="bar-tools">
+      <button class="bar-btn" id="helpBtn" type="button" aria-label="طريقة اللعب" title="طريقة اللعب">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .9-1 1.6v.4"/><path d="M12 17h.01"/></svg>
+      </button>
+      <button class="bar-btn" id="soundBtn" type="button" aria-label="الصوت" aria-pressed="true">
+        <svg class="ic-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+        <svg class="ic-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="m16 9.5 5 5m0-5-5 5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============ entry ============ -->
+  <main class="screen screen--menu" id="menuScreen">
+    <div class="menu-hero">
+      <span class="menu-logo" id="menuLogo" aria-hidden="true"></span>
+      <h1 class="menu-title">طاولة</h1>
+      <p class="menu-sub">دومينو · زهر</p>
+      <p class="menu-intro">لعبتين على طاولة واحدة، والكمبيوتر قدامك في الاتنين. كل لعبة ليها سجلها ولعبتها المحفوظة لوحدها، تسيب وتكمّل وقت ما تحب.</p>
+    </div>
+
+    <div class="menu-cards">
+      <button class="gcard gcard--dom" id="cardDom" type="button">
+        <span class="gcard-art" aria-hidden="true">
+          <svg viewBox="0 0 120 120" fill="none">
+            <rect x="18" y="8" width="50" height="104" rx="10" transform="rotate(-8 43 60)" fill="#F4EAD8"/>
+            <g fill="#14122B"><circle cx="33" cy="32" r="4.6"/><circle cx="44" cy="43" r="4.6"/><circle cx="55" cy="54" r="4.6"/></g>
+            <g fill="#F0605F"><circle cx="33" cy="74" r="4.6"/><circle cx="55" cy="74" r="4.6"/><circle cx="33" cy="96" r="4.6"/><circle cx="55" cy="96" r="4.6"/></g>
+            <rect x="66" y="26" width="46" height="94" rx="10" transform="rotate(9 89 73)" fill="#F2B33D"/>
+            <g fill="#14122B"><circle cx="90" cy="62" r="4.6"/><circle cx="90" cy="84" r="4.6"/></g>
+            <g fill="#14122B"><circle cx="79" cy="62" r="4.6"/><circle cx="101" cy="62" r="4.6"/></g>
+          </svg>
+        </span>
+        <span class="gcard-body">
+          <span class="gcard-name">دومينو</span>
+          <span class="gcard-desc">٢٨ حجر، ٧ في إيدك، والماتش لـ ١٠١. اللي يخلص أحجاره ياخد نقط اللي في إيد الخصم.</span>
+          <span class="gcard-rec" id="recDom">فوز ٠ · خسارة ٠</span>
+          <span class="gcard-resume" id="resDom" hidden>فيه جولة ناقصة · كمّل</span>
+        </span>
+      </button>
+
+      <button class="gcard gcard--bg" id="cardBg" type="button">
+        <span class="gcard-art" aria-hidden="true">
+          <svg viewBox="0 0 120 120" fill="none">
+            <path d="M10 20h100L60 62z" fill="#5FD3B4" opacity=".22"/>
+            <path d="M10 100h100L60 58z" fill="#F0605F" opacity=".22"/>
+            <circle cx="34" cy="34" r="13" fill="#5FD3B4"/><circle cx="34" cy="34" r="13" stroke="#14122B" stroke-opacity=".25" stroke-width="2"/>
+            <circle cx="34" cy="56" r="13" fill="#5FD3B4"/><circle cx="34" cy="56" r="13" stroke="#14122B" stroke-opacity=".25" stroke-width="2"/>
+            <circle cx="86" cy="88" r="13" fill="#F0605F"/><circle cx="86" cy="88" r="13" stroke="#14122B" stroke-opacity=".25" stroke-width="2"/>
+            <circle cx="86" cy="66" r="13" fill="#F0605F"/><circle cx="86" cy="66" r="13" stroke="#14122B" stroke-opacity=".25" stroke-width="2"/>
+            <rect x="56" y="10" width="8" height="100" rx="4" fill="#F4EAD8" opacity=".18"/>
+          </svg>
+        </span>
+        <span class="gcard-body">
+          <span class="gcard-name">طاولة زهر</span>
+          <span class="gcard-desc">١٥ حجر لكل واحد، الزهر بيحكم. أكل، رجوع من البار، وطلوع من البيت. الماتش لـ ٥ نقط.</span>
+          <span class="gcard-rec" id="recBg">فوز ٠ · خسارة ٠</span>
+          <span class="gcard-resume" id="resBg" hidden>فيه لعبة ناقصة · كمّل</span>
+        </span>
+      </button>
+    </div>
+
+    <p class="menu-foot">TANTAWE · TAULA</p>
+  </main>
+
+  <!-- ============ domino ============ -->
+  <main class="screen screen--dom" id="domScreen" hidden>
+    <div class="dom-top">
+      <div class="dchip dchip--me"><span class="dchip-k">إنت</span><b class="dchip-v" id="dScoreMe">٠</b></div>
+      <div class="dchip dchip--round"><span class="dchip-k">جولة</span><b class="dchip-v" id="dRound">١</b><span class="dchip-k">لـ ١٠١</span></div>
+      <div class="dchip dchip--ai"><b class="dchip-v" id="dScoreAi">٠</b><span class="dchip-k">الكمبيوتر</span></div>
+    </div>
+
+    <div class="dom-table">
+      <div class="dom-ends">
+        <button class="dend" id="dEndL" type="button" aria-label="الطرف الشمال">
+          <span class="dend-k">شمال</span>
+          <span class="dend-pips" id="dEndLP"></span>
+        </button>
+        <div class="dturn" id="dTurn">دورك</div>
+        <button class="dend" id="dEndR" type="button" aria-label="الطرف اليمين">
+          <span class="dend-k">يمين</span>
+          <span class="dend-pips" id="dEndRP"></span>
+        </button>
+      </div>
+      <div class="dchain-wrap">
+        <div class="dchain" id="dChain" dir="ltr"></div>
+        <span class="dchain-fade dchain-fade--l" aria-hidden="true"></span>
+        <span class="dchain-fade dchain-fade--r" aria-hidden="true"></span>
+      </div>
+      <p class="dhint" id="dHint">دوس على حجر من إيدك.</p>
+    </div>
+
+    <div class="dhand-wrap">
+      <div class="dhand-count"><span id="dCount">٧ أحجار في إيدك</span><span id="dAiCount">الكمبيوتر: ٧</span></div>
+      <div class="dhand" id="dHand" role="group" aria-label="أحجارك"></div>
+    </div>
+
+    <div class="dom-actions">
+      <button class="btn btn-pass" id="dPass" type="button" hidden>باص</button>
+      <button class="btn btn-ghost" id="dNew" type="button">جولة جديدة</button>
+      <button class="btn btn-ghost" id="dMenu" type="button">الطاولة</button>
+    </div>
+  </main>
+
+  <!-- ============ backgammon ============ -->
+  <main class="screen screen--bg" id="bgScreen" hidden>
+    <div class="bg-top">
+      <div class="bchip bchip--ai"><span class="bchip-k">الكمبيوتر</span><b class="bchip-v" id="bScoreAi">٠</b><span class="bchip-pip" id="bPipAi">١٦٧</span></div>
+      <div class="bchip bchip--mid"><span class="bchip-k" id="bMatchK">الماتش لـ ٥ نقط</span></div>
+      <div class="bchip bchip--me"><b class="bchip-v" id="bScoreMe">٠</b><span class="bchip-k">إنت</span><span class="bchip-pip" id="bPipMe">١٦٧</span></div>
+    </div>
+
+    <div class="bg-board" id="bBoard" role="group" aria-label="طاولة الزهر">
+      <div class="bg-bar">
+        <div class="bg-barcell bg-barcell--ai" id="bBarAi" role="button" tabindex="0" aria-label="بار الكمبيوتر"></div>
+        <div class="bg-barcell bg-barcell--me" id="bBarMe" role="button" tabindex="0" aria-label="البار بتاعك"></div>
+      </div>
+      <div class="bg-tray bg-tray--ai" id="bTrayAi" role="button" tabindex="0" aria-label="خارج الكمبيوتر"></div>
+      <div class="bg-tray bg-tray--me" id="bTrayMe" role="button" tabindex="0" aria-label="خارجك"></div>
+    </div>
+
+    <div class="bg-lower">
+      <div class="bg-dice" id="bDice"></div>
+      <p class="bg-msg" id="bMsg">دورك، ارمي الزهر.</p>
+    </div>
+
+    <div class="bg-actions">
+      <button class="btn btn-roll" id="bRoll" type="button">ارمي الزهر</button>
+      <button class="btn btn-ghost" id="bUndo" type="button">رجّع</button>
+      <button class="btn btn-ghost" id="bMenu" type="button">الطاولة</button>
+    </div>
+  </main>
+
+  <div class="overlay" id="overlay" hidden>
+    <div class="ov-card" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
+      <button class="ov-x" id="ovClose" type="button" aria-label="قفل">×</button>
+      <div class="ov-body" id="ovBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" aria-live="polite"></div>
+</div>
+
+<script src="brand.js?v=2"></script>
+<script src="game.js?v=2"></script>
+<script src="domino.js?v=2"></script>
+<script src="backgammon.js?v=2"></script>
+<script>if("serviceWorker" in navigator && location.protocol==="https:"){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});}</script>
+<script src="/account-config.js?v=c783a273"></script>
+<script src="/account.js?v=885d9eef" defer></script>
+</body>
+</html>

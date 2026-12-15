@@ -1,0 +1,681 @@
+/* طاولة — طاولة زهر: محرك كامل، خصم، وواجهة. */
+(function () {
+  "use strict";
+
+  var T = window.TAULA;
+  var num = T.num;
+  var TARGET = 5;
+
+  /* display columns: top row = 13..18 then 19..24, bottom row = 12..7 then 6..1 */
+  var POINTS = [];
+  (function () {
+    var i;
+    for (i = 0; i < 6; i++) POINTS.push({ p: 13 + i, row: 1, col: 1 + i });
+    for (i = 0; i < 6; i++) POINTS.push({ p: 19 + i, row: 1, col: 8 + i });
+    for (i = 0; i < 6; i++) POINTS.push({ p: 12 - i, row: 2, col: 1 + i });
+    for (i = 0; i < 6; i++) POINTS.push({ p: 6 - i, row: 2, col: 8 + i });
+  })();
+
+  var S = null;
+  var sel = null;
+  var timers = [];
+  var wired = false;
+
+  function $(id) { return document.getElementById(id); }
+  function later(fn, ms) { var t = setTimeout(fn, ms); timers.push(t); return t; }
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+
+  /* ---------------- state ---------------- */
+  function blankState(keepScore) {
+    var pts = new Array(25);
+    for (var i = 0; i < 25; i++) pts[i] = 0;
+    pts[24] = 2; pts[13] = 5; pts[8] = 3; pts[6] = 5;
+    pts[1] = -2; pts[12] = -5; pts[17] = -3; pts[19] = -5;
+    return {
+      pts: pts, bar: { w: 0, b: 0 }, off: { w: 0, b: 0 },
+      turn: "w", dice: [], rolled: null, phase: "roll",
+      scoreMe: keepScore ? keepScore.scoreMe : 0,
+      scoreAi: keepScore ? keepScore.scoreAi : 0,
+      moves: 0, msg: "", lastTo: null
+    };
+  }
+
+  function clone(st) {
+    return {
+      pts: st.pts.slice(), bar: { w: st.bar.w, b: st.bar.b }, off: { w: st.off.w, b: st.off.b },
+      turn: st.turn, dice: st.dice.slice(), rolled: st.rolled ? st.rolled.slice() : null,
+      phase: st.phase, scoreMe: st.scoreMe, scoreAi: st.scoreAi, moves: st.moves, msg: st.msg, lastTo: st.lastTo
+    };
+  }
+
+  function mineSign(pl) { return pl === "w" ? 1 : -1; }
+  function other(pl) { return pl === "w" ? "b" : "w"; }
+  function inHome(pl, p) { return pl === "w" ? (p >= 1 && p <= 6) : (p >= 19 && p <= 24); }
+
+  /* ---------------- rules ---------------- */
+  function canLand(st, pl, q) { return st.pts[q] * mineSign(pl) >= -1; }
+
+  function canBearOff(st, pl) {
+    if (st.bar[pl] > 0) return false;
+    var sign = mineSign(pl);
+    for (var p = 1; p <= 24; p++) {
+      if (st.pts[p] * sign > 0 && !inHome(pl, p)) return false;
+    }
+    return true;
+  }
+
+  function bearLegal(st, pl, p, d) {
+    var q;
+    if (pl === "w") {
+      if (p - d === 0) return true;
+      if (p - d < 0) {
+        for (q = p + 1; q <= 6; q++) if (st.pts[q] > 0) return false;
+        return true;
+      }
+      return false;
+    }
+    if (p + d === 25) return true;
+    if (p + d > 25) {
+      for (q = 19; q < p; q++) if (st.pts[q] < 0) return false;
+      return true;
+    }
+    return false;
+  }
+
+  function movesFor(st, pl, d) {
+    var out = [], sign = mineSign(pl), p, dest;
+    if (st.bar[pl] > 0) {
+      var entry = pl === "w" ? 25 - d : d;
+      if (canLand(st, pl, entry)) out.push({ from: "bar", to: entry, die: d });
+      return out;
+    }
+    var bear = canBearOff(st, pl);
+    for (p = 1; p <= 24; p++) {
+      if (st.pts[p] * sign <= 0) continue;
+      dest = pl === "w" ? p - d : p + d;
+      if (dest >= 1 && dest <= 24) {
+        if (canLand(st, pl, dest)) out.push({ from: p, to: dest, die: d });
+      } else if (bear && bearLegal(st, pl, p, d)) {
+        out.push({ from: p, to: "off", die: d });
+      }
+    }
+    return out;
+  }
+
+  function applyMove(st, pl, mv) {
+    var sign = mineSign(pl), opp = other(pl);
+    if (mv.from === "bar") st.bar[pl]--;
+    else st.pts[mv.from] -= sign;
+    if (mv.to === "off") { st.off[pl]++; return; }
+    if (st.pts[mv.to] === -sign) { st.pts[mv.to] = 0; st.bar[opp]++; }
+    st.pts[mv.to] += sign;
+  }
+
+  function anyMove(st, pl) {
+    for (var i = 0; i < st.dice.length; i++) if (movesFor(st, pl, st.dice[i]).length) return true;
+    return false;
+  }
+
+  function boardSig(st) {
+    var s = st.bar.w + ":" + st.bar.b + ":" + st.off.w + ":" + st.off.b + "|";
+    for (var p = 1; p <= 24; p++) s += st.pts[p] + ",";
+    return s;
+  }
+
+  /* every distinct position reachable with the remaining dice, keeping the longest plays */
+  function sequences(st, pl) {
+    var results = [], seen = {}, nodes = 0;
+    function rec(cur, dice, moves) {
+      if (nodes++ > 24000) { results.push({ st: cur, moves: moves }); return; }
+      var key = boardSig(cur) + "#" + dice.slice().sort().join("");
+      if (seen[key]) return;
+      seen[key] = 1;
+      var used = {}, any = false;
+      for (var i = 0; i < dice.length; i++) {
+        if (used[dice[i]]) continue;
+        used[dice[i]] = 1;
+        var list = movesFor(cur, pl, dice[i]);
+        for (var j = 0; j < list.length; j++) {
+          any = true;
+          var ns = clone(cur);
+          applyMove(ns, pl, list[j]);
+          var nd = dice.slice(0, i).concat(dice.slice(i + 1));
+          rec(ns, nd, moves.concat([list[j]]));
+        }
+      }
+      if (!any) results.push({ st: cur, moves: moves });
+    }
+    rec(clone(st), st.dice.slice(), []);
+    var max = 0;
+    for (var k = 0; k < results.length; k++) if (results[k].moves.length > max) max = results[k].moves.length;
+    var best = results.filter(function (r) { return r.moves.length === max; });
+    if (max === 1 && st.dice.length === 2 && st.dice[0] !== st.dice[1]) {
+      var hi = Math.max(st.dice[0], st.dice[1]);
+      var withHi = best.filter(function (r) { return r.moves[0].die === hi; });
+      if (withHi.length) best = withHi;
+    }
+    return best;
+  }
+
+  function bestPlay(st, pl) {
+    var opts = sequences(st, pl);
+    if (!opts.length) return null;
+    var best = null;
+    for (var i = 0; i < opts.length; i++) {
+      var sc = evaluate(opts[i].st, pl) + Math.random() * 1.4;
+      if (!best || sc > best.sc) best = { sc: sc, moves: opts[i].moves, st: opts[i].st };
+    }
+    return best;
+  }
+
+  /* ---------------- evaluation ---------------- */
+  function pipCount(st, pl) {
+    var s = 0, sign = mineSign(pl);
+    for (var p = 1; p <= 24; p++) {
+      var c = st.pts[p] * sign;
+      if (c > 0) s += c * (pl === "w" ? p : 25 - p);
+    }
+    return s + st.bar[pl] * 25;
+  }
+
+  function hitters(st, pl, p) {
+    /* how many checkers of pl can hit a blot on point p with one die */
+    var n = 0, sign = mineSign(pl);
+    for (var q = 1; q <= 24; q++) {
+      if (st.pts[q] * sign <= 0) continue;
+      var d = pl === "w" ? q - p : p - q;
+      if (d >= 1 && d <= 6) n++;
+    }
+    if (st.bar[pl] > 0) n += 0.5;
+    return n;
+  }
+
+  function evaluate(st, pl) {
+    var sign = mineSign(pl), opp = other(pl), s = 0, p, c, i;
+    s -= pipCount(st, pl) * 1.2;
+    s += st.off[pl] * 20;
+    s += st.bar[opp] * 22;
+    s -= st.bar[pl] * 6;
+
+    var homeLo = pl === "w" ? 1 : 19, homeHi = pl === "w" ? 6 : 24;
+    var made = 0, prevMade = false;
+    for (p = 1; p <= 24; p++) {
+      c = st.pts[p] * sign;
+      if (c > 0) {
+        var home = (p >= homeLo && p <= homeHi);
+        if (c === 1) {
+          var h = hitters(st, opp, p);
+          if (h > 0) {
+            var risk = h * (home ? 4.2 : 6.4);
+            if (p <= 6 || p >= 19) risk *= 0.85;
+            s -= risk;
+          } else s += 1.4;
+        } else {
+          made++;
+          s += 5 + (home ? 5 : 0);
+          if (c === 2) s += 1.2;
+          if (c > 5) s -= (c - 5) * 4.5;
+          if (pl === "w" && p === 5) s += 7;
+          if (pl === "b" && p === 20) s += 7;
+          if (pl === "w" && p === 4) s += 3;
+          if (pl === "b" && p === 21) s += 3;
+          if (prevMade) s += 4;
+          prevMade = true;
+          continue;
+        }
+        /* opponent home board liability */
+        if (pl === "w" && p >= 19) s -= 1.6;
+        if (pl === "b" && p <= 6) s -= 1.6;
+      } else {
+        prevMade = false;
+      }
+    }
+    /* opponent entry pressure when we hold their home board */
+    if (st.bar[opp] > 0) {
+      var closed = 0;
+      for (p = homeLo; p <= homeHi; p++) if (st.pts[p] * sign >= 2) closed++;
+      s += closed * 3.2;
+    }
+    /* race: when clearly ahead, blots matter less, made points less */
+    var myPip = pipCount(st, pl), opPip = pipCount(st, opp);
+    if (myPip < opPip - 30) {
+      s += st.off[pl] * 8;
+      s += (opPip - myPip) * 0.35;
+    }
+    return s;
+  }
+
+  /* ---------------- turn flow ---------------- */
+  function setMsg(m) { if (!S) return; S.msg = m; var el = $("bMsg"); if (el) el.textContent = m; }
+
+  function save() {
+    if (!S) return;
+    T.state.bg.saved = S.phase === "over" ? null : S;
+    T.save();
+  }
+
+  function newGame(keep) {
+    clearTimers();
+    sel = null;
+    S = blankState(keep ? { scoreMe: S.scoreMe, scoreAi: S.scoreAi } : null);
+    S.phase = "roll";
+    save();
+    render();
+    setMsg("دورك، ارمي الزهر.");
+  }
+
+  function rollDice(pl) {
+    var d1 = 1 + Math.floor(Math.random() * 6);
+    var d2 = 1 + Math.floor(Math.random() * 6);
+    S.rolled = [d1, d2];
+    S.dice = d1 === d2 ? [d1, d1, d1, d1] : [d1, d2];
+    S.phase = "move";
+    sel = null;
+    T.sfx("dice");
+    render();
+    if (!anyMove(S, pl)) {
+      setMsg(pl === "w" ? "الزهر ده مفيش بيه حركة، الدور بيروح للكمبيوتر." : "الكمبيوتر مفيش عنده حركة.");
+      later(function () { endTurn(); }, 1200);
+      return false;
+    }
+    return true;
+  }
+
+  function endTurn() {
+    clearTimers();
+    if (!S || S.phase === "over") return;
+    sel = null;
+    S.dice = [];
+    S.rolled = null;
+    S.phase = "roll";
+    S.turn = other(S.turn);
+    save();
+    render();
+    if (S.turn === "w") setMsg("دورك، ارمي الزهر.");
+    else { setMsg("الكمبيوتر بيلعب…"); later(aiTurn, 620); }
+  }
+
+  function humanRoll() {
+    if (!S || S.turn !== "w" || S.phase !== "roll") return;
+    T.sfx("tap");
+    rollDice("w");
+    render();
+  }
+
+  function doMove(mv) {
+    S.history = S.history || [];
+    S.history.push({ st: clone(S), sel: sel });
+    applyMove(S, S.turn, mv);
+    var i = S.dice.indexOf(mv.die);
+    if (i >= 0) S.dice.splice(i, 1);
+    S.lastTo = mv.to;
+    S.moves++;
+    T.sfx(mv.to === "off" ? "good" : (mv.hit ? "hit" : "place"));
+    sel = null;
+    if (S.off[S.turn] >= 15) { finish(); return; }
+    if (!anyMove(S, S.turn)) {
+      save(); render();
+      setMsg(S.turn === "w" ? "مفيش حركة بالزهر اللي فاضل." : "الكمبيوتر خلّص حركته.");
+      later(endTurn, 900);
+      return;
+    }
+    save(); render();
+  }
+
+  function humanTapPoint(p) {
+    if (!S || S.turn !== "w" || S.phase !== "move") return;
+    var sign = mineSign("w");
+    if (sel === null) {
+      if (S.pts[p] * sign > 0) { sel = { from: p }; T.sfx("tick"); render(); }
+      return;
+    }
+    if (sel.from === p) { sel = null; T.sfx("tap"); render(); return; }
+    var mv = pickMove(sel.from, p);
+    if (mv) { doMove(mv); return; }
+    if (S.pts[p] * sign > 0) { sel = { from: p }; T.sfx("tick"); render(); return; }
+    T.sfx("bad");
+  }
+
+  function pickMove(from, to) {
+    var best = null;
+    for (var i = 0; i < S.dice.length; i++) {
+      var list = movesFor(S, "w", S.dice[i]);
+      for (var j = 0; j < list.length; j++) {
+        if (list[j].from === from && list[j].to === to) {
+          var cand = list[j];
+          var trial = clone(S);
+          applyMove(trial, "w", cand);
+          var rest = S.dice.slice(0, i).concat(S.dice.slice(i + 1));
+          trial.dice = rest;
+          var ok = !anyMove(trial, "w");
+          if (!best) best = { mv: cand, ok: ok };
+          else if (ok && !best.ok) best = { mv: cand, ok: ok };
+          else if (ok === best.ok && cand.die > best.mv.die) best = { mv: cand, ok: ok };
+        }
+      }
+    }
+    return best ? best.mv : null;
+  }
+
+  function humanBar() {
+    if (!S || S.turn !== "w" || S.phase !== "move") return;
+    if (S.bar.w <= 0) return;
+    sel = { from: "bar" };
+    T.sfx("tick");
+    render();
+  }
+
+  function humanOff() {
+    if (!S || S.turn !== "w" || S.phase !== "move" || !sel) return;
+    var mv = pickMove(sel.from, "off");
+    if (mv) doMove(mv);
+    else T.sfx("bad");
+  }
+
+  function undo() {
+    if (!S || S.turn !== "w" || S.phase !== "move" || !S.history || !S.history.length) {
+      T.toast("مفيش حركة ترجعها");
+      return;
+    }
+    var h = S.history.pop();
+    var diceLeft = S.dice;
+    S = h.st;
+    S.history = S.history || [];
+    S.dice = diceLeft;
+    sel = null;
+    T.sfx("tap");
+    save(); render();
+    setMsg("رجّعت الحركة.");
+  }
+
+  function finish() {
+    clearTimers();
+    var winner = S.off.w >= 15 ? "w" : "b";
+    var loser = other(winner);
+    var kind = 1, label = "لعبة عادية";
+    if (S.off[loser] === 0) {
+      kind = 2; label = "جيم";
+      for (var p = 1; p <= 24; p++) {
+        var c = S.pts[p] * mineSign(loser);
+        if (c > 0 && inHome(winner, p)) { kind = 3; label = "باك جيم"; break; }
+      }
+      if (S.bar[loser] > 0) { kind = 3; label = "باك جيم"; }
+    }
+    S.phase = "over";
+    if (winner === "w") S.scoreMe += kind; else S.scoreAi += kind;
+
+    var rec = T.state.bg;
+    if (winner === "w") rec.won++; else rec.lost++;
+    if (kind > 1) rec.gammons++;
+    T.state.bg.saved = null;
+
+    var matchOver = S.scoreMe >= TARGET || S.scoreAi >= TARGET;
+    if (matchOver && winner === "w") rec.matchWon = (rec.matchWon || 0) + 1;
+    if (matchOver && winner === "b") rec.matchLost = (rec.matchLost || 0) + 1;
+    T.save();
+    T.renderMenu();
+    render();
+
+    T.sfx(winner === "w" ? "win" : "lose");
+    var stats = [
+      { k: "نقطك", v: num(S.scoreMe) },
+      { k: "الكمبيوتر", v: num(S.scoreAi) }
+    ];
+    var sub = label + (kind > 1 ? " (" + num(kind) + " نقط)" : "") + " · النتيجة " + num(S.scoreMe) + " - " + num(S.scoreAi) + ".";
+    if (matchOver) {
+      T.overlay({
+        title: winner === "w" ? "كسبت الماتش" : "الكمبيوتر كسب الماتش",
+        sub: sub,
+        stats: stats,
+        actions: [
+          { label: "ماتش جديد", cls: "btn-primary", fn: function () { newGame(false); } },
+          { label: "الطاولة", cls: "btn-ghost", fn: T.goMenu }
+        ]
+      });
+    } else {
+      T.overlay({
+        title: winner === "w" ? "كسبت اللعبة" : "الكمبيوتر كسب اللعبة",
+        sub: sub,
+        stats: stats,
+        actions: [
+          { label: "اللعبة اللي بعدها", cls: "btn-primary", fn: function () { newGame(true); } },
+          { label: "الطاولة", cls: "btn-ghost", fn: T.goMenu }
+        ]
+      });
+    }
+  }
+
+  /* ---------------- computer ---------------- */
+  function aiTurn() {
+    if (!S || S.turn !== "b" || S.phase === "over") return;
+    if (S.phase === "roll") {
+      if (!rollDice("b")) return;
+    }
+    var play = bestPlay(S, "b");
+    if (!play || !play.moves.length) { later(endTurn, 800); return; }
+    stepAi(play.moves, 0);
+  }
+
+  function stepAi(moves, i) {
+    if (!S || S.phase === "over") return;
+    if (i >= moves.length) { later(endTurn, 620); return; }
+    doMove(moves[i]);
+    if (S.phase === "over") return;
+    later(function () { stepAi(moves, i + 1); }, 430);
+  }
+
+  /* ---------------- rendering ---------------- */
+  function checkerEl(pl, n) {
+    var d = document.createElement("span");
+    d.className = "bg-ck " + (pl === "w" ? "is-w" : "is-b");
+    if (n && n > 1) {
+      var s = document.createElement("span");
+      s.className = "bg-ck-n";
+      s.textContent = num(n);
+      d.appendChild(s);
+    }
+    return d;
+  }
+
+  function render() {
+    if (!S) return;
+    $("bScoreMe").textContent = num(S.scoreMe);
+    $("bScoreAi").textContent = num(S.scoreAi);
+    $("bPipMe").textContent = num(pipCount(S, "w"));
+    $("bPipAi").textContent = num(pipCount(S, "b"));
+
+    var board = $("bBoard");
+    var canAct = S.turn === "w" && S.phase === "move";
+    var dests = {};
+    if (canAct && sel) {
+      for (var i = 0; i < S.dice.length; i++) {
+        var list = movesFor(S, "w", S.dice[i]);
+        for (var j = 0; j < list.length; j++) {
+          if (list[j].from === sel.from) dests[list[j].to] = true;
+        }
+      }
+    }
+    var srcs = {};
+    if (canAct && !sel) {
+      for (var k = 0; k < S.dice.length; k++) {
+        var l2 = movesFor(S, "w", S.dice[k]);
+        for (var m = 0; m < l2.length; m++) srcs[l2[m].from] = true;
+      }
+    }
+
+    board.innerHTML = "";
+
+    POINTS.forEach(function (spec) {
+      var p = spec.p;
+      var cell = document.createElement("div");
+      cell.className = "bg-pt " + (spec.col % 2 ? "is-a" : "is-b") + (spec.row === 1 ? " is-top" : " is-bot");
+      cell.style.gridRow = String(spec.row);
+      cell.style.gridColumn = String(spec.col);
+      cell.setAttribute("data-p", String(p));
+
+      var tri = document.createElement("span");
+      tri.className = "bg-tri";
+      cell.appendChild(tri);
+
+      var stack = document.createElement("div");
+      stack.className = "bg-stack";
+      var c = S.pts[p];
+      var count = Math.abs(c);
+      var owner = c > 0 ? "w" : c < 0 ? "b" : null;
+      for (var n = 0; n < count; n++) stack.appendChild(checkerEl(owner, n === count - 1 ? count : 0));
+      cell.appendChild(stack);
+
+      if (dests[p]) cell.classList.add("is-dest");
+      if (dests[p] === true && S.pts[p] * mineSign("w") === -1) cell.classList.add("is-hit");
+      if (srcs[p]) cell.classList.add("is-src");
+      if (sel && sel.from === p) cell.classList.add("is-sel");
+      if (S.lastTo === p) cell.classList.add("is-last");
+      board.appendChild(cell);
+    });
+
+    /* bar */
+    var bar = document.createElement("div");
+    bar.className = "bg-bar";
+    ["b", "w"].forEach(function (pl) {
+      var cell = document.createElement("div");
+      cell.className = "bg-barcell bg-barcell--" + pl;
+      cell.setAttribute("data-zone", "bar");
+      cell.setAttribute("data-owner", pl);
+      if (pl === "w" && sel && sel.from === "bar") cell.classList.add("is-sel");
+      if (pl === "w" && srcs["bar"]) cell.classList.add("is-src");
+      if (pl === "w" && dests["bar"]) cell.classList.add("is-dest");
+      var stack = document.createElement("div");
+      stack.className = "bg-stack";
+      var cnt = S.bar[pl];
+      for (var n = 0; n < cnt; n++) stack.appendChild(checkerEl(pl, n === cnt - 1 ? cnt : 0));
+      cell.appendChild(stack);
+      bar.appendChild(cell);
+    });
+    board.appendChild(bar);
+
+    /* trays */
+    ["b", "w"].forEach(function (pl) {
+      var cell = document.createElement("div");
+      cell.className = "bg-tray bg-tray--" + pl;
+      cell.setAttribute("data-zone", "off");
+      cell.setAttribute("data-owner", pl);
+      if (pl === "w" && dests["off"]) cell.classList.add("is-dest");
+      var inner = document.createElement("span");
+      inner.className = "bg-tray-n";
+      inner.textContent = num(S.off[pl]);
+      cell.appendChild(inner);
+      board.appendChild(cell);
+    });
+
+    renderDice();
+    sizeBoard();
+
+    $("bRoll").disabled = !(S.turn === "w" && S.phase === "roll");
+    $("bUndo").disabled = !(S.turn === "w" && S.phase === "move" && S.history && S.history.length);
+    $("bMsg").textContent = S.msg || "";
+  }
+
+  function sizeBoard() {
+    var b = $("bBoard");
+    if (!b) return;
+    var cell = b.querySelector(".bg-pt");
+    if (!cell) return;
+    var w = cell.getBoundingClientRect().width;
+    if (w > 0) b.style.setProperty("--ck", Math.max(11, Math.round(w * 0.84)) + "px");
+    var barCell = b.querySelector(".bg-barcell");
+    if (barCell) {
+      var bw = barCell.getBoundingClientRect().width;
+      if (bw > 0) b.style.setProperty("--ckbar", Math.max(9, Math.round(bw * 0.8)) + "px");
+    }
+  }
+
+  function dieEl(v, dim) {
+    var d = document.createElement("span");
+    d.className = "bg-die" + (dim ? " is-used" : "") + (v ? "" : " is-idle");
+    for (var i = 0; i < 9; i++) {
+      var c = document.createElement("i");
+      if (v && [[4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]][v - 1].indexOf(i) >= 0) c.className = "on";
+      d.appendChild(c);
+    }
+    return d;
+  }
+
+  function renderDice() {
+    var box = $("bDice");
+    box.innerHTML = "";
+    if (S.phase === "roll") {
+      box.appendChild(dieEl(0, true));
+      box.appendChild(dieEl(0, true));
+      return;
+    }
+    var shown = S.rolled ? S.rolled.slice() : [];
+    var remaining = S.dice.slice();
+    shown.forEach(function (v) {
+      var idx = remaining.indexOf(v);
+      if (idx >= 0) { remaining.splice(idx, 1); box.appendChild(dieEl(v, false)); }
+      else box.appendChild(dieEl(v, true));
+    });
+    if (S.rolled && S.rolled[0] === S.rolled[1]) {
+      /* doubles: show the extra two moves */
+      for (var i = 0; i < remaining.length; i++) box.appendChild(dieEl(remaining[i], false));
+    }
+    if (S.rolled && S.rolled[0] === S.rolled[1]) {
+      var tag = document.createElement("span");
+      tag.className = "bg-dice-tag";
+      tag.textContent = "×٤";
+      box.appendChild(tag);
+    }
+  }
+
+  /* ---------------- wiring ---------------- */
+  function wire() {
+    var board = $("bBoard");
+    board.addEventListener("click", function (e) {
+      var el = e.target.closest ? e.target.closest("[data-p],[data-zone]") : null;
+      if (!el) return;
+      if (el.getAttribute("data-zone") === "bar") {
+        if (el.getAttribute("data-owner") === "w") humanBar();
+        return;
+      }
+      if (el.getAttribute("data-zone") === "off") {
+        if (el.getAttribute("data-owner") === "w") humanOff();
+        return;
+      }
+      humanTapPoint(+el.getAttribute("data-p"));
+    });
+
+    $("bRoll").addEventListener("click", humanRoll);
+    $("bDice").addEventListener("click", humanRoll);
+    window.addEventListener("resize", function () { if (S) sizeBoard(); });
+    window.addEventListener("orientationchange", function () { setTimeout(sizeBoard, 260); });
+    $("bUndo").addEventListener("click", undo);
+    $("bMenu").addEventListener("click", function () { T.sfx("tap"); T.goMenu(); });
+  }
+
+  function restore() {
+    var saved = T.state.bg.saved;
+    if (!saved || !saved.pts || !saved.pts.length) return false;
+    if (saved.phase === "over") return false;
+    S = saved;
+    S.history = [];
+    if (!S.msg) S.msg = S.turn === "w" ? "دورك." : "الكمبيوتر بيلعب…";
+    sel = null;
+    render();
+    if (S.turn === "b") later(aiTurn, 800);
+    return true;
+  }
+
+  T.register("bg", {
+    open: function () {
+      if (!wired) { wire(); wired = true; }
+      clearTimers();
+      if (!restore()) {
+        S = blankState(null);
+        save();
+        render();
+        setMsg("دورك، ارمي الزهر.");
+      }
+    },
+    pause: function () { clearTimers(); if (S && S.phase !== "over") save(); }
+  });
+})();

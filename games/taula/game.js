@@ -1,0 +1,312 @@
+/* طاولة (TAULA) — shell: store, numerals, sound, overlays, routing. */
+window.TAULA = (function () {
+  "use strict";
+
+  var B = window.TAULA_BRAND;
+  var STORE_KEY = "taula.v1";
+  var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+
+  var mods = {};
+  var current = "menu";
+  var state = null;
+
+  function num(n) {
+    return String(n).replace(/\d/g, function (d) { return AR[+d]; });
+  }
+
+  function $(id) { return document.getElementById(id); }
+
+  /* ---------------- store ---------------- */
+  function blank() {
+    return {
+      v: 1,
+      muted: false,
+      dom: { won: 0, lost: 0, best: 0, saved: null },
+      bg: { won: 0, lost: 0, gammons: 0, saved: null }
+    };
+  }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return blank();
+      var o = JSON.parse(raw);
+      var base = blank();
+      if (!o || typeof o !== "object") return base;
+      base.muted = !!o.muted;
+      if (o.dom && typeof o.dom === "object") {
+        base.dom.won = +o.dom.won || 0;
+        base.dom.lost = +o.dom.lost || 0;
+        base.dom.best = +o.dom.best || 0;
+        base.dom.saved = o.dom.saved || null;
+      }
+      if (o.bg && typeof o.bg === "object") {
+        base.bg.won = +o.bg.won || 0;
+        base.bg.lost = +o.bg.lost || 0;
+        base.bg.gammons = +o.bg.gammons || 0;
+        base.bg.saved = o.bg.saved || null;
+      }
+      return base;
+    } catch (e) { return blank(); }
+  }
+
+  function persist() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  /* ---------------- sound ---------------- */
+  var ac = null;
+  function audio() {
+    if (state && state.muted) return null;
+    if (!ac) {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return null;
+      try { ac = new C(); } catch (e) { return null; }
+    }
+    if (ac.state === "suspended") { try { ac.resume(); } catch (e) {} }
+    return ac;
+  }
+
+  function beep(type, freq, dur, vol, slide) {
+    var c = audio();
+    if (!c) return;
+    try {
+      var o = c.createOscillator(), g = c.createGain(), t = c.currentTime;
+      o.type = type || "sine";
+      o.frequency.setValueAtTime(freq, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, slide), t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol || 0.06, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+    } catch (e) {}
+  }
+
+  function sfx(name) {
+    if (state && state.muted) return;
+    if (name === "tap") beep("triangle", 520, 0.06, 0.045);
+    else if (name === "place") { beep("square", 320, 0.07, 0.035, 240); }
+    else if (name === "tick") { beep("triangle", 720, 0.05, 0.035); }
+    else if (name === "dice") { beep("square", 240, 0.05, 0.03, 170); setTimeout(function () { beep("square", 300, 0.05, 0.028, 200); }, 70); }
+    else if (name === "bad") { beep("sawtooth", 190, 0.14, 0.035, 120); }
+    else if (name === "hit") { beep("square", 200, 0.13, 0.05, 90); }
+    else if (name === "good") { beep("triangle", 560, 0.1, 0.05); setTimeout(function () { beep("triangle", 760, 0.14, 0.05); }, 90); }
+    else if (name === "win") {
+      beep("triangle", 523, 0.13, 0.06); setTimeout(function () { beep("triangle", 659, 0.13, 0.06); }, 110);
+      setTimeout(function () { beep("triangle", 784, 0.2, 0.06); }, 220);
+    } else if (name === "lose") {
+      beep("sine", 330, 0.18, 0.05); setTimeout(function () { beep("sine", 247, 0.26, 0.05); }, 150);
+    }
+  }
+
+  /* ---------------- toast ---------------- */
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $("toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add("is-in");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("is-in"); }, 1900);
+  }
+
+  /* ---------------- overlay ---------------- */
+  function overlay(opt) {
+    var ov = $("overlay"), body = $("ovBody"), x = $("ovClose");
+    var html = "";
+    if (opt.title) html += '<h2 class="ov-title" id="ovTitle">' + opt.title + "</h2>";
+    if (opt.sub) html += '<p class="ov-sub">' + opt.sub + "</p>";
+    if (opt.html) html += '<div class="ov-html">' + opt.html + "</div>";
+    if (opt.stats && opt.stats.length) {
+      html += '<div class="ov-stats">';
+      opt.stats.forEach(function (s) {
+        html += '<div class="ov-stat"><b>' + s.v + "</b><span>" + s.k + "</span></div>";
+      });
+      html += "</div>";
+    }
+    if (opt.actions && opt.actions.length) {
+      html += '<div class="ov-actions">';
+      opt.actions.forEach(function (a, i) {
+        html += '<button class="btn ' + (a.cls || "btn-ghost") + '" data-i="' + i + '" type="button">' + a.label + "</button>";
+      });
+      html += "</div>";
+    }
+    body.innerHTML = html;
+    if (opt.actions) {
+      body.querySelectorAll(".ov-actions .btn").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var a = opt.actions[+b.getAttribute("data-i")];
+          if (a.keep) { sfx("tap"); a.fn && a.fn(); }
+          else { closeOverlay(); sfx("tap"); a.fn && a.fn(); }
+        });
+      });
+    }
+    x.hidden = opt.closable === false;
+    x.onclick = closeOverlay;
+    ov.hidden = false;
+    requestAnimationFrame(function () { ov.classList.add("is-in"); });
+  }
+
+  function closeOverlay() {
+    var ov = $("overlay");
+    if (!ov || ov.hidden) return;
+    ov.classList.remove("is-in");
+    setTimeout(function () { ov.hidden = true; }, 180);
+  }
+
+  function overlayOpen() { var ov = $("overlay"); return !!ov && !ov.hidden; }
+
+  /* ---------------- routing ---------------- */
+  function show(name) {
+    ["menuScreen", "domScreen", "bgScreen"].forEach(function (id) {
+      var el = $(id);
+      if (el) el.hidden = true;
+    });
+    var map = { menu: "menuScreen", dom: "domScreen", bg: "bgScreen" };
+    var target = $(map[name]);
+    if (target) target.hidden = false;
+    current = name;
+    document.body.setAttribute("data-screen", name);
+    window.scrollTo(0, 0);
+  }
+
+  function openGame(key) {
+    var m = mods[key];
+    if (!m) return;
+    closeOverlay();
+    show(key);
+    m.open();
+  }
+
+  function register(key, mod) { mods[key] = mod; }
+
+  function goMenu() {
+    closeOverlay();
+    ["dom", "bg"].forEach(function (k) { if (mods[k] && mods[k].pause) mods[k].pause(); });
+    show("menu");
+    renderMenu();
+  }
+
+  /* ---------------- menu ---------------- */
+  function recText(rec, withGammon) {
+    var s = "فوز " + num(rec.won) + " · خسارة " + num(rec.lost);
+    if (withGammon && rec.gammons) s += " · جيم " + num(rec.gammons);
+    return s;
+  }
+
+  function renderMenu() {
+    $("recDom").textContent = recText(state.dom, false);
+    $("recBg").textContent = recText(state.bg, true);
+    var r1 = $("resDom"), r2 = $("resBg");
+    var d = state.dom.saved, b = state.bg.saved;
+    if (d && d.phase !== "matchOver") {
+      r1.hidden = false;
+      r1.textContent = "فيه جولة ناقصة · " + num(d.scoreMe) + " - " + num(d.scoreAi) + " · كمّل";
+    } else { r1.hidden = true; }
+    if (b && b.phase !== "over") {
+      r2.hidden = false;
+      r2.textContent = "فيه لعبة ناقصة · " + num(b.scoreMe) + " - " + num(b.scoreAi) + " · كمّل";
+    } else { r2.hidden = true; }
+  }
+
+  /* ---------------- help ---------------- */
+  var HELP = {
+    menu: {
+      title: "طاولة",
+      sub: "لعبتين على نفس الصفحة، والكمبيوتر هو الخصم في الاتنين. اختار اللي تحبه، وكل لعبة بتحفظ حالتها لوحدها: تقفل الصفحة وترجع تكمل من نفس المكان.",
+      html:
+        '<ul class="ov-list">' +
+        "<li><b>دومينو</b> — قواعد مصرية: ٢٨ حجر، ٧ في إيدك، أعلى دوبل يبدأ، والماتش لـ ١٠١.</li>" +
+        "<li><b>طاولة زهر</b> — ١٥ حجر لكل واحد، أكل ورجوع من البار وطلوع من البيت، والجيم بيساوي نقطتين.</li>" +
+        "</ul>" +
+        '<p class="ov-note">الكمبيوتر بيلعب بقواعد اللعبة كاملة، مش بيساعد نفسه ولا بيغش.</p>'
+    },
+    dom: {
+      title: "قواعد الدومينو",
+      sub: "زي اللي بتتلعب في القهوة، بس بالكمبيوتر.",
+      html:
+        '<ul class="ov-list">' +
+        "<li>٢٨ حجر (دوبل ستة). كل واحد بياخد ٧ أحجار، ومفيش سحب من النص.</li>" +
+        "<li>اللي معاه أعلى دوبل بيبدأ وبيحط الدوبل في النص. لو مفيش دوبل عند حد، اللي معاه أعلى حجر يبدأ بيه.</li>" +
+        "<li>بعد كده كل واحد بيحط حجر على طرف من الأطراف، بشرط إن الرقم يطابق. الدوبل بتتحط عادي زي أي حجر.</li>" +
+        "<li>لو مفيش حجر راكب، بتعمل <b>باص</b> والدور بيروح للخصم.</li>" +
+        "<li>اللي يخلص أحجاره الأول يكسب الجولة وياخد مجموع نقط اللي فضلت في إيد الخصم.</li>" +
+        "<li>لو الجولة اتقفلت (الاتنين باص)، اللي نقطه أقل يكسب الجولة وياخد نقط الخصم.</li>" +
+        "<li>أول واحد يوصل <b>١٠١</b> نقطة يكسب الماتش.</li>" +
+        "</ul>"
+    },
+    bg: {
+      title: "قواعد طاولة الزهر",
+      sub: "القواعد الكاملة: حركة، أكل، رجوع من البار، وطلوع.",
+      html:
+        '<ul class="ov-list">' +
+        "<li>كل واحد ١٥ حجر. إنت بتحرك من فوق لتحت في اتجاه بيتك (الربع اليمين تحت)، والكمبيوتر بيمشي في الاتجاه المعاكس.</li>" +
+        "<li>الزهر بيرمي رقمين. الدوبل (٦-٦ مثلاً) بتديك الحركة ٤ مرات.</li>" +
+        "<li>لازم تلعب الرقمين لو ينفع. لو ينفع واحد بس، لازم تلعب الأكبر.</li>" +
+        "<li>نقطة فيها حجرين للخصم مسدودة. لو فيها حجر واحد وانت دخلت عليها، الحجر بيتأكل ويروح البار.</li>" +
+        "<li>اللي عنده حجر في البار لازم يرجع الأول في بيت الخصم، وبعد كده يكمل عادي.</li>" +
+        "<li>الطلوع بس لما الـ ١٥ حجر كلهم يبقوا في بيتك. لو الرقم أكبر من أبعد حجر عندك، بتطلع من أبعد حجر.</li>" +
+        "<li>أول واحد يطلّع كل أحجاره يكسب. لو الخصم مطلّعش ولا حجر = <b>جيم</b> بنقطتين، ولو لسه في البار أو في بيتك = <b>باك جيم</b> بـ ٣ نقط.</li>" +
+        "<li>الماتش لـ <b>٥</b> نقط.</li>" +
+        "</ul>" +
+        '<p class="ov-note">دوس على حجر عندك، والنقط اللي ينفع تروحها بتنوّر. دوس على «رجّع» لو عايز تلغي حركة في دورك.</p>'
+    }
+  };
+
+  function help() {
+    var k = current;
+    if (overlayOpen()) { closeOverlay(); return; }
+    overlay(HELP[k] || HELP.menu);
+  }
+
+  /* ---------------- sound toggle ---------------- */
+  function applySound() {
+    document.body.classList.toggle("is-muted", !!state.muted);
+    var b = $("soundBtn");
+    if (b) b.setAttribute("aria-pressed", state.muted ? "false" : "true");
+  }
+
+  /* ---------------- boot ---------------- */
+  function boot() {
+    state = load();
+
+    var lg = $("brandLogo");
+    if (lg) lg.innerHTML = B.logo;
+    var ml = $("menuLogo");
+    if (ml) ml.innerHTML = B.logo;
+
+    $("soundBtn").addEventListener("click", function () {
+      state.muted = !state.muted;
+      persist();
+      applySound();
+      if (!state.muted) sfx("tap");
+      toast(state.muted ? "الصوت مقفول" : "الصوت شغال");
+    });
+
+    $("helpBtn").addEventListener("click", help);
+    $("cardDom").addEventListener("click", function () { sfx("tap"); openGame("dom"); });
+    $("cardBg").addEventListener("click", function () { sfx("tap"); openGame("bg"); });
+
+    var ov = $("overlay");
+    ov.addEventListener("click", function (e) { if (e.target === ov) closeOverlay(); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && overlayOpen()) closeOverlay();
+    });
+
+    applySound();
+    renderMenu();
+    show("menu");
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+
+  return {
+    num: num, sfx: sfx, toast: toast, overlay: overlay, closeOverlay: closeOverlay,
+    overlayOpen: overlayOpen, show: show, goMenu: goMenu, renderMenu: renderMenu,
+    register: register, persist: persist,
+    get state() { return state; },
+    save: function () { persist(); }
+  };
+})();
