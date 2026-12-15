@@ -209,8 +209,8 @@
     if (how === "me") { winner = "me"; pts = theirs; note = "خلّصت أحجارك."; }
     else if (how === "ai") { winner = "ai"; pts = mine; note = "الكمبيوتر خلّص أحجاره."; }
     else {
-      if (mine < theirs) { winner = "me"; pts = theirs; note = "الجولة اتقفلت، ونقطك أقل."; }
-      else if (theirs < mine) { winner = "ai"; pts = mine; note = "الجولة اتقفلت، ونقط الكمبيوتر أقل."; }
+      if (mine < theirs) { winner = "me"; pts = theirs; note = "الجولة اتقفلت، ونقط أحجارك أقل."; }
+      else if (theirs < mine) { winner = "ai"; pts = mine; note = "الجولة اتقفلت، ونقط أحجاره أقل."; }
       else { winner = null; pts = 0; note = "الجولة اتقفلت ونقطكم متساوي."; }
     }
     if (winner === "me") S.scoreMe += pts;
