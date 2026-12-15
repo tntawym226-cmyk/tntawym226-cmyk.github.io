@@ -381,6 +381,8 @@
   }
 
   /* ---------------- share ---------------- */
+  var ORD = ["الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة", "السادسة"];
+
   function arNum(n) {
     return String(n).replace(/\d/g, function (d) { return "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669".charAt(+d); });
   }
@@ -442,8 +444,8 @@
     var pct = s.played ? Math.round((s.wins / s.played) * 100) : 0;
     return '<div class="ov-stat"><b>' + arNum(s.played) + '</b><span>لعبت</span></div>' +
            '<div class="ov-stat"><b>' + arNum(pct) + '%</b><span>نسبة الفوز</span></div>' +
-           '<div class="ov-stat"><b>' + arNum(s.streak || 0) + '</b><span>ستريك</span></div>' +
-           '<div class="ov-stat"><b>' + arNum(s.best || 0) + '</b><span>أحسن ستريك</span></div>';
+           '<div class="ov-stat"><b>' + arNum(s.streak || 0) + '</b><span>سلسلة</span></div>' +
+           '<div class="ov-stat"><b>' + arNum(s.best || 0) + '</b><span>أحسن سلسلة</span></div>';
   }
 
   var tick = null;
@@ -461,10 +463,15 @@
   }
 
   function openResult(won) {
-    el.ovTitle.textContent = won ? "أحسنت" : "خسّرتها";
-    el.ovSub.innerHTML = won
-      ? "طلعت في " + arNum(guesses.length) + " من " + arNum(ROWS)
-      : "كلمة اليوم كانت <b>" + answer + "</b>";
+    if (won) {
+      el.ovTitle.textContent = "أحسنت";
+      el.ovSub.innerHTML = guesses.length === 1
+        ? "طلعت من أول محاولة"
+        : "طلعت في المحاولة " + ORD[Math.min(guesses.length, ROWS) - 1];
+    } else {
+      el.ovTitle.textContent = "الكلمة كانت";
+      el.ovSub.innerHTML = "<b>" + answer + "</b>، وبكرة كلمة جديدة";
+    }
     el.ovStats.innerHTML = statsBlock();
     el.ovGrid.innerHTML = marks.map(function (r) {
       return "<div>" + r.map(function (m) {
@@ -494,7 +501,7 @@
     el.ovTitle.textContent = "إحصائياتي";
     var s = data.stats;
     el.ovSub.innerHTML = s.played
-      ? "لعبت " + arNum(s.played) + " مرة، وكسبت " + arNum(s.wins) + "."
+      ? "خلصت " + arNum(s.played) + " كلمة، وكسبت " + arNum(s.wins) + "."
       : "لسه ما خلصتش ولا كلمة. النهاردة فرصتك.";
     el.ovStats.innerHTML = statsBlock();
     el.ovGrid.innerHTML = "";
