@@ -343,6 +343,7 @@
   }
 
   /* ---------- 6) تقسيم الجملة الواحدة لأكتر من قيد ---------- */
+  var REVENUE_W = ['ايراد', 'ايرادات', 'دخل', 'وارد ايراد'];
   var VERBS = ['دفعت', 'اشتريت', 'شريت', 'بعت', 'جبت', 'حصلت', 'استلمت', 'سددت', 'حولت', 'سحبت', 'اخدت', 'خدت', 'صرفت'];
   function splitClauses(text) {
     var t = norm(text);
@@ -416,6 +417,7 @@
     else if (hasAny(clean, KW.draw)) kind = 'draw';
     else if (/^(بعت|بعتنا|بيعنا|بعنا|بيعة)/.test(clean) && hasAny(clean, KW.sale)) kind = 'sale';
     else if (/^(اشتريت|شريت|جبت|اشترينا|شترينا)/.test(clean) && hasAny(clean, KW.purchase)) kind = 'purchase';
+    else if (hasAny(clean, REVENUE_W) && !party) { kind = 'income'; if (!method) method = 'cash'; }
     else if (hasAny(clean, KW.collect)) kind = 'collect';
     else if (hasAny(clean, KW.purchase) && hasAny(clean, KW.sale)) {
       var ip = clean.indexOf(hasAny(clean, KW.purchase)), is2 = clean.indexOf(hasAny(clean, KW.sale));
@@ -544,6 +546,10 @@
       case 'expense':
         dr(p.cat || 'exp_other');
         cr(cashLike);
+        break;
+      case 'income':
+        dr(cashLike);
+        cr('revenue');
         break;
       case 'collect':
         dr(cashLike);
@@ -889,6 +895,162 @@
     return p;
   }
 
+
+  /* ============================================================
+     13) التقارير — كلها بتتحسب من القيود نفسها
+     ============================================================ */
+  function inRange(e, from, to) {
+    if (from && e.date < from) return false;
+    if (to && e.date > to) return false;
+    return true;
+  }
+  function filtered(entries, from, to) {
+    return entries.filter(function (e) { return inRange(e, from, to); });
+  }
+
+  function journal(entries, from, to) {
+    var list = filtered(entries, from, to).slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    var rows = list.map(function (e) {
+      return {
+        date: e.date, memo: e.memo || '', id: e.id,
+        lines: e.lines.map(function (l) { return { name: accName(l.role, l.party), debit: l.debit || 0, credit: l.credit || 0 }; }),
+        total: e.lines.reduce(function (a, l) { return a + (l.debit || 0); }, 0)
+      };
+    });
+    return { title: 'دفتر اليومية', rows: rows, count: rows.length };
+  }
+
+  function ledger(entries, role, from, to, party) {
+    var a = BY_ROLE[role];
+    var rows = [], run = 0;
+    filtered(entries, from, to).slice().sort(function (x, y) { return x.date < y.date ? -1 : 1; }).forEach(function (e) {
+      e.lines.forEach(function (l) {
+        if (l.role !== role) return;
+        if (party && l.party !== party) return;
+        run = round2(run + (l.debit || 0) - (l.credit || 0));
+        rows.push({ date: e.date, memo: e.memo || '', debit: l.debit || 0, credit: l.credit || 0, balance: run });
+      });
+    });
+    return { title: 'أستاذ ' + (a ? a.name : role), rows: rows, count: rows.length, closing: run };
+  }
+
+  function statement(entries, party, from, to) {
+    var rows = [], run = 0;
+    filtered(entries, from, to).slice().sort(function (x, y) { return x.date < y.date ? -1 : 1; }).forEach(function (e) {
+      e.lines.forEach(function (l) {
+        if (!l.party || norm(l.party) !== norm(party)) return;
+        if (l.role !== 'receivable' && l.role !== 'payable') return;
+        var d = l.debit || 0;
+        var c = l.credit || 0;
+        run = round2(run + d - c);
+        rows.push({ date: e.date, memo: e.memo || '', debit: d, credit: c, balance: run });
+      });
+    });
+    return { title: 'كشف حساب ' + party, party: party, rows: rows, count: rows.length, closing: run };
+  }
+
+  function aging(entries, kind) {
+    // تخصيص FIFO: أقدم فاتورة تتقفل الأول
+    var role = kind === 'payable' ? 'payable' : 'receivable';
+    var byParty = {};
+    entries.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).forEach(function (e) {
+      e.lines.forEach(function (l) {
+        if (l.role !== role || !l.party) return;
+        var k = l.party;
+        if (!byParty[k]) byParty[k] = { party: k, open: [], paid: 0 };
+        var due = role === 'receivable' ? (l.debit || 0) : (l.credit || 0);
+        var pay = role === 'receivable' ? (l.credit || 0) : (l.debit || 0);
+        var box = byParty[k];
+        if (due > 0) box.open.push({ date: e.date, amount: due });
+        if (pay) {
+          var left = pay;
+          while (left > 0 && box.open.length) {
+            var first = box.open[0];
+            var take = Math.min(first.amount, left);
+            first.amount = round2(first.amount - take);
+            left = round2(left - take);
+            if (first.amount <= 0.005) box.open.shift();
+          }
+        }
+      });
+    });
+    var today = new Date().toISOString().slice(0, 10);
+    var rows = [];
+    Object.keys(byParty).forEach(function (k) {
+      var box = byParty[k], b = { p0_30: 0, p31_60: 0, p61_90: 0, p90: 0, total: 0 };
+      box.open.forEach(function (o) {
+        var days = Math.floor((new Date(today) - new Date(o.date)) / 86400000);
+        if (days <= 30) b.p0_30 += o.amount;
+        else if (days <= 60) b.p31_60 += o.amount;
+        else if (days <= 90) b.p61_90 += o.amount;
+        else b.p90 += o.amount;
+        b.total += o.amount;
+      });
+      if (b.total > 0.005) rows.push({ party: k, b0: round2(b.p0_30), b31: round2(b.p31_60), b61: round2(b.p61_90), b90: round2(b.p90), total: round2(b.total) });
+    });
+    rows.sort(function (x, y) { return y.total - x.total; });
+    return { title: kind === 'payable' ? 'أعمار ديون الموردين' : 'أعمار ديون العملاء', rows: rows, count: rows.length };
+  }
+
+  function vatReport(entries, from, to) {
+    var t = accountTotals(filtered(entries, from, to));
+    var out = round2(t[BY_ROLE.vat.code].cr - t[BY_ROLE.vat.code].dr);
+    var inn = round2(t[BY_ROLE.vat_in.code].dr - t[BY_ROLE.vat_in.code].cr);
+    return { title: 'تقرير ضريبة القيمة المضافة', salesVat: out, purchaseVat: inn, net: round2(out - inn) };
+  }
+
+  function byAccountTotals(entries, from, to, type) {
+    var t = accountTotals(filtered(entries, from, to));
+    var rows = [];
+    ACCOUNTS.forEach(function (a) {
+      if (a.type !== type) return;
+      var v = round2(signedBal(t, a.role));
+      if (!v) return;
+      rows.push({ name: a.name, amount: v });
+    });
+    return rows;
+  }
+
+  function movement(entries, role, from, to) {
+    var t = accountTotals(filtered(entries, from, to));
+    var a = BY_ROLE[role];
+    var row = t[a.code] || { dr: 0, cr: 0 };
+    return { title: 'حركة ' + a.name, inn: row.dr, out: row.cr, net: round2(row.dr - row.cr) };
+  }
+
+  /* ---------- 14) مطابقة أي كلام على شجرة الحسابات ---------- */
+  function guessRole(text) {
+    var t = norm(text || '');
+    var clean = dePunct(t);
+    if (!clean) return null;
+    var i, a;
+    for (i = 0; i < ACCOUNTS.length; i++) {
+      a = ACCOUNTS[i];
+      var nm = norm(a.name);
+      if (nm && clean.indexOf(nm) >= 0) return a.role;
+    }
+    var cat = expRole(clean);
+    if (cat) return cat;
+    if (hasAny(clean, ['ايراد', 'ايرادات', 'دخل', 'مبيعات'])) return 'revenue';
+    if (hasAny(clean, ['مشتريات', 'بضاعه'])) return 'purchases';
+    if (hasAny(clean, ['راس مال'])) return 'capital';
+    if (hasAny(clean, ['سلفه', 'قرض', 'تمويل'])) return 'loan';
+    if (hasAny(clean, ['مسحوبات', 'سحب شخصي'])) return 'drawings';
+    if (hasAny(clean, ['عربيه', 'معدات', 'مكنه', 'ماكينه', 'اجهزه', 'اثاث'])) return 'fixed';
+    if (hasAny(clean, ['مخزون', 'جرد'])) return 'inventory';
+    return null;
+  }
+
+  function entryForRole(role, amount, method) {
+    var a = BY_ROLE[role];
+    if (!a || !amount) return [];
+    if (role === 'cash' || role === 'bank') return [];
+    if (role === 'receivable' || role === 'payable') return [];
+    var cashLike = method === 'bank' ? 'bank' : 'cash';
+    if (a.normal === 'debit') return [{ role: role, debit: amount }, { role: cashLike, credit: amount }];
+    return [{ role: cashLike, debit: amount }, { role: role, credit: amount }];
+  }
+
   var api = {
     ACCOUNTS: ACCOUNTS, acc: acc, norm: norm, findAmount: findAmount, parseOne: parseOne, parse: parse,
     splitClauses: splitClauses, proposalText: proposalText, accName: accName, money: money,
@@ -898,7 +1060,10 @@
     understand: understand, understandLocal: understandLocal, resolveAnswer: resolveAnswer,
     setRemoteEngine: setRemoteEngine, extractDate: extractDate, extractParty: extractParty,
     findDiscount: findDiscount, findVat: findVat, setVatRate: setVatRate, getVatRate: getVatRate,
-    cleanParty: cleanParty, addAccount: addAccount, validateEntry: validateEntry, signedBal: signedBal
+    cleanParty: cleanParty, addAccount: addAccount, validateEntry: validateEntry, signedBal: signedBal,
+    journal: journal, ledger: ledger, statement: statement, aging: aging, vatReport: vatReport,
+    byAccountTotals: byAccountTotals, movement: movement, inRange: inRange, filtered: filtered,
+    guessRole: guessRole, entryForRole: entryForRole
   };
   root.DAFTAR = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

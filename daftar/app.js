@@ -54,6 +54,7 @@
   }
 
   function renderMsg(m, i) {
+    if (m.type === 'report') return reportCard(m.report);
     if (m.type === 'card') return renderCard(m, i);
     if (m.type === 'q') return renderQuestion(m, i);
     if (m.type === 'chips') {
@@ -61,7 +62,7 @@
       m.options.forEach(function (o) {
         var b = el('button', 'chip', o.label);
         b.type = 'button';
-        b.onclick = function () { fillInput(o.fill || o.label); };
+        b.onclick = function () { if (o.fill) { submit(o.fill); } else { fillInput(o.label); } };
         box.appendChild(b);
       });
       return box;
@@ -177,8 +178,8 @@
                    { label: 'على الحساب', answer: { method: 'credit' } },
                    { label: 'في البنك', answer: { method: 'bank' } }];
     } else if (kind === 'category') {
-      m.text = 'المصروف ده إيه؟';
-      m.options = CATS.map(function (c) { return { label: c.label, answer: { cat: c.role } }; });
+      m.text = 'المصروف ده إيه؟ اكتبه بكلامك — إيجار، كهربا، مرتبات…';
+      S.awaiting = { field: 'account', partial: partial || {} };
     } else if (kind === 'amount') {
       m.text = 'المبلغ كام؟';
       S.awaiting = { field: 'amount', partial: partial };
@@ -190,6 +191,18 @@
       m.text = 'الحساب «' + partial.name + '» لسه مش في الشجرة — أضيفه تحت ' + (TYPE_LABEL[partial.type] || 'المصروفات') + '؟';
       m.options = [{ label: 'تمام، ضيفه', answer: { addAccount: true } },
                    { label: 'لأ', answer: { addAccount: false } }];
+    } else if (kind === 'report_which') {
+      m.text = 'تقرير إيه؟ اختار من تحت.';
+      m.options = [{ label: 'ميزان المراجعة', fill: 'ميزان المراجعة' },
+                   { label: 'قائمة الدخل', fill: 'قائمة الدخل' },
+                   { label: 'المركز المالي', fill: 'المركز المالي' },
+                   { label: 'أرصدة العملاء', fill: 'أرصدة العملاء' },
+                   { label: 'أرصدة الموردين', fill: 'أرصدة الموردين' },
+                   { label: 'دفتر اليومية', fill: 'دفتر اليومية' },
+                   { label: 'تقرير الضريبة', fill: 'تقرير ضريبة القيمة المضافة' }];
+    } else if (kind === 'account_ask') {
+      m.text = 'لسه محتاج أعرف المبلغ ده اتحرك في إيه. اكتب الحساب بكلامك — إيراد، مشتريات، مرتبات، سلفة…';
+      S.awaiting = { field: 'account', partial: partial || {} };
     } else if (kind === 'paid_big') {
       m.text = 'المدفوع أكتر من إجمالي الفاتورة. إجمالي الفاتورة كام؟';
       S.awaiting = { field: 'amount', partial: partial };
@@ -212,12 +225,8 @@
         m.text = 'محتاج أعرف المبلغ كام. اكتب مثلًا: بعت بـ1200 كاش';
         S.awaiting = { field: 'amount', partial: partial || {} };
       } else {
-        m.text = 'العملية دي إيه؟ اختار من تحت.';
-        m.options = [{ label: 'بيعة', answer: { kind: 'sale' } },
-                     { label: 'شراء بضاعة', answer: { kind: 'purchase' } },
-                     { label: 'مصروف', answer: { kind: 'expense' } },
-                     { label: 'تحصيل من عميل', answer: { kind: 'collect' } },
-                     { label: 'سداد لمورد', answer: { kind: 'settle' } }];
+        m.text = 'المبلغ ده اتحرك في إيه؟ اكتب الحساب بكلامك — إيراد، مشتريات، مرتبات، سلفة…';
+        S.awaiting = { field: 'account', partial: partial || {} };
       }
     }
     push(m);
@@ -287,6 +296,15 @@
     if (!text) return;
     push({ who: 'me', text: text });
 
+    if (!S.awaiting) {
+      var det = detectReport(text);
+      if (det) {
+        var rep = buildReport(det.kind, det.arg, text);
+        if (rep.ask) { ask('report_which', {}); return; }
+        push({ who: 'app', type: 'report', report: rep });
+        return;
+      }
+    }
     if (S.awaiting) {
       var a = S.awaiting;
       if (a.field === 'amount') {
@@ -298,6 +316,18 @@
           return;
         }
         S.awaiting = null;   // مش مبلغ؟ نرجع نفهم الجملة من الأول
+      } else if (a.field === 'account') {
+        var gRole = D.guessRole(text);
+        var gAmt = a.partial && a.partial.amount;
+        var gLines = (gRole && gAmt) ? D.entryForRole(gRole, gAmt, (a.partial && a.partial.method) || 'cash') : [];
+        if (gLines && gLines.length) {
+          S.awaiting = null;
+          present({ kind: 'entry', amount: gAmt, method: (a.partial && a.partial.method) || 'cash',
+                    lines: gLines, text: text, date: today() });
+          return;
+        }
+        ask('account_ask', a.partial);
+        return;
       } else if (a.field === 'party') {
         if (!/\d/.test(text)) {
           S.awaiting = null;
@@ -346,6 +376,227 @@
   function hideThinking(n) {
     if (n && n.parentNode) n.parentNode.removeChild(n);
     if (thinkingNode === n) thinkingNode = null;
+  }
+
+  /* ============================================================
+     التقارير من الشات
+     ============================================================ */
+  function monthRange(offset) {
+    var d = new Date();
+    d.setDate(1);
+    d.setMonth(d.getMonth() + (offset || 0));
+    var from = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-01';
+    var e = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+    var to = e.getFullYear() + '-' + ('0' + (e.getMonth() + 1)).slice(-2) + '-' + ('0' + e.getDate()).slice(-2);
+    return { from: from, to: to, label: 'شهر ' + (d.getMonth() + 1) + '/' + d.getFullYear() };
+  }
+  function periodOf(text) {
+    var t = D.norm(text);
+    if (/الشهر اللي فات|الشهر السابق|شهر فات/.test(t)) return monthRange(-1);
+    if (/الشهر ده|الشهر الحالي|اول الشهر|هذا الشهر|(?:^| )الشهر(?: |$)|(?:^| )شهر(?: |$)/.test(t)) return monthRange(0);
+    if (/امبارح/.test(t)) { var y = new Date(); y.setDate(y.getDate() - 1); var iso = y.toISOString().slice(0, 10); return { from: iso, to: iso, label: 'امبارح' }; }
+    if (/النهارده|النهاردة/.test(t)) { var iso2 = new Date().toISOString().slice(0, 10); return { from: iso2, to: iso2, label: 'النهارده' }; }
+    var m = t.match(/من\s*(\d{1,2})\s*(?:ل|الي|إلى|-)\s*(\d{1,2})/);
+    if (m) {
+      var now = new Date(), mm = ('0' + (now.getMonth() + 1)).slice(-2);
+      return { from: now.getFullYear() + '-' + mm + '-' + ('0' + m[1]).slice(-2),
+               to: now.getFullYear() + '-' + mm + '-' + ('0' + m[2]).slice(-2),
+               label: 'من ' + m[1] + ' لـ ' + m[2] };
+    }
+    return { from: null, to: null, label: 'كل الفترة' };
+  }
+
+  var REPORT_CUES = ['تقرير', 'كشف', 'ميزان', 'ارصده', 'ارصدة', 'اعمار', 'دفتر', 'استاذ', 'قائمه', 'قائمة', 'المركز المالي', 'الميزانيه', 'ضريبه', 'حركه', 'اعرض', 'وريني', 'هات'];
+  var ENTRY_CUES = ['دفعت', 'اشتريت', 'شريت', 'بعت', 'بعنا', 'حصلت', 'قبضت', 'استلمت', 'سددت', 'صرفت', 'حطيت', 'اخدت', 'خدت', 'راس مال', 'سلفه', 'قرض', 'فاتوره', 'مرتب', 'جرد', 'خصم', 'سلفة', 'شراء'];
+  var PERIOD_TOKENS = ['الشهر', 'شهر', 'الشهرين', 'السنه', 'سنه', 'السنة', 'الاسبوع', 'اسبوع', 'الفتره', 'فتره', 'الفترة', 'النهارده', 'النهاردة', 'دلوقتي', 'ده', 'دا', 'دي', 'الحالي', 'الحاليه', 'الماضي', 'الماضيه', 'كل', 'كله', 'حاجه', 'من', 'لحد', 'الي', 'إلى'];
+
+  function anyIn(t, arr) {
+    for (var i = 0; i < arr.length; i++) { if (t.indexOf(D.norm(arr[i])) >= 0) return true; }
+    return false;
+  }
+
+  function cleanArg(a) {
+    var t = D.norm(a || '');
+    var out = t.split(' ').filter(function (w) {
+      if (!w) return false;
+      for (var i = 0; i < PERIOD_TOKENS.length; i++) { if (w === D.norm(PERIOD_TOKENS[i])) return false; }
+      return true;
+    });
+    return out.join(' ').trim();
+  }
+
+  function detectReport(text) {
+    var t = D.norm(text);
+    if (!t) return null;
+    var words = t.split(' ').filter(Boolean).length;
+    var startsWithAsk = /^(?:تقرير|التقرير|اعرضلي|اعرض|وريني|هات|كشف)\b/.test(t);
+    // جملة فيها فعل قيد مش طلب تقرير
+    if (!startsWithAsk && anyIn(t, ENTRY_CUES)) return null;
+    var hasCue = startsWithAsk || anyIn(t, REPORT_CUES);
+    if (!hasCue && words > 7) return null;
+
+    if (/^(?:تقرير|التقرير|اعرضلي تقرير|اعرض تقرير|تقرير ايه)\s*$/.test(t)) return { kind: 'ask', arg: null };
+    var m = t.match(/كشف حساب\s+(.+)/) || t.match(/كشف\s+(.+)/);
+    if (m) return { kind: 'statement', arg: cleanArg(m[1]) };
+    m = t.match(/(?:استاذ)\s+(.+)/);
+    if (m) return { kind: 'ledger', arg: cleanArg(m[1]) };
+
+    if (anyIn(t, ['اعمار'])) return { kind: 'aging_cust', arg: null };
+    if (anyIn(t, ['ارصدة الموردين', 'ارصده موردين', 'ارصدة موردين', 'مين ليه فلوس', 'الموردين اللي ليهم'])) return { kind: 'bal_supp', arg: null };
+    if (anyIn(t, ['ارصدة العملاء', 'ارصده عملاء', 'ارصدة عملاء', 'مين عليه فلوس', 'العملاء اللي عليهم'])) return { kind: 'bal_cust', arg: null };
+    if (anyIn(t, ['ميزان'])) return { kind: 'trial', arg: null };
+    if (anyIn(t, ['دفتر اليوميه', 'دفتر اليومية', 'اليوميه', 'القيود'])) return { kind: 'journal', arg: null };
+    if (anyIn(t, ['قائمة الدخل', 'قايمة الدخل', 'الارباح', 'صافي الربح'])) return { kind: 'income', arg: null };
+    if (anyIn(t, ['المركز المالي', 'الميزانية العمومية', 'الميزانيه'])) return { kind: 'balance', arg: null };
+    if (anyIn(t, ['ضريبة القيمة المضافة', 'ضريبه القيمه', 'تقرير الضريبة', 'الضريبة'])) return { kind: 'vat', arg: null };
+    if (anyIn(t, ['حركة الخزنة', 'حركه الخزنه', 'حركة الكاش', 'حركه الكاش', 'الخزنة', 'الخزنه'])) return { kind: 'cash', arg: null };
+    if (anyIn(t, ['حركة البنك', 'حركه البنك', 'البنك'])) return { kind: 'bank', arg: null };
+    if (anyIn(t, ['مصروفات'])) return { kind: 'expenses', arg: null };
+    if (anyIn(t, ['مبيعات'])) return { kind: 'sales', arg: null };
+    return null;
+  }
+
+  function money2(n) { return D.money(n); }
+
+  function roleName(role) {
+    var n = role || '';
+    (D.ACCOUNTS || []).forEach(function (a) { if (a.role === role) n = a.name; });
+    return n;
+  }
+
+  function buildReport(kind, arg, text) {
+    var per = periodOf(text);
+    var E = S.entries, from = per.from, to = per.to;
+    if (kind === 'statement') {
+      var r = D.statement(E, arg, from, to);
+      if (!r.rows.length) return { title: 'كشف حساب «' + arg + '»', period: per.label, cols: [], rows: [],
+        note: 'مفيش حركة للطرف ده في الفترة دي.' };
+      return { title: 'كشف حساب «' + arg + '»', period: per.label, cols: ['التاريخ', 'البيان', 'مدين', 'دائن', 'الرصيد'],
+        rows: r.rows.map(function (x) { return [fmtDate(x.date), x.memo, money2(x.debit), money2(x.credit), money2(x.balance)]; }),
+        totals: ['الإجمالي', '', money2(r.rows.reduce(function (a, x) { return a + x.debit; }, 0)), money2(r.rows.reduce(function (a, x) { return a + x.credit; }, 0)), money2(r.closing)],
+        note: r.closing >= 0 ? 'الباقي عليه ' + money2(r.closing) : 'ليه ' + money2(-r.closing) };
+    }
+    if (kind === 'aging_cust' || kind === 'aging_supp') {
+      var ag = D.aging(E, kind === 'aging_supp' ? 'payable' : 'receivable');
+      return { title: ag.title, period: 'لحد النهارده', cols: ['الطرف', '0-30', '31-60', '61-90', '+90', 'الإجمالي'],
+        rows: ag.rows.map(function (x) { return [x.party, money2(x.b0), money2(x.b31), money2(x.b61), money2(x.b90), money2(x.total)]; }),
+        totals: ['الإجمالي', '', '', '', '', money2(ag.rows.reduce(function (a, x) { return a + x.total; }, 0))] };
+    }
+    if (kind === 'bal_cust' || kind === 'bal_supp') {
+      var pb = D.partyBalances(E);
+      var list = kind === 'bal_supp' ? pb.payables : pb.receivables;
+      return { title: kind === 'bal_supp' ? 'أرصدة الموردين' : 'أرصدة العملاء', period: 'لحد النهارده', cols: ['الطرف', 'الرصيد'],
+        rows: list.map(function (x) { return [x.party, money2(x.amount)]; }),
+        totals: ['الإجمالي', money2(list.reduce(function (a, x) { return a + x.amount; }, 0))] };
+    }
+    if (kind === 'trial') {
+      var tb = D.trialBalance(E);
+      return { title: 'ميزان المراجعة', period: per.label, cols: ['الحساب', 'مدين', 'دائن'],
+        rows: tb.rows.map(function (x) { return [x.name, x.debit ? money2(x.debit) : '', x.credit ? money2(x.credit) : '']; }),
+        totals: ['الإجمالي', money2(tb.totalDr), money2(tb.totalCr)],
+        note: tb.balanced ? 'الميزان متوازن' : 'فرق ' + money2(tb.diff) };
+    }
+    if (kind === 'journal') {
+      var j = D.journal(E, from, to);
+      var rows = [];
+      j.rows.forEach(function (e) {
+        e.lines.forEach(function (l, i) {
+          rows.push([i === 0 ? fmtDate(e.date) : '', i === 0 ? (e.memo || 'قيد') : '',
+            l.name || roleName(l.role),
+            l.debit ? money2(l.debit) : '', l.credit ? money2(l.credit) : '']);
+        });
+      });
+      return { title: 'دفتر اليومية', period: per.label, cols: ['التاريخ', 'البيان', 'الحساب', 'مدين', 'دائن'], rows: rows, count: j.count,
+        note: j.count + ' قيد' };
+    }
+    if (kind === 'ledger') {
+      var role = null;
+      D.ACCOUNTS.forEach(function (a) { if (!role && D.norm(a.name) === D.norm(arg)) role = a.role; });
+      if (!role) D.ACCOUNTS.forEach(function (a) { if (!role && D.norm(a.name).indexOf(D.norm(arg)) === 0) role = a.role; });
+      if (!role) return { ask: 'أستاذ أنهي حساب؟ اكتب اسم الحساب زي ما هو في الشجرة.' };
+      var lg = D.ledger(E, role, from, to);
+      return { title: lg.title, period: per.label, cols: ['التاريخ', 'البيان', 'مدين', 'دائن', 'الرصيد'],
+        rows: lg.rows.map(function (x) { return [fmtDate(x.date), x.memo, x.debit ? money2(x.debit) : '', x.credit ? money2(x.credit) : '', money2(x.balance)]; }),
+        totals: ['الرصيد', '', '', '', money2(lg.closing)] };
+    }
+    if (kind === 'income') {
+      var is = D.incomeStatement(D.filtered(E, from, to));
+      var rows2 = [];
+      is.revenue.forEach(function (x) { rows2.push([x.name, money2(x.amount)]); });
+      is.expenses.forEach(function (x) { rows2.push([x.name, '(' + money2(x.amount) + ')']); });
+      return { title: 'قائمة الدخل', period: per.label, cols: ['البند', 'المبلغ'], rows: rows2,
+        totals: [is.net >= 0 ? 'صافي الربح' : 'صافي الخسارة', money2(Math.abs(is.net))] };
+    }
+    if (kind === 'balance') {
+      var bs = D.balanceSheet(E);
+      var rows3 = [];
+      bs.assets.forEach(function (x) { rows3.push(['أصول: ' + x.name, money2(x.amount)]); });
+      bs.liabilities.forEach(function (x) { rows3.push(['التزامات: ' + x.name, money2(x.amount)]); });
+      bs.equity.forEach(function (x) { rows3.push(['حقوق ملكية: ' + x.name, money2(x.amount)]); });
+      return { title: 'المركز المالي', period: 'لحد النهارده', cols: ['البند', 'المبلغ'], rows: rows3,
+        totals: ['الأصول / (الالتزامات + الحقوق)', money2(bs.totalAssets) + ' / ' + money2(bs.totalLiabsEquity)] };
+    }
+    if (kind === 'vat') {
+      var v = D.vatReport(E, from, to);
+      return { title: 'تقرير ضريبة القيمة المضافة', period: per.label, cols: ['البند', 'المبلغ'],
+        rows: [['ضريبة المبيعات', money2(v.salesVat)], ['ضريبة المشتريات', '(' + money2(v.purchaseVat) + ')']],
+        totals: ['الصافي المستحق', money2(v.net)] };
+    }
+    if (kind === 'expenses') {
+      var rows4 = D.byAccountTotals(E, from, to, 'expense').map(function (x) { return [x.name, money2(x.amount)]; });
+      return { title: 'المصروفات', period: per.label, cols: ['البند', 'المبلغ'], rows: rows4,
+        totals: ['الإجمالي', money2(D.byAccountTotals(E, from, to, 'expense').reduce(function (a, x) { return a + x.amount; }, 0))] };
+    }
+    if (kind === 'sales') {
+      var rows5 = D.byAccountTotals(E, from, to, 'revenue').map(function (x) { return [x.name, money2(Math.abs(x.amount))]; });
+      return { title: 'المبيعات', period: per.label, cols: ['البند', 'المبلغ'], rows: rows5,
+        totals: ['الإجمالي', money2(Math.abs(D.byAccountTotals(E, from, to, 'revenue').reduce(function (a, x) { return a + x.amount; }, 0)))] };
+    }
+    if (kind === 'cash' || kind === 'bank') {
+      var mv = D.movement(E, kind === 'cash' ? 'cash' : 'bank', from, to);
+      return { title: kind === 'cash' ? 'حركة الخزنة' : 'حركة البنك', period: per.label, cols: ['البند', 'المبلغ'],
+        rows: [['داخل', money2(mv.inn)], ['خارج', '(' + money2(mv.out) + ')']],
+        totals: ['الصافي', money2(mv.net)] };
+    }
+    return { ask: 'تقرير إيه؟ اختار من تحت.' };
+  }
+
+  function reportCard(rep) {
+    var c = el('div', 'card report');
+    var head = el('div', 'head');
+    head.appendChild(document.createTextNode(rep.title));
+    c.appendChild(head);
+    var sub = el('div', 'rep-period', rep.period || '');
+    c.appendChild(sub);
+    if (!rep.rows || !rep.rows.length) {
+      c.appendChild(el('div', 'rep-more', rep.note || 'مفيش حركة في الفترة دي.'));
+      return c;
+    }
+    var max = 20, shown = rep.rows.slice(0, max);
+    var wrap = el('div', 'rep-wrap');
+    var table = el('table', 'rep');
+    var thead = el('thead');
+    var trh = el('tr');
+    rep.cols.forEach(function (cname) { trh.appendChild(el('th', '', cname)); });
+    thead.appendChild(trh); table.appendChild(thead);
+    var tbody = el('tbody');
+    shown.forEach(function (r) {
+      var tr = el('tr');
+      r.forEach(function (cell, i) { tr.appendChild(el('td', i === 0 ? 'first' : '', cell)); });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    if (rep.totals) {
+      var tfoot = el('tfoot');
+      var trf = el('tr');
+      rep.totals.forEach(function (cell) { trf.appendChild(el('td', '', cell)); });
+      tfoot.appendChild(trf); table.appendChild(tfoot);
+    }
+    wrap.appendChild(table);
+    c.appendChild(wrap);
+    if (rep.rows.length > max) c.appendChild(el('div', 'rep-more', 'والباقي ' + (rep.rows.length - max) + ' صف'));
+    if (rep.note) c.appendChild(el('div', 'calc', rep.note));
+    return c;
   }
 
   /* ---------- تأكيد / إلغاء ---------- */
@@ -891,6 +1142,16 @@
       var items = [];
       all.forEach(function (arr) { items = items.concat(arr); });
       if (!items.length) throw new Error('unusable');
+      // الموديل قال «مش فاهم» والمحلل المحلي فاهم الجملة → ناخد المحلي
+      var onlyWhat = items.every(function (it) { return it && it.type === 'question' && it.kind === 'what'; });
+      if (onlyWhat) {
+        var loc = D.understandLocal(text).items || [];
+        var locOk = loc.some(function (it) {
+          if (it.type === 'proposal' && it.proposal && it.proposal.lines && it.proposal.lines.length) return true;
+          return it.type === 'question' && it.kind && it.kind !== 'what';
+        });
+        if (locOk) return { engine: 'local', items: loc };
+      }
       return { engine: 'model', items: mergeLocalPartial(items, text) };
     });
   }
