@@ -427,8 +427,13 @@
     // goes where the aim says.
     var halfW2 = viewW / 2, halfH2 = (H / scale) / 2;
     var markR = 1.1 + power * 0.9 + 0.5;
+    // the caption band (scoreboard, commentary pill, ticker) is reserved: the marker goes
+    // below it, and the line is simply shorter if that leaves less room
+    var capPx = 46, ce = document.getElementById('comm'), te = document.getElementById('ticker');
+    if (ce && !ce.hidden) { var cr2 = ce.getBoundingClientRect(); if (cr2.height) capPx = Math.max(capPx, cr2.bottom + 6); }
+    if (te && !te.hidden) { var tr2 = te.getBoundingClientRect(); if (tr2.height) capPx = Math.max(capPx, tr2.bottom + 6); }
     var hx0 = cam.x - halfW2 + markR, hx1 = cam.x + halfW2 - markR;
-    var hy0 = cam.y - halfH2 + 46 / scale + markR, hy1 = cam.y + halfH2 - 10 / scale - markR;
+    var hy0 = cam.y - halfH2 + capPx / scale + markR, hy1 = cam.y + halfH2 - 10 / scale - markR;
     if (hy0 > hy1) { hy0 = hy1 = (hy0 + hy1) / 2; }
     var ax2 = clamp(aim.x, hx0, hx1), ay2 = clamp(aim.y, hy0, hy1);
     var offView = Math.abs(ax2 - aim.x) > 0.001 || Math.abs(ay2 - aim.y) > 0.001;
