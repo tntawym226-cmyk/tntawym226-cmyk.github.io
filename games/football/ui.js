@@ -1523,11 +1523,15 @@
       var list = FB.suggestSub ? FB.suggestSub(match) : [];
       var i, k;
       box.innerHTML = '';
-      var head = document.createElement('div');
-      head.className = 'subs-row subs-head';
-      // the card already carries the title: this row is the count of changes left
-      head.innerHTML = '<span>' + FB.t('subsLeftLbl') + ' <b>' + FB.dig(left) + '</b></span>';
-      box.appendChild(head);
+      // the card already carries the title: this row is the count of changes left, and
+      // at zero it says nothing - an Arabic-Indic zero is a single dot and reads as a
+      // bullet, so the "all three used" row below carries that news instead
+      if (left > 0) {
+        var head = document.createElement('div');
+        head.className = 'subs-row subs-head';
+        head.innerHTML = '<span>' + FB.t('subsLeftLbl') + ' <b>' + FB.dig(left) + '</b></span>';
+        box.appendChild(head);
+      }
       /* the confirmation stays in the panel: this is who came off for whom */
       for (i = 0; i < subsLog.length; i++) {
         (function (s) {
