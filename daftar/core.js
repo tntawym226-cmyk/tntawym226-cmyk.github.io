@@ -490,7 +490,26 @@
     if (gRole) { var gAcc = BY_ROLE[gRole]; if (gAcc && gAcc.type === 'expense') cat = gRole; }
 
     var kind = 'unknown';
-    if (/اهلاك|إهلاك/.test(clean)) kind = 'depreciation';
+    // رصيد افتتاحي: بيقفل على حساب «أرصدة افتتاحية» في حقوق الملكية
+    var openHit = /(افتتاحي|افتتاحيه)/.test(clean) || /(بدات السنه|بدايه السنه|بدايه العام|بدايه المده)/.test(clean);
+    var openRole = null;
+    if (openHit && amt) {
+      var oRole = guessRole(clean);
+      if (!oRole) {
+        if (/كاش|خزنه|خزنة|نقديه/.test(clean)) oRole = 'cash';
+        else if (/بنك/.test(clean)) oRole = 'bank';
+        else if (/مخزون|بضاعه|بضاعة/.test(clean)) oRole = 'inventory';
+        else if (/موردين|مورد/.test(clean)) oRole = 'payable';
+        else if (/عملاء|عميل/.test(clean)) oRole = 'receivable';
+        else if (/اصول ثابته|اصل ثابت|معدات|ماكينه/.test(clean)) oRole = 'fixed';
+        else if (party) oRole = /(علينا|مستحق له|بناخد منه)/.test(clean) ? 'payable' : 'receivable';
+      }
+      if (oRole && BY_ROLE[oRole] && oRole !== 'opening') {
+        kind = 'opening'; openRole = oRole;
+      }
+    }
+    if (kind === 'opening') { /* خلاص */ }
+    else if (/اهلاك|إهلاك/.test(clean)) kind = 'depreciation';
     else if (/(تلفت|تلف|بايت|هالك)/.test(clean) && /بضاعه|بضاعة/.test(clean)) kind = 'shrinkage';
     else if (/(خدت|اخدت|سحبت)/.test(clean) && /بضاعه|بضاعة/.test(clean) && /(لنفسي|للبيت|شخصي)/.test(clean)) kind = 'drawGoods';
     else if (/قرض/.test(clean) && /(سددت|دفعت|قسط|من القرض)/.test(clean)) kind = 'loanPay';
@@ -544,6 +563,7 @@
       if (pp) res_partial = pp;
     }
     var res = { kind: kind, amount: amt ? amt.value : null, method: method, party: party, cat: cat, asset: isAsset, text: raw, missing: null };
+    if (openRole) res.openRole = openRole;
     if (typeof res_partial !== 'undefined' && res_partial) { res.partial_pay = res_partial; res.method = res_partial.method || 'cash'; }
     // خصم وضريبة (بيع أو شراء)
     if (kind === 'sale' || kind === 'purchase') {
@@ -642,6 +662,13 @@
       return taxLines(p);
     }
     switch (p.kind) {
+      case 'opening': {
+        var oAcc = BY_ROLE[p.openRole] || BY_ROLE[p.cat] || null;
+        if (!oAcc) { dr('cash'); cr('opening'); break; }
+        if (oAcc.normal === 'debit') { lines.push({ role: oAcc.role, party: p.party || null, debit: a }); cr('opening'); }
+        else { dr('opening'); lines.push({ role: oAcc.role, party: p.party || null, credit: a }); }
+        break;
+      }
       case 'purchase': {
         var paidP = partialPaid(p);
         if (paidP == null) {
