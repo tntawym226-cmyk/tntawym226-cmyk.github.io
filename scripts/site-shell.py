@@ -226,6 +226,32 @@ def section_for(page):
     return ""
 
 
+_GAMES_BADGE = []
+
+
+def games_badge():
+    """The Games badge: the maintained catalog's count, but only while that
+    catalog still lists the same games the site shows on games.html.
+
+    data/games.json is the catalog build.py renders from, so it is the one
+    number that can be trusted; the cards on games.html are what a visitor
+    counts. When the two disagree the catalog is behind the site, and the
+    badge is dropped instead of printing a number that is wrong.
+    """
+    if _GAMES_BADGE:
+        return _GAMES_BADGE[0]
+    count = None
+    try:
+        catalog = json.loads(read(os.path.join("data", "games.json")))["games"]
+        listed = len(re.findall(r'<h2 class="card-title"', read("games.html")))
+        if catalog and len(catalog) == listed:
+            count = len(catalog)
+    except Exception:
+        count = None
+    _GAMES_BADGE.append(count)
+    return count
+
+
 def nav_for(page, counts=None, titles=None):
     """The rail navigation, with aria-current on the section this page belongs to."""
     counts = counts or {}
@@ -261,7 +287,7 @@ def nav_for(page, counts=None, titles=None):
     return ('<nav class="nav" id="site-nav" aria-label="أقسام الموقع / Sections">'
             '<p class="nav-sec">%s</p>' % _bi("الأقسام", "Sections")
             + item("/index.html", "home", "الرئيسية", "Home", "home")
-            + item("/games.html", "games", "الألعاب", "Games", "games", 4)
+            + item("/games.html", "games", "الألعاب", "Games", "games", games_badge())
             + games_sub
             + item("/tools.html", "tools", "الأدوات", "Tools", "tools", len(TOOLS))
             + '<div class="nav-sub">' + cats + '</div>'
