@@ -462,6 +462,13 @@
 
   function money2(n) { return D.money(n); }
 
+  // البيان في التقارير: جملة صاحب الدفتر، مقصوصة على طول مقروء
+  function memo2(x) {
+    var t = String(x || '').replace(/\s+/g, ' ').trim();
+    if (t.length > 60) t = t.slice(0, 58).trim() + '…';
+    return t;
+  }
+
   function roleName(role) {
     var n = role || '';
     (D.ACCOUNTS || []).forEach(function (a) { if (a.role === role) n = a.name; });
@@ -476,7 +483,7 @@
       if (!r.rows.length) return { title: 'كشف حساب «' + arg + '»', period: per.label, cols: [], rows: [],
         note: 'مفيش حركة للطرف ده في الفترة دي.' };
       return { title: 'كشف حساب «' + arg + '»', period: per.label, cols: ['التاريخ', 'البيان', 'مدين', 'دائن', 'الرصيد'],
-        rows: r.rows.map(function (x) { return [fmtDate(x.date), x.memo, money2(x.debit), money2(x.credit), money2(Math.abs(x.balance))]; }),
+        rows: r.rows.map(function (x) { return [fmtDate(x.date), memo2(x.memo), money2(x.debit), money2(x.credit), money2(Math.abs(x.balance))]; }),
         totals: ['الإجمالي', '', money2(r.rows.reduce(function (a, x) { return a + x.debit; }, 0)), money2(r.rows.reduce(function (a, x) { return a + x.credit; }, 0)), money2(Math.abs(r.closing))],
         note: r.closing >= 0 ? ('مطلوب منه ' + money2(r.closing)) : ('مستحق له ' + money2(-r.closing)) };
     }
@@ -505,7 +512,7 @@
       var rows = [];
       j.rows.forEach(function (e) {
         e.lines.forEach(function (l, i) {
-          rows.push([i === 0 ? fmtDate(e.date) : '', i === 0 ? (e.memo || 'قيد') : '',
+          rows.push([i === 0 ? fmtDate(e.date) : '', i === 0 ? (memo2(e.memo) || 'قيد') : '',
             l.name || roleName(l.role),
             l.debit ? money2(l.debit) : '', l.credit ? money2(l.credit) : '']);
         });
@@ -520,7 +527,7 @@
       if (!role) return { ask: 'أستاذ أنهي حساب؟ اكتب اسم الحساب زي ما هو في الشجرة.' };
       var lg = D.ledger(E, role, from, to);
       return { title: lg.title, period: per.label, cols: ['التاريخ', 'البيان', 'مدين', 'دائن', 'الرصيد'],
-        rows: lg.rows.map(function (x) { return [fmtDate(x.date), x.memo, x.debit ? money2(x.debit) : '', x.credit ? money2(x.credit) : '', money2(x.balance)]; }),
+        rows: lg.rows.map(function (x) { return [fmtDate(x.date), memo2(x.memo), x.debit ? money2(x.debit) : '', x.credit ? money2(x.credit) : '', money2(x.balance)]; }),
         totals: ['الرصيد', '', '', '', money2(lg.closing)] };
     }
     if (kind === 'income') {
@@ -1058,6 +1065,7 @@
 
   function refine(p, clause) {
     // قاعدة ثابتة: طرف مسمّى ومن غير «كاش/بنك» = على الحساب
+    if (!p.text) p.text = String(clause || '').trim();   // الوصف في التقارير = جملة صاحب الدفتر
     var t = D.norm(clause || '');
     if (p.party) {
       var cleaned = D.cleanParty(p.party);
