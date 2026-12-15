@@ -750,7 +750,7 @@ def main():
                         "image": cards["game-" + safe_id(g["id"])]}}
                     for i, g in enumerate(games)]}}
     patch_head("games.html", "TANTAWE — الألعاب",
-               "تلات ألعاب عربية تتلعب من المتصفح على الموبايل والكمبيوتر.",
+               "أربع ألعاب عربية تتلعب من المتصفح على الموبايل والكمبيوتر.",
                "/games.html", page_cards["games.html"],
                "website", games_ld, "TANTAWE — الألعاب")
 

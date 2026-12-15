@@ -182,6 +182,58 @@
           "Mobile"
         ]
       }
+    },
+    {
+      "id": "kalima",
+      "url": "https://tantawe.pages.dev/games/word/",
+      "kind": {
+        "ar": "لعبة كلمات",
+        "en": "Word game"
+      },
+      "status": {
+        "ar": "شغالة دلوقتي",
+        "en": "Live now"
+      },
+      "title": {
+        "ar": "كلمة اليوم",
+        "en": "KALIMA"
+      },
+      "subtitle": {
+        "ar": "كلمة عربية كل يوم",
+        "en": "An Arabic word a day"
+      },
+      "logo": "games/word/logo.svg",
+      "summary": {
+        "ar": "كلمة عربية واحدة كل يوم، ست محاولات وخمس حروف. نفس الكلمة لكل الناس، ونتيجتك تتشارك بالمربعات من غير ما تحرق الحل.",
+        "en": "One Arabic word a day, six guesses, five letters. The same word for everyone, and a result you can share as squares without giving the answer away."
+      },
+      "image": "images/word-cover.jpg",
+      "highlights": {
+        "ar": [
+          "كلمة جديدة كل يوم الساعة ١٢ بالليل بتوقيت القاهرة",
+          "ست محاولات وخمس حروف، بالكيبورد العربي أو كيبورد الجهاز",
+          "أ إ آ = ا، وى = ي، وة = ه، فالحرف الصح بيتقبل زي ما تكتبه",
+          "إحصائيات وستريك محفوظة على جهازك"
+        ],
+        "en": [
+          "A new word every day at midnight, Cairo time",
+          "Six guesses, five letters, on-screen or physical keyboard",
+          "Equivalent letter forms are accepted, so a correct word is never punished",
+          "Stats and streak kept on your device"
+        ]
+      },
+      "tags": {
+        "ar": [
+          "كلمات",
+          "عربي",
+          "يومي"
+        ],
+        "en": [
+          "Words",
+          "Arabic",
+          "Daily"
+        ]
+      }
     }
   ]
 }

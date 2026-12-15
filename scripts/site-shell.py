@@ -251,15 +251,17 @@ def nav_for(page, counts=None, titles=None):
                     '<a href="/room/">%s</a>'
                     '</div>' % _bi("صمّم أوضتك", "Design your room"))
     games_sub = ('<div class="nav-sub">'
+                 '<a href="/games/word/">%s</a>'
                  '<a href="/games/football/">%s</a>'
                  '<a href="/games/candy/">%s</a>'
                  '<a class="nav-ext" href="%s" target="_blank" rel="noopener noreferrer">%s</a>'
-                 '</div>' % (_bi("الدوري المصري", "Egyptian League"), _bi("حلوى", "Sugarfall"),
+                 '</div>' % (_bi("كلمة اليوم", "Kalima"), _bi("الدوري المصري", "Egyptian League"),
+                             _bi("حلوى", "Sugarfall"),
                              SHEBIN_URL, _bi("سواقة شبين الكوم", "Shebin Drive")))
     return ('<nav class="nav" id="site-nav" aria-label="أقسام الموقع / Sections">'
             '<p class="nav-sec">%s</p>' % _bi("الأقسام", "Sections")
             + item("/index.html", "home", "الرئيسية", "Home", "home")
-            + item("/games.html", "games", "الألعاب", "Games", "games", 3)
+            + item("/games.html", "games", "الألعاب", "Games", "games", 4)
             + games_sub
             + item("/tools.html", "tools", "الأدوات", "Tools", "tools", len(TOOLS))
             + '<div class="nav-sub">' + cats + '</div>'
@@ -1164,7 +1166,7 @@ def build_sitemap(articles):
             ("/software.html", "software.html", "0.8"), ("/articles.html", "articles.html", "0.8"),
             ("/tools.html", "tools.html", "0.9"),
             ]
-    for extra in ("/games/candy/", "/games/football/", "/felfel.html"):
+    for extra in ("/games/word/", "/games/candy/", "/games/football/", "/felfel.html"):
         urls.append((extra, extra.strip("/") + "/index.html" if extra.endswith("/") else extra.strip("/"), "0.7"))
     # served from this domain but not from this repo: real URLs, unknown dates,
     # so they go in without a lastmod rather than with an invented one
