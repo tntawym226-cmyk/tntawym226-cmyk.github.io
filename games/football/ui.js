@@ -1510,8 +1510,8 @@
       if (FB.Audio && FB.Audio.pa) setTimeout(function () { FB.Audio.pa(); }, 900);
       subsLog.push({ into: inP, out: outP });
       subPick = null;
+      // the caption is the line; the ticker said the same thing right under it, so it goes
       say(null, { text: subLine(inP, outP) });
-      ticker(FB.t('tickSub') + ' \u00b7 ' + plabel(inP) + ' \u2190 ' + plabel(outP));
       openSubs();
     }
     function openSubs() {
