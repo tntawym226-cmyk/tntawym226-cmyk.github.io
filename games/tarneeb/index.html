@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>طرنيب — أربعة على الطاولة</title>
+<meta name="description" content="طرنيب — أربعة لاعبين، شريكك قدامك، ومزايدة على اللمّات. اختار الطرنيب والعب صح، أول فريق يوصل الهدف يكسب. ١٠ ماتشات بمستويات صعوبة.">
+<meta name="author" content="Mohamed Tantawe">
+<link rel="canonical" href="https://tantawe.pages.dev/games/tarneeb/">
+<meta name="theme-color" content="#06231E">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TANTAWE">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="طرنيب — أربعة على الطاولة">
+<meta property="og:description" content="٤ لاعبين، شريكك قدامك، ١٣ لمّة كل جولة. زايد، اختار الطرنيب، والعب صح.">
+<meta property="og:url" content="https://tantawe.pages.dev/games/tarneeb/">
+<meta property="og:image" content="https://tantawe.pages.dev/og/game-tarneeb.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="طرنيب — أربعة على الطاولة">
+<meta name="twitter:description" content="٤ لاعبين، شريكك قدامك، ١٣ لمّة كل جولة. زايد، اختار الطرنيب، والعب صح.">
+<meta name="twitter:image" content="https://tantawe.pages.dev/og/game-tarneeb.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="طرنيب">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="../../fonts.css">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="bar">
+    <a class="bar-btn bar-back" href="../../games.html" aria-label="TANTAWE" title="TANTAWE">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+    </a>
+    <a class="brand" href="./">
+      <span class="brand-logo" id="brandLogo" aria-hidden="true"></span>
+      <span class="brand-text">
+        <span class="brand-name">طرنيب</span>
+        <span class="brand-sub" data-i18n="tagline">أربعة على الطاولة</span>
+      </span>
+    </a>
+    <div class="bar-tools">
+      <button class="bar-btn" id="langBtn" type="button" aria-label="العربية / English"><span>EN</span></button>
+      <button class="bar-btn" id="soundBtn" type="button" aria-label="الصوت" aria-pressed="true">
+        <svg class="ic-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+        <svg class="ic-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="m16 9.5 5 5m0-5-5 5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============ levels ============ -->
+  <main class="screen screen--map" id="mapScreen">
+    <div class="map-hero">
+      <span class="map-logo" id="mapLogo" aria-hidden="true"></span>
+      <h1 class="map-title">طرنيب</h1>
+      <p class="map-sub" data-i18n="tagline">أربعة على الطاولة</p>
+      <p class="map-intro" data-i18n="intro"></p>
+    </div>
+
+    <div class="map-progress">
+      <span class="map-progress-bar"><i id="mapBar"></i></span>
+      <span class="map-progress-txt" id="mapProgress">٠ / ١٠</span>
+    </div>
+
+    <div class="levels" id="levels" role="list"></div>
+
+    <p class="map-tip" data-i18n="tip"></p>
+    <p class="map-foot">TANTAWE · TARNEEB</p>
+  </main>
+
+  <!-- ============ table ============ -->
+  <main class="screen screen--game" id="gameScreen" hidden>
+    <div class="board">
+      <div class="score">
+        <div class="score-team score-us">
+          <span class="score-k" data-i18n="us">إنت وشريكك</span>
+          <b class="score-v" id="scoreUs">٠</b>
+        </div>
+        <div class="score-mid">
+          <span id="scoreTarget" class="score-target"></span>
+          <span class="score-pips"><i id="pipsUs"></i></span>
+        </div>
+        <div class="score-team score-them">
+          <b class="score-v" id="scoreThem">٠</b>
+          <span class="score-k" data-i18n="them">الخصوم</span>
+        </div>
+      </div>
+
+      <div class="table" id="table">
+        <div class="felt-glow" aria-hidden="true"></div>
+
+        <div class="seat seat--top" id="seat2">
+          <span class="seat-av"></span>
+          <span class="seat-name" data-i18n="partner">شريكك</span>
+          <span class="seat-bid"></span>
+          <span class="seat-tricks"></span>
+        </div>
+        <div class="seat seat--left" id="seat1">
+          <span class="seat-av"></span>
+          <span class="seat-name" data-i18n="opp1">خصم ١</span>
+          <span class="seat-bid"></span>
+          <span class="seat-tricks"></span>
+        </div>
+        <div class="seat seat--right" id="seat3">
+          <span class="seat-av"></span>
+          <span class="seat-name" data-i18n="opp2">خصم ٢</span>
+          <span class="seat-bid"></span>
+          <span class="seat-tricks"></span>
+        </div>
+
+        <div class="trick" id="trick" aria-live="polite">
+          <div class="trick-slot" data-seat="2"></div>
+          <div class="trick-slot" data-seat="1"></div>
+          <div class="trick-slot" data-seat="3"></div>
+          <div class="trick-slot" data-seat="0"></div>
+        </div>
+
+        <div class="trump-chip" id="trumpChip" hidden></div>
+        <div class="table-msg" id="tableMsg"></div>
+
+        <div class="bid-panel" id="bidPanel" hidden>
+          <p class="bid-title" id="bidTitle"></p>
+          <p class="bid-sub" id="bidSub"></p>
+          <div class="bid-nums" id="bidNums"></div>
+          <button class="bid-pass" id="bidPass" type="button"></button>
+          <div class="trump-pick" id="trumpPick" hidden></div>
+        </div>
+      </div>
+
+      <div class="me">
+        <span class="me-bid" id="meBid"></span>
+        <span class="me-tricks" id="meTricks"></span>
+        <span class="me-hint" id="meHint"></span>
+      </div>
+
+      <div class="hand" id="hand" role="group" aria-label="أوراقك"></div>
+
+      <div class="toolbar">
+        <button class="tool" id="restartBtn" type="button" data-i18n="restart">من الأول</button>
+        <button class="tool" id="helpBtn" type="button" data-i18n="help">طريقة اللعب</button>
+        <button class="tool" id="mapBtn" type="button" data-i18n="levels">الماتشات</button>
+      </div>
+    </div>
+
+    <aside class="side" id="side">
+      <h2 class="side-title" data-i18n="logTitle">سجل الجولات</h2>
+      <ol class="log" id="log"></ol>
+      <p class="side-foot" data-i18n="logFoot">كل سطر: مين زايد كام، وطلع كام لمّة، ومين خد النقط.</p>
+    </aside>
+  </main>
+
+  <!-- ============ overlay ============ -->
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <div class="ov-card" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
+      <div class="ov-stars" id="ovStars"></div>
+      <h2 class="ov-title" id="ovTitle"></h2>
+      <p class="ov-sub" id="ovSub"></p>
+      <div class="ov-stats" id="ovStats"></div>
+      <div class="ov-actions" id="ovActions"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" aria-live="polite"></div>
+</div>
+
+<script src="brand.js?v=1"></script>
+<script src="engine.js?v=1"></script>
+<script src="levels.js?v=1"></script>
+<script src="game.js?v=1"></script>
+<script>if("serviceWorker" in navigator && location.protocol==="https:"){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});}</script>
+<script src="/account-config.js?v=c783a273"></script>
+<script src="/account.js?v=885d9eef" defer></script>
+</body>
+</html>
