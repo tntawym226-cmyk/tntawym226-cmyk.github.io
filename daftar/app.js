@@ -783,6 +783,7 @@
     });
     var wrap = el('div', 'rep-wrap');
     var table = el('table', 'rep');
+    table.setAttribute('dir', 'rtl');   // أول عمود على اليمين دايماً، مهما كان الستايل
     var thead = el('thead');
     var trh = el('tr');
     rep.cols.forEach(function (cname, ci) { trh.appendChild(el('th', isNum[ci] ? 'num' : 'txt', cname)); });
@@ -797,7 +798,14 @@
     if (rep.totals) {
       var tfoot = el('tfoot', rep.neg ? 'neg' : (rep.pos ? 'pos' : ''));
       var trf = el('tr');
-      rep.totals.forEach(function (cell, i) { trf.appendChild(el('td', isNum[i] ? 'num' : 'txt', cell)); });
+      if (rep.totals.length === 2 && rep.cols.length > 2) {
+        var lbl = el('td', 'txt', rep.totals[0]);
+        lbl.setAttribute('colspan', String(rep.cols.length - 1));
+        trf.appendChild(lbl);
+        trf.appendChild(el('td', 'num', rep.totals[1]));
+      } else {
+        rep.totals.forEach(function (cell, i) { trf.appendChild(el('td', isNum[i] ? 'num' : 'txt', cell)); });
+      }
       tfoot.appendChild(trf); table.appendChild(tfoot);
     }
     wrap.appendChild(table);
@@ -1634,6 +1642,7 @@
     }
     var items = entryItems(e).slice();
     var tbl = el('table', 'doc');
+    tbl.setAttribute('dir', 'rtl');
     var th = el('thead'), trh = el('tr');
     ['البند', 'الكمية', 'السعر', 'الإجمالي'].forEach(function (h, i) { trh.appendChild(el('th', i === 0 ? '' : 'n', h)); });
     th.appendChild(trh); tbl.appendChild(th);
@@ -1695,6 +1704,7 @@
   function renderRepDoc(doc, rep) {
     doc.appendChild(docHead(rep.title, rep.period || ''));
     var tbl = el('table', 'doc');
+    tbl.setAttribute('dir', 'rtl');   // أول عمود على اليمين في المطبوع كمان
     var th = el('thead'), trh = el('tr');
     rep.cols.forEach(function (c, i) { trh.appendChild(el('th', i === 0 ? '' : 'n', c)); });
     th.appendChild(trh); tbl.appendChild(th);
@@ -1707,7 +1717,14 @@
     tbl.appendChild(tb);
     if (rep.totals) {
       var tf = el('tfoot'), trf = el('tr');
-      rep.totals.forEach(function (cell, i) { trf.appendChild(el('td', i === 0 ? '' : 'n', cell)); });
+      if (rep.totals.length === 2 && rep.cols.length > 2) {
+        var lbl2 = el('td', '', rep.totals[0]);
+        lbl2.setAttribute('colspan', String(rep.cols.length - 1));
+        trf.appendChild(lbl2);
+        trf.appendChild(el('td', 'n', rep.totals[1]));
+      } else {
+        rep.totals.forEach(function (cell, i) { trf.appendChild(el('td', i === 0 ? '' : 'n', cell)); });
+      }
       tf.appendChild(trf); tbl.appendChild(tf);
     }
     doc.appendChild(tbl);
