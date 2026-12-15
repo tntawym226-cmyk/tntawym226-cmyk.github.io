@@ -327,8 +327,11 @@
   CASH_W.concat(BANK_W, CREDIT_W).forEach(function (w) { if (w.indexOf(' ') < 0) MONEY_EXACT[w] = 1; });
   ['علي', 'على', 'في', 'من', 'ل', 'الي', 'حساب', 'الحساب', 'دين', 'ال'].forEach(function (x) { delete MONEY_EXACT[x]; });
 
+  var PARTY_STOP_VERBS = ['دفع', 'دفعت', 'دفعنا', 'حصلت', 'حصلنا', 'استلمت', 'سددت', 'قبضت', 'وديت', 'ديت', 'خدت',
+    'بعت', 'بعنا', 'اشتريت', 'شريت', 'جبت', 'حولت', 'صرفت', 'حطيت', 'رجع', 'رجعت', 'رجعلي', 'وخصم', 'خصم'];
   function isNameWord(w) {
     if (!w) return false;
+    if (PARTY_STOP_VERBS.indexOf(w) >= 0) return false;
     if (/\d/.test(w)) return false;
     if (ONES[w] != null || FRACTIONS[w] != null) return false;
     if (MONEY_EXACT[w]) return false;
