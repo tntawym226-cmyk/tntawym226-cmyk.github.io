@@ -259,7 +259,7 @@
     return pageTitle('الإعدادات', 'المعايير والأسعار والكود والنسخ الاحتياطي', '') +
       '<form class="card" data-form="farm">' +
       '<div class="card-h"><h2>المزرعة</h2></div>' +
-      U.row(U.field({ label: 'اسم المزرعة أو العنبر', name: 'fname', value: S.farm.name, placeholder: 'عنبر ١ — شبين الكوم' }) +
+      U.row(U.field({ label: 'اسم المزرعة أو العنبر', name: 'fname', value: S.farm.name, placeholder: 'عنبر ١' }) +
         U.field({ label: 'صاحب المزرعة', name: 'fowner', value: S.farm.owner })) +
       U.row(U.field({ label: 'تليفون', name: 'fphone', value: S.farm.phone, inputmode: 'tel' }) +
         U.field({ label: 'المكان', name: 'fplace', value: S.farm.place })) +

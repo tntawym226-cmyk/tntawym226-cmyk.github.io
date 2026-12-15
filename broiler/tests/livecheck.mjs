@@ -53,14 +53,14 @@ try {
   ck('noindex موجود', await b.evalJS(`(document.querySelector('meta[name="robots"]')||{}).content==='noindex,nofollow,noarchive,nosnippet,noimageindex'`));
 
   await b.evalJS(`(()=>{const f=document.querySelector('[data-form="setup"]');
-    f.querySelector('[name=name]').value='عنبر ١ — شبين الكوم';
+    f.querySelector('[name=name]').value='عنبر ١';
     f.querySelector('[name=c1]').value='123456'; f.querySelector('[name=c2]').value='123456';
     f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));})()`);
   await sleep(1200);
   const A = makeCycle('2026-11-10', 1000, 'c1', 'دورة نوفمبر');
   const B = makeCycle('2026-09-20', 1200, 'c2', 'دورة سبتمبر'); B.closed = true; B.closeDay = 35;
   await b.evalJS(`(()=>{const S=BR.core.S;
-    S.farm={name:'عنبر ١ — شبين الكوم',owner:'محمد طنطاوي',phone:'01000000000',place:'شبين الكوم'};
+    S.farm={name:'عنبر ١',owner:'صاحب المزرعة',phone:'01000000000',place:'المركز'};
     S.cycles=${JSON.stringify([B, A])}; S.cur='c1'; BR.core.save(); BR.app.render();})()`);
   await sleep(700);
 

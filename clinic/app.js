@@ -191,10 +191,10 @@
         '<h1>نبض</h1>' +
         '<p class="gate-sub">أول مرة تفتح البرنامج. اكتب بيانات العيادة وكود الدخول.</p>' +
         '<label class="field"><span class="label">اسم العيادة <span class="req">*</span></span>' +
-          '<input class="input" name="clinicName" maxlength="60" placeholder="مثال: عيادة د. طنطاوي" required></label>' +
+          '<input class="input" name="clinicName" maxlength="60" placeholder="مثال: عيادة النبض" required></label>' +
         '<div class="grid2">' +
           '<label class="field"><span class="label">اسم الطبيب</span>' +
-            '<input class="input" name="doctorName" maxlength="60" placeholder="د. محمد طنطاوي"></label>' +
+            '<input class="input" name="doctorName" maxlength="60" placeholder="د. اسم الطبيب"></label>' +
           '<label class="field"><span class="label">سعر الكشف</span>' +
             '<input class="input tnum" name="fee" inputmode="decimal" value="200.00"></label>' +
         '</div>' +

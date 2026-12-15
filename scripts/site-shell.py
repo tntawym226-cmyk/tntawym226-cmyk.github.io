@@ -1171,6 +1171,9 @@ def build_sitemap(articles):
     urls.append(("/shebin-game/", None, "0.7"))
     urls.append(("/tantawe-erp/", None, "0.7"))
     urls.append(("/room/", "room/index.html", "0.8"))
+    # the four apps are open to visitors now: no noindex on their pages
+    for app in ("/pos/", "/center/", "/clinic/", "/broiler/"):
+        urls.append((app, app.strip("/") + "/index.html", "0.7"))
     for t in TOOLS:
         urls.append((tool_href(t), tool_href(t).lstrip("/"), "0.6"))
     for p in PRODUCTS:

@@ -36,7 +36,7 @@
       '<h1 class="gate-t">عنبر</h1>' +
       '<p class="gate-s">إدارة دورة تسمين. أول مرة بس: اسم المزرعة وكود تدخله كل مرة.</p>' +
       '<form data-form="setup" autocomplete="off">' +
-      U.field({ label: 'اسم المزرعة أو العنبر', name: 'name', type: 'text', placeholder: 'عنبر ١ — شبين الكوم', required: true }) +
+      U.field({ label: 'اسم المزرعة أو العنبر', name: 'name', type: 'text', placeholder: 'عنبر ١', required: true }) +
       U.field({ label: 'الكود', name: 'c1', type: 'password', inputmode: 'numeric', placeholder: '٦ أرقام على الأقل', required: true }) +
       U.field({ label: 'تأكيد الكود', name: 'c2', type: 'password', inputmode: 'numeric', required: true }) +
       '<div class="form-err" hidden></div>' +

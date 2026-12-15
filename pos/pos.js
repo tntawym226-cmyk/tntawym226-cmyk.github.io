@@ -735,7 +735,7 @@
     S.settings.phone = '0100 000 0000';
     S.settings.address = 'شارع الجمهورية، القاهرة';
     S.settings.vatNo = '';
-    S.settings.cashier = 'محمد';
+    S.settings.cashier = 'كاشير';
     save();
   }
 
