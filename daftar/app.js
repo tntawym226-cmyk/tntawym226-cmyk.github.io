@@ -83,9 +83,9 @@
         var d = D.round2(D.signedBal(t2, a.role) - D.signedBal(t1, a.role));
         if (!d) return;
         var up = (a.normal === 'debit') ? d > 0 : d < 0;
-        out.push(a.name + (up ? ' هيزيد ' : ' هيقل ') + D.money(Math.abs(d)));
+        out.push(a.name + ' ' + (up ? '+' : '−') + D.money(Math.abs(d)));
       });
-      return out.join('، ');
+      return out.join(' · ');
     } catch (err) { return ''; }
   }
 
@@ -96,8 +96,11 @@
       // شبكة أمان: مفيش كارت فاضي في الشات أبداً
       return el('div', 'msg app', m.status === 'pending' ? 'محتاج أعرف المبلغ كام.' : 'اتلغى.');
     }
-    var c = el('div', 'card' + (m.status === 'done' ? ' done' : ''));
-    c.appendChild(el('div', 'head', m.status === 'done' ? ('اتسجل في ' + fmtDate(p.date)) : 'هسجل:'));
+    var c = el('div', 'card' + (m.status === 'done' ? ' done' : '') + (m.status === 'canceled' ? ' canceled' : ''));
+    var headTxt = m.status === 'done' ? ('اتسجل في ' + fmtDate(p.date)) : (m.status === 'canceled' ? 'قيد ملغي' : 'هسجل:');
+    var headEl = el('div', 'head', headTxt);
+    if (m.status === 'canceled') headEl.appendChild(el('span', 'tagx', 'اتلغى'));
+    c.appendChild(headEl);
     var lines = el('div', 'lines');
     (p.lines || []).forEach(function (l) {
       var row = el('div', 'jl ' + (l.debit ? 'dr' : 'cr'));
@@ -133,8 +136,6 @@
       var no = el('button', 'btn ghost', 'إلغاء'); no.type = 'button';
       no.onclick = function () { cancelCard(i); };
       acts.appendChild(ok); acts.appendChild(ed); acts.appendChild(no);
-    } else {
-      if (m.status === 'canceled') acts.appendChild(el('span', 'stamp no', 'اتلغى'));
     }
     c.appendChild(acts);
     return c;
@@ -359,7 +360,8 @@
       if (old.length) { S.entries = S.entries.filter(function (x) { return x.kind !== 'stock'; }); note = ' (الجرد القديم اتشال)'; }
       before = S.entries.slice();
     }
-    var check = D.validateEntry(p.lines, { reversing: p.kind === 'return' });
+    var REV = { stock: 1, return: 1, closing: 1, opening: 1, discount: 1, adjust: 1 };
+    var check = D.validateEntry(p.lines, { reversing: !!REV[p.kind] });
     if (!check.ok) {
       push({ who: 'app', text: 'خليني أظبط القيد ده الأول، محتاج أعرف أكتر.' });
       ask('what', p);
