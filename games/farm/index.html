@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>مزرعة — لعبة الأرض والحصاد</title>
+<meta name="description" content="مزرعة: ازرع واسقي واحصد. محاصيل بأوقات وأسعار مختلفة، مواسم بتتغير، آفات وعطش لو سبتهم، و٢٠ مرحلة بأهداف بتتغير.">
+<meta name="author" content="Mohamed Tantawe">
+<link rel="canonical" href="https://tantawe.pages.dev/games/farm/">
+<meta name="theme-color" content="#B4552D">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TANTAWE">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="مزرعة — لعبة الأرض والحصاد">
+<meta property="og:description" content="ازرع واسقي واحصد: مواسم بتتغير، آفات وعطش لو سبتهم، و٢٠ مرحلة بأهداف بتتغير.">
+<meta property="og:url" content="https://tantawe.pages.dev/games/farm/">
+<meta property="og:image" content="https://tantawe.pages.dev/og/farm.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="مزرعة — لعبة الأرض والحصاد">
+<meta name="twitter:description" content="ازرع واسقي واحصد: ٢٠ مرحلة، مواسم، آفات وعطش.">
+<meta name="twitter:image" content="https://tantawe.pages.dev/og/farm.jpg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="مزرعة">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="../../fonts.css">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="bar">
+    <a class="bar-btn bar-back" href="../../games.html" aria-label="TANTAWE" title="TANTAWE">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+    </a>
+
+    <a class="brand" href="./">
+      <span class="brand-logo" id="brandLogo" aria-hidden="true"></span>
+      <span class="brand-text">
+        <span class="brand-name" id="brandName">مزرعة</span>
+        <span class="brand-sub" data-i18n="tagline">أرض وحصاد</span>
+      </span>
+    </a>
+
+    <div class="bar-tools">
+      <button class="bar-btn" id="langBtn" type="button" aria-label="العربية / English"><span>EN</span></button>
+      <button class="bar-btn" id="soundBtn" type="button" aria-label="الصوت" aria-pressed="true">
+        <svg class="ic-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+        <svg class="ic-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="m16 9.5 5 5m0-5-5 5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="screen screen--map" id="mapScreen">
+    <div class="map-hero">
+      <span class="map-logo" id="mapLogo" aria-hidden="true"></span>
+      <h1 class="map-title" id="mapTitle">مزرعة</h1>
+      <p class="map-sub" data-i18n="tagline">أرض وحصاد</p>
+      <p class="map-intro" data-i18n="intro">ازرع، اسقي، احصد. كل محصول له وقته وسعره، والمواسم بتتغير وانت بتلعب. سيب النبتة عطشانة أو فيها حشرة وهتخسرها. ٢٠ مرحلة، وكل مرحلة بتحتاج خطة مختلفة.</p>
+    </div>
+
+    <div class="map-progress">
+      <span class="map-progress-bar"><i id="mapBar"></i></span>
+      <span class="map-progress-txt" id="mapProgress">٠ / ٦٠</span>
+    </div>
+
+    <div class="levels" id="levels" role="list"></div>
+
+    <p class="map-tip" data-i18n="mapTip">النجوم: ٣ نجوم لو خلّصت الهدف بسرعة ومن غير ولا نبتة تموت، نجمتين لو اتأخرت شوية أو ضاعت نبتة أو اتنين، نجمة لو خلّصت الهدف بس.</p>
+    <p class="map-foot">TANTAWE · MAZRAA</p>
+  </main>
+
+  <main class="screen screen--game" id="gameScreen" hidden>
+    <div class="sky" id="sky">
+      <div class="sky-row">
+        <div class="chip chip-day">
+          <span class="chip-k" data-i18n="day">اليوم</span>
+          <b class="chip-v" id="hudDay">١</b>
+        </div>
+        <div class="chip chip-season" id="seasonChip">
+          <i class="season-dot" id="seasonDot" aria-hidden="true"></i>
+          <span id="seasonName">الربيع</span>
+        </div>
+        <div class="chip chip-coins">
+          <i class="coin" aria-hidden="true"></i>
+          <b class="chip-v" id="hudCoins">٢٦</b>
+        </div>
+      </div>
+      <div class="sun-track" aria-hidden="true"><span class="sun" id="sunDot"></span></div>
+      <div class="goal-strip" id="goalStrip">
+        <span class="goal-k" data-i18n="goal">هدفك</span>
+        <span class="goal-v" id="goalText"></span>
+        <span class="goal-count" id="goalCount"></span>
+      </div>
+    </div>
+
+    <div class="field-wrap">
+      <div class="field" id="field" role="group" aria-label="الحقل"></div>
+    </div>
+
+    <div class="dock">
+      <div class="seeds" id="seeds" role="group" aria-label="البذور"></div>
+      <div class="tools">
+        <button class="tool tool-shop" id="shopBtn" type="button" data-i18n="shop">الدكان</button>
+        <button class="tool" id="helpBtn" type="button" data-i18n="help">طريقة اللعب</button>
+        <button class="tool" id="mapBtn" type="button" data-i18n="mapShort">المراحل</button>
+        <button class="tool tool-speed" id="speedBtn" type="button" aria-label="السرعة">×١</button>
+      </div>
+    </div>
+  </main>
+
+  <div class="overlay" id="overlay" hidden>
+    <div class="ov-card" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
+      <button class="ov-x" id="ovClose" type="button" aria-label="قفل">×</button>
+      <div class="ov-body" id="ovBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" aria-live="polite"></div>
+</div>
+
+<script src="brand.js?v=1"></script>
+<script src="levels.js?v=1"></script>
+<script src="game.js?v=1"></script>
+<script>if("serviceWorker" in navigator && location.protocol==="https:"){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});}</script>
+<script src="/account-config.js?v=c783a273"></script>
+<script src="/account.js?v=885d9eef" defer></script>
+</body>
+</html>
