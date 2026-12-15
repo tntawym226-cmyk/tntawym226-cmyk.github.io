@@ -976,7 +976,7 @@
     return ld(v).replace(/٠/g, '<span class="d0">٠</span>').replace(/١/g, '<span class="d1">١</span>');
   }
 
-  var offsideAt = 0;
+  var offsideAt = 0, hintAt = 0, hintSeen = 0;
   function onEvent(type, data) {
     if (type === 'goal') {
       sayThenName(['commentGoal1', 'commentGoal2', 'commentGoal3'], data && data.scorer);
@@ -1132,7 +1132,15 @@
       if (sph) {
         var isPen = match.state === 'penalty';
         var mine = isPen || (match.setPiece && match.setPiece.team === match.userTeam);
-        sph.hidden = !((match.state === 'setpiece' || isPen) && mine);
+        var want = (match.state === 'setpiece' || isPen) && mine;
+        // item 18: a coaching line is shown once, for a few seconds, and it goes the moment he
+        // takes the kick. A permanent bar across the pitch hid a player in every set piece.
+        if (want) {
+          if (!hintAt) { hintAt = Date.now(); hintSeen++; }
+          var charging = (match.charge || 0) > 0.04 || (match.setPiece && (match.setPiece.charge || 0) > 0.04);
+          if (hintSeen > 1 || charging || Date.now() - hintAt > 4500) want = false;
+        } else { hintAt = 0; }
+        sph.hidden = !want;
         if (!sph.hidden) {
           var hk = isPen ? 'penHint' : 'setPieceHint';
           if (sph._hk !== hk) {
