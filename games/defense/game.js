@@ -14,6 +14,12 @@
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function fmt(n) { return Math.round(n).toString(); }
+  /* one numeral system on the page: Arabic-Indic everywhere */
+  var AR_D = ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"];
+  function num(n) {
+    return String(n).replace(/[0-9]/g, function (d) { return AR_D[+d]; }).replace(/\./g, "٫");
+  }
+  function numf(n, d) { return num(Number(n).toFixed(d == null ? 1 : d)); }
 
   var TXT = {
     tagline: "حصن النيل",
@@ -737,11 +743,11 @@
       } else if (f.k === "splash") {
         fx.push({ k: "ring", x: f.x, y: f.y, r0: 0.15, r1: f.r, col: "#C9A6FF", t: 0, ttl: 0.32 });
       } else if (f.k === "kill") {
-        fx.push({ k: "txt", x: f.x, y: f.y, txt: "+" + f.gold, col: "#FFE0AE", t: 0, ttl: 0.75 });
+        fx.push({ k: "txt", x: f.x, y: f.y, txt: "+" + num(f.gold), col: "#FFE0AE", t: 0, ttl: 0.75 });
         fx.push({ k: "ring", x: f.x, y: f.y, r0: 0.05, r1: 0.3, col: "rgba(255,224,174,.7)", t: 0, ttl: 0.25 });
         sfx(function () { audio.kill(f.boss); });
       } else if (f.k === "leak") {
-        fx.push({ k: "txt", x: 7.2, y: 8.9, txt: "-" + f.leak, col: "#FF6B6B", t: 0, ttl: 1.2 });
+        fx.push({ k: "txt", x: 7.2, y: 8.9, txt: "-" + num(f.leak), col: "#FF6B6B", t: 0, ttl: 1.2 });
         leakFlash = 1;
         shake = Math.min(7, shake + 4);
         audio.leak();
@@ -754,18 +760,18 @@
       } else if (f.k === "upgrade") {
         audio.up();
         fx.push({ k: "ring", x: f.c + 0.5, y: f.r + 0.5, r0: 0.2, r1: 0.8, col: "rgba(255,224,174,.9)", t: 0, ttl: 0.45 });
-        fx.push({ k: "txt", x: f.c + 0.5, y: f.r + 0.1, txt: "L" + f.level, col: "#FFE0AE", t: 0, ttl: 0.7 });
+        fx.push({ k: "txt", x: f.c + 0.5, y: f.r + 0.1, txt: "L" + num(f.level), col: "#FFE0AE", t: 0, ttl: 0.7 });
       } else if (f.k === "sell") {
         audio.sell();
         fx.push({ k: "ring", x: f.c + 0.5, y: f.r + 0.5, r0: 0.4, r1: 0.1, col: "rgba(244,241,234,.5)", t: 0, ttl: 0.3 });
       } else if (f.k === "wave") {
         audio.wave();
-        showCombo(TXT.wave + " " + (f.wave + 1));
+        showCombo(TXT.wave + " " + num(f.wave + 1));
       } else if (f.k === "clear") {
         audio.clear();
         var w = DEF.WAVES[f.wave];
-        fx.push({ k: "txt", x: 3.4, y: 5.2, txt: "+" + w.bonus + " " + TXT.gold, col: "#FFE0AE", t: 0, ttl: 1.4 });
-        showCombo(TXT.waveClear + " · +" + w.bonus + " " + TXT.gold);
+        fx.push({ k: "txt", x: 3.4, y: 5.2, txt: "+" + num(w.bonus) + " " + TXT.gold, col: "#FFE0AE", t: 0, ttl: 1.4 });
+        showCombo(TXT.waveClear + " · +" + num(w.bonus) + " " + TXT.gold);
         save();
         setBest(W.wave);
       } else if (f.k === "lose") {
@@ -929,13 +935,13 @@
 
   function syncHud() {
     if (!W) return;
-    setText($("hudGold"), fmt(W.gold));
-    setText($("hudLives"), fmt(W.lives));
+    setText($("hudGold"), num(fmt(W.gold)));
+    setText($("hudLives"), num(fmt(W.lives)));
     var wv = $("hudWave");
-    var wvTxt = String(W.wave);
+    var wvTxt = num(W.wave);
     if (wv.__n !== wvTxt) {
       wv.__n = wvTxt;
-      wv.innerHTML = wvTxt + "<i>/" + DEF.totalWaves() + "</i>";
+      wv.innerHTML = wvTxt + "<i>/" + num(DEF.totalWaves()) + "</i>";
     }
     $("livesCell").classList.toggle("is-low", W.lives <= 5);
 
@@ -955,20 +961,20 @@
       hudCache.nw = key;
       var list = $("nwList");
       list.innerHTML = "";
-      $("nwLabel").textContent = W.running ? (TXT.wave + " " + (W.wave + 1)) : TXT.next;
+      $("nwLabel").textContent = W.running ? (TXT.wave + " " + num(W.wave + 1)) : TXT.next;
       if (!info) {
         list.innerHTML = '<span class="nw-empty">' + TXT.nextEmpty + "</span>";
       } else {
         Object.keys(info.counts).forEach(function (k) {
           var el = document.createElement("span");
           el.className = "nw-item";
-          el.innerHTML = enemyIcon(k) + "<b>" + info.counts[k] + "</b>";
+          el.innerHTML = enemyIcon(k) + "<b>" + num(info.counts[k]) + "</b>";
           list.appendChild(el);
         });
         var el2 = document.createElement("span");
         el2.className = "nw-item";
         el2.style.color = "var(--muted)";
-        el2.textContent = TXT.bonus + " " + info.bonus;
+        el2.textContent = TXT.bonus + " " + num(info.bonus);
         list.appendChild(el2);
       }
     }
@@ -979,10 +985,11 @@
       wb.textContent = W.won ? TXT.won : TXT.over;
       wb.classList.add("is-busy");
     } else if (W.running) {
-      wb.textContent = TXT.running + " " + (W.wave + 1);
+      var left = W.queue.length + W.enemies.length;
+      wb.textContent = TXT.running + " " + num(W.wave + 1) + " · فاضل " + num(left);
       wb.classList.add("is-busy");
     } else {
-      wb.textContent = TXT.start + " " + (W.wave + 1);
+      wb.textContent = TXT.start + " " + num(W.wave + 1);
       wb.classList.remove("is-busy");
     }
 
@@ -994,7 +1001,7 @@
       var pips = "";
       for (var p = 0; p < 4; p++) pips += '<i class="' + (p < t.level ? "on" : "") + '"></i>';
       if ($("tpLvl").__lvl !== t.level + t.type) { $("tpLvl").__lvl = t.level + t.type; $("tpLvl").innerHTML = pips; }
-      setText($("tpStat"), TXT.dmg + " " + Math.round(st.dmg) + " · " + TXT.dps + " " + Math.round(DEF.dps(t.type, t.level)) + " · " + TXT.range + " " + st.range.toFixed(1));
+      setText($("tpStat"), TXT.dmg + " " + num(Math.round(st.dmg)) + " · " + TXT.dps + " " + num(Math.round(DEF.dps(t.type, t.level))) + " · " + TXT.range + " " + numf(st.range, 1));
       var upBtn = $("tpUp");
       if (nx == null) {
         upBtn.classList.add("is-max");
@@ -1002,12 +1009,12 @@
       } else {
         upBtn.classList.remove("is-max");
         upBtn.classList.toggle("is-poor", W.gold < nx);
-        upBtn.innerHTML = TXT.up + " <b>" + nx + "</b>";
+        upBtn.innerHTML = TXT.up + " <b>" + num(nx) + "</b>";
       }
       var sv = DEF.sellValue(t);
       if (hudCache.sell !== sv) {
         hudCache.sell = sv;
-        $("tpSell").innerHTML = TXT.sell + " <b>" + sv + "</b>";
+        $("tpSell").innerHTML = TXT.sell + " <b>" + num(sv) + "</b>";
       }
     } else {
       $("towerPanel").hidden = true;
@@ -1095,7 +1102,7 @@
     var html = "";
     Object.keys(W.stats.leaks).forEach(function (k) {
       if (!W.stats.leaks[k]) return;
-      html += '<div class="ov-leak">' + enemyIcon(k) + "<span>" + DEF.ENEMY[k].name + "</span><b>" + W.stats.leaks[k] + "</b></div>";
+      html += '<div class="ov-leak">' + enemyIcon(k) + "<span>" + DEF.ENEMY[k].name + "</span><b>" + num(W.stats.leaks[k]) + "</b></div>";
     });
     return html;
   }
@@ -1115,8 +1122,8 @@
     openOverlay(function () {
       $("ovIcon").innerHTML = '<svg viewBox="0 0 48 48" fill="none" stroke="#FF6B6B" stroke-width="2.4" stroke-linecap="round"><path d="M24 6 42 40H6z"/><path d="M24 20v9"/><path d="M24 34h.01"/></svg>';
       $("ovTitle").textContent = TXT.over;
-      $("ovSub").textContent = TXT.overSub + " " + (W.wave + 1);
-      $("ovStats").innerHTML = statBox(W.wave, TXT.reached) + statBox(W.stats.kills, TXT.kills) + statBox(Math.round(W.gold), TXT.unspent);
+      $("ovSub").textContent = TXT.overSub + " " + num(W.wave + 1);
+      $("ovStats").innerHTML = statBox(num(W.wave), TXT.reached) + statBox(num(W.stats.kills), TXT.kills) + statBox(num(Math.round(W.gold)), TXT.unspent);
       $("ovLeaks").innerHTML = leakRows();
       var tip = whyLost();
       if (W.gold > 120) tip += "<br><br>" + TXT.tipGold;
@@ -1134,7 +1141,7 @@
       $("ovIcon").innerHTML = '<svg viewBox="0 0 48 48" fill="none" stroke="#FFE0AE" stroke-width="2.2" stroke-linejoin="round"><path d="M24 5 30 17l13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2z" fill="rgba(255,224,174,.14)"/></svg>';
       $("ovTitle").textContent = TXT.won;
       $("ovSub").textContent = TXT.wonSub;
-      $("ovStats").innerHTML = statBox(W.lives, TXT.lives) + statBox(W.stats.kills, TXT.kills) + statBox(bestWave(), "أحسن موجة");
+      $("ovStats").innerHTML = statBox(num(W.lives), TXT.lives) + statBox(num(W.stats.kills), TXT.kills) + statBox(num(bestWave()), "أحسن موجة");
       $("ovLeaks").innerHTML = leakRows();
       $("ovTip").innerHTML = TXT.tipMix;
       $("ovActions").innerHTML =
@@ -1254,7 +1261,7 @@
     $("waveBtn").addEventListener("click", startWave);
     $("speedBtn").addEventListener("click", function () {
       ui.speed = ui.speed === 1 ? 2 : ui.speed === 2 ? 3 : 1;
-      $("speedBtn").textContent = "×" + ui.speed;
+      $("speedBtn").textContent = "×" + num(ui.speed);
     });
     $("restartBtn").addEventListener("click", confirmRestart);
     $("helpBtn").addEventListener("click", showHelp);
@@ -1274,7 +1281,7 @@
       drainFx();
       save();
       ui.sel = null;
-      toast(TXT.sold + " · +" + v + " " + TXT.gold);
+      toast(TXT.sold + " · +" + num(v) + " " + TXT.gold);
       syncHud();
     });
 
@@ -1324,6 +1331,12 @@
   /* ---------------- boot ---------------- */
   function boot() {
     var b = window.DEFENSE || {};
+    var costEls = document.querySelectorAll(".shop-cost");
+    for (var ci = 0; ci < costEls.length; ci++) {
+      var ck = costEls[ci].getAttribute("data-cost");
+      if (ck && DEF.TOWER[ck]) costEls[ci].textContent = num(DEF.TOWER[ck].cost);
+    }
+    $("speedBtn").textContent = "×" + num(ui.speed);
     if (b.logo) $("brandLogo").innerHTML = b.logo;
     if (b.name) $("brandName").textContent = b.name.ar;
     document.body.classList.toggle("is-muted", audio.isMuted());
@@ -1332,7 +1345,7 @@
     var saved = loadSave();
     if (saved && saved.wave > 0 && saved.wave < DEF.totalWaves()) {
       W = DEF.restore(saved);
-      setTimeout(function () { toast(TXT.resumed + " " + (W.wave + 1)); }, 700);
+      setTimeout(function () { toast(TXT.resumed + " " + num(W.wave + 1)); }, 700);
     } else {
       W = DEF.makeWorld();
     }
