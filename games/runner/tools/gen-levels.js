@@ -89,7 +89,7 @@ const STAGES = [
 
 function expandPrefix(st, k) {
   const s = st.speed;
-  const seq = [["run", Math.round(s * 0.62)]];
+  const seq = [["run", Math.round(s * 1.45)]];
   const tokens = st.plan.trim().split(/\s+/).slice(0, k);
   for (const tk of tokens) {
     if (BREATH[tk] != null) { seq.push(["run", Math.round(s * BREATH[tk])]); continue; }
