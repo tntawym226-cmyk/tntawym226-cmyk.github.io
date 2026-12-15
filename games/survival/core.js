@@ -29,7 +29,8 @@ window.SURV = (function () {
     spitter: { key: "spitter", name: "رامي", hp: 26, speed: 38, r: 21, dmg: 6, pts: 18, color: "#FFC24B" },
     leaper:  { key: "leaper",  name: "نطّاط", hp: 30, speed: 45, r: 20, dmg: 13, pts: 22, color: "#FF8A3D" },
     brute:   { key: "brute",   name: "حجري", hp: 150, speed: 29, r: 34, dmg: 17, pts: 45, color: "#8492B4" },
-    diver:   { key: "diver",   name: "خطّاف", hp: 34, speed: 102, r: 19, dmg: 11, pts: 26, color: "#B36BFF" }
+    diver:   { key: "diver",   name: "خطّاف", hp: 34, speed: 102, r: 19, dmg: 11, pts: 26, color: "#B36BFF" },
+    king:    { key: "king",    name: "الزعيم", hp: 1450, speed: 31, r: 56, dmg: 24, pts: 600, color: "#FF2D55" }
   };
 
   /* ---------------- weapons ---------------- */
@@ -76,7 +77,12 @@ window.SURV = (function () {
     { id: "beam_burn", kind: "mod", name: "شعاع بيحرق", tag: "شعاع",
       text: "الشعاع بيسيب حرق بيضرب بعد ما تبعد. تقدر تحرّك وانت بتضرب." },
     { id: "bolt_chain", kind: "mod", name: "نبلة بترتد", tag: "نبلة",
-      text: "النبلة بعد ما تضرب بترتد على عدو تاني قريب. المدى بقى أوسع." }
+      text: "النبلة بعد ما تضرب بترتد على عدو تاني قريب. المدى بقى أوسع." },
+    /* repeatable: a run that outlives the twelve cards still gets a choice */
+    { id: "hp_up", kind: "stat", repeat: true, name: "صحة زايدة", tag: "بقاء",
+      text: "أقصى صحة +٣٠، وترجعلك على طول." },
+    { id: "speed_up", kind: "stat", repeat: true, name: "خفة", tag: "حركة",
+      text: "سرعة حركتك +٧٪. تعرف تلف حواليهم أسرع." }
   ];
 
   /* ---------------- waves ---------------- */
@@ -96,7 +102,7 @@ window.SURV = (function () {
     { hp: 1.66, groups: [{ t: "brute", n: 4, gap: 4.60 }, { t: "diver", n: 5, gap: 3.00, at: 1.4 }, { t: "spitter", n: 7, gap: 2.20, at: 0.8 }, { t: "crawler", n: 26, gap: 0.62, at: 2.6 }] },
     { hp: 1.78, groups: [{ t: "brute", n: 5, gap: 4.20 }, { t: "diver", n: 6, gap: 2.80, at: 1.0 }, { t: "leaper", n: 8, gap: 2.20, at: 0.6 }, { t: "spitter", n: 8, gap: 2.00, at: 2.0 }, { t: "crawler", n: 28, gap: 0.58, at: 3.0 }] },
     { hp: 1.90, groups: [{ t: "brute", n: 6, gap: 3.80 }, { t: "diver", n: 7, gap: 2.60, at: 0.8 }, { t: "leaper", n: 9, gap: 2.00, at: 1.4 }, { t: "crawler", n: 30, gap: 0.54, at: 2.4 }, { t: "spitter", n: 8, gap: 1.90, at: 3.2 }] },
-    { hp: 2.05, groups: [{ t: "brute", n: 7, gap: 3.40 }, { t: "diver", n: 8, gap: 2.40, at: 1.0 }, { t: "leaper", n: 10, gap: 1.90, at: 0.6 }, { t: "spitter", n: 9, gap: 1.80, at: 2.6 }, { t: "crawler", n: 34, gap: 0.50, at: 3.0 }] }
+    { hp: 2.05, boss: true, groups: [{ t: "crawler", n: 24, gap: 0.62, at: 1.0 }, { t: "diver", n: 5, gap: 3.00, at: 3.0 }, { t: "spitter", n: 6, gap: 2.30, at: 5.0 }] }
   ];
   MAX_WAVE = WAVES.length;
 
@@ -120,6 +126,8 @@ window.SURV = (function () {
       orbAng: 0,
       beam: null,
       score: 0, kills: 0, taken: 0,
+      combo: 0, comboT: 0, bestCombo: 0,
+      boss: null, surged: false, waveLen: 0,
       nextId: 1,
       upgradeChoices: [],
       upgradeTaken: [],
@@ -135,13 +143,15 @@ window.SURV = (function () {
   function queueFor(waveIndex) {
     var wv = WAVES[waveIndex];
     if (!wv) return [];
+    /* the first two waves used to spend 40 seconds teaching nothing: pull them in */
+    var pace = waveIndex === 0 ? 0.72 : waveIndex === 1 ? 0.84 : 1;
     var out = [];
     for (var g = 0; g < wv.groups.length; g++) {
       var grp = wv.groups[g], at = grp.at || 0;
       /* crawlers arrive in clumps: a wave should look like a swarm, not a queue */
       var clump = grp.clump || (grp.t === "crawler" ? 3 : grp.t === "diver" ? 2 : 1);
       for (var i = 0; i < grp.n; i++) {
-        out.push({ at: at + Math.floor(i / clump) * grp.gap * clump, type: grp.t, hp: wv.hp });
+        out.push({ at: (at + Math.floor(i / clump) * grp.gap * clump) * pace, type: grp.t, hp: wv.hp });
       }
     }
     out.sort(function (a, b) { return a.at - b.at; });
@@ -160,9 +170,18 @@ window.SURV = (function () {
     if (world.phase !== "ready" && world.phase !== "upgrade") return false;
     if (world.wave >= WAVES.length) return false;
     world.spawnQ = queueFor(world.wave);
+    world.waveLen = world.spawnQ.length;
+    world.surged = false;
     world.waveClock = 0;
     world.phase = "fight";
     world.beam = null;
+    var wv = WAVES[world.wave];
+    if (wv && wv.boss) {
+      var bs = spawnEnemy(world, "king", 1, { x: W / 2, y: 150 });
+      bs.state = "walk"; bs.st = 5.0; bs.spawnCd = 7.0;
+      world.boss = bs;
+      world.fx.push({ k: "ring", x: bs.x, y: bs.y, r: 120, color: "#FF2D55", life: 0.7, max: 0.7 });
+    }
     return true;
   }
 
@@ -211,7 +230,16 @@ window.SURV = (function () {
     if (e.dead) return;
     e.dead = true;
     world.kills++;
-    world.score += e.pts;
+    /* a kill inside the streak window keeps the streak alive and pays more */
+    world.combo = world.comboT > 0 ? world.combo + 1 : 1;
+    world.comboT = 2.4;
+    if (world.combo > world.bestCombo) world.bestCombo = world.combo;
+    world.score += Math.round(e.pts * comboMult(world.combo));
+    if (e.type === "king") {
+      world.boss = null;
+      world.fx.push({ k: "burst", x: e.x, y: e.y, color: "#FF2D55", r: 90, big: true });
+      world.fx.push({ k: "ring", x: e.x, y: e.y, r: 200, color: "#FF2D55", life: 0.8, max: 0.8 });
+    }
     world.fx.push({ k: "burst", x: e.x, y: e.y, color: ENEMY[e.type].color, r: e.r, big: e.r > 26 });
     world.fx.push({ k: "bits", x: e.x, y: e.y, color: ENEMY[e.type].color, r: e.r, a0: world.rnd() * 6.283 });
     if (world.mods.leech) heal(world, 2);
@@ -232,6 +260,11 @@ window.SURV = (function () {
     }
   }
 
+  function comboMult(c) {
+    if (c < 2) return 1;
+    return Math.min(3, 1 + 0.15 * (c - 1));
+  }
+
   function heal(world, n) {
     var p = world.player;
     p.hp = Math.min(p.maxHp, p.hp + n);
@@ -247,6 +280,8 @@ window.SURV = (function () {
       return;
     }
     p.hp -= dmg;
+    world.combo = 0;
+    world.comboT = 0;
     p.inv = 0.75;
     p.hurt = 0.3;
     world.taken += dmg;
@@ -265,6 +300,9 @@ window.SURV = (function () {
     if (up.kind === "weapon") {
       world.weapons[up.w].on = true;
       world.weapons[up.w].cd = 0.25;
+    } else if (up.kind === "stat") {
+      if (up.id === "hp_up") { world.player.maxHp += 30; heal(world, 30); }
+      if (up.id === "speed_up") { world.player.speed *= 1.07; }
     } else {
       world.mods[up.id] = true;
       if (up.id === "shield") { world.player.shield = 1; world.player.shieldCd = 7; }
@@ -281,9 +319,10 @@ window.SURV = (function () {
 
   /* three cards: a weapon you do not own yet early, then a mix */
   function rollUpgrades(world) {
-    var pool = [];
+    var pool = [], repeats = [];
     for (var i = 0; i < UPGRADES.length; i++) {
       var u = UPGRADES[i];
+      if (u.repeat) { repeats.push(u); continue; }
       if (hasUpgrade(world, u.id)) continue;
       if (u.kind === "mod") {
         var need = u.id === "pulse_wide" ? "pulse" : u.id === "orbs_more" ? "orbs" : u.id === "beam_burn" ? "beam" : u.id === "bolt_chain" ? "bolt" : null;
@@ -303,6 +342,10 @@ window.SURV = (function () {
       var idx = Math.floor(world.rnd() * pool.length);
       picks.push(pool[idx]);
       pool.splice(idx, 1);
+    }
+    /* when the unique cards run out the screen still offers something */
+    while (picks.length < 3 && repeats.length) {
+      picks.push(repeats[Math.floor(world.rnd() * repeats.length)]);
     }
     world.upgradeChoices = picks;
     return picks;
@@ -364,8 +407,27 @@ window.SURV = (function () {
       if (p.shieldCd <= 0) { p.shield = 1; world.fx.push({ k: "shieldup", x: p.x, y: p.y }); }
     }
 
+    /* ---- streak clock ---- */
+    if (world.comboT > 0) {
+      world.comboT -= dt;
+      if (world.comboT <= 0) world.combo = 0;
+    }
+
     /* ---- spawns ---- */
     world.waveClock += dt;
+    /* halfway through a wave, a ring closes in: the fight has a middle, not just an end */
+    if (!world.surged && world.wave >= 1 && world.waveLen > 8 && world.spawnQ.length <= Math.ceil(world.waveLen * 0.4)) {
+      world.surged = true;
+      var sa = world.rnd() * 6.2832;
+      for (var si = 0; si < 4; si++) {
+        var aa = sa + si * 1.5708;
+        var sxp = Math.max(30, Math.min(W - 30, p.x + Math.cos(aa) * 235));
+        var syp = Math.max(30, Math.min(H - 30, p.y + Math.sin(aa) * 235));
+        var se = spawnEnemy(world, "crawler", WAVES[world.wave].hp * 0.9, { x: sxp, y: syp });
+        se.born = 0;
+        world.fx.push({ k: "ring", x: sxp, y: syp, r: 44, color: "#FF4D6D", life: 0.4, max: 0.4 });
+      }
+    }
     while (world.spawnQ.length && world.spawnQ[0].at <= world.waveClock) {
       var item = world.spawnQ.shift();
       if (world.enemies.length < 110) spawnEnemy(world, item.type, item.hp);
@@ -544,6 +606,31 @@ window.SURV = (function () {
         } else {
           if (e.st <= 0) { e.state = "walk"; e.st = 1.7 + world.rnd() * 0.8; }
         }
+      } else if (e.type === "king") {
+        var rage = e.hp < e.maxHp * 0.5 ? 1.3 : 1;
+        e.st -= dt;
+        if (e.state === "walk") {
+          e.x += nx * sp * rage * dt; e.y += ny * sp * rage * dt;
+          e.ang = Math.atan2(ny, nx);
+          if (e.st <= 0) { e.state = "wind"; e.st = 0.6; e.dirX = nx; e.dirY = ny; }
+        } else if (e.state === "wind") {
+          e.dirX = nx; e.dirY = ny;
+          e.ang = Math.atan2(e.dirY, e.dirX);
+          if (e.st <= 0) { e.state = "charge"; e.st = 0.55; }
+        } else {
+          e.x += e.dirX * 360 * rage * dt; e.y += e.dirY * 360 * rage * dt;
+          if (e.st <= 0) { e.state = "walk"; e.st = 2.4; }
+        }
+        e.spawnCd -= dt;
+        if (e.spawnCd <= 0) {
+          e.spawnCd = rage > 1 ? 4.4 : 6.6;
+          for (var bq = 0; bq < 3; bq++) {
+            var aq = world.rnd() * 6.2832;
+            var ce = spawnEnemy(world, "crawler", 0.95, { x: e.x + Math.cos(aq) * 64, y: e.y + Math.sin(aq) * 64 });
+            ce.born = 0;
+          }
+          world.fx.push({ k: "ring", x: e.x, y: e.y, r: 76, color: "#FF2D55", life: 0.4, max: 0.4 });
+        }
       } else if (e.type === "diver") {
         e.st -= dt;
         if (e.state === "orbit") {
@@ -649,6 +736,6 @@ window.SURV = (function () {
     makeWorld: makeWorld, startWave: startWave, step: step,
     queueFor: queueFor, waveCounts: waveCounts, rollUpgrades: rollUpgrades,
     applyUpgrade: applyUpgrade, hasUpgrade: hasUpgrade,
-    spawnEnemy: spawnEnemy, finalScore: finalScore, RNG: RNG
+    spawnEnemy: spawnEnemy, finalScore: finalScore, RNG: RNG, comboMult: comboMult
   };
 })();

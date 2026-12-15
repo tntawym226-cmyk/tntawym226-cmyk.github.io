@@ -8,6 +8,7 @@
   var BRAND = window.SUMUD || {};
   var BEST_KEY = "tantawe-sumud-best";
   var MUTE_KEY = "tantawe-sumud-mute";
+  var BEST_WAVE_KEY = "tantawe-sumud-bestwave";
   var STEP = 1 / 60;
 
   function $(id) { return document.getElementById(id); }
@@ -39,6 +40,9 @@
     won: "صمدت لآخر موجة",
     wonSub: "خلصت الـ١٤ موجة. جرّب تاني بترقيات تانية.",
     record: "أحسن نتيجة جديدة",
+    streak: "أطول سلسلة",
+    bestWave: "أعلى موجة",
+    waveRecord: "أعلى موجة جديدة",
     hint: "اسحب في أي مكان في الساحة تتحرك. السلاح بيضرب لوحده.",
     hint2: "دوس دش عشان تنقذ نفسك أو تعدّي من نص الزحمة.",
     helpTitle: "طريقة اللعب",
@@ -62,6 +66,8 @@
   var lastTs = 0, acc = 0;
   var best = 0;
   try { best = parseInt(localStorage.getItem(BEST_KEY) || "0", 10) || 0; } catch (e) { best = 0; }
+  var bestWave = 0;
+  try { bestWave = parseInt(localStorage.getItem(BEST_WAVE_KEY) || "0", 10) || 0; } catch (e) { bestWave = 0; }
 
   /* ---------------- audio ---------------- */
   var audio = (function () {
@@ -107,7 +113,12 @@
       },
       pulse: function () { tone(220, 0.24, "sine", 0.05, 90); },
       hit: function () { tone(180, 0.07, "triangle", 0.03, 120); },
-      kill: function () { tone(300, 0.1, "sawtooth", 0.025, 520); },
+      kill: function (combo) {
+        var c = Math.min(24, combo || 0);
+        tone(300 + c * 22, 0.09, "sawtooth", 0.024, 520 + c * 26);
+      },
+      streak: function (n) { tone(760 + Math.min(6, n) * 60, 0.08, "triangle", 0.05, 1180); },
+      boss: function () { tone(96, 0.7, "sawtooth", 0.075, 46); setTimeout(function () { tone(70, 0.9, "sine", 0.06, 40); }, 220); },
       hurt: function () { tone(120, 0.22, "sawtooth", 0.06, 60); },
       wave: function () { tone(520, 0.12, "triangle", 0.05); setTimeout(function () { tone(780, 0.14, "triangle", 0.05); }, 110); },
       pick: function () { tone(700, 0.09, "triangle", 0.05, 900); },
@@ -289,6 +300,37 @@
       ctx.fillStyle = "#0A1120";
       ctx.beginPath(); ctx.arc(-r * 0.28, -r * 0.12, r * 0.13, 0, 6.2832); ctx.fill();
       ctx.beginPath(); ctx.arc(r * 0.06, -r * 0.12, r * 0.13, 0, 6.2832); ctx.fill();
+    } else if (e.type === "king") {
+      var kp = 1 + Math.sin(t * 4 + e.seed) * 0.03;
+      ctx.rotate(e.ang * 0.12);
+      ctx.scale(kp, kp);
+      ctx.fillStyle = body;
+      ctx.beginPath();
+      for (var ki = 0; ki < 8; ki++) {
+        var ka = (ki / 8) * 6.2832 + 0.39;
+        var kx = Math.cos(ka) * r, ky = Math.sin(ka) * r;
+        if (ki) ctx.lineTo(kx, ky); else ctx.moveTo(kx, ky);
+      }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = body;
+      for (var ks = 0; ks < 4; ks++) {
+        ctx.save();
+        ctx.rotate(ks * 1.5708 + 0.785);
+        ctx.beginPath();
+        ctx.moveTo(r * 0.82, 0); ctx.lineTo(r * 1.34, -r * 0.17); ctx.lineTo(r * 1.34, r * 0.17);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.strokeStyle = "rgba(10,17,32,.7)";
+      ctx.lineWidth = Math.max(3, r * 0.1);
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.62, 0, 6.2832); ctx.stroke();
+      ctx.fillStyle = "rgba(255,45,85,.4)";
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.46, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = e.hp < e.maxHp * 0.5 ? "#FFE066" : "#FFFFFF";
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.3, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = "#0A1120";
+      ctx.beginPath(); ctx.arc(-r * 0.15, -r * 0.07, r * 0.1, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.arc(r * 0.15, -r * 0.07, r * 0.1, 0, 6.2832); ctx.fill();
     } else {
       var wing = e.state === "dive" ? 0.35 : 1;
       ctx.rotate(e.ang + Math.PI / 2);
@@ -588,6 +630,16 @@
         ctx.stroke();
         ctx.setLineDash([]);
       }
+      if (le.type === "king" && le.state === "wind") {
+        ctx.strokeStyle = "rgba(255,45,85," + (0.3 + Math.sin(t * 26) * 0.25) + ")";
+        ctx.lineWidth = 4;
+        ctx.setLineDash([12, 9]);
+        ctx.beginPath();
+        ctx.moveTo(le.x, le.y);
+        ctx.lineTo(le.x + le.dirX * 340, le.y + le.dirY * 340);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
       if (le.type === "diver" && le.state === "dive") {
         ctx.strokeStyle = "rgba(179,107,255,.35)";
         ctx.lineWidth = 3;
@@ -628,6 +680,8 @@
       ctx.fillStyle = "rgba(53,224,176,.85)";
       ctx.beginPath(); ctx.arc(joy.ox + joy.mx * 30, joy.oy + joy.my * 30, 20, 0, 6.2832); ctx.fill();
     }
+
+    drawArenaHud(t);
     ctx.restore();
 
     /* hurt vignette */
@@ -637,6 +691,104 @@
       vg.addColorStop(1, "rgba(255,77,109," + (0.5 * hurtVig) + ")");
       ctx.fillStyle = vg;
       ctx.fillRect(0, 0, w, h);
+    }
+  }
+
+  /* ---------------- arena hud: streak, boss, wave banner ---------------- */
+  var banner = { t: 0, wave: -1 };
+  var ARENA_FONT = '"Cairo", "IBM Plex Sans Arabic", system-ui, sans-serif';
+
+  function waveBanner(waveIdx) {
+    var wv = S.WAVES[waveIdx];
+    if (!wv) return null;
+    if (wv.boss) return { title: "الموجة " + num(waveIdx + 1) + " — الزعيم", sub: "آخر موجة. الزعيم بيجيب معاه زحمة." };
+    var types = {}, prev = {};
+    (wv.groups || []).forEach(function (g) { types[g.t] = 1; });
+    var pv = S.WAVES[waveIdx - 1];
+    if (pv) (pv.groups || []).forEach(function (g) { prev[g.t] = 1; });
+    var fresh = null;
+    for (var k in types) if (!prev[k]) { fresh = k; break; }
+    return { title: "الموجة " + num(waveIdx + 1), sub: fresh ? "جديد: " + S.ENEMY[fresh].name : null };
+  }
+
+  function pill(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function drawArenaHud(t) {
+    /* streak: shows only once it is worth chasing */
+    if (world.combo >= 2 && world.comboT > 0) {
+      var m = S.comboMult(world.combo);
+      var frac = Math.max(0, Math.min(1, world.comboT / 2.4));
+      var cw = 128, ch = 40, cx = S.W - cw - 14, cy = world.boss ? 36 : 12;
+      ctx.save();
+      ctx.globalAlpha = 0.92;
+      ctx.fillStyle = "rgba(6,12,22,.72)";
+      pill(cx, cy, cw, ch, 12); ctx.fill();
+      ctx.strokeStyle = m > 1.9 ? "rgba(255,224,102,.8)" : "rgba(200,255,77,.55)";
+      ctx.lineWidth = 1.6;
+      pill(cx, cy, cw, ch, 12); ctx.stroke();
+      ctx.fillStyle = "rgba(200,255,77,.16)";
+      pill(cx + 4, cy + ch - 9, (cw - 8) * frac, 5, 2.5); ctx.fill();
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.font = "700 21px " + ARENA_FONT;
+      ctx.fillStyle = m > 1.9 ? "#FFE066" : "#C8FF4D";
+      ctx.fillText("×" + m.toFixed(1), cx + cw - 10, cy + 15);
+      ctx.font = "600 10px " + ARENA_FONT;
+      ctx.fillStyle = "rgba(198,212,226,.85)";
+      ctx.fillText("سلسلة " + num(world.combo), cx + cw - 10, cy + 31);
+      ctx.restore();
+    }
+
+    /* boss bar */
+    if (world.boss) {
+      var b = world.boss, bw = S.W - 200, bx = 100, by = 10;
+      var bf = Math.max(0, Math.min(1, b.hp / b.maxHp));
+      ctx.save();
+      ctx.fillStyle = "rgba(6,12,22,.75)";
+      pill(bx, by, bw, 13, 6.5); ctx.fill();
+      ctx.fillStyle = bf > 0.5 ? "#FF4D6D" : "#FF2D55";
+      pill(bx + 2, by + 2, Math.max(3, (bw - 4) * bf), 9, 4.5); ctx.fill();
+      ctx.strokeStyle = "rgba(255,45,85,.5)";
+      ctx.lineWidth = 1.4;
+      pill(bx, by, bw, 13, 6.5); ctx.stroke();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.font = "700 12px " + ARENA_FONT;
+      ctx.fillStyle = b.state === "wind" ? "#FFE066" : "#FF8FA3";
+      ctx.fillText(b.state === "wind" ? "الزعيم بيردّ عليك — ابعد" : "الزعيم", S.W / 2, by + 17);
+      ctx.restore();
+    }
+
+    /* wave banner */
+    if (banner.t > 0) {
+      var bn = waveBanner(banner.wave);
+      if (bn) {
+        var a = banner.t > 1.55 ? (1.9 - banner.t) / 0.35 : Math.min(1, banner.t / 0.45);
+        a = Math.max(0, Math.min(1, a));
+        ctx.save();
+        ctx.globalAlpha = a * 0.95;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "700 30px " + ARENA_FONT;
+        ctx.fillStyle = "rgba(6,12,22,.55)";
+        ctx.fillText(bn.title, S.W / 2 + 1.5, S.H * 0.3 + 1.5);
+        ctx.fillStyle = "#F4FBFF";
+        ctx.fillText(bn.title, S.W / 2, S.H * 0.3);
+        if (bn.sub) {
+          ctx.font = "600 15px " + ARENA_FONT;
+          ctx.fillStyle = "#C8FF4D";
+          ctx.fillText(bn.sub, S.W / 2, S.H * 0.3 + 30);
+        }
+        ctx.restore();
+      }
     }
   }
 
@@ -713,6 +865,7 @@
       '<p class="ov-line">' + TXT.hint + "</p>" +
       '<p class="ov-line">' + TXT.hint2 + "</p>" +
       '<div class="ov-best"><span>' + TXT.best + "</span><b>" + num(best) + "</b></div>" +
+      (bestWave > 0 ? '<div class="ov-best"><span>' + TXT.bestWave + "</span><b>" + num(bestWave) + "/" + num(S.MAX_WAVE) + "</b></div>" : "") +
       '<div class="ov-actions"><button class="btn-solid" id="ovStart" type="button">' + TXT.start + "</button></div>" +
       '<button class="ov-link" id="ovHelp" type="button">' + TXT.helpTitle + "</button>";
     ovOpen(html, "ov-start");
@@ -778,6 +931,9 @@
     var score = world.score;
     var record = score > best;
     if (record) { best = score; try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) {} }
+    var reached = Math.min(world.wave + (won ? 1 : 0), S.MAX_WAVE);
+    var waveRecord = reached > bestWave;
+    if (waveRecord) { bestWave = reached; try { localStorage.setItem(BEST_WAVE_KEY, String(bestWave)); } catch (e) {} }
     var html =
       '<h2 class="ov-title ov-title--sm">' + (won ? TXT.won : TXT.over) + "</h2>" +
       '<div class="ov-score"><b>' + num(score) + "</b><span>" + TXT.score + "</span></div>" +
@@ -786,7 +942,9 @@
       '<div class="ov-stat"><b>' + num(world.kills) + "</b><span>" + TXT.kills + "</span></div>" +
       '<div class="ov-stat"><b>' + num(Math.min(world.wave + (won ? 1 : 0), S.MAX_WAVE)) + "</b><span>" + TXT.wave + "</span></div>" +
       '<div class="ov-stat"><b>' + num(Math.max(best, score)) + "</b><span>" + TXT.best + "</span></div>" +
+      '<div class="ov-stat"><b>' + num(world.bestCombo) + "</b><span>" + TXT.streak + "</span></div>" +
       "</div>" +
+      (waveRecord ? '<div class="ov-record">' + TXT.waveRecord + " · " + num(bestWave) + "/" + num(S.MAX_WAVE) + "</div>" : "") +
       '<p class="ov-sub">' + (won ? TXT.wonSub : TXT.overSub + " " + num(world.wave + 1)) + "</p>" +
       '<div class="ov-chips">' + weaponChips() + "</div>" +
       '<div class="ov-actions"><button class="btn-solid" id="ovAgain" type="button">' + TXT.again + "</button></div>";
@@ -806,6 +964,7 @@
 
   /* ---------------- run ---------------- */
   var lastKills = 0, lastHp = 0, lastBolts = 0, lastRings = 0, prevPhase = "ready";
+  var lastBoss = false, shownWave = -1;
 
   function startRun() {
     world = S.makeWorld();
@@ -817,6 +976,7 @@
     syncHud();
     audio.wave();
     lastKills = 0; lastHp = world.player.hp; lastBolts = 0; lastRings = 0; prevPhase = "fight";
+    lastBoss = false; shownWave = -1; banner.t = 0;
   }
 
   /* ---------------- input ---------------- */
@@ -914,7 +1074,13 @@
       while (acc >= STEP && guard < 5) { S.step(world, STEP, inp); acc -= STEP; guard++; }
       if (guard >= 5) acc = 0;
 
-      if (world.kills > lastKills) { audio.kill(); lastKills = world.kills; }
+      if (world.kills > lastKills) {
+        audio.kill(world.combo);
+        if (world.combo === 5 || world.combo === 10 || world.combo === 15 || world.combo === 20) audio.streak(world.combo);
+        lastKills = world.kills;
+      }
+      if (world.boss && !lastBoss) { audio.boss(); shake = 1; }
+      lastBoss = !!world.boss;
       if (world.player.hp < lastHp) { audio.hurt(); shake = 1; hurtVig = 1; lastHp = world.player.hp; }
       else if (world.player.hp > lastHp) lastHp = world.player.hp;
       if (world.bolts.length > lastBolts) audio.shot();
@@ -929,6 +1095,13 @@
       dashWanted = false;
       if (world && world.phase === "fight") syncHud();
     }
+
+    if (world && world.phase === "fight" && world.wave !== shownWave) {
+      shownWave = world.wave;
+      banner.wave = world.wave;
+      banner.t = 1.9;
+    }
+    if (banner.t > 0) banner.t = Math.max(0, banner.t - dt);
 
     /* phase changes are handled even when a frame skips the step block */
     if (world && world.phase !== prevPhase) {
@@ -966,6 +1139,13 @@
     world = S.makeWorld();
     syncHud();
     showStart();
+    if (location.hash === "#dev") {
+      window.SUMUD_DEV = {
+        world: function () { return world; },
+        jump: function (n) { world = S.makeWorld(7); ui.started = true; world.wave = n; S.startWave(world); ovClose(); syncHud(); },
+        combo: function (n) { world.combo = n; world.comboT = 2.4; }
+      };
+    }
     requestAnimationFrame(frame);
     if ("serviceWorker" in navigator && location.protocol === "https:") {
       window.addEventListener("load", function () {
