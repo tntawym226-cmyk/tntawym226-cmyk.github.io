@@ -1286,6 +1286,29 @@
     return null;
   }
 
+  // إقفال سنة: تصفية الإيرادات والمصروفات على «أرباح محتجزة»
+  function closeYear(entries, year) {
+    var y = parseInt(year, 10);
+    if (!y) return null;
+    var from = y + '-01-01', to = y + '-12-31';
+    var scope = filtered(entries, from, to).filter(function (e) { return !e.closing; });
+    var t = accountTotals(scope);
+    var lines = [], net = 0;
+    ACCOUNTS.forEach(function (a) {
+      if (a.type !== 'revenue' && a.type !== 'expense') return;
+      var v = signedBal(t, a.role);          // dr - cr
+      if (!v) return;
+      if (a.type === 'revenue') net = round2(net + (-v));
+      else net = round2(net - v);
+      if (v > 0) lines.push({ role: a.role, party: null, debit: 0, credit: v });
+      else lines.push({ role: a.role, party: null, debit: -v, credit: 0 });
+    });
+    if (!lines.length) return null;
+    if (net >= 0) lines.push({ role: 'retained', party: null, debit: 0, credit: net });
+    else lines.push({ role: 'retained', party: null, debit: -net, credit: 0 });
+    return { year: y, date: to, lines: lines, net: net };
+  }
+
   function entryForRole(role, amount, method) {
     var a = BY_ROLE[role];
     if (!a || !amount) return [];
@@ -1310,7 +1333,7 @@
     byAccountTotals: byAccountTotals, movement: movement, inRange: inRange, filtered: filtered,
     guessRole: guessRole, entryForRole: entryForRole, isPeriodNumber: isPeriodNumber,
     renameAccount: renameAccount, deactivateAccount: deactivateAccount, activateAccount: activateAccount,
-    accountUsage: accountUsage, isOff: isOff
+    accountUsage: accountUsage, isOff: isOff, closeYear: closeYear
   };
   root.DAFTAR = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -4,7 +4,7 @@
   var D = window.DAFTAR;
   var KEY = 'daftar.v1';
 
-  var S = { entries: [], chat: [], changes: [], awaiting: null, editing: null, submitSeq: 0 };
+  var S = { entries: [], chat: [], changes: [], closedYears: [], awaiting: null, editing: null, submitSeq: 0 };
 
   /* ---------- تخزين ---------- */
   var BAK = KEY + '.bak';
@@ -48,6 +48,7 @@
       S.entries = cleaned;
       S.chat = Array.isArray(main.chat) ? main.chat : [];
       S.changes = Array.isArray(main.changes) ? main.changes : [];
+      S.closedYears = Array.isArray(main.closedYears) ? main.closedYears : [];
       return;
     }
     if (!raw) return;
@@ -57,6 +58,7 @@
       S.entries = cleanEntries(bak.entries);
       S.chat = Array.isArray(bak.chat) ? bak.chat : [];
       S.changes = Array.isArray(bak.changes) ? bak.changes : [];
+      S.closedYears = Array.isArray(bak.closedYears) ? bak.closedYears : [];
       STORE.loadNote = 'الملف المحفوظ على الجهاز كان بايظ، رجّعت آخر نسخة سليمة.';
       STORE.broken = true;
       save();
@@ -67,7 +69,7 @@
   }
 
   function save() {
-    var payload = JSON.stringify({ v: 1, entries: S.entries, chat: S.chat, changes: S.changes.slice(0, 200) });
+    var payload = JSON.stringify({ v: 1, entries: S.entries, chat: S.chat, changes: S.changes.slice(0, 200), closedYears: S.closedYears });
     try {
       var prev = localStorage.getItem(KEY);
       if (prev && readStore(KEY)) {
@@ -232,6 +234,7 @@
           if (o.act === 'del') { removeEntry(m.partial.entryId, m.partial.chatIndex); return; }
           if (o.act === 'restore') { restoreEntry(o.entry, o.index, m); return; }
           if (o.act === 'doimport') { doImport(m); return; }
+          if (o.act === 'doclose') { doClose(m); return; }
           if (o.act === 'keep') { m.text = 'تمام، سيبه زي ما هو.'; m.options = []; save(); renderLog(); return; }
           answer(m, o.answer);
         };
@@ -403,6 +406,18 @@
     if (!S.awaiting && /(^|\s)(صدر|صدروا|تصدير|اصدر)(\s|$)/.test(nt) ||
         !S.awaiting && /(احفظ نسخه|نزل نسخه|نسخه احتياطيه|باك اب|نسخه من الكتب|خد نسخه)/.test(nt)) { exportBooks(); return; }
     if (!S.awaiting && /(استورد|استيراد|ارفع نسخه|حمل نسخه|افتح نسخه|رجّع نسخه|رجع نسخه)/.test(nt)) { pickImport(); return; }
+    if (!S.awaiting && /(اقفل|اقفال|قفل)\s*(سنه|السنه|العام)/.test(nt)) {
+      var cy = nt.match(/سنه\s*(\d{4})/);
+      var yr = cy ? parseInt(cy[1], 10)
+        : (/(اللي فاتت|السابقه|الماضيه)/.test(nt) ? new Date().getFullYear() - 1 : new Date().getFullYear());
+      askClose(yr); return;
+    }
+    if (!S.awaiting && /(افتح|فتح)\s*(سنه|السنه|العام)/.test(nt)) {
+      var oy = nt.match(/سنه\s*(\d{4})/);
+      reopenYear(oy ? parseInt(oy[1], 10)
+        : (/(اللي فاتت|السابقه|الماضيه)/.test(nt) ? new Date().getFullYear() - 1 : new Date().getFullYear()));
+      return;
+    }
     if (!S.awaiting && /(اخر التغييرات|آخر التغييرات|التغييرات|اللي عملته|السجل)/.test(nt)) {
       push({ who: 'app', type: 'report', report: changesCard() });
       return;
@@ -618,6 +633,10 @@
   function buildReport(kind, arg, text) {
     var per = periodOf(text);
     var E = S.entries, from = per.from, to = per.to;
+    // قيد الإقفال مش حركة حقيقية، فمش بيظهر في قائمة الدخل ولا المصروفات ولا المبيعات
+    if (kind === 'income' || kind === 'expenses' || kind === 'sales') {
+      E = S.entries.filter(function (x) { return !x.closing; });
+    }
     if (kind === 'statement') {
       var r = D.statement(E, arg, from, to);
       if (!r.rows.length) return { title: 'كشف حساب «' + arg + '»', period: per.label, cols: [], rows: [],
@@ -768,6 +787,15 @@
   }
 
   /* ---------- تأكيد / إلغاء ---------- */
+  function yearClosed(dateStr) {
+    var y = String(dateStr || '').slice(0, 4);
+    return S.closedYears.some(function (x) { return String(x) === y; });
+  }
+  function closedYearMsg(dateStr) {
+    push({ who: 'app', text: 'سنة ' + String(dateStr).slice(0, 4) + ' مقفولة، مش هسجل فيها قيد جديد.',
+      sub: 'لو عايز تسجل فيها، اكتب «افتح سنة ' + String(dateStr).slice(0, 4) + '» الأول.' });
+  }
+
   function confirmCard(i) {
     var m = S.chat[i];
     if (!m || m.status !== 'pending') return;
@@ -786,6 +814,7 @@
       ask('what', p);
       return;
     }
+    if (yearClosed(p.date || today())) { closedYearMsg(p.date || today()); return; }
     var e = D.makeEntry(p.lines, p.text || '', p.date || today(), { kind: p.kind, raw: p.text });
     S.entries.push(e);
     logChange('add', e);
@@ -845,6 +874,7 @@
       { role: drRole, party: party, debit: amt },
       { role: crRole, party: party, credit: amt }
     ];
+    if (yearClosed(date)) { closedYearMsg(date); closeSheet(); return; }
     var ed = S.editing;
     if (ed && ed.entry) {
       var before = S.entries.slice();
@@ -1878,7 +1908,7 @@
   /* ---------- تصدير واستيراد ---------- */
   function exportPayload() {
     return JSON.stringify({ v: 1, app: 'daftar', exportedAt: new Date().toISOString(),
-      entries: S.entries, chat: S.chat, changes: S.changes.slice(0, 200) }, null, 1);
+      entries: S.entries, chat: S.chat, changes: S.changes.slice(0, 200), closedYears: S.closedYears }, null, 1);
   }
 
   function exportBooks() {
@@ -1942,6 +1972,7 @@
     S.entries = clean;
     S.chat = Array.isArray(d.chat) ? d.chat : [];
     S.changes = Array.isArray(d.changes) ? d.changes : [];
+    S.closedYears = Array.isArray(d.closedYears) ? d.closedYears : [];
     S.awaiting = null;
     m.options = [];
     m.sub = 'اتعمل.';
@@ -1949,6 +1980,47 @@
     renderLog(); renderSum(); renderNums();
     push({ who: 'app', text: 'تم. الكتب بقت ' + S.entries.length + ' قيد.',
       sub: 'النسخة اللي كانت عندك محفوظة عندي لو احتجتها.' });
+  }
+
+
+  /* ---------- إقفال السنة ---------- */
+  function askClose(year) {
+    var c = D.closeYear(S.entries, year);
+    if (!c) { push({ who: 'app', text: 'مفيش حركة في سنة ' + year + ' أقفلها.' }); return; }
+    var net = c.net;
+    var what = net >= 0 ? ('صافي الربح ' + D.money(net)) : ('صافي الخسارة ' + D.money(-net));
+    push({ who: 'app', type: 'q', qkind: 'close', partial: { year: c.year, lines: c.lines },
+      text: 'هقفل سنة ' + c.year + ' وأنقل ' + what + ' على «أرباح محتجزة». أعمل كده؟',
+      options: [{ label: 'أيوه اقفل', act: 'doclose' }, { label: 'لأ، سيبها', act: 'keep' }] });
+  }
+
+  function doClose(m) {
+    var year = m.partial.year, lines = m.partial.lines;
+    var e = D.makeEntry(lines, 'إقفال سنة ' + year, year + '-12-31', { kind: 'closing' });
+    e.closing = true;
+    S.entries.push(e);
+    logChange('close', e);
+    if (S.closedYears.indexOf(year) < 0) S.closedYears.push(year);
+    m.options = []; m.sub = 'اتعمل.';
+    save();
+    renderLog(); renderSum(); renderNums();
+    push({ who: 'app', text: 'سنة ' + year + ' اتقفلت. الأرقام بتاعتها زي ما هي في تقاريرها.',
+      sub: 'أي قيد جديد بتاريخ جوه السنة دي هيتوقف لحد ما تقول «افتح سنة ' + year + '».' });
+  }
+
+  function reopenYear(year) {
+    var idx = -1;
+    S.entries.forEach(function (x, i) { if (x.closing && String(x.date).slice(0, 4) === String(year)) idx = i; });
+    if (idx >= 0) {
+      var e = S.entries[idx];
+      logChange('reopen', e);
+      S.entries.splice(idx, 1);
+    }
+    S.closedYears = S.closedYears.filter(function (y) { return String(y) !== String(year); });
+    save();
+    renderLog(); renderSum(); renderNums();
+    push({ who: 'app', text: 'سنة ' + year + ' اتفتحت تاني، وقيد الإقفال اتشال.',
+      sub: idx >= 0 ? '' : 'مفيش قيد إقفال كنت لاقيه، بس السنة بقت مفتوحة.' });
   }
 
   /* ---------- سجل التغييرات والحذف ---------- */
@@ -2055,5 +2127,5 @@
   }
 
   document.addEventListener('DOMContentLoaded', init);
-  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled, exportPayload: exportPayload, readImport: readImport, exportBooks: exportBooks, periodOf: periodOf, buildReport: buildReport };
+  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled, askClose: askClose, reopenYear: reopenYear, exportPayload: exportPayload, readImport: readImport, exportBooks: exportBooks, periodOf: periodOf, buildReport: buildReport };
 })();
