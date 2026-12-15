@@ -104,7 +104,9 @@ function buildEntry(p, tree, today) {
     return { missing: what || candidates[0] };
   };
   const partyAcct = (base) => {
-    if (!party) return { missing: base + " (party)" };
+    // A named party gets its own account when the tree has one; otherwise the
+    // plain account is used (a supplier bill with no name still lands on موردين).
+    if (!party) return need([base], base);
     return need([base + " · " + party, base], base + " · " + party);
   };
 
@@ -151,13 +153,16 @@ function buildEntry(p, tree, today) {
       break;
     }
     case "collection": {
-      put(need(["كاش"]), "debit", paidGiven == null ? amount : paidGiven);
-      put(partyAcct("عملاء"), "credit", amount);
+      // A partial collection: what actually came in is the entry, not the old debt.
+      const amt = paidGiven != null && paidGiven > 0 ? paidGiven : amount;
+      put(need(["كاش"]), "debit", amt);
+      put(partyAcct("عملاء"), "credit", amt);
       break;
     }
     case "payment": {
-      put(partyAcct("موردين"), "debit", amount);
-      put(need(["كاش"]), "credit", paidGiven == null ? amount : paidGiven);
+      const amt = paidGiven != null && paidGiven > 0 ? paidGiven : amount;
+      put(partyAcct("موردين"), "debit", amt);
+      put(need(["كاش"]), "credit", amt);
       break;
     }
     case "transfer": {
