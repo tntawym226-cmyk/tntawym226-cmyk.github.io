@@ -930,12 +930,13 @@
 
   function ledger(entries, role, from, to, party) {
     var a = BY_ROLE[role];
+    var sign = (a && a.normal === 'credit') ? -1 : 1;   // الرصيد على طبيعة الحساب: الإيراد والمورد بالموجب
     var rows = [], run = 0;
     filtered(entries, from, to).slice().sort(function (x, y) { return x.date < y.date ? -1 : 1; }).forEach(function (e) {
       e.lines.forEach(function (l) {
         if (l.role !== role) return;
         if (party && l.party !== party) return;
-        run = round2(run + (l.debit || 0) - (l.credit || 0));
+        run = round2(run + sign * ((l.debit || 0) - (l.credit || 0)));
         rows.push({ date: e.date, memo: e.memo || '', debit: l.debit || 0, credit: l.credit || 0, balance: run });
       });
     });
