@@ -1558,10 +1558,14 @@
             var pc2 = Math.round((out.stamina || 1) * 100);
             r2.innerHTML = '<span><b>' + ptitle(out) + '</b>' +
               '<small>' + roleWord(out.role) + ' \u00b7 ' + FB.dig(pc2) + '%</small></span>';
-            var b3 = document.createElement('button');
-            b3.type = 'button'; b3.className = 'btn-solid'; b3.textContent = FB.t('subsDo');
-            b3.addEventListener('click', function () { doSub(out, subPick); });
-            r2.appendChild(b3);
+            var g3 = document.createElement('i');
+            g3.className = 'subs-go'; g3.setAttribute('aria-hidden', 'true'); g3.textContent = '\u2039';
+            r2.appendChild(g3);
+            // the whole row is the target: a chip this small had no room for the word
+            r2.className += ' subs-tap';
+            r2.setAttribute('role', 'button');
+            r2.setAttribute('aria-label', FB.t('subsDo') + ' ' + ptitle(out));
+            r2.addEventListener('click', function () { doSub(out, subPick); });
             box.appendChild(r2);
           })(mine[i]);
         }
@@ -1590,10 +1594,13 @@
             el.className = 'subs-row';
             el.innerHTML = '<span><b>' + plabel(row.into) + '</b> \u2190 ' + plabel(row.out) +
               '<small>' + FB.t(row.reason) + '</small></span>';
-            var b2 = document.createElement('button');
-            b2.type = 'button'; b2.className = 'btn-solid'; b2.textContent = FB.t('subsDo');
-            b2.addEventListener('click', function () { doSub(row.out, row.into); });
-            el.appendChild(b2);
+            var g2 = document.createElement('i');
+            g2.className = 'subs-go'; g2.setAttribute('aria-hidden', 'true'); g2.textContent = '\u2039';
+            el.appendChild(g2);
+            el.className += ' subs-tap';
+            el.setAttribute('role', 'button');
+            el.setAttribute('aria-label', FB.t('subsDo') + ' ' + ptitle(row.into));
+            el.addEventListener('click', function () { doSub(row.out, row.into); });
             box.appendChild(el);
           })(list[i]);
         }
@@ -1611,13 +1618,16 @@
             var pc = Math.round((b.stamina || 1) * 100);
             row.innerHTML = '<span><b>' + ptitle(b) + '</b>' +
               '<small>' + (hasName(b) ? roleWord(b.role) + ' \u00b7 ' : '') + FB.t('subsFresh') + ' ' + FB.dig(pc) + '%</small></span>';
-            var bt = document.createElement('button');
-            bt.type = 'button'; bt.className = 'btn-solid'; bt.textContent = FB.t('subsDo');
-            bt.addEventListener('click', function () {
+            var gt = document.createElement('i');
+            gt.className = 'subs-go'; gt.setAttribute('aria-hidden', 'true'); gt.textContent = '\u2039';
+            row.appendChild(gt);
+            row.className += ' subs-tap';
+            row.setAttribute('role', 'button');
+            row.setAttribute('aria-label', FB.t('subsDo') + ' ' + ptitle(b));
+            row.addEventListener('click', function () {
               subPick = b;
               openSubs();
             });
-            row.appendChild(bt);
             box.appendChild(row);
           })(bench[k]);
         }
