@@ -1,39 +1,73 @@
 // POST /api/understand — turn one Egyptian-Arabic sentence into a daftar entry.
 //
 // Request:  {"text":"...","accounts":[{"name":"..."}],"today":"2026-12-15"}
-// Success:  {"engine":"model","items":[{"type":"proposal","proposal":{...}}]}
+// Success:  {"engine":"model","model":"...","items":[{"type":"proposal","proposal":{...}}]}
 // Question: {"engine":"model","items":[{"type":"question","kind":"...","partial":{}}]}
 // Failure:  non-200 with {"error":"..."} — the client falls back to its local parser.
 //
-// The model only proposes. Every account it names must already exist in the
-// request, and the entry must balance before it is returned; otherwise this
-// function answers with a question or an error and never with a broken entry.
+// The model never writes journal lines. It only reads the sentence into
+// {kind, amount, party, method, cat, date, confidence}; the table below turns
+// that into the debit/credit pair, so the direction of an entry (a loan, a
+// payment) is decided by code and cannot come back reversed.
 
 const MODELS = [
-  "@cf/meta/llama-4-scout-17b-16e-instruct",
-  "@cf/qwen/qwen2.5-coder-32b-instruct"
+  "@cf/meta/llama-3.2-3b-instruct",
+  "@cf/meta/llama-4-scout-17b-16e-instruct"
 ];
 
 const SYSTEM = `أنت محاسب مصري. بتقرا جملة واحدة بالمصري وترجّع JSON بس، من غير أي كلام قبله أو بعده.
-القواعد:
-- استخدم الحسابات اللي في القايمة بس، وبالاسم زي ما هو مكتوب بالحرف. لو محتاج حساب مش موجود، ارجع سؤال.
-- القيد لازم يتوازن: مجموع المدين = مجموع الدائن.
-- التاريخ بصيغة YYYY-MM-DD، ولو مش مذكور استخدم تاريخ النهاردة اللي في الطلب.
-- الطريقة: cash أو bank أو wallet أو card.
-- لو الجملة مش مفهومة أو ناقصة حاجة أساسية، ارجع سؤال مش قيد مخترع.
-الشكل المطلوب:
-{"type":"proposal","proposal":{"kind":"expense|income|transfer|loan","amount":0,"party":"","date":"YYYY-MM-DD","method":"cash","cat":"","confidence":0.0,"lines":[{"account":"","debit":0},{"account":"","credit":0}]}}
+الشكل الوحيد المسموح:
+{"type":"proposal","proposal":{"kind":"purchase|sale|expense|collection|payment|capital|loan_in|loan_repay|asset|stock_count","amount":0,"party":"","method":"cash|bank|wallet|card|credit","cat":"","date":"YYYY-MM-DD","confidence":0.0}}
 أو
-{"type":"question","kind":"amount|method|account|unclear","partial":{}}`;
+{"type":"question","kind":"amount|method|account|unclear","partial":{}}
+قواعد:
+- ممنوع تكتب سطور مدين أو دائن. اكتب النوع والمبلغ والطرف بس.
+- kind: purchase = اشتريت بضاعة، sale = بعت، expense = مصروف زيه الكهربا والأجرة، collection = حصّلت من عميل، payment = دفعت لمورد، capital = رأس مال بدأ بيه، loan_in = خدت قرض، loan_repay = سددت قرض، asset = شريت أصل/معدة، stock_count = جرد بضاعة.
+- method = credit لو الكلام فيه آجل أو على الحساب أو هيتدفع بعدين. غير كده: cash أو bank أو wallet أو card.
+- date بصيغة YYYY-MM-DD، ولو مش مذكور استخدم تاريخ النهاردة اللي في الطلب.
+- cat = اسم بند المصروف بالعربي زي ما هو في الجملة (للمصروف بس).
+- لو الجملة مش مفهومة أو ناقصة، ارجع سؤال مش تخترع.`;
+
+// kind -> method class -> [[account, side], ...]; {party} and {cat} are filled in.
+const BUILD = {
+  purchase:    { cash: [["مشتريات بضاعة", "debit"], ["كاش", "credit"]],
+                 credit: [["مشتريات بضاعة", "debit"], ["موردين · {party}", "credit"]] },
+  sale:        { cash: [["كاش", "debit"], ["مبيعات", "credit"]],
+                 credit: [["عملاء · {party}", "debit"], ["مبيعات", "credit"]] },
+  expense:     { cash: [["{cat}", "debit"], ["كاش", "credit"]],
+                 credit: [["{cat}", "debit"], ["موردين · {party}", "credit"]] },
+  collection:  { any: [["كاش", "debit"], ["عملاء · {party}", "credit"]] },
+  payment:     { any: [["موردين · {party}", "debit"], ["كاش", "credit"]] },
+  capital:     { any: [["كاش", "debit"], ["رأس المال", "credit"]] },
+  loan_in:     { any: [["كاش", "debit"], ["قروض · {party}", "credit"]] },
+  loan_repay:  { any: [["قروض · {party}", "debit"], ["كاش", "credit"]] },
+  asset:       { any: [["أصول (معدات)", "debit"], ["كاش", "credit"]] },
+  stock_count: { any: [["بضاعة", "debit"], ["مشتريات بضاعة", "credit"]] }
+};
+
+const METHODS = ["cash", "bank", "wallet", "card", "credit"];
 
 function json(status, body) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: {
-      "content-type": "application/json; charset=utf-8",
-      "cache-control": "no-store"
-    }
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
   });
+}
+
+// Fold the spelling differences that make two names of the same account look
+// different: ة/ه، أ/إ/آ/ا، ى/ي، ؤ/و، ئ/ي، التشكيل، الكشيدة، والمسافات.
+function fold(s) {
+  return String(s == null ? "" : s)
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .replace(/ؤ/g, "و")
+    .replace(/ئ/g, "ي")
+    .replace(/\s*·\s*/g, " · ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
 }
 
 function firstJsonObject(text) {
@@ -65,47 +99,60 @@ function firstJsonObject(text) {
 
 function isDate(v) { return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v); }
 
-// Returns {ok:true, proposal} or {ok:false, kind, detail}
-function checkProposal(p, allowed, today) {
-  if (!p || typeof p !== "object") return { ok: false, kind: "unclear", detail: "no proposal" };
-  const lines = Array.isArray(p.lines) ? p.lines : null;
-  if (!lines || lines.length < 2) return { ok: false, kind: "account", detail: "no lines" };
-  let debit = 0, credit = 0;
-  for (const l of lines) {
-    if (!l || typeof l.account !== "string" || !allowed.has(l.account.trim())) {
-      return { ok: false, kind: "account", detail: String(l && l.account) };
-    }
-    const d = Number(l.debit || 0), c = Number(l.credit || 0);
-    if (!isFinite(d) || !isFinite(c) || d < 0 || c < 0) {
-      return { ok: false, kind: "amount", detail: "line not numeric" };
-    }
-    if (d > 0 && c > 0) return { ok: false, kind: "amount", detail: "line has both sides" };
-    debit += d; credit += c;
+// A category the model read out of a sentence is often shorter than the chart's
+// name for it ("كهربا" against "كهربا ومرافق"). Exact match first; then a prefix
+// or containment match, but only when exactly one account answers to it.
+function resolveLoose(want, allowed) {
+  const key = fold(want);
+  if (!key) return null;
+  const exact = allowed.get(key);
+  if (exact) return exact;
+  const pref = [], part = [];
+  for (const [k, real] of allowed) {
+    if (k.startsWith(key + " ")) pref.push(real);
+    else if (k.indexOf(key) >= 0) part.push(real);
   }
-  if (Math.abs(debit - credit) > 0.01) {
-    return { ok: false, kind: "amount", detail: "debit " + debit + " != credit " + credit };
-  }
-  if (debit <= 0) return { ok: false, kind: "amount", detail: "zero entry" };
+  if (pref.length === 1) return pref[0];
+  if (!pref.length && part.length === 1) return part[0];
+  return null;
+}
+
+function buildEntry(p, allowed, today) {
+  const kind = BUILD[p.kind] ? p.kind : null;
+  if (!kind) return { ok: false, kind: "unclear", detail: "unknown kind " + p.kind };
   const amount = Number(p.amount);
-  if (!isFinite(amount) || amount <= 0 || Math.abs(amount - debit) > 0.01) {
-    return { ok: false, kind: "amount", detail: "amount mismatch" };
+  if (!isFinite(amount) || amount <= 0) return { ok: false, kind: "amount", detail: "amount" };
+
+  let method = METHODS.includes(p.method) ? p.method : "cash";
+  const cls = BUILD[kind].any ? "any" : (method === "credit" ? "credit" : "cash");
+  const party = typeof p.party === "string" ? p.party.trim() : "";
+  const cat = typeof p.cat === "string" ? p.cat.trim() : "";
+
+  if (cls !== "any" && cls === "credit" && !party) return { ok: false, kind: "party", detail: "credit needs a party" };
+  if (kind === "expense" && !cat) return { ok: false, kind: "account", detail: "expense needs a category" };
+
+  const lines = [];
+  for (const [tpl, side] of BUILD[kind][cls]) {
+    const loose = tpl.indexOf("{cat}") >= 0;
+    const want = tpl.replace("{party}", party).replace("{cat}", cat).replace(/\s+/g, " ").trim();
+    const real = loose ? resolveLoose(want, allowed) : allowed.get(fold(want));
+    if (!real) return { ok: false, kind: "account", detail: want };
+    lines.push(side === "debit" ? { account: real, debit: amount } : { account: real, credit: amount });
   }
-  const out = {
-    kind: ["expense", "income", "transfer", "loan"].includes(p.kind) ? p.kind : "expense",
-    amount,
-    party: typeof p.party === "string" ? p.party.trim() : "",
-    date: isDate(p.date) ? p.date : today,
-    method: ["cash", "bank", "wallet", "card"].includes(p.method) ? p.method : "cash",
-    cat: typeof p.cat === "string" ? p.cat.trim() : "",
-    confidence: Math.max(0, Math.min(1, Number(p.confidence) || 0)),
-    lines: lines.map((l) => {
-      const o = { account: l.account.trim() };
-      if (Number(l.debit || 0) > 0) o.debit = Number(l.debit);
-      if (Number(l.credit || 0) > 0) o.credit = Number(l.credit);
-      return o;
-    })
+  if (method === "credit") method = "credit";
+  return {
+    ok: true,
+    proposal: {
+      kind,
+      amount,
+      party,
+      date: isDate(p.date) ? p.date : today,
+      method,
+      cat,
+      confidence: Math.max(0, Math.min(1, Number(p.confidence) || 0)),
+      lines
+    }
   };
-  return { ok: true, proposal: out };
 }
 
 export async function onRequestPost(context) {
@@ -122,15 +169,18 @@ export async function onRequestPost(context) {
   if (!text) return json(400, { error: "no_text" });
   if (!accounts.length) return json(400, { error: "no_accounts" });
 
-  const names = accounts.map((a) => (a && typeof a.name === "string" ? a.name.trim() : "")).filter(Boolean);
-  if (!names.length) return json(400, { error: "no_accounts" });
-  const allowed = new Set(names);
+  const allowed = new Map();
+  for (const a of accounts) {
+    const n = a && typeof a.name === "string" ? a.name.trim() : "";
+    if (n) allowed.set(fold(n), n);
+  }
+  if (!allowed.size) return json(400, { error: "no_accounts" });
 
-  const user = "الحسابات المتاحة:\n" + names.map((n) => "- " + n).join("\n") +
+  const user = "الحسابات المتاحة:\n" + [...allowed.values()].map((n) => "- " + n).join("\n") +
     "\nتاريخ النهاردة: " + today + "\nالجملة: " + text + "\nارجع JSON بس.";
 
-  let lastErr = "model_error";
   const debug = [];
+  let lastErr = "model_error";
   for (const model of MODELS) {
     let out;
     try {
@@ -139,14 +189,15 @@ export async function onRequestPost(context) {
           { role: "system", content: SYSTEM },
           { role: "user", content: user }
         ],
-        max_tokens: 512,
+        max_tokens: 300,
         temperature: 0
       });
     } catch (e) {
-      lastErr = "model_call_failed: " + (e && e.message ? e.message : "unknown");
+      lastErr = "model_call_failed";
+      debug.push({ model, error: String(e && e.message ? e.message : e).slice(0, 160) });
       continue;
     }
-    // Workers AI answers in OpenAI shape: choices[0].message.content.
+
     let raw = "";
     if (typeof out === "string") raw = out;
     else if (out) {
@@ -159,13 +210,13 @@ export async function onRequestPost(context) {
     const parsed = firstJsonObject(raw);
     if (!parsed) {
       lastErr = "model_output_not_json";
-      debug.push({ model, keys: out && typeof out === "object" ? Object.keys(out) : typeof out, head: String(raw).slice(0, 400) });
+      debug.push({ model, head: String(raw).slice(0, 240) });
       continue;
     }
-
     if (parsed.type === "question") {
       return json(200, {
         engine: "model",
+        model,
         items: [{
           type: "question",
           kind: typeof parsed.kind === "string" ? parsed.kind : "unclear",
@@ -174,13 +225,14 @@ export async function onRequestPost(context) {
       });
     }
     if (parsed.type === "proposal") {
-      const checked = checkProposal(parsed.proposal, allowed, today);
-      if (checked.ok) {
-        return json(200, { engine: "model", items: [{ type: "proposal", proposal: checked.proposal }] });
+      const built = buildEntry(parsed.proposal || parsed, allowed, today);
+      if (built.ok) {
+        return json(200, { engine: "model", model, items: [{ type: "proposal", proposal: built.proposal }] });
       }
       return json(200, {
         engine: "model",
-        items: [{ type: "question", kind: checked.kind, partial: { reason: checked.detail } }]
+        model,
+        items: [{ type: "question", kind: built.kind, partial: { reason: built.detail } }]
       });
     }
     lastErr = "model_output_unknown_type";
