@@ -290,5 +290,14 @@ a { color: inherit; text-decoration: none; }
 @media (min-width: 700px) {
   .app { padding-bottom: 18px; }
   .kb-key { height: 52px; font-size: 16px; }
-  .board { width: min(330px, calc((100dvh - 380px) * 5 / 6)); }
+  .board { width: min(370px, calc((100dvh - 320px) * 5 / 6)); }
+  .tile { font-size: 29px; border-radius: 12px; }
+  .play { padding: 22px 0 26px; }
+}
+
+/* a tall window: centre the bar, the board and the keyboard as one block
+   instead of leaving the board floating in the middle of the page */
+@media (min-width: 700px) and (min-height: 720px) {
+  .app { justify-content: center; }
+  .play { flex: 0 0 auto; }
 }
