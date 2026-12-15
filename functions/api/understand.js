@@ -180,7 +180,6 @@ export async function onRequestPost(context) {
   const user = "الحسابات المتاحة:\n" + [...allowed.values()].map((n) => "- " + n).join("\n") +
     "\nتاريخ النهاردة: " + today + "\nالجملة: " + text + "\nارجع JSON بس.";
 
-  const debug = [];
   let lastErr = "model_error";
   for (const model of MODELS) {
     let out;
@@ -195,7 +194,6 @@ export async function onRequestPost(context) {
       });
     } catch (e) {
       lastErr = "model_call_failed";
-      debug.push({ model, error: String(e && e.message ? e.message : e).slice(0, 160) });
       continue;
     }
 
@@ -211,7 +209,6 @@ export async function onRequestPost(context) {
     const parsed = firstJsonObject(raw);
     if (!parsed) {
       lastErr = "model_output_not_json";
-      debug.push({ model, head: String(raw).slice(0, 240) });
       continue;
     }
     if (parsed.type === "question") {
@@ -238,7 +235,7 @@ export async function onRequestPost(context) {
     }
     lastErr = "model_output_unknown_type";
   }
-  return json(502, { error: lastErr, debug });
+  return json(502, { error: lastErr });
 }
 
 export async function onRequestGet() {
