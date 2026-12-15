@@ -183,8 +183,36 @@ body.is-muted #soundBtn { color: var(--muted); }
 .hud-k { font-size: 9.5px; color: var(--muted); letter-spacing: .04em; }
 .hud-v { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .hud-v--time { color: var(--teal); }
+.hud-pace { font-size: 9px; line-height: 1.1; color: rgba(255, 239, 214, .5); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hud-pace.is-ahead { color: #5FD3B4; }
+.hud-pace.is-behind { color: #FF7A5C; }
+.hud-pace.is-even { color: rgba(255, 239, 214, .8); }
 
-.prog { height: 4px; border-radius: 99px; background: rgba(255, 239, 214, .1); overflow: hidden; flex: 0 0 auto; margin: 0 2px; }
+.stage-chips { position: absolute; top: 8px; inset-inline-start: 10px; display: flex; gap: 6px; align-items: center; pointer-events: none; }
+.chip-coins, .chip-chain {
+  font-size: 12px; font-weight: 700; line-height: 1; padding: 4px 8px; border-radius: 99px;
+  background: rgba(8, 6, 20, .55); color: #FFD36B; border: 1px solid rgba(255, 211, 107, .35);
+  font-variant-numeric: tabular-nums;
+}
+.chip-coins::before { content: "●"; margin-inline-end: 4px; font-size: 9px; vertical-align: 1px; }
+.chip-chain { color: #0B231C; background: #FFD36B; border-color: #FFD36B; animation: chainPop .22s ease-out; }
+@keyframes chainPop { from { transform: scale(.7); } to { transform: scale(1); } }
+
+.death {
+  position: absolute; inset-inline: 12px; bottom: 12px;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 10px 12px; border-radius: 14px;
+  background: rgba(10, 7, 24, .82); border: 1px solid rgba(255, 122, 92, .45);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .45);
+  animation: deathIn .18s ease-out;
+}
+.death b { font-size: 15px; color: #FFE9C4; }
+.death span, .death i { width: 100%; text-align: center; }
+.death span { font-size: 11.5px; color: rgba(255, 233, 196, .68); }
+.death i { font-size: 10.5px; color: #5FD3B4; font-style: normal; margin-top: 2px; }
+@keyframes deathIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.prog { height: 6px; border-radius: 99px; background: rgba(255, 239, 214, .1); overflow: hidden; flex: 0 0 auto; margin: 0 2px; }
 .prog i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--teal), var(--coral)); }
 
 .stage {

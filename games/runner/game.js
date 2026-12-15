@@ -68,12 +68,18 @@
       slide: function () { noise(0.22, 0.07, 1400); },
       die: function () { tone(300, 70, 0.34, "sawtooth", 0.14); noise(0.2, 0.09, 300); },
       win: function () { tone(520, 660, 0.12, "triangle", 0.14); tone(660, 880, 0.16, "triangle", 0.13, 0.11); tone(880, 1180, 0.22, "triangle", 0.12, 0.24); },
-      tap: function () { tone(700, 900, 0.05, "square", 0.05); }
+      tap: function () { tone(700, 900, 0.05, "square", 0.05); },
+      coin: function (n) {
+        var k = Math.min(n || 1, 12);
+        var f = 660 * Math.pow(1.0595, k);
+        tone(f, f * 1.45, 0.085, "triangle", 0.10);
+        tone(f * 2, f * 2.15, 0.06, "sine", 0.045, 0.028);
+      }
     };
   })();
 
   /* ---------------- الحفظ ---------------- */
-  var save = { unlocked: 1, best: {}, medal: {}, sound: true };
+  var save = { unlocked: 1, best: {}, medal: {}, bestPct: {}, sound: true };
   function loadSave() {
     try {
       var raw = localStorage.getItem(STORE);
@@ -82,6 +88,7 @@
         if (d && typeof d === "object") {
           save.unlocked = clamp(d.unlocked || 1, 1, LEVELS.length);
           save.best = d.best || {};
+          save.bestPct = d.bestPct || {};
           save.medal = d.medal || {};
           save.sound = d.sound !== false;
         }
@@ -89,7 +96,7 @@
     } catch (e) {}
   }
   function writeSave() {
-    try { localStorage.setItem(STORE, JSON.stringify({ unlocked: save.unlocked, best: save.best, medal: save.medal, sound: save.sound })); } catch (e) {}
+    try { localStorage.setItem(STORE, JSON.stringify({ unlocked: save.unlocked, best: save.best, medal: save.medal, bestPct: save.bestPct, sound: save.sound })); } catch (e) {}
   }
 
   /* ---------------- الثيمات: كل واحد له سما وألوان وشكل مختلف ---------------- */
@@ -399,13 +406,66 @@
 
   var run = {
     lvl: null, idx: 0, state: "idle", t: 0, speed: 0, mul: 1, flow: 0,
-    deaths: 0, camX: 0, shake: 0, parts: [], best: null, auto: false
+    deaths: 0, camX: 0, shake: 0, parts: [], best: null, auto: false,
+    coins: 0, chain: 0, chainT: 0, deadPct: 0, bestPct: 0
   };
   var p = { x: 0, y: 0, vy: 0, grounded: true, coyote: 0, sliding: false, slideT: 0, phase: 0, dead: false, deadT: 0, cut: false, jumpT: 0 };
   var input = { jumpQueued: false, jumpBuf: 0, held: false, slide: false, tapT: 0, tapPending: false };
 
   /* ---------------- الخطوة: الفيزياء من sim.js، والصوت والجزيئات والكاميرا هنا ---------------- */
   var world = { lvl: null, p: null, input: null, run: null };
+
+  /* ---------------- الحلقات ---------------- */
+  function buildCoins(lvl) {
+    var out = [], i, k, it;
+    for (i = 0; i < lvl.items.length; i++) {
+      it = lvl.items[i];
+      if (it.t !== "box") continue;
+      for (k = -1; k <= 1; k++) {
+        out.push({ x: Math.round(it.x + it.w / 2 + k * 15), y: it.h + 15 + (k === 0 ? 9 : 0), got: 0 });
+      }
+    }
+    for (var gx = 240; gx < lvl.finish - 160; gx += 132) {
+      var clear = true;
+      for (i = 0; i < lvl.items.length; i++) {
+        it = lvl.items[i];
+        if (gx > it.x - 40 && gx < it.x + it.w + 40) { clear = false; break; }
+      }
+      if (clear) out.push({ x: gx, y: 15, got: 0 });
+    }
+    out.sort(function (a, b) { return a.x - b.x; });
+    return out;
+  }
+
+  function drawCoins(g, lvl, camX, W, scale, camY, t) {
+    if (!lvl.coins) return;
+    var viewW = W / scale, x0 = camX - 40, x1 = camX + viewW + 40;
+    var by = (0 - camY) * scale;
+    for (var i = 0; i < lvl.coins.length; i++) {
+      var c = lvl.coins[i];
+      if (c.got || c.x < x0 || c.x > x1) continue;
+      var sx = (c.x - camX) * scale, sy = by - c.y * scale;
+      var r = 8.6 * scale, wob = Math.sin(t * 4 + c.x * 0.05) * 1.6 * scale;
+      g.save();
+      g.translate(sx, sy + wob);
+      g.fillStyle = "rgba(255, 211, 107, .22)";
+      g.beginPath(); g.arc(0, 0, r * 1.6, 0, 7); g.fill();
+      g.fillStyle = "#FFD36B";
+      g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill();
+      g.fillStyle = "rgba(255, 246, 214, .85)";
+      g.beginPath(); g.arc(-r * 0.28, -r * 0.3, r * 0.34, 0, 7); g.fill();
+      g.restore();
+    }
+  }
+
+  function showDeath(pct, best, coins) {
+    var el = document.getElementById("deathCard");
+    if (!el) return;
+    el.innerHTML = '<b>وصلت ' + num(pct) + '٪</b>' +
+      '<span>أحسن مسافة ليك ' + num(best) + '٪ · حلقات ' + num(coins || 0) + '</span>' +
+      '<i>دوس تاني على طول</i>';
+    el.hidden = false;
+  }
 
   function dust(n, y) {
     for (var i = 0; i < n; i++) {
@@ -427,6 +487,12 @@
     if (ev.land != null && ev.land > 120) { sfx.land(); dust(5, p.y); }
     if (ev.dead) {
       run.shake = 0.28; sfx.die();
+      var pct = Math.round(clamp((p.x - 90) / (run.lvl.finish - 90), 0, 1) * 100);
+      run.deadPct = pct;
+      var bp = save.bestPct[run.lvl.id] || 0;
+      if (pct > bp) { save.bestPct[run.lvl.id] = pct; bp = pct; writeSave(); }
+      run.bestPct = bp;
+      showDeath(pct, bp, run.coins);
       for (var i = 0; i < 14; i++) {
         run.parts.push({
           x: p.x, y: p.y - 16, vx: (Math.random() - 0.35) * 180, vy: -Math.random() * 240,
@@ -436,7 +502,28 @@
       if (run.auto) setTimeout(function () { if (run.auto) restart(); }, 90);
     }
     if (ev.finish) finishLevel();
-    if (p.dead && p.deadT > 0.42 && !run.auto) restart();
+    if (p.dead && p.deadT > 1.15 && !run.auto) restart();
+
+    /* الحلقات والسلسلة */
+    if (run.lvl && run.lvl.coins && run.state === "run" && !p.dead) {
+      var coins = run.lvl.coins, cxm = p.x + PW * 0.5;
+      var top = p.y + (p.sliding ? PH * 0.5 : PH), bot = p.y - 3;
+      for (var ci = 0; ci < coins.length; ci++) {
+        var cn = coins[ci];
+        if (cn.got) continue;
+        if (cn.x < cxm - 26) continue;
+        if (cn.x > cxm + 26) break;
+        if (Math.abs(cn.x - cxm) < 15 && cn.y >= bot && cn.y <= top + 4) {
+          cn.got = 1; run.coins++; run.chain++; run.chainT = 2.2;
+          sfx.coin(run.chain);
+          for (var q = 0; q < 6; q++) run.parts.push({
+            x: cn.x, y: cn.y, vx: (Math.random() - 0.5) * 100, vy: 40 + Math.random() * 90,
+            life: 0.4 + Math.random() * 0.2, c: "#FFD36B"
+          });
+        }
+      }
+    }
+    if (run.chainT > 0) { run.chainT -= dt; if (run.chainT <= 0) run.chain = 0; }
 
     /* الكاميرا */
     var viewW = W / scale;
@@ -458,9 +545,15 @@
     p.sliding = false; p.slideT = 0; p.dead = false; p.deadT = 0; p.cut = false; p.phase = 0;
     run.t = 0; run.flow = 0; run.mul = 1; run.speed = 0; run.parts.length = 0; run.shake = 0; run.flowJump = false;
     run.state = "ready";
+    run.coins = 0; run.chain = 0; run.chainT = 0;
+    if (lvl && lvl.coins) for (var ci2 = 0; ci2 < lvl.coins.length; ci2++) lvl.coins[ci2].got = 0;
+    var dc = document.getElementById("deathCard"); if (dc) dc.hidden = true;
     input.jumpBuf = 0; input.jumpQueued = false; input.slide = false;
     run.camX = p.x - (W / scale) * 0.30;
-    if (lvl) run.best = save.best[lvl.id] || null;
+    if (lvl) {
+      run.best = save.best[lvl.id] || null;
+      showMsg("دوس عشان تبدأ", lvl.name + " · سرعة " + num(Math.round(lvl.speed)));
+    }
     updateHud();
   }
 
@@ -527,6 +620,7 @@
       paintLayer(g, th, th.mid, run.camX, W, H, scale, camY);
       drawGround(g, th, run.lvl, run.camX, W, H, scale, camY);
       drawItems(g, run.lvl, th, run.camX, W, H, scale, camY, run.t);
+      drawCoins(g, run.lvl, run.camX, W, scale, camY, run.t);
       /* ظل اللاعب */
       var by = (0 - camY) * scale;
       var gy = p.grounded ? 0 : Math.min(0, p.y);
@@ -635,7 +729,7 @@
     if (!nEl || !sEl) return;
     if (next) {
       nEl.textContent = num(next.id) + " · " + next.name;
-      sEl.textContent = "أسرع زمن لسه محققهوش · الهدف " + fmt(next.gold);
+      sEl.textContent = "لسه مفيش أسرع زمن · الهدف " + fmt(next.gold);
     } else {
       var total = 0;
       for (i = 0; i < LEVELS.length; i++) total += save.best[LEVELS[i].id] || 0;
@@ -653,6 +747,30 @@
     var pr = clamp((p.x - 90) / (run.lvl.finish - 90), 0, 1);
     var bar = $("progBar"); if (bar) bar.style.width = (pr * 100).toFixed(1) + "%";
     var fl = $("flowBar"); if (fl) fl.style.width = (run.flow * 100).toFixed(0) + "%";
+    var paceEl = $("hudPace");
+    if (paceEl) {
+      var prg = clamp((p.x - 90) / (run.lvl.finish - 90), 0, 1);
+      var goalT = run.lvl.gold * prg, diff = goalT - run.t;
+      if (run.state === "ready" || prg <= 0.03) {
+        paceEl.textContent = "الهدف " + fmt(run.lvl.gold);
+        paceEl.className = "hud-pace";
+      } else if (diff > 0.35) {
+        paceEl.textContent = "سابق " + fmt(diff);
+        paceEl.className = "hud-pace is-ahead";
+      } else if (diff < -0.35) {
+        paceEl.textContent = "متأخر " + fmt(-diff);
+        paceEl.className = "hud-pace is-behind";
+      } else {
+        paceEl.textContent = "على الهدف";
+        paceEl.className = "hud-pace is-even";
+      }
+    }
+    var cc = $("chipCoins"); if (cc) cc.textContent = num(run.coins);
+    var chc = $("chipChain");
+    if (chc) {
+      if (run.chain >= 2) { chc.hidden = false; chc.textContent = "×" + num(run.chain); }
+      else chc.hidden = true;
+    }
     var mul = $("flowMul");
     if (mul) {
       var mx = run.mul || 1;
@@ -751,6 +869,7 @@
     id = clamp(id, 1, LEVELS.length);
     if (id > save.unlocked) { toast("خلّص المرحلة " + num(save.unlocked) + " الأول"); return; }
     run.idx = id - 1; run.lvl = LEVELS[run.idx]; run.active = true;
+    if (!run.lvl.coins) run.lvl.coins = buildCoins(run.lvl);
     $("mapScreen").hidden = true; $("playScreen").hidden = false;
     resize(); restart();
     showMsg("دوس عشان تبدأ", run.lvl.name + " · سرعة " + num(Math.round(run.lvl.speed)));
@@ -771,6 +890,7 @@
 
   function onDown(e) {
     if (!run.active) return;
+    if (p.dead && run.state === "run") { restart(); return; }
     if (e.target && e.target.closest && e.target.closest("button,a")) return;
     if (run.state === "done" || run.state === "paused") return;
     if (run.state === "ready") startRun();
@@ -798,6 +918,7 @@
     if (bl && B.logo) bl.innerHTML = B.logo;
     if (ml && B.logo) ml.innerHTML = B.logo;
     buildMap();
+    buildSide();
 
     var levels = $("levels");
     if (levels) levels.addEventListener("click", function (e) {
