@@ -976,6 +976,7 @@
     return ld(v).replace(/٠/g, '<span class="d0">٠</span>').replace(/١/g, '<span class="d1">١</span>');
   }
 
+  var offsideAt = 0;
   function onEvent(type, data) {
     if (type === 'goal') {
       sayThenName(['commentGoal1', 'commentGoal2', 'commentGoal3'], data && data.scorer);
@@ -984,6 +985,16 @@
       // the score is the headline and reads left to right; the team and the scorer sit under it
       var scoreTxt = '\u2066' + ld(data.score[0]) + ' - ' + ld(data.score[1]) + '\u2069';
       overlay('goal', scoreTxt, teamName(data.team) + (sc && sc.name ? '  ·  ' + sc.name + ' ' + sc.minute + "'" : ''), 2800);
+    } else if (type === 'offside') {
+      // item 17: the flag reaches him. The engine has called it since item 10 but the player
+      // never saw a whistle, a line or a reason for the stoppage.
+      offsideAt = Date.now();
+      say(['commentOff1', 'commentOff2']);
+      ticker(FB.t('tickOff') + ' ' + teamName(data.team));
+      if (FB.Audio && FB.Audio.whistle) FB.Audio.whistle();
+      overlay('offsideKick', FB.t('offsideMsg'), teamName(data.team), 1500);
+      // hold the stoppage a beat longer than a throw-in so he reads why the whistle went
+      if (match && match.restart) match.timer = Math.max(match.timer || 0, 1.7);
     } else if (type === 'corner') {
       say(['commentCorner1', 'commentCorner2']);
       if (!captionLive()) ticker(FB.t('tickCorner') + ' ' + teamName(data.team));
@@ -1032,7 +1043,8 @@
       else if (data && data.type === 'goalKick') say(['commentGoalKick1', 'commentGoalKick2']);
       else if (data && data.type === 'freeKick') say(['commentFoul1', 'commentFoul2']);
       // a set piece you are taking already has the aim hint on screen
-      if (!match || match.state !== 'setpiece') overlay('', FB.t(data.type), '', 1100);
+      // an offside restart keeps the offside card up: it is the reason play stopped
+      if (Date.now() - offsideAt > 900 && (!match || match.state !== 'setpiece')) overlay('', FB.t(data.type), '', 1100);
     } else if (type === 'play' && match && match.elapsed < 0.5) {
       // the kickoff event owns the whistle and the line: nothing repeated here
     } else if (type === 'halftime') {
