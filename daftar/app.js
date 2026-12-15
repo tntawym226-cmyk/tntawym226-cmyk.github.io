@@ -676,7 +676,8 @@
       is.revenue.forEach(function (x) { rows2.push([x.name, money2(x.amount)]); });
       is.expenses.forEach(function (x) { rows2.push([x.name, '(' + money2(x.amount) + ')']); });
       return { title: 'قائمة الدخل', period: per.label, cols: ['البند', 'المبلغ'], rows: rows2,
-        totals: [is.net >= 0 ? 'صافي الربح' : 'صافي الخسارة', money2(Math.abs(is.net))] };
+        totals: [is.net >= 0 ? 'صافي الربح' : 'صافي الخسارة', money2(Math.abs(is.net))],
+        neg: is.net < 0 };
     }
     if (kind === 'balance') {
       var bs = D.balanceSheet(E);
@@ -749,7 +750,7 @@
     });
     table.appendChild(tbody);
     if (rep.totals) {
-      var tfoot = el('tfoot');
+      var tfoot = el('tfoot', rep.neg ? 'neg' : (rep.pos ? 'pos' : ''));
       var trf = el('tr');
       rep.totals.forEach(function (cell, i) { trf.appendChild(el('td', isNum[i] ? 'num' : 'txt', cell)); });
       tfoot.appendChild(trf); table.appendChild(tfoot);
@@ -945,8 +946,8 @@
         row(p2.rows, r.name, '(' + money(r.amount) + ')');
       }
     });
-    row(p2.rows, 'تكلفة البضاعة والمصروفات', money(is.totalExpenses), 'total');
-    row(p2.rows, is.net >= 0 ? 'صافي الربح' : 'صافي الخسارة', money(Math.abs(is.net)), 'total big');
+    row(p2.rows, 'إجمالي تكلفة البضاعة والمصروفات', money(is.totalExpenses), 'sub');
+    row(p2.rows, is.net >= 0 ? 'صافي الربح' : 'صافي الخسارة', money(Math.abs(is.net)), 'total big ' + (is.net >= 0 ? 'pos' : 'neg'));
     wrap.appendChild(p2.panel);
 
     // المركز المالي

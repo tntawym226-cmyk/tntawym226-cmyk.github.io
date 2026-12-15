@@ -380,3 +380,14 @@ table.doc tfoot td{font-weight:800; border-top:1px solid #DCD5C4; background:#F2
   font-weight:600; box-shadow:var(--shadow-1);
 }
 .card .acts .btn.del:active{background:#FBEBE8; border-color:#E7C9C2; color:var(--bad);}
+
+/* النتيجة: ربح أخضر وخسارة حمرا هادية، والإجمالي الفرعي مش صف مصروف */
+.row.sub{
+  border-top:1px solid var(--line); border-bottom:0; margin-top:8px; padding-top:11px;
+}
+.row.sub .n{color:var(--ink); font-weight:800;}
+.row.sub .v{color:var(--ink-soft); font-weight:700;}
+.row.big.pos .v{color:var(--ok);}
+.row.big.neg .v{color:var(--bad);}
+table.rep tfoot.neg td{background:#FBEBE8; border-top-color:#E7C9C2; color:var(--bad);}
+table.rep tfoot.pos td{background:#EFF6F1; border-top-color:#CFE4D6; color:var(--ok);}
