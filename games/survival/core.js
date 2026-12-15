@@ -94,8 +94,11 @@ window.SURV = (function () {
     { hp: 1.48, groups: [{ t: "brute", n: 3, gap: 5.40 }, { t: "spitter", n: 6, gap: 2.40, at: 1.0 }, { t: "crawler", n: 24, gap: 0.70, at: 2.0 }] },
     { hp: 1.56, groups: [{ t: "diver", n: 5, gap: 3.00 }, { t: "leaper", n: 6, gap: 2.60, at: 1.0 }, { t: "crawler", n: 24, gap: 0.66, at: 2.4 }] },
     { hp: 1.66, groups: [{ t: "brute", n: 4, gap: 4.60 }, { t: "diver", n: 5, gap: 3.00, at: 1.4 }, { t: "spitter", n: 7, gap: 2.20, at: 0.8 }, { t: "crawler", n: 26, gap: 0.62, at: 2.6 }] },
-    { hp: 1.78, groups: [{ t: "brute", n: 5, gap: 4.20 }, { t: "diver", n: 6, gap: 2.80, at: 1.0 }, { t: "leaper", n: 8, gap: 2.20, at: 0.6 }, { t: "spitter", n: 8, gap: 2.00, at: 2.0 }, { t: "crawler", n: 28, gap: 0.58, at: 3.0 }] }
+    { hp: 1.78, groups: [{ t: "brute", n: 5, gap: 4.20 }, { t: "diver", n: 6, gap: 2.80, at: 1.0 }, { t: "leaper", n: 8, gap: 2.20, at: 0.6 }, { t: "spitter", n: 8, gap: 2.00, at: 2.0 }, { t: "crawler", n: 28, gap: 0.58, at: 3.0 }] },
+    { hp: 1.90, groups: [{ t: "brute", n: 6, gap: 3.80 }, { t: "diver", n: 7, gap: 2.60, at: 0.8 }, { t: "leaper", n: 9, gap: 2.00, at: 1.4 }, { t: "crawler", n: 30, gap: 0.54, at: 2.4 }, { t: "spitter", n: 8, gap: 1.90, at: 3.2 }] },
+    { hp: 2.05, groups: [{ t: "brute", n: 7, gap: 3.40 }, { t: "diver", n: 8, gap: 2.40, at: 1.0 }, { t: "leaper", n: 10, gap: 1.90, at: 0.6 }, { t: "spitter", n: 9, gap: 1.80, at: 2.6 }, { t: "crawler", n: 34, gap: 0.50, at: 3.0 }] }
   ];
+  MAX_WAVE = WAVES.length;
 
   /* ---------------- world ---------------- */
   function makeWorld(seed) {
