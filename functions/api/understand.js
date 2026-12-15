@@ -11,8 +11,8 @@
 // payment) is decided by code and cannot come back reversed.
 
 const MODELS = [
-  "@cf/meta/llama-3.2-3b-instruct",
-  "@cf/meta/llama-4-scout-17b-16e-instruct"
+  "@cf/meta/llama-4-scout-17b-16e-instruct",
+  "@cf/qwen/qwen2.5-coder-32b-instruct"
 ];
 
 const SYSTEM = `أنت محاسب مصري. بتقرا جملة واحدة بالمصري وترجّع JSON بس، من غير أي كلام قبله أو بعده.
@@ -46,6 +46,7 @@ const BUILD = {
 };
 
 const METHODS = ["cash", "bank", "wallet", "card", "credit"];
+const QUESTION_KINDS = ["amount", "method", "account", "unclear"];
 
 function json(status, body) {
   return new Response(JSON.stringify(body), {
@@ -219,7 +220,7 @@ export async function onRequestPost(context) {
         model,
         items: [{
           type: "question",
-          kind: typeof parsed.kind === "string" ? parsed.kind : "unclear",
+          kind: QUESTION_KINDS.includes(parsed.kind) ? parsed.kind : "unclear",
           partial: parsed.partial && typeof parsed.partial === "object" ? parsed.partial : {}
         }]
       });
