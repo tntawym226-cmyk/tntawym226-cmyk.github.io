@@ -260,7 +260,7 @@ window.FarmUI = (function () {
       }).join("");
       box.innerHTML = '<div class="shop-grid" style="grid-column:1/-1">' + cat + "</div>" +
         '<p class="view-note" style="grid-column:1/-1">' + T("noAnimals") + "</p>" +
-        '<button class="pen pen-add" type="button" data-go-shop="1" style="grid-column:1/-1">' + A.icon("plus") + "<span>" + T("addAnimal") + "</span></button>";
+        '<button class="pen pen-add pen-add--bar" type="button" data-go-shop="1" style="grid-column:1/-1">' + A.icon("plus") + "<span>" + T("addAnimal") + "</span></button>";
       return;
     }
     var html = "";

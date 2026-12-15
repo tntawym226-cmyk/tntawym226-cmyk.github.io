@@ -815,5 +815,7 @@ body.is-muted #soundBtn { color: var(--muted); }
 .seed-d .short { color: var(--bad); font-weight: 600; }
 .hud-barn b { font-size: 12.5px; }
 
-/* the Plex Arabic subset cannot draw the medial mim in «المكافأة», so this label uses Cairo */
+/* this label keeps the display face for weight and size; the Plex subset was rebuilt and now draws the medial mim correctly */
 .kv span.kv-head { font-family: var(--head); font-weight: 700; font-size: 12.5px; color: var(--ink-soft); }
+
+.pen.pen-add.pen-add--bar { min-height: 54px; padding: 0 16px; flex-direction: row; gap: 10px; }
