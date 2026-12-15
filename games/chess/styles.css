@@ -149,6 +149,7 @@ body.is-muted #soundBtn { color: var(--muted); }
 
 .board {
   position: relative;
+  direction: ltr;
   display: grid;
   grid-template-columns: repeat(8, 1fr);
   grid-template-rows: repeat(8, 1fr);
@@ -202,6 +203,7 @@ body.is-muted #soundBtn { color: var(--muted); }
 /* coordinate labels */
 .coords {
   position: absolute;
+  direction: ltr;
   inset: 0;
   pointer-events: none;
   font-size: 8.5px;
@@ -480,6 +482,7 @@ body.is-muted #soundBtn { color: var(--muted); }
 
 .mini {
   display: grid;
+  direction: ltr;
   grid-template-columns: repeat(8, 1fr);
   width: min(100%, 240px);
   aspect-ratio: 1 / 1;
