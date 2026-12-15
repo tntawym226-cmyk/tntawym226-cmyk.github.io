@@ -85,6 +85,7 @@ body.is-muted #soundBtn { color: var(--muted); }
 
 /* ---------------- screen ---------------- */
 .screen {
+  position: relative;
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
@@ -227,6 +228,11 @@ body.is-muted #soundBtn { color: var(--muted); }
 
 /* ---------------- tower panel ---------------- */
 .tower-panel {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 53px;
+  z-index: 6;
+  box-shadow: 0 22px 44px -22px #000;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -438,7 +444,7 @@ body.is-muted #soundBtn { color: var(--muted); }
   .hud { grid-area: hud; align-content: start; }
   .next-wave { grid-area: next; align-self: start; }
   .shop { grid-area: shop; align-self: start; }
-  .tower-panel { grid-area: panel; align-self: start; }
+  .tower-panel { position: static; grid-area: panel; align-self: start; box-shadow: none; }
   .acts { grid-area: acts; align-self: end; }
   .hud-cell { padding: 8px 4px; }
   .hud-v { font-size: 24px; }

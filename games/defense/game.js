@@ -990,7 +990,6 @@
     if (ui.sel && W.towers.indexOf(ui.sel) >= 0) {
       var t = ui.sel, st = DEF.towerStats(t.type, t.level), nx = DEF.upgradeCost(t);
       $("towerPanel").hidden = false;
-      $("shop").hidden = true;
       setText($("tpName"), DEF.TOWER[t.type].name);
       var pips = "";
       for (var p = 0; p < 4; p++) pips += '<i class="' + (p < t.level ? "on" : "") + '"></i>';
@@ -1012,7 +1011,6 @@
       }
     } else {
       $("towerPanel").hidden = true;
-      $("shop").hidden = false;
       ui.sel = null;
     }
     $("boardHint").textContent = ui.tool ? TXT.hintPlace : TXT.hintPlay;
