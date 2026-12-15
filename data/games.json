@@ -429,6 +429,141 @@
         "Web browser"
       ],
       "alternate": "Farm"
+    },
+    {
+      "id": "puzzle",
+      "url": "https://tantawe.pages.dev/games/puzzle/",
+      "kind": {
+        "ar": "لعبة ألغاز",
+        "en": "Puzzle game"
+      },
+      "status": {
+        "ar": "شغالة دلوقتي",
+        "en": "Live now"
+      },
+      "title": {
+        "ar": "ألغاز فيزيائية",
+        "en": "PHYSICS PUZZLES"
+      },
+      "subtitle": {
+        "ar": "العب بالجاذبية",
+        "en": "Play with gravity"
+      },
+      "nav": {
+        "ar": "ألغاز فيزيائية",
+        "en": "Physics Puzzles"
+      },
+      "image": "images/puzzle-cover.jpg",
+      "card": "og/puzzle.jpg",
+      "platforms": [
+        "Web browser"
+      ],
+      "summary": {
+        "ar": "ألغاز فيزيائية: ٤٠ مرحلة. اقطع الحبل، سيب الجاذبية تشتغل، استغل الفقاعات والمراوح والتيارات والمغناطيس والبوابات، ووصّل البلحة للسبت.",
+        "en": "Physics puzzles: 40 levels. Cut the rope, let gravity do the work, use bubbles, fans, currents, magnets and gates, and get the seed to the basket."
+      },
+      "tags": {
+        "ar": [
+          "فيزيا",
+          "مراحل",
+          "جاذبية"
+        ],
+        "en": [
+          "Physics",
+          "Levels",
+          "Gravity"
+        ]
+      }
+    },
+    {
+      "id": "chess",
+      "url": "https://tantawe.pages.dev/games/chess/",
+      "kind": {
+        "ar": "لعبة شطرنج",
+        "en": "Chess game"
+      },
+      "status": {
+        "ar": "شغالة دلوقتي",
+        "en": "Live now"
+      },
+      "title": {
+        "ar": "شطرنج",
+        "en": "CHESS"
+      },
+      "subtitle": {
+        "ar": "لعبة الملوك",
+        "en": "The game of kings"
+      },
+      "nav": {
+        "ar": "شطرنج",
+        "en": "Chess"
+      },
+      "image": "images/chess-cover.jpg",
+      "card": "og/chess.jpg",
+      "platforms": [
+        "Web browser"
+      ],
+      "summary": {
+        "ar": "شطرنج كامل القواعد ضد الكمبيوتر: تبييت، أخذ بالتجاوز، ترقية، كش مات، وتعادل بتكرار الحركة. خمس مستويات من المبتدئ للقوي، تراجع، قلب اللوح، وتعليم بالعربي.",
+        "en": "Full-rules chess against the computer: castling, en passant, promotion, checkmate and threefold repetition. Five levels from beginner to strong, undo, board flip, and Arabic coaching."
+      },
+      "tags": {
+        "ar": [
+          "شطرنج",
+          "ذكاء",
+          "مستويات"
+        ],
+        "en": [
+          "Chess",
+          "Strategy",
+          "Levels"
+        ]
+      }
+    },
+    {
+      "id": "taula",
+      "url": "https://tantawe.pages.dev/games/taula/",
+      "kind": {
+        "ar": "لعبة طاولة",
+        "en": "Table game"
+      },
+      "status": {
+        "ar": "شغالة دلوقتي",
+        "en": "Live now"
+      },
+      "title": {
+        "ar": "طاولة",
+        "en": "TAULA"
+      },
+      "subtitle": {
+        "ar": "دومينو وزهر",
+        "en": "Domino and backgammon"
+      },
+      "nav": {
+        "ar": "طاولة",
+        "en": "Taula"
+      },
+      "image": "images/taula-cover.jpg",
+      "card": "og/taula.jpg",
+      "platforms": [
+        "Web browser"
+      ],
+      "summary": {
+        "ar": "طاولة: دومينو بقواعد مصرية وطاولة زهر كاملة، الاتنين ضد الكمبيوتر على نفس الصفحة. كل لعبة ليها سجلها ولعبتها المحفوظة لوحدها.",
+        "en": "Taula: Egyptian-rules domino and full backgammon, both against the computer on one page. Each game keeps its own record and saved table."
+      },
+      "tags": {
+        "ar": [
+          "دومينو",
+          "زهر",
+          "كوتشينة"
+        ],
+        "en": [
+          "Domino",
+          "Backgammon",
+          "Cards"
+        ]
+      }
     }
   ]
 }
