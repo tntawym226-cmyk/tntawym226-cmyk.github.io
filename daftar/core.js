@@ -238,6 +238,10 @@
     'موتوسيكل', 'تليفون', 'تلاجه', 'فرن', 'دولاب', 'رفوف', 'كاميرا', 'طابعه', 'كاشير', 'تكييف'];
   function isAssetBuy(text) { return !!hasAny(text, ASSET_W); }
 
+  function isReturnText(t) {
+    if (/رجعلي|رجع لي|رجعوا لي|رد لي/.test(t)) return false;
+    return /(رجعت|رجع|مرتجع|مردود|مردودات)/.test(t) && /(بضاعه|بضاعة|مشتريات|مبيعات|صنف|اصناف)/.test(t);
+  }
   function hasAny(text, list) {
     for (var i = 0; i < list.length; i++) if (text.indexOf(list[i]) >= 0) return list[i];
     return null;
@@ -458,6 +462,13 @@
     else if (/^(بعت|بعتنا|بيعنا|بعنا|بيعة)/.test(clean) && hasAny(clean, KW.sale)) kind = 'sale';
     else if (/^(اشتريت|شريت|جبت|اشترينا|شترينا)/.test(clean) && hasAny(clean, KW.purchase)) kind = 'purchase';
     else if (hasAny(clean, REVENUE_W) && !party) { kind = 'income'; if (!method) method = 'cash'; }
+    else if (isReturnText(clean)) {
+      if (/مبيعات|عميل/.test(clean)) kind = 'salesReturn';
+      else if (/مشتريات|مورد/.test(clean)) kind = 'purchReturn';
+      else if (party && /(^|\s)من\s/.test(clean)) kind = 'salesReturn';
+      else if (party && /(^|\s)ل/.test(clean)) kind = 'purchReturn';
+      else kind = 'salesReturn';
+    }
     else if (hasAny(clean, KW.empLoan)) kind = 'empLoan';
     else if (hasAny(clean, KW.prepaid) && !hasAny(clean, KW.purchase)) kind = 'prepaid';
     else if (hasAny(clean, KW.salesReturn)) kind = 'salesReturn';

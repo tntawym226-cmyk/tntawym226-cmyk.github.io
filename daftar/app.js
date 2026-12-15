@@ -259,8 +259,27 @@
   }
 
   // المكان الوحيد اللي بيعرض اقتراح. لو مش سليم، بيبقى سؤال محدد.
+  // المردود على مين؟ لو الطرف عليه فلوس يبقى مورد (بنرد له)، ولو ليه فلوس يبقى عميل (بيرد لنا)
+  function fixReturnSide(p) {
+    if (!p || (p.kind !== 'salesReturn' && p.kind !== 'purchReturn') || !p.party) return p;
+    var pb = D.partyBalances(S.entries);
+    var key = D.norm(p.party);
+    var isPay = pb.payables.some(function (x) { return D.norm(x.party) === key; });
+    var isRec = pb.receivables.some(function (x) { return D.norm(x.party) === key; });
+    var want = null;
+    if (isPay && !isRec) want = 'purchReturn';
+    else if (isRec && !isPay) want = 'salesReturn';
+    if (!want || want === p.kind) return p;
+    var q = {};
+    for (var k in p) if (Object.prototype.hasOwnProperty.call(p, k)) q[k] = p[k];
+    q.kind = want;
+    q.lines = D.plan(q);
+    return q;
+  }
+
   function present(p) {
     if (!p) { ask('what', {}); return; }
+    p = fixReturnSide(p);
     if (p.missing) { ask(p.missing, p); return; }
     var clean = sanitize(p);
     if (!clean) {
@@ -437,6 +456,8 @@
     if (!t) return null;
     var words = t.split(' ').filter(Boolean).length;
     var startsWithAsk = /^(?:تقرير|التقرير|اعرضلي|اعرض|وريني|هات|كشف)\b/.test(t);
+    // جملة فيها مبلغ = قيد، مش طلب تقرير (إلا لو بدأت بـ«تقرير/كشف/اعرض»)
+    if (!startsWithAsk && D.findAmount(t)) return null;
     // جملة فيها فعل قيد مش طلب تقرير
     if (!startsWithAsk && anyIn(t, ENTRY_CUES)) return null;
     var hasCue = startsWithAsk || anyIn(t, REPORT_CUES);
@@ -457,9 +478,9 @@
     if (anyIn(t, ['المركز المالي', 'الميزانية العمومية', 'الميزانيه'])) return { kind: 'balance', arg: null };
     if (anyIn(t, ['ضريبة القيمة المضافة', 'ضريبه القيمه', 'تقرير الضريبة', 'الضريبة'])) return { kind: 'vat', arg: null };
     if (anyIn(t, ['حركة الخزنة', 'حركه الخزنه', 'حركة الكاش', 'حركه الكاش', 'الخزنة', 'الخزنه'])) return { kind: 'cash', arg: null };
-    if (anyIn(t, ['حركة البنك', 'حركه البنك', 'البنك'])) return { kind: 'bank', arg: null };
+    if (anyIn(t, ['حركة البنك', 'حركه البنك'])) return { kind: 'bank', arg: null };
     if (anyIn(t, ['مصروفات'])) return { kind: 'expenses', arg: null };
-    if (anyIn(t, ['مبيعات'])) return { kind: 'sales', arg: null };
+    if (anyIn(t, ['تقرير المبيعات', 'مبيعات الشهر', 'مبيعات الفتره', 'مبيعات الفترة', 'مبيعات النهارده', 'مبيعات النهاردة'])) return { kind: 'sales', arg: null };
     return null;
   }
 
