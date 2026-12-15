@@ -1261,6 +1261,24 @@
     return 'قيد يومية';
   }
 
+  // القيد اللي جاي من الموديل ممكن ييجي من غير نوعه، فنستنتجه من سطوره
+  function inferKind(e) {
+    var k = e && e.kind;
+    if (k && k !== 'chat' && k !== 'journal') return k;
+    var lines = (e && e.lines) || [];
+    var has = function (r) {
+      return lines.some(function (l) { return l.role === r && ((l.debit || 0) > 0 || (l.credit || 0) > 0); });
+    };
+    var hasExp = lines.some(function (l) { return String(l.role || '').indexOf('exp_') === 0; });
+    if (has('revenue')) return 'sale';
+    if (has('purchases') || has('inventory') || has('cost')) return 'purchase';
+    if (hasExp) return 'expense';
+    if (has('receivable')) return 'collect';
+    if (has('payable')) return 'settle';
+    if (has('capital')) return 'capital';
+    return 'journal';
+  }
+
   function entryAmount(e) {
     var dr = 0;
     (e.lines || []).forEach(function (l) { dr += (l.debit || 0); });
@@ -1350,7 +1368,7 @@
   }
 
   function renderInvDoc(doc, e) {
-    doc.appendChild(docHead(docKind(e.kind), 'رقم ' + pad4(invNo(e.id)) + ' · ' + fmtDate(e.date)));
+    doc.appendChild(docHead(docKind(inferKind(e)), 'رقم ' + pad4(invNo(e.id)) + ' · ' + fmtDate(e.date)));
     var party = entryParty(e);
     if (party) {
       var pl = el('div', 'doc-party');
