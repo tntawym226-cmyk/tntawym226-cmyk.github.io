@@ -190,8 +190,9 @@ body.is-muted #soundBtn { color: var(--muted); }
 
 .stage-chips { position: absolute; top: 8px; inset-inline-start: 10px; display: flex; gap: 6px; align-items: center; pointer-events: none; }
 .chip-coins, .chip-chain {
-  font-size: 12px; font-weight: 700; line-height: 1; padding: 4px 8px; border-radius: 99px;
-  background: rgba(8, 6, 20, .55); color: #FFD36B; border: 1px solid rgba(255, 211, 107, .35);
+  font-size: 13px; font-weight: 800; line-height: 1; padding: 5px 10px; border-radius: 99px;
+  background: rgba(6, 4, 16, .82); color: #FFE9A8; border: 1.5px solid rgba(255, 211, 107, .55);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .35);
   font-variant-numeric: tabular-nums;
 }
 .chip-coins::before { content: "●"; margin-inline-end: 4px; font-size: 9px; vertical-align: 1px; }
@@ -385,9 +386,13 @@ body.is-muted #soundBtn { color: var(--muted); }
 
 @media (min-width: 860px) {
   .app { padding-inline: 20px; }
+  .chip-coins, .chip-chain { font-size: 15px; padding: 6px 12px; }
+  .pad { min-height: 64px; font-size: 14.5px; gap: 10px; }
+  .pad-ic svg { width: 28px; height: 28px; }
+  .deck-pads { max-width: 640px; }
+  .deck-meters { max-width: 640px; margin-inline: auto; }
   .screen--map > * { max-width: 700px; }
   .levels { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .deck-pads { max-width: 520px; margin-inline: auto; }
 }
 
 /* على الشاشات العريضة البانل يبقى سطر صغير عشان المسرح يفضل كبير */
