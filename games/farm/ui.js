@@ -321,7 +321,7 @@ window.FarmUI = (function () {
       return '<div class="mrow' + (qty ? "" : " is-out") + '">' +
         '<span class="mrow-ic">' + A.itemArt(k) + "</span>" +
         '<span class="mrow-txt"><b class="mrow-n">' + D.itemName(k, F.lang()) + "</b>" +
-        '<span class="mrow-q">' + (qty ? N(qty) + " " + T("inBarn") : T("barnEmpty")) + "</span></span>" +
+        (qty ? '<span class="mrow-q">' + N(qty) + " " + T("inBarn") + "</span>" : "") + "</span>" +
         '<span class="mrow-price"><b class="mrow-p">' + N(F.priceOf(k)) + "</b>" +
         '<span class="trend ' + tr + '">' + arrow + word + "</span></span>" +
         (qty ? '<button class="mrow-sell" type="button" data-sell="' + k + '">' + T("sell") + "</button>" : '<span class="mrow-sell is-off"></span>') +
