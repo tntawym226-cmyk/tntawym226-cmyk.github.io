@@ -4,7 +4,7 @@
   var D = window.DAFTAR;
   var KEY = 'daftar.v1';
 
-  var S = { entries: [], chat: [], changes: [], closedYears: [], awaiting: null, editing: null, submitSeq: 0 };
+  var S = { entries: [], chat: [], changes: [], closedYears: [], assets: [], awaiting: null, editing: null, submitSeq: 0 };
 
   /* ---------- تخزين ---------- */
   var BAK = KEY + '.bak';
@@ -49,6 +49,7 @@
       S.chat = Array.isArray(main.chat) ? main.chat : [];
       S.changes = Array.isArray(main.changes) ? main.changes : [];
       S.closedYears = Array.isArray(main.closedYears) ? main.closedYears : [];
+      S.assets = Array.isArray(main.assets) ? main.assets : [];
       return;
     }
     if (!raw) return;
@@ -59,6 +60,7 @@
       S.chat = Array.isArray(bak.chat) ? bak.chat : [];
       S.changes = Array.isArray(bak.changes) ? bak.changes : [];
       S.closedYears = Array.isArray(bak.closedYears) ? bak.closedYears : [];
+      S.assets = Array.isArray(bak.assets) ? bak.assets : [];
       STORE.loadNote = 'الملف المحفوظ على الجهاز كان بايظ، رجّعت آخر نسخة سليمة.';
       STORE.broken = true;
       save();
@@ -69,7 +71,7 @@
   }
 
   function save() {
-    var payload = JSON.stringify({ v: 1, entries: S.entries, chat: S.chat, changes: S.changes.slice(0, 200), closedYears: S.closedYears });
+    var payload = JSON.stringify({ v: 1, entries: S.entries, chat: S.chat, changes: S.changes.slice(0, 200), closedYears: S.closedYears, assets: S.assets });
     try {
       var prev = localStorage.getItem(KEY);
       if (prev && readStore(KEY)) {
@@ -236,6 +238,17 @@
           if (o.act === 'restore') { restoreEntry(o.entry, o.index, m); return; }
           if (o.act === 'doimport') { doImport(m); return; }
           if (o.act === 'doclose') { doClose(m); return; }
+          if (o.act === 'dodep') {
+            var res = runDepreciation(m.partial.key);
+            m.options = []; m.sub = 'اتعمل.';
+            if (res.blocked) { closedYearMsg(monthEnd(res.key)); return; }
+            var txt = res.made.length
+              ? ('اتسجل إهلاك ' + monthLabel(res.key) + ' لـ ' + res.made.length + ' أصل، بإجمالي ' + D.money(res.made.reduce(function (n, x) { return n + x.amount; }, 0)) + '.')
+              : ('مفيش إهلاك جديد لـ ' + monthLabel(res.key) + '.');
+            save(); renderLog();
+            push({ who: 'app', text: txt });
+            return;
+          }
           if (o.act === 'keep') { m.text = 'تمام، سيبه زي ما هو.'; m.options = []; save(); renderLog(); return; }
           answer(m, o.answer);
         };
@@ -407,6 +420,27 @@
     if (!S.awaiting && /(^|\s)(صدر|صدروا|تصدير|اصدر)(\s|$)/.test(nt) ||
         !S.awaiting && /(احفظ نسخه|نزل نسخه|نسخه احتياطيه|باك اب|نسخه من الكتب|خد نسخه)/.test(nt)) { exportBooks(); return; }
     if (!S.awaiting && /(استورد|استيراد|ارفع نسخه|حمل نسخه|افتح نسخه|رجّع نسخه|رجع نسخه)/.test(nt)) { pickImport(); return; }
+    if (!S.awaiting && /(اهلاك|إهلاك|الاهلاك)/.test(nt) && /(الشهر|شهر|سنه|السنه)/.test(nt)) {
+      var dk = /(الشهر اللي فات|الشهر السابق|شهر فات)/.test(nt)
+        ? monthKey(new Date(new Date().getFullYear(), new Date().getMonth(), 0))
+        : monthKey(new Date());
+      askDepreciation(dk); return;
+    }
+    if (!S.awaiting) {
+      var ar = nt.match(/(?:^|\s)(?:اصل|الاصل|اصول)\s+(.{2,40}?)\s+(\d[\d,]{2,})/);
+      if (ar && /(عمر|لمده|علي\s*مدي)/.test(nt)) {
+        var life = nt.match(/(?:عمره|عمرها|لمده|علي\s*مدي)\s*(\d{1,2})\s*(سنه|سنين|عام|شهر|شهور)/);
+        var months = life ? (/(شهر|شهور)/.test(life[2]) ? parseInt(life[1], 10) : parseInt(life[1], 10) * 12) : 60;
+        var cost = parseFloat(String(ar[2]).replace(/,/g, ''));
+        var nm = String(ar[1]).replace(/\s+(بـ|ب)\s*$/, '').trim();
+        if (cost > 0 && nm) {
+          var aNew = registerAsset(nm, cost, months, 0, today());
+          push({ who: 'app', text: 'سجلت الأصل «' + aNew.name + '» بتكلفة ' + D.money(cost) + '.',
+            sub: 'إهلاكه ' + D.money(assetMonthly(aNew)) + ' في الشهر لمدة ' + months + ' شهر. اكتب «اهلاك الشهر» كل شهر وأنا أسجله.' });
+          return;
+        }
+      }
+    }
     if (!S.awaiting && /(اقفل|اقفال|قفل)\s*(سنه|السنه|العام)/.test(nt)) {
       var cy = nt.match(/سنه\s*(\d{4})/);
       var yr = cy ? parseInt(cy[1], 10)
@@ -596,6 +630,7 @@
     var words = t.split(' ').filter(Boolean).length;
     var startsWithAsk = /^(?:تقرير|التقرير|اعرضلي|اعرض|وريني|هات|كشف)\b/.test(t);
     // «فواتير» كلمة تقرير هنا، مع إن «فاتورة» من كلمات القيود
+    if (/(^|\s)(اصول|الاصول|اصل ثابت|الاصول الثابته)(\s|$)/.test(t)) return { kind: 'assets', arg: null };
     var invQ = t.match(/(?:^|\s)فواتير\s+(.+)/);
     if (invQ) return { kind: 'invoices', arg: cleanArg(invQ[1]) };
     if (/(^|\s)فواتير(\s|$)|الفواتير/.test(t)) return { kind: 'invoices', arg: null };
@@ -721,6 +756,9 @@
       bs.equity.forEach(function (x) { rows3.push(['حقوق ملكية: ' + x.name, money2(x.amount)]); });
       return { title: 'المركز المالي', period: 'لحد النهارده', cols: ['البند', 'المبلغ'], rows: rows3,
         totals: ['الأصول / (الالتزامات + الحقوق)', money2(bs.totalAssets) + ' / ' + money2(bs.totalLiabsEquity)] };
+    }
+    if (kind === 'assets') {
+      return assetsCard();
     }
     if (kind === 'invoices') {
       var inv = arg ? D.invoices(E, arg, null) : D.invoices(E, null, null);
@@ -1948,7 +1986,7 @@
   /* ---------- تصدير واستيراد ---------- */
   function exportPayload() {
     return JSON.stringify({ v: 1, app: 'daftar', exportedAt: new Date().toISOString(),
-      entries: S.entries, chat: S.chat, changes: S.changes.slice(0, 200), closedYears: S.closedYears }, null, 1);
+      entries: S.entries, chat: S.chat, changes: S.changes.slice(0, 200), closedYears: S.closedYears, assets: S.assets }, null, 1);
   }
 
   function exportBooks() {
@@ -2013,6 +2051,7 @@
     S.chat = Array.isArray(d.chat) ? d.chat : [];
     S.changes = Array.isArray(d.changes) ? d.changes : [];
     S.closedYears = Array.isArray(d.closedYears) ? d.closedYears : [];
+    S.assets = Array.isArray(d.assets) ? d.assets : [];
     S.awaiting = null;
     m.options = [];
     m.sub = 'اتعمل.';
@@ -2062,6 +2101,102 @@
     });
     push(m);
     return true;
+  }
+
+
+  /* ---------- الأصول الثابتة والإهلاك ---------- */
+  function assetsReady() { if (!Array.isArray(S.assets)) S.assets = []; return S.assets; }
+
+  function monthKey(d) {
+    var x = new Date(d);
+    return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2);
+  }
+  function monthEnd(key) {
+    var y = parseInt(key.slice(0, 4), 10), m = parseInt(key.slice(5, 7), 10);
+    var last = new Date(y, m, 0);
+    return last.getFullYear() + '-' + ('0' + (last.getMonth() + 1)).slice(-2) + '-' + ('0' + last.getDate()).slice(-2);
+  }
+  function monthLabel(key) { return 'شهر ' + parseInt(key.slice(5, 7), 10) + '/' + key.slice(0, 4); }
+
+  function assetMonthly(a) {
+    var life = a.lifeMonths > 0 ? a.lifeMonths : 60;
+    var base = D.round2((a.cost || 0) - (a.salvage || 0));
+    if (base <= 0) return 0;
+    return D.round2(base / life);
+  }
+  function assetAccum(a) {
+    var months = (a.runs || []).length;
+    var cap = D.round2((a.cost || 0) - (a.salvage || 0));
+    return D.round2(Math.min(cap, assetMonthly(a) * months));
+  }
+
+  function registerAsset(name, cost, lifeMonths, salvage, startDate) {
+    assetsReady();
+    var a = { id: 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      name: name, cost: D.round2(cost), lifeMonths: lifeMonths, salvage: D.round2(salvage || 0),
+      startDate: startDate || today(), runs: [] };
+    S.assets.push(a);
+    save();
+    return a;
+  }
+
+  function runDepreciation(key) {
+    assetsReady();
+    var made = [], skipped = 0;
+    var date = monthEnd(key);
+    if (yearClosed(date)) return { blocked: true, key: key };
+    S.assets.forEach(function (a) {
+      if ((a.startDate || '') > date) { skipped++; return; }
+      if ((a.runs || []).indexOf(key) >= 0) { skipped++; return; }
+      var amt = assetMonthly(a);
+      if (!(amt > 0)) { skipped++; return; }
+      var cap = D.round2((a.cost || 0) - (a.salvage || 0));
+      if (assetAccum(a) + amt > cap) amt = D.round2(cap - assetAccum(a));
+      if (!(amt > 0)) { skipped++; return; }
+      var e = D.makeEntry([{ role: 'exp_dep', debit: amt }, { role: 'acc_dep', credit: amt }],
+        'إهلاك ' + a.name + ' · ' + monthLabel(key), date, { kind: 'depreciation' });
+      e.dep = { assetId: a.id, month: key };
+      S.entries.push(e);
+      logChange('add', e);
+      a.runs = (a.runs || []).concat([key]);
+      made.push({ name: a.name, amount: amt });
+    });
+    if (made.length) { save(); renderLog(); renderSum(); renderNums(); }
+    return { made: made, skipped: skipped, key: key };
+  }
+
+  function askDepreciation(key) {
+    assetsReady();
+    if (!S.assets.length) {
+      push({ who: 'app', text: 'لسه مفيش أصول مسجلة عندي.',
+        sub: 'قول مثلاً: «أصل ماكينة 50000 عمرها 5 سنين» وأنا أحسب الإهلاك كل شهر.' });
+      return;
+    }
+    var pending = S.assets.filter(function (a) { return (a.runs || []).indexOf(key) < 0; });
+    if (!pending.length) {
+      push({ who: 'app', text: 'إهلاك ' + monthLabel(key) + ' متسجل خلاص لكل الأصول.' });
+      return;
+    }
+    var total = pending.reduce(function (n, a) { return D.round2(n + assetMonthly(a)); }, 0);
+    push({ who: 'app', type: 'q', qkind: 'dep', partial: { key: key },
+      text: 'هسجل إهلاك ' + monthLabel(key) + ' لـ ' + pending.length + ' أصل، بإجمالي ' + D.money(total) + '. أعمل كده؟',
+      options: [{ label: 'أيوه سجله', act: 'dodep' }, { label: 'لأ، سيبه', act: 'keep' }] });
+  }
+
+  function assetsCard() {
+    assetsReady();
+    if (!S.assets.length) {
+      return { title: 'الأصول', period: 'لحد النهارده', cols: ['الأصل', 'التكلفة', 'مجمع الإهلاك', 'القيمة الدفترية'],
+        rows: [], note: 'لسه مفيش أصول مسجلة.' };
+    }
+    var rows = S.assets.map(function (a) {
+      var acc = assetAccum(a);
+      return [a.name, D.money(a.cost), D.money(acc), D.money(D.round2(a.cost - acc))];
+    });
+    var tot = S.assets.reduce(function (n, a) { return D.round2(n + assetAccum(a)); }, 0);
+    return { title: 'الأصول', period: 'لحد النهارده',
+      cols: ['الأصل', 'التكلفة', 'مجمع الإهلاك', 'القيمة الدفترية'], rows: rows,
+      totals: ['إجمالي مجمع الإهلاك', D.money(tot)] };
   }
 
   /* ---------- إقفال السنة ---------- */
@@ -2208,5 +2343,5 @@
   }
 
   document.addEventListener('DOMContentLoaded', init);
-  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled, askClose: askClose, reopenYear: reopenYear, askInvoice: askInvoice, exportPayload: exportPayload, readImport: readImport, exportBooks: exportBooks, periodOf: periodOf, buildReport: buildReport };
+  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled, askClose: askClose, reopenYear: reopenYear, askDepreciation: askDepreciation, runDepreciation: runDepreciation, assetsCard: assetsCard, askInvoice: askInvoice, exportPayload: exportPayload, readImport: readImport, exportBooks: exportBooks, periodOf: periodOf, buildReport: buildReport };
 })();
