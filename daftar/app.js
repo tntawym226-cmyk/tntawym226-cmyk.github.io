@@ -865,12 +865,16 @@
   function setTab(which) {
     var chat = which === 'chat';
     $('view-chat').classList.toggle('hidden', !chat);
-    $('view-nums').classList.toggle('hidden', chat);
+    $('view-nums').classList.toggle('hidden', which !== 'nums');
+    $('view-acc').classList.toggle('hidden', which !== 'acc');
     $('tab-chat').classList.toggle('on', chat);
-    $('tab-nums').classList.toggle('on', !chat);
+    $('tab-nums').classList.toggle('on', which === 'nums');
+    $('tab-acc').classList.toggle('on', which === 'acc');
     $('tab-chat').setAttribute('aria-selected', chat ? 'true' : 'false');
-    $('tab-nums').setAttribute('aria-selected', chat ? 'false' : 'true');
-    if (!chat) renderNums();
+    $('tab-nums').setAttribute('aria-selected', which === 'nums' ? 'true' : 'false');
+    $('tab-acc').setAttribute('aria-selected', which === 'acc' ? 'true' : 'false');
+    if (which === 'nums') renderNums();
+    if (which === 'acc') renderAccs();
     document.querySelector('.composer').classList.toggle('hidden', !chat);
     window.scrollTo(0, 0);
   }
@@ -1489,6 +1493,187 @@
     }
   }
 
+
+  /* ---------- شاشة الحسابات ---------- */
+  var ACC_KEY2 = 'daftar.acc';
+  var ACC_GROUPS = [
+    { type: 'asset', label: 'أصول' },
+    { type: 'liability', label: 'خصوم' },
+    { type: 'equity', label: 'حقوق ملكية' },
+    { type: 'revenue', label: 'إيرادات' },
+    { type: 'expense', label: 'مصروفات' }
+  ];
+  var ACC_OPEN = {};
+  var ACC_EDIT = null;   // null = حساب جديد
+
+  function loadAccState() {
+    var st = { renames: {}, off: [] };
+    try { var o = JSON.parse(localStorage.getItem(ACC_KEY2) || ''); if (o) st = { renames: o.renames || {}, off: o.off || [] }; } catch (e) {}
+    Object.keys(st.renames).forEach(function (r) { D.renameAccount(r, st.renames[r]); });
+    st.off.forEach(function (r) { D.deactivateAccount(r); });
+    return st;
+  }
+  function saveAccState() {
+    var st = { renames: {}, off: [] };
+    D.ACCOUNTS.forEach(function (a) {
+      if (a.custom) return;
+      if (a.off) st.off.push(a.role);
+    });
+    try {
+      var old = JSON.parse(localStorage.getItem(ACC_KEY2) || '{}');
+      if (old && old.renames) st.renames = old.renames;
+    } catch (e) {}
+    try { localStorage.setItem(ACC_KEY2, JSON.stringify(st)); } catch (e) {}
+  }
+  function rememberRename(role, name) {
+    var st = { renames: {}, off: [] };
+    try { var o = JSON.parse(localStorage.getItem(ACC_KEY2) || '{}'); if (o) { st.renames = o.renames || {}; st.off = o.off || []; } } catch (e) {}
+    var a = null;
+    D.ACCOUNTS.forEach(function (x) { if (x.role === role) a = x; });
+    if (a && !a.custom) st.renames[role] = name;
+    try { localStorage.setItem(ACC_KEY2, JSON.stringify(st)); } catch (e) {}
+  }
+
+  function accBalances() {
+    var t = D.accountTotals(S.entries), out = {};
+    D.ACCOUNTS.forEach(function (a) {
+      var row = t[a.code] || { dr: 0, cr: 0 };
+      var b = a.normal === 'debit' ? (row.dr - row.cr) : (row.cr - row.dr);
+      out[a.role] = D.round2(b);
+    });
+    return out;
+  }
+
+  function renderAccs() {
+    var wrap = $('accs');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    var bals = accBalances();
+
+    var head = el('div', 'acc-head');
+    var add = el('button', 'btn primary', '+ حساب');
+    add.type = 'button';
+    add.onclick = function () { openAcc(null); };
+    head.appendChild(add);
+    wrap.appendChild(head);
+
+    ACC_GROUPS.forEach(function (g) {
+      var list = D.ACCOUNTS.filter(function (a) { return a.type === g.type; });
+      var open = ACC_OPEN[g.type] !== false;
+      var panelEl = el('div', 'panel acc-panel');
+      var h = el('h2', 'acc-h');
+      h.appendChild(el('span', 'acc-caret', open ? '▾' : '▸'));
+      h.appendChild(document.createTextNode(g.label));
+      var total = 0;
+      list.forEach(function (a) { total += (bals[a.role] || 0); });
+      var tag = el('span', 'tag ' + (total >= 0 ? 'ok' : 'bad'), D.money(Math.abs(total)));
+      h.appendChild(tag);
+      h.onclick = function () { ACC_OPEN[g.type] = !open; renderAccs(); };
+      panelEl.appendChild(h);
+      if (open) {
+        var rows = el('div', 'rows acc-rows');
+        list.forEach(function (a) {
+          var r = el('div', 'row acc-row' + (a.off ? ' off' : ''));
+          var n = el('span', 'n');
+          n.appendChild(document.createTextNode(a.name));
+          if (a.off) n.appendChild(el('span', 'acc-off', 'موقوف'));
+          n.onclick = function () { openAcc(a.role); };
+          r.appendChild(n);
+          var v = el('span', 'v', D.money(bals[a.role] || 0));
+          v.onclick = function () { openAcc(a.role); };
+          r.appendChild(v);
+          rows.appendChild(r);
+        });
+        panelEl.appendChild(rows);
+      }
+      wrap.appendChild(panelEl);
+    });
+  }
+
+  function openAcc(role) {
+    ACC_EDIT = role;
+    var hint = $('a-hint');
+    hint.textContent = '';
+    if (role) {
+      var a = null;
+      D.ACCOUNTS.forEach(function (x) { if (x.role === role) a = x; });
+      if (!a) return;
+      $('acc-title').textContent = 'تعديل حساب';
+      $('a-name').value = a.name;
+      $('a-group').value = a.type;
+      $('a-side').value = a.normal;
+      $('a-group').disabled = true;
+      $('a-side').disabled = true;
+      $('a-off').classList.toggle('hidden', false);
+      $('a-off').textContent = a.off ? 'تشغيل' : 'إيقاف';
+      $('a-off').dataset.role = role;
+    } else {
+      $('acc-title').textContent = 'حساب جديد';
+      $('a-name').value = '';
+      $('a-group').value = 'expense';
+      $('a-group').disabled = false;
+      $('a-side').disabled = false;
+      $('a-side').value = 'debit';
+      $('a-off').classList.add('hidden');
+      delete $('a-off').dataset.role;
+    }
+    $('acc-wrap').classList.add('on');
+    $('acc-wrap').setAttribute('aria-hidden', 'false');
+    setTimeout(function () { $('a-name').focus(); }, 60);
+  }
+
+  function closeAcc() {
+    $('acc-wrap').classList.remove('on');
+    $('acc-wrap').setAttribute('aria-hidden', 'true');
+    ACC_EDIT = null;
+  }
+
+  function saveAcc() {
+    var name = ($('a-name').value || '').trim();
+    var hint = $('a-hint');
+    if (!name) { hint.textContent = 'اكتب اسم الحساب الأول.'; return; }
+    if (ACC_EDIT) {
+      D.renameAccount(ACC_EDIT, name);
+      rememberRename(ACC_EDIT, name);
+      saveCustom();
+    } else {
+      var type = $('a-group').value;
+      var acc = D.addAccount(name, type, null);
+      if (!acc) { hint.textContent = 'فيه حساب بالاسم ده.'; return; }
+      acc.normal = $('a-side').value === 'credit' ? 'credit' : 'debit';
+      saveCustom();
+    }
+    closeAcc();
+    renderAccs();
+    renderLog();
+    renderSum();
+    if (!$('view-nums').classList.contains('hidden')) renderNums();
+  }
+
+  function toggleAcc() {
+    var role = $('a-off').dataset.role;
+    if (!role) return;
+    var a = null;
+    D.ACCOUNTS.forEach(function (x) { if (x.role === role) a = x; });
+    if (!a) return;
+    if (a.off) { D.activateAccount(role); saveAccState(); saveCustom(); closeAcc(); renderAccs(); renderLog(); return; }
+    var u = D.accountUsage(S.entries, role);
+    var bal = accBalances()[role] || 0;
+    if (u.lines > 0 || Math.abs(bal) > 0.005) {
+      var why = u.lines > 0
+        ? ('«' + a.name + '» عليه حركة في ' + u.lines + ' سطر في الدفاتر، مش هينفع يتوقف.')
+        : ('رصيد «' + a.name + '» ' + D.money(Math.abs(bal)) + '، مش هينفع يتوقف قبل ما يتقفل.');
+      $('a-hint').textContent = why;
+      return;
+    }
+    D.deactivateAccount(role);
+    saveAccState();
+    saveCustom();
+    closeAcc();
+    renderAccs();
+    renderLog();
+  }
+
   function init() {
     load();
     seed();
@@ -1504,10 +1689,16 @@
     });
     $('tab-chat').onclick = function () { setTab('chat'); };
     $('tab-nums').onclick = function () { setTab('nums'); };
+    $('tab-acc').onclick = function () { setTab('acc'); };
+    $('a-save').onclick = saveAcc;
+    $('a-cancel').onclick = closeAcc;
+    $('a-off').onclick = toggleAcc;
+    $('acc-wrap').addEventListener('click', function (ev) { if (ev.target === $('acc-wrap')) closeAcc(); });
     $('f-save').onclick = saveSheet;
     $('f-cancel').onclick = closeSheet;
     loadVat();
     loadCustom();
+    loadAccState();
     $('gear').onclick = openVat;
     $('s-save').onclick = saveVat;
     $('s-cancel').onclick = function () { $('set-wrap').classList.remove('on'); };

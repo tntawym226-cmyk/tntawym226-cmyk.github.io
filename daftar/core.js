@@ -240,7 +240,12 @@
   }
   function expRole(text) {
     for (var i = 0; i < EXP_CATS.length; i++) {
-      if (hasAny(text, EXP_CATS[i].words)) return EXP_CATS[i].role;
+      if (hasAny(text, EXP_CATS[i].words)) {
+        var r = EXP_CATS[i].role;
+        var a = BY_ROLE[r];
+        if (a && a.off) continue;
+        return r;
+      }
     }
     return null;
   }
@@ -408,6 +413,9 @@
     var partyBad = !!(rawParty && !party);        // اسم مليان كلام مش نضيف
     if (party && /^(الشركه|المحل|المخزن|البيت|الدرج|الحساب|البنك|الكاش)$/.test(party)) party = null;
     var cat = expRole(clean);
+    // لو الجملة فيها اسم حساب مصروف موجود في الشجرة، الاسم ده بيكسب على التصنيف العام
+    var gRole = guessRole(clean);
+    if (gRole) { var gAcc = BY_ROLE[gRole]; if (gAcc && gAcc.type === 'expense') cat = gRole; }
 
     var kind = 'unknown';
     if (hasAny(clean, KW.loanPay)) kind = 'loanPay';
@@ -1018,19 +1026,67 @@
     return { title: 'حركة ' + a.name, inn: row.dr, out: row.cr, net: round2(row.dr - row.cr) };
   }
 
+  /* ---------- 13ب) تعديل الشجرة: تسمية، إيقاف، استخدام ---------- */
+  function renameAccount(role, name) {
+    var a = BY_ROLE[role];
+    var clean = String(name || '').trim();
+    if (!a || !clean) return null;
+    a.name = clean;
+    indexAccounts();
+    return a;
+  }
+  function deactivateAccount(role) {
+    var a = BY_ROLE[role];
+    if (!a) return null;
+    a.off = true;
+    return a;
+  }
+  function activateAccount(role) {
+    var a = BY_ROLE[role];
+    if (!a) return null;
+    a.off = false;
+    return a;
+  }
+  function accountUsage(entries, role) {
+    var lines = 0, dr = 0, cr = 0;
+    (entries || []).forEach(function (e) {
+      (e.lines || []).forEach(function (l) {
+        if (l.role !== role) return;
+        lines++;
+        dr += (l.debit || 0);
+        cr += (l.credit || 0);
+      });
+    });
+    return { lines: lines, balance: round2(dr - cr) };
+  }
+  function isOff(role) { var a = BY_ROLE[role]; return !!(a && a.off); }
+
   /* ---------- 14) مطابقة أي كلام على شجرة الحسابات ---------- */
   function guessRole(text) {
     var t = norm(text || '');
     var clean = dePunct(t);
     if (!clean) return null;
     var i, a;
+    // الأولوية لاسم الحساب اللي جه كلمة كاملة في الجملة، والأطول لو أكتر من واحد طابق
+    var best = null, bestLen = 0;
     for (i = 0; i < ACCOUNTS.length; i++) {
       a = ACCOUNTS[i];
+      if (a.off) continue;
       var nm = norm(a.name);
-      if (nm && clean.indexOf(nm) >= 0) return a.role;
+      if (!nm) continue;
+      var esc = nm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+      var re = new RegExp('(^|\\s)' + esc + '(\\s|$)');
+      if (re.test(clean) && nm.length > bestLen) { best = a.role; bestLen = nm.length; }
+    }
+    if (best) return best;
+    for (i = 0; i < ACCOUNTS.length; i++) {
+      a = ACCOUNTS[i];
+      if (a.off) continue;
+      var nm2 = norm(a.name);
+      if (nm2 && clean.indexOf(nm2) >= 0) return a.role;
     }
     var cat = expRole(clean);
-    if (cat) return cat;
+    if (cat && !isOff(cat)) return cat;
     if (hasAny(clean, ['ايراد', 'ايرادات', 'دخل', 'مبيعات'])) return 'revenue';
     if (hasAny(clean, ['مشتريات', 'بضاعه'])) return 'purchases';
     if (hasAny(clean, ['راس مال'])) return 'capital';
@@ -1063,7 +1119,9 @@
     cleanParty: cleanParty, addAccount: addAccount, validateEntry: validateEntry, signedBal: signedBal,
     journal: journal, ledger: ledger, statement: statement, aging: aging, vatReport: vatReport,
     byAccountTotals: byAccountTotals, movement: movement, inRange: inRange, filtered: filtered,
-    guessRole: guessRole, entryForRole: entryForRole
+    guessRole: guessRole, entryForRole: entryForRole,
+    renameAccount: renameAccount, deactivateAccount: deactivateAccount, activateAccount: activateAccount,
+    accountUsage: accountUsage, isOff: isOff
   };
   root.DAFTAR = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

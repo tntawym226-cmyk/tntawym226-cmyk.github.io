@@ -22,6 +22,7 @@
   <nav class="tabs" role="tablist">
     <button class="tab on" id="tab-chat" role="tab" aria-selected="true">الشات</button>
     <button class="tab" id="tab-nums" role="tab" aria-selected="false">الأرقام</button>
+    <button class="tab" id="tab-acc" role="tab" aria-selected="false">الحسابات</button>
   </nav>
 </header>
 
@@ -31,6 +32,10 @@
 
 <main class="view hidden" id="view-nums">
   <div class="nums" id="nums"></div>
+</main>
+
+<main class="view hidden" id="view-acc">
+  <div class="accs" id="accs"></div>
 </main>
 
 <form class="composer" id="composer" autocomplete="off">
@@ -63,6 +68,34 @@
     <div class="acts">
       <button class="btn primary" type="button" id="s-save">حفظ</button>
       <button class="btn ghost" type="button" id="s-cancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet-wrap" id="acc-wrap" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="acc-title">
+    <h3 id="acc-title">حساب جديد</h3>
+    <label class="field"><span>اسم الحساب</span><input type="text" id="a-name" placeholder="مثلاً نقل"></label>
+    <label class="field" id="a-group-field"><span>المجموعة</span>
+      <select id="a-group">
+        <option value="asset">أصول</option>
+        <option value="liability">خصوم</option>
+        <option value="equity">حقوق ملكية</option>
+        <option value="revenue">إيرادات</option>
+        <option value="expense" selected>مصروفات</option>
+      </select>
+    </label>
+    <label class="field" id="a-side-field"><span>الطبيعة</span>
+      <select id="a-side">
+        <option value="debit">مدين</option>
+        <option value="credit">دائن</option>
+      </select>
+    </label>
+    <div class="hint" id="a-hint"></div>
+    <div class="acts">
+      <button class="btn primary" type="button" id="a-save">حفظ</button>
+      <button class="btn" type="button" id="a-off">إيقاف</button>
+      <button class="btn ghost" type="button" id="a-cancel">اقفل</button>
     </div>
   </div>
 </div>

@@ -285,3 +285,22 @@ table.doc tfoot td{font-weight:800; border-top:1px solid #DCD5C4; background:#F2
   .sheet-doc input{border:0; background:none; padding:0; -webkit-appearance:none; appearance:none;}
   table.doc tr{break-inside:avoid;}
 }
+
+/* ---------- الحسابات ---------- */
+.accs{display:flex; flex-direction:column; gap:14px;}
+.acc-head{display:flex; align-items:center; gap:12px;}
+.acc-title{font-size:17px; font-weight:800; flex:1;}
+.acc-head .btn{padding:9px 16px;}
+.acc-panel h2.acc-h{cursor:pointer; user-select:none; gap:8px;}
+.acc-caret{color:var(--muted); font-size:13px; width:12px; display:inline-block;}
+.acc-h .tag{margin-inline-start:auto;}
+.acc-rows{padding:2px 16px 10px;}
+.acc-row{cursor:pointer;}
+.acc-row .n{flex:1; color:var(--ink); font-size:15px;}
+.acc-row .v{cursor:pointer;}
+.acc-row.off .n{color:var(--muted); text-decoration:line-through;}
+.acc-row.off .v{color:var(--muted);}
+.acc-off{font-size:11px; font-weight:800; color:var(--warn); background:#FBF1E0; border-radius:999px; padding:1px 8px; margin-inline-start:8px;}
+.hint{font-size:13.5px; color:var(--warn); min-height:0; padding:0 2px 6px;}
+.hint:empty{display:none;}
+#a-group,#a-side{width:100%;}
