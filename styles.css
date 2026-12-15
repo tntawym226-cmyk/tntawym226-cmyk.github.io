@@ -1479,3 +1479,6 @@ h1, h2, h3, h4, .sec-bar, .row-title, .card-title, .icard-k, .nav-item, .sec-mor
 /* rating widget: plain surface, no orbs behind it, firmer empty stars */
 .rate-sec .blob-layer { display: none; }
 .star { color: #CFCDC0; }
+
+/* drawn cover art: no photo scrim over vector art */
+.card-cover--art::after { content: none; }
