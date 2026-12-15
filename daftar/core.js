@@ -15,9 +15,11 @@
     { code: '1300', name: 'أصول (معدات)',   type: 'asset',     role: 'fixed' },
     { code: '2000', name: 'موردين',         type: 'liability', role: 'payable' },
     { code: '2100', name: 'قروض',           type: 'liability', role: 'loan' },
+    { code: '2200', name: 'ضريبة القيمة المضافة', type: 'liability', role: 'vat' },
     { code: '3000', name: 'رأس المال',      type: 'equity',    role: 'capital' },
     { code: '3100', name: 'مسحوبات',        type: 'equity',    role: 'drawings' },
-    { code: '4000', name: 'إيرادات',        type: 'revenue',   role: 'revenue' },
+    { code: '4000', name: 'مبيعات',         type: 'revenue',   role: 'revenue' },
+    { code: '4010', name: 'خصم مبيعات',     type: 'revenue',   role: 'discount' },
     { code: '5000', name: 'مشتريات بضاعة',  type: 'expense',   role: 'purchases' },
     { code: '5100', name: 'إيجار',          type: 'expense',   role: 'exp_rent' },
     { code: '5110', name: 'كهرباء ومياه',   type: 'expense',   role: 'exp_utilities' },
@@ -118,9 +120,9 @@
       if (isNaN(num)) { if (re.lastIndex === m.index) re.lastIndex++; continue; }
       var before = t.slice(Math.max(0, m.index + m[1].length - 8), m.index + m[1].length);
       var score = 0;
-      if (/(^|\s)(ب|بقيمه|بسعر|بمبلغ|بـ)$/.test(before)) score += 3;
+      if (/(^|\s)(ب|بقيمه|بسعر|بمبلغ|بـ)\s*$/.test(before)) score += 3;
       if (suf) score += 2;
-      if (!best || score > best.score || (score === best.score && num > best.value)) {
+      if (!best || score > best.score) {
         best = { value: num, index: m.index, raw: m[0].trim(), score: score };
       }
       if (re.lastIndex === m.index) re.lastIndex++;
@@ -148,7 +150,7 @@
   /* ---------- 4) كلمات المعنى ---------- */
   var KW = {
     purchase: ['اشتريت', 'اشتري', 'شريت', 'اشترينا', 'شترينا', 'جبت بضاعه', 'بضاعه', 'مشتريات', 'شراء', 'وارد بضاعه'],
-    sale: ['بعت', 'بعتنا', 'بيعنا', 'مبيعات', 'اتبيع', 'كاشير', 'ايراد', 'دخل'],
+    sale: ['بعت', 'بعتنا', 'بيعنا', 'مبيعات', 'اتبيع', 'كاشير', 'ايراد', 'دخل', 'بيعه', 'بيعة', 'بيع'],
     pay: ['دفعت', 'صرفت', 'دفعنا', 'صرفنا', 'اتدفع', 'مدفوع'],
     collect: ['حصلت', 'استلمت', 'قبضت', 'خدت من', 'وصلني', 'تحصيل', 'اتحصل'],
     settle: ['سددت', 'سداد', 'سددنا', 'دفعت ل', 'دفعتل', 'قفلت حساب'],
@@ -194,7 +196,8 @@
   var NAME_STOP = ['كاش', 'نقدي', 'جنيه', 'جنية', 'في', 'النهارده', 'النهاردة', 'امبارح', 'امس',
     'بسعر', 'بقيمه', 'بمبلغ', 'الحساب', 'حساب', 'اجل', 'دلوقتي', 'الشهر', 'ده', 'اللي', 'يوم',
     'عند', 'من', 'ل', 'و', 'مع', 'بس', 'عشان', 'الشركه', 'المحل', 'المخزن', 'البيت', 'كمان',
-    'ب', 'بـ', 'ج', 'جنيه', 'ك', 'كاش', 'او', 'أو', 'بعد', 'قبل'];
+    'ب', 'بـ', 'ج', 'جنيه', 'ك', 'كاش', 'او', 'أو', 'بعد', 'قبل',
+    'خصم', 'ضريبه', 'ضريبة', 'قيمه', 'مضافه', 'من اصل', 'اصل', 'عليه', 'ليا'];
   var EXP_EXACT = {}, KW_EXACT = {}, MONEY_EXACT = {};
   EXP_CATS.forEach(function (c) { c.words.forEach(function (w) { EXP_EXACT[w] = 1; }); });
   ['purchase', 'sale', 'pay', 'collect', 'settle', 'capital', 'draw', 'loanIn', 'loanPay', 'transfer']
@@ -209,6 +212,7 @@
     if (MONEY_EXACT[w]) return false;
     if (NAME_STOP.indexOf(w) >= 0) return false;
     if (KW_EXACT[w] || EXP_EXACT[w]) return false;
+    if (w[0] === 'و' && (NAME_STOP.indexOf(w.slice(1)) >= 0 || KW_EXACT[w.slice(1)])) return false;
     return true;
   }
   function stripLam(w) {
@@ -276,6 +280,25 @@
   }
 
   /* ---------- 7) فهم جملة واحدة ---------- */
+  var vatRate = 14;                      // النسبة الافتراضية، وتتغير من الإعدادات
+  function setVatRate(r) { vatRate = (r == null || isNaN(r)) ? 0 : Math.max(0, Math.min(100, Number(r))); }
+  function getVatRate() { return vatRate; }
+
+  function findDiscount(text) {
+    var t = ' ' + text + ' ';
+    var m = t.match(/خصم[^\d]{0,12}(\d{1,3}(?:\.\d+)?)\s*(?:%|٪|في الميه|في المايه|بالميه|ف الميه)/);
+    if (m) return { pct: parseFloat(m[1]) };
+    m = t.match(/خصم[^\d]{0,12}(\d{1,3}(?:[ ,]\d{3})*(?:\.\d+)?)/);
+    if (m) return { amount: parseFloat(String(m[1]).replace(/[ ,]/g, '')) };
+    return null;
+  }
+  function findVat(text) {
+    if (!/ضريب/.test(text)) return null;
+    var m = text.match(/ضريب[^\d]{0,24}(\d{1,2}(?:\.\d+)?)\s*(?:%|٪|في الميه|بالميه)?/);
+    if (m) return parseFloat(m[1]);
+    return vatRate;                        // اتكلم عن الضريبة من غير نسبة → النسبة الافتراضية
+  }
+
   function parseOne(raw) {
     var text = norm(raw);
     var clean = dePunct(text);
@@ -313,6 +336,16 @@
     var isAsset = isAssetBuy(clean);
     if (['draw', 'capital', 'transfer', 'loanIn', 'loanPay', 'expense'].indexOf(kind) >= 0) party = null;
     var res = { kind: kind, amount: amt ? amt.value : null, method: method, party: party, cat: cat, asset: isAsset, text: raw, missing: null };
+    // خصم وضريبة (بيع أو شراء)
+    if (kind === 'sale' || kind === 'purchase') {
+      var disc = findDiscount(clean);
+      var vat = findVat(clean);
+      if (disc) {
+        res.disc = disc;
+        if (disc.pct && !/(قبل الخصم|بعد الخصم|قبل|بعد|صافي)/.test(clean)) res.missing = 'disc_base';
+      }
+      if (vat != null) res.vatRate = vat;
+    }
 
     if (!amt && kind !== 'unknown') res.missing = 'amount';
     if (kind === 'unknown') res.missing = amt ? 'what' : 'what';
@@ -323,9 +356,34 @@
     }
     if (kind === 'expense' && !cat) res.missing = 'category';
     if (kind === 'collect' && !party) res.missing = 'party_collect';
+    if (res.missing === 'disc_base' && !amt) res.missing = 'amount';
 
     res.lines = res.missing ? [] : buildLines(res);
     return res;
+  }
+
+  // فاتورة فيها خصم و/أو ضريبة: مدين الطرف بالإجمالي المستحق
+  function taxLines(p) {
+    var gross = round2(p.amount);
+    var disc = 0;
+    if (p.disc) disc = round2(p.disc.pct ? gross * p.disc.pct / 100 : p.disc.amount);
+    var net = round2(gross - disc);
+    var vat = p.vatRate ? round2(net * p.vatRate / 100) : 0;
+    var due = round2(net + vat);
+    var lines = [];
+    var onCredit = p.method === 'credit' || (!p.method && p.party);
+    if (p.kind === 'sale') {
+      lines.push({ role: onCredit ? 'receivable' : (p.method === 'bank' ? 'bank' : 'cash'), party: onCredit ? p.party : null, debit: due });
+      if (disc) lines.push({ role: 'discount', party: null, debit: disc });
+      lines.push({ role: 'revenue', party: null, credit: gross });
+    } else {
+      lines.push({ role: p.asset ? 'fixed' : 'purchases', party: null, debit: net });
+      if (vat) lines.push({ role: 'vat', party: null, debit: vat });
+      lines.push({ role: onCredit ? 'payable' : (p.method === 'bank' ? 'bank' : 'cash'), party: onCredit ? p.party : null, credit: due });
+    }
+    if (p.kind === 'sale' && vat) lines.push({ role: 'vat', party: null, credit: vat });
+    p.calc = { gross: gross, disc: disc, net: net, vat: vat, due: due };
+    return lines;
   }
 
   function buildLines(p) {
@@ -333,6 +391,9 @@
     function dr(role, party) { lines.push({ role: role, party: party || null, debit: a }); }
     function cr(role, party) { lines.push({ role: role, party: party || null, credit: a }); }
     var cashLike = p.method === 'bank' ? 'bank' : 'cash';
+    if ((p.kind === 'sale' || p.kind === 'purchase') && (p.disc || p.vatRate != null)) {
+      return taxLines(p);
+    }
     switch (p.kind) {
       case 'purchase':
         if (p.asset) dr('fixed'); else dr('purchases');
@@ -634,11 +695,22 @@
     if (answer.amount != null) p.amount = answer.amount;
     if (answer.party) p.party = answer.party;
     if (answer.kind) p.kind = answer.kind;
+    if (answer.discBase && p.disc && p.disc.pct) {
+      if (answer.discBase === 'after') {
+        var net = p.amount;
+        var gross = round2(net / (1 - p.disc.pct / 100));
+        p.amount = gross;
+        p.disc = { amount: round2(gross - net) };
+      } else {
+        p.discBase = 'before';
+      }
+    }
     p.missing = null;
     if (!p.amount) p.missing = 'amount';
     if (p.kind === 'purchase' || p.kind === 'sale') { if (!p.method && !p.party) p.missing = 'method'; }
     if (p.kind === 'expense' && !p.cat) p.missing = 'category';
     if (p.kind === 'collect' && !p.party) p.missing = 'party_collect';
+    if (!p.missing && p.disc && p.disc.pct && !p.discBase) p.discBase = 'before';
     p.lines = p.missing ? [] : buildLines(p);
     p.confidence = p.missing ? 0 : 0.95;
     return p;
@@ -651,7 +723,8 @@
     incomeStatement: incomeStatement, balanceSheet: balanceSheet, partyBalances: partyBalances,
     changesText: changesText, bal: bal, round2: round2, plan: buildLines,
     understand: understand, understandLocal: understandLocal, resolveAnswer: resolveAnswer,
-    setRemoteEngine: setRemoteEngine, extractDate: extractDate
+    setRemoteEngine: setRemoteEngine, extractDate: extractDate, extractParty: extractParty,
+    findDiscount: findDiscount, findVat: findVat, setVatRate: setVatRate, getVatRate: getVatRate
   };
   root.DAFTAR = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

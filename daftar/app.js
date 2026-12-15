@@ -4,7 +4,7 @@
   var D = window.DAFTAR;
   var KEY = 'daftar.v1';
 
-  var S = { entries: [], chat: [], awaiting: null, editing: null };
+  var S = { entries: [], chat: [], awaiting: null, editing: null, submitSeq: 0 };
 
   /* ---------- تخزين ---------- */
   function load() {
@@ -85,6 +85,14 @@
       lines.appendChild(row);
     });
     c.appendChild(lines);
+    if (p.calc) {
+      var note = el('div', 'calc');
+      note.textContent = 'الصافي ' + D.money(p.calc.net) +
+        (p.calc.vat ? ' + ضريبة ' + D.money(p.calc.vat) : '') +
+        (p.calc.disc ? ' (بعد خصم ' + D.money(p.calc.disc) + ')' : '') +
+        ' = ' + D.money(p.calc.due);
+      c.appendChild(note);
+    }
     var acts = el('div', 'acts');
     if (m.status === 'pending') {
       var ok = el('button', 'btn primary', 'تمام'); ok.type = 'button';
@@ -146,9 +154,23 @@
       m.text = 'الفلوس دي من مين؟ اكتب الاسم، أو لو دي مبيعات كاش اختار من تحت.';
       m.options = [{ label: 'دي مبيعات كاش', answer: { kind: 'sale', method: 'cash' } }];
       S.awaiting = { field: 'party', partial: partial };
+    } else if (kind === 'disc_base') {
+      m.text = 'المبلغ ده قبل الخصم ولا بعده؟';
+      m.options = [{ label: 'قبل الخصم', answer: { discBase: 'before' } },
+                   { label: 'بعد الخصم', answer: { discBase: 'after' } }];
     } else {
-      m.text = 'مش فهمت الجملة دي. اكتبها كده: «اشتريت بضاعة بـ5000 من أحمد» أو «دفعت إيجار 3000».';
-      m.options = [];
+      // مفيش رد عام خالص: نسأل عن الجزء الناقص
+      if (!partial || partial.amount == null) {
+        m.text = 'محتاج أعرف المبلغ كام. اكتب مثلًا: بعت بـ1200 كاش';
+        S.awaiting = { field: 'amount', partial: partial || {} };
+      } else {
+        m.text = 'العملية دي إيه؟ اختار من تحت.';
+        m.options = [{ label: 'بيعة', answer: { kind: 'sale' } },
+                     { label: 'شراء بضاعة', answer: { kind: 'purchase' } },
+                     { label: 'مصروف', answer: { kind: 'expense' } },
+                     { label: 'تحصيل من عميل', answer: { kind: 'collect' } },
+                     { label: 'سداد لمورد', answer: { kind: 'settle' } }];
+      }
     }
     push(m);
   }
@@ -189,7 +211,10 @@
       }
     }
 
+    var think = showThinking();
     D.understand(text).then(function (res) {
+      hideThinking(think);
+      S.lastEngine = res.engine || 'local';
       var shown = 0;
       (res.items || []).forEach(function (it) {
         if (it.type === 'proposal') {
@@ -201,7 +226,28 @@
         if (it.type === 'question') { ask(it.kind, it.partial); shown++; }
       });
       if (!shown) ask('what', {});
+    }).catch(function () {
+      hideThinking(think);
     });
+  }
+
+  /* ---------- «بيفكّر…» ---------- */
+  var thinkingNode = null;
+  function showThinking() {
+    hideThinking(thinkingNode);
+    var n = el('div', 'msg app thinking');
+    n.appendChild(document.createTextNode('بيفكّر'));
+    var dots = el('span', 'dots');
+    dots.appendChild(el('i', '')); dots.appendChild(el('i', '')); dots.appendChild(el('i', ''));
+    n.appendChild(dots);
+    $('log').appendChild(n);
+    thinkingNode = n;
+    scrollDown();
+    return n;
+  }
+  function hideThinking(n) {
+    if (n && n.parentNode) n.parentNode.removeChild(n);
+    if (thinkingNode === n) thinkingNode = null;
   }
 
   /* ---------- تأكيد / إلغاء ---------- */
@@ -481,9 +527,10 @@
      ============================================================ */
   var MODEL_KEY = 'daftar.model';
   var MODEL_URL = '/api/understand';
-  var MODEL_TIMEOUT = 5000;
+  var MODEL_TIMEOUT = 8000;
   var modelOff = false;          // السيرفر مش موجود (404/501) → نبطّل نحاول في الجلسة دي
   var modelCool = 0;             // فشل مؤقت → نستنى شوية قبل ما نحاول تاني
+  var modelFails = 0;            // فشل متتالي
 
   function modelEnabled() {
     var q = '';
@@ -494,12 +541,45 @@
     return true;
   }
 
-  function accountsPayload() {
+  // أسماء بديلة للحسابات: الموديل بيعرف «مبيعات» مش «إيرادات»، وكلهم بيرجعوا لنفس الحساب عندنا
+  var ALIASES = {
+    'مبيعات': ['إيرادات', 'بيع', 'إيراد', 'دخل'],
+    'مشتريات بضاعة': ['مشتريات', 'شراء بضاعة', 'بضاعة مشتراة'],
+    'موردين': ['دائنون', 'مورد'],
+    'عملاء': ['مدينون', 'عميل'],
+    'أصول (معدات)': ['معدات', 'أصول ثابتة', 'أجهزة'],
+    'مرتبات': ['رواتب', 'أجور', 'أجور عمال'],
+    'كهرباء ومياه': ['كهرباء', 'مياه'],
+    'نقل وشحن': ['نقل', 'شحن', 'توصيل'],
+    'صيانة وإصلاحات': ['صيانة', 'إصلاحات'],
+    'فوائد وبنك': ['فوائد', 'عمولات بنك'],
+    'ضرايب ورسوم': ['ضرائب', 'رسوم'],
+    'مصاريف متنوعة': ['متنوعة', 'مصاريف'],
+    'مسحوبات': ['سحب شخصي', 'مسحوبات المالك'],
+    'رأس المال': ['راس المال']
+  };
+
+  function accountsPayload(text) {
     var list = D.ACCOUNTS.map(function (a) { return { name: a.name }; });
+    D.ACCOUNTS.forEach(function (a) {
+      (ALIASES[a.name] || []).forEach(function (al) { list.push({ name: al }); });
+    });
     var pb = D.partyBalances(S.entries);
     pb.receivables.forEach(function (x) { list.push({ name: 'عملاء · ' + x.party }); });
     pb.payables.forEach(function (x) { list.push({ name: 'موردين · ' + x.party }); });
-    return list;
+    // لو الجملة فيها اسم حد، نسمح للحساب باسمه عشان يقدر يقول «دائن أحمد»
+    var party = null;
+    try { party = D.extractParty(D.norm(text || ''), String(text || '')); } catch (e) { party = null; }
+    if (party) {
+      list.push({ name: 'موردين · ' + party });
+      list.push({ name: 'عملاء · ' + party });
+    }
+    var seen = {};
+    return list.filter(function (x) {
+      if (seen[x.name]) return false;
+      seen[x.name] = 1;
+      return true;
+    });
   }
 
   function num(v) {
@@ -519,6 +599,16 @@
     for (var i = 0; i < D.ACCOUNTS.length; i++) {
       var a = D.ACCOUNTS[i];
       if (a.role === base || D.norm(a.name) === D.norm(base)) { found = a; break; }
+    }
+    if (!found) {
+      // اسم بديل (مبيعات/رواتب/مشتريات...) → الحساب الأصلي
+      for (var n in ALIASES) {
+        if (!Object.prototype.hasOwnProperty.call(ALIASES, n)) continue;
+        if (D.norm(n) === D.norm(base) || ALIASES[n].some(function (x) { return D.norm(x) === D.norm(base); })) {
+          for (var j = 0; j < D.ACCOUNTS.length; j++) if (D.norm(D.ACCOUNTS[j].name) === D.norm(n)) { found = D.ACCOUNTS[j]; break; }
+          break;
+        }
+      }
     }
     if (!found) return null;
     return { role: found.role, party: party, debit: 0, credit: 0 };
@@ -545,8 +635,12 @@
         var base = (l.role ? lineFromSpec(l.role) : null) || lineFromSpec(l.account || l.name || l.account_name);
         if (!base) return null;                       // حساب مش من شجرتنا = رد مرفوض
         base.party = l.party || base.party || null;
-        base.debit = num(l.debit);
-        base.credit = num(l.credit);
+        // بنقبل الشكلين: {debit, credit} و {side, amount}
+        var amt = num(l.amount);
+        var side = String(l.side || '').toLowerCase();
+        if (side === 'debit' || side === 'dr') { base.debit = amt || num(l.debit); base.credit = 0; }
+        else if (side === 'credit' || side === 'cr') { base.credit = amt || num(l.credit); base.debit = 0; }
+        else { base.debit = num(l.debit); base.credit = num(l.credit); }
         out.lines.push(base);
       }
       var dr = 0, cr = 0;
@@ -578,44 +672,127 @@
     return items;
   }
 
-  function remoteUnderstand(text) {
-    if (!modelEnabled() || modelOff) return Promise.reject(new Error('model off'));
-    if (modelCool && Date.now() < modelCool) return Promise.reject(new Error('cooling'));
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) return Promise.reject(new Error('offline'));
-    if (location.protocol === 'file:') return Promise.reject(new Error('no host'));
+  var QKINDS = { method: 1, category: 1, amount: 1, party_collect: 1, what: 1 };
+
+  function refine(p, clause) {
+    // قاعدة ثابتة: طرف مسمّى ومن غير «كاش/بنك» = على الحساب
+    var t = D.norm(clause || '');
+    var cashWords = /(كاش|نقدي|نقدا|في ايدي|من الدرج|فيزا|تحويل|بنك|انستاباي|محفظه)/;
+    if ((p.kind === 'sale' || p.kind === 'purchase') && p.party && !p.method && !cashWords.test(t)) p.method = 'credit';
+    // خصم/ضريبة: نحسبهم إحنا من الجملة ونبني القيد تاني
+    var disc = D.findDiscount(t);
+    var vat = D.findVat(t);
+    if (disc || vat != null) {
+      if (disc) p.disc = disc;
+      if (vat != null) p.vatRate = vat;
+      if (disc && disc.pct && !/(قبل الخصم|بعد الخصم|قبل|بعد|صافي)/.test(t)) {
+        p.missing = 'disc_base';
+        p.lines = [];
+        return p;
+      }
+      p.lines = D.plan(p);
+    } else if ((p.kind === 'sale' || p.kind === 'purchase') && p.method === 'credit') {
+      // لو السطور لسه على الكاش/البنك والصح إنها آجلة، نعيد بناءها؛ غير كده نسيب سطور الموديل زي ما هي
+      var usesCash = (p.lines || []).some(function (l) { return l.role === 'cash' || l.role === 'bank'; });
+      if (usesCash) p.lines = D.plan(p);
+    }
+    return p;
+  }
+
+  function askModel(clause) {
     var ctrl = null, timer = null;
     try { ctrl = new AbortController(); } catch (e) { ctrl = null; }
     var opts = {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ text: text, accounts: accountsPayload(), today: today() })
+      body: JSON.stringify({ text: clause, accounts: accountsPayload(clause), today: today() })
     };
     if (ctrl) { opts.signal = ctrl.signal; timer = setTimeout(function () { ctrl.abort(); }, MODEL_TIMEOUT); }
     return fetch(MODEL_URL, opts).then(function (r) {
       if (timer) clearTimeout(timer);
       if (!r) throw new Error('status');
       if (r.status === 404 || r.status === 501 || r.status === 405) { modelOff = true; throw new Error('no endpoint'); }
-      if (r.status !== 200) { modelCool = Date.now() + 60000; throw new Error('status'); }
+      if (r.status !== 200) {
+        modelFails++;
+        modelCool = Date.now() + (modelFails >= 3 ? 60000 : 15000);
+        throw new Error('status');
+      }
       return r.json();
     }).then(function (j) {
+      modelFails = 0;
       if (!j || j.error || !Array.isArray(j.items) || !j.items.length) throw new Error('shape');
-      var items = [];
+      var items = [], bad = false;
       j.items.forEach(function (it) {
         if (!it || !it.type) return;
         if (it.type === 'proposal') {
           var p = mapProposal(it.proposal || it);
-          if (p) items.push({ type: 'proposal', proposal: p });
+          if (p) {
+            p = refine(p, clause);
+            if (p.missing) items.push({ type: 'question', kind: p.missing, partial: p });
+            else items.push({ type: 'proposal', proposal: p });
+          } else bad = true;
         } else if (it.type === 'question' && it.kind) {
-          items.push({ type: 'question', kind: it.kind, partial: it.partial || {} });
+          var k = it.kind;
+          if (k === 'unclear' || k === 'unknown' || k === 'not_understood') k = 'what';
+          if (!QKINDS[k]) { bad = true; return; }     // سؤال مش من نوع اللي بعرفه → المحلي أحسن
+          items.push({ type: 'question', kind: k, partial: it.partial || {} });
         }
       });
-      if (!items.length) throw new Error('unusable');
-      return { engine: 'model', items: mergeLocalPartial(items, text) };
+      if (bad || !items.length) throw new Error('unusable');
+      return items;
     }).catch(function (e) {
       if (timer) clearTimeout(timer);
-      if (!modelCool && String(e && e.message) !== 'no endpoint') modelCool = Date.now() + 60000;
+      // بطء أو نت قطع = مش مشكلة في السيرفر، منوقفش الموديل عشانها
+      var msg = String(e && e.message);
+      if (msg !== 'no endpoint' && msg !== 'status') modelFails = 0;
       throw e;
     });
+  }
+
+  function remoteUnderstand(text) {
+    if (!modelEnabled() || modelOff) return Promise.reject(new Error('model off'));
+    if (modelCool && Date.now() < modelCool) return Promise.reject(new Error('cooling'));
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return Promise.reject(new Error('offline'));
+    if (location.protocol === 'file:') return Promise.reject(new Error('no host'));
+    // جملة فيها أكتر من حاجة → سؤال لكل جزء، عشان مفيش جزء يضيع
+    var clauses = D.splitClauses(text);
+    if (!clauses.length) clauses = [String(text || '')];
+    var jobs = clauses.map(askModel);
+    return Promise.all(jobs).then(function (all) {
+      var items = [];
+      all.forEach(function (arr) { items = items.concat(arr); });
+      if (!items.length) throw new Error('unusable');
+      return { engine: 'model', items: mergeLocalPartial(items, text) };
+    });
+  }
+
+  /* ---------- إعدادات الضريبة ---------- */
+  var VAT_KEY = 'daftar.vat';
+  function loadVat() {
+    var on = 1, rate = 14;
+    try {
+      var raw = localStorage.getItem(VAT_KEY);
+      if (raw) { var o = JSON.parse(raw); on = o.on ? 1 : 0; rate = o.rate; }
+    } catch (e) {}
+    D.setVatRate(on ? rate : 0);
+    return { on: on, rate: rate };
+  }
+  function saveVat() {
+    var on = $('s-vat-on').value === '1' ? 1 : 0;
+    var rate = parseFloat($('s-vat-rate').value);
+    if (isNaN(rate) || rate < 0) rate = 0;
+    try { localStorage.setItem(VAT_KEY, JSON.stringify({ on: on, rate: rate })); } catch (e) {}
+    D.setVatRate(on ? rate : 0);
+    $('set-wrap').classList.remove('on');
+    $('set-wrap').setAttribute('aria-hidden', 'true');
+    push({ who: 'app', text: on ? ('تمام، ضريبة القيمة المضافة ' + rate + '%.') : 'تمام، شلت الضريبة.' });
+  }
+  function openVat() {
+    var v = loadVat();
+    $('s-vat-on').value = v.on ? '1' : '0';
+    $('s-vat-rate').value = v.rate;
+    $('set-wrap').classList.add('on');
+    $('set-wrap').setAttribute('aria-hidden', 'false');
   }
 
   function init() {
@@ -635,6 +812,10 @@
     $('tab-nums').onclick = function () { setTab('nums'); };
     $('f-save').onclick = saveSheet;
     $('f-cancel').onclick = closeSheet;
+    loadVat();
+    $('gear').onclick = openVat;
+    $('s-save').onclick = saveVat;
+    $('s-cancel').onclick = function () { $('set-wrap').classList.remove('on'); };
     $('sheet-wrap').addEventListener('click', function (ev) { if (ev.target === $('sheet-wrap')) closeSheet(); });
     window.addEventListener('resize', function () { if (!$('view-nums').classList.contains('hidden')) renderNums(); });
   }

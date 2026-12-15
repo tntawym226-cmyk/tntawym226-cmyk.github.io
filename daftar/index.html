@@ -17,6 +17,7 @@
   <div class="top-row">
     <div class="brand">دفتر<span>.</span></div>
     <div class="sum" id="sum"></div>
+    <button class="gear" id="gear" type="button" aria-label="الإعدادات">⚙</button>
   </div>
   <nav class="tabs" role="tablist">
     <button class="tab on" id="tab-chat" role="tab" aria-selected="true">الشات</button>
@@ -48,6 +49,20 @@
     <div class="acts">
       <button class="btn primary" type="button" id="f-save">حفظ</button>
       <button class="btn ghost" type="button" id="f-cancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet-wrap" id="set-wrap" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="set-title">
+    <h3 id="set-title">الإعدادات</h3>
+    <label class="field"><span>مسجل في الضرايب؟</span>
+      <select id="s-vat-on"><option value="1">أيوه</option><option value="0">لأ، مش مسجل</option></select>
+    </label>
+    <label class="field"><span>نسبة ضريبة القيمة المضافة %</span><input type="number" inputmode="decimal" min="0" max="100" step="0.5" id="s-vat-rate"></label>
+    <div class="acts">
+      <button class="btn primary" type="button" id="s-save">حفظ</button>
+      <button class="btn ghost" type="button" id="s-cancel">إلغاء</button>
     </div>
   </div>
 </div>
