@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/fonts.css">
+<style>
+  html,body{margin:0;background:#0b1524}
+  #c{display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="1200" height="750"></canvas>
+<script>
+(function(){
+  var W = 1200, H = 750;
+  var c = document.getElementById('c'), g = c.getContext('2d');
+  function setup(w,h){ W=w; H=h; c.width=w; c.height=h; }
+  function hash(n){ var x = Math.sin(n*127.1+311.7)*43758.5453; return x - Math.floor(x); }
+
+  function draw(){
+    g.clearRect(0,0,W,H);
+    var horizon = H*0.50;
+    var cx = W*0.345;
+
+    // سما الشارع: غروب برتقالي/وردي زي ثيم street في اللعبة
+    var sky = g.createLinearGradient(0,0,0,horizon+2);
+    sky.addColorStop(0,'#FFE0B0');
+    sky.addColorStop(0.30,'#FFB07A');
+    sky.addColorStop(0.58,'#F2765C');
+    sky.addColorStop(0.80,'#6B4A6E');
+    sky.addColorStop(1,'#2A2140');
+    g.fillStyle = sky; g.fillRect(0,0,W,horizon+2);
+
+    // غيوم رقيقة
+    g.globalAlpha = 0.16; g.fillStyle = '#FFF3DE';
+    for(var ci=0;ci<5;ci++){
+      var cyy = H*0.06 + hash(ci*4.1)*horizon*0.42, cxx = hash(ci*9.3)*W, cww = W*(0.10+hash(ci*2.7)*0.16);
+      g.beginPath(); g.ellipse(cxx, cyy, cww, cww*0.14, 0, 0, 7); g.fill();
+    }
+    g.globalAlpha = 1;
+
+    // شمس غاطسة
+    var sunR = W*0.105, sunY = horizon - sunR*0.55;
+    var glow = g.createRadialGradient(cx, sunY, sunR*0.2, cx, sunY, sunR*3.4);
+    glow.addColorStop(0,'rgba(255,206,130,.55)');
+    glow.addColorStop(0.45,'rgba(255,150,70,.22)');
+    glow.addColorStop(1,'rgba(255,140,60,0)');
+    g.fillStyle = glow; g.beginPath(); g.arc(cx,sunY,sunR*3.4,0,7); g.fill();
+    var sg = g.createLinearGradient(0, sunY-sunR, 0, sunY+sunR);
+    sg.addColorStop(0,'#FFF3D2'); sg.addColorStop(0.55,'#FFC471'); sg.addColorStop(1,'#FF8C3A');
+    g.fillStyle = sg; g.beginPath(); g.arc(cx,sunY,sunR,0,7); g.fill();
+
+    // مدينة بعيدة (أبنية بشبابيك مولّعة) — نفس لغة ثيم street
+    function skyline(col, baseY, minH, maxH, step, seed, lit){
+      g.fillStyle = col;
+      for(var bi=-2; bi<W/step+2; bi++){
+        var r1 = hash(bi*1.7 + seed), r2 = hash(bi*3.1 + seed);
+        var bw = step*(0.55 + r1*0.35), bh = (minH + r2*(maxH-minH));
+        var bx = bi*step + r1*step*0.3, by = baseY - bh;
+        g.fillStyle = col; g.fillRect(bx, by, bw, bh);
+        if(lit){
+          for(var wi=0; wi<8; wi++){
+            var wr = hash(bi*5.3 + wi*2.7 + seed);
+            if(wr < 0.42) continue;
+            g.globalAlpha = 0.5 + wr*0.5; g.fillStyle = lit;
+            g.fillRect(bx + bw*(0.16 + (wi%3)*0.3), by + bh*(0.12 + Math.floor(wi/3)*0.24), bw*0.13, bh*0.07);
+            g.globalAlpha = 1;
+          }
+        }
+      }
+    }
+    skyline('#8A5F7C', horizon+1, H*0.06, H*0.20, W*0.055, 2, null);
+    skyline('#5A3E5C', horizon+2, H*0.05, H*0.15, W*0.045, 7, 'rgba(255,214,150,.9)');
+
+    // نخل على الجناب
+    function palm(px, hh, col){
+      g.strokeStyle = col; g.fillStyle = col; g.lineCap = 'round';
+      g.lineWidth = hh*0.055;
+      g.beginPath(); g.moveTo(px, horizon+2); g.quadraticCurveTo(px + hh*0.10, horizon - hh*0.55, px + hh*0.16, horizon - hh); g.stroke();
+      for(var f=0; f<6; f++){
+        var a2 = -1.9 + f*0.42;
+        g.lineWidth = hh*0.038;
+        g.beginPath(); g.moveTo(px + hh*0.16, horizon - hh);
+        g.quadraticCurveTo(px + hh*0.16 + Math.cos(a2)*hh*0.20, horizon - hh - hh*0.16,
+                           px + hh*0.16 + Math.cos(a2)*hh*0.34, horizon - hh + Math.sin(a2)*hh*0.16);
+        g.stroke();
+      }
+    }
+    palm(W*0.055, H*0.42, '#3B2A45');
+    palm(W*0.155, H*0.30, '#3B2A45');
+    palm(W*0.235, H*0.22, '#43304C');
+
+    // أرض الشارع: وش غامق وخط كريمي (نفس لون ground.edge في اللعبة)
+    g.fillStyle = '#2C2233'; g.fillRect(0, horizon+1, W, H-horizon);
+    g.fillStyle = '#5B4257'; g.fillRect(0, horizon+1, W, H*0.045);
+    g.fillStyle = '#FFD9A0'; g.fillRect(0, horizon+H*0.045, W, Math.max(2, H*0.006));
+
+    // الطريق بمنظور نقطة واحدة
+    var roadTopY = horizon + H*0.052, roadHalfTop = W*0.030;
+    var roadBotHalf = W*0.52, roadBotY = H*1.02;
+    function roadEdge(t){ // t=0 عند الأفق
+      var y = roadTopY + (roadBotY-roadTopY)*t;
+      var half = roadHalfTop + (roadBotHalf-roadHalfTop)*Math.pow(t,1.55);
+      return {y:y, l: cx-half*0.95, r: cx+half};
+    }
+    var t0 = roadEdge(0), t1 = roadEdge(1);
+    var rg = g.createLinearGradient(cx, roadTopY, cx, H);
+    rg.addColorStop(0,'#4A3A50');
+    rg.addColorStop(0.35,'#2A2135');
+    rg.addColorStop(1,'#171320');
+    g.fillStyle = rg;
+    g.beginPath(); g.moveTo(t0.l,t0.y); g.lineTo(t0.r,t0.y); g.lineTo(t1.r,t1.y); g.lineTo(t1.l,t1.y); g.closePath(); g.fill();
+
+    // حافتين فاتحتين
+    g.strokeStyle = 'rgba(255,217,160,.62)'; g.lineWidth = Math.max(1.5, W*0.0022);
+    [0,1].forEach(function(side){
+      g.beginPath();
+      for(var t=0;t<=1;t+=0.05){
+        var e = roadEdge(t);
+        var x = side? e.r - W*0.012*(1-t) : e.l + W*0.012*(1-t);
+        if(t===0) g.moveTo(x,e.y); else g.lineTo(x,e.y);
+      }
+      g.stroke();
+    });
+
+    // خط النص في النص، شرطات بتقرب
+    for(var k=0;k<9;k++){
+      var ta = Math.pow(k/9, 1.75), tb = Math.pow((k+0.42)/9, 1.75);
+      var ea = roadEdge(ta), eb = roadEdge(tb);
+      g.fillStyle = 'rgba(255,239,214,'+(0.80 - ta*0.30)+')';
+      var wA = W*0.004 + W*0.028*ta, wB = W*0.004 + W*0.028*tb;
+      g.beginPath();
+      g.moveTo(cx-wA/2, ea.y); g.lineTo(cx+wA/2, ea.y); g.lineTo(cx+wB/2, eb.y); g.lineTo(cx-wB/2, eb.y);
+      g.closePath(); g.fill();
+    }
+
+    // عشب/حجارة على الجناب
+    g.fillStyle = '#1E1628';
+    for(var s=0;s<26;s++){
+      var tt = 0.08 + hash(s*4.4)*0.92;
+      var e2 = roadEdge(tt);
+      var sideX = hash(s*9.1) > 0.5 ? e2.l - W*0.02*(1-tt*0.4) : e2.r + W*0.02*(1-tt*0.4);
+      var sc = 0.5 + tt*1.8;
+      g.beginPath(); g.ellipse(sideX, e2.y, 6*sc, 3*sc, 0, 0, 7); g.fill();
+    }
+
+    // عدّاء — نفس شخصية اللعبة (من drawRunner في game.js) مكبّرة
+    function runner(px, py, k){
+      var skin = '#FFDCC0', hair = '#241B2B', coat = '#12C4B4', coat2 = '#0E9E92', trouser = '#F4E7D6', scarf = '#FF6B4A';
+      var pz = 1.35, sp = 1.15;
+      g.save(); g.translate(px, py); g.scale(k, k);
+      g.globalAlpha = .30; g.fillStyle = '#000';
+      g.beginPath(); g.ellipse(0, 1.5, 15, 2.4, 0, 0, 7); g.fill();
+      g.globalAlpha = 1;
+      var hipY = -15;
+      var th1 = Math.sin(pz), th2 = Math.sin(pz + Math.PI);
+      g.strokeStyle = trouser; g.lineWidth = 6.6; g.lineCap = 'round';
+      [[th1,1],[th2,0]].forEach(function(pair){
+        var a2 = pair[0]*0.85, kx = Math.sin(a2)*8, ky = hipY + 7 + Math.abs(Math.cos(a2))*2;
+        g.globalAlpha = pair[1] ? 1 : 0.82;
+        g.beginPath(); g.moveTo(0, hipY); g.lineTo(kx, ky); g.lineTo(kx*1.5, 0.5); g.stroke();
+      });
+      g.globalAlpha = 1;
+      g.fillStyle = coat;
+      g.beginPath();
+      g.moveTo(-5.4,-29); g.quadraticCurveTo(0,-31.5,5.6,-28.5); g.lineTo(5.2,-14);
+      g.quadraticCurveTo(0,-12,-5.2,-14.5); g.closePath(); g.fill();
+      g.fillStyle = coat2; g.fillRect(-5,-18,10.4,2.4);
+      g.fillStyle = scarf;
+      var wob = Math.sin(pz*1.6)*2.4;
+      g.beginPath();
+      g.moveTo(-1,-28); g.quadraticCurveTo(-13,-32+wob,-21-sp*3,-26+wob);
+      g.quadraticCurveTo(-13,-25+wob,-1,-24.5); g.closePath(); g.fill();
+      g.strokeStyle = skin; g.lineWidth = 4.6;
+      var aa = Math.sin(pz + Math.PI*0.5)*1.1;
+      g.beginPath(); g.moveTo(1.5,-26); g.lineTo(1.5+Math.cos(aa)*9, -26+Math.sin(aa)*8); g.stroke();
+      g.fillStyle = skin; g.beginPath(); g.arc(2.6,-33.2,5.6,0,7); g.fill();
+      g.fillStyle = hair;
+      g.beginPath(); g.arc(2.2,-34.6,5.5,Math.PI*1.02,Math.PI*2.02); g.fill();
+      g.beginPath(); g.ellipse(-1.4,-33,2.6,3.2,-0.4,0,7); g.fill();
+      g.restore();
+    }
+    var re = roadEdge(0.62);
+    runner(cx - W*0.050, re.y + H*0.004, W*0.00172);
+
+    // غبار
+    for(var d=0; d<16; d++){
+      var tt2 = 0.60 + hash(d*3.3)*0.06;
+      var e3 = roadEdge(tt2);
+      g.globalAlpha = 0.05 + hash(d*5.5)*0.16;
+      g.fillStyle = '#FFE2B8';
+      g.beginPath();
+      g.arc(cx - W*0.07 - hash(d*7.1)*W*0.14, e3.y - hash(d*2.2)*H*0.02, (4+hash(d)*12)*W*0.0016, 0, 7);
+      g.fill();
+    }
+    g.globalAlpha = 1;
+
+    // تعتيم عام خفيف فوق
+    var vg = g.createLinearGradient(0,0,0,H);
+    vg.addColorStop(0,'rgba(6,10,18,.55)');
+    vg.addColorStop(0.42,'rgba(6,10,18,.10)');
+    vg.addColorStop(1,'rgba(6,10,18,.42)');
+    g.fillStyle = vg; g.fillRect(0,0,W,H);
+
+    // نص على اليمين
+    var rx = W*0.945;
+    g.direction = 'rtl'; g.textAlign = 'right'; g.textBaseline = 'alphabetic';
+    g.fillStyle = '#FFEFD6';
+    g.font = '700 ' + Math.round(W*0.135) + 'px Cairo, "IBM Plex Sans Arabic", sans-serif';
+    g.fillText('عدّاء', rx, H*0.30);
+    g.fillStyle = '#FFB347';
+    g.fillRect(rx - W*0.235, H*0.335, W*0.235, Math.max(2, W*0.0035));
+    g.font = '600 ' + Math.round(W*0.030) + 'px Cairo, sans-serif';
+    g.letterSpacing = Math.round(W*0.010) + 'px';
+    g.fillStyle = '#FFB347';
+    g.fillText('RUNNER', rx, H*0.395);
+    g.letterSpacing = '0px';
+    g.fillStyle = '#D9CBBD';
+    g.font = '500 ' + Math.round(W*0.026) + 'px "IBM Plex Sans Arabic", sans-serif';
+    g.fillText('جري في المدينة · ١٨ مرحلة', rx, H*0.445);
+
+    // شريط صغير
+    g.font = '600 ' + Math.round(W*0.019) + 'px Cairo, sans-serif';
+    var chip = 'دوس تنط · اسحب تتزحلق';
+    var cw = g.measureText(chip).width + W*0.032;
+    g.fillStyle = 'rgba(255,239,214,.10)';
+    g.strokeStyle = 'rgba(255,239,214,.22)'; g.lineWidth = Math.max(1, W*0.0015);
+    var chH = W*0.042, chX = rx - cw, chY = H*0.485;
+    g.beginPath();
+    if(g.roundRect) { g.roundRect(chX, chY, cw, chH, chH/2); } else { g.rect(chX,chY,cw,chH); }
+    g.fill(); g.stroke();
+    g.fillStyle = '#F3E3CC';
+    g.fillText(chip, rx - W*0.016, chY + chH*0.68);
+
+    // توقيع
+    g.textAlign = 'right';
+    g.font = '600 ' + Math.round(W*0.016) + 'px Cairo, sans-serif';
+    g.fillStyle = 'rgba(255,239,214,.45)';
+    g.letterSpacing = Math.round(W*0.005)+'px';
+    g.fillText('TANTAWE', rx, H*0.93);
+    g.letterSpacing = '0px';
+  }
+
+  window.__cover = function(w,h){ setup(w,h); draw(); return c.toDataURL('image/png'); };
+  window.__coverReady = true;
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -8,9 +8,9 @@
 
   var VIEW_H = 260;      /* ارتفاع المشهد بوحدات اللعبة */
   var GROUND_AT = 0.80;  /* مكان خط الأرض من ارتفاع الكانفس */
-  var GRAV = 2050, JUMP_V = 505, JUMP_CUT = 0.45, MAX_FALL = 1020;
-  var COYOTE = 0.09, BUFFER = 0.13, SLIDE_MIN = 0.19;
-  var PW = 24, PH = 36, PSH = 18;
+  /* الفيزياء كلها في sim.js — نفس الملف بيتحمّل في نود للاختبار، فمفيش نسخة تانية من الأرقام. */
+  var SIM = window.RUNNER_SIM;
+  var PW = SIM.K.PW, PH = SIM.K.PH;
   var TAP_DELAY = 0.075; /* نافذة صغيرة تفرق بين الدوسة والسحبة لتحت */
 
   /* ---------------- أدوات ---------------- */
@@ -398,150 +398,45 @@
   var W = 0, H = 0, scale = 1, camY = -GROUND_AT * VIEW_H;
 
   var run = {
-    lvl: null, idx: 0, state: "idle", t: 0, speed: 0, flow: 0,
+    lvl: null, idx: 0, state: "idle", t: 0, speed: 0, mul: 1, flow: 0,
     deaths: 0, camX: 0, shake: 0, parts: [], best: null, auto: false
   };
   var p = { x: 0, y: 0, vy: 0, grounded: true, coyote: 0, sliding: false, slideT: 0, phase: 0, dead: false, deadT: 0, cut: false, jumpT: 0 };
   var input = { jumpQueued: false, jumpBuf: 0, held: false, slide: false, tapT: 0, tapPending: false };
 
-  function surfaceY(x, fromY, toY) {
-    var best = null, l = x - PW * 0.34, r = x + PW * 0.34, i;
-    for (i = 0; i < run.lvl.spans.length; i++) {
-      var sp = run.lvl.spans[i];
-      if (r > sp.x0 && l < sp.x1) {
-        if (0 >= fromY - 0.6 && 0 <= toY + 0.6 && (best === null || 0 < best)) best = 0;
-      }
-    }
-    for (i = 0; i < run.lvl.items.length; i++) {
-      var it = run.lvl.items[i];
-      if (it.t !== "box" || it.thorn) continue;
-      if (it.x > x + 40 || it.x + it.w < x - 40) continue;
-      if (r > it.x + 2 && l < it.x + it.w - 2) {
-        var ty = -it.h;
-        if (ty >= fromY - 0.6 && ty <= toY + 0.6 && (best === null || ty < best)) best = ty;
-      }
-    }
-    return best;
-  }
+  /* ---------------- الخطوة: الفيزياء من sim.js، والصوت والجزيئات والكاميرا هنا ---------------- */
+  var world = { lvl: null, p: null, input: null, run: null };
 
-  function bodyRect() {
-    var h = p.sliding ? PSH : PH;
-    return { x0: p.x - PW * 0.42, x1: p.x + PW * 0.42, y0: p.y - h * 0.97, y1: p.y - 0.5 };
-  }
-
-  function hits(a, b) { return a.x1 > b.x0 && a.x0 < b.x1 && a.y1 > b.y0 && a.y0 < b.y1; }
-
-  function die() {
-    if (p.dead) return;
-    p.dead = true; p.deadT = 0; run.deaths++;
-    run.shake = 0.28; sfx.die();
-    for (var i = 0; i < 14; i++) {
+  function dust(n, y) {
+    for (var i = 0; i < n; i++) {
       run.parts.push({
-        x: p.x, y: p.y - 16, vx: (Math.random() - 0.35) * 180, vy: -Math.random() * 240,
-        life: 0.5 + Math.random() * 0.3, c: i % 3 ? "#FF6B4A" : "#FFE9C4"
+        x: p.x - 6 + Math.random() * 10, y: y,
+        vx: -40 - Math.random() * 60, vy: -20 - Math.random() * 50,
+        life: 0.3, c: "rgba(255,240,220,.8)"
       });
     }
-    if (run.auto) setTimeout(function () { if (run.auto) restart(); }, 90);
-  }
-
-  function onLand(vy) {
-    if (vy > 120) {
-      sfx.land();
-      for (var i = 0; i < 5; i++) {
-        run.parts.push({ x: p.x - 6 + Math.random() * 10, y: p.y, vx: -40 - Math.random() * 60, vy: -20 - Math.random() * 50, life: 0.3, c: "rgba(255,240,220,.8)" });
-      }
-    }
-    p.cut = false;
-    /* flow: النطة اللي بتخلص على الأرض من غير وقفة بتزود السرعة */
-    if (run.flowJump) { run.flow = clamp(run.flow + 0.26, 0, 1); run.flowJump = false; }
   }
 
   function step(dt) {
-    if (run.state !== "run") return;
-    var lvl = run.lvl;
-    run.t += dt;
+    world.lvl = run.lvl; world.p = p; world.input = input; world.run = run;
+    var ev = SIM.step(world, dt);
+    if (!ev) return;
 
-    /* النطة */
-    if (input.jumpQueued) { input.jumpBuf = BUFFER; input.jumpQueued = false; }
-    if (input.jumpBuf > 0) input.jumpBuf -= dt;
-    if (p.grounded) { p.coyote = COYOTE; } else if (p.coyote > 0) p.coyote -= dt;
-
-    if (input.jumpBuf > 0 && (p.grounded || p.coyote > 0) && !p.dead) {
-      p.vy = -JUMP_V; p.grounded = false; p.coyote = 0; input.jumpBuf = 0;
-      p.sliding = false; p.slideT = 0; p.jumpT = 0; p.cut = false; run.flowJump = true;
-      sfx.jump();
-    }
-    if (p.jumpT >= 0 && p.jumpT < 1) p.jumpT += dt;
-
-    /* التزحلق */
-    var wantSlide = input.slide;
-    if (wantSlide && !p.dead) {
-      if (p.grounded) { if (!p.sliding) sfx.slide(); p.sliding = true; p.slideT += dt; }
-      else if (p.vy < 640) { p.vy += 2600 * dt; }
-    } else if (p.sliding) {
-      if (p.slideT > SLIDE_MIN) { p.sliding = false; p.slideT = 0; }
-      else p.slideT += dt;
-    }
-
-    /* سرعة قدامية: الـflow بيزود لحد ٣٠٪ */
-    run.speed = lvl.speed * (1 + 0.30 * run.flow);
-    if (run.flow > 0) run.flow = clamp(run.flow - dt * (p.grounded ? 0.16 : 0.02), 0, 1);
-
-    /* حركة أفقية */
-    p.x += run.speed * dt;
-    p.phase += dt * (run.speed / 26);
-
-    /* حركة رأسية */
-    if (!p.grounded) {
-      p.vy = Math.min(p.vy + GRAV * dt, MAX_FALL);
-    }
-    var prevY = p.y;
-    if (!p.grounded) p.y += p.vy * dt;
-
-    /* الأرض */
-    if (p.vy >= 0 || p.grounded) {
-      var sy = surfaceY(p.x, Math.min(prevY, p.y), p.y);
-      if (sy !== null) {
-        var wasAir = !p.grounded;
-        p.y = sy; var v = p.vy; p.vy = 0; p.grounded = true;
-        if (wasAir) onLand(v);
-      } else if (p.grounded) {
-        p.grounded = false; p.vy = 0;
+    if (ev.jump) sfx.jump();
+    if (ev.slide) sfx.slide();
+    if (ev.land != null && ev.land > 120) { sfx.land(); dust(5, p.y); }
+    if (ev.dead) {
+      run.shake = 0.28; sfx.die();
+      for (var i = 0; i < 14; i++) {
+        run.parts.push({
+          x: p.x, y: p.y - 16, vx: (Math.random() - 0.35) * 180, vy: -Math.random() * 240,
+          life: 0.5 + Math.random() * 0.3, c: i % 3 ? "#FF6B4A" : "#FFE9C4"
+        });
       }
+      if (run.auto) setTimeout(function () { if (run.auto) restart(); }, 90);
     }
-    if (p.grounded && p.vy === 0) {
-      var still = surfaceY(p.x, p.y, p.y);
-      if (still === null) { p.grounded = false; p.vy = 0; }
-      else p.y = still;
-    }
-
-    /* تصادم */
-    if (!p.dead) {
-      var b = bodyRect(), i, it;
-      for (i = 0; i < lvl.items.length; i++) {
-        it = lvl.items[i];
-        if (it.x > p.x + 60 || it.x + it.w < p.x - 60) continue;
-        if (it.t === "box") {
-          var br = { x0: it.x + 3, x1: it.x + it.w - 3, y0: -it.h, y1: 0 };
-          if (hits(b, br)) { die(); break; }
-          if (it.thorn) {
-            var tr = { x0: it.x + 2, x1: it.x + it.w - 2, y0: -it.h - 8, y1: -it.h };
-            if (hits(b, tr)) { die(); break; }
-          }
-        } else if (it.t === "spike") {
-          if (hits(b, { x0: it.x + 2, x1: it.x + it.w - 2, y0: -it.h + 1, y1: 0 })) { die(); break; }
-        } else if (it.t === "bar") {
-          if (hits(b, { x0: it.x + 2, x1: it.x + it.w - 2, y0: -it.bottom - 60, y1: -it.bottom })) { die(); break; }
-        }
-      }
-      if (!p.dead && p.y > 46) die();
-      if (!p.dead && p.x >= lvl.finish) finishLevel();
-    }
-
-    if (p.dead) {
-      p.deadT += dt;
-      if (p.deadT > 0.42 && !run.auto) restart();
-    }
+    if (ev.finish) finishLevel();
+    if (p.dead && p.deadT > 0.42 && !run.auto) restart();
 
     /* الكاميرا */
     var viewW = W / scale;
@@ -561,7 +456,7 @@
     var lvl = run.lvl;
     p.x = 90; p.y = 0; p.vy = 0; p.grounded = true; p.coyote = 0;
     p.sliding = false; p.slideT = 0; p.dead = false; p.deadT = 0; p.cut = false; p.phase = 0;
-    run.t = 0; run.flow = 0; run.parts.length = 0; run.shake = 0; run.flowJump = false;
+    run.t = 0; run.flow = 0; run.mul = 1; run.speed = 0; run.parts.length = 0; run.shake = 0; run.flowJump = false;
     run.state = "ready";
     input.jumpBuf = 0; input.jumpQueued = false; input.slide = false;
     run.camX = p.x - (W / scale) * 0.30;
@@ -596,10 +491,21 @@
   function resize() {
     var stage = document.getElementById("stage");
     if (!stage) return;
+    var play = document.getElementById("playScreen");
     var availW = stage.clientWidth, availH = stage.clientHeight;
+    /* الطول من المساحة الفاضية في الشاشة (مش من حجم الكانفس نفسه) — من غير ما الكانفس يحدد مقاسه بنفسه */
+    if (play && !play.hidden) {
+      if (!availW) availW = play.clientWidth;
+      var used = 0, kids = play.children, i, cs = window.getComputedStyle(play);
+      var gaps = (parseFloat(cs.rowGap) || 0) * Math.max(0, kids.length - 1);
+      for (i = 0; i < kids.length; i++) if (kids[i] !== stage) used += kids[i].offsetHeight;
+      var free = play.clientHeight - used - gaps;
+      if (free > 80) availH = free;
+    }
     var w = Math.min(availW, 980, availH / 0.60);
     var h = Math.min(availH, w * 0.60);
     w = Math.max(240, Math.floor(w)); h = Math.max(150, Math.floor(h));
+    stage.style.height = h + "px";
     dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     cv.style.width = w + "px"; cv.style.height = h + "px";
     cv.width = Math.floor(w * dpr); cv.height = Math.floor(h * dpr);
@@ -709,6 +615,33 @@
     for (var k = 0; k < LEVELS.length; k++) if (save.best[LEVELS[k].id]) done++;
     $("mapBar").style.width = Math.round((done / LEVELS.length) * 100) + "%";
     $("mapProgress").textContent = num(done) + " / " + num(LEVELS.length);
+    if (run.active) buildSide();
+  }
+
+  function buildSide() {
+    var strip = $("strip");
+    if (!strip) return;
+    var cur = run.lvl ? run.lvl.id : 0, html = "", i, lv, best, md;
+    for (i = 0; i < LEVELS.length; i++) {
+      lv = LEVELS[i]; best = save.best[lv.id]; md = save.medal[lv.id] || 0;
+      html += '<span class="st' + (lv.id === cur ? " is-now" : "") + (best ? " is-done md-" + md : "") + '">' +
+        '<b>' + num(lv.id) + '</b><i>' + (best ? fmt(best) : "—") + '</i></span>';
+    }
+    strip.innerHTML = html;
+
+    var next = null;
+    for (i = 0; i < LEVELS.length; i++) if (!save.best[LEVELS[i].id]) { next = LEVELS[i]; break; }
+    var nEl = $("nextName"), sEl = $("nextSub");
+    if (!nEl || !sEl) return;
+    if (next) {
+      nEl.textContent = num(next.id) + " · " + next.name;
+      sEl.textContent = "أسرع زمن لسه محققهوش · الهدف " + fmt(next.gold);
+    } else {
+      var total = 0;
+      for (i = 0; i < LEVELS.length; i++) total += save.best[LEVELS[i].id] || 0;
+      nEl.textContent = "كل المراحل خلصت";
+      sEl.textContent = "مجموع أحسن أزمنتك " + fmt(total);
+    }
   }
 
   function updateHud() {
@@ -721,7 +654,11 @@
     var bar = $("progBar"); if (bar) bar.style.width = (pr * 100).toFixed(1) + "%";
     var fl = $("flowBar"); if (fl) fl.style.width = (run.flow * 100).toFixed(0) + "%";
     var mul = $("flowMul");
-    if (mul) mul.textContent = "×" + num((1 + 0.30 * run.flow).toFixed(2).replace(/\.?0+$/, ""));
+    if (mul) {
+      var mx = run.mul || 1;
+      mul.textContent = "×" + num(mx.toFixed(2).replace(/\.?0+$/, ""));
+      mul.className = "meter-v" + (mx < 0.995 ? " is-slow" : mx > 1.005 ? " is-fast" : "");
+    }
   }
 
   function showMsg(txt, sub) {
@@ -817,7 +754,7 @@
     $("mapScreen").hidden = true; $("playScreen").hidden = false;
     resize(); restart();
     showMsg("دوس عشان تبدأ", run.lvl.name + " · سرعة " + num(Math.round(run.lvl.speed)));
-    buildMap();
+    buildMap(); buildSide();
   }
 
   function toMap() {
@@ -909,6 +846,10 @@
 
     window.addEventListener("resize", resize);
     window.addEventListener("orientationchange", function () { setTimeout(resize, 220); });
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(function () { resize(); });
+      ro.observe(document.getElementById("playScreen"));
+    }
     resize();
     requestAnimationFrame(loop);
   }
