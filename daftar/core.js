@@ -189,6 +189,11 @@
         if (re.lastIndex === m.index) re.lastIndex++;
         continue;
       }
+      var after = t.slice(m.index + m[0].length, m.index + m[0].length + 12);
+      if (num <= 31 && !suf && /^\s*(?:شهور|شهر|يوم|ايام|سنين|سنه)/.test(after)) {
+        if (re.lastIndex === m.index) re.lastIndex++;
+        continue;
+      }
       var score = 0;
       if (/(^|\s)(ب|بقيمه|بسعر|بمبلغ|بـ)\s*$/.test(before)) score += 3;
       if (suf) score += 2;
@@ -222,27 +227,33 @@
     purchase: ['اشتريت', 'اشتري', 'شريت', 'اشترينا', 'شترينا', 'جبت بضاعه', 'بضاعه', 'مشتريات', 'شراء', 'وارد بضاعه'],
     sale: ['بعت', 'بعتنا', 'بيعنا', 'مبيعات', 'اتبيع', 'كاشير', 'ايراد', 'دخل', 'بيعه', 'بيعة', 'بيع'],
     pay: ['دفعت', 'صرفت', 'دفعنا', 'صرفنا', 'اتدفع', 'مدفوع'],
-    collect: ['حصلت', 'استلمت', 'قبضت', 'خدت من', 'وصلني', 'تحصيل', 'اتحصل', 'رجعلي', 'رجع لي', 'رد لي', 'رجعوا لي'],
+    collect: ['حصلت', 'استلمت', 'قبضت', 'خدت من', 'وصلني', 'تحصيل', 'اتحصل', 'رجعلي', 'رجع لي', 'رد لي', 'رجعوا لي',
+      'حصلنا', 'قبضنا', 'استلمنا', 'دفعلي', 'سددلي'],
     settle: ['سددت', 'سداد', 'سددنا', 'دفعت ل', 'دفعتل', 'قفلت حساب'],
-    capital: ['راس المال', 'راس مال', 'حطيت في الشركه', 'بدات ب', 'افتتحت', 'بدايه المشروع', 'حطيت'],
-    draw: ['سحبت', 'خدت لنفسي', 'مصروفي', 'سحب شخصي', 'سحبت لنفسي', 'خدت من الشركه'],
+    capital: ['راس المال', 'راس مال', 'حطيت في الشركه', 'بدات', 'افتتحت', 'بدايه المشروع', 'حطيت', 'حطينا'],
+    draw: ['سحبت', 'خدت لنفسي', 'مصروفي', 'سحب شخصي', 'سحبت لنفسي', 'خدت من الشركه', 'مسحوبات', 'سحبنا'],
     loanIn: ['قرض', 'استلفت', 'سلفه', 'اخدت تمويل', 'تمويل'],
-    stock: ['عندي بضاعه', 'بضاعه اخر المده', 'بضاعه في المخزن', 'جرد', 'بضاعه المخزن', 'باقي بضاعه'],
+    stock: ['عندي بضاعه', 'بضاعه اخر المده', 'بضاعه في المخزن', 'جرد', 'بضاعه المخزن', 'باقي بضاعه', 'المخزون', 'مخزون'],
     loanPay: ['قسط', 'سددت قرض', 'سداد قرض', 'سددت القرض'],
-    transfer: ['حولت', 'تحويل', 'نقلت من الكاش', 'وديت'],
-    empLoan: ['سلفه لموظف', 'سلفة لموظف', 'سلفه لعامل', 'سلفت', 'سلفه ل', 'سلفة ل'],
+    transfer: ['حولت', 'حولنا', 'تحويل', 'نقلت من الكاش', 'وديت', 'ودعنا'],
+    empLoan: ['سلفه لموظف', 'سلفة لموظف', 'سلفه لعامل', 'سلفت', 'سلفه ل', 'سلفة ل', 'سلفنا', 'سلفه عامل', 'سلفة عامل', 'سلفه موظف'],
     prepaid: ['عربون', 'مقدم', 'دفعه مقدمه', 'دفعة مقدمة'],
     salesReturn: ['رجعت بضاعه', 'رجعت بضاعة', 'مردودات بيع', 'مردود بيع', 'رجعت البضاعه'],
     purchReturn: ['رجعت للمورد', 'مردودات شراء', 'مردود شراء']
   };
   var EXP_CATS = [
     { role: 'exp_rent',      words: ['ايجار', 'اجار', 'ايجار المحل', 'ايجار المخزن', 'ايجار المكان'] },
-    { role: 'exp_utilities', words: ['كهربا', 'كهرباء', 'مياه', 'ميه', 'غاز', 'فاتوره', 'فاتورة', 'انترنت', 'نت', 'تليفون', 'موبايل'] },
+    { role: 'exp_utilities', words: ['كهربا', 'كهرباء', 'مياه', 'ميه', 'غاز', 'فاتوره', 'فاتورة'] },
+    { role: 'exp_phone',     words: ['انترنت', 'نت', 'تليفون', 'موبايل', 'خط ارضي', 'باقه'] },
     { role: 'exp_salaries',  words: ['مرتب', 'مرتبات', 'رواتب', 'اجر', 'اجور', 'عمال', 'عامل', 'موظف', 'موظفين'] },
     { role: 'exp_fuel',      words: ['بنزين', 'سولار', 'ديزل', 'وقود', 'غاز عربيه'] },
     { role: 'exp_transport', words: ['نقل', 'شحن', 'توصيل', 'مواصلات', 'تاكسي', 'اوبر', 'كريم', 'سواق'] },
     { role: 'exp_maint',     words: ['صيانه', 'تصليح', 'قطع غيار', 'اصلاح'] },
-    { role: 'exp_bank',      words: ['فوايد', 'فايده', 'عموله', 'مصاريف بنك', 'مصاريف البنك'] },
+    { role: 'exp_bank',      words: ['فوايد', 'فايده', 'مصاريف بنك', 'مصاريف البنك', 'مصاريف تحويل'] },
+    { role: 'exp_commission', words: ['عموله', 'عمولة', 'كوميشن', 'سمسار', 'سمسره'] },
+    { role: 'exp_ads',       words: ['اعلان', 'اعلانات', 'دعايه', 'دعاية', 'تسويق', 'بوست'] },
+    { role: 'exp_office',    words: ['ورق', 'ادوات مكتبيه', 'اقلام', 'حبر', 'دباسه'] },
+    { role: 'exp_hospitality', words: ['شاي', 'قهوه', 'ضيافه', 'عصير'] },
     { role: 'exp_tax',       words: ['ضريبه', 'ضرايب', 'رسوم', 'دمغه', 'تامينات', 'تامين'] },
     { role: 'exp_other',     words: ['مصاريف متنوعه', 'حاجات', 'متنوعه', 'مصاريف'] }
   ];
@@ -271,7 +282,7 @@
       changed = false; guard++;
       for (var i = 0; i < pre.length; i++) {
         var p = pre[i];
-        if (w.length > p.length + 2 && w.indexOf(p) === 0) { w = w.slice(p.length); changed = true; break; }
+        if (w.length > p.length + 1 && w.indexOf(p) === 0) { w = w.slice(p.length); changed = true; break; }
       }
     }
     return w;
@@ -402,7 +413,8 @@
 
   /* ---------- 6) تقسيم الجملة الواحدة لأكتر من قيد ---------- */
   var REVENUE_W = ['ايراد', 'ايرادات', 'دخل', 'وارد ايراد'];
-  var VERBS = ['دفعت', 'اشتريت', 'شريت', 'بعت', 'جبت', 'حصلت', 'استلمت', 'سددت', 'حولت', 'سحبت', 'اخدت', 'خدت', 'صرفت'];
+  var VERBS = ['دفعت', 'اشتريت', 'شريت', 'بعت', 'جبت', 'حصلت', 'استلمت', 'سددت', 'حولت', 'سحبت', 'اخدت', 'خدت', 'صرفت',
+    'حطيت', 'وديت', 'رجعت', 'سلفت', 'قبضت', 'واخد', 'ضفت'];
   function splitClauses(text) {
     var t = norm(text);
     // فاصل صريح
@@ -411,7 +423,7 @@
     parts.forEach(function (p) {
       // اقسم عند "و" الملتصقة بفعل جديد
       var SPLIT_EXTRA = ['ايجار', 'كهربا', 'كهرباء', 'مرتبات', 'مرتب', 'بنزين', 'نقل', 'صيانه', 'ضرايب', 'فوايد', 'انترنت'];
-    var re = new RegExp('\\s+و(?=(?:' + VERBS.concat(SPLIT_EXTRA).join('|') + ')(?:\\s|$))', 'g');
+    var re = new RegExp('\\s+و\\s*(?=(?:' + VERBS.concat(SPLIT_EXTRA).join('|') + ')(?:\\s|$))', 'g');
       p.split(re).forEach(function (q) { if (q && q.trim()) out.push(q.trim()); });
     });
     return out.filter(function (s) { return s.length > 1; });
@@ -465,13 +477,26 @@
     var party = cleanParty(rawParty);
     var partyBad = !!(rawParty && !party);        // اسم مليان كلام مش نضيف
     if (party && /^(الشركه|المحل|المخزن|البيت|الدرج|الحساب|البنك|الكاش)$/.test(party)) party = null;
+    // «احمد دفع 800» / «محمد سدد 500» = تحصيل من عميل، مش دفع لمورد
+    var partyFirst = clean.match(/^([\u0600-\u06FF]{3,})\s+(?:دفع|سدد|حول)\s/);
+    var partyFirstKind = !!(partyFirst && !/^(دفعت|دفعنا|سددت|سددنا|حولت|حولنا)$/.test(partyFirst[1]));
+
     var cat = expRole(clean);
     // لو الجملة فيها اسم حساب مصروف موجود في الشجرة، الاسم ده بيكسب على التصنيف العام
     var gRole = guessRole(clean);
     if (gRole) { var gAcc = BY_ROLE[gRole]; if (gAcc && gAcc.type === 'expense') cat = gRole; }
 
     var kind = 'unknown';
-    if (hasAny(clean, KW.loanPay)) kind = 'loanPay';
+    if (/اهلاك|إهلاك/.test(clean)) kind = 'depreciation';
+    else if (/(تلفت|تلف|بايت|هالك)/.test(clean) && /بضاعه|بضاعة/.test(clean)) kind = 'shrinkage';
+    else if (/(خدت|اخدت|سحبت)/.test(clean) && /بضاعه|بضاعة/.test(clean) && /(لنفسي|للبيت|شخصي)/.test(clean)) kind = 'drawGoods';
+    else if (/قرض/.test(clean) && /(سددت|دفعت|قسط|من القرض)/.test(clean)) kind = 'loanPay';
+    else if (/(سحبت|حولت|وديت|نقلت)/.test(clean) && /بنك/.test(clean) && /(خزنه|كاش)/.test(clean)) kind = 'transfer';
+    else if (/(لنفسي|شخصي)/.test(clean) && /(خدت|اخدت|سحبت)/.test(clean)) kind = 'draw';
+    else if (/راس مال/.test(clean) && /بضاعه|بضاعة/.test(clean)) kind = 'capitalGoods';
+    else if (cat && /(مقدما|مقدم|سلفا)/.test(clean) && !hasAny(clean, KW.purchase) && !hasAny(clean, KW.sale)) kind = 'prepaidExpense';
+    else if (cat && !/قرض|سلفه|سلفت/.test(clean) && !isReturnText(clean) && !hasAny(clean, KW.purchase) && !hasAny(clean, KW.sale)) kind = 'expense';
+    else if (hasAny(clean, KW.loanPay)) kind = 'loanPay';
     else if (hasAny(clean, KW.stock) && amt) kind = 'stock';
     else if (hasAny(clean, KW.transfer) && (clean.indexOf('بنك') >= 0 || clean.indexOf('البنك') >= 0)) kind = 'transfer';
     else if (hasAny(clean, KW.capital)) kind = 'capital';
@@ -486,10 +511,12 @@
       else if (party && /(^|\s)ل/.test(clean)) kind = 'purchReturn';
       else kind = 'salesReturn';
     }
+    else if (cat && /(مقدما|مقدم|سلفا)/.test(clean) && !hasAny(clean, KW.purchase) && !hasAny(clean, KW.sale)) kind = 'prepaidExpense';
     else if (hasAny(clean, KW.empLoan)) kind = 'empLoan';
     else if (hasAny(clean, KW.prepaid) && !hasAny(clean, KW.purchase)) kind = 'prepaid';
     else if (hasAny(clean, KW.salesReturn)) kind = 'salesReturn';
     else if (hasAny(clean, KW.purchReturn)) kind = 'purchReturn';
+    else if (partyFirstKind) { kind = 'collect'; if (!party) party = partyFirst[1]; }
     else if (hasAny(clean, KW.collect)) kind = 'collect';
     else if (hasAny(clean, KW.purchase) && hasAny(clean, KW.sale)) {
       var ip = clean.indexOf(hasAny(clean, KW.purchase)), is2 = clean.indexOf(hasAny(clean, KW.sale));
@@ -565,8 +592,9 @@
       if (disc) lines.push({ role: 'discount', party: null, debit: disc });
       lines.push({ role: 'revenue', party: null, credit: gross });
     } else {
-      lines.push({ role: p.asset ? 'fixed' : 'purchases', party: null, debit: net });
-      if (vat) lines.push({ role: 'vat', party: null, debit: vat });
+      lines.push({ role: p.asset ? 'fixed' : 'purchases', party: null, debit: gross });
+      if (disc) lines.push({ role: 'disc_received', party: null, credit: disc });
+      if (vat) lines.push({ role: 'vat_in', party: null, debit: vat });
       lines.push({ role: onCredit ? 'payable' : (p.method === 'bank' ? 'bank' : 'cash'), party: onCredit ? p.party : null, credit: due });
     }
     if (p.kind === 'sale' && vat) lines.push({ role: 'vat', party: null, credit: vat });
@@ -631,8 +659,25 @@
         cr(cashLike);
         break;
       case 'prepaid':
+      case 'prepaidExpense':
         dr('prepaid');
         cr(cashLike);
+        break;
+      case 'depreciation':
+        dr('exp_dep');
+        cr('acc_dep');
+        break;
+      case 'shrinkage':
+        dr('exp_other');
+        cr('inventory');
+        break;
+      case 'drawGoods':
+        dr('drawings');
+        cr('inventory');
+        break;
+      case 'capitalGoods':
+        dr('inventory');
+        cr('capital');
         break;
       case 'salesReturn':
         dr('sales_return');
@@ -667,8 +712,8 @@
         cr(cashLike);
         break;
       case 'transfer':
-        dr('bank');
-        cr('cash');
+        if (/(من البنك|للخزنه|للخزنة)/.test(norm(p.text || ''))) { dr('cash'); cr('bank'); }
+        else { dr('bank'); cr('cash'); }
         break;
       case 'stock':
         dr('inventory');

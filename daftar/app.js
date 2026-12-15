@@ -7,18 +7,76 @@
   var S = { entries: [], chat: [], awaiting: null, editing: null, submitSeq: 0 };
 
   /* ---------- تخزين ---------- */
-  function load() {
+  var BAK = KEY + '.bak';
+  var BROKEN = KEY + '.broken';
+  var STORE = { loadNote: '', saveWarned: false, broken: false };
+
+  function readStore(k) {
     try {
-      var raw = localStorage.getItem(KEY);
-      if (raw) {
-        var o = JSON.parse(raw);
-        S.entries = o.entries || [];
-        S.chat = o.chat || [];
-      }
-    } catch (e) { /* لو التخزين مقفول، التطبيق يشتغل في الذاكرة */ }
+      var raw = localStorage.getItem(k);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || typeof o !== 'object' || !Array.isArray(o.entries)) return null;
+      return o;
+    } catch (e) { return null; }
   }
+  function cleanEntries(list) {
+    var out = [];
+    (list || []).forEach(function (e) {
+      if (!e || typeof e !== 'object') return;
+      if (!Array.isArray(e.lines) || !e.lines.length) return;
+      var ok = e.lines.every(function (l) { return l && typeof l === 'object' && (typeof l.debit === 'number' || typeof l.credit === 'number'); });
+      if (!ok) return;
+      out.push(e);
+    });
+    return out;
+  }
+  function keepBroken(raw) {
+    try { if (raw && !localStorage.getItem(BROKEN)) localStorage.setItem(BROKEN, raw); } catch (e) {}
+  }
+
+  function load() {
+    var raw = null;
+    try { raw = localStorage.getItem(KEY); } catch (e) { return; }
+    var main = readStore(KEY);
+    if (main) {
+      var cleaned = cleanEntries(main.entries);
+      if (cleaned.length !== (main.entries || []).length) {
+        STORE.loadNote = 'فيه سطور مش مظبوطة في المحفوظ، سيبتها بره وحفظت الباقي.';
+      }
+      S.entries = cleaned;
+      S.chat = Array.isArray(main.chat) ? main.chat : [];
+      return;
+    }
+    if (!raw) return;
+    keepBroken(raw);
+    var bak = readStore(BAK);
+    if (bak) {
+      S.entries = cleanEntries(bak.entries);
+      S.chat = Array.isArray(bak.chat) ? bak.chat : [];
+      STORE.loadNote = 'الملف المحفوظ على الجهاز كان بايظ، رجّعت آخر نسخة سليمة.';
+      STORE.broken = true;
+      save();
+      return;
+    }
+    STORE.loadNote = 'الملف المحفوظ على الجهاز كان بايظ ومفيش نسخة تانية، سيبت نسخة منه جوه الجهاز وبادئ على نضافة.';
+    STORE.broken = true;
+  }
+
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify({ v: 1, entries: S.entries, chat: S.chat })); } catch (e) {}
+    var payload = JSON.stringify({ v: 1, entries: S.entries, chat: S.chat });
+    try {
+      var prev = localStorage.getItem(KEY);
+      if (prev && readStore(KEY)) {
+        try { localStorage.setItem(BAK, prev); } catch (e) {}
+      }
+      localStorage.setItem(KEY, payload);
+    } catch (e) {
+      if (!STORE.saveWarned) {
+        STORE.saveWarned = true;
+        try { S.chat.push({ who: 'app', text: 'مش قادر أحفظ على الجهاز دلوقتي. آخر الحركات ممكن تضيع لو الصفحة اتقفلت.' }); } catch (e2) {}
+      }
+    }
   }
 
   /* ---------- أدوات ---------- */
@@ -1744,6 +1802,7 @@
     load();
     seed();
     try { D.setRemoteEngine(remoteUnderstand); } catch (e) {}
+    if (STORE.loadNote) push({ who: 'app', text: STORE.loadNote });
     renderLog(); renderSum(); renderNums();
     $('composer').addEventListener('submit', function (ev) {
       ev.preventDefault();
