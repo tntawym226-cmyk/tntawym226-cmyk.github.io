@@ -522,6 +522,10 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
 .subs-row b { color: var(--gold); font-weight: 600; }
 .subs-row small { display: block; opacity: .7; font-size: .72rem; }
 .subs-row button { flex: 0 0 auto; }
+/* the row itself is the target and this arrow is the affordance: the word did not fit a chip */
+.subs-row.subs-tap { cursor: pointer; }
+.subs-row.subs-tap:hover { background: rgba(244, 241, 234, .09); }
+.subs-row .subs-go { flex: 0 0 auto; font-style: normal; font-size: 1.15rem; line-height: 1; opacity: .75; }
 /* item 19: the change that was made, kept in the panel as the confirmation */
 .subs-row.subs-done { background: rgba(122, 214, 140, .13); border-color: rgba(122, 214, 140, .34); }
 .subs-row.subs-done b { color: #cfe9c9; }
@@ -929,7 +933,6 @@ button.mkt-row:active { transform: scale(.995); }
   .pause-card--subs .subs-row small { font-size: .64rem; }
   .pause-card--subs .subs-row.subs-head, .pause-card--subs .subs-row.subs-wide { grid-column: 1 / -1; }
   .pause-card--subs .subs-row.subs-head { padding: 1px 6px; background: transparent; border-color: transparent; }
-  /* the word on the button was being clipped to its last two letters: it never shrinks */
-  .pause-card--subs .subs-row .btn-solid { padding: 4px 9px; font-size: .72rem; flex: 0 0 auto; min-width: max-content; white-space: nowrap; }
+  .pause-card--subs .subs-row { cursor: pointer; }
   .pause-card--subs #btnSubsClose { padding: 5px; }
-}
+           }
