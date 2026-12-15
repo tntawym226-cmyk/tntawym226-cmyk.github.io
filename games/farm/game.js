@@ -654,7 +654,8 @@
   function loop(ts) {
     S.raf = requestAnimationFrame(loop);
     if (!S.last) S.last = ts;
-    var dt = Math.min(240, ts - S.last);
+    /* the speed button has to move the clock, not just its label */
+    var dt = Math.min(240, ts - S.last) * S.speed;
     S.last = ts;
     if (S.running && !S.over) step(dt);
     if (ts - lastVis > 90) { lastVis = ts; tickVisuals(); }
