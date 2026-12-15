@@ -4,7 +4,7 @@
   var D = window.DAFTAR;
   var KEY = 'daftar.v1';
 
-  var S = { entries: [], chat: [], changes: [], closedYears: [], assets: [], awaiting: null, editing: null, submitSeq: 0 };
+  var S = { entries: [], chat: [], changes: [], closedYears: [], assets: [], items: [], awaiting: null, editing: null, submitSeq: 0 };
 
   /* ---------- تخزين ---------- */
   var BAK = KEY + '.bak';
@@ -50,6 +50,7 @@
       S.changes = Array.isArray(main.changes) ? main.changes : [];
       S.closedYears = Array.isArray(main.closedYears) ? main.closedYears : [];
       S.assets = Array.isArray(main.assets) ? main.assets : [];
+      S.items = Array.isArray(main.items) ? main.items : [];
       return;
     }
     if (!raw) return;
@@ -61,6 +62,7 @@
       S.changes = Array.isArray(bak.changes) ? bak.changes : [];
       S.closedYears = Array.isArray(bak.closedYears) ? bak.closedYears : [];
       S.assets = Array.isArray(bak.assets) ? bak.assets : [];
+      S.items = Array.isArray(bak.items) ? bak.items : [];
       STORE.loadNote = 'الملف المحفوظ على الجهاز كان بايظ، رجّعت آخر نسخة سليمة.';
       STORE.broken = true;
       save();
@@ -71,7 +73,7 @@
   }
 
   function save() {
-    var payload = JSON.stringify({ v: 1, entries: S.entries, chat: S.chat, changes: S.changes.slice(0, 200), closedYears: S.closedYears, assets: S.assets });
+    var payload = JSON.stringify({ v: 1, entries: S.entries, chat: S.chat, changes: S.changes.slice(0, 200), closedYears: S.closedYears, assets: S.assets, items: S.items });
     try {
       var prev = localStorage.getItem(KEY);
       if (prev && readStore(KEY)) {
@@ -466,6 +468,10 @@
         return;
       }
     }
+    if (S.awaiting && S.awaiting.field === 'assetLife') {
+      answerAssetLife(text);
+      return;
+    }
     if (S.awaiting) {
       var a = S.awaiting;
       if (a.field === 'amount') {
@@ -631,6 +637,7 @@
     var startsWithAsk = /^(?:تقرير|التقرير|اعرضلي|اعرض|وريني|هات|كشف)\b/.test(t);
     // «فواتير» كلمة تقرير هنا، مع إن «فاتورة» من كلمات القيود
     if (/(^|\s)(اصول|الاصول|اصل ثابت|الاصول الثابته)(\s|$)/.test(t)) return { kind: 'assets', arg: null };
+    if (/(^|\s)(المخزون|مخزون|الموجود في المخزن|الجرد)(\s|$)/.test(t)) return { kind: 'stock', arg: null };
     var invQ = t.match(/(?:^|\s)فواتير\s+(.+)/);
     if (invQ) return { kind: 'invoices', arg: cleanArg(invQ[1]) };
     if (/(^|\s)فواتير(\s|$)|الفواتير/.test(t)) return { kind: 'invoices', arg: null };
@@ -759,6 +766,9 @@
     }
     if (kind === 'assets') {
       return assetsCard();
+    }
+    if (kind === 'stock') {
+      return itemsCard();
     }
     if (kind === 'invoices') {
       var inv = arg ? D.invoices(E, arg, null) : D.invoices(E, null, null);
@@ -889,6 +899,7 @@
     if (yearClosed(p.date || today())) { closedYearMsg(p.date || today()); return; }
     var e = D.makeEntry(p.lines, p.text || '', p.date || today(), { kind: p.kind, raw: p.text });
     attachInvoice(e, p);
+    var stockItem = trackStock(p.text || '', p.kind, p.amount || 0);
     S.entries.push(e);
     var payRes = applyInvoicePayment(e, p);
     logChange('add', e);
@@ -897,7 +908,14 @@
     var changes = D.changesText(before, S.entries);
     var extra = '';
     if (payRes) extra = ' اتخصم ' + D.money(payRes.took) + ' من فاتورة ' + payRes.no + '، والباقي عليها ' + D.money(payRes.due) + '.';
+    if (stockItem) extra += ' المخزن بقى فيه ' + stockItem.qty + ' ' + stockItem.name + '.';
     push({ who: 'app', text: 'تمام، اتسجل في ' + fmtDate(e.date) + '.' + note + extra, sub: changes || '' });
+    if (p.kind === 'purchase' && p.asset) {
+      var nm2 = assetNameOf(p.text || '') || 'الأصل';
+      var a0 = registerAsset(nm2, entryTotal(e), 0, 0, e.date);
+      S.awaiting = { field: 'assetLife', partial: { assetId: a0.id, name: nm2 } };
+      push({ who: 'app', text: nm2 + ' عمرها كام سنة؟' });
+    }
     renderSum(); renderNums();
   }
 
@@ -1986,7 +2004,7 @@
   /* ---------- تصدير واستيراد ---------- */
   function exportPayload() {
     return JSON.stringify({ v: 1, app: 'daftar', exportedAt: new Date().toISOString(),
-      entries: S.entries, chat: S.chat, changes: S.changes.slice(0, 200), closedYears: S.closedYears, assets: S.assets }, null, 1);
+      entries: S.entries, chat: S.chat, changes: S.changes.slice(0, 200), closedYears: S.closedYears, assets: S.assets, items: S.items }, null, 1);
   }
 
   function exportBooks() {
@@ -2052,6 +2070,7 @@
     S.changes = Array.isArray(d.changes) ? d.changes : [];
     S.closedYears = Array.isArray(d.closedYears) ? d.closedYears : [];
     S.assets = Array.isArray(d.assets) ? d.assets : [];
+    S.items = Array.isArray(d.items) ? d.items : [];
     S.awaiting = null;
     m.options = [];
     m.sub = 'اتعمل.';
@@ -2104,6 +2123,76 @@
   }
 
 
+
+  /* ---------- المخزون: كميات وتكلفة ---------- */
+  function itemsReady() { if (!Array.isArray(S.items)) S.items = []; return S.items; }
+
+  function qtyOf(text) {
+    var t = D.norm(text || '');
+    var m = t.match(/(\d{1,5})\s*([\u0600-\u06FF]{2,12})/);
+    if (!m) return null;
+    var qty = parseInt(m[1], 10);
+    if (!(qty > 0)) return null;
+    var word = m[2];
+    if (/^(شهر|شهور|سنه|سنين|يوم|ايام|اسبوع|جنيه|الف|قرش|في|من|علي)/.test(word)) return null;
+    return { qty: qty, name: word };
+  }
+
+  function findItem(name) {
+    var out = null, target = D.norm(name);
+    itemsReady().forEach(function (x) { if (D.norm(x.name) === target) out = x; });
+    return out;
+  }
+
+  function addItemQty(name, qty, cost) {
+    itemsReady();
+    var it = findItem(name);
+    if (!it) {
+      it = { id: 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: name, qty: 0, cost: 0 };
+      S.items.push(it);
+    }
+    it.qty = D.round2((it.qty || 0) + qty);
+    it.cost = D.round2(Math.max(0, (it.cost || 0) + (cost || 0)));
+    return it;
+  }
+
+  function takeItemQty(name, qty) {
+    var it = findItem(name);
+    if (!it) return null;
+    var avg = it.qty > 0 ? D.round2(it.cost / it.qty) : 0;
+    it.qty = D.round2(it.qty - qty);
+    it.cost = D.round2(Math.max(0, it.cost - D.round2(avg * qty)));
+    return it;
+  }
+
+  function trackStock(text, kind, amount) {
+    var q = qtyOf(text);
+    if (!q) return null;
+    if (kind === 'purchase') return addItemQty(q.name, q.qty, amount || 0);
+    if (kind === 'sale' || kind === 'salesReturn' || kind === 'shrinkage' || kind === 'drawGoods' || kind === 'purchReturn') {
+      return takeItemQty(q.name, q.qty);
+    }
+    return null;
+  }
+
+  function itemsCard() {
+    itemsReady();
+    if (!S.items.length) {
+      return { title: 'المخزون', period: 'لحد النهارده', cols: ['الصنف', 'الكمية', 'متوسط التكلفة', 'القيمة'],
+        rows: [], note: 'لسه مفيش أصناف في المخزن.' };
+    }
+    var rows = S.items.map(function (x) {
+      var avg = x.qty > 0 ? D.round2(x.cost / x.qty) : 0;
+      return [x.name, String(x.qty), D.money(avg), D.money(D.round2(x.cost))];
+    });
+    var total = S.items.reduce(function (n, x) { return D.round2(n + (x.cost || 0)); }, 0);
+    var neg = S.items.filter(function (x) { return x.qty < 0; });
+    return { title: 'المخزون', period: 'لحد النهارده',
+      cols: ['الصنف', 'الكمية', 'متوسط التكلفة', 'القيمة'], rows: rows,
+      totals: ['قيمة المخزون', D.money(total)],
+      note: neg.length ? ('في ' + neg.length + ' صنف كميته سالبة، راجع الجرد.') : '' };
+  }
+
   /* ---------- الأصول الثابتة والإهلاك ---------- */
   function assetsReady() { if (!Array.isArray(S.assets)) S.assets = []; return S.assets; }
 
@@ -2119,15 +2208,48 @@
   function monthLabel(key) { return 'شهر ' + parseInt(key.slice(5, 7), 10) + '/' + key.slice(0, 4); }
 
   function assetMonthly(a) {
-    var life = a.lifeMonths > 0 ? a.lifeMonths : 60;
     var base = D.round2((a.cost || 0) - (a.salvage || 0));
     if (base <= 0) return 0;
-    return D.round2(base / life);
+    if (!(a.lifeMonths > 0)) return 0;      // من غير عمر = من غير إهلاك لحد ما يحدده
+    return D.round2(base / a.lifeMonths);
   }
   function assetAccum(a) {
     var months = (a.runs || []).length;
     var cap = D.round2((a.cost || 0) - (a.salvage || 0));
     return D.round2(Math.min(cap, assetMonthly(a) * months));
+  }
+
+  function assetNameOf(text) {
+    var t = D.norm(text || '');
+    var m = t.match(/(?:اشتريت|جبت|شريت|اشترينا|شترينا)\s+([\u0600-\u06FF]{3,20})/);
+    var stop = /^(بضاعه|بضاعة|مخزون|اصول|اصل|شويه|حاجه|حاجات|مشتريات|اجهزه|ادوات)$/;
+    if (m && !stop.test(m[1])) return m[1];
+    var m2 = t.match(/([\u0600-\u06FF]{3,20})\s+بـ?\s*\d/);
+    if (m2 && !stop.test(m2[1])) return m2[1];
+    return null;
+  }
+
+  function answerAssetLife(text) {
+    var a = S.awaiting && S.awaiting.partial;
+    S.awaiting = null;
+    var asset = null;
+    assetsReady().forEach(function (x) { if (a && x.id === a.assetId) asset = x; });
+    if (!asset) return;
+    var t = D.norm(text || '');
+    var months = null;
+    var mm = t.match(/(\d{1,3})\s*(شهر|شهور)/);
+    var my = t.match(/(\d{1,2})\s*(سنه|سنين|عام)/);
+    if (mm) months = parseInt(mm[1], 10);
+    else if (my) months = parseInt(my[1], 10) * 12;
+    if (months && months > 0) {
+      asset.lifeMonths = months;
+      save();
+      push({ who: 'app', text: 'تمام، ' + asset.name + ' عمرها ' + months + ' شهر، وإهلاكها ' + D.money(assetMonthly(asset)) + ' في الشهر.',
+        sub: 'اكتب «اهلاك الشهر» كل شهر وأنا أسجله.' });
+      return;
+    }
+    save();
+    push({ who: 'app', text: 'سجلتها من غير إهلاك، قوللي عمرها وأنا أظبطها.' });
   }
 
   function registerAsset(name, cost, lifeMonths, salvage, startDate) {
@@ -2172,9 +2294,11 @@
         sub: 'قول مثلاً: «أصل ماكينة 50000 عمرها 5 سنين» وأنا أحسب الإهلاك كل شهر.' });
       return;
     }
-    var pending = S.assets.filter(function (a) { return (a.runs || []).indexOf(key) < 0; });
+    var pending = S.assets.filter(function (a) { return (a.runs || []).indexOf(key) < 0 && assetMonthly(a) > 0; });
+    var noLife = S.assets.filter(function (a) { return !(a.lifeMonths > 0); });
     if (!pending.length) {
-      push({ who: 'app', text: 'إهلاك ' + monthLabel(key) + ' متسجل خلاص لكل الأصول.' });
+      push({ who: 'app', text: 'مفيش إهلاك مستحق لـ ' + monthLabel(key) + '.',
+        sub: noLife.length ? ('وفي ' + noLife.length + ' أصل من غير عمر، فمفيش إهلاك ليه لحد ما تقوللي عمره.') : '' });
       return;
     }
     var total = pending.reduce(function (n, a) { return D.round2(n + assetMonthly(a)); }, 0);
@@ -2194,9 +2318,11 @@
       return [a.name, D.money(a.cost), D.money(acc), D.money(D.round2(a.cost - acc))];
     });
     var tot = S.assets.reduce(function (n, a) { return D.round2(n + assetAccum(a)); }, 0);
+    var noLife = S.assets.filter(function (a) { return !(a.lifeMonths > 0); });
     return { title: 'الأصول', period: 'لحد النهارده',
       cols: ['الأصل', 'التكلفة', 'مجمع الإهلاك', 'القيمة الدفترية'], rows: rows,
-      totals: ['إجمالي مجمع الإهلاك', D.money(tot)] };
+      totals: ['إجمالي مجمع الإهلاك', D.money(tot)],
+      note: noLife.length ? ('في ' + noLife.length + ' أصل من غير عمر، فمفيش إهلاك ليه. قوللي عمره وأنا أظبطه.') : '' };
   }
 
   /* ---------- إقفال السنة ---------- */
@@ -2343,5 +2469,5 @@
   }
 
   document.addEventListener('DOMContentLoaded', init);
-  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled, askClose: askClose, reopenYear: reopenYear, askDepreciation: askDepreciation, runDepreciation: runDepreciation, assetsCard: assetsCard, askInvoice: askInvoice, exportPayload: exportPayload, readImport: readImport, exportBooks: exportBooks, periodOf: periodOf, buildReport: buildReport };
+  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled, askClose: askClose, reopenYear: reopenYear, askDepreciation: askDepreciation, runDepreciation: runDepreciation, assetsCard: assetsCard, itemsCard: itemsCard, trackStock: trackStock, answerAssetLife: answerAssetLife, askInvoice: askInvoice, exportPayload: exportPayload, readImport: readImport, exportBooks: exportBooks, periodOf: periodOf, buildReport: buildReport };
 })();
