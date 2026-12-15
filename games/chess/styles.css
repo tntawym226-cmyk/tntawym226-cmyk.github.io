@@ -539,24 +539,27 @@ body.is-muted #soundBtn { color: var(--muted); }
   .app { max-width: 1060px; padding-inline: 22px; }
   .screen {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 330px;
-    grid-template-rows: auto auto auto auto auto;
+    grid-template-columns: minmax(0, 620px) 330px;
+    justify-content: center;
+    grid-template-rows: auto auto auto auto auto auto;
     grid-template-areas:
       "opp panel"
       "board panel"
       "me panel"
+      "eval panel"
       "status panel"
       "acts panel";
     gap: 8px 20px;
     align-content: start;
   }
-  .opp, .me, .status, .acts { width: 100%; max-width: 600px; margin-inline: auto; }
+  .opp, .me, .status, .acts, .eval { width: 100%; max-width: 600px; margin-inline: auto; }
   .opp { grid-area: opp; }
-  .board-wrap { grid-area: board; height: min(68vh, 600px); }
+  .board-wrap { grid-area: board; }
   .me { grid-area: me; }
+  .eval { grid-area: eval; margin: 2px auto 0; }
   .status { grid-area: status; text-align: start; padding-inline-start: 4px; }
   .acts { grid-area: acts; max-width: 420px; }
-  .panel { grid-area: panel; align-self: start; display: flex; flex-direction: column; min-height: 250px; max-height: min(74vh, 620px); }
+  .panel { grid-area: panel; align-self: start; display: flex; flex-direction: column; min-height: 220px; max-height: var(--board-h, 70vh); }
   .moves {
     flex: 1 1 auto;
     align-content: start;

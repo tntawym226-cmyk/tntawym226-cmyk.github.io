@@ -125,7 +125,13 @@
     var wrapW = boardWrap.clientWidth;
     var avail;
     if (window.innerWidth >= 960) {
-      avail = boardWrap.clientHeight || 600;
+      /* على الشاشة العريضة: البورد بياخد الطول اللي فاضل بعد صفوف اللاعبين والميزان والأزرار */
+      var rowsH = 0, kidsD = screenEl.children;
+      for (var d = 0; d < kidsD.length; d++) {
+        if (kidsD[d] === boardWrap || kidsD[d].id === 'panel') continue;
+        rowsH += kidsD[d].getBoundingClientRect().height;
+      }
+      avail = screenEl.clientHeight - rowsH - 8 * 5 - 24;
     } else {
       var others = 0, kids = screenEl.children;
       for (var i = 0; i < kids.length; i++) {
@@ -136,9 +142,12 @@
     var size = Math.max(120, Math.floor(Math.min(wrapW, avail)));
     boardEl.style.width = size + 'px';
     boardEl.style.height = size + 'px';
+    boardWrap.style.height = size + 'px';
+    screenEl.style.setProperty('--board-h', size + 'px');
   }
   window.addEventListener('resize', fitBoard);
   window.addEventListener('orientationchange', function () { setTimeout(fitBoard, 120); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitBoard(); });
 
   // ---------- board render ----------
   function squareOrder() {
