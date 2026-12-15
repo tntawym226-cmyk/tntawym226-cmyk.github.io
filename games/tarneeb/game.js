@@ -63,21 +63,23 @@
     h6: ["<b>كبووت:</b> لو كسبتوا الـ١٣ كلها على مزايدة أقل من ١٣، بتاخدوا ١٦ نقطة. زايدت ١٣ وكسبتها، ٢٦. زايدت ١٣ وخسرت لمّة، ناقص ١٦ والخصوم بياخدوا لمّاتهم مضاعفة. والجولات بتكمل لحد ما فريق يوصل الهدف.", "<b>Kaboot:</b> take all thirteen tricks on a bid under thirteen and you score 16. Bid thirteen and make it for 26. Bid thirteen and drop a trick and it is minus 16 with the opponents scoring double. Rounds continue until a team reaches the target."],
     starLine: ["الخصوم وقفوا عند", "Opponents finished on"],
     youBid: ["إنت زايدت", "You bid"],
-    usMade: ["زايدتوا {bid} وطلعوا {got} لمّة، {pts} نقط ليكم.",
+    usMade: ["زايدتوا {bid} وكسبتوا {got}، {pts} نقطة ليكم.",
       "You bid {bid} and took {got}: {pts} points to you."],
-    usMiss: ["زايدتوا {bid} وطلعوا {got} بس، ناقص {bid} عليكم و{opp} للخصوم.",
-      "You bid {bid} but took only {got}: minus {bid} for you, {opp} to them."],
-    themMade: ["الخصوم زايدوا {bid} وطلعوا {got} لمّة، {pts} نقط ليهم.",
+    usMiss: ["زايدتوا {bid} وكسبتوا {got} بس. اتخصم منكم {bid} نقطة والخصوم خدوا {opp}.",
+      "You bid {bid} but took only {got}: {bid} off your score, {opp} to them."],
+    themMade: ["الخصوم زايدوا {bid} وكسبوا {got}، {pts} نقطة ليهم.",
       "The opponents bid {bid} and took {got}: {pts} points to them."],
-    themMiss: ["الخصوم زايدوا {bid} وطلعوا {got} بس، ناقص {bid} عليهم و{opp} ليكم.",
-      "The opponents bid {bid} but took only {got}: minus {bid} for them, {opp} to you."],
-    kaboot: ["كبووت، كل الـ١٣ لمّة على مزايدة {bid}، ١٦ نقطة.",
-      "Kaboot, all thirteen tricks on a bid of {bid}: 16 points."],
-    bid13: ["زايدوا ١٣ وكسبوها كلها، ٢٦ نقطة.",
-      "Bid thirteen and took every trick: 26 points."],
-    bid13fail: ["زايدوا ١٣ وما كملوهاش، ناقص ١٦، والخصوم خدوا {opp} مضاعفة.",
-      "Bid thirteen and missed: minus 16, and the opponents score {opp} doubled."],
+    themMiss: ["الخصوم زايدوا {bid} وكسبوا {got} بس. اتخصم منهم {bid} نقطة وأنتوا خدتوا {opp}.",
+      "The opponents bid {bid} but took only {got}: {bid} off their score, {opp} to you."],
+    kaboot: ["كبووت: الـ١٣ لمّة كلها على مزايدة {bid}، ١٦ نقطة {to}.",
+      "Kaboot: all thirteen tricks on a bid of {bid}, 16 points {to}."],
+    bid13: ["مزايدة ١٣ والـ١٣ لمّة كلها: ٢٦ نقطة {to}.",
+      "A bid of thirteen with every trick taken: 26 points {to}."],
+    bid13fail: ["مزايدة ١٣ ما كملتش: ناقص ١٦ على صاحب المزايدة، و{opp} مضاعفة للفريق التاني.",
+      "A bid of thirteen missed: minus 16, and {opp} doubled to the other team."],
     matchLine: ["{us} ضد {them}", "{us} to {them}"],
+    toUs: ["ليكم", "to you"],
+    toThem: ["لهم", "to them"],
     shareText: ["طرنيب: {line} في ماتش رقم {n}.", "Tarneeb: {line} in match {n}."]
   };
   function t(k) { var v = T[k]; return v ? v[lang === "en" ? 1 : 0] : k; }
@@ -101,6 +103,12 @@
   function scoreText(n) {
     var v = num(n);
     return n < 0 ? "\u2066" + v + "\u2069" : v;
+  }
+  /* "8 لمّات", "لمّتين" (never "٢ لمّتين"), "١١ لمّة" */
+  function tricksPhrase(n) {
+    if (lang === "en") return n + (n === 1 ? " trick" : " tricks");
+    if (n === 2) return "لمّتين";
+    return num(n) + " " + trickWord(n);
   }
   function trickWord(n) {
     if (lang === "en") return n === 1 ? "trick" : "tricks";
@@ -434,7 +442,7 @@
       if (b === null) bidEl.textContent = "";
       else if (b === 0) bidEl.textContent = t("passed");
       else bidEl.textContent = num(b);
-      trEl.textContent = r.tricksWon[p] > 0 ? num(r.tricksWon[p]) + " " + trickWord(r.tricksWon[p]) : "";
+      trEl.textContent = r.tricksWon[p] > 0 ? tricksPhrase(r.tricksWon[p]) : "";
     }
   }
 
@@ -442,7 +450,7 @@
     if (!r) return;
     var b = r.bids[0];
     el.meBid.textContent = b === null ? "" : (b === 0 ? t("passed") : t("youBid") + " " + num(b));
-    el.meTricks.textContent = r.tricksWon[0] > 0 ? num(r.tricksWon[0]) + " " + trickWord(r.tricksWon[0]) : "";
+    el.meTricks.textContent = r.tricksWon[0] > 0 ? tricksPhrase(r.tricksWon[0]) : "";
     var hint = "";
     if (r.phase === "bid" && r.turn === 0) hint = t("bidAsk");
     else if (r.phase === "trump" && r.bidder === 0) hint = t("trumpSub");
@@ -531,12 +539,14 @@
   function sentenceFor(res) {
     var mine = res.team === 0;
     if (res.note) {
-      var k = res.note;
-      return fmt(t(k), { bid: num(res.bid), got: num(res.got), opp: num(res.oppPts) });
+      return fmt(t(res.note), {
+        bid: num(res.bid), got: tricksPhrase(res.got),
+        opp: num(res.oppPts), to: res.team === 0 ? t("toUs") : t("toThem")
+      });
     }
     var key = mine ? (res.made ? "usMade" : "usMiss") : (res.made ? "themMade" : "themMiss");
     return fmt(t(key), {
-      bid: num(res.bid), got: num(res.got),
+      bid: num(res.bid), got: tricksPhrase(res.got),
       pts: num(Math.abs(res.pts)), opp: num(res.oppPts)
     });
   }
