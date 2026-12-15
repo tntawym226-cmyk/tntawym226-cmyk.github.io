@@ -421,32 +421,54 @@
     var b = m.ball, aim = sp.aim || b;
     if (sp.type === 'corner' && sp.target) aim = { x: sp.target.x, y: sp.target.y };
     var power = Math.max(0.18, sp.charge || 0.35);
+    // item 16: the guide stays inside the phone's viewport. On a free kick from 30 metres the
+    // target was off the top of the screen, so you aimed at nothing. The marker is pulled to the
+    // edge of what you can see and an arrow points on to the real target; the kick itself still
+    // goes where the aim says.
+    var halfW2 = viewW / 2, halfH2 = (H / scale) / 2;
+    var markR = 1.1 + power * 0.9 + 0.5;
+    var hx0 = cam.x - halfW2 + markR, hx1 = cam.x + halfW2 - markR;
+    var hy0 = cam.y - halfH2 + 46 / scale + markR, hy1 = cam.y + halfH2 - 10 / scale - markR;
+    if (hy0 > hy1) { hy0 = hy1 = (hy0 + hy1) / 2; }
+    var ax2 = clamp(aim.x, hx0, hx1), ay2 = clamp(aim.y, hy0, hy1);
+    var offView = Math.abs(ax2 - aim.x) > 0.001 || Math.abs(ay2 - aim.y) > 0.001;
     g.save();
     g.setLineDash([0.9, 0.7]);
     g.lineWidth = 0.22;
     g.strokeStyle = 'rgba(227,168,87,' + (0.55 + power * 0.4).toFixed(2) + ')';
     g.beginPath();
     g.moveTo(b.x, b.y);
-    g.lineTo(aim.x, aim.y);
+    g.lineTo(ax2, ay2);
     g.stroke();
     g.setLineDash([]);
     g.beginPath();
-    g.arc(aim.x, aim.y, 1.1 + power * 0.9, 0, TAU);
+    g.arc(ax2, ay2, 1.1 + power * 0.9, 0, TAU);
     g.stroke();
     g.beginPath();
-    g.arc(aim.x, aim.y, 0.32, 0, TAU);
+    g.arc(ax2, ay2, 0.32, 0, TAU);
     g.fillStyle = 'rgba(227,168,87,.95)';
     g.fill();
+    if (offView) {
+      var ux2 = aim.x - ax2, uy2 = aim.y - ay2, ul = Math.hypot(ux2, uy2) || 1;
+      ux2 /= ul; uy2 /= ul;
+      g.beginPath();
+      g.moveTo(ax2 + ux2 * 1.35, ay2 + uy2 * 1.35);
+      g.lineTo(ax2 + ux2 * 0.55 - uy2 * 0.55, ay2 + uy2 * 0.55 + ux2 * 0.55);
+      g.lineTo(ax2 + ux2 * 0.55 + uy2 * 0.55, ay2 + uy2 * 0.55 - ux2 * 0.55);
+      g.closePath();
+      g.fillStyle = 'rgba(227,168,87,.95)';
+      g.fill();
+    }
     /* item 13: the bracket on the side the ball will bend toward */
     if (sp.curl) {
       g.beginPath();
-      g.arc(aim.x + sp.curl * 2.2, aim.y, 1.1 + power * 0.9, -0.85, 0.85);
+      g.arc(ax2 + sp.curl * 2.2, ay2, 1.1 + power * 0.9, -0.85, 0.85);
       g.strokeStyle = 'rgba(255,255,255,.6)';
       g.lineWidth = 0.18;
       g.stroke();
     }
     if (sp.type === 'corner' && sp.target) {
-      g.beginPath(); g.arc(aim.x, aim.y, 1.5, 0, TAU);
+      g.beginPath(); g.arc(ax2, ay2, 1.5, 0, TAU);
       g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 0.16; g.stroke();
     }
     /* item 14: the flight the ball is about to take, so you can see it lift before you kick */
