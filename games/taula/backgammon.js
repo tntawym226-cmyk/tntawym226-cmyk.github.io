@@ -693,7 +693,9 @@
     S.token = (S.token || 0) + 1;
     if (typeof S.phase !== "string") S.phase = "roll";
     if (!S.dice) S.dice = [];
-    if (!S.msg) S.msg = S.turn === "w" ? "دورك." : "الكمبيوتر بيلعب…";
+    /* the stored message can be one turn old, so derive it from the real state */
+    if (S.phase === "roll") S.msg = S.turn === "w" ? "دورك، ارمي الزهر." : "الكمبيوتر بيلعب…";
+    else if (!S.msg) S.msg = S.turn === "w" ? "دورك." : "الكمبيوتر بيلعب…";
     sel = null;
     render();
     if (S.turn === "b") later(aiTurn, 800);
