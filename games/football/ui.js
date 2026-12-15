@@ -1524,7 +1524,8 @@
       box.innerHTML = '';
       var head = document.createElement('div');
       head.className = 'subs-row subs-head';
-      head.innerHTML = '<span><b>' + FB.t('subsTitle') + '</b> \u00b7 ' + FB.t('subsLeftLbl') + ' ' + FB.dig(left) + '</span>';
+      // the card already carries the title: this row is the count of changes left
+      head.innerHTML = '<span>' + FB.t('subsLeftLbl') + ' <b>' + FB.dig(left) + '</b></span>';
       box.appendChild(head);
       /* the confirmation stays in the panel: this is who came off for whom */
       for (i = 0; i < subsLog.length; i++) {
