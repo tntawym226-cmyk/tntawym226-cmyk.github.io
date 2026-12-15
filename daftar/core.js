@@ -582,11 +582,32 @@
     var disc = 0;
     if (p.disc) disc = round2(p.disc.pct ? gross * p.disc.pct / 100 : p.disc.amount);
     var net = round2(gross - disc);
-    if (!(gross > 0) || net <= 0) return [];          // خصم 100% أو أكبر من المبلغ
+    if (!(gross > 0) || net <= 0) return [];
     var vat = p.vatRate ? round2(net * p.vatRate / 100) : 0;
     var due = round2(net + vat);
     var lines = [];
     var onCredit = p.method === 'credit' || (!p.method && p.party);
+    var cashRole = (p.partial_pay && p.partial_pay.method === 'bank') || p.method === 'bank' ? 'bank' : 'cash';
+    var paid = partialPaid(p);
+    if (paid != null && paid > 0) {
+      if (paid > due) paid = due;
+      var rest = round2(due - paid);
+      if (p.kind === 'sale') {
+        if (paid) lines.push({ role: cashRole, party: null, debit: paid });
+        if (rest) lines.push({ role: 'receivable', party: p.party || null, debit: rest });
+        if (disc) lines.push({ role: 'discount', party: null, debit: disc });
+        lines.push({ role: 'revenue', party: null, credit: gross });
+        if (vat) lines.push({ role: 'vat', party: null, credit: vat });
+      } else {
+        lines.push({ role: p.asset ? 'fixed' : 'purchases', party: null, debit: gross });
+        if (disc) lines.push({ role: 'disc_received', party: null, credit: disc });
+        if (vat) lines.push({ role: 'vat_in', party: null, debit: vat });
+        if (paid) lines.push({ role: cashRole, party: null, credit: paid });
+        if (rest) lines.push({ role: 'payable', party: p.party || null, credit: rest });
+      }
+      p.calc = { gross: gross, disc: disc, net: net, vat: vat, due: due, paid: paid, rest: rest };
+      return lines;
+    }
     if (p.kind === 'sale') {
       lines.push({ role: onCredit ? 'receivable' : (p.method === 'bank' ? 'bank' : 'cash'), party: onCredit ? p.party : null, debit: due });
       if (disc) lines.push({ role: 'discount', party: null, debit: disc });
