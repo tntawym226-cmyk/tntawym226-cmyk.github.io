@@ -501,12 +501,41 @@
     var to = e.getFullYear() + '-' + ('0' + (e.getMonth() + 1)).slice(-2) + '-' + ('0' + e.getDate()).slice(-2);
     return { from: from, to: to, label: 'شهر ' + (d.getMonth() + 1) + '/' + d.getFullYear() };
   }
+  function yearRange(y) {
+    return { from: y + '-01-01', to: y + '-12-31', label: 'سنة ' + y };
+  }
+  // كلمات من غير و/ل/ب/ال في الأول، عشان «للسنة» تساوي «السنة»
+  function stripToks(s) {
+    return D.norm(s).split(' ').filter(Boolean).map(function (w) {
+      var p = w;
+      for (var i = 0; i < 3; i++) {
+        if (/^[ولب]/.test(p) && p.length > 2) p = p.slice(1);
+        else if (/^ال/.test(p) && p.length > 3) p = p.slice(2);
+        else break;
+      }
+      return p;
+    });
+  }
+  function hasPhrase(t, phrase) {
+    var a = ' ' + stripToks(t).join(' ') + ' ';
+    var b = ' ' + stripToks(phrase).join(' ') + ' ';
+    return a.indexOf(b) >= 0;
+  }
   function periodOf(text) {
     var t = D.norm(text);
-    if (/الشهر اللي فات|الشهر السابق|شهر فات/.test(t)) return monthRange(-1);
-    if (/الشهر ده|الشهر الحالي|اول الشهر|هذا الشهر|(?:^| )الشهر(?: |$)|(?:^| )شهر(?: |$)/.test(t)) return monthRange(0);
-    if (/امبارح/.test(t)) { var y = new Date(); y.setDate(y.getDate() - 1); var iso = y.toISOString().slice(0, 10); return { from: iso, to: iso, label: 'امبارح' }; }
-    if (/النهارده|النهاردة/.test(t)) { var iso2 = new Date().toISOString().slice(0, 10); return { from: iso2, to: iso2, label: 'النهارده' }; }
+    var yHit = t.match(/سنه\s*(\d{4})/);
+    if (yHit) return yearRange(parseInt(yHit[1], 10));
+    if (hasPhrase(t, 'السنة اللي فاتت') || hasPhrase(t, 'السنة السابقة') || hasPhrase(t, 'السنة الماضية')
+      || hasPhrase(t, 'العام اللي فات') || hasPhrase(t, 'السنة الفاتت') || hasPhrase(t, 'السنة اللي عدت'))
+      return yearRange(new Date().getFullYear() - 1);
+    if (hasPhrase(t, 'السنة دي') || hasPhrase(t, 'السنة الحالية') || hasPhrase(t, 'العام ده')
+      || hasPhrase(t, 'السنة الجديدة') || hasPhrase(t, 'هذه السنة') || hasPhrase(t, 'السنة'))
+      return yearRange(new Date().getFullYear());
+    if (hasPhrase(t, 'الشهر اللي فات') || hasPhrase(t, 'الشهر السابق') || hasPhrase(t, 'شهر فات')) return monthRange(-1);
+    if (hasPhrase(t, 'الشهر ده') || hasPhrase(t, 'الشهر الحالي') || hasPhrase(t, 'اول الشهر')
+      || hasPhrase(t, 'هذا الشهر') || hasPhrase(t, 'الشهر')) return monthRange(0);
+    if (hasPhrase(t, 'امبارح')) { var y = new Date(); y.setDate(y.getDate() - 1); var iso = y.toISOString().slice(0, 10); return { from: iso, to: iso, label: 'امبارح' }; }
+    if (hasPhrase(t, 'النهارده') || hasPhrase(t, 'النهاردة')) { var iso2 = new Date().toISOString().slice(0, 10); return { from: iso2, to: iso2, label: 'النهارده' }; }
     var m = t.match(/من\s*(\d{1,2})\s*(?:ل|الي|إلى|-)\s*(\d{1,2})/);
     if (m) {
       var now = new Date(), mm = ('0' + (now.getMonth() + 1)).slice(-2);
@@ -541,8 +570,10 @@
     if (!t) return null;
     var words = t.split(' ').filter(Boolean).length;
     var startsWithAsk = /^(?:تقرير|التقرير|اعرضلي|اعرض|وريني|هات|كشف)\b/.test(t);
+    // «سنة 2025» مش مبلغ، فمنخليهوش يوقف طلب التقرير
+    var amtText = t.replace(/(?:سنه|عام)\s*\d{4}/g, ' ');
     // جملة فيها مبلغ = قيد، مش طلب تقرير (إلا لو بدأت بـ«تقرير/كشف/اعرض»)
-    if (!startsWithAsk && D.findAmount(t)) return null;
+    if (!startsWithAsk && D.findAmount(amtText)) return null;
     // جملة فيها فعل قيد مش طلب تقرير
     if (!startsWithAsk && anyIn(t, ENTRY_CUES)) return null;
     var hasCue = startsWithAsk || anyIn(t, REPORT_CUES);
@@ -2023,5 +2054,5 @@
   }
 
   document.addEventListener('DOMContentLoaded', init);
-  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled, exportPayload: exportPayload, readImport: readImport, exportBooks: exportBooks };
+  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled, exportPayload: exportPayload, readImport: readImport, exportBooks: exportBooks, periodOf: periodOf, buildReport: buildReport };
 })();
