@@ -226,30 +226,60 @@ def section_for(page):
     return ""
 
 
-_GAMES_BADGE = []
+_GAMES = []
+
+
+def games_catalog():
+    """The games the site lists, read from data/games.json: one source for the
+    games menu, the Games badge and the sitemap."""
+    if not _GAMES:
+        try:
+            _GAMES.append(json.loads(read(os.path.join("data", "games.json")))["games"] or None)
+        except Exception:
+            _GAMES.append(None)
+    return _GAMES[0]
+
+
+def game_path(g):
+    """A game's path on this site, even when the catalog stores a full URL."""
+    url = g["url"]
+    for host in ("https://tantawe.pages.dev", "https://tntawym226-cmyk.github.io"):
+        if url.startswith(host):
+            return url[len(host):] or "/"
+    return url
+
+
+def game_href(g):
+    """A game's link: root-relative when this site serves it, absolute when it
+    lives on another deployment."""
+    return g["url"] if g.get("ext") else game_path(g)
+
+
+def games_menu():
+    """The games menu under الألعاب, built from the catalog."""
+    out = []
+    for g in (games_catalog() or []):
+        label = g.get("nav") or g.get("subtitle") or g["title"]
+        ext = ' class="nav-ext" target="_blank" rel="noopener noreferrer"' if g.get("ext") else ""
+        out.append('<a href="%s"%s>%s</a>'
+                   % (game_href(g), ext, _bi(label.get("ar") or g["title"]["ar"],
+                                             label.get("en") or g["title"]["en"])))
+    return '<div class="nav-sub">' + "".join(out) + '</div>' if out else ""
 
 
 def games_badge():
-    """The Games badge: the maintained catalog's count, but only while that
-    catalog still lists the same games the site shows on games.html.
-
-    data/games.json is the catalog build.py renders from, so it is the one
-    number that can be trusted; the cards on games.html are what a visitor
-    counts. When the two disagree the catalog is behind the site, and the
-    badge is dropped instead of printing a number that is wrong.
-    """
-    if _GAMES_BADGE:
-        return _GAMES_BADGE[0]
-    count = None
+    """The Games badge: the catalog's count, but only while the catalog still
+    lists the same games the site shows on games.html. When the two disagree
+    the catalog is behind the page, and the badge is dropped rather than
+    printing a number that is wrong."""
+    catalog = games_catalog()
+    if not catalog:
+        return None
     try:
-        catalog = json.loads(read(os.path.join("data", "games.json")))["games"]
         listed = len(re.findall(r'<h2 class="card-title"', read("games.html")))
-        if catalog and len(catalog) == listed:
-            count = len(catalog)
     except Exception:
-        count = None
-    _GAMES_BADGE.append(count)
-    return count
+        return None
+    return len(catalog) if len(catalog) == listed else None
 
 
 def nav_for(page, counts=None, titles=None):
@@ -276,14 +306,7 @@ def nav_for(page, counts=None, titles=None):
     software_sub = ('<div class="nav-sub">'
                     '<a href="/room/">%s</a>'
                     '</div>' % _bi("صمّم أوضتك", "Design your room"))
-    games_sub = ('<div class="nav-sub">'
-                 '<a href="/games/word/">%s</a>'
-                 '<a href="/games/football/">%s</a>'
-                 '<a href="/games/candy/">%s</a>'
-                 '<a class="nav-ext" href="%s" target="_blank" rel="noopener noreferrer">%s</a>'
-                 '</div>' % (_bi("كلمة اليوم", "Kalima"), _bi("الدوري المصري", "Egyptian League"),
-                             _bi("حلوى", "Sugarfall"),
-                             SHEBIN_URL, _bi("سواقة شبين الكوم", "Shebin Drive")))
+    games_sub = games_menu()
     return ('<nav class="nav" id="site-nav" aria-label="أقسام الموقع / Sections">'
             '<p class="nav-sec">%s</p>' % _bi("الأقسام", "Sections")
             + item("/index.html", "home", "الرئيسية", "Home", "home")
@@ -1192,11 +1215,16 @@ def build_sitemap(articles):
             ("/software.html", "software.html", "0.8"), ("/articles.html", "articles.html", "0.8"),
             ("/tools.html", "tools.html", "0.9"),
             ]
-    for extra in ("/games/word/", "/games/candy/", "/games/football/", "/felfel.html"):
-        urls.append((extra, extra.strip("/") + "/index.html" if extra.endswith("/") else extra.strip("/"), "0.7"))
+    urls.append(("/felfel.html", "felfel.html", "0.7"))
+    for g in (games_catalog() or []):
+        path = game_path(g)
+        if g.get("ext"):
+            # another deployment: a real URL, no date to report
+            urls.append((path, None, "0.7"))
+        else:
+            urls.append((path, path.strip("/") + "/index.html", "0.7"))
     # served from this domain but not from this repo: real URLs, unknown dates,
     # so they go in without a lastmod rather than with an invented one
-    urls.append(("/shebin-game/", None, "0.7"))
     urls.append(("/tantawe-erp/", None, "0.7"))
     urls.append(("/room/", "room/index.html", "0.8"))
     # the four apps are open to visitors now: no noindex on their pages

@@ -70,6 +70,10 @@
           "Mobile",
           "League"
         ]
+      },
+      "nav": {
+        "ar": "الدوري المصري",
+        "en": "Egyptian League"
       }
     },
     {
@@ -110,7 +114,11 @@
           "PWA"
         ]
       },
-      "image": "images/halwa-cover.jpg"
+      "image": "images/halwa-cover.jpg",
+      "nav": {
+        "ar": "حلوى",
+        "en": "Sugarfall"
+      }
     },
     {
       "id": "shebin-game",
@@ -181,7 +189,12 @@
           "PWA",
           "Mobile"
         ]
-      }
+      },
+      "nav": {
+        "ar": "سواقة شبين الكوم",
+        "en": "Shebin Drive"
+      },
+      "ext": true
     },
     {
       "id": "kalima",
@@ -233,7 +246,189 @@
           "Arabic",
           "Daily"
         ]
+      },
+      "nav": {
+        "ar": "كلمة اليوم",
+        "en": "Kalima"
       }
+    },
+    {
+      "id": "makalee",
+      "url": "https://tantawe.pages.dev/games/makalee/",
+      "kind": {
+        "ar": "لعبة تسديد",
+        "en": "Slingshot game"
+      },
+      "status": {
+        "ar": "شغالة دلوقتي",
+        "en": "Live now"
+      },
+      "title": {
+        "ar": "MAKALEE",
+        "en": "MAKALEE"
+      },
+      "subtitle": {
+        "ar": "مقاليع",
+        "en": "Makalee"
+      },
+      "nav": {
+        "ar": "مقاليع",
+        "en": "Makalee"
+      },
+      "image": "images/makalee-cover.jpg",
+      "summary": {
+        "ar": "شد المقالاع وفلت: مسار حقيقي بجاذبية وارتداد، اكسر القُلَل على ضفة النيل. ٤٥ مرحلة، ٣ نجوم لكل مرحلة.",
+        "en": "Pull the slingshot and let go: a real arc with gravity and bounce, break the pots on the Nile bank. 45 levels, three stars each."
+      },
+      "tags": {
+        "ar": [
+          "تسديد",
+          "فيزيا",
+          "موبايل"
+        ],
+        "en": [
+          "Slingshot",
+          "Physics",
+          "Mobile"
+        ]
+      },
+      "card": "og/game-makalee.png",
+      "platforms": [
+        "Web browser"
+      ]
+    },
+    {
+      "id": "defense",
+      "url": "https://tantawe.pages.dev/games/defense/",
+      "kind": {
+        "ar": "لعبة أبراج",
+        "en": "Tower defense game"
+      },
+      "status": {
+        "ar": "شغالة دلوقتي",
+        "en": "Live now"
+      },
+      "title": {
+        "ar": "TOWER DEFENSE",
+        "en": "TOWER DEFENSE"
+      },
+      "subtitle": {
+        "ar": "برج الدفاع",
+        "en": "Tower Defense"
+      },
+      "nav": {
+        "ar": "برج الدفاع",
+        "en": "Tower Defense"
+      },
+      "image": "images/defense-cover.jpg",
+      "summary": {
+        "ar": "حط أبراج على طريق الأعداء، طوّرها، وامنع ٢٢ موجة توصل للمعبد. مسلة سريعة، هرم تقيل، وعين حورس بضرر مساحة.",
+        "en": "Put towers on the enemies' path, upgrade them, and stop 22 waves from reaching the temple. A fast obelisk, a heavy pyramid, and the eye of Horus for area damage."
+      },
+      "tags": {
+        "ar": [
+          "أبراج",
+          "دفاع",
+          "استراتيجية"
+        ],
+        "en": [
+          "Towers",
+          "Defense",
+          "Strategy"
+        ]
+      },
+      "card": "og/game-defense.png",
+      "platforms": [
+        "Web browser"
+      ]
+    },
+    {
+      "id": "tarneeb",
+      "url": "https://tantawe.pages.dev/games/tarneeb/",
+      "kind": {
+        "ar": "لعبة كوتشينة",
+        "en": "Card game"
+      },
+      "status": {
+        "ar": "شغالة دلوقتي",
+        "en": "Live now"
+      },
+      "title": {
+        "ar": "طرنيب",
+        "en": "TARNEEB"
+      },
+      "subtitle": {
+        "ar": "أربعة على الطاولة",
+        "en": "Four at the table"
+      },
+      "nav": {
+        "ar": "طرنيب",
+        "en": "Tarneeb"
+      },
+      "image": "images/tarneeb-cover.jpg",
+      "summary": {
+        "ar": "إنت وشريكك ضد فريق تاني. زايدوا، اختاروا الطرنيب، والعبوا الكوتشينة.",
+        "en": "You and your partner against another team. Bid, pick the trump, and play the cards."
+      },
+      "tags": {
+        "ar": [
+          "كوتشينة",
+          "فرق"
+        ],
+        "en": [
+          "Cards",
+          "Teams"
+        ]
+      },
+      "card": "og/game-tarneeb.png",
+      "platforms": [
+        "Web browser"
+      ],
+      "alternate": "Tarneeb"
+    },
+    {
+      "id": "farm",
+      "url": "https://tantawe.pages.dev/games/farm/",
+      "kind": {
+        "ar": "لعبة زراعة",
+        "en": "Farming game"
+      },
+      "status": {
+        "ar": "شغالة دلوقتي",
+        "en": "Live now"
+      },
+      "title": {
+        "ar": "مزرعة",
+        "en": "FARM"
+      },
+      "subtitle": {
+        "ar": "أرض وحصاد",
+        "en": "Land and harvest"
+      },
+      "nav": {
+        "ar": "مزرعة",
+        "en": "Farm"
+      },
+      "image": "images/farm-cover.jpg",
+      "summary": {
+        "ar": "ازرع واسقي واحصد والمواسم بتتغيّر. كل محصول له وقته وسعره، وفلوس الحصاد تساعدك توسّع المزرعة.",
+        "en": "Plant, water and harvest as the seasons change. Every crop has its time and price, and the harvest money helps you grow the farm."
+      },
+      "tags": {
+        "ar": [
+          "زراعة",
+          "مواسم"
+        ],
+        "en": [
+          "Farming",
+          "Seasons"
+        ]
+      },
+      "card": "og/farm.jpg",
+      "platforms": [
+        "Web browser"
+      ],
+      "alternate": "Farm"
     }
   ]
 }

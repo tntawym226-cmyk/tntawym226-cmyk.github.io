@@ -335,6 +335,9 @@ def build_cards(games, software, articles):
     os.makedirs(OG_DIR, exist_ok=True)
     cards = {}
     for g in games:
+        if g.get("card"):
+            # the game already ships a share image; leave it alone
+            continue
         cards["game-" + safe_id(g["id"])] = (
             "%s · %s" % (g["kind"]["ar"], g["status"]["ar"]) if g.get("status") else g["kind"]["ar"],
             g["title"]["ar"], g["summary"]["ar"],
@@ -742,15 +745,16 @@ def main():
                 "mainEntity": {"@type": "ItemList", "itemListElement": [
                     {"@type": "ListItem", "position": i + 1, "item": {
                         "@type": "VideoGame", "name": g["title"]["ar"],
-                        "alternateName": (g.get("subtitle") or {}).get("ar") or g["title"]["en"], "url": g["url"],
+                        "alternateName": g.get("alternate") or (g.get("subtitle") or {}).get("ar") or g["title"]["en"],
+                        "url": g["url"],
                         "description": g["summary"]["ar"], "inLanguage": ["ar", "en"],
                         "genre": g["tags"]["ar"], "applicationCategory": "Game",
-                        "operatingSystem": "Web browser, Android",
+                        "operatingSystem": ", ".join(g.get("platforms") or ["Web browser", "Android"]),
                         "author": {"@type": "Organization", "name": "TANTAWE"},
-                        "image": cards["game-" + safe_id(g["id"])]}}
+                        "image": (SITE + "/" + g["card"]) if g.get("card") else cards["game-" + safe_id(g["id"])]}}
                     for i, g in enumerate(games)]}}
     patch_head("games.html", "TANTAWE — الألعاب",
-               "أربع ألعاب عربية تتلعب من المتصفح على الموبايل والكمبيوتر.",
+               "ألعاب عربية تتلعب من المتصفح على الموبايل والكمبيوتر، وبينزل منها نسخة أندرويد وويندوز.",
                "/games.html", page_cards["games.html"],
                "website", games_ld, "TANTAWE — الألعاب")
 
