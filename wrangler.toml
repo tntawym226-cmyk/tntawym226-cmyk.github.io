@@ -1,0 +1,10 @@
+# Cloudflare Pages configuration for the tantawe.pages.dev project.
+# Scope: this file exists to declare the Workers AI binding for Pages Functions.
+# It deliberately declares no build command and keeps the output directory at the
+# repository root, which is where the site already lives. Nothing else is set here.
+name = "tantawe"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-15"
+
+[ai]
+binding = "AI"
