@@ -207,7 +207,7 @@
       };
       var pr = el('button', 'btn', 'طباعة'); pr.type = 'button';
       pr.onclick = function () { openPrintEntry(m.entryId); };
-      var dl = el('button', 'btn ghost', 'حذف'); dl.type = 'button';
+      var dl = el('button', 'btn del', 'حذف'); dl.type = 'button';
       dl.onclick = function () { askDelete(m.entryId, i); };
       acts.appendChild(ed2); acts.appendChild(pr); acts.appendChild(dl);
     }
