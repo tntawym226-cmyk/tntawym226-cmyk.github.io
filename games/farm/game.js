@@ -29,6 +29,33 @@
   };
   var CROP_ORDER = ["tomato", "wheat", "bean", "pumpkin"];
 
+  /* how you count each crop out loud: Arabic uses a dual, then 3-10 plural,
+     then the singular again from 11 up. */
+  var UNITS = {
+    tomato: { ar: { dual: "حبتين طماطم", few: "حبات طماطم", many: "حبة طماطم" }, en: { one: "tomato", many: "tomatoes" } },
+    wheat: { ar: { dual: "حزمتين قمح", few: "حزم قمح", many: "حزمة قمح" }, en: { one: "bundle of wheat", many: "bundles of wheat" } },
+    bean: { ar: { dual: "قرنين فول", few: "قرون فول", many: "قرن فول" }, en: { one: "bean pod", many: "bean pods" } },
+    pumpkin: { ar: { dual: "قرعتين", few: "قرع", many: "قرعة" }, en: { one: "pumpkin", many: "pumpkins" } }
+  };
+
+  function cropCount(n, crop) {
+    var u = UNITS[crop];
+    if (lang === "en") return num(n) + " " + (n === 1 ? u.en.one : u.en.many);
+    if (n === 2) return u.ar.dual;
+    return num(n) + " " + (n >= 3 && n <= 10 ? u.ar.few : u.ar.many);
+  }
+
+  function dayWord(n) {
+    if (lang === "en") return n === 1 ? "day" : "days";
+    if (n === 2) return "يومين";
+    return n >= 3 && n <= 10 ? "أيام" : "يوم";
+  }
+  function daysPhrase(n) {
+    if (lang === "en") return num(n) + " " + dayWord(n);
+    if (n === 2) return "يومين";
+    return num(n) + " " + dayWord(n);
+  }
+
   /* ---------------- seasons ---------------- */
   var SEASONS = [
     { key: "spring", name: { ar: "الربيع", en: "Spring" }, grow: 1.00, thirst: 1.00, pest: 1.00, price: 1.00 },
@@ -76,8 +103,9 @@
     losses: { ar: "خسائر", en: "Lost" },
     winTitle: { ar: "المرحلة خلصت", en: "Level done" },
     winSub: { ar: "هدفك خلص. اللي بعده مستنيك.", en: "Goal met. The next one is waiting." },
-    failTitle: { ar: "اليوم خلص قبل الهدف", en: "The day ran out" },
-    failSub: { ar: "الهدف ما خلصش في الأيام اللي معاك. جرّب تاني بخطة أسرع.", en: "You did not reach the goal in the days you had. Try again with a faster plan." },
+    failTitle: { ar: "الأيام اللي معاك خلصت", en: "Your days ran out" },
+    failSub: { ar: "جرّب تاني بخطة أسرع.", en: "Try again with a faster plan." },
+    daysLeft: { ar: "فاضل", en: "Left" },
     next: { ar: "المرحلة الجاية", en: "Next level" },
     again: { ar: "من الأول", en: "Play again" },
     levels: { ar: "المراحل", en: "Levels" },
@@ -287,7 +315,7 @@
   function grab() {
     ["app", "brandLogo", "brandName", "mapLogo", "mapTitle", "mapProgress", "mapBar", "levels",
      "mapScreen", "gameScreen", "field", "seeds", "hudDay", "hudCoins", "seasonChip", "seasonName",
-     "seasonDot", "sky", "sunDot", "goalText", "goalCount", "overlay", "ovBody", "ovClose",
+     "seasonDot", "sky", "sunDot", "hudLeft", "leftChip", "goalText", "goalCount", "overlay", "ovBody", "ovClose",
      "toast", "langBtn", "soundBtn", "shopBtn", "helpBtn", "mapBtn", "speedBtn"].forEach(function (k) {
       el[k] = $(k);
     });
@@ -352,9 +380,10 @@
   function goalText(L) {
     var g = L.goal, parts = [];
     if (g.kind === "harvest") {
-      parts.push(t("goalHarvest") + " " + num(g.count) + (g.crop ? " " + cropName(g.crop) : ""));
+      parts.push(t("goalHarvest") + " " + (g.crop ? cropCount(g.count, g.crop)
+        : (lang === "ar" ? num(g.count) + (g.count >= 3 && g.count <= 10 ? " حبات" : " حبة") : num(g.count) + (g.count === 1 ? " crop" : " crops"))));
     } else if (g.kind === "crops") {
-      var bits = g.crops.map(function (c) { return num(c.count) + " " + cropName(c.crop); });
+      var bits = g.crops.map(function (c) { return cropCount(c.count, c.crop); });
       parts.push(t("goalHarvest") + " " + bits.join(" + "));
     } else if (g.kind === "coins") {
       parts.push(t("goalCoins") + " " + num(g.coins) + " " + t("goalCoinUnit"));
@@ -519,6 +548,9 @@
     el.hudDay.textContent = num(S.day);
     el.hudCoins.textContent = num(S.coins);
     el.seasonName.textContent = se.name[lang];
+    var left = Math.max(0, lastDay() - S.day + 1);
+    el.hudLeft.textContent = daysPhrase(left);
+    el.leftChip.className = "chip chip-days" + (left <= 2 ? " is-low" : "");
     el.sky.className = "sky season-" + se.key;
     var gp = goalProgress();
     el.goalText.textContent = goalText(S.level);
@@ -726,7 +758,9 @@
       html += '<p class="ov-sub">' + t("winSub") + "</p>" + stats;
     } else {
       html += '<h2 class="ov-title" id="ovTitle">' + t("failTitle") + "</h2>";
-      html += '<p class="ov-sub">' + t("failSub") + "</p>" + stats;
+      html += '<p class="ov-sub">' + (lang === "ar"
+        ? "الهدف ما خلصش في " + daysPhrase(S.level.days) + ". جرّب تاني بخطة أسرع."
+        : "The goal was not met in the " + daysPhrase(S.level.days) + " you had. Try again with a faster plan.") + "</p>" + stats;
     }
     html += '<div class="ov-actions">';
     if (won && S.level.n < LEVELS.length) html += '<button class="btn btn-main" type="button" data-act="next">' + t("next") + " · " + num(S.level.n + 1) + "</button>";
