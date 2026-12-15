@@ -14,12 +14,12 @@
   /* ---------------- text ---------------- */
   var T = {
     tagline: ["لعبة المقاليع", "The slingshot game"],
-    intro: ["اسحب لورا وفلت: الطوبة تطير بمسار حقيقي، تجيب جاذبية وترتد وتزحلق، وتكسر القُلَل. خلّص المرحلة بأقل عدد طوب تاخد ٣ نجوم.",
+    intro: ["اسحب لورا وفلت: الحجر يطير بمسار حقيقي، تجيب جاذبية ويرتد ويتزحلق، ويكسر القُلَل. خلّص المرحلة بأقل عدد أحجار تاخد ٣ نجوم.",
             "Pull back, let go: the stone flies on a real gravity arc, bounces and rolls, and breaks the jars. Finish in fewer shots for more stars."],
-    tip: ["النجوم: ٣ نجوم لو خلّصت في عدد الطوب المثالي، نجمتين لو زوّدت واحدة، نجمة لو زوّدت أكتر.",
+    tip: ["النجوم: ٣ نجوم لو خلّصت في عدد الأحجار المثالي، نجمتين لو زوّدت حجر واحد، نجمة لو زوّدت أكتر.",
           "Stars: three if you finish in the target number of shots, two with one extra, one beyond that."],
     level: ["مرحلة", "Level"],
-    shots: ["طوب", "Stones"],
+    shots: ["حجارة", "Stones"],
     jars: ["قُلَل", "Jars"],
     restart: ["من الأول", "Restart"],
     help: ["طريقة اللعب", "How to play"],
@@ -27,12 +27,13 @@
     dragHint: ["اسحب لورا من الملعب وفلت", "Drag back on the field, then let go"],
     win: ["المرحلة خلصت", "Level cleared"],
     winSub: ["كل القُلَل اتكسرت", "Every jar is broken"],
-    lose: ["خلص الطوب", "Out of stones"],
+    lose: ["الأحجار خلصت", "Out of stones"],
     loseSub: ["فاضل قُلَل — جرّب زاوية تانية", "Jars left — try another angle"],
     next: ["المرحلة اللي بعدها", "Next level"],
     again: ["من الأول", "Try again"],
     back: ["المراحل", "Levels"],
-    shotsUsed: ["الطوب", "Shots"],
+    ok: ["تمام", "Got it"],
+    shotsUsed: ["الأحجار", "Shots"],
     par: ["المثالي", "Target"],
     locked: ["المرحلة دي مقفولة — خلّص اللي قبلها", "Locked — clear the level before it"],
     helpTitle: ["طريقة اللعب", "How to play"],
@@ -40,11 +41,11 @@
          "<b>Drag back</b> anywhere on the field and let go. Distance is power; the stone flies the opposite way."],
     h2: ["<b>المسار المنقّط</b> هو نفس حساب الطلقة بالظبط — مش تقدير. اللي تشوفه هو اللي هيحصل.",
          "The <b>dotted arc</b> is the same simulation as the shot — not an estimate. What you see is what happens."],
-    h3: ["<b>الارتداد</b>: الطوبة ترتد من الطوب والأرض وتزحلق. طلقة واحدة ممكن تكسر كذا قلة.",
+    h3: ["<b>الارتداد</b>: الحجر يرتد من الطوب اللبن والأرض ويتزحلق. طلقة واحدة ممكن تكسر كذا قلة.",
          "<b>Bounce</b>: the stone rebounds off bricks and ground and rolls. One shot can break several jars."],
-    h4: ["<b>النجوم</b>: ٣ نجوم في عدد الطوب المثالي، نجمتين بزيادة واحدة، نجمة بأكتر.",
+    h4: ["<b>النجوم</b>: ٣ نجوم في عدد الأحجار المثالي، نجمتين بزيادة حجر واحد، نجمة بأكتر.",
          "<b>Stars</b>: three at the target shot count, two with one extra, one beyond."],
-    h5: ["<b>النيل</b>: في مراحل فيها ميه — لو الطوبة وقعت في الميه خلصت.",
+    h5: ["<b>النيل</b>: في مراحل فيها ميه — لو الحجر وقع في الميه خلصت.",
          "<b>The Nile</b>: some levels have water — a stone that falls in is gone."],
     power: ["قوة", "power"],
     angle: ["زاوية", "angle"],
@@ -199,7 +200,8 @@
       tile.className = "lvl" + (st ? " lvl--done" : "") + (!unlocked(n) ? " lvl--locked" : "") + (n === next && unlocked(n) ? " lvl--next" : "");
       var star = tile.querySelectorAll(".lvl-stars i");
       for (var k = 0; k < 3; k++) star[k].className = k < st ? "on" : "";
-      tile.querySelector(".lvl-num").textContent = unlocked(n) ? n : "🔒";
+      tile.querySelector(".lvl-num").innerHTML = unlocked(n) ? n :
+        '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.2"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/></svg>';
     }
   }
 
@@ -1029,7 +1031,7 @@
       list.appendChild(row);
     });
     card.insertBefore(list, el.ovActions);
-    addBtn(t("back"), "btn-solid", function () {
+    addBtn(t("ok"), "btn-solid", function () {
       hideOverlay();
       var l = el.overlay.querySelector(".help-list");
       if (l) l.remove();
