@@ -101,6 +101,7 @@
   /* ---------------- حالة اللعب ---------------- */
   var world = null, cur = 0, raf = 0, lastT = 0;
   var trail = [], bits = [], hintUntil = 0, endedAt = 0, tipUntil = 0;
+  var attempt = [], ghost = null;
   var COL = {
     date: "#D89A4E", dateHi: "#F8D6A2", dateDark: "#9C6122",
     rope: "#E8DCC6", ropeDark: "#8C8272",
@@ -115,7 +116,8 @@
   function startLevel(i, quiet) {
     cur = Math.max(0, Math.min(LV.length - 1, i));
     world = new S.World(level());
-    trail = []; bits = []; hintUntil = 0; endedAt = 0;
+    trail = []; bits = []; hintUntil = 0; endedAt = 0; attempt = [];
+    if (ghost && ghost.n !== cur) ghost = null;
     store.last = cur + 1; save();
     el.say.classList.remove("on");
     if (!quiet && level().tip) {
@@ -135,8 +137,11 @@
     el.hudWorld.textContent = w.name;
     el.hudLevel.innerHTML = num(idx) + "<i>/" + num(inWorld.length) + "</i>";
     var moves = world ? world.moves : 0;
-    el.hudMoves.textContent = num(moves);
-    el.hudStars.innerHTML = starsRow(store.stars[lv.id] || 0);
+    var live = !!(world && world.status === "play");
+    el.hudMoves.innerHTML = num(moves) + (lv.par ? "<i>/" + num(lv.par) + "</i>" : "");
+    /* the stars fall while you play: three moves in and you can see them go */
+    el.hudStars.innerHTML = starsRow(live ? starsFor(moves, lv.par) : (store.stars[lv.id] || 0));
+    el.hudStars.classList.toggle("is-live", live);
   }
 
   /* ---------------- الحلقة ---------------- */
@@ -151,6 +156,12 @@
       var b = world.body;
       trail.push({ x: b.x, y: b.y, t: ts });
       if (trail.length > 14) trail.shift();
+      var ap = attempt[attempt.length - 1];
+      if (!ap || Math.hypot(b.x - ap.x, b.y - ap.y) > 5) {
+        attempt.push({ x: b.x, y: b.y });
+        if (attempt.length > 600) attempt.shift();
+      }
+      if (ghost && world.moves > 0) ghost = null;
       // أحداث صوت/جزيئات
       if (world.fx.length) {
         for (var i = 0; i < world.fx.length; i++) {
@@ -209,6 +220,7 @@
       drawBasket(ts);
       drawSpinners(ts);
       drawMagnets(ts);
+      drawGhost();
       drawTrail();
       drawRopes();
       drawBubbles(ts);
@@ -384,6 +396,37 @@
       ctx.fillStyle = "rgba(255,255,255,.85)";
       ctx.beginPath(); ctx.arc(p.x - 8, p.y - 9 + wob, 4.4, 0, 6.283); ctx.fill();
     }
+  }
+
+  function drawGhost() {
+    if (!ghost || ghost.n !== cur || !ghost.path || ghost.path.length < 4) return;
+    if (world && world.moves > 0) return;
+    var path = ghost.path;
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.setLineDash([7, 9]);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(248,214,162,.22)";
+    ctx.beginPath();
+    ctx.moveTo(path[0].x, path[0].y);
+    for (var i = 1; i < path.length; i += 2) ctx.lineTo(path[i].x, path[i].y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    /* where it stopped — pinned to the edge when it left the board */
+    var gx = Math.max(R * 1.2, Math.min(W - R * 1.2, ghost.x));
+    var gy = Math.max(R * 1.2, Math.min(H - R * 1.2, ghost.y));
+    ctx.strokeStyle = "rgba(240,113,113,.55)";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(gx, gy, R * 0.9, 0, 6.283); ctx.stroke();
+    ctx.fillStyle = "rgba(240,113,113,.16)";
+    ctx.beginPath(); ctx.arc(gx, gy, R * 0.9, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = "rgba(240,113,113,.75)";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(gx - R * 0.42, gy - R * 0.42); ctx.lineTo(gx + R * 0.42, gy + R * 0.42);
+    ctx.moveTo(gx + R * 0.42, gy - R * 0.42); ctx.lineTo(gx - R * 0.42, gy + R * 0.42);
+    ctx.stroke();
+    ctx.restore();
   }
 
   function drawTrail() {
@@ -671,6 +714,12 @@
       if (st > prev) store.stars[lv.id] = st;
       save();
       var isLast = cur === LV.length - 1;
+      var inWorld = LV.filter(function (l) { return l.w === lv.w; });
+      var isWorldEnd = !isLast && inWorld[inWorld.length - 1] === lv;
+      var wd = WORLDS[lv.w - 1], nextWd = WORLDS[lv.w];
+      var wStars = 0;
+      for (var wi = 0; wi < inWorld.length; wi++) wStars += (store.stars[inWorld[wi].id] || 0);
+      ghost = null;
       showCard(
         '<div class="ov-icon">' + starBig("win") + "</div>" +
         '<h2 class="ov-title" id="ovTitle">وصلت السبت</h2>' +
@@ -680,8 +729,10 @@
           '<div class="ov-stat"><b>' + num(moves) + "</b><span>حركة</span></div>" +
           '<div class="ov-stat"><b>' + num(lv.par) + "</b><span>الهدف</span></div>" +
         "</div>" +
+        (isWorldEnd ? '<div class="ov-world"><b>خلصت عالم ' + wd.name + "</b><span>" + num(wStars) + "/" + num(inWorld.length * 3) + " نجمة</span>" +
+          (nextWd ? '<span class="ov-world-next">الجاي: ' + nextWd.name + " — " + nextWd.sub + "</span>" : "") + "</div>" : "") +
         '<div class="ov-actions">' +
-          (isLast ? "" : '<button class="btn-solid" id="ovNext" type="button">المرحلة الجاية</button>') +
+          (isLast ? "" : '<button class="btn-solid" id="ovNext" type="button">' + (isWorldEnd ? "العالم الجاي" : "المرحلة الجاية") + "</button>") +
           '<button class="btn-ghost" id="ovAgain" type="button">جرّبها تاني</button>' +
           '<button class="btn-ghost" id="ovLevels" type="button">كل المراحل</button>' +
         "</div>"
@@ -692,10 +743,15 @@
       document.getElementById("ovLevels").onclick = function () { openLevels(); };
       if (isLast) toast("خلّصت الأربعين مرحلة كلها");
     } else {
+      var bk = lv.basket;
+      var d = Math.hypot(world.body.x - bk.x, world.body.y - bk.y);
+      ghost = { n: cur, path: attempt.slice(), x: world.body.x, y: world.body.y, d: d };
       showCard(
         '<div class="ov-icon">' + starBig("fail") + "</div>" +
         '<h2 class="ov-title" id="ovTitle">البلحة ضاعت</h2>' +
         '<p class="ov-sub">' + (world.reason === "spikes" ? "خبطت في الشوك." : "خرجت بره الساحة.") + "</p>" +
+        (d < 220 ? '<p class="ov-near">قربت — عدّت السلة على ' + num(Math.round(d)) + ".</p>" : "") +
+        '<p class="ov-near">أثر المحاولة دي هيفضل مرسوم في المرحلة، عشان تشوف راحت فين.</p>' +
         '<div class="ov-actions">' +
           '<button class="btn-solid" id="ovAgain" type="button">من الأول</button>' +
           '<button class="btn-ghost" id="ovLevels" type="button">كل المراحل</button>' +
@@ -843,5 +899,13 @@
   if (BRAND && BRAND.logo && el.brandLogo) el.brandLogo.innerHTML = BRAND.logo;
   fit();
   startLevel((store.last || 1) - 1, true);
+  if (location.hash === "#dev") {
+    window.PUZZLE_DEV = {
+      goto: function (i) { closeCard(); startLevel(i); },
+      win: function (moves) { if (moves != null) world.moves = moves; finish("win"); },
+      fail: function () { finish("fail"); },
+      state: function () { return { cur: cur, moves: world.moves, status: world.status, ghost: ghost && ghost.n }; }
+    };
+  }
   setTimeout(fit, 60);
 })();
