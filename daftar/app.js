@@ -72,6 +72,23 @@
     return d;
   }
 
+  // «هيحصل إيه» بلغة بسيطة قبل ما يتسجل
+  function previewText(p) {
+    try {
+      var before = S.entries;
+      var e = D.makeEntry(p.lines, p.text || '', p.date || today(), { kind: p.kind, raw: p.text });
+      var after = before.concat([e]);
+      var t1 = D.accountTotals(before), t2 = D.accountTotals(after), out = [];
+      D.ACCOUNTS.forEach(function (a) {
+        var d = D.round2(D.signedBal(t2, a.role) - D.signedBal(t1, a.role));
+        if (!d) return;
+        var up = (a.normal === 'debit') ? d > 0 : d < 0;
+        out.push(a.name + (up ? ' هيزيد ' : ' هيقل ') + D.money(Math.abs(d)));
+      });
+      return out.join('، ');
+    } catch (err) { return ''; }
+  }
+
   function renderCard(m, i) {
     var p = m.proposal || {};
     var valid = (p.lines || []).some(function (l) { return (l.debit || 0) > 0 || (l.credit || 0) > 0; });
@@ -90,6 +107,15 @@
       lines.appendChild(row);
     });
     c.appendChild(lines);
+    if (m.status === 'pending') {
+      var prev = previewText(p);
+      if (prev) {
+        var pw = el('div', 'will');
+        pw.appendChild(el('span', 'will-k', 'هيحصل إيه: '));
+        pw.appendChild(document.createTextNode(prev));
+        c.appendChild(pw);
+      }
+    }
     if (p.calc) {
       var note = el('div', 'calc');
       note.textContent = 'الصافي ' + D.money(p.calc.net) +
@@ -159,6 +185,13 @@
       m.text = 'الفلوس دي من مين؟ اكتب الاسم، أو لو دي مبيعات كاش اختار من تحت.';
       m.options = [{ label: 'دي مبيعات كاش', answer: { kind: 'sale', method: 'cash' } }];
       S.awaiting = { field: 'party', partial: partial };
+    } else if (kind === 'add_account') {
+      m.text = 'الحساب «' + partial.name + '» لسه مش في الشجرة — أضيفه تحت ' + (TYPE_LABEL[partial.type] || 'المصروفات') + '؟';
+      m.options = [{ label: 'تمام، ضيفه', answer: { addAccount: true } },
+                   { label: 'لأ', answer: { addAccount: false } }];
+    } else if (kind === 'party_ask') {
+      m.text = 'البيعة دي على حساب مين؟ اكتب الاسم.';
+      S.awaiting = { field: 'party', partial: partial };
     } else if (kind === 'party_clean') {
       m.text = 'اسم العميل/المورد إيه بالظبط؟';
       S.awaiting = { field: 'party', partial: partial };
@@ -222,6 +255,25 @@
   function answer(qmsg, ans) {
     if (!ans) return;
     S.awaiting = null;
+    if (qmsg.qkind === 'add_account') {
+      var pa = qmsg.partial || {};
+      if (ans.addAccount && pa.name) {
+        var added = D.addAccount(pa.name, pa.type || 'expense');
+        saveCustom();
+        if (added) {
+          push({ who: 'app', text: 'تمام، ضفت «' + added.name + '» تحت ' + (TYPE_LABEL[added.type] || 'المصروفات') + '.' });
+          D.understand(pa.clause || '').then(function (res) {
+            (res.items || []).forEach(function (it) {
+              if (it.type === 'proposal') present(it.proposal);
+              else if (it.type === 'question') ask(it.kind, it.partial);
+            });
+          });
+          return;
+        }
+      }
+      push({ who: 'app', text: 'تمام، هسجله على «مصروفات أخرى» بدل منه.' });
+      return;
+    }
     present(D.resolveAnswer(qmsg.partial, ans));
   }
 
@@ -303,6 +355,12 @@
       var old = S.entries.filter(function (x) { return x.kind === 'stock'; });
       if (old.length) { S.entries = S.entries.filter(function (x) { return x.kind !== 'stock'; }); note = ' (الجرد القديم اتشال)'; }
       before = S.entries.slice();
+    }
+    var check = D.validateEntry(p.lines, { reversing: p.kind === 'return' });
+    if (!check.ok) {
+      push({ who: 'app', text: 'خليني أظبط القيد ده الأول، محتاج أعرف أكتر.' });
+      ask('what', p);
+      return;
     }
     var e = D.makeEntry(p.lines, p.text || '', p.date || today(), { kind: p.kind, raw: p.text });
     S.entries.push(e);
@@ -703,7 +761,7 @@
     // لو السؤال رجع من غير تفاصيل، نكمّله من المحلل المحلي
     var local = null;
     items.forEach(function (it) {
-      if (it && it.type === 'question' && (!it.partial || !it.partial.kind)) {
+      if (it && it.type === 'question' && it.kind !== 'add_account' && (!it.partial || !it.partial.kind)) {
         if (!local) local = D.understandLocal(text).items;
         var match = null;
         local.forEach(function (li) {
@@ -780,7 +838,18 @@
       j.items.forEach(function (it) {
         if (!it || !it.type) return;
         if (it.type === 'proposal') {
-          var p = mapProposal(it.proposal || it);
+          var raw = it.proposal || it;
+          var unknown = null;
+          (raw.lines || []).forEach(function (l) {
+            if (unknown) return;
+            var nm = l.account || l.name || l.account_name;
+            if (nm && !lineFromSpec(nm)) unknown = String(nm).split('·')[0].trim();
+          });
+          if (unknown) {
+            items.push({ type: 'question', kind: 'add_account', partial: { name: unknown, type: guessType(unknown), clause: clause } });
+            return;
+          }
+          var p = mapProposal(raw);
           if (p) {
             p = refine(p, clause);
             if (p.missing) items.push({ type: 'question', kind: p.missing, partial: p });
@@ -820,6 +889,31 @@
       return { engine: 'model', items: mergeLocalPartial(items, text) };
     });
   }
+
+  /* ---------- حسابات مضافة من الاستخدام ---------- */
+  var ACC_KEY = 'daftar.accounts';
+  function loadCustom() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(ACC_KEY) || '[]');
+      arr.forEach(function (x) { D.addAccount(x.name, x.type, x.code); });
+    } catch (e) {}
+  }
+  function saveCustom() {
+    try {
+      var mine = D.ACCOUNTS.filter(function (a) { return a.custom; })
+        .map(function (a) { return { name: a.name, type: a.type, code: a.code }; });
+      localStorage.setItem(ACC_KEY, JSON.stringify(mine));
+    } catch (e) {}
+  }
+  function guessType(name) {
+    if (/مورد|دائن/.test(name)) return 'liability';
+    if (/عميل|مدين/.test(name)) return 'asset';
+    if (/قرض/.test(name)) return 'liability';
+    if (/راس المال|رأس المال/.test(name)) return 'equity';
+    if (/ايراد|إيراد|مبيعات/.test(name)) return 'revenue';
+    return 'expense';
+  }
+  var TYPE_LABEL = { asset: 'الأصول', liability: 'الالتزامات', equity: 'حقوق الملكية', revenue: 'الإيرادات', expense: 'المصروفات' };
 
   /* ---------- إعدادات الضريبة ---------- */
   var VAT_KEY = 'daftar.vat';
@@ -868,6 +962,7 @@
     $('f-save').onclick = saveSheet;
     $('f-cancel').onclick = closeSheet;
     loadVat();
+    loadCustom();
     $('gear').onclick = openVat;
     $('s-save').onclick = saveVat;
     $('s-cancel').onclick = function () { $('set-wrap').classList.remove('on'); };

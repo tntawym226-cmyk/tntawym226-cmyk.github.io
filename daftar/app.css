@@ -69,6 +69,8 @@ input,select{font-family:inherit; font-size:16px;}
 .jl.dr .amt{color:var(--ink);}
 .jl.cr .amt{color:var(--ink-soft);}
 .card .acts{display:flex; gap:8px; padding:0 13px 13px;}
+.card .will{padding:0 13px 10px; font-size:13.5px; color:var(--accent-ink); background:var(--wash); margin:0 0 8px; border-top:1px solid var(--accent-line); border-bottom:1px solid var(--accent-line); padding-top:8px;}
+.card .will-k{font-weight:700;}
 .card .calc{padding:0 13px 10px; font-size:12.5px; color:var(--muted);}
 .gear{border:1px solid var(--line); background:#fff; border-radius:10px; width:34px; height:34px; display:grid; place-items:center; color:var(--ink-soft); font-size:15px;}
 .btn{border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:11px; padding:9px 14px; font-weight:600; font-size:14.5px;}

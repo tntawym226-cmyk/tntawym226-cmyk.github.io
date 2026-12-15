@@ -7,33 +7,86 @@
 
   /* ---------- 1) شجرة الحسابات ---------- */
   // type: asset | liability | equity | revenue | expense
+  // normal: اتجاه الزيادة الطبيعي للحساب (debit = مدين، credit = دائن)
   var ACCOUNTS = [
-    { code: '1000', name: 'كاش',            type: 'asset',     role: 'cash' },
-    { code: '1010', name: 'بنك',            type: 'asset',     role: 'bank' },
-    { code: '1100', name: 'عملاء',          type: 'asset',     role: 'receivable' },
-    { code: '1200', name: 'بضاعة',          type: 'asset',     role: 'inventory' },
-    { code: '1300', name: 'أصول (معدات)',   type: 'asset',     role: 'fixed' },
-    { code: '2000', name: 'موردين',         type: 'liability', role: 'payable' },
-    { code: '2100', name: 'قروض',           type: 'liability', role: 'loan' },
-    { code: '2200', name: 'ضريبة القيمة المضافة', type: 'liability', role: 'vat' },
-    { code: '3000', name: 'رأس المال',      type: 'equity',    role: 'capital' },
-    { code: '3100', name: 'مسحوبات',        type: 'equity',    role: 'drawings' },
-    { code: '4000', name: 'مبيعات',         type: 'revenue',   role: 'revenue' },
-    { code: '4010', name: 'خصم مبيعات',     type: 'revenue',   role: 'discount' },
-    { code: '5000', name: 'مشتريات بضاعة',  type: 'expense',   role: 'purchases' },
-    { code: '5100', name: 'إيجار',          type: 'expense',   role: 'exp_rent' },
-    { code: '5110', name: 'كهرباء ومياه',   type: 'expense',   role: 'exp_utilities' },
-    { code: '5120', name: 'مرتبات',         type: 'expense',   role: 'exp_salaries' },
-    { code: '5130', name: 'بنزين',          type: 'expense',   role: 'exp_fuel' },
-    { code: '5140', name: 'نقل وشحن',       type: 'expense',   role: 'exp_transport' },
-    { code: '5150', name: 'صيانة وإصلاحات', type: 'expense',   role: 'exp_maint' },
-    { code: '5160', name: 'مصاريف متنوعة',  type: 'expense',   role: 'exp_other' },
-    { code: '5170', name: 'فوائد وبنك',      type: 'expense',   role: 'exp_bank' },
-    { code: '5180', name: 'ضرايب ورسوم',    type: 'expense',   role: 'exp_tax' }
+    // الأصول
+    { code: '1000', name: 'كاش',                  type: 'asset',     normal: 'debit',  role: 'cash' },
+    { code: '1010', name: 'بنك',                  type: 'asset',     normal: 'debit',  role: 'bank' },
+    { code: '1020', name: 'عهد موظفين',           type: 'asset',     normal: 'debit',  role: 'custody' },
+    { code: '1030', name: 'سلف موظفين',           type: 'asset',     normal: 'debit',  role: 'emp_loan' },
+    { code: '1100', name: 'عملاء',                type: 'asset',     normal: 'debit',  role: 'receivable' },
+    { code: '1110', name: 'مخزون',                type: 'asset',     normal: 'debit',  role: 'inventory' },
+    { code: '1120', name: 'مصروفات مدفوعة مقدماً', type: 'asset',    normal: 'debit',  role: 'prepaid' },
+    { code: '1200', name: 'أصول ثابتة',           type: 'asset',     normal: 'debit',  role: 'fixed' },
+    { code: '1210', name: 'مجمع إهلاك',           type: 'asset',     normal: 'credit', role: 'acc_dep' },
+    // الالتزامات
+    { code: '2000', name: 'موردين',               type: 'liability', normal: 'credit', role: 'payable' },
+    { code: '2010', name: 'دائنون متنوعون',       type: 'liability', normal: 'credit', role: 'other_payable' },
+    { code: '2100', name: 'قروض',                 type: 'liability', normal: 'credit', role: 'loan' },
+    { code: '2200', name: 'ضريبة قيمة مضافة مبيعات', type: 'liability', normal: 'credit', role: 'vat' },
+    { code: '2210', name: 'ضريبة قيمة مضافة مشتريات', type: 'liability', normal: 'debit', role: 'vat_in' },
+    { code: '2220', name: 'مرتبات مستحقة',        type: 'liability', normal: 'credit', role: 'sal_accrued' },
+    { code: '2230', name: 'تأمينات مستحقة',       type: 'liability', normal: 'credit', role: 'ins_accrued' },
+    // حقوق الملكية
+    { code: '3000', name: 'رأس المال',            type: 'equity',    normal: 'credit', role: 'capital' },
+    { code: '3010', name: 'مسحوبات المالك',       type: 'equity',    normal: 'debit',  role: 'drawings' },
+    { code: '3020', name: 'أرباح محتجزة',         type: 'equity',    normal: 'credit', role: 'retained' },
+    { code: '3030', name: 'أرصدة افتتاحية',       type: 'equity',    normal: 'credit', role: 'opening' },
+    // الإيرادات
+    { code: '4000', name: 'مبيعات',               type: 'revenue',   normal: 'credit', role: 'revenue' },
+    { code: '4010', name: 'مردودات مبيعات',       type: 'revenue',   normal: 'debit',  role: 'sales_return' },
+    { code: '4020', name: 'خصم مسموح به',         type: 'revenue',   normal: 'debit',  role: 'discount' },
+    { code: '4030', name: 'إيرادات أخرى',         type: 'revenue',   normal: 'credit', role: 'other_income' },
+    // التكاليف والمصروفات
+    { code: '5000', name: 'تكلفة مبيعات',         type: 'expense',   normal: 'debit',  role: 'cogs' },
+    { code: '5010', name: 'مشتريات',              type: 'expense',   normal: 'debit',  role: 'purchases' },
+    { code: '5020', name: 'مردودات مشتريات',      type: 'expense',   normal: 'credit', role: 'purch_return' },
+    { code: '5030', name: 'خصم مكتسب',            type: 'expense',   normal: 'credit', role: 'disc_received' },
+    { code: '5100', name: 'إيجار',                type: 'expense',   normal: 'debit',  role: 'exp_rent' },
+    { code: '5110', name: 'كهرباء ومياه',         type: 'expense',   normal: 'debit',  role: 'exp_utilities' },
+    { code: '5120', name: 'مرتبات',               type: 'expense',   normal: 'debit',  role: 'exp_salaries' },
+    { code: '5130', name: 'تأمينات',              type: 'expense',   normal: 'debit',  role: 'exp_insurance' },
+    { code: '5140', name: 'بنزين',                type: 'expense',   normal: 'debit',  role: 'exp_fuel' },
+    { code: '5150', name: 'نقل وشحن',             type: 'expense',   normal: 'debit',  role: 'exp_transport' },
+    { code: '5160', name: 'صيانة وإصلاحات',       type: 'expense',   normal: 'debit',  role: 'exp_maint' },
+    { code: '5170', name: 'إعلانات',              type: 'expense',   normal: 'debit',  role: 'exp_ads' },
+    { code: '5180', name: 'إنترنت وتليفون',       type: 'expense',   normal: 'debit',  role: 'exp_phone' },
+    { code: '5190', name: 'أدوات مكتبية',         type: 'expense',   normal: 'debit',  role: 'exp_office' },
+    { code: '5200', name: 'ضيافة',                type: 'expense',   normal: 'debit',  role: 'exp_hospitality' },
+    { code: '5210', name: 'مصروفات بنكية',        type: 'expense',   normal: 'debit',  role: 'exp_bank' },
+    { code: '5220', name: 'إهلاك',                type: 'expense',   normal: 'debit',  role: 'exp_dep' },
+    { code: '5230', name: 'نظافة',                type: 'expense',   normal: 'debit',  role: 'exp_clean' },
+    { code: '5240', name: 'حراسة',                type: 'expense',   normal: 'debit',  role: 'exp_guard' },
+    { code: '5250', name: 'بوفيه',                type: 'expense',   normal: 'debit',  role: 'exp_buffet' },
+    { code: '5260', name: 'عمولات',               type: 'expense',   normal: 'debit',  role: 'exp_commission' },
+    { code: '5270', name: 'ضرايب ورسوم',          type: 'expense',   normal: 'debit',  role: 'exp_tax' },
+    { code: '5290', name: 'مصروفات أخرى',         type: 'expense',   normal: 'debit',  role: 'exp_other' }
   ];
-  var BY_ROLE = {}, BY_CODE = {};
-  ACCOUNTS.forEach(function (a) { BY_ROLE[a.role] = a; BY_CODE[a.code] = a; });
+  var BY_ROLE = {}, BY_CODE = {}, BY_NAME = {};
+  function indexAccounts() {
+    BY_ROLE = {}; BY_CODE = {}; BY_NAME = {};
+    ACCOUNTS.forEach(function (a) {
+      BY_ROLE[a.role] = a; BY_CODE[a.code] = a; BY_NAME[norm(a.name)] = a;
+    });
+  }
   function acc(role) { return BY_ROLE[role]; }
+  indexAccounts();
+
+  // إضافة حساب جديد وقت الاستخدام (بيتخزن في المتصفح)
+  function addAccount(name, type, code) {
+    var clean = String(name || '').trim();
+    if (!clean) return null;
+    var existing = BY_NAME[norm(clean)];
+    if (existing) return existing;                       // مفيش تكرار بالاسم
+    var t = ['asset', 'liability', 'equity', 'revenue', 'expense'].indexOf(type) >= 0 ? type : 'expense';
+    var normal = (t === 'asset' || t === 'expense') ? 'debit' : 'credit';
+    var role = 'custom_' + norm(clean).replace(/\s+/g, '_');
+    var c = code || ('9' + String(1000 + ACCOUNTS.length));
+    var a = { code: c, name: clean, type: t, normal: normal, role: role, custom: true };
+    ACCOUNTS.push(a);
+    indexAccounts();
+    return a;
+  }
 
   /* ---------- 2) تطبيع النص ---------- */
   var AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
@@ -336,6 +389,7 @@
 
     var rawParty = extractParty(clean, String(raw));
     var party = cleanParty(rawParty);
+    var partyBad = !!(rawParty && !party);        // اسم مليان كلام مش نضيف
     if (party && /^(الشركه|المحل|المخزن|البيت|الدرج|الحساب|البنك|الكاش)$/.test(party)) party = null;
     var cat = expRole(clean);
 
@@ -345,7 +399,7 @@
     else if (hasAny(clean, KW.transfer) && (clean.indexOf('بنك') >= 0 || clean.indexOf('البنك') >= 0)) kind = 'transfer';
     else if (hasAny(clean, KW.capital)) kind = 'capital';
     else if (hasAny(clean, KW.draw)) kind = 'draw';
-    else if (hasAny(clean, KW.collect) && (party || clean.indexOf('من') >= 0)) kind = 'collect';
+    else if (hasAny(clean, KW.collect)) kind = 'collect';
     else if (hasAny(clean, KW.purchase) && hasAny(clean, KW.sale)) {
       var ip = clean.indexOf(hasAny(clean, KW.purchase)), is2 = clean.indexOf(hasAny(clean, KW.sale));
       kind = is2 < ip ? 'sale' : 'purchase';
@@ -377,13 +431,14 @@
     if (!amt && kind !== 'unknown') res.missing = 'amount';
     if (kind === 'unknown') res.missing = amt ? 'what' : 'what';
 
-    // أسئلة محددة
-    if (kind === 'purchase' || kind === 'sale') {
+    // أسئلة محددة: المبلغ الأول، وبعده طريقة الدفع
+    if (!amt && kind !== 'unknown') res.missing = 'amount';
+    if (!res.missing && (kind === 'purchase' || kind === 'sale')) {
       if (!method && !party) res.missing = 'method';
     }
-    if (kind === 'expense' && !cat) res.missing = 'category';
-    if (kind === 'collect' && !party) res.missing = 'party_collect';
-    if (rawParty && !party) res.missing = 'party_clean';          // اسم مليان كلام مش نضيف
+    if (!res.missing && kind === 'expense' && !cat) res.missing = 'category';
+    if (!res.missing && kind === 'collect' && !party) res.missing = 'party_collect';
+    if (partyBad) res.missing = 'party_clean';
     if (res.missing === 'disc_base' && !amt) res.missing = 'amount';
 
     res.lines = res.missing ? [] : buildLines(res);
@@ -544,6 +599,30 @@
     return e;
   }
 
+
+  /* ---------- التحقق من القيد قبل الترحيل ---------- */
+  function validateEntry(lines, opts) {
+    var errs = [];
+    if (!lines || !lines.length) return { ok: false, errors: ['قيد فاضي'] };
+    var dr = 0, cr = 0;
+    lines.forEach(function (l) {
+      var a = BY_ROLE[l.role];
+      if (!a) { errs.push('حساب مش موجود: ' + l.role); return; }
+      var d = round2(l.debit || 0), c = round2(l.credit || 0);
+      if (d <= 0 && c <= 0) { errs.push('سطر مبلغه صفر: ' + a.name); return; }
+      if (d > 0 && c > 0) { errs.push('سطر فيه مدين ودائن مع بعض: ' + a.name); return; }
+      // الإيرادات والمصروفات: الاتجاه لازم يطابق طبيعتها إلا لو قيد عكسي معلن
+      var reversing = opts && opts.reversing;
+      if (!reversing && (a.type === 'revenue' || a.type === 'expense')) {
+        if (d > 0 && a.normal === 'credit' && a.type === 'revenue') errs.push('مدين على حساب إيراد: ' + a.name);
+        if (c > 0 && a.normal === 'debit' && a.type === 'expense') errs.push('دائن على حساب مصروف: ' + a.name);
+      }
+      dr = round2(dr + d); cr = round2(cr + c);
+    });
+    if (round2(dr - cr) !== 0) errs.push('القيد مش متوازن: ' + dr + ' ≠ ' + cr);
+    return { ok: errs.length === 0, errors: errs };
+  }
+
   function accountTotals(entries) {
     var t = {};
     ACCOUNTS.forEach(function (a) { t[a.code] = { dr: 0, cr: 0 }; });
@@ -559,8 +638,13 @@
   function bal(t, role) {
     var a = BY_ROLE[role]; if (!a) return 0;
     var row = t[a.code] || { dr: 0, cr: 0 };
-    var isDebitNormal = (a.type === 'asset' || a.type === 'expense' || a.role === 'drawings');
-    return isDebitNormal ? round2(row.dr - row.cr) : round2(row.cr - row.dr);
+    return a.normal === 'debit' ? round2(row.dr - row.cr) : round2(row.cr - row.dr);
+  }
+  // رصيد الحساب زي ما بيظهر في الميزان (مدين أو دائن)
+  function signedBal(t, role) {
+    var a = BY_ROLE[role]; if (!a) return 0;
+    var row = t[a.code] || { dr: 0, cr: 0 };
+    return round2(row.dr - row.cr);
   }
 
   function trialBalance(entries) {
@@ -583,8 +667,10 @@
       if (a.type !== 'revenue' && a.type !== 'expense') return;
       var v = bal(t, a.role);
       if (!v) return;
-      if (a.type === 'revenue') { rev.push({ name: a.name, amount: v }); totalRev = round2(totalRev + v); }
-      else { exp.push({ name: a.name, amount: v }); totalExp = round2(totalExp + v); }
+      var typeSide2 = (a.type === 'revenue') ? 'credit' : 'debit';
+      var sign = (a.normal === typeSide2) ? 1 : -1;
+      if (a.type === 'revenue') { rev.push({ name: a.name, amount: round2(sign * v) }); totalRev = round2(totalRev + sign * v); }
+      else { exp.push({ name: a.name, amount: round2(sign * v) }); totalExp = round2(totalExp + sign * v); }
     });
     return { revenue: rev, expenses: exp, totalRevenue: totalRev, totalExpenses: totalExp, net: round2(totalRev - totalExp) };
   }
@@ -593,11 +679,12 @@
     var t = accountTotals(entries);
     var assets = [], liabs = [], equity = [], totalAssets = 0, totalLiabs = 0, totalEquity = 0;
     ACCOUNTS.forEach(function (a) {
-      if (a.type === 'asset') { var v = bal(t, a.role); if (v) { assets.push({ name: a.name, amount: v }); totalAssets = round2(totalAssets + v); } }
-      if (a.type === 'liability') { var v2 = bal(t, a.role); if (v2) { liabs.push({ name: a.name, amount: v2 }); totalLiabs = round2(totalLiabs + v2); } }
+      var typeSide = (a.type === 'asset' || a.type === 'expense') ? 'debit' : 'credit';
+      var sgn = (a.normal === typeSide) ? 1 : -1;   // الحسابات العكسية بتقلل
+      if (a.type === 'asset') { var v = round2(sgn * bal(t, a.role)); if (v) { assets.push({ name: a.name, amount: v }); totalAssets = round2(totalAssets + v); } }
+      if (a.type === 'liability') { var v2 = round2(sgn * bal(t, a.role)); if (v2) { liabs.push({ name: a.name, amount: v2 }); totalLiabs = round2(totalLiabs + v2); } }
       if (a.type === 'equity') {
-        var v3 = bal(t, a.role);
-        if (a.role === 'drawings') v3 = -v3;   // المسحوبات بتقل حقوق الملكية
+        var v3 = round2(sgn * bal(t, a.role));
         if (v3) { equity.push({ name: a.name, amount: v3 }); totalEquity = round2(totalEquity + v3); }
       }
     });
@@ -739,6 +826,7 @@
     if (p.kind === 'purchase' || p.kind === 'sale') { if (!p.method && !p.party) p.missing = 'method'; }
     if (p.kind === 'expense' && !p.cat) p.missing = 'category';
     if (p.kind === 'collect' && !p.party) p.missing = 'party_collect';
+    if ((p.kind === 'sale' || p.kind === 'purchase') && p.method === 'credit' && !p.party) p.missing = 'party_ask';
     if (!p.missing && p.disc && p.disc.pct && !p.discBase) p.discBase = 'before';
     p.lines = p.missing ? [] : buildLines(p);
     p.confidence = p.missing ? 0 : 0.95;
@@ -754,7 +842,7 @@
     understand: understand, understandLocal: understandLocal, resolveAnswer: resolveAnswer,
     setRemoteEngine: setRemoteEngine, extractDate: extractDate, extractParty: extractParty,
     findDiscount: findDiscount, findVat: findVat, setVatRate: setVatRate, getVatRate: getVatRate,
-    cleanParty: cleanParty
+    cleanParty: cleanParty, addAccount: addAccount, validateEntry: validateEntry, signedBal: signedBal
   };
   root.DAFTAR = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
