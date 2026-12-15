@@ -1570,12 +1570,12 @@
         box.appendChild(backRow);
       } else if (!left) {
         var d0 = document.createElement('div');
-        d0.className = 'subs-row';
+        d0.className = 'subs-row subs-wide';
         d0.innerHTML = '<span>' + FB.t('subsUsed') + '</span>';
         box.appendChild(d0);
       } else if (!list.length) {
         var d1 = document.createElement('div');
-        d1.className = 'subs-row';
+        d1.className = 'subs-row subs-wide';
         d1.innerHTML = '<span>' + FB.t('subsNone') + '</span>';
         box.appendChild(d1);
       } else {
@@ -1605,7 +1605,7 @@
             row.className = 'subs-row';
             var pc = Math.round((b.stamina || 1) * 100);
             row.innerHTML = '<span><b>' + ptitle(b) + '</b>' +
-              '<small>' + roleWord(b.role) + ' \u00b7 ' + FB.t('subsFresh') + ' ' + FB.dig(pc) + '%</small></span>';
+              '<small>' + (hasName(b) ? roleWord(b.role) + ' \u00b7 ' : '') + FB.t('subsFresh') + ' ' + FB.dig(pc) + '%</small></span>';
             var bt = document.createElement('button');
             bt.type = 'button'; bt.className = 'btn-solid'; bt.textContent = FB.t('subsDo');
             bt.addEventListener('click', function () {
