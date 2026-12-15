@@ -929,6 +929,7 @@ button.mkt-row:active { transform: scale(.995); }
   .pause-card--subs .subs-row small { font-size: .64rem; }
   .pause-card--subs .subs-row.subs-head, .pause-card--subs .subs-row.subs-wide { grid-column: 1 / -1; }
   .pause-card--subs .subs-row.subs-head { padding: 1px 6px; background: transparent; border-color: transparent; }
-  .pause-card--subs .subs-row .btn-solid { padding: 4px 10px; font-size: .72rem; }
+  /* the word on the button was being clipped to its last two letters: it never shrinks */
+  .pause-card--subs .subs-row .btn-solid { padding: 4px 9px; font-size: .72rem; flex: 0 0 auto; min-width: max-content; white-space: nowrap; }
   .pause-card--subs #btnSubsClose { padding: 5px; }
 }
