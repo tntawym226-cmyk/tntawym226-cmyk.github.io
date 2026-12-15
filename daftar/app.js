@@ -473,8 +473,8 @@
         note: 'مفيش حركة للطرف ده في الفترة دي.' };
       return { title: 'كشف حساب «' + arg + '»', period: per.label, cols: ['التاريخ', 'البيان', 'مدين', 'دائن', 'الرصيد'],
         rows: r.rows.map(function (x) { return [fmtDate(x.date), x.memo, money2(x.debit), money2(x.credit), money2(x.balance)]; }),
-        totals: ['الإجمالي', '', money2(r.rows.reduce(function (a, x) { return a + x.debit; }, 0)), money2(r.rows.reduce(function (a, x) { return a + x.credit; }, 0)), money2(r.closing)],
-        note: r.closing >= 0 ? 'الباقي عليه ' + money2(r.closing) : 'ليه ' + money2(-r.closing) };
+        totals: ['الإجمالي', '', money2(r.rows.reduce(function (a, x) { return a + x.debit; }, 0)), money2(r.rows.reduce(function (a, x) { return a + x.credit; }, 0)), money2(Math.abs(r.closing))],
+        note: r.closing >= 0 ? ('مطلوب منه ' + money2(r.closing)) : ('مستحق له ' + money2(-r.closing)) };
     }
     if (kind === 'aging_cust' || kind === 'aging_supp') {
       var ag = D.aging(E, kind === 'aging_supp' ? 'payable' : 'receivable');
@@ -573,23 +573,34 @@
       return c;
     }
     var max = 20, shown = rep.rows.slice(0, max);
+    // عمود رقمي = كل خلاياه أرقام؛ غير كده نص بيلف
+    var isNum = rep.cols.map(function (_, ci) {
+      var any = false;
+      rep.rows.forEach(function (r) {
+        var v = String(r[ci] == null ? '' : r[ci]).trim();
+        if (!v) return;
+        if (/^[(\-]?[\d,]+(\.\d+)?\)?$/.test(v)) any = true;
+        else any = false;
+      });
+      return any;
+    });
     var wrap = el('div', 'rep-wrap');
     var table = el('table', 'rep');
     var thead = el('thead');
     var trh = el('tr');
-    rep.cols.forEach(function (cname) { trh.appendChild(el('th', '', cname)); });
+    rep.cols.forEach(function (cname, ci) { trh.appendChild(el('th', isNum[ci] ? 'num' : 'txt', cname)); });
     thead.appendChild(trh); table.appendChild(thead);
     var tbody = el('tbody');
     shown.forEach(function (r) {
       var tr = el('tr');
-      r.forEach(function (cell, i) { tr.appendChild(el('td', i === 0 ? 'first' : '', cell)); });
+      r.forEach(function (cell, i) { tr.appendChild(el('td', isNum[i] ? 'num' : 'txt', cell)); });
       tbody.appendChild(tr);
     });
     table.appendChild(tbody);
     if (rep.totals) {
       var tfoot = el('tfoot');
       var trf = el('tr');
-      rep.totals.forEach(function (cell) { trf.appendChild(el('td', '', cell)); });
+      rep.totals.forEach(function (cell, i) { trf.appendChild(el('td', isNum[i] ? 'num' : 'txt', cell)); });
       tfoot.appendChild(trf); table.appendChild(tfoot);
     }
     wrap.appendChild(table);
