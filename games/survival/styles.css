@@ -300,7 +300,8 @@ body.is-muted #soundBtn { color: var(--muted); }
 .ov-score { display: flex; align-items: baseline; justify-content: center; gap: 7px; margin: 4px 0 2px; }
 .ov-score b {
   font-family: var(--head);
-  font-size: 42px; font-weight: 700; font-variant-numeric: tabular-nums;
+  font-size: 46px;
+  letter-spacing: .02em; font-weight: 700; font-variant-numeric: tabular-nums;
   color: var(--lime);
   line-height: 1.1;
 }

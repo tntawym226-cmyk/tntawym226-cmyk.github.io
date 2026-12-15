@@ -639,7 +639,7 @@
     var record = score > best;
     if (record) { best = score; try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) {} }
     var html =
-      '<div class="ov-kicker">' + (won ? TXT.won : TXT.over) + "</div>" +
+      '<h2 class="ov-title ov-title--sm">' + (won ? TXT.won : TXT.over) + "</h2>" +
       '<div class="ov-score"><b>' + num(score) + "</b><span>" + TXT.score + "</span></div>" +
       (record ? '<div class="ov-record">' + TXT.record + "</div>" : "") +
       '<div class="ov-stats">' +
