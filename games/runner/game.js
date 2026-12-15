@@ -931,7 +931,21 @@
     map: function () { toMap(); },
     unlockAll: function () { save.unlocked = LEVELS.length; writeSave(); buildMap(); },
     setAuto: function (v) { run.auto = !!v; },
-    tick: function (n) { for (var i = 0; i < (n || 1); i++) step(1 / 60); }
+    tick: function (n) { for (var i = 0; i < (n || 1); i++) step(1 / 60); },
+    sim: function (acts) {
+      var snap = JSON.parse(JSON.stringify(p));
+      var s0 = run.state, t0 = run.t, f0 = run.flow, j0 = run.flowJump, d0 = run.deaths;
+      var died = 0;
+      for (var i = 0; i < acts.length; i++) {
+        input.jumpQueued = !!acts[i][0];
+        input.slide = !!acts[i][1];
+        step(1 / 60);
+        if (p.dead) { died = 1; break; }
+      }
+      p = snap; run.state = s0; run.t = t0; run.flow = f0; run.flowJump = j0; run.deaths = d0;
+      input.jumpQueued = false; input.slide = false;
+      return died;
+    }
   };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
