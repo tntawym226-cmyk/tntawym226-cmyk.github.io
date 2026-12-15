@@ -247,7 +247,19 @@ window.FarmUI = (function () {
     var s = state(), box = $("pens");
     $("animalsCount").textContent = N(s.animals.length) + " / " + N(D.TUNE.maxAnimals);
     if (!s.animals.length) {
-      box.innerHTML = '<div class="empty-state" style="grid-column:1/-1">' + T("noAnimals") + "</div>" +
+      /* a new player learns what an animal gives before he owns one */
+      var cat = D.ANIMALS.map(function (a) {
+        return '<div class="srow' + (a.lvl > s.level ? " is-locked" : "") + '">' +
+          '<span class="srow-ic">' + A.animalArt(a.id, "") + "</span>" +
+          '<span class="srow-txt"><span class="srow-n">' + (F.lang() === "en" ? a.en : a.ar) + "</span>" +
+          '<span class="srow-d">' + D.itemName(a.item, F.lang()) + " · " + N(D.itemBase(a.item)) + " " + T("coins") + " · " + T("every") + " " + F.fmt(a.cycle * F.MIN) + "</span></span>" +
+          (a.lvl > s.level
+            ? '<span class="srow-lock">' + A.icon("lock") + N(a.lvl) + "</span>"
+            : '<span class="srow-lock"><span class="coin-dot"></span>' + N(a.cost) + "</span>") +
+          "</div>";
+      }).join("");
+      box.innerHTML = '<div class="shop-grid" style="grid-column:1/-1">' + cat + "</div>" +
+        '<p class="view-note" style="grid-column:1/-1">' + T("noAnimals") + "</p>" +
         '<button class="pen pen-add" type="button" data-go-shop="1" style="grid-column:1/-1">' + A.icon("plus") + "<span>" + T("addAnimal") + "</span></button>";
       return;
     }
