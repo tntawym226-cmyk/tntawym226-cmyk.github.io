@@ -422,6 +422,7 @@
     if (!S.awaiting && /(^|\s)(صدر|صدروا|تصدير|اصدر)(\s|$)/.test(nt) ||
         !S.awaiting && /(احفظ نسخه|نزل نسخه|نسخه احتياطيه|باك اب|نسخه من الكتب|خد نسخه)/.test(nt)) { exportBooks(); return; }
     if (!S.awaiting && /(استورد|استيراد|ارفع نسخه|حمل نسخه|افتح نسخه|رجّع نسخه|رجع نسخه)/.test(nt)) { pickImport(); return; }
+    if (!S.awaiting && /^(?:ده|دا|دي|دى)?\s*اصل$/.test(nt)) { markAsAsset(); return; }
     if (!S.awaiting && /(اهلاك|إهلاك|الاهلاك)/.test(nt) && /(الشهر|شهر|سنه|السنه)/.test(nt)) {
       var dk = /(الشهر اللي فات|الشهر السابق|شهر فات)/.test(nt)
         ? monthKey(new Date(new Date().getFullYear(), new Date().getMonth(), 0))
@@ -2193,6 +2194,38 @@
       note: neg.length ? ('في ' + neg.length + ' صنف كميته سالبة، راجع الجرد.') : '' };
   }
 
+
+  /* ---------- تصحيح سريع: «ده أصل» ---------- */
+  function lastPurchaseEntry() {
+    var out = null;
+    S.entries.forEach(function (e) {
+      if (e.kind === 'purchase' && (e.lines || []).some(function (l) { return l.role === 'purchases'; })) out = e;
+    });
+    return out;
+  }
+
+  function markAsAsset() {
+    var e = lastPurchaseEntry();
+    if (!e) {
+      push({ who: 'app', text: 'مفيش شراء قريب أحوّله لأصل.',
+        sub: 'لو المشترى أصل، اكتبه من الأول: «اشتريت ماكينة بـ60000».' });
+      return;
+    }
+    var cost = 0;
+    e.lines.forEach(function (l) {
+      if (l.role === 'purchases') { cost = D.round2(cost + (l.debit || 0)); l.role = 'fixed'; }
+    });
+    e.asset = true;
+    logChange('edit', e);
+    save();
+    var nm = assetNameOf(e.memo || '') || 'الأصل';
+    var a = registerAsset(nm, cost, 0, 0, e.date);
+    S.awaiting = { field: 'assetLife', partial: { assetId: a.id, name: nm } };
+    renderLog(); renderSum(); renderNums();
+    push({ who: 'app', text: 'حولته لأصول ثابتة: ' + nm + ' بـ' + D.money(cost) + '.' });
+    push({ who: 'app', text: nm + ' عمرها كام سنة؟' });
+  }
+
   /* ---------- الأصول الثابتة والإهلاك ---------- */
   function assetsReady() { if (!Array.isArray(S.assets)) S.assets = []; return S.assets; }
 
@@ -2469,5 +2502,5 @@
   }
 
   document.addEventListener('DOMContentLoaded', init);
-  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled, askClose: askClose, reopenYear: reopenYear, askDepreciation: askDepreciation, runDepreciation: runDepreciation, assetsCard: assetsCard, itemsCard: itemsCard, trackStock: trackStock, answerAssetLife: answerAssetLife, askInvoice: askInvoice, exportPayload: exportPayload, readImport: readImport, exportBooks: exportBooks, periodOf: periodOf, buildReport: buildReport };
+  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled, askClose: askClose, reopenYear: reopenYear, askDepreciation: askDepreciation, runDepreciation: runDepreciation, assetsCard: assetsCard, itemsCard: itemsCard, markAsAsset: markAsAsset, trackStock: trackStock, answerAssetLife: answerAssetLife, askInvoice: askInvoice, exportPayload: exportPayload, readImport: readImport, exportBooks: exportBooks, periodOf: periodOf, buildReport: buildReport };
 })();

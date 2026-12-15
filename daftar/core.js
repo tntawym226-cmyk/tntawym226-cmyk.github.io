@@ -263,8 +263,37 @@
   var STOP_W = ['كاش', 'نقدي', 'جنيه', 'جنية', 'بـ', 'ب', 'في', 'علي', 'على', 'النهارده', 'النهارده', 'امبارح', 'امس', 'من', 'ل', 'و', 'مع', 'بسعر', 'بقيمه', 'بمبلغ', 'علي الحساب', 'اجل', 'دلوقتي', 'الشهر', 'ده'];
 
   var ASSET_W = ['مكنه', 'ماكينه', 'معدات', 'جهاز', 'اثاث', 'كمبيوتر', 'لابتوب', 'لاب توب', 'عربيه',
-    'موتوسيكل', 'تليفون', 'تلاجه', 'فرن', 'دولاب', 'رفوف', 'كاميرا', 'طابعه', 'كاشير', 'تكييف'];
-  function isAssetBuy(text) { return !!hasAny(text, ASSET_W); }
+    'موتوسيكل', 'تليفون', 'تلاجه', 'فرن', 'دولاب', 'رفوف', 'كاميرا', 'طابعه', 'كاشير', 'تكييف',
+    'تلفزيون', 'شاشه', 'مولد', 'سيرفر', 'راوتر', 'مكتب', 'كراسي', 'كرسي', 'كنبه', 'ميكروويف',
+    'مكواه', 'غلايه', 'ميزان', 'فريزر', 'ديب فريزر', 'دراجه', 'سكوتر', 'ماكينه تصوير', 'كمبروسر',
+    'فرن كهربا', 'سخان', 'مضخه', 'طلمبه', 'تليفزيون', 'شاشه عرض', 'مكنه تصوير', 'رف', 'سرير',
+    'انتيكه', 'فترينه', 'ثلاجه عرض', 'مكيف', 'مروحه', 'دفايه', 'منشار', 'حفار', 'تراكتور', 'توك توك'];
+
+  // مفتاح مطابقة واسع: تطبيع الحروف + شيل ال/و/ل/ب + توحيد ث/ت و ة/ه و ى/ي والهمزات
+  function assetKey(w) {
+    var x = norm(w || '');
+    x = x.replace(/ث/g, 'ت').replace(/ذ/g, 'د');
+    x = stripAffixes(x);
+    return x;
+  }
+  var ASSET_KEYS = null;
+  function assetKeys() {
+    if (!ASSET_KEYS) {
+      ASSET_KEYS = ASSET_W.map(function (w) { return w.split(' ').map(assetKey).join(' '); });
+    }
+    return ASSET_KEYS;
+  }
+  function isAssetBuy(text) {
+    var t = norm(text || '');
+    if (!t) return null;
+    var toks = t.split(' ').filter(Boolean).map(assetKey);
+    var joined = ' ' + toks.join(' ') + ' ';
+    var keys = assetKeys();
+    for (var i = 0; i < keys.length; i++) {
+      if (keys[i] && joined.indexOf(' ' + keys[i] + ' ') >= 0) return ASSET_W[i];
+    }
+    return null;
+  }
 
   function isReturnText(t) {
     if (/رجعلي|رجع لي|رجعوا لي|رد لي/.test(t)) return false;
