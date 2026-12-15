@@ -1887,7 +1887,7 @@
   function readImport(txt) {
     var data = null;
     try { data = JSON.parse(txt); } catch (e) { data = null; }
-    if (!data || !Array.isArray(data.entries)) {
+    if (!data || data.app !== 'daftar' || !Array.isArray(data.entries)) {
       push({ who: 'app', text: 'الملف ده مش نسخة من دفتر.' });
       return;
     }
