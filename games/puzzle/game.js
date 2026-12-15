@@ -150,7 +150,7 @@
       // أثر البلحة
       var b = world.body;
       trail.push({ x: b.x, y: b.y, t: ts });
-      if (trail.length > 26) trail.shift();
+      if (trail.length > 14) trail.shift();
       // أحداث صوت/جزيئات
       if (world.fx.length) {
         for (var i = 0; i < world.fx.length; i++) {
@@ -389,9 +389,9 @@
   function drawTrail() {
     if (!trail.length) return;
     for (var i = 0; i < trail.length; i++) {
-      var p = trail[i], a = (i / trail.length) * 0.22;
-      ctx.fillStyle = "rgba(248,214,162," + a + ")";
-      ctx.beginPath(); ctx.arc(p.x, p.y, R * 0.62 * (i / trail.length), 0, 6.283); ctx.fill();
+      var p = trail[i], f = i / trail.length;
+      ctx.fillStyle = "rgba(248,214,162," + (f * 0.11) + ")";
+      ctx.beginPath(); ctx.arc(p.x, p.y, R * 0.42 * f, 0, 6.283); ctx.fill();
     }
   }
 
