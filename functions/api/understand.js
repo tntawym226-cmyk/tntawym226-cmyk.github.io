@@ -130,6 +130,7 @@ export async function onRequestPost(context) {
     "\nتاريخ النهاردة: " + today + "\nالجملة: " + text + "\nارجع JSON بس.";
 
   let lastErr = "model_error";
+  const debug = [];
   for (const model of MODELS) {
     let out;
     try {
@@ -147,7 +148,11 @@ export async function onRequestPost(context) {
     }
     const raw = typeof out === "string" ? out : (out && (out.response || out.result)) || "";
     const parsed = firstJsonObject(raw);
-    if (!parsed) { lastErr = "model_output_not_json"; continue; }
+    if (!parsed) {
+      lastErr = "model_output_not_json";
+      debug.push({ model, keys: out && typeof out === "object" ? Object.keys(out) : typeof out, head: String(raw).slice(0, 400) });
+      continue;
+    }
 
     if (parsed.type === "question") {
       return json(200, {
@@ -171,7 +176,7 @@ export async function onRequestPost(context) {
     }
     lastErr = "model_output_unknown_type";
   }
-  return json(502, { error: lastErr });
+  return json(502, { error: lastErr, debug });
 }
 
 export async function onRequestGet() {
