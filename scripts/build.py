@@ -752,17 +752,25 @@ def page_url(rel):
 
 
 def canonical_pass():
-    """Point every page's canonical and og:url at the address it is served at.
+    """Point every self-reference at the address the page is served at.
 
     Cloudflare serves /tools-loan.html as a redirect to /tools-loan, so a
     canonical naming the .html form named a second address for the same page,
-    and nine tool pages still named the old GitHub Pages host. Both are
-    rewritten from SITE, so the sitemap, the canonical and og:url agree.
+    and nine tool pages still named the old GitHub Pages host in their
+    canonical, their three hreflang links and their JSON-LD url. All of them
+    are rewritten from SITE, so the sitemap, the canonical, the hreflang set,
+    og:url and the structured data agree. Links to the two apps that really
+    live on GitHub Pages (shebin-game and the ERP demo) are left alone.
     Idempotent: a page already correct is not touched.
     """
     import re as _re
     can = _re.compile(r'(<link rel="canonical" href=")([^"]*)(")')
     og = _re.compile(r'(<meta property="og:url" content=")([^"]*)(")')
+    alt = _re.compile(r'(<link rel="alternate" hreflang=")([a-z-]+)(" href=")([^"]*)(")')
+    share = _re.compile(r'(data-share-url=")([^"]*)(")')
+    ld_url = _re.compile(r'("url"\s*:\s*")([^"]*)(")')
+    # pictures that still name the old host: they are served from this one
+    asset_host = _re.compile(r'https://tntawym226-cmyk\.github\.io/(og|images)/')
     changed = []
     for dirpath, dirnames, filenames in os.walk(ROOT):
         dirnames[:] = [d for d in dirnames if d not in (".git", "node_modules", "tmp", "https:")]
@@ -776,6 +784,12 @@ def canonical_pass():
                 html = f.read()
             out = can.sub(lambda m: m.group(1) + want + m.group(3), html)
             out = og.sub(lambda m: m.group(1) + want + m.group(3), out)
+            out = share.sub(lambda m: m.group(1) + want + m.group(3), out)
+            out = alt.sub(lambda m: (m.group(1) + m.group(2) + m.group(3)
+                                     + (want + "?lang=en" if m.group(2).startswith("en") else want)
+                                     + m.group(5)), out)
+            out = ld_url.sub(lambda m: m.group(1) + want + m.group(3), out)
+            out = asset_host.sub(lambda m: SITE + "/" + m.group(1) + "/", out)
             if out != html:
                 with open(full, "w", encoding="utf-8") as f:
                     f.write(out)
