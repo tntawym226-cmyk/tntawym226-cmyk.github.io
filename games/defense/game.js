@@ -193,12 +193,28 @@
   }
 
   /* ---------------- art: the map ---------------- */
+  /* آخر نقطة في الطريق = مكان المعبد بالظبط، جوّه اللوحة — عشان كل الخرايط تخلص
+     بنهاية مستديرة نضيفة بدل ما الطريق يدخل في حرف الإطار ويبان مقصوص. */
+  function exitCell() {
+    var way = DEF.way(), e = way[way.length - 1], p = way[way.length - 2];
+    var dx = e.x - p.x, dy = e.y - p.y;
+    var len = Math.hypot(dx, dy) || 1;
+    dx /= len; dy /= len;
+    return {
+      x: dx > 0 ? Math.min(e.x, 7.5) : dx < 0 ? Math.max(e.x, 0.5) : e.x,
+      y: dy > 0 ? Math.min(e.y, 9.6) : dy < 0 ? Math.max(e.y, 0.4) : e.y,
+      dx: dx, dy: dy
+    };
+  }
+
   function pathTrace(c, T) {
     c.beginPath();
     var p = DEF.way()[0];
     c.moveTo(p.x * T, p.y * T);
     var way = DEF.way();
-    for (var i = 1; i < way.length; i++) c.lineTo(way[i].x * T, way[i].y * T);
+    for (var i = 1; i < way.length - 1; i++) c.lineTo(way[i].x * T, way[i].y * T);
+    var ex = exitCell();
+    c.lineTo(ex.x * T, ex.y * T);
   }
 
   function buildStatic() {
@@ -373,14 +389,8 @@
   }
 
   function drawTemple(c, T) {
-    var way = DEF.way();
-    var e = way[way.length - 1], p = way[way.length - 2];
-    var dx = e.x - p.x, dy = e.y - p.y;
-    var len = Math.hypot(dx, dy) || 1;
-    dx /= len; dy /= len;
-    var px = dx > 0 ? 7.5 : dx < 0 ? 0.5 : e.x;
-    var py = dy > 0 ? 9.6 : dy < 0 ? 0.4 : e.y;
-    drawDoorway(c, T, px, py, dx, dy, true);
+    var e = exitCell();
+    drawDoorway(c, T, e.x, e.y, e.dx, e.dy, true);
   }
 
   function stone(c, x, y, w, h, base, edge) {
@@ -1180,19 +1190,17 @@
       $("ovTitle").textContent = TXT.helpTitle;
       $("ovSub").textContent = TXT.tagline;
       var rows = [
-        ['<svg viewBox="0 0 32 32" fill="none"><path d="M14 29h4l-1-19h-2z" fill="#E3A857"/><path d="M16 5l3.2 5h-6.4z" fill="#E3A857"/></svg>', TXT.h1],
-        ['<svg viewBox="0 0 32 32" fill="none"><path d="M16 6l11 21H5z" fill="#8FD6C4" opacity=".9"/><path d="M16 6l4 7h-8z" fill="#8FD6C4"/></svg>', TXT.h2],
-        ['<svg viewBox="0 0 32 32" fill="none"><path d="M4 16c4-6 8.5-9 12-9s8 3 12 9c-4 6-8.5 9-12 9S8 22 4 16z" stroke="#C9A6FF" stroke-width="2"/><circle cx="16" cy="16" r="4" fill="#C9A6FF"/></svg>', TXT.h3],
-        ['<svg viewBox="0 0 32 32" fill="none" stroke="#F4F1EA" stroke-width="1.6"><path d="M8 24V10h8"/><path d="m22 12 4 4-4 4"/></svg>', TXT.h4],
-        ['<svg viewBox="0 0 32 32" fill="none" stroke="#F4F1EA" stroke-width="1.6"><rect x="6" y="6" width="20" height="20" rx="4"/><path d="M12 16h8"/></svg>', TXT.h5]
+        ['<svg viewBox="0 0 32 32" fill="none" stroke="#F4F1EA" stroke-width="1.6"><path d="M6 26V8h9"/><path d="m22 12 4 4-4 4"/></svg>', "الفكرة: حط أبراج جنب الطريق. أي عدو يوصل، تخسر روح."],
+        ['<svg viewBox="0 0 32 32" fill="none"><path d="M16 6l11 21H5z" fill="#8FD6C4" opacity=".9"/><path d="M16 6l4 7h-8z" fill="#8FD6C4"/></svg>', "الأبراج: المسلة رخيصة سريعة للزحمة الخفيفة، الهرم ضربة تقيلة بتكسر الدرع، عين حورس ضرر مساحة على المجاميع."],
+        ['<svg viewBox="0 0 32 32" fill="none"><path d="M14 29h4l-1-19h-2z" fill="#E3A857"/><path d="M16 5l3.2 5h-6.4z" fill="#E3A857"/></svg>', "الدرع: المومياء والجعران بيقللوا الضربة السريعة، والهرم مش بيفرق معاهم."],
+        ['<svg viewBox="0 0 32 32" fill="none" stroke="#F4F1EA" stroke-width="1.6"><path d="M8 24V10h8"/><path d="m22 12 4 4-4 4"/></svg>', "الترتيب: الأبراج بتضرب اللي في المقدمة، فأبوفيس بياخد ضرب متأخر."],
+        ['<svg viewBox="0 0 32 32" fill="none"><path d="M4 16c4-6 8.5-9 12-9s8 3 12 9c-4 6-8.5 9-12 9S8 22 4 16z" stroke="#C9A6FF" stroke-width="2"/><circle cx="16" cy="16" r="4" fill="#C9A6FF"/></svg>', "التطوير: دوس على البرج، كل مستوى بيزوّد الضرر والمدى."],
+        ['<svg viewBox="0 0 32 32" fill="none" stroke="#F4F1EA" stroke-width="1.6"><rect x="6" y="6" width="20" height="20" rx="4"/><path d="M12 16h8"/></svg>', "البيع والحفظ: البيع بيرجّع ٦٠٪، وتقدمك بيتحفظ لوحده بعد كل موجة."]
       ];
       var html = "";
       rows.forEach(function (r) {
         html += '<div class="help-row"><span class="help-ic">' + r[0] + '</span><span class="help-txt">' + r[1] + "</span></div>";
       });
-      /* على الموبايل صندوق الشرح الجانبي مخفي — نحمّل نفس السطور جوه الشرح */
-      var lg = document.getElementById("legend");
-      if (lg && !lg.offsetParent) html += '<div class="help-legend">' + lg.innerHTML + "</div>";
       $("ovTip").innerHTML = html;
       $("ovTip").style.padding = "4px 12px";
       $("ovActions").innerHTML = '<button class="btn-solid" id="ovOk" type="button">' + TXT.close + "</button>";
