@@ -15,7 +15,8 @@
        عشان ميبقاش فيه زرارين نسخ جنب بعض بيعملوا حاجتين */
     word: { c: "#overlay .ov-card", a: /كلمة جديدة/, noCopy: true },
     basra: { c: "#overlay .ov-card", a: /الجولة اللي بعدها|ماتش جديد/ },
-    taula: { c: "#overlay .ov-card", a: /الجولة اللي بعدها|ماتش جديد|جولة جديدة/ }
+    taula: { c: "#overlay .ov-card", a: /الجولة اللي بعدها|ماتش جديد|جولة جديدة/ },
+    survival: { c: "#ovCard", a: /خلصت|صمدت لآخر موجة|القلب اتكسر/ }
   };
   var url = "https://tantawe.pages.dev/games/" + slug + "/";
   var title = (document.title || "").split("—")[0].trim() || slug;
