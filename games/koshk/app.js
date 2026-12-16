@@ -134,6 +134,19 @@
   function toast(msg) {
     var t = $("toast");
     t.textContent = msg;
+    /* the toast answers a button, so it sits with the buttons that were
+       pressed instead of in a corner of the window */
+    var host = null;
+    var d = $("dayScreen");
+    if (d && !d.hidden) host = d.querySelector(".day-actions");
+    if (!host) { var sh = $("shopScreen"); if (sh && !sh.hidden) host = sh.querySelector(".shop-body") || sh; }
+    if (!host) { var stt = $("streetScreen"); if (stt && !stt.hidden) host = stt.querySelector(".street-foot") || stt; }
+    if (host && host.getBoundingClientRect().height) {
+      var hr = host.getBoundingClientRect();
+      t.style.left = Math.round(hr.left + hr.width / 2) + "px";
+      t.style.right = "auto";
+      t.style.bottom = Math.round(window.innerHeight - hr.top + 10) + "px";
+    } else { t.style.left = ""; t.style.right = ""; t.style.bottom = ""; }
     t.classList.add("on");
     clearTimeout(toast.tm);
     toast.tm = setTimeout(function () { t.classList.remove("on"); }, 1900);
@@ -508,6 +521,19 @@
     paintSheetLine();
   }
 
+  /* a bubble for the customer at the edge of the picture would be cut in half
+     by the frame, so nudge it back inside */
+  function clampBubble(bub, frame) {
+    requestAnimationFrame(function () {
+      var f = frame.getBoundingClientRect(), b = bub.getBoundingClientRect();
+      if (!f.width) return;
+      var dx = 0;
+      if (b.left < f.left + 4) dx = f.left + 4 - b.left;
+      else if (b.right > f.right - 4) dx = f.right - 4 - b.right;
+      if (dx) bub.style.transform = "translateX(calc(-50% + " + Math.round(dx) + "px))";
+    });
+  }
+
   function playback(res, done) {
     var events = res.events || [];
     var total = events.length || 1;
@@ -532,8 +558,12 @@
       var who = ev.who ? ev.who + ": " : "";
       var label = ev.k === "sale" ? "+" + egp(ev.p) : who + (ev.k === "walk" ? "غالي" : (ev.k === "miss" ? "مش موجود" : "بيسأل"));
       bub.innerHTML = B.icon(ev.sku) + "<span>" + label + "</span>";
+      /* three customers talk at once, so their bubbles stack in rows above the
+         counter instead of landing on top of each other */
+      bub.style.bottom = "calc(104% + " + (slot * 34) + "px)";
       el.appendChild(bub);
       crowd.appendChild(el);
+      clampBubble(bub, crowd);
       slots[slot] = el;
       setTimeout(function () { el.classList.add("leaving"); bub.style.opacity = "0"; }, 950);
       setTimeout(function () {

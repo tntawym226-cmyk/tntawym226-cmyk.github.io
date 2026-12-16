@@ -403,9 +403,6 @@ html[dir="ltr"] .bar-back svg { transform: scaleX(-1); }
 /* ---------------- wide ---------------- */
 @media (min-width: 900px) {
   .app { padding-inline: 24px; }
-  /* on a wide screen the buttons live in the right column, so the toast does
-     too, instead of floating alone under the kiosk */
-  .toast { left: auto; right: 24px; bottom: 20px; transform: translateY(20px); }
   .screen--day {
     display: grid;
     grid-template-columns: minmax(0, 1.5fr) minmax(330px, .8fr);
