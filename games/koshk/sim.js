@@ -441,7 +441,11 @@
     if (st.day < (st.flags.deadUntil || 0)) roadDrop = Math.max(roadDrop, st.flags.deadDrop || 0.35);
     var rush = (st.day < (st.flags.rushUntil || 0)) ? (st.flags.rushBoost || 0.4) : 0;
 
-    var repF = 0.55 + 0.9 * st.rep / 100;
+    /* The reputation never moves the crowd. It is the shop's record, what the
+       street says about it, and the things it unlocks - never a multiplier on
+       how many people walk past, so the levels can climb to «أسطورة الشارع»
+       without inflating the economy. */
+    var repF = 0.886;
     var wd = [0.9, 0.95, 1.0, 1.0, 1.05, 1.15, 1.1][st.day % 7];
     var footfall = Math.round(tier.footfall * hood.footMul * C.footMul * repF * wd * (hot ? 1.08 : 0.94) * (1 - roadDrop) * (1 + rush));
     var cap = C.cap;

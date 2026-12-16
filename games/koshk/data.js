@@ -25,23 +25,23 @@
 
   var SKUS = [
     /* what people come in for, thin margin, no patience for a price rise */
-    item("water",  "مياه",      500,0.840, 2.2, 60,  true,  34, "summer", true,  "bottle", "midday", true),
-    item("bread",  "عيش",       200,0.740, 2.4, 1,   false, 24, null,     true,  "bread",  "morning", true),
-    item("milk",   "لبن",      1300,0.720, 1.7, 3,   true,  14, null,     true,  "milk",   "morning", true),
-    item("tea",    "شاي",      2500,0.660, 1.2, 300, false,  7, null,     true,  "gum",    "evening", true),
-    item("sugar",  "سكر",      2000,0.780, 1.6, 300, false,  6, null,     true,  "biscuit", "morning", false),
-    item("cola",   "بيبسي",    1000,0.780, 1.9, 120, true,  18, "summer", true,  "can",    "midday", false),
-    item("eggs",   "بيض",      6000,0.820, 1.5, 14,  false,  4, null,     true,  "eggs",   "morning", false),
-    item("cheese", "جبنة",     1500,0.660, 1.3, 4,   true,  11, null,     true,  "cheese", "morning", false),
+    item("water",  "مياه",      500,0.850, 2.2, 60,  true,  34, "summer", true,  "bottle", "midday", true),
+    item("bread",  "عيش",       200,0.750, 2.4, 1,   false, 24, null,     true,  "bread",  "morning", true),
+    item("milk",   "لبن",      1300,0.730, 1.7, 3,   true,  14, null,     true,  "milk",   "morning", true),
+    item("tea",    "شاي",      2500,0.670, 1.2, 300, false,  7, null,     true,  "gum",    "evening", true),
+    item("sugar",  "سكر",      2000,0.790, 1.6, 300, false,  6, null,     true,  "biscuit", "morning", false),
+    item("cola",   "بيبسي",    1000,0.790, 1.9, 120, true,  18, "summer", true,  "can",    "midday", false),
+    item("eggs",   "بيض",      6000,0.830, 1.5, 14,  false,  4, null,     true,  "eggs",   "morning", false),
+    item("cheese", "جبنة",     1500,0.670, 1.3, 4,   true,  11, null,     true,  "cheese", "morning", false),
     /* the fat margin shelf: nobody knows what a bag of chips should cost */
-    item("chips",  "شيبسي",     700,0.660, 1.0, 45,  false, 20, null,     false, "bag",    "evening", false),
-    item("biscuit","بسكوت",     600,0.660, 1.1, 60,  false, 12, null,     false, "biscuit", "morning", false),
-    item("choc",   "شوكولاتة",  900,0.640, 1.0, 90,  false,  9, "winter", false, "choc",   "evening", false),
-    item("gum",    "لبان",      300,0.600, 1.3, 200, false,  5, null,     false, "gum",    "all", false),
-    item("ice",    "آيس كريم", 1000,0.620, 1.1, 90,  true,  12, "summer", false, "cone",   "evening", false),
-    item("juice",  "عصير",     1200,0.700, 1.5, 5,   true,   7, "summer", false, "carton", "morning", false),
-    item("pasta",  "مكرونة",    900,0.720, 1.4, 240, false,  8, null,     false, "bag",    "midday", false),
-    item("tuna",   "تونة",     2500,0.640, 1.1, 400, false,  5, null,     false, "can",    "evening", false)
+    item("chips",  "شيبسي",     700,0.670, 1.0, 45,  false, 20, null,     false, "bag",    "evening", false),
+    item("biscuit","بسكوت",     600,0.670, 1.1, 60,  false, 12, null,     false, "biscuit", "morning", false),
+    item("choc",   "شوكولاتة",  900,0.650, 1.0, 90,  false,  9, "winter", false, "choc",   "evening", false),
+    item("gum",    "لبان",      300,0.610, 1.3, 200, false,  5, null,     false, "gum",    "all", false),
+    item("ice",    "آيس كريم", 1000,0.630, 1.1, 90,  true,  12, "summer", false, "cone",   "evening", false),
+    item("juice",  "عصير",     1200,0.710, 1.5, 5,   true,   7, "summer", false, "carton", "morning", false),
+    item("pasta",  "مكرونة",    900,0.730, 1.4, 240, false,  8, null,     false, "bag",    "midday", false),
+    item("tuna",   "تونة",     2500,0.650, 1.1, 400, false,  5, null,     false, "can",    "evening", false)
   ];
 
   /* things people buy together: carrying both makes each sell a little better */
