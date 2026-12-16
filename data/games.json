@@ -654,6 +654,51 @@
           "Mobile"
         ]
       }
+    },
+    {
+      "id": "basra",
+      "url": "https://tantawe.pages.dev/games/basra/",
+      "kind": {
+        "ar": "لعبة ورق",
+        "en": "Card game"
+      },
+      "status": {
+        "ar": "شغالة دلوقتي",
+        "en": "Live now"
+      },
+      "title": {
+        "ar": "بصرة",
+        "en": "BASRA"
+      },
+      "subtitle": {
+        "ar": "لعبة الورق",
+        "en": "Egyptian Basra"
+      },
+      "nav": {
+        "ar": "بصرة",
+        "en": "Basra"
+      },
+      "image": "images/basra-cover.jpg",
+      "card": "og/basra.jpg",
+      "platforms": [
+        "Web browser"
+      ],
+      "summary": {
+        "ar": "بصرة بقواعد البيت: ٥٢ كارت، الجاك بياخد الطاولة كلها، والبصرة بـ١٠. ماتش لـ١٠٠ نقطة، ضد الكمبيوتر أو مع صديق على نفس الموبايل.",
+        "en": "Basra with the house rules: 52 cards, the jack takes the whole table, and a basra is worth 10. Match to 100 points, against the computer or pass-and-play on one phone."
+      },
+      "tags": {
+        "ar": [
+          "كوتشينة",
+          "بصرة",
+          "مع صديق"
+        ],
+        "en": [
+          "Cards",
+          "Basra",
+          "Pass and play"
+        ]
+      }
     }
   ]
 }
