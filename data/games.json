@@ -3,6 +3,76 @@
   "note": "Add a game by adding an object to this list. image / phone / screens are optional relative paths under images/.",
   "games": [
     {
+      "id": "mahafza",
+      "url": "https://tantawe.pages.dev/games/mahafza/",
+      "kind": {
+        "ar": "لعبة مدينة",
+        "en": "City builder"
+      },
+      "status": {
+        "ar": "شغالة دلوقتي",
+        "en": "Live now"
+      },
+      "title": {
+        "ar": "محافظة",
+        "en": "MAHAFZA"
+      },
+      "subtitle": {
+        "ar": "ابني محافظتك",
+        "en": "Build your city"
+      },
+      "nav": {
+        "ar": "محافظة",
+        "en": "Mahafza"
+      },
+      "image": "images/mahafza-cover.jpg",
+      "summary": {
+        "ar": "تبني مدينة مصرية من أرض فاضية: مدّ الطرق، ابني العمارات والمحلات، وصّل الكهربا والمية والصحة والتعليم، وخد بالك من الرضا والفلوس. ٦٠ مرحلة في ست أبواب، كل واحدة بهدف وميزانية وأرض مختلفة.",
+        "en": "Build an Egyptian city from empty land: lay roads, raise blocks and shops, bring power, water, health and schools, and keep an eye on happiness and the cash. 60 levels in six chapters, each with its own target, budget and land."
+      },
+      "screens": [
+        {
+          "src": "images/mahafza-cover.jpg",
+          "caption": {
+            "ar": "مدينة شغالة",
+            "en": "A city running"
+          }
+        }
+      ],
+      "highlights": {
+        "ar": [
+          "٦٠ مرحلة في ست أبواب: الأساسيات، الشارع، التعليم، الصناعة، المدينة، المحافظة",
+          "١٤ مبنى: طرق وعمارات وأبراج ومحلات ومصانع ومحطات كهربا ومية وعيادات ومدارس وحدائق وملعب",
+          "قواعد حقيقية: الطريق بيخدم خليتين حواليه، الكهربا والمية مشتركين، والتغطية بالدايرة",
+          "أهداف متحققة بالقياس: كل مرحلة اتلعبت بالبوت على نفس المحرك قبل ما تتنشر",
+          "بتتثبت على الموبايل كتطبيق من المتصفح، والنجوم بتتحفظ على جهازك"
+        ],
+        "en": [
+          "60 levels in six chapters: basics, street, schools, industry, city, governorate",
+          "14 buildings: roads, blocks, towers, shops, factories, power and water plants, clinics, schools, parks, a stadium",
+          "Real rules: a road serves two cells around it, power and water are shared, services cover a radius",
+          "Measured targets: every level was played by the bot on the same engine before it shipped",
+          "Installs on your phone as an app from the browser, and your stars stay on your device"
+        ]
+      },
+      "tags": {
+        "ar": [
+          "مدينة",
+          "بناء",
+          "إدارة"
+        ],
+        "en": [
+          "City",
+          "Building",
+          "Management"
+        ]
+      },
+      "platforms": [
+        "Web browser"
+      ],
+      "alternate": "Mahafza"
+    },
+    {
       "id": "eldawry",
       "url": "https://tntawym226-cmyk.github.io/games/football/",
       "desktop": "https://github.com/tntawym226-cmyk/tntawym226-cmyk.github.io/releases/latest/download/el-dawry-windows.exe",
