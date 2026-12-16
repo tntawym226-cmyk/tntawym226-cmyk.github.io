@@ -7,6 +7,25 @@
   var TARGET = 100;
   var STORE = "tantawe-basra-v1";
 
+  /* ---------- التحديات: كل واحد بقاعدة مختلفة ---------- */
+  var CHALLENGES = [
+    { n: "أول مباراة", rules: {}, line: "القواعد زي ما هي: بصرة ١٠، أكتر ورق ٧، ديناري ٣." },
+    { n: "بصرة ممنوعة", rules: { BASRA: 0 }, line: "البصرة مش محسوبة خالص — الفوز بالورق والديناري." },
+    { n: "الورق بس", rules: { DIAMONDS: 0 }, line: "الديناري مش محسوب. كل كارت بيفرق." },
+    { n: "الديناري بس", rules: { MOST_CARDS: 0 }, line: "أكتر ورق مش محسوب. اللي معاه ديناري أكتر هو اللي بيكسب." },
+    { n: "بصرة بس", rules: { MOST_CARDS: 0, DIAMONDS: 0 }, line: "الورق والديناري مش محسوبين. البصرة لوحدها." },
+    { n: "إيد مليانة", rules: { HAND: 6 }, line: "٦ كروت في الإيد بدل ٤. قرارات أكتر في كل دور." },
+    { n: "طاولة مليانة", rules: { TABLE: 6 }, line: "الجولة بتبدأ بـ٦ كروت على الطاولة بدل ٤." },
+    { n: "طاولة فاضية", rules: { TABLE: 0 }, line: "الجولة بتبدأ من غير كروت. أول واحد بيحط كارت، والتاني ممكن ياخده على طول." },
+    { n: "بصرة غالية", rules: { BASRA: 20 }, line: "البصرة بـ٢٠ نقطة بدل ١٠ — خطر ومكسب أكبر." },
+    { n: "التحدي", rules: { HAND: 6, TABLE: 6, BASRA: 20 }, line: "٦ كروت في الإيد، ٦ على الطاولة، والبصرة بـ٢٠." }
+  ];
+  var chal = 0;
+  var chalDone = [];
+  function chalNow() { return CHALLENGES[chal] || CHALLENGES[0]; }
+  function matchTarget() { return chalNow().target || TARGET; }
+  function chalUnlocked(i) { return i === 0 || chalDone.indexOf(i - 1) >= 0 || chalDone.indexOf(i) >= 0; }
+
   function num(n) { return String(n).replace(/\d/g, function (d) { return AR[+d]; }); }
 
   /* جمع عربي سليم للكروت: ٠ / ١ / ٢ / ٣-١٠ / ١١+ */
@@ -42,11 +61,13 @@
       if (o && typeof o === "object") {
         if (o.mode === "friend" || o.mode === "ai") mode = o.mode;
         muted = !!o.muted;
+        if (typeof o.chal === "number" && o.chal >= 0 && o.chal < CHALLENGES.length) chal = o.chal;
+        if (Array.isArray(o.done)) chalDone = o.done.filter(function (n) { return typeof n === "number"; });
       }
     } catch (e) {}
   }
   function save() {
-    try { localStorage.setItem(STORE, JSON.stringify({ mode: mode, muted: muted })); } catch (e) {}
+    try { localStorage.setItem(STORE, JSON.stringify({ mode: mode, muted: muted, chal: chal, done: chalDone })); } catch (e) {}
   }
 
   /* ---------- sound ---------- */
@@ -95,9 +116,9 @@
     S.captured[1].forEach(function (c) { if (c.s === 2) d1++; });
     if ($("sNameMe")) { $("sNameMe").textContent = nameOf(0); $("sNameOpp").textContent = nameOf(1); }
     if ($("sCards")) {
-      $("sCards").textContent = num(S.captured[0].length) + " · " + num(S.captured[1].length);
-      $("sDiamonds").textContent = num(d0) + " · " + num(d1);
-      $("sBasras").textContent = num(S.basras[0]) + " · " + num(S.basras[1]);
+      $("sCards").innerHTML = sideNums(S.captured[0].length, S.captured[1].length);
+      $("sDiamonds").innerHTML = sideNums(d0, d1);
+      $("sBasras").innerHTML = sideNums(S.basras[0], S.basras[1]);
     }
     $("deckN").textContent = num(S.deck.length) + " في المخزن";
 
@@ -209,15 +230,18 @@
       { k: "نقط البصرة", v: me + " " + num(sc.detail.basra[0]) + " · " + op + " " + num(sc.detail.basra[1]) },
       { k: "نقط الجولة", v: me + " " + num(sc.p[0]) + " · " + op + " " + num(sc.p[1]) }
     ];
-    var over = match.me >= TARGET || match.opp >= TARGET;
+    var over = match.me >= matchTarget() || match.opp >= matchTarget();
+    if (over && match.me > match.opp && chalDone.indexOf(chal) < 0) {
+      chalDone.push(chal); save();
+    }
     var title = sc.p[0] > sc.p[1] ? (friend() ? nameOf(0) + " كسب الجولة" : "كسبت الجولة")
       : sc.p[1] > sc.p[0] ? (friend() ? nameOf(1) + " كسب الجولة" : "الكمبيوتر كسب الجولة")
       : "تعادل في الجولة";
-    if (over) title = match.me >= TARGET ? (friend() ? nameOf(0) + " كسب الماتش" : "كسبت الماتش") : (friend() ? nameOf(1) + " كسب الماتش" : "الكمبيوتر كسب الماتش");
+    if (over) title = match.me >= matchTarget() ? (friend() ? nameOf(0) + " كسب الماتش" : "كسبت الماتش") : (friend() ? nameOf(1) + " كسب الماتش" : "الكمبيوتر كسب الماتش");
 
     overlay({
       title: title,
-      sub: "المجموع " + num(match.me) + " - " + num(match.opp) + " · الهدف " + num(TARGET),
+      sub: "المجموع " + num(match.me) + " - " + num(match.opp) + " · الهدف " + num(matchTarget()),
       stats: stats,
       head: [nameOf(0), nameOf(1)],
       actions: [
@@ -236,7 +260,7 @@
     $("ovTitle").textContent = opt.title;
     $("ovSub").textContent = opt.sub || "";
     var st = $("ovStats");
-    st.innerHTML = "";
+    st.innerHTML = opt.html || "";
     if (opt.head) {
       var hd = document.createElement("div");
       hd.className = "ov-head";
@@ -267,10 +291,77 @@
     lastTaken = null;
     gateOk = false; gateUp = false;
     $("gate").hidden = true;
-    S = E.newRound(Date.now() + match.round * 7);
+    S = E.newRound(Date.now() + match.round * 7, chalNow().rules);
     S.msg = "";
+    paintChal();
     render();
     step();
+  }
+
+  /* ---------- شريط التحدي ---------- */
+  function sideNums(a, b) {
+    return '<i class="sv-me">' + num(a) + '</i><i class="sv-opp">' + num(b) + "</i>";
+  }
+
+  function paintChal() {
+    var c = chalNow();
+    $("chalName").textContent = "التحدي " + num(chal + 1) + " · " + c.n;
+    $("chalLine").textContent = c.line;
+    if ($("chalName2")) {
+      $("chalName2").textContent = c.n;
+      $("chalLine2").textContent = c.line;
+      $("chalProg").textContent = "خلصت " + num(chalDone.length) + " من " + num(CHALLENGES.length);
+      paintMini();
+    }
+  }
+
+  function paintMini() {
+    var box = $("chalMini");
+    if (!box) return;
+    box.innerHTML = CHALLENGES.map(function (c, i) {
+      var open = chalUnlocked(i), done = chalDone.indexOf(i) >= 0;
+      return '<button class="mini-row' + (i === chal ? " is-cur" : "") + (done ? " is-done" : "") + '" type="button" data-chal="' + i + '"' +
+        (open ? "" : " disabled") + '><i>' + (done ? "✓" : num(i + 1)) + "</i><span>" + c.n + "</span></button>";
+    }).join("");
+    Array.prototype.forEach.call(box.querySelectorAll(".mini-row"), function (b) {
+      b.addEventListener("click", function () {
+        var idx = +b.getAttribute("data-chal");
+        if (!chalUnlocked(idx)) return;
+        chal = idx; save();
+        match.me = 0; match.opp = 0; match.round = 1;
+        $("overlay").hidden = true;
+        newRound();
+      });
+    });
+  }
+
+  function openChallenges() {
+    var rows = CHALLENGES.map(function (c, i) {
+      var open = chalUnlocked(i);
+      var done = chalDone.indexOf(i) >= 0;
+      return '<button class="chal-row' + (i === chal ? " is-cur" : "") + (done ? " is-done" : "") + '" type="button" data-chal="' + i + '"' +
+        (open ? "" : " disabled") +
+        '><span class="chal-n">' + num(i + 1) + "</span>" +
+        '<span class="chal-mid"><b>' + c.n + "</b><i>" + c.line + "</i></span>" +
+        '<span class="chal-st">' + (done ? "✓" : open ? "" : "🔒") + "</span></button>";
+    }).join("");
+    overlay({
+      title: "التحديات",
+      sub: "كل تحدٍّ بقاعدة مختلفة. اللي بيكسبه بيفتح اللي بعده.",
+      html: '<div class="chal-list">' + rows + "</div>",
+      actions: [{ label: "قفل", cls: "btn-ghost" }]
+    });
+    var list = document.querySelectorAll(".chal-row");
+    for (var i = 0; i < list.length; i++) {
+      list[i].addEventListener("click", function (ev) {
+        var idx = +ev.currentTarget.getAttribute("data-chal");
+        if (!chalUnlocked(idx)) return;
+        chal = idx; save();
+        match.me = 0; match.opp = 0; match.round = 1;
+        $("overlay").hidden = true;
+        newRound();
+      });
+    }
   }
 
   /* ---------- wiring ---------- */
@@ -283,6 +374,8 @@
     newRound();
   }
 
+  $("chalBtn").addEventListener("click", openChallenges);
+  if ($("chalMore")) $("chalMore").addEventListener("click", openChallenges);
   $("modeAi").addEventListener("click", function () { if (mode !== "ai") setMode("ai"); });
   $("modeFriend").addEventListener("click", function () { if (mode !== "friend") setMode("friend"); });
   $("gateBtn").addEventListener("click", function () {

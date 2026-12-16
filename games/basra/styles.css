@@ -97,9 +97,10 @@ body{
     max-width: 1080px;
     display: grid;
     grid-template-columns: minmax(0, 1fr) 292px;
-    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
     grid-template-areas:
       "modes   modes"
+      "chal    chal"
       "score   side"
       "table   side"
       "hand    side"
@@ -110,10 +111,12 @@ body{
     min-height: calc(100dvh - 58px);
   }
   .side { align-self: stretch; justify-content: flex-start; }
+  .mode-btn--chal { display: none; }
+  #chalStrip { display: none; }
   .scorebar { align-self: start; }
-  .modes { grid-area: modes; max-width: 520px; }
+  .modes { grid-area: modes; max-width: 700px; }
   .scorebar { grid-area: score; }
-  .table { grid-area: table; min-height: 430px; }
+  .table { grid-area: table; min-height: 340px; }
   .handwrap { grid-area: hand; }
   .actions { grid-area: actions; }
   .side {
@@ -133,6 +136,22 @@ body{
   .card .r { font-size: 15px; }
   .card .big { font-size: 24px; }
   .card--table { width: 50px; height: 72px; }
+  .chal--side {
+    display: flex; flex-direction: column; gap: 6px; margin: 14px 0 0;
+    padding: 12px 13px; border-radius: 13px; background: rgba(255,196,120,.07);
+    border: 1px solid rgba(255,196,120,.28);
+  }
+  .chal--side .chal-name { font-size: 15px; font-weight: 800; }
+  .chal--side .chal-prog { font-size: 12px; color: #9FB2C4; margin-top: 4px; }
+  .chal--side .chal-more { margin-top: auto; width: 100%; }
+  .chal-mini { display: flex; flex-direction: column; gap: 2px; margin: 6px 0 10px; }
+  .mini-row { display: flex; align-items: center; gap: 7px; width: 100%; text-align: start; padding: 4px 6px;
+    border-radius: 8px; border: 0; background: transparent; color: rgba(244,234,216,.66); font: inherit; font-size: 11.5px; cursor: pointer; }
+  .mini-row i { font-style: normal; font-weight: 800; color: #9FB2C4; min-width: 14px; text-align: center; font-size: 10.5px; }
+  .mini-row.is-cur { background: rgba(255,196,120,.13); color: #FFD9A8; }
+  .mini-row.is-cur i { color: #FFD9A8; }
+  .mini-row.is-done i { color: #63D8C6; }
+  .mini-row:disabled { opacity: .4; cursor: default; }
 }
 
 .shead { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; color: var(--muted);
@@ -151,3 +170,37 @@ body{
 .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex: 0 0 auto; }
 .dot--me { background: var(--mint); }
 .dot--opp { background: var(--rose); margin-inline-start: 4px; }
+
+/* ---------- التحديات ---------- */
+.mode-btn--chal { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 6px;
+  border: 1px solid rgba(255,196,120,.45); background: rgba(255,196,120,.12); color: #FFD9A8; }
+.mode-btn--chal:active { background: rgba(255,196,120,.22); }
+.chal-caret { font-style: normal; font-size: 15px; line-height: 1; opacity: .8; }
+.sv { display: inline-flex; align-items: center; gap: 16px; font-size: 16px; }
+.sv-me { color: var(--mint); font-style: normal; }
+.sv-opp { color: var(--rose); font-style: normal; }
+.chal--side { display: none; }
+.chal-tag { font-size: 11px; font-weight: 800; letter-spacing: .02em; color: var(--muted); }
+.chal { display: flex; flex-direction: column; gap: 2px; margin: 0 0 10px; padding: 10px 14px; border-radius: 14px;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(198,212,226,.14); }
+.chal-name { font-size: 13px; color: #FFD9A8; }
+.chal-line { font-size: 12.5px; color: #A9BACB; line-height: 1.5; }
+.chal-jack { font-size: 12px; color: #FFD9A8; line-height: 1.5; opacity: .9; }
+.chal-list { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.chal-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: start; padding: 10px 12px;
+  border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(198,212,226,.14); color: inherit; }
+.chal-row.is-cur { border-color: rgba(255,196,120,.6); background: rgba(255,196,120,.10); }
+.chal-row.is-done .chal-st { color: #63D8C6; }
+.chal-row:disabled { opacity: .45; }
+.chal-n { font-size: 15px; font-weight: 700; color: #FFD9A8; min-width: 22px; }
+.chal-mid { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.chal-mid b { font-size: 13.5px; }
+.chal-mid i { font-size: 11.5px; color: #9FB2C4; font-style: normal; line-height: 1.4; }
+.chal-st { font-size: 14px; }
+@media (min-width: 900px) { .chal { grid-area: chal; max-width: none; margin: 0; } }
+
+@media (min-width: 900px) {
+  .side { align-self: stretch; }
+  .modes .mode-btn--chal { display: none; }
+  .chal--side { flex: 1 1 auto; margin-top: 14px; }
+}

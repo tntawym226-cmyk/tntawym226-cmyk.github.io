@@ -25,7 +25,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="بصرة">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=8">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "بصرة — لعبة الورق", "url": "https://tantawe.pages.dev/games/basra/", "description": "بصرة بقواعد البيت: ٥٢ كارت، الجاك بياخد الطاولة، والبصرة بـ١٠. العب ضد الكمبيوتر أو مع صديق على نفس الموبايل.", "inLanguage": ["ar", "en"], "applicationCategory": "Game", "gamePlatform": "Web browser", "operatingSystem": "Any browser", "isAccessibleForFree": true, "image": "https://tantawe.pages.dev/og/basra.jpg?v=2d456adc", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EGP"}}</script>
 <link rel="stylesheet" href="../share.css?v=3">
 </head>
@@ -42,6 +42,13 @@
   <div class="modes" id="modes" role="group" aria-label="طريقة اللعب">
     <button class="mode-btn is-on" id="modeAi" type="button">ضد الكمبيوتر</button>
     <button class="mode-btn" id="modeFriend" type="button">مع صديق</button>
+    <button class="mode-btn mode-btn--chal" id="chalBtn" type="button"><span>التحديات</span><i class="chal-caret">‹</i></button>
+  </div>
+
+  <div class="chal" id="chalStrip">
+    <b class="chal-name" id="chalName">أول مباراة</b>
+    <span class="chal-line" id="chalLine">٤ كروت في الإيد و٤ على الطاولة، والأول لـ١٠٠ نقطة.</span>
+    <span class="chal-jack">الجاك بياخد الطاولة كلها — أهم قاعدة في اللعبة.</span>
   </div>
 
   <div class="scorebar">
@@ -63,9 +70,18 @@
 
   <aside class="side" id="side">
     <div class="shead"><span id="sNameMe">إنت</span><span id="sNameOpp">الكمبيوتر</span></div>
-    <div class="srow"><span class="sk">كروت</span><b class="sv" id="sCards">٠ · ٠</b></div>
-    <div class="srow"><span class="sk">ديناري</span><b class="sv" id="sDiamonds">٠ · ٠</b></div>
-    <div class="srow"><span class="sk">بصرة</span><b class="sv" id="sBasras">٠ · ٠</b></div>
+    <div class="srow"><span class="sk">كروت</span><b class="sv" id="sCards"><i class="sv-me">٠</i><i class="sv-opp">٠</i></b></div>
+    <div class="srow"><span class="sk">ديناري</span><b class="sv" id="sDiamonds"><i class="sv-me">٠</i><i class="sv-opp">٠</i></b></div>
+    <div class="srow"><span class="sk">بصرة</span><b class="sv" id="sBasras"><i class="sv-me">٠</i><i class="sv-opp">٠</i></b></div>
+    <div class="chal chal--side" id="chalCard">
+      <span class="chal-tag">التحدي الحالي</span>
+      <b class="chal-name" id="chalName2">أول مباراة</b>
+      <span class="chal-line" id="chalLine2">القواعد زي ما هي</span>
+      <span class="chal-jack">الجاك بياخد الطاولة كلها — أهم قاعدة في اللعبة.</span>
+      <span class="chal-prog" id="chalProg">خلصت ٠ من ١٠</span>
+      <div class="chal-mini" id="chalMini"></div>
+      <button class="btn btn-ghost chal-more" id="chalMore" type="button">بدّل التحدي</button>
+    </div>
   </aside>
 
   <div class="actions">
@@ -91,9 +107,9 @@
   </div>
 </div>
 
-<script src="engine.js?v=1"></script>
-<script src="ai.js?v=1"></script>
-<script src="game.js?v=7"></script>
+<script src="engine.js?v=2"></script>
+<script src="ai.js?v=2"></script>
+<script src="game.js?v=8"></script>
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });

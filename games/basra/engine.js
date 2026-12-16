@@ -48,9 +48,17 @@
     return arr;
   }
 
-  function newRound(seed) {
+  /* قواعد الجولة: الأساسي + اللي التحدي بيغيّره */
+  function rulesFor(rules) {
+    var r = { BASRA: SCORE.BASRA, MOST_CARDS: SCORE.MOST_CARDS, DIAMONDS: SCORE.DIAMONDS, JACK_TAKES_ALL: SCORE.JACK_TAKES_ALL, HAND: 4, TABLE: 4, NO_JACKS: false };
+    if (rules) for (var k in rules) if (rules.hasOwnProperty(k)) r[k] = rules[k];
+    return r;
+  }
+
+  function newRound(seed, rules) {
     var rand = rng(seed || Date.now());
-    var deck = shuffle(makeDeck(), rand);
+    var R = rulesFor(rules);
+    var deck = shuffle(makeDeck().filter(function (c) { return !(R.NO_JACKS && c.r === JACK); }), rand);
     var st = {
       deck: deck,
       hands: [[], []],
@@ -59,10 +67,12 @@
       basras: [0, 0],
       turn: 0,
       lastCapturer: -1,
-      over: false
+      over: false,
+      rules: R
     };
-    deal(st, 4);           /* أربعة على الطاولة */
-    for (var i = 0; i < 4; i++) { st.hands[0].push(st.deck.pop()); st.hands[1].push(st.deck.pop()); }
+    deal(st, R.TABLE);     /* اللي التحدي بيحدده على الطاولة */
+    var hand = st.rules.HAND;
+    for (var i = 0; i < hand; i++) { st.hands[0].push(st.deck.pop()); st.hands[1].push(st.deck.pop()); }
     return st;
   }
 
@@ -87,7 +97,7 @@
     var card = hand.splice(index, 1)[0];
     var taken = [];
 
-    if (isJack(card) && SCORE.JACK_TAKES_ALL) {
+    if (isJack(card) && st.rules.JACK_TAKES_ALL) {
       taken = st.table.slice();
       st.table = [];
     } else {
@@ -139,23 +149,24 @@
 
   /* النقط: بصرة + أكتر كروت + أكتر ديناري. التعادل في الكروت أو الديناري = صفر للاتنين. */
   function score(st) {
+    var R = st.rules || SCORE;
     var c0 = st.captured[0], c1 = st.captured[1];
-    var out = { p: [0, 0], detail: { basra: [st.basras[0] * SCORE.BASRA, st.basras[1] * SCORE.BASRA], cards: [0, 0], diamonds: [0, 0] } };
+    var out = { p: [0, 0], detail: { basra: [st.basras[0] * R.BASRA, st.basras[1] * R.BASRA], cards: [0, 0], diamonds: [0, 0] } };
 
-    out.p[0] += st.basras[0] * SCORE.BASRA;
-    out.p[1] += st.basras[1] * SCORE.BASRA;
+    out.p[0] += st.basras[0] * R.BASRA;
+    out.p[1] += st.basras[1] * R.BASRA;
 
     if (c0.length !== c1.length) {
       var moreCards = c0.length > c1.length ? 0 : 1;
-      out.p[moreCards] += SCORE.MOST_CARDS;
-      out.detail.cards[moreCards] = SCORE.MOST_CARDS;
+      out.p[moreCards] += R.MOST_CARDS;
+      out.detail.cards[moreCards] = R.MOST_CARDS;
     }
 
     var d0 = diamonds(c0), d1 = diamonds(c1);
     if (d0 !== d1) {
       var moreD = d0 > d1 ? 0 : 1;
-      out.p[moreD] += SCORE.DIAMONDS;
-      out.detail.diamonds[moreD] = SCORE.DIAMONDS;
+      out.p[moreD] += R.DIAMONDS;
+      out.detail.diamonds[moreD] = R.DIAMONDS;
     }
 
     out.detail.captured = [c0.length, c1.length];
@@ -164,7 +175,7 @@
   }
 
   return {
-    SCORE: SCORE, newRound: newRound, legal: legal, play: play, score: score,
+    SCORE: SCORE, rulesFor: rulesFor, newRound: newRound, legal: legal, play: play, score: score,
     cardId: cardId, isJack: isJack, makeDeck: makeDeck, rng: rng
   };
 });
