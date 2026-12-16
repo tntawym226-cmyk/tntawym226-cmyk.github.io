@@ -913,6 +913,16 @@ def main():
             print("warning: the APK check exited %d - the build carries on" % proc.returncode)
             sys.stdout.write((proc.stderr or "")[-1200:])
 
+    # Every page must carry the shared head block. A patch generated from an
+    # older base used to be able to delete the JSON-LD, the share.css link or
+    # the share.js script and still publish; the guard now stops the build.
+    guard = os.path.join(ROOT, "scripts", "head_guard.py")
+    proc = subprocess.run([sys.executable, guard, "--check"], capture_output=True, text=True)
+    sys.stdout.write(proc.stdout)
+    if proc.returncode != 0:
+        sys.stdout.write((proc.stderr or "")[-800:])
+        raise SystemExit("build stopped: a page is missing its shared head block")
+
     print("done")
 
 
