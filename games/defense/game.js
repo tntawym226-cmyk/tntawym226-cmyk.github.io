@@ -355,9 +355,10 @@
     var col = "#3A3022";
     /* قرب الحرف: العمودين بيقرّبوا من الطريق ويقصّروا بدل ما يطلعوا برّه اللوحة */
     function side(sgn) {
-      var avail = roomToEdge(px, py, sgn * -dy, sgn * dx) - 0.04;
-      var L = Math.min(postH, Math.max(0.26, avail - 0.1));
-      var g0 = Math.max(0.1, Math.min(gap, avail - L));
+      /* نسيب فراغ واضح بين العمود وحرف اللوحة، ونقصّر العمود بدل ما يلزق في الحرف */
+      var avail = roomToEdge(px, py, sgn * -dy, sgn * dx) - 0.35;
+      var g0 = Math.min(gap, Math.max(0.12, avail - 0.22));
+      var L = Math.max(0.22, Math.min(postH, avail - g0));
       return { L: L, g0: g0, avail: avail };
     }
     var up = side(1), dn = side(-1);
