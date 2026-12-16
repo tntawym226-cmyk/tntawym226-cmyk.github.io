@@ -1,0 +1,67 @@
+/* TANTAWE — زرار شير موحّد لكل الألعاب: أيقونة في البار + صف بعد نهاية الجولة.
+   ملف واحد بيتحمّل في كل لعبة، مفيش اعتماد على أي مكتبة. */
+(function () {
+  "use strict";
+  var parts = location.pathname.split("/").filter(Boolean);
+  var slug = parts[parts.length - 1] === "index.html" ? parts[parts.length - 2] : parts[parts.length - 1];
+  /* كل لعبة بتتضاف هنا بعد ما أتأكد بعيني إن الصف بيقع تحت زر الجولة الجديدة */
+  var END = { chess: "#overOverlay .ov-card", koshk: "#endScreen .end-card" };
+  var url = "https://tantawe.pages.dev/games/" + slug + "/";
+  var title = (document.title || "").split("—")[0].trim() || slug;
+
+  function copy(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.top = "-1000px";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+    return Promise.resolve();
+  }
+
+  function row() {
+    var d = document.createElement("div");
+    d.className = "gshare";
+    d.innerHTML =
+      '<a class="gshare-btn" href="https://wa.me/?text=' + encodeURIComponent(title + "\n" + url) + '" target="_blank" rel="noopener noreferrer">واتساب</a>' +
+      '<a class="gshare-btn" href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url) + '" target="_blank" rel="noopener noreferrer">فيسبوك</a>' +
+      '<a class="gshare-btn" href="https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(title) + '" target="_blank" rel="noopener noreferrer">تيليجرام</a>' +
+      '<button type="button" class="gshare-btn gshare-copy">نسخ الرابط</button>';
+    d.querySelector(".gshare-copy").addEventListener("click", function () {
+      var b = this; copy(url).then(function () {
+        b.textContent = "اتنسخ"; setTimeout(function () { b.textContent = "نسخ الرابط"; }, 1400);
+      });
+    });
+    return d;
+  }
+
+  function addIcon() {
+    var tools = document.querySelector(".bar-tools");
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "bar-btn"; btn.setAttribute("aria-label", "شارك اللعبة");
+    btn.title = "شارك اللعبة";
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8 15.7 6.4"/><path d="m8.3 13.2 7.4 4.4"/></svg>';
+    btn.addEventListener("click", function () { copy(url); });
+    if (tools) { tools.appendChild(btn); return; }
+    var top = document.querySelector("header .top, header");
+    if (!top) return;
+    btn.className = "ic";
+    var snd = document.getElementById("soundBtn");
+    if (snd && snd.parentNode === top) top.insertBefore(btn, snd);
+    else top.appendChild(btn);
+  }
+
+  function addRow() {
+    var sel = END[slug];
+    if (!sel) return;
+    var card = document.querySelector(sel);
+    if (!card || card.querySelector(".gshare")) return;
+    card.appendChild(row());
+  }
+
+  function boot() { addIcon(); addRow(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+  document.addEventListener("click", function () { setTimeout(addRow, 60); }, true);
+})();
