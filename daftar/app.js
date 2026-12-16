@@ -432,9 +432,19 @@
     push({ who: 'me', text: text });
 
     var nt = D.norm(text);
-    if (!S.awaiting && /(^|\s)(صدر|صدروا|تصدير|اصدر)(\s|$)/.test(nt) ||
-        !S.awaiting && /(احفظ نسخه|نزل نسخه|نسخه احتياطيه|باك اب|نسخه من الكتب|خد نسخه)/.test(nt)) { exportBooks(); return; }
+    var isCsvAsk = /(csv|سي اس في|اكسل|excel)/i.test(nt);
+    if (!S.awaiting && !isCsvAsk && (/(^|\s)(صدر|صدروا|تصدير|اصدر)(\s|$)/.test(nt) ||
+        /(احفظ نسخه|نزل نسخه|نسخه احتياطيه|باك اب|نسخه من الكتب|خد نسخه)/.test(nt))) { exportBooks(); return; }
     if (!S.awaiting && /(استورد|استيراد|ارفع نسخه|حمل نسخه|افتح نسخه|رجّع نسخه|رجع نسخه)/.test(nt)) { pickImport(); return; }
+    if (!S.awaiting && (isCsvAsk || /(صدر|تصدير)\s+(كل|الحسابات|اليوميه|ميزان)/.test(nt))) {
+      var w = 'all';
+      if (!/كل/.test(nt)) {
+        if (/دليل الحسابات|الحسابات/.test(nt)) w = 'chart';
+        else if (/اليوميه/.test(nt)) w = 'journal';
+        else if (/ميزان/.test(nt)) w = 'trial';
+      }
+      exportCsv(w); return;
+    }
     if (!S.awaiting && /(مصروف مقدم|مدفوع مقدما|مقدم)\s/.test(nt) && /(شهر|شهور|سنه|سنين)/.test(nt)) { parsePrepaid(text); return; }
     if (!S.awaiting && /(اطفاء|استهلاك|استنفاد)/.test(nt) && /(الشهر|شهر|مقدم)/.test(nt)) {
       var ak = /(الشهر اللي فات|الشهر السابق|شهر فات)/.test(nt)
@@ -2237,6 +2247,77 @@
 
 
 
+
+  /* ---------- تصدير CSV لأي برنامج محاسبة تاني ---------- */
+  function csvCell(v) {
+    var x = (v == null ? '' : String(v));
+    if (/[",\r\n]/.test(x)) x = '"' + x.replace(/"/g, '""') + '"';
+    return x;
+  }
+  function csvText(rows) {
+    return '\uFEFF' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n';
+  }
+  function downloadText(name, text, mime) {
+    try {
+      var blob = new Blob([text], { type: mime || 'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); URL.revokeObjectURL(url); }, 3000);
+      return true;
+    } catch (e) { return false; }
+  }
+  function accByRole(role) {
+    var out = null;
+    (D.ACCOUNTS || []).forEach(function (a) { if (a.role === role) out = a; });
+    return out;
+  }
+  function csvChart() {
+    var rows = [['code', 'name', 'type', 'normal', 'active']];
+    (D.ACCOUNTS || []).forEach(function (a) {
+      rows.push([a.code, a.name, a.type, a.normal, (D.isOff && D.isOff(a.role)) ? 'no' : 'yes']);
+    });
+    return csvText(rows);
+  }
+  function csvJournal() {
+    var rows = [['date', 'memo', 'account_code', 'account_name', 'party', 'debit', 'credit', 'entry_id']];
+    S.entries.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }).forEach(function (e) {
+      (e.lines || []).forEach(function (l) {
+        var acc = accByRole(l.role) || { code: '', name: l.role };
+        rows.push([e.date, e.memo || '', acc.code, acc.name, l.party || '',
+          (l.debit || 0) ? D.round2(l.debit) : '', (l.credit || 0) ? D.round2(l.credit) : '', e.id]);
+      });
+    });
+    return csvText(rows);
+  }
+  function csvTrial() {
+    var tb = D.trialBalance(S.entries);
+    var rows = [['code', 'name', 'debit', 'credit']];
+    tb.rows.forEach(function (r) {
+      if (!r.debit && !r.credit) return;
+      var acc = r.code ? r : (accByRole(r.role) || { code: '', name: r.name || r.role });
+      rows.push([acc.code || '', acc.name || r.name || '', r.debit ? D.round2(r.debit) : '', r.credit ? D.round2(r.credit) : '']);
+    });
+    rows.push(['', 'TOTAL', D.round2(tb.totalDr), D.round2(tb.totalCr)]);
+    return csvText(rows);
+  }
+
+  function exportCsv(which) {
+    var day = today();
+    var made = [], fails = 0;
+    if (which === 'chart' || which === 'all') { if (downloadText('daftar-chart-' + day + '.csv', csvChart())) made.push('دليل الحسابات'); else fails++; }
+    if (which === 'journal' || which === 'all') { if (downloadText('daftar-journal-' + day + '.csv', csvJournal())) made.push('دفتر اليومية'); else fails++; }
+    if (which === 'trial' || which === 'all') { if (downloadText('daftar-trial-' + day + '.csv', csvTrial())) made.push('ميزان المراجعة'); else fails++; }
+    if (!made.length) {
+      push({ who: 'app', text: 'مش قادر أنزّل الملفات على المتصفح ده.', sub: 'جرّب من كروم أو سفاري.' });
+      return;
+    }
+    push({ who: 'app', text: 'نزّلت ' + made.join(' و') + '.',
+      sub: (which === 'all' ? 'المتصفح ممكن يسألك تسمح بتنزيل أكتر من ملف، اختار السماح. ' : '') +
+        'الملفات بترميز UTF-8 وتفتح في إكسل.' });
+  }
+
   /* ---------- قائمة التدفقات النقدية (تشغيل / استثمار / تمويل) ---------- */
   var EXP_ROLES = ['exp_rent', 'exp_utilities', 'exp_phone', 'exp_salaries', 'exp_insurance', 'exp_fuel',
     'exp_transport', 'exp_maint', 'exp_ads', 'exp_office', 'exp_hospitality', 'exp_bank', 'exp_dep',
@@ -2802,5 +2883,5 @@
   }
 
   document.addEventListener('DOMContentLoaded', init);
-  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled, askClose: askClose, reopenYear: reopenYear, askDepreciation: askDepreciation, runDepreciation: runDepreciation, assetsCard: assetsCard, itemsCard: itemsCard, markAsAsset: markAsAsset, auditCard: auditCard, parsePrepaid: parsePrepaid, runAmortization: runAmortization, prepaidCard: prepaidCard, cashFlow: cashFlow, parseManualEntry: parseManualEntry, trackStock: trackStock, answerAssetLife: answerAssetLife, askInvoice: askInvoice, exportPayload: exportPayload, readImport: readImport, exportBooks: exportBooks, periodOf: periodOf, buildReport: buildReport };
+  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled, askClose: askClose, reopenYear: reopenYear, askDepreciation: askDepreciation, runDepreciation: runDepreciation, assetsCard: assetsCard, itemsCard: itemsCard, markAsAsset: markAsAsset, auditCard: auditCard, parsePrepaid: parsePrepaid, runAmortization: runAmortization, prepaidCard: prepaidCard, cashFlow: cashFlow, exportCsv: exportCsv, csvChart: csvChart, csvJournal: csvJournal, csvTrial: csvTrial, parseManualEntry: parseManualEntry, trackStock: trackStock, answerAssetLife: answerAssetLife, askInvoice: askInvoice, exportPayload: exportPayload, readImport: readImport, exportBooks: exportBooks, periodOf: periodOf, buildReport: buildReport };
 })();
