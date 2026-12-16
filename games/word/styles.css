@@ -267,7 +267,7 @@ a { color: inherit; text-decoration: none; }
 /* ---------------- toast ---------------- */
 .toast {
   position: fixed;
-  bottom: calc(env(safe-area-inset-bottom) + 18px);
+  bottom: calc(env(safe-area-inset-bottom) + var(--kbh, 0px) + 14px);
   left: 50%; transform: translate(-50%, 12px);
   padding: 10px 16px;
   border-radius: 12px;
@@ -301,3 +301,35 @@ a { color: inherit; text-decoration: none; }
   .app { justify-content: center; }
   .play { flex: 0 0 auto; }
 }
+
+/* ---------------- التلميح ---------------- */
+.bar-btn--hint.is-on { color: #12100C; background: var(--gold); border-color: var(--gold); }
+.bar-btn--hint.is-used { opacity: .38; }
+.bar-btn--hint.is-new { animation: hintPop .9s ease-out 2; }
+@keyframes hintPop {
+  0% { box-shadow: 0 0 0 0 rgba(227, 168, 87, .65); transform: scale(1); }
+  55% { box-shadow: 0 0 0 9px rgba(227, 168, 87, 0); transform: scale(1.12); }
+  100% { box-shadow: 0 0 0 0 rgba(227, 168, 87, 0); transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .bar-btn--hint.is-new { animation: none; } }
+.bar-btn:disabled { opacity: .38; cursor: default; }
+
+.keyline {
+  margin: 0 12px 2px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(227, 168, 87, .12);
+  border: 1px solid rgba(227, 168, 87, .38);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--gold-light);
+}
+.keyline[hidden] { display: none; }
+.kl-tag { font-size: 10.5px; font-weight: 800; color: #12100C; background: var(--gold); border-radius: 6px; padding: 2px 6px; }
+.kl-txt { color: var(--ink-soft); }
+.kl-ch { font-size: 17px; font-weight: 900; color: var(--gold-light); line-height: 1; }
+@media (min-width: 720px) { .keyline { max-width: 520px; margin-inline: auto; } }

@@ -28,7 +28,9 @@
     ovNext: document.getElementById("ovNext"),
     ovActions: document.getElementById("ovActions"),
     ovClose: document.getElementById("ovClose"),
-    toast: document.getElementById("toast")
+    toast: document.getElementById("toast"),
+    hintBtn: document.getElementById("hintBtn"),
+    keyLine: document.getElementById("keyLine")
   };
 
   /* ---------------- Arabic letter handling ---------------- */
@@ -135,6 +137,8 @@
   var marks = [];        // marks[i] = array of 'correct' | 'present' | 'absent'
   var cur = "";          // letters typed in the open row
   var status = "playing"; // playing | won | lost
+  var HINT_AFTER = 3;     // التلميح بيفتح بعد ٣ محاولات
+  var hintP = -1, hintC = "";
   var keyState = Object.create(null);
   var busy = false;
 
@@ -146,6 +150,8 @@
       guesses.push(w);
       marks.push(evaluate(w));
     });
+    if (g.hint && typeof g.hint.p === "number" && g.hint.p >= 0) { hintP = g.hint.p; hintC = String(g.hint.c || answer.charAt(hintP)); }
+    if (g.hintSeen) hintSeen = true;
     if (g.won === true) status = "won";
     else if (guesses.length >= ROWS) status = "lost";
     guesses.forEach(function (w, i) { paintKeys(w, marks[i]); });
@@ -304,6 +310,78 @@
     paintBoard();
   }
 
+  /* ---------------- التلميح ----------------
+     واحد بس في اليوم، وبيفتح بعد ٣ محاولات. بيكشف حرف واحد في مكانه،
+     والكسب بعد كده بيتحسب "بتلميح" في النتيجة والإحصائيات. */
+  var POS = ["الأول", "التاني", "التالت", "الرابع", "الخامس"];
+
+  function hintOpen() { return status === "playing" && hintP < 0 && guesses.length >= HINT_AFTER; }
+
+  function paintHintBtn() {
+    var b = el.hintBtn;
+    if (!b) return;
+    var used = hintP >= 0;
+    var open = !used && hintOpen();
+    b.disabled = used || !open;
+    b.classList.toggle("is-on", open);
+    b.classList.toggle("is-used", used);
+    if (open) announceHint();
+    else b.classList.remove("is-new");
+    b.setAttribute("title", used ? "استخدمت التلميح النهاردة"
+      : hintOpen() ? "تلميح — حرف واحد في مكانه" : "التلميح بيفتح بعد " + arNum(HINT_AFTER) + " محاولات");
+  }
+
+  var hintSeen = false, hintPulse = null;
+
+  function announceHint() {
+    if (hintSeen) return;
+    hintSeen = true;
+    var g = data.games[today] || (data.games[today] = {});
+    g.hintSeen = true;
+    save();
+    var b = el.hintBtn;
+    if (b) {
+      b.classList.remove("is-new");
+      void b.offsetWidth;
+      b.classList.add("is-new");
+      clearTimeout(hintPulse);
+      hintPulse = setTimeout(function () { b.classList.remove("is-new"); }, 2000);
+    }
+    toast("التلميح بقى متاح — دوس على اللمبة");
+  }
+
+  function paintHint() {
+    if (!el.keyLine) return;
+    if (hintP < 0) { el.keyLine.hidden = true; el.keyLine.innerHTML = ""; return; }
+    el.keyLine.hidden = false;
+    el.keyLine.innerHTML = '<span class="kl-tag">تلميح</span>' +
+      '<span class="kl-txt">الحرف ' + POS[hintP] + " في الكلمة</span>" +
+      '<b class="kl-ch">' + hintC + "</b>";
+  }
+
+  function useHint() {
+    if (hintP >= 0) { toast("استخدمت التلميح النهاردة"); return; }
+    if (status !== "playing") { toast("الكلمة خلصت"); return; }
+    if (guesses.length < HINT_AFTER) {
+      toast("التلميح بيفتح بعد " + arNum(HINT_AFTER) + " محاولات — فاضل " + arNum(HINT_AFTER - guesses.length));
+      return;
+    }
+    var solved = Object.create(null);
+    marks.forEach(function (r) { r.forEach(function (m, i) { if (m === "correct") solved[i] = 1; }); });
+    var p = -1;
+    for (var i = 0; i < LEN; i++) { if (!solved[i]) { p = i; break; } }
+    if (p < 0) { toast("كله صح"); return; }
+    hintP = p;
+    hintC = answer.charAt(p);
+    var g = data.games[today] || (data.games[today] = {});
+    g.hint = { p: hintP, c: hintC };
+    save();
+    paintHint();
+    paintHintBtn();
+    measureKb();
+    toast("الحرف " + POS[hintP] + " اتحسب — الكسب بقى بتلميح");
+  }
+
   function submit() {
     if (busy || status !== "playing") return;
     if (cur.length < LEN) { say("الكلمة خمس حروف"); shake(); return; }
@@ -353,6 +431,7 @@
   }
 
   function saveProgress() {
+    paintHintBtn();
     var g = data.games[today] || {};
     g.guesses = guesses.slice();
     if (status === "won") g.won = true;
@@ -369,6 +448,7 @@
     s.played++;
     if (won) {
       s.wins++;
+      if (hintP >= 0) s.helped = (s.helped || 0) + 1;
       s.dist[Math.max(0, Math.min(5, guesses.length - 1))]++;
       var yKey = keyFor(dayNumber(today) - 1);
       s.streak = (s.lastWin === yKey) ? (s.streak || 0) + 1 : 1;
@@ -401,7 +481,7 @@
     var date = arNum(+p[2]) + "/" + arNum(+p[1]) + "/" + arNum(+p[0]);
     var head = "كلمة اليوم — " + date;
     var score;
-    if (status === "won") score = arNum(guesses.length) + "/" + arNum(ROWS);
+    if (status === "won") score = arNum(guesses.length) + "/" + arNum(ROWS) + (hintP >= 0 ? " \uD83D\uDD11" : "");
     else if (status === "lost") score = "\u2717/" + arNum(ROWS);
     else score = "…/" + arNum(ROWS);
     return head + "\n" + score + "\n" + gridRows(rows) + "\n" + SHARE_URL;
@@ -465,9 +545,10 @@
   function openResult(won) {
     if (won) {
       el.ovTitle.textContent = "أحسنت";
-      el.ovSub.innerHTML = guesses.length === 1
+      el.ovSub.innerHTML = (guesses.length === 1
         ? "طلعت من أول محاولة"
-        : "طلعت في المحاولة " + ORD[Math.min(guesses.length, ROWS) - 1];
+        : "طلعت في المحاولة " + ORD[Math.min(guesses.length, ROWS) - 1]) +
+        (hintP >= 0 ? " · بتلميح" : "");
     } else {
       el.ovTitle.textContent = "الكلمة كانت";
       el.ovSub.innerHTML = "<b>" + answer + "</b>، وبكرة كلمة جديدة";
@@ -500,8 +581,9 @@
   function openStats() {
     el.ovTitle.textContent = "إحصائياتي";
     var s = data.stats;
+    var clean = Math.max(0, (s.wins || 0) - (s.helped || 0));
     el.ovSub.innerHTML = s.played
-      ? "خلصت " + arNum(s.played) + " كلمة، وكسبت " + arNum(s.wins) + "."
+      ? "خلصت " + arNum(s.played) + " كلمة، وكسبت " + arNum(s.wins) + (s.helped ? "، منهم " + arNum(clean) + " من غير تلميح." : ".")
       : "لسه ما خلصتش ولا كلمة. النهاردة فرصتك.";
     el.ovStats.innerHTML = statsBlock();
     el.ovGrid.innerHTML = "";
@@ -542,6 +624,7 @@
           '<span>الحرف الغامق مش في الكلمة خالص.</span></li>' +
         '<li><span>ست محاولات، وخمس حروف في كل محاولة. الحروف اللي زي بعض بتتحسب زي بعض: أ إ آ = ا، وى = ي، وة = ه.</span></li>' +
         '<li><span>كلمة واحدة جديدة كل يوم الساعة ١٢ بالليل بتوقيت القاهرة، ونفس الكلمة لكل الناس.</span></li>' +
+        '<li><span><b>التلميح:</b> زرار اللمبة في الشريط بيكشف حرف واحد في مكانه — واحد بس في اليوم، وبيفتح بعد ٣ محاولات. الكسب اللي بعده بيتحسب <b>بتلميح</b> في النتيجة والإحصائيات.</span></li>' +
       '</ul>' +
       '<div class="ov-actions" style="margin-top:16px"><button type="button" class="btn-main" id="helpOk">تمام</button></div>';
     document.getElementById("helpOk").addEventListener("click", overlayClose);
@@ -572,6 +655,7 @@
     if (mapped && k && k.length === 1 && !ARABIC_LETTER.test(k)) { e.preventDefault(); type(mapped); }
   });
 
+  if (el.hintBtn) el.hintBtn.addEventListener("click", useHint);
   document.getElementById("helpBtn").addEventListener("click", openHelp);
   document.getElementById("statsBtn").addEventListener("click", openStats);
   document.getElementById("shareBtn").addEventListener("click", function () {
@@ -581,12 +665,24 @@
   el.ovClose.addEventListener("click", overlayClose);
   el.overlay.addEventListener("click", function (e) { if (e.target === el.overlay) overlayClose(); });
 
+  /* ---------------- toast above the keyboard ---------------- */
+  function measureKb() {
+    var kb = el.kb;
+    if (!kb) return;
+    var r = kb.getBoundingClientRect();
+    var h = Math.max(0, Math.round(window.innerHeight - r.top));
+    document.documentElement.style.setProperty("--kbh", h + "px");
+  }
+  window.addEventListener("resize", measureKb);
+  window.addEventListener("orientationchange", function () { setTimeout(measureKb, 120); });
+
   /* ---------------- boot ---------------- */
   function newDay() {
     today = dayKey();
     answer = wordFor(today);
     answerN = norm(answer);
     guesses = []; marks = []; cur = ""; status = "playing"; busy = false;
+    hintP = -1; hintC = ""; hintSeen = false;
     keyState = Object.create(null);
     var g = data.games[today];
     if (g && g.guesses && g.guesses.length) restore();
@@ -602,6 +698,9 @@
     restore();
     paintBoard();
     refreshKeys();
+    paintHint();
+    paintHintBtn();
+    measureKb();
     setInterval(function () {
       if (dayKey() !== today) { newDay(); toast("كلمة جديدة نزلت"); }
     }, 20000);
