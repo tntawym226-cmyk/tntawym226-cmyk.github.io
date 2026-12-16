@@ -33,7 +33,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "طاولة", "alternateName": "TAULA", "url": "https://tantawe.pages.dev/games/taula/", "description": "دومينو بقواعد مصرية وطاولة زهر كاملة، ضد الكمبيوتر. سجل لكل لعبة، ولعبتك محفوظة لو سبت.", "inLanguage": ["ar", "en"], "applicationCategory": "Game", "gamePlatform": "Web browser", "operatingSystem": "Any browser", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EGP"}, "image": "https://tantawe.pages.dev/og/taula.jpg?v=8a46afca"}</script>
 <link rel="stylesheet" href="../../fonts.css">
-<link rel="stylesheet" href="styles.css?v=12">
+<link rel="stylesheet" href="styles.css?v=13">
 <link rel="stylesheet" href="../share.css?v=3">
 </head>
 <body>
@@ -111,11 +111,29 @@
         </span>
         <span class="gcard-body">
           <span class="gcard-name">طاولة زهر</span>
-          <span class="gcard-desc">١٥ حجر لكل واحد، الزهر بيحكم. أكل، رجوع من البار، وطلوع من البيت. الماتش لـ ٥ نقط.</span>
+          <span class="gcard-desc">١٥ حجر لكل واحد، الزهر بيحكم. أكل، رجوع من البار، وطلوع من البيت. مكعب مضاعفة، وكروفورد في آخر الماتش.</span>
           <span class="gcard-rec" id="recBg">فوز ٠ · خسارة ٠</span>
           <span class="gcard-resume" id="resBg" hidden>فيه لعبة ناقصة · كمّل</span>
         </span>
       </button>
+    </div>
+
+    <div class="bgprefs" id="bgPrefs">
+      <div class="bgprefs-row">
+        <span class="bgprefs-k">طول الماتش</span>
+        <div class="bgprefs-opts">
+          <button class="prefbtn" type="button" data-target="5" aria-pressed="true">٥ نقط</button>
+          <button class="prefbtn" type="button" data-target="10" aria-pressed="false">١٠ نقط</button>
+        </div>
+      </div>
+      <div class="bgprefs-row">
+        <span class="bgprefs-k">البداية</span>
+        <div class="bgprefs-opts">
+          <button class="prefbtn" type="button" data-start="normal" aria-pressed="true">عادي</button>
+          <button class="prefbtn" type="button" data-start="bar" aria-pressed="false">على البار</button>
+          <button class="prefbtn" type="button" data-start="behind" aria-pressed="false">متأخر ٠-٤</button>
+        </div>
+      </div>
     </div>
 
     <p class="menu-foot">TANTAWE · TAULA</p>
@@ -214,7 +232,7 @@
 </div>
 
 <script src="brand.js?v=6"></script>
-<script src="game.js?v=8"></script>
+<script src="game.js?v=9"></script>
 <script src="domino.js?v=8"></script>
 <script src="backgammon.js?v=13"></script>
 <script>if("serviceWorker" in navigator && location.protocol==="https:"){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});}</script>

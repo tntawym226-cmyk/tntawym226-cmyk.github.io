@@ -297,16 +297,29 @@
     closeWarn = { w: false, b: false };
     sel = null;
     var prevDone = keep && S ? !!S.crawfordDone : false;
+    var pf = prefs();
     S = blankState(keep ? { scoreMe: S.scoreMe, scoreAi: S.scoreAi } : null);
+    S.target = keep && S.target ? S.target : pf.target;
+    if (!keep) {
+      /* بدايات متلعوبة: من غير ما تغيّر قواعد اللعبة، بس من موضع مختلف */
+      if (pf.start === "behind") { S.scoreMe = 0; S.scoreAi = Math.max(0, S.target - 1); }
+      else if (pf.start === "bar") {
+        var moved = 0;
+        for (var q = 24; q >= 1 && moved < 2; q--) {
+          while (S.pts[q] > 0 && moved < 2) { S.pts[q]--; S.bar.w++; moved++; }
+        }
+      }
+    }
     /* قاعدة كروفورد: اللعبة اللي بعد ما حد يوصل لنقطة الماتش ناقص واحد
        بتتلعب من غير مكعب، ومرة واحدة بس في الماتش. */
     S.crawfordDone = prevDone;
-    S.crawford = (S.scoreMe === TARGET - 1 || S.scoreAi === TARGET - 1) && !prevDone;
+    S.crawford = (S.scoreMe === tgt() - 1 || S.scoreAi === tgt() - 1) && !prevDone;
     if (S.crawford) S.crawfordDone = true;
     S.phase = "roll";
     save();
     render();
-    setMsg(friend() ? "الأبيض يبدأ، ارمي الزهر." : "دورك، ارمي الزهر.");
+    setMsg(friend() ? "الأبيض يبدأ، ارمي الزهر."
+      : (S.bar.w > 0 ? "معاك " + num(S.bar.w) + " على البار — لازم تدخلهم الأول." : "دورك، ارمي الزهر."));
   }
 
   function rollDice(pl) {
@@ -341,7 +354,7 @@
     save();
     render();
     if (friend()) setMsg(sideName(S.turn) + "، ارمي الزهر.");
-    else if (S.turn === "w") setMsg("دورك، ارمي الزهر.");
+    else if (S.turn === "w") setMsg(S.bar.w > 0 ? "معاك " + num(S.bar.w) + " على البار — لازم تدخلهم الأول." : "دورك، ارمي الزهر.");
     else { setMsg("الكمبيوتر بيلعب…"); later(aiTurn, 620); }
   }
 
@@ -458,6 +471,16 @@
      والمكعب يبقى مع اللي أخده) أو يسيب (اللي ضاعف بياخد قيمة المكعب الحالية). */
   function cubeVal() { return S && S.cube ? S.cube : 1; }
 
+  function tgt() { return (S && S.target) || TARGET; }
+
+  function prefs() {
+    var p = (T.state.bg && T.state.bg.prefs) || {};
+    return {
+      target: p.target === 10 ? 10 : 5,
+      start: p.start === "bar" || p.start === "behind" ? p.start : "normal"
+    };
+  }
+
   function canDouble(pl) {
     return !!S && S.phase === "roll" && !S.offer && !S.crawford && S.turn === pl &&
       (S.cubeOwner === null || S.cubeOwner === pl);
@@ -531,7 +554,7 @@
     if (kind > 1) rec.gammons++;
     T.state.bg.saved = null;
 
-    var matchOver = S.scoreMe >= TARGET || S.scoreAi >= TARGET;
+    var matchOver = S.scoreMe >= tgt() || S.scoreAi >= tgt();
     if (matchOver && winner === "w") rec.matchWon = (rec.matchWon || 0) + 1;
     if (matchOver && winner === "b") rec.matchLost = (rec.matchLost || 0) + 1;
     T.save();
@@ -687,8 +710,8 @@
       db.hidden = !canD;
       db.textContent = "ضاعف لـ" + num(cubeVal() * 2);
     }
-    $("bScoreMe").textContent = num(S.scoreMe) + " / " + num(5);
-    $("bScoreAi").textContent = num(S.scoreAi) + " / " + num(5);
+    $("bScoreMe").textContent = num(S.scoreMe) + " / " + num(tgt());
+    $("bScoreAi").textContent = num(S.scoreAi) + " / " + num(tgt());
     $("bPipMe").textContent = "خرج " + num(S.off.w) + "/" + num(15);
     $("bPipAi").textContent = "خرج " + num(S.off.b) + "/" + num(15);
     var meChip = $("bPipMe").closest(".bchip"), aiChip = $("bPipAi").closest(".bchip");
@@ -701,7 +724,10 @@
       if (meChip) meChip.classList.remove("is-turn");
       if (aiChip) aiChip.classList.remove("is-turn");
       var mk2 = $("bMatchK");
-      if (mk2 && mk2.textContent !== "الماتش ٥ نقط") mk2.textContent = "الماتش ٥ نقط";
+      if (mk2) {
+        var lbl = "الماتش " + num(tgt()) + " نقط";
+        if (mk2.textContent !== lbl) mk2.textContent = lbl;
+      }
     }
     if (meChip) meChip.classList.toggle("is-close", S.off.w === 14);
     if (aiChip) aiChip.classList.toggle("is-close", S.off.b === 14);
@@ -776,7 +802,8 @@
       var stack = document.createElement("div");
       stack.className = "bg-stack";
       var cnt = S.bar[pl];
-      for (var n = 0; n < cnt; n++) stack.appendChild(checkerEl(pl, n === cnt - 1 ? cnt : 0));
+      /* البار شريط ضيق: حجر واحد وعليه العدد أوضح من كذا حجر صغير */
+      if (cnt > 0) stack.appendChild(checkerEl(pl, cnt));
       cell.appendChild(stack);
       bar.appendChild(cell);
     });
@@ -950,12 +977,7 @@
     open: function () {
       if (!wired) { wire(); wired = true; }
       clearTimers();
-      if (!restore()) {
-        S = blankState(null);
-        save();
-        render();
-        setMsg(friend() ? "الأبيض يبدأ، ارمي الزهر." : "دورك، ارمي الزهر.");
-      }
+      if (!restore()) newGame(false);
     },
     pause: function () { clearTimers(); if (S && S.phase !== "over") save(); }
   });

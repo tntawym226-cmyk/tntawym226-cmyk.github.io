@@ -23,7 +23,7 @@ window.TAULA = (function () {
       muted: false,
       mode: "ai",
       dom: { won: 0, lost: 0, best: 0, saved: null },
-      bg: { won: 0, lost: 0, gammons: 0, saved: null }
+      bg: { won: 0, lost: 0, gammons: 0, saved: null, prefs: { target: 5, start: "normal" } }
     };
   }
 
@@ -203,6 +203,53 @@ window.TAULA = (function () {
 
   function mode() { return state.mode === "friend" ? "friend" : "ai"; }
 
+  /* ---------------- إعدادات الماتش (طول الماتش والبداية) ---------------- */
+  function bgPrefs() {
+    var p = state.bg.prefs || {};
+    return {
+      target: p.target === 10 ? 10 : 5,
+      start: p.start === "bar" || p.start === "behind" ? p.start : "normal"
+    };
+  }
+
+  function setBgPref(k, v) {
+    var p = bgPrefs();
+    p[k] = v;
+    state.bg.prefs = p;
+    persist();
+    renderBgPrefs();
+    sfx("tap");
+  }
+
+  function renderBgPrefs() {
+    var p = bgPrefs();
+    var rows = [
+      { attr: "data-target", cur: String(p.target) },
+      { attr: "data-start", cur: p.start }
+    ];
+    rows.forEach(function (r) {
+      var list = document.querySelectorAll("#bgPrefs [" + r.attr + "]");
+      for (var i = 0; i < list.length; i++) {
+        var on = list[i].getAttribute(r.attr) === r.cur;
+        list[i].classList.toggle("is-on", on);
+        list[i].setAttribute("aria-pressed", on ? "true" : "false");
+      }
+    });
+  }
+
+  function wireBgPrefs() {
+    var box = document.getElementById("bgPrefs");
+    if (!box) return;
+    box.addEventListener("click", function (e) {
+      var t = e.target.closest ? e.target.closest("[data-target],[data-start]") : null;
+      if (!t) return;
+      var tg = t.getAttribute("data-target");
+      if (tg) { setBgPref("target", +tg); return; }
+      var st = t.getAttribute("data-start");
+      if (st) setBgPref("start", st);
+    });
+  }
+
   function renderMenu() {
     var a = $("modeAi"), f = $("modeFriend");
     if (a && f) {
@@ -214,6 +261,7 @@ window.TAULA = (function () {
     }
     $("recDom").textContent = recText(state.dom, false);
     $("recBg").textContent = recText(state.bg, true);
+    renderBgPrefs();
     var r1 = $("resDom"), r2 = $("resBg");
     var d = state.dom.saved, b = state.bg.saved;
     if (d && d.phase !== "matchOver") {
@@ -320,6 +368,7 @@ window.TAULA = (function () {
     });
 
     applySound();
+    wireBgPrefs();
     renderMenu();
     show("menu");
   }
