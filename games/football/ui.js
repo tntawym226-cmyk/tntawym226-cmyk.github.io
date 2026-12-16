@@ -1386,9 +1386,13 @@
     }
 
     // the three match objectives pay coins, once per match
-    var goals = FB.GOALS.evaluate(res.score, !match || match.userHome !== false);
-    S.coins = (S.coins || 0) + goals.coins;
-    save();
+    /* once per match: replaying a match used to pay the objectives again */
+    if (!match || !match.paidOut) {
+      if (match) match.paidOut = true;
+      var goals = FB.GOALS.evaluate(res.score, !match || match.userHome !== false);
+      S.coins = (S.coins || 0) + goals.coins;
+      save();
+    }
     var gBox = $('resGoals');
     if (gBox) {
       gBox.innerHTML = '<p class="mini-title">' + FB.t('goalsTitle') + '</p>' +
