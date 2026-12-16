@@ -972,3 +972,18 @@ button.mkt-row:active { transform: scale(.995); }
   .rail-row b { font-family: var(--display); font-weight: 400; font-size: .98rem; color: var(--ink); font-variant-numeric: tabular-nums; }
   .rail-hint { margin-top: auto; padding-top: 14px; font-size: .68rem; line-height: 1.7; color: var(--muted); opacity: .8; }
 }
+
+/* ---------- match objectives ---------- */
+.result-goals { margin: 12px 0 4px; }
+.result-goals .mini-title { margin: 0 0 6px; font-size: .68rem; letter-spacing: .04em; color: var(--muted); }
+.goal-row { display: flex; align-items: center; gap: 9px; padding: 7px 2px; font-size: .8rem;
+  border-bottom: 1px solid rgba(244, 241, 234, .07); color: var(--muted); }
+.goal-row i { font-style: normal; width: 16px; text-align: center; color: var(--muted); opacity: .5; }
+.goal-row span { flex: 1; }
+.goal-row b { font-family: var(--display); font-weight: 400; font-size: .9rem; color: var(--muted); }
+.goal-row.is-done { color: var(--ink); }
+.goal-row.is-done i { color: var(--gold); opacity: 1; }
+.goal-row.is-done b { color: var(--gold); }
+.goal-total { display: flex; align-items: center; gap: 10px; padding: 9px 2px 0; font-size: .78rem; color: var(--muted); }
+.goal-total b { font-family: var(--display); font-weight: 400; font-size: .95rem; color: var(--gold); }
+.goal-wallet { margin-inline-start: auto; opacity: .8; }

@@ -527,6 +527,27 @@
   /* ---------------------------------------------------------------
      Strings
      --------------------------------------------------------------- */
+  /* ---------------------------------------------------------------
+     Match objectives and the coin wallet
+     Three per match: win it, keep a clean sheet, score twice.
+     --------------------------------------------------------------- */
+  FB.GOALS = {
+    coins: { win: 12, draw: 5, cleanSheet: 8, twoGoals: 6, loss: 0 },
+    evaluate: function (score, userHome) {
+      var mine = userHome ? score[0] : score[1];
+      var theirs = userHome ? score[1] : score[0];
+      var out = [
+        { key: 'goalWin', done: mine > theirs, coins: FB.GOALS.coins.win },
+        { key: 'goalCleanSheet', done: theirs === 0, coins: FB.GOALS.coins.cleanSheet },
+        { key: 'goalTwoGoals', done: mine >= 2, coins: FB.GOALS.coins.twoGoals }
+      ];
+      var total = 0;
+      out.forEach(function (g) { if (g.done) total += g.coins; });
+      if (mine === theirs) total += FB.GOALS.coins.draw;
+      return { goals: out, coins: total, mine: mine, theirs: theirs };
+    }
+  };
+
   FB.I18N = {
     ar: {
       brandSub: 'كورة الدوري المصري',
@@ -747,6 +768,17 @@
       statTackles: 'التحامات',
       statSaves: 'تصديات الحارس',
       railTitle: 'الماتش دلوقتي',
+      goalsTitle: 'أهداف الماتش',
+      goalWin: 'اكسب الماتش',
+      goalCleanSheet: 'شبكة نضيفة',
+      goalTwoGoals: 'سجل هدفين',
+      coinsEarned: 'كسبت',
+      coinsShort: 'عملة',
+      coinsTotal: 'رصيدك',
+      drawCoins: 'التعادل بيديك',
+      promoted: 'صعدت للقسم الأول',
+      relegated: 'هبطت للقسم الثاني',
+      seasonDone: 'الموسم خلص',
       railHint: 'الكيبورد: الأسهم للحركة، مسافة تمرير، K تسديد، Shift جري، L التحام.',
       statCorners: 'الركنيات',
       statFouls: 'الأخطاء',
@@ -1022,6 +1054,17 @@
       statTackles: 'Tackles',
       statSaves: 'Saves',
       railTitle: 'Live match',
+      goalsTitle: 'Match objectives',
+      goalWin: 'Win the match',
+      goalCleanSheet: 'Clean sheet',
+      goalTwoGoals: 'Score two',
+      coinsEarned: 'Earned',
+      coinsShort: 'coins',
+      coinsTotal: 'Balance',
+      drawCoins: 'A draw pays',
+      promoted: 'Promoted to the first division',
+      relegated: 'Relegated to the second division',
+      seasonDone: 'Season over',
       railHint: 'Keyboard: arrows to move, Space to pass, K to shoot, Shift to sprint, L to tackle.',
       statCorners: 'Corners',
       statFouls: 'Fouls',

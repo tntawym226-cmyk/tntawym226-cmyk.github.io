@@ -6,7 +6,7 @@
   var halfTimer = 0;
   var S = {
     lang: 'ar', mode: 'quick', team: 0, opp: 1,
-    format: 11, diff: 'normal', half: 180, sound: true,
+    format: 11, diff: 'normal', half: 180, sound: true, coins: 0,
     autoSwitch: 'full', switchSens: 0.5
   };
   var match = null, raf = 0, lastTs = 0, acc = 0, chargePct = -1;
@@ -299,7 +299,7 @@
   }
   function newLeague(team) {
     var flags = null;
-    if (league && league.table && league.round >= league.fixtures.length) { applyPromotion(); flags = league.divs; }
+    if (league && league.table && league.round >= league.fixtures.length && !league.promoted) { applyPromotion(); flags = league.divs; }
     var div = FB.TEAMS[team].div || 0, other = div ? 0 : 1;
     var ids = divIdx(div), oids = divIdx(other);
     league = {
@@ -1270,6 +1270,22 @@
         }).join('') + '<i class="motm-rating"><b dir="ltr">' + ld(motm._r.toFixed(1)) + '</b>' + FB.t('rating') + '</i></div></div>';
     }
 
+    // the three match objectives pay coins, once per match
+    var goals = FB.GOALS.evaluate(res.score, !match || match.userHome !== false);
+    S.coins = (S.coins || 0) + goals.coins;
+    save();
+    var gBox = $('resGoals');
+    if (gBox) {
+      gBox.innerHTML = '<p class="mini-title">' + FB.t('goalsTitle') + '</p>' +
+        goals.goals.map(function (g) {
+          return '<div class="goal-row' + (g.done ? ' is-done' : '') + '"><i>' + (g.done ? '✓' : '·') + '</i>' +
+            '<span>' + FB.t(g.key) + '</span><b dir="ltr">' + (g.done ? '+' + g.coins : '0') + '</b></div>';
+        }).join('') +
+        '<div class="goal-total"><span>' + FB.t('coinsEarned') + '</span><b dir="ltr">+' + goals.coins + ' ' +
+        FB.t('coinsShort') + '</b><span class="goal-wallet">' + FB.t('coinsTotal') + ' ' +
+        ld(S.coins) + '</span></div>';
+    }
+
     var leagueMode = S.mode === 'league' && league;
     $('btnToTable').hidden = !leagueMode;
     if (leagueMode) {
@@ -1282,7 +1298,21 @@
       if (FB.Market) FB.Market.afterRound(league.round);
       if (league.round >= league.fixtures.length) {
         var rows = tableRows();
-        $('resLine').textContent = FB.t('seasonOver') + ' — ' + FB.t('champion') + ': ' + (S.lang === 'en' ? rows[0].t.en : rows[0].t.ar);
+        var myId = FB.TEAMS[league.team].id;
+        var myPos = 0;
+        rows.forEach(function (r, i) { if (r.t.id === myId) myPos = i + 1; });
+        var moved = '';
+        if (!league.promoted) {
+          var wasDiv = league.div;
+          applyPromotion();
+          league.promoted = true;
+          if (league.div !== wasDiv || (FB.TEAMS[league.team].div || 0) !== wasDiv) {
+            moved = (FB.TEAMS[league.team].div || 0) === 0 ? FB.t('promoted') : FB.t('relegated');
+          }
+          saveLeague();
+        }
+        $('resLine').textContent = FB.t('seasonOver') + ' — ' + FB.t('champion') + ': ' +
+          (S.lang === 'en' ? rows[0].t.en : rows[0].t.ar) + (moved ? ' · ' + moved : '');
       }
     }
     if (FB.Audio) FB.Audio.whistle();
