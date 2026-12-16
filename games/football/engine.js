@@ -67,7 +67,7 @@
       players: [], teams: [], fx: [], shake: 0, flash: 0,
       ctrl: null, poss: -1, done: false, paused: false, result: null,
       restart: null, celebrate: 0, lastGoalTeam: -1,
-      human: !!o.human, setPiece: null, scorers: [], elapsed: 0, charge: 0,
+      human: !!o.human, knockout: !!o.knockout, setPiece: null, scorers: [], elapsed: 0, charge: 0,
       stats: {
         shots: [0, 0], onTarget: [0, 0], tackles: [0, 0], saves: [0, 0], headers: [0, 0],
         corners: [0, 0], fouls: [0, 0],
@@ -321,9 +321,10 @@
     if (m.state === 'halftime') {
       m.timer -= dt;
       if (m.timer <= 0) {
-        m.half = 2; m.clock = 0; m.extra = 0; m.extraLeft = 0; m.state = 'kickoff'; m.timer = 1.0;
+        m.half = m.half + 1; m.clock = 0; m.extra = 0; m.extraLeft = 0; m.state = 'kickoff'; m.timer = 1.0;
+        if (m.et && m.half === 3) m.halfLen = m.etHalfLen;
         setKickoff(m, 1, false);
-        m.onEvent('secondHalf', {});
+        m.onEvent('secondHalf', { half: m.half, et: !!(m.et && m.half >= 3) });
       }
       return;
     }
@@ -381,7 +382,8 @@
     }
 
     /* ---- live play ---- */
-    m.clock += dt;
+    // the match clock stops for a shootout: penalties are not match time
+    if (!(m.shootout && m.shootout.active)) m.clock += dt;
     m.elapsed += dt;
     if (m.shotClock) { m.shotClock[0] += dt; m.shotClock[1] += dt; }
     if (!m.extra && m.clock >= m.halfLen) {
@@ -392,7 +394,7 @@
       m.addedMin[m.half - 1] = Math.max(1, Math.round(add / m.halfLen * 45));
       m.onEvent('stoppage', { half: m.half, minutes: m.addedMin[m.half - 1] });
     }
-    if (m.extra) {
+    if (m.extra && !(m.shootout && m.shootout.active)) {
       m.extraLeft -= dt;
       if (m.extraLeft <= -m.extra * 0.5) { endHalf(m); return; }
     }
@@ -430,12 +432,102 @@
   };
 
   function endHalf(m) {
-    if (m.half === 1) {
+    if (m.shootout && m.shootout.active) return;
+    var level = m.score[0] === m.score[1];
+    /* item 15: a knockout tie is never decided by a draw. Level after ninety means
+       extra time, level after extra time means penalties - never "خرجت" on a draw. */
+    if (m.half === 1 || m.half === 3) {
       m.state = 'halftime'; m.timer = 2.4;
-      m.onEvent('halftime', { score: m.score.slice() });
-    } else {
-      endMatch(m);
+      m.onEvent('halftime', { score: m.score.slice(), etBreak: m.half === 3 });
+      return;
     }
+    if (m.half === 2 && m.knockout && level) {
+      m.et = true;
+      m.etHalfLen = Math.max(20, Math.round(m.halfLen * 0.5));
+      m.state = 'halftime'; m.timer = 2.4;
+      m.onEvent('halftime', { score: m.score.slice(), extraTime: true });
+      return;
+    }
+    if (m.half === 4 && m.knockout && level) { startShootout(m); return; }
+    endMatch(m);
+  }
+
+  /* ---------------- penalties ---------------- */
+  /* A shootout is the same penalty kick, taken five times each and then in sudden death,
+     with its own tally. The ball flies on the engine's own physics and the keeper dives
+     exactly as he does in a penalty; only the rules underneath are replaced. */
+  function startShootout(m) {
+    m.shootout = { active: true, me: 0, opp: 0, kicks: [], turn: 0, taken: [0, 0],
+                   flight: false, flightT: 0, lastGoal: false, done: false, winner: null, note: '' };
+    /* the whistle that ends extra time leaves stoppage time on the clock; if it stays set
+       the play branch ends the half again every frame and the shootout never advances */
+    m.extra = 0; m.extraLeft = 0;
+    m.state = 'shootout';
+    m.onEvent('shootout', {});
+    shootoutKick(m);
+  }
+  FB.startShootout = startShootout;
+
+  function shootoutSide(m) { return m.shootout.turn === 0 ? m.userTeam : 1 - m.userTeam; }
+
+  function shootoutKick(m) {
+    var so = m.shootout;
+    so.flight = false; so.flightT = 0; so.lastGoal = false;
+    var team = shootoutSide(m);
+    var goalY = m.teams[team].attackY * (m.pitch.l / 2);
+    startPenalty(m, team, goalY);
+    m.pen.shootout = true;
+  }
+
+  /* the rules of a shootout, in place of checkRules while one is on: a goal, a save,
+     or the kick is over. No rebounds, no restarts, no clock. */
+  function shootoutRules(m, dt) {
+    var so = m.shootout, b = m.ball, P = m.pitch;
+    if (!so.active || so.done) return;
+    if (!so.flight) {
+      if (!m.pen) { so.flight = true; so.flightT = 0; }
+      return;
+    }
+    so.flightT += dt;
+    var keeper = null, i;
+    for (i = 0; i < m.players.length; i++) if (m.players[i].isGK && m.players[i].team !== shootoutSide(m)) keeper = m.players[i];
+    var inMouth = Math.abs(b.x) < P.goalW / 2 - 0.05;
+    var overLine = Math.abs(b.y) > P.l / 2 + 0.05;
+    if (overLine && inMouth && b.z < 2.44) { so.lastGoal = true; shootoutResolve(m, true); return; }
+    if (b.owner && b.owner.isGK && b.owner.team !== shootoutSide(m)) { shootoutResolve(m, false); return; }
+    if (overLine || Math.abs(b.x) > P.w / 2 + 0.5) { shootoutResolve(m, false); return; }
+    if (so.flightT > 1.8) shootoutResolve(m, false);
+  }
+
+  function shootoutResolve(m, scored) {
+    var so = m.shootout, team = shootoutSide(m);
+    var side = team === m.userTeam ? 0 : 1;
+    if (scored) { if (side === 0) so.me++; else so.opp++; }
+    so.taken[side]++;
+    so.kicks.push({ side: side, scored: !!scored, me: so.me, opp: so.opp });
+    if (FB.Audio) { if (scored && FB.Audio.crowdSwell) FB.Audio.crowdSwell(0.8); if (FB.Audio.whistle) FB.Audio.whistle(); }
+    m.onEvent('penskick', { side: side, scored: !!scored, me: so.me, opp: so.opp,
+                            taken: so.taken.slice(), sudden: so.taken[0] > 5 || so.taken[1] > 5 });
+    /* decided: five each, and after that any lead once both have taken the same number */
+    var a = so.taken[0], b2 = so.taken[1];
+    var done = false;
+    if (a >= 5 && b2 >= 5 && so.me !== so.opp) done = true;
+    else if (a > 5 || b2 > 5) { if (Math.abs(a - b2) <= 1 && so.me !== so.opp && a === b2) done = true; }
+    else {
+      var leftA = 5 - a, leftB = 5 - b2;
+      if (so.me > so.opp + leftB || so.opp > so.me + leftA) done = true;
+    }
+    if (done) {
+      so.done = true;
+      so.winner = so.me > so.opp ? m.userTeam : 1 - m.userTeam;
+      m.ball.vx = m.ball.vy = m.ball.vz = 0; m.ball.owner = null; m.ball.z = 0;
+      m.state = 'shootout';
+      m.onEvent('shootoutDone', { me: so.me, opp: so.opp, won: so.winner === m.userTeam });
+      endMatch(m);
+      return;
+    }
+    so.turn = 1 - so.turn;
+    shootoutKick(m);
   }
 
   function endMatch(m) {
@@ -452,7 +544,12 @@
     lineups[1].sort(function (a, b) { return a.num - b.num; });
     m.result = {
       score: m.score.slice(), stats: m.stats, halfLen: m.halfLen,
-      scorers: m.scorers.slice(), lineups: lineups
+      scorers: m.scorers.slice(), lineups: lineups,
+      et: !!m.et,
+      pens: m.shootout && m.shootout.done
+        ? { me: m.shootout.me, opp: m.shootout.opp, won: m.shootout.winner === m.userTeam,
+            kicks: m.shootout.kicks.slice() }
+        : null
     };
     m.onEvent('fulltime', m.result);
   }
@@ -1612,6 +1709,7 @@
 
   /* ---------------- rules ---------------- */
   function checkRules(m, dt) {
+    if (m.shootout && m.shootout.active) { shootoutRules(m, dt); return; }
     if (m.passT > 0) {
       m.passT -= dt;
       if (m.passT <= 0) m.passTo = null;
@@ -1788,6 +1886,14 @@
     var a = Math.atan2(pen.goalY - b.y, gx - b.x);
     m.pen = null; m.charge = 0; m.state = 'play';
     b.owner = null;
+    /* item 15: the ball starts a stride in front of the taker. It used to start inside
+       his body, so the first collision ate two thirds of the pace (30 m/s became 11)
+       and most penalties died in the six yard box. */
+    if (pen.taker) {
+      b.x = pen.taker.x + Math.cos(a) * 0.75;
+      b.y = pen.taker.y + Math.sin(a) * 0.75;
+      pen.taker.touchLock = 0.35;
+    }
     b.vx = Math.cos(a) * speed; b.vy = Math.sin(a) * speed;
     b.z = 0.1; b.vz = 0.6; b.curve = 0;
     b.last = pen.taker; b.lastTeam = pen.team;

@@ -762,6 +762,18 @@
       win: 'كسب',
       draw: 'تعادلت',
       loss: 'خسرت',
+      pensWin: 'كسبت بالترجيح',
+      pensLoss: 'خرجت بالترجيح',
+      afterEt: 'بعد وقت إضافي',
+      extraTime: 'وقت إضافي',
+      pensStart: 'ركلات الترجيح',
+      pensScored: 'جول!',
+      pensSaved: 'مش جول',
+      pensTally: 'الترجيح',
+      pensYou: 'أنت',
+      pensOpp: 'الخصم',
+      pensKick: 'تسديدتك',
+      pensKickOpp: 'تسديد الخصم',
       statShots: 'تسديدات',
       statOnTarget: 'على المرمى',
       statPossession: 'استحواذ',
@@ -800,6 +812,7 @@
       compWon: 'بطل!',
       compOut: 'خرجت',
       compSoon: 'لم تبدأ',
+      compWinnerIs: 'البطل:',
       trophyWon: 'بطل',
       mktTitle: 'سوق الانتقالات', mktBudget: 'الميزانية', mktWindow: 'النافذة',
       mktOpen: 'مفتوحة', mktClosed: 'مقفولة', mktBuy: 'السوق', mktSquadTab: 'فريقي',
@@ -1048,6 +1061,18 @@
       win: 'You won',
       draw: 'Draw',
       loss: 'You lost',
+      pensWin: 'Won on penalties',
+      pensLoss: 'Out on penalties',
+      afterEt: 'after extra time',
+      extraTime: 'Extra time',
+      pensStart: 'Penalties',
+      pensScored: 'Scored',
+      pensSaved: 'Missed',
+      pensTally: 'Penalties',
+      pensYou: 'You',
+      pensOpp: 'Them',
+      pensKick: 'Your kick',
+      pensKickOpp: 'Their kick',
       statShots: 'Shots',
       statOnTarget: 'On target',
       statPossession: 'Possession',
@@ -1086,6 +1111,7 @@
       compWon: 'Champions',
       compOut: 'Knocked out',
       compSoon: 'Not started',
+      compWinnerIs: 'Won by',
       trophyWon: 'Champions',
       mktTitle: 'Transfer market', mktBudget: 'Budget', mktWindow: 'Window',
       mktOpen: 'open', mktClosed: 'closed', mktBuy: 'Market', mktSquadTab: 'My squad',
@@ -1275,6 +1301,60 @@
       }
       comp.winner = rest[0];
       return comp;
+    }
+    return comp;
+  };
+
+  /* A competition the user's club is not even in has to reach an end of its own, or the
+     row sits on "not started" for a whole season and reads as a broken competition.
+     This plays the rest of it out on club strength and names a winner. */
+  FB.settleComp = function (comp) {
+    if (!comp || comp.winner) return comp;
+    if (!comp.rounds) {
+      // a one-match competition: ninety minutes, decided on strength with a coin
+      if (comp.pairs && comp.pairs.length) {
+        var st1 = comp.seed || 7;
+        function rnd1() { st1 = (st1 * 1103515245 + 12345) & 0x7fffffff; return st1 / 0x7fffffff; }
+        function str1(id) {
+          var e1 = FB.TEAMS.filter(function (t) { return t.id === id; })[0];
+          if (e1) return e1.str || 5;
+          var f1 = FB.AFRICA.filter(function (t) { return t.id === id; })[0];
+          return f1 ? f1.str : 5;
+        }
+        var pr1 = comp.pairs[0];
+        comp.winner = (str1(pr1[0]) + rnd1() * 2.2) >= (str1(pr1[1]) + rnd1() * 2.2) ? pr1[0] : pr1[1];
+      }
+      return comp;
+    }
+    if (!comp.rounds.length) return comp;
+    var st = comp.seed || 7;
+    function rnd() { st = (st * 1103515245 + 12345) & 0x7fffffff; return st / 0x7fffffff; }
+    function str(id) {
+      var e = FB.TEAMS.filter(function (t) { return t.id === id; })[0];
+      if (e) return e.str || 5;
+      var f = FB.AFRICA.filter(function (t) { return t.id === id; })[0];
+      return f ? f.str : 5;
+    }
+    function sim(a, b) { return (str(a) + rnd() * 2.2) >= (str(b) + rnd() * 2.2) ? a : b; }
+    var guard = 0;
+    while (guard++ < 12) {
+      var last = comp.rounds[comp.rounds.length - 1];
+      if (!last) return comp;
+      var list = [], i;
+      for (i = 0; i < (last.pairs || []).length; i++) {
+        list.push(last.winners[i] || sim(last.pairs[i][0], last.pairs[i][1]));
+      }
+      if (last.carried) list = list.concat(last.carried);
+      if (!list.length) return comp;
+      if (list.length === 1) { comp.winner = list[0]; return comp; }
+      var pairs = [], winners = [];
+      for (i = 0; i + 1 < list.length; i += 2) {
+        pairs.push([list[i], list[i + 1]]);
+        winners.push(sim(list[i], list[i + 1]));
+      }
+      var carried = i < list.length ? [list[i]] : [];
+      comp.rounds.push({ name: 'final', pairs: pairs, winners: winners, userTie: null, open: false, carried: carried });
+      if (winners.length === 1 && !carried.length) { comp.winner = winners[0]; return comp; }
     }
     return comp;
   };

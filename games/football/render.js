@@ -234,6 +234,11 @@
   FB.Renderer = { init: init, resize: resize, view: function () { return { scale: scale, width: W / scale, height: H / scale, w: W, h: H, camX: cam.x, camY: cam.y }; } };
 
   function minuteOf(m) {
+    // item 15: extra time reads 90-105 and 105-120, not 135
+    if (m.half >= 3) {
+      var base = m.half === 3 ? 90 : 105;
+      return Math.min(120, base + Math.max(1, Math.floor((m.clock / m.halfLen) * 15) + 1));
+    }
     var played = ((m.half - 1) * 45) + (m.clock / m.halfLen) * 45;
     return Math.min(m.half === 1 ? 45 : 90, Math.max(1, Math.floor(played) + 1));
   }
@@ -492,6 +497,33 @@
       }
       g.restore();
     }
+    g.restore();
+  }
+
+  /* item 15: the shootout needs its own scoreboard, because the match score does not
+     move during it. Drawn on the canvas so it sits above the pitch, under the HUD. */
+  function drawShootout(g, m) {
+    var so = m.shootout;
+    if (!so || !so.active || so.done) return;
+    var T = FB.t || function (k) { return k; };
+    var view = FB.Renderer.view();
+    var cx = view.width / 2, cy = view.height * 0.16;
+    var line = T('pensTally') + '  ' + T('pensYou') + ' ' + localDigits(String(so.me)) +
+               ' - ' + localDigits(String(so.opp)) + ' ' + T('pensOpp');
+    var sub = so.turn === 0 ? T('pensKick') : T('pensKickOpp');
+    g.save();
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = '600 2.1px system-ui, -apple-system, sans-serif';
+    var w = Math.max(g.measureText(line).width, g.measureText(sub).width) + 2.4;
+    g.fillStyle = 'rgba(8,10,9,.72)';
+    rr(g, cx - w / 2, cy - 1.9, w, 3.6, 0.9); g.fill();
+    g.strokeStyle = 'rgba(227,168,87,.55)'; g.lineWidth = 0.08; g.stroke();
+    g.fillStyle = '#F7C877';
+    g.fillText(line, cx, cy - 0.6);
+    g.font = '500 1.6px system-ui, -apple-system, sans-serif';
+    g.fillStyle = 'rgba(246,243,236,.82)';
+    g.fillText(sub, cx, cy + 1.1);
     g.restore();
   }
 
@@ -843,6 +875,7 @@
       drawFx(g, m);
       drawSetPiece(g, m);
       drawPenalty(g, m);
+      drawShootout(g, m);
       drawEntities(g, m);
       g.restore();
       drawNumbers(m);

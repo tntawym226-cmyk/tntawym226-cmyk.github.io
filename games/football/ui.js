@@ -409,6 +409,30 @@
       cup: s.cup, cafCl: s.cafCl, cafConfed: s.cafConfed,
       egyptSuper: s.egyptSuper, cafSuper: s.cafSuper
     };
+    /* item 16: a competition he is not in is played out on the spot, so the row shows a
+       winner instead of sitting on "not started" all season */
+    ['cup', 'cafCl', 'cafConfed', 'egyptSuper', 'cafSuper'].forEach(function (k) {
+      var comp = comps[k];
+      if (comp && !userInComp(comp, myId) && FB.settleComp) FB.settleComp(comp);
+    });
+    /* item 16: the African Super Cup only exists once the two African finals are known,
+       so it is filled in here and settled if he is not one of the two */
+    var cafS = comps.cafSuper;
+    if (cafS && !cafS.winner && (!cafS.pairs || !cafS.pairs.length) &&
+        comps.cafCl && comps.cafCl.winner && comps.cafConfed && comps.cafConfed.winner) {
+      cafS.pairs = [[comps.cafCl.winner, comps.cafConfed.winner]];
+      if (!userInComp(cafS, myId) && FB.settleComp) FB.settleComp(cafS);
+    }
+    /* a super cup is one match, so if he is in it, it opens for him */
+    ['egyptSuper', 'cafSuper'].forEach(function (k) {
+      var comp = comps[k];
+      if (!comp || comp.winner || !comp.pairs || !comp.pairs.length) return;
+      var pr = comp.pairs[0];
+      if (pr[0] === myId || pr[1] === myId) {
+        comp.open = true;
+        comp.userTie = { me: myId, opp: pr[0] === myId ? pr[1] : pr[0], pair: 0 };
+      }
+    });
     saveComps();
     return comps;
   }
@@ -417,10 +441,44 @@
     var last = comp.rounds[comp.rounds.length - 1];
     return last && last.open && last.userTie ? last : null;
   }
+  /* was his club ever in this competition at all? */
+  function userInComp(comp, myId) {
+    if (!comp) return false;
+    if (comp.pairs) {
+      for (var q = 0; q < comp.pairs.length; q++) {
+        if (comp.pairs[q][0] === myId || comp.pairs[q][1] === myId) return true;
+      }
+    }
+    if (!comp.rounds) return false;
+    for (var i = 0; i < comp.rounds.length; i++) {
+      var r = comp.rounds[i];
+      if (r.userTie) return true;
+      var pr = r.pairs || [];
+      for (var j = 0; j < pr.length; j++) {
+        if (pr[j][0] === myId || pr[j][1] === myId) return true;
+      }
+    }
+    return false;
+  }
   function compStatus(comp) {
     var myId = FB.TEAMS[S.team].id;
     if (!comp) return { txt: FB.t('compSoon'), can: false };
-    if (comp.winner) return { txt: comp.winner === myId ? FB.t('compWon') : FB.t('compOut'), can: false, won: comp.winner === myId };
+    if (!comp.rounds && comp.pairs) {
+      if (comp.winner) {
+        if (comp.winner === myId) return { txt: FB.t('compWon'), can: false, won: true };
+        if (userInComp(comp, myId)) return { txt: FB.t('compOut'), can: false };
+        return { txt: FB.t('compWinnerIs') + ' ' + teamNameById(comp.winner), can: false };
+      }
+      if (comp.open && comp.userTie) return { txt: FB.t('compNext') + ' ' + teamNameById(comp.userTie.opp), can: true, opp: comp.userTie.opp };
+      return { txt: FB.t('compSoon'), can: false };
+    }
+    if (comp.winner) {
+      if (comp.winner === myId) return { txt: FB.t('compWon'), can: false, won: true };
+      /* item 16: knocked out is a thing that happens to you. A competition he was never
+         in is not his elimination, it is somebody else's trophy. */
+      if (userInComp(comp, myId)) return { txt: FB.t('compOut'), can: false };
+      return { txt: FB.t('compWinnerIs') + ' ' + teamNameById(comp.winner), can: false };
+    }
     var tie = compOpenTie(comp);
     if (tie) return { txt: FB.t('compNext') + ' ' + teamNameById(tie.userTie.opp), can: true, opp: tie.userTie.opp };
     return { txt: FB.t('compSoon'), can: false };
@@ -447,6 +505,11 @@
       { key: 'cafConfed', comp: c.cafConfed },
       { key: 'cafSuper', comp: c.cafSuper }
     ];
+    /* item 16: a competition that cannot exist yet is not listed. The African Super Cup
+       needs the two African finals, so it appears once they are decided. */
+    if (c.cafSuper && !c.cafSuper.winner && (!c.cafSuper.pairs || !c.cafSuper.pairs.length)) {
+      rows = rows.filter(function (r) { return r.key !== 'cafSuper'; });
+    }
     var myDiv = FB.TEAMS[S.team].div || 0;   // the list describes the club you have picked
     if (myDiv) {
       var notForDiv2 = ['cafCl', 'cafConfed', 'cafSuper', 'egyptSuper'];
@@ -476,7 +539,7 @@
   function playCompTie(key) {
     var c = ensureComps();
     var comp = c[key];
-    var tie = compOpenTie(comp);
+    var tie = comp.rounds ? compOpenTie(comp) : (comp && comp.open && comp.userTie ? { userTie: comp.userTie } : null);
     if (!tie) return;
     var oppIdx = teamIndexById(tie.userTie.opp);
     if (oppIdx < 0) {
@@ -896,7 +959,8 @@
       home: home, away: away, awayClub: oppClubObj || undefined,
       format: S.format, difficulty: S.diff,
       autoSwitch: S.autoSwitch, switchSens: S.switchSens,
-      halfLen: S.half, mode: S.mode, human: true, onEvent: onEvent
+      halfLen: S.half, mode: S.mode, human: true, onEvent: onEvent,
+      knockout: !!pendingComp   // a competition tie can never be decided by a draw
     });
     oppClubObj = null;
     match.userHome = userHome;
@@ -1066,7 +1130,12 @@
         }, 2600);
       }
     } else if (type === 'secondHalf') {
-      overlay('secondHalf', '', '', 1200);
+      overlay(data && data.et ? 'extraTime' : 'secondHalf', '', '', 1400);
+    } else if (type === 'shootout') {
+      overlay('pensStart', '', '', 1600);
+    } else if (type === 'penskick') {
+      var tally = ld(data.me) + '-' + ld(data.opp);
+      overlay(data.scored ? 'pensScored' : 'pensSaved', tally, '', 1200);
     } else if (type === 'fulltime') {
       say(['commentFull1', 'commentFull2']);
       if (FB.Audio) FB.Audio.whistle();
@@ -1075,8 +1144,13 @@
         var ck = pendingComp;
         pendingComp = null;
         var cc = ensureComps();
-        var won = (data.score[0] > data.score[1]);
-        FB.playUserTie(cc[ck], won);
+        var won = data.pens ? data.pens.won : (data.score[0] > data.score[1]);
+        if (cc[ck].rounds) FB.playUserTie(cc[ck], won);
+        else {
+          // a one-match competition: the winner is whoever won it
+          cc[ck].winner = won ? FB.TEAMS[S.team].id : cc[ck].userTie.opp;
+          cc[ck].open = false;
+        }
         saveComps();
         renderSeason();
         if (cc[ck].winner === FB.TEAMS[S.team].id) showTrophy(ck);
@@ -1197,6 +1271,12 @@
     setBadge($('resHomeKit'), match ? match.teams[0].club : k0, 34);
     setBadge($('resAwayKit'), match ? match.teams[1].club : k1, 34);
     var line = gh > ga ? FB.t('win') : (gh === ga ? FB.t('draw') : FB.t('loss'));
+    /* item 15: a knockout tie decided on penalties says so, and says by how much */
+    if (res.pens) {
+      line = (res.pens.won ? FB.t('pensWin') : FB.t('pensLoss')) + ' ' +
+        ld(res.pens.me) + '-' + ld(res.pens.opp);
+      if (res.et) line += ' · ' + FB.t('afterEt');
+    }
     $('resLine').textContent = line;
     var st = res.stats;
     // scorers split by team, so the list says who scored for whom
