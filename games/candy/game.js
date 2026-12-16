@@ -21,7 +21,7 @@
     ar: {
       tagline: "لعبة الحلويات",
       intro: "اسحب حلويتين متجاورتين، أو دوس على واحدة وبعدها التانية، عشان تبدّل مكانهم. لازم التبديل يعمل ٣ في صف.",
-      tip: "٤ في صف = قاضية صف أو عمود · ٥ في صف = قنبلة ألوان · شكل L أو T = قنبلة",
+      tip: "٤ في صف = قاضية صف أو عمود · ٥ في صف = قنبلة ألوان · L أو T = مفرقعة ٩ مربعات · صاروخ = يشيل صفه كله",
       level: "مستوى", moves: "حركات", score: "نقط",
       reach: "اوصل", jelly: "جيلي", collect: "اجمع",
       restart: "من الأول", help: "طريقة اللعب", mapShort: "المستويات",
@@ -30,7 +30,7 @@
       next: "المستوى اللي بعده", retry: "حاول تاني", toMap: "خريطة المستويات", close: "تمام",
       locked: "مقفول", best: "أحسن نتيجة", levelScore: "النقط", movesUsed: "حركات فاضلة",
       reshuffle: "مفيش حركة… بنخلط اللوحة",
-      drop: "شيل", frozen: "دي متجمّدة، فكّها الأول",
+      drop: "شيل", bring: "وصّل", frozen: "دي متجمّدة، فكّها الأول", lockOpen: "القفل اتفتح!", lockChip: "قفل",
       hammer: "مطرقة", shuffle: "خلط", addMoves: "+٣ حركات",
       noBoost: "خلصت", pickCell: "دوس على حلوية عشان تشيلها",
       combo: "كومبو",
@@ -39,13 +39,14 @@
       h2: "٤ في صف: قاضية تشيل صف كامل أو عمود كامل.",
       h3: "شكل L أو T: قنبلة تشيل ٩ مربعات حوالينها.",
       h4: "٥ في صف: قنبلة ألوان، تشيل كل حلويات لون واحد من اللوحة.",
+      h6: "صاروخ: بيبقى جاهز على اللوحة من أول المستوى. أول ما تشيله بيطير ويشيل صفه كله معاه.",
       h5: "لو خلصت الحركات قبل ما توصل للهدف، المستوى بيتعاد من غير ما تخسر نجومك.",
       done: "خلصت", lockedMsg: "خلّص المستوى اللي قبله الأول"
     },
     en: {
       tagline: "The sweets game",
       intro: "Swipe two neighbouring sweets, or tap one then the other, to swap them. The swap has to make a line of 3.",
-      tip: "4 in a line = row or column clearer · 5 = colour bomb · L or T shape = bomb",
+      tip: "4 in a line = row or column clearer · 5 = colour bomb · L or T = 9-square popper · rocket = wipes its row",
       level: "Level", moves: "Moves", score: "Score",
       reach: "Reach", jelly: "Jelly", collect: "Collect",
       restart: "Restart", help: "How to play", mapShort: "Levels",
@@ -54,7 +55,7 @@
       next: "Next level", retry: "Try again", toMap: "Level map", close: "Got it",
       locked: "Locked", best: "Best", levelScore: "Score", movesUsed: "Moves left",
       reshuffle: "No moves left — reshuffling",
-      drop: "Clear", frozen: "That one is frozen — break the ice first",
+      drop: "Clear", bring: "Bring", frozen: "That one is frozen — break the ice first", lockOpen: "Lock opened!", lockChip: "Lock",
       hammer: "Hammer", shuffle: "Shuffle", addMoves: "+3 moves",
       noBoost: "Used up", pickCell: "Tap a sweet to clear it",
       combo: "combo",
@@ -63,9 +64,26 @@
       h2: "4 in a line: a clearer that wipes a whole row or column.",
       h3: "An L or T shape: a bomb that wipes the 9 squares around it.",
       h4: "5 in a line: a colour bomb that clears every sweet of one colour.",
+      h6: "Rocket: it sits on the board from the start. Clear it and it launches, wiping its whole row.",
       h5: "If you run out of moves before the goal, the level restarts and you keep your stars.",
       done: "Cleared", lockedMsg: "Clear the level before it first"
     }
+  };
+  var TIPS = {
+    ar: [
+      { ic: "☰", txt: "٤ في صف = قاضية صف أو عمود" },
+      { ic: "★", txt: "٥ في صف = قنبلة ألوان" },
+      { ic: "✳", txt: "L أو T = مفرقعة ٩ مربعات" },
+      { ic: "▲", txt: "صاروخ = يشيل صفه كله" },
+      { ic: "⤓", txt: "المكوّن = وصّله لآخر صف" }
+    ],
+    en: [
+      { ic: "☰", txt: "4 in a line = row or column clearer" },
+      { ic: "★", txt: "5 in a line = colour bomb" },
+      { ic: "✳", txt: "L or T = 9-square popper" },
+      { ic: "▲", txt: "Rocket = wipes its whole row" },
+      { ic: "⤓", txt: "Ingredient = bring it to the bottom row" }
+    ]
   };
   var LANG = "ar";
   function t(k) { return (TXT[LANG] && TXT[LANG][k]) || TXT.en[k] || k; }
@@ -80,7 +98,7 @@
     /* 5-8 · a little pressure */
     { moves: 22, goal: { type: "score", target: 5000 } },
     { moves: 28, goal: { type: "jelly", pattern: "checker", layers: 1 } },
-    { moves: 26, goal: { type: "collect", need: { 0: 14, 4: 14 } } },
+    { moves: 26, goal: { type: "collect", need: { 0: 14, 4: 14 } }, goal2: { type: "score", target: 6000 } },
     { moves: 22, goal: { type: "score", target: 6000 }, ice: { pattern: "corners" } },
     /* 9-12 · ice arrives */
     { moves: 28, goal: { type: "jelly", pattern: "center", layers: 2 }, ice: { pattern: "ring" } },
@@ -89,26 +107,38 @@
     { moves: 30, goal: { type: "jelly", pattern: "border", layers: 1 } },
     /* 13-16 · ingredients */
     { moves: 26, goal: { type: "ingredients", count: 5 } },
-    { moves: 30, goal: { type: "ingredients", count: 6 }, ice: { pattern: "edges" } },
-    { moves: 24, goal: { type: "score", target: 8000 }, ing: 3 },
+    { moves: 30, goal: { type: "ingredients", count: 6 }, ice: { layers: 2, pattern: "edges" } },
+    { moves: 24, goal: { type: "score", target: 8000 }, goal2: { type: "collect", need: { 1: 12 } }, ing: 3 },
     { moves: 32, goal: { type: "ingredients", count: 7 } },
     /* 17-20 · mixed */
     { moves: 28, goal: { type: "jelly", pattern: "diamond", layers: 1 }, ice: { pattern: "ring" } },
-    { moves: 24, goal: { type: "collect", need: { 1: 16, 3: 16 } }, ing: 2 },
-    { moves: 30, goal: { type: "ingredients", count: 6 }, ice: { pattern: "corners" } },
-    { moves: 22, goal: { type: "score", target: 9000 }, ice: { pattern: "checker" } },
+    { moves: 24, goal: { type: "collect", need: { 1: 16, 3: 16 } }, lockColor: { color: 3, need: 10 }, ing: 2 },
+    { moves: 30, goal: { type: "ingredients", count: 6 }, ice: { layers: 2, pattern: "corners" } },
+    { moves: 22, goal: { type: "score", target: 9000 }, ice: { layers: 2, pattern: "checker" } },
     /* 21-26 · the hard middle */
-    { moves: 30, goal: { type: "jelly", pattern: "checker", layers: 2 } },
-    { moves: 26, goal: { type: "collect", need: { 0: 12, 2: 12, 4: 12 } }, ice: { pattern: "edges" } },
-    { moves: 32, goal: { type: "ingredients", count: 7 }, ice: { pattern: "ring" } },
-    { moves: 24, goal: { type: "score", target: 10000 }, ing: 3 },
-    { moves: 30, goal: { type: "jelly", pattern: "border", layers: 2 }, ice: { pattern: "corners" } },
-    { moves: 26, goal: { type: "collect", need: { 1: 18, 5: 18 } }, ing: 2 },
+    { moves: 30, goal: { type: "jelly", pattern: "checker", layers: 2 }, lockColor: { color: 0, need: 12 } },
+    { moves: 26, goal: { type: "collect", need: { 0: 12, 2: 12, 4: 12 } }, ice: { layers: 2, pattern: "edges" } },
+    { moves: 32, goal: { type: "ingredients", count: 7 }, goal2: { type: "jelly", pattern: "checker", layers: 1 }, lockColor: { color: 4, need: 14 }, ice: { layers: 2, pattern: "ring" } },
+    { moves: 24, goal: { type: "score", target: 10000 }, ing: 3, rockets: 2 },
+    { moves: 30, goal: { type: "jelly", pattern: "border", layers: 2 }, ice: { pattern: "corners" }, rockets: 3 },
+    { moves: 26, goal: { type: "collect", need: { 1: 18, 5: 18 } }, ing: 2, rockets: 2 },
     /* 27-30 · the last stretch */
-    { moves: 32, goal: { type: "jelly", pattern: "diamond", layers: 2 }, ice: { pattern: "ring" } },
-    { moves: 34, goal: { type: "ingredients", count: 8 }, ice: { pattern: "checker" } },
-    { moves: 24, goal: { type: "score", target: 12000 }, ice: { pattern: "edges" }, ing: 3 },
-    { moves: 32, goal: { type: "jelly", pattern: "center", layers: 2 }, ice: { pattern: "corners" }, ing: 2 }
+    { moves: 32, goal: { type: "jelly", pattern: "diamond", layers: 2 }, ice: { pattern: "ring" }, rockets: 3 },
+    { moves: 34, goal: { type: "ingredients", count: 8 }, ice: { layers: 2, pattern: "checker" }, rockets: 3 },
+    { moves: 24, goal: { type: "score", target: 12000 }, ice: { layers: 2, pattern: "edges" }, ing: 3, rockets: 2 },
+    { moves: 32, goal: { type: "jelly", pattern: "center", layers: 2 }, goal2: { type: "score", target: 14000 }, ice: { pattern: "corners" }, ing: 2, rockets: 4 }
+  ];
+
+  /* الأبواب: كل باب بيعلّم قاعدة واحدة، والقاعدة بتفضل بعده */
+  var BLOCKS = [
+    { from: 1,  to: 7,  name: { ar: "الأساسيات", en: "The basics" },
+      rule: { ar: "مطابقة ٣ وأكتر، وهدف في كل مستوى", en: "Match three or more; a new goal each level" } },
+    { from: 8,  to: 15, name: { ar: "التلج", en: "Ice" },
+      rule: { ar: "حلويات متجمدة مش بتتحرك غير لما تتكسر", en: "Frozen sweets that cannot move until they break" } },
+    { from: 16, to: 23, name: { ar: "التلج التقيل والقفل", en: "Heavy ice and locks" },
+      rule: { ar: "تلج محتاج كسرتين، وخلايا مقفولة بلون بتتفتح لما تنضّف اللون ده", en: "Ice takes two hits, and colour locks open only when you clear that colour" } },
+    { from: 24, to: 30, name: { ar: "الصواريخ والخلط", en: "Rockets and mixes" },
+      rule: { ar: "صواريخ جاهزة على اللوحة، أول ما تشيلها بتطير وتشيل صفها كله", en: "Rockets sit on the board ready: clear one and it wipes its whole row" } }
   ];
 
 
@@ -144,15 +174,17 @@
   var sprites = [];
   var grid = [], jelly = [], jellyTotal = 0;
   var locked = [], iceLeft = 0;
+  /* قفل بلون: خلايا مقفولة لحد ما تنضّف عدد معين من لون معيّن */
+  var lockKind = [], lockColor = -1, lockLeft = 0, lockNeed = 0, lockCells = [];
   var ingredientsLeft = 0, ingredientsTotal = 0;
   var boosters = { hammer: 2, shuffle: 1, moves: 1 };
   var flowId = 0;
   var hammerMode = false, hint = null, idleAt = 0;
-  var levelIdx = 0, movesLeft = 0, movesStart = 0, score = 0, collected = {}, goal = null;
+  var levelIdx = 0, movesLeft = 0, movesStart = 0, score = 0, collected = {}, goal = null, goal2 = null;
   var mode = "map";                 // map | play | over
   var busy = false, selected = -1;
   var particles = [], floats = [], confetti = [];
-  var uid = 1, comboCount = 0, shake = 0, clock = 0;
+  var uid = 1, comboCount = 0, shake = 0, clock = 0, rocketsOn = 0;
   var soundOn = true;
   var save = { levels: {}, unlocked: 1, sound: true };
   var last = 0, rafId = 0;
@@ -403,6 +435,24 @@
     }
   }
 
+  /* صواريخ: بتتحط جاهزة على اللوحة، وأول ما تتشال بتطير وتشيل صفها كله */
+  function placeRockets(n) {
+    rocketsOn = 0;
+    if (!n) return;
+    var guard = 0;
+    while (rocketsOn < n && guard < 500) {
+      guard++;
+      var r = rnd(ROWS), c = rnd(COLS);
+      if (locked[r] && locked[r][c]) continue;
+      if (lockKind[r] && lockKind[r][c] === "color") continue;
+      var tl = grid[r][c];
+      if (!tl || tl.ing || tl.special) continue;
+      tl.special = "rocket";
+      tl.scale = 0.5;
+      rocketsOn++;
+    }
+  }
+
   function findMove() {
     for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) {
       if (locked[r][c]) continue;
@@ -559,6 +609,10 @@
           var rr = r + dr, cc = c + dc;
           if (rr >= 0 && rr < ROWS && cc >= 0 && cc < COLS) add.push(K(rr, cc));
         }
+      } else if (tl.special === "rocket") {
+        for (i = 0; i < COLS; i++) add.push(K(r, i));
+        floats.push({ x: c * CS + CS / 2, y: r * CS + CS / 2, text: "▲", life: 1, size: 22 });
+        shake = Math.min(12, shake + 5);
       } else if (tl.special === "color") {
         var target = tl.target != null ? tl.target : commonColor();
         for (dr = 0; dr < ROWS; dr++) for (dc = 0; dc < COLS; dc++) {
@@ -603,10 +657,29 @@
       var tl = grid[r][c];
       if (!tl || tl.ing) continue;
       tl.dying = true;
-      if (locked[r] && locked[r][c]) { locked[r][c] = false; iceLeft = Math.max(0, iceLeft - 1); }
+      if (locked[r] && locked[r][c]) {
+        if (lockKind[r] && lockKind[r][c] === "color") {
+          /* القفل باللون ما بيتكسرش باللمس، بيتفتح لما العدد يخلص */
+        } else {
+          locked[r][c] = (locked[r][c] === true ? 1 : locked[r][c]) - 1;
+          if (locked[r][c] <= 0) { locked[r][c] = false; iceLeft = Math.max(0, iceLeft - 1); }
+        }
+      }
       if (tl.special) hasSpecial = true;
       gained += 60;
       if (tl.color >= 0) collected[tl.color] = (collected[tl.color] || 0) + 1;
+      if (lockColor >= 0 && tl.color === lockColor && lockLeft > 0) {
+        lockLeft--;
+        if (lockLeft === 0) {
+          lockCells.forEach(function (rc) {
+            locked[rc[0]][rc[1]] = false;
+            lockKind[rc[0]][rc[1]] = null;
+          });
+          lockCells = [];
+          sfx("star");
+          toast(t("lockOpen"));
+        }
+      }
       if (jelly[r][c] > 0) jelly[r][c] = jelly[r][c] - 1;
       burst(c * CS + CS / 2, r * CS + CS / 2, tl.color);
       sx += c * CS + CS / 2; sy += r * CS + CS / 2; n++;
@@ -928,16 +1001,21 @@
     afterMove();
   }
 
-  function goalMet() {
-    if (!goal) return false;
-    if (goal.type === "score") return score >= goal.target;
-    if (goal.type === "jelly") return countJelly() === 0;
-    if (goal.type === "ingredients") return ingredientsLeft <= 0;
-    if (goal.type === "collect") {
-      for (var k in goal.need) { if ((collected[k] || 0) < goal.need[k]) return false; }
+  function oneGoalMet(g) {
+    if (!g) return true;
+    if (g.type === "score") return score >= g.target;
+    if (g.type === "jelly") return countJelly() === 0;
+    if (g.type === "ingredients") return ingredientsLeft <= 0;
+    if (g.type === "collect") {
+      for (var k in g.need) { if ((collected[k] || 0) < g.need[k]) return false; }
       return true;
     }
     return false;
+  }
+
+  function goalMet() {
+    if (!goal) return false;
+    return oneGoalMet(goal) && oneGoalMet(goal2);
   }
 
   function afterMove() {
@@ -1184,6 +1262,36 @@
           ctx.moveTo(s * 0.15, -s * 0.29); ctx.lineTo(s * 0.15, s * 0.29);
         }
         ctx.stroke();
+      } else if (tl.special === "rocket") {
+        /* جسم الصاروخ */
+        ctx.fillStyle = "rgba(255,255,255,.96)";
+        ctx.beginPath();
+        ctx.moveTo(0, -s * 0.34);
+        ctx.quadraticCurveTo(s * 0.16, -s * 0.12, s * 0.13, s * 0.08);
+        ctx.lineTo(-s * 0.13, s * 0.08);
+        ctx.quadraticCurveTo(-s * 0.16, -s * 0.12, 0, -s * 0.34);
+        ctx.closePath();
+        ctx.fill();
+        /* الريش */
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.13, s * 0.0); ctx.lineTo(-s * 0.29, s * 0.2); ctx.lineTo(-s * 0.13, s * 0.2);
+        ctx.closePath();
+        ctx.moveTo(s * 0.13, s * 0.0); ctx.lineTo(s * 0.29, s * 0.2); ctx.lineTo(s * 0.13, s * 0.2);
+        ctx.closePath();
+        ctx.fill();
+        /* الشباك */
+        ctx.beginPath();
+        ctx.arc(0, -s * 0.13, s * 0.062, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(18,14,26,.88)";
+        ctx.fill();
+        /* الشعلة */
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.085, s * 0.1);
+        ctx.lineTo(0, s * 0.35);
+        ctx.lineTo(s * 0.085, s * 0.1);
+        ctx.closePath();
+        ctx.fillStyle = "rgba(255,168,64,.95)";
+        ctx.fill();
       } else if (tl.special === "bomb") {
         ctx.beginPath();
         ctx.arc(0, 0, s * 0.29, 0, Math.PI * 2);
@@ -1248,9 +1356,11 @@
       }
     }
 
+
     for (r = 0; r < ROWS; r++) {
       for (c = 0; c < COLS; c++) {
         if (!locked[r] || !locked[r][c]) continue;
+        if (lockKind[r] && lockKind[r][c] === "color") continue;
         var ip = CS * 0.045;
         rrPath(ctx, c * CS + ip, r * CS + ip, CS - ip * 2, CS - ip * 2, CS * 0.2);
         ctx.fillStyle = "rgba(150,205,255,.22)";
@@ -1264,6 +1374,16 @@
         ctx.strokeStyle = "rgba(255,255,255,.32)";
         ctx.lineWidth = 1.2;
         ctx.stroke();
+        if (locked[r][c] >= 2) {
+          /* طبقة تانية: إطار داخلي تقيل، عشان اللاعب يشوف إنها محتاجة كسرتين */
+          var ip2 = CS * 0.16;
+          rrPath(ctx, c * CS + ip2, r * CS + ip2, CS - ip2 * 2, CS - ip2 * 2, CS * 0.16);
+          ctx.fillStyle = "rgba(190,225,255,.20)";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(225,242,255,.75)";
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+        }
       }
     }
 
@@ -1290,6 +1410,42 @@
       for (c = 0; c < COLS; c++) {
         var tl = grid[r][c];
         if (tl) drawTile(tl);
+      }
+    }
+
+    /* القفل باللون: خطوط قطرية وقفل صغير، من غير إطار ملوّن
+       عشان ما يتلخبطش مع علامة التحديد */
+    if (lockColor >= 0) {
+      for (var lr2 = 0; lr2 < ROWS; lr2++) {
+        for (var lc2 = 0; lc2 < COLS; lc2++) {
+          if (!lockKind[lr2] || lockKind[lr2][lc2] !== "color" || !locked[lr2][lc2]) continue;
+          var sw2 = SWEETS[lockColor] || SWEETS[0];
+          var x0 = lc2 * CS, y0 = lr2 * CS;
+          rrPath(ctx, x0 + CS * 0.03, y0 + CS * 0.03, CS * 0.94, CS * 0.94, CS * 0.2);
+          ctx.fillStyle = "rgba(9,8,14,.6)";
+          ctx.fill();
+          ctx.save();
+          ctx.clip();
+          ctx.strokeStyle = "rgba(255,255,255,.13)";
+          ctx.lineWidth = Math.max(1.4, CS * 0.05);
+          for (var hx = -CS; hx < CS * 2; hx += CS * 0.24) {
+            ctx.beginPath();
+            ctx.moveTo(x0 + hx, y0);
+            ctx.lineTo(x0 + hx + CS, y0 + CS);
+            ctx.stroke();
+          }
+          ctx.restore();
+          var cx2 = x0 + CS / 2, cy2 = y0 + CS * 0.56, lw2 = CS * 0.32, lh2 = CS * 0.24;
+          ctx.strokeStyle = "rgba(255,255,255,.88)";
+          ctx.lineWidth = Math.max(1.6, CS * 0.045);
+          ctx.beginPath();
+          ctx.arc(cx2, cy2 - lh2 * 0.7, lw2 * 0.32, Math.PI, 0);
+          ctx.stroke();
+          rrPath(ctx, cx2 - lw2 / 2, cy2 - lh2 * 0.36, lw2, lh2, CS * 0.06);
+          ctx.fillStyle = sw2.a;
+          ctx.fill();
+          ctx.stroke();
+        }
       }
     }
 
@@ -1404,9 +1560,14 @@
     if (!wrap) return;
     var availW = wrap.clientWidth || (window.innerWidth - 28);
     var availH = wrap.clientHeight || 400;
-    var size = Math.floor(Math.min(availW, availH));
+    var wide = window.matchMedia("(min-width: 900px)").matches;
+    /* على الشاشة الكبيرة الخلية بتتقاس من عرض الحاوية، واللوحة بتاخد اللي متاح
+       لحد ٧٦٠px، والإطار بيقرب على اللوحة عشان ما يبقاش فيه فراغ على الجنبين */
+    var size = Math.floor(wide ? Math.min(availW, availH, 760) : Math.min(availW, availH));
     if (size < 180) size = 180;
-    CS = Math.floor(size / COLS);
+    var nextCS = Math.floor(size / COLS);
+    if (nextCS === CS && BW && canvas.width) { syncAppWidth(); return; }
+    CS = nextCS;
     BW = CS * COLS;
     BH = CS * ROWS;
     dpr = Math.min(2.5, window.devicePixelRatio || 1);
@@ -1416,12 +1577,20 @@
     canvas.style.height = BH + "px";
     ctx = canvas.getContext("2d");
     buildSprites();
+    syncAppWidth();
     for (var r = 0; r < ROWS; r++) {
       for (var c = 0; c < COLS; c++) {
         var tl = grid[r] && grid[r][c];
         if (tl) { tl.px = tl.gc * CS; tl.py = tl.gr * CS; }
       }
     }
+  }
+
+  function syncAppWidth() {
+    var app = document.querySelector(".app");
+    if (!app || !BW) return;
+    var wide = window.matchMedia("(min-width: 900px)").matches;
+    app.style.maxWidth = wide ? (BW + 52) + "px" : "";
   }
 
   /* ============================ ui ============================ */
@@ -1446,7 +1615,8 @@
     var bar = document.createElement("span");
     bar.className = "goal-bar";
     var fill = document.createElement("i");
-    fill.style.width = Math.round(clamp(frac, 0, 1) * 100) + "%";
+    var pct = Math.round(clamp(frac, 0, 1) * 100);
+    fill.style.width = (pct < 4 ? 4 : pct) + "%";
     bar.appendChild(fill);
     chip.appendChild(bar);
     return chip;
@@ -1457,15 +1627,36 @@
     if (!box) return;
     box.innerHTML = "";
     if (!goal) return;
+    [goal, goal2].forEach(function (g) { if (g) renderOneGoal(box, g); });
+    if (lockColor >= 0) {
+      var lOpen = Math.max(0, lockNeed - lockLeft);
+      var lc = goalChip("color", lOpen + "/" + lockNeed, lockNeed ? lOpen / lockNeed : 1, lockLeft <= 0);
+      var lsw = SWEETS[lockColor] || SWEETS[0];
+      lc.className += " goal--lock";
+      var ldot = lc.querySelector(".goal-dot");
+      ldot.className = "goal-lock";
+      ldot.style.background = "linear-gradient(180deg, " + lsw.a + ", " + lsw.b + ")";
+      box.appendChild(lc);
+    }
+    /* المكوّن: لو موجود ومالوش هدف مكتوب، لازم يبقى ليه عدّاد */
+    if (ingredientsTotal > 0 && !(goal && goal.type === "ingredients") && !(goal2 && goal2.type === "ingredients")) {
+      var idrop = ingredientsTotal - ingredientsLeft;
+      box.appendChild(goalChip("ing", t("bring") + " " + idrop + "/" + ingredientsTotal,
+        ingredientsTotal ? idrop / ingredientsTotal : 1, ingredientsLeft === 0));
+    }
+  }
+
+  function renderOneGoal(box, goal) {
     if (goal.type === "score") {
-      box.appendChild(goalChip("score", t("reach") + " " + goal.target, score / goal.target, score >= goal.target));
+      var shown = Math.min(score, goal.target);
+      box.appendChild(goalChip("score", t("reach") + " " + shown + "/" + goal.target, score / goal.target, score >= goal.target));
     } else if (goal.type === "jelly") {
       var left = countJelly();
       var done = jellyTotal - left;
       box.appendChild(goalChip("jelly", t("jelly") + " " + done + "/" + jellyTotal, jellyTotal ? done / jellyTotal : 1, left === 0));
     } else if (goal.type === "ingredients") {
       var dropped = ingredientsTotal - ingredientsLeft;
-      box.appendChild(goalChip("ing", t("drop") + " " + dropped + "/" + ingredientsTotal,
+      box.appendChild(goalChip("ing", t("bring") + " " + dropped + "/" + ingredientsTotal,
         ingredientsTotal ? dropped / ingredientsTotal : 1, ingredientsLeft === 0));
     } else if (goal.type === "collect") {
       Object.keys(goal.need).forEach(function (ck) {
@@ -1484,14 +1675,29 @@
     if (!box) return;
     box.innerHTML = "";
     var cleared = 0;
+    var lang = (typeof LANG !== "undefined" && LANG === "en") ? "en" : "ar";
     for (var i = 0; i < LEVELS.length; i++) {
       if (starsOf(i) > 0) cleared++;
+      for (var bi = 0; bi < BLOCKS.length; bi++) {
+        if (BLOCKS[bi].from === i + 1) {
+          var head = document.createElement("div");
+          head.className = "blockhead";
+          var done = 0, total = BLOCKS[bi].to - BLOCKS[bi].from + 1;
+          for (var q = BLOCKS[bi].from; q <= BLOCKS[bi].to; q++) if (starsOf(q - 1) > 0) done++;
+          head.innerHTML = '<span class="blockhead-n">' + done + "/" + total + "</span>" +
+            '<span class="blockhead-t">' + BLOCKS[bi].name[lang] + "</span>" +
+            '<span class="blockhead-r">' + BLOCKS[bi].rule[lang] + "</span>";
+          box.appendChild(head);
+        }
+      }
       (function (idx) {
         var stars = starsOf(idx);
         var unlocked = idx < save.unlocked;
         var b = document.createElement("button");
         b.type = "button";
+        var isBoss = !!LEVELS[idx].goal2;
         b.className = "lvl" +
+          (isBoss ? " lvl--boss" : "") +
           (unlocked ? "" : " lvl--locked") +
           (unlocked && stars === 0 ? " lvl--next" : "") +
           (stars > 0 ? " lvl--done" : "");
@@ -1512,6 +1718,12 @@
           row.appendChild(d);
         }
         b.appendChild(row);
+        if (isBoss) {
+          var crown = document.createElement("span");
+          crown.className = "lvl-boss";
+          crown.textContent = "★";
+          b.appendChild(crown);
+        }
         b.addEventListener("click", function () {
           if (!unlocked) { toast(t("lockedMsg")); return; }
           audio();
@@ -1676,6 +1888,10 @@
     levelIdx = clamp(i, 0, LEVELS.length - 1);
     var L = LEVELS[levelIdx];
     goal = L.goal;
+    goal2 = L.goal2 || null;
+    /* البوس بيدّي هدفين مع بعض: اللي محتاج تجهيز على الرقعة هو اللي بيجهّز */
+    var jellyGoal = goal && goal.type === "jelly" ? goal : (goal2 && goal2.type === "jelly" ? goal2 : null);
+    var ingGoal = goal && goal.type === "ingredients" ? goal : (goal2 && goal2.type === "ingredients" ? goal2 : null);
     movesStart = movesLeft = L.moves;
     score = 0;
     collected = {};
@@ -1693,14 +1909,29 @@
       for (var ci = 0; ci < COLS; ci++) {
         var lock = false;
         if (L.ice && ICE[L.ice.pattern] && ICE[L.ice.pattern](ri, ci) && ri < ROWS - 1) {
-          lock = true;
+          /* عدد طبقات التلج: ١ عادي، ٢ محتاج كسرتين */
+          lock = L.ice.layers === 2 ? 2 : 1;
           iceLeft++;
         }
         lrow.push(lock);
       }
       locked.push(lrow);
     }
-    ingredientsTotal = goal.type === "ingredients" ? (goal.count || 3) : (L.ing || 0);
+    lockKind = []; lockColor = -1; lockLeft = 0; lockNeed = 0; lockCells = [];
+    for (var lr = 0; lr < ROWS; lr++) { lockKind.push(new Array(COLS).fill(null)); }
+    if (L.lockColor) {
+      lockColor = L.lockColor.color;
+      lockLeft = lockNeed = L.lockColor.need || 10;
+      var cells = L.lockColor.cells || [[2, 3], [2, 4], [3, 3], [3, 4]];
+      cells.forEach(function (rc) {
+        if (rc[0] < ROWS - 1 && !locked[rc[0]][rc[1]]) {
+          locked[rc[0]][rc[1]] = 1;
+          lockKind[rc[0]][rc[1]] = "color";
+          lockCells.push(rc);
+        }
+      });
+    }
+    ingredientsTotal = ingGoal ? (ingGoal.count || 3) : (L.ing || 0);
     ingredientsLeft = ingredientsTotal;
     boosters = { hammer: 2, shuffle: 1, moves: 1 };
     hammerMode = false;
@@ -1713,7 +1944,7 @@
       var row = [];
       for (var c = 0; c < COLS; c++) {
         var v = 0;
-        if (goal.type === "jelly" && PATTERN[goal.pattern] && PATTERN[goal.pattern](r, c)) v = goal.layers || 1;
+        if (jellyGoal && PATTERN[jellyGoal.pattern] && PATTERN[jellyGoal.pattern](r, c)) v = jellyGoal.layers || 1;
         row.push(v);
         if (v > 0) jellyTotal++;
       }
@@ -1727,6 +1958,7 @@
     resize();
     fillBoard();
     placeIngredients();
+    placeRockets(L.rockets || 0);
     if (!hasMove() || runs().length > 0) reshuffleSync();
     for (var r2 = 0; r2 < ROWS; r2++) {
       for (var c2 = 0; c2 < COLS; c2++) {
@@ -1742,6 +1974,9 @@
     }
     updateHUD();
     startLoop();
+    resize();
+    requestAnimationFrame(function () { resize(); });
+    setTimeout(resize, 120);
   }
 
   function goMap() {
@@ -1764,6 +1999,25 @@
 
     var nodes = document.querySelectorAll("[data-i18n]");
     for (var i = 0; i < nodes.length; i++) nodes[i].textContent = t(nodes[i].getAttribute("data-i18n"));
+
+    /* سطور الشرح: كل قاعدة في سطر قصير بأيقونة */
+    var tipNodes = document.querySelectorAll("[data-tips]");
+    for (var ti = 0; ti < tipNodes.length; ti++) {
+      var tbox = tipNodes[ti];
+      tbox.innerHTML = "";
+      (TIPS[LANG] || TIPS.ar).forEach(function (it) {
+        var row = document.createElement("div");
+        row.className = "tip-row";
+        var ic = document.createElement("i");
+        ic.className = "tip-ic";
+        ic.textContent = it.ic;
+        var tx = document.createElement("span");
+        tx.textContent = it.txt;
+        row.appendChild(ic);
+        row.appendChild(tx);
+        tbox.appendChild(row);
+      });
+    }
 
     var lb = $("langBtn");
     if (lb) lb.firstChild.textContent = LANG === "en" ? "ع" : "EN";
@@ -1838,6 +2092,10 @@
     });
 
     window.addEventListener("resize", debounce(function () { resize(); }, 140));
+    if (window.ResizeObserver && $("boardWrap")) {
+      var ro = new ResizeObserver(debounce(function () { resize(); }, 60));
+      ro.observe($("boardWrap"));
+    }
     window.addEventListener("orientationchange", debounce(function () { resize(); }, 220));
     document.addEventListener("visibilitychange", function () {
       if (document.hidden && mode === "play" && !overlayOpen) { /* keep state, no timer runs */ }
