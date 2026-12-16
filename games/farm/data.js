@@ -44,7 +44,7 @@ window.FARM_DATA = (function () {
   var PLOTS = 20;
   var START_PLOTS = 6;
   /* cost of opening plot index i (0-based); first six are free */
-  var LAND_COST = [0, 0, 0, 0, 0, 0, 260, 380, 520, 700, 900, 1150, 1450, 1800, 2200, 2700, 3300, 4000, 4800, 5700];
+  var LAND_COST = [0, 0, 0, 0, 0, 0, 220, 300, 400, 520, 660, 820, 1000, 1250, 1550, 1900, 2300, 2800, 3400, 4100];
   var LAND_LVL  = [1, 1, 1, 1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8];
 
   var BARN = [
@@ -62,7 +62,7 @@ window.FARM_DATA = (function () {
   /* ---------- economy tuning ---------- */
   var TUNE = {
     waterShare: 0.55,        // a full watering can covers this share of the grow time
-    minWater: 3 * MIN,       // never less than three minutes of moisture
+    minWater: 1 * MIN,       // a floor, so a very short crop still gets a real drink
     minWither: 45 * MIN,     // a crop survives this long dry before it dies
     witherFactor: 2.2,       // or this many grow times, whichever is longer
     seedSell: 0.35,          // share of the seed price back when a growing crop is pulled
@@ -110,7 +110,9 @@ window.FARM_DATA = (function () {
       inBarn: "في المخزن", seedPrice: "البذرة", revenue: "بيرجّع", perfect: "محصول ممتاز",
       clock: "باقي", total: "الإجمالي", item: "",
       every: "كل", addAnimal: "حيوان جديد", reward: "المكافأة", short: "ناقص", barnWorth: "قيمة المخزن", barnTap: "دوس على أي حاجة عشان تبيعها",
-      have: "عندك", of: "من", shortOf: "ناقصك", egp: "ج"
+      have: "عندك", of: "من", shortOf: "ناقصك", egp: "ج",
+      quests: "المهمات", questDone: "مهمة خلصت", questAllDone: "خلصت المهمات", questAllSub: "٢٠ مهمة",
+      done: "تم", dying: "هيموت", dyingHint: "محصول بيموت · اسقيه", rescue: "انقذته", questsDone: "مهام خلصت", rescueAct: "اسقي محصول بيموت"
     },
     en: {
       tagline: "Your farm grows",
@@ -147,7 +149,9 @@ window.FARM_DATA = (function () {
       inBarn: "in barn", seedPrice: "Seed", revenue: "Returns", perfect: "Perfect crop",
       clock: "Left", total: "Total", item: "",
       every: "every", addAnimal: "New animal", reward: "Reward", short: "short", barnWorth: "Barn value", barnTap: "Tap anything to sell it",
-      have: "you have", of: "of", shortOf: "short", egp: "E"
+      have: "you have", of: "of", shortOf: "short", egp: "E",
+      quests: "Missions", questDone: "Mission done", questAllDone: "All missions done", questAllSub: "20 missions",
+      done: "Done", dying: "Dying", dyingHint: "A crop is dying · water it", rescue: "Saved it", questsDone: "missions done", rescueAct: "Water the dying crop"
     }
   };
 
@@ -224,8 +228,75 @@ window.FARM_DATA = (function () {
     };
   }
 
+  /* ---------- missions ----------
+     A mission only watches the farm: it never gates planting, selling or buying.
+     prog() reads straight off the save, so anything the player already did before
+     the mission unlocked closes at once instead of being asked for again. */
+  function statOf(o, k) { return (o && +o[k]) || 0; }
+  function landOwned(S) { var n = 0; (S.plots || []).forEach(function (p) { if (p && p.u) n++; }); return n; }
+  function landPlanted(S) { var n = 0; (S.plots || []).forEach(function (p) { if (p && p.u && p.crop && !p.dead) n++; }); return n; }
+  function hasAnimal(S, type) { return (S.animals || []).some(function (a) { return a && a.type === type; }); }
+  function fedAnimal(S, type) {
+    if (statOf(S.stats && S.stats.fed, type)) return 1;
+    return (S.animals || []).some(function (a) { return a && a.type === type && a.hunger > 0; }) ? 1 : 0;
+  }
+  function harvested(S, item) { return statOf(S.stats && S.stats.harvestByCrop, item) + statOf(S.barn, item); }
+  function handedOver(S, item) { return statOf(S.stats && S.stats.handed, item); }
+  function animalCount(S) { return (S.animals || []).length; }
+
+  var QUESTS = [
+    { id: "q01", ar: "أول حصاد", en: "First harvest", goalAr: "ازرع قمح واحصده", goalEn: "Plant wheat and harvest it", coins: 15, xp: 12,
+      prog: function (S) { return [Math.min(1, harvested(S, "wheat")), 1]; } },
+    { id: "q02", ar: "المية", en: "Water", goalAr: "اسقي محصول", goalEn: "Water a crop", coins: 10, xp: 10,
+      prog: function (S) { return [Math.min(1, statOf(S.stats, "watered")), 1]; } },
+    { id: "q03", ar: "السوق", en: "Market", goalAr: "بيع ٣ وحدات", goalEn: "Sell 3 units", coins: 15, xp: 14,
+      prog: function (S) { return [Math.min(3, statOf(S.stats, "sold")), 3]; } },
+    { id: "q04", ar: "أول جنيه", en: "First pound", goalAr: "اكسب ٥٠ من البيع", goalEn: "Earn 50 from selling", coins: 20, xp: 16,
+      prog: function (S) { return [Math.min(50, statOf(S.stats, "earned")), 50]; } },
+    { id: "q05", ar: "حيوان", en: "Animals", goalAr: "هات دجاجة وعلّفها", goalEn: "Get a hen and feed it", coins: 25, xp: 20,
+      prog: function (S) { return [(hasAnimal(S, "chicken") ? 1 : 0) + fedAnimal(S, "chicken"), 2]; } },
+    { id: "q06", ar: "الطلب", en: "Orders", goalAr: "سلّم طلب كامل", goalEn: "Deliver a full order", coins: 30, xp: 24,
+      prog: function (S) { return [Math.min(1, statOf(S.stats, "orders")), 1]; } },
+    { id: "q07", ar: "الأرض", en: "Land", goalAr: "افتح حقل جديد", goalEn: "Open a new plot", coins: 40, xp: 30,
+      prog: function (S) { return [Math.min(1, Math.max(0, landOwned(S) - START_PLOTS)), 1]; } },
+    { id: "q08", ar: "المخزن", en: "Barn", goalAr: "طوّر المخزن", goalEn: "Upgrade the barn", coins: 35, xp: 26,
+      prog: function (S) { return [Math.min(1, statOf(S, "barnIdx")), 1]; } },
+    { id: "q09", ar: "نوعين", en: "Two kinds", goalAr: "حصادين في يوم", goalEn: "Two harvests in one day", coins: 30, xp: 28,
+      prog: function (S) { return [Math.min(2, ((S.stats && S.stats.dayCrops) || []).length), 2]; } },
+    { id: "q10", ar: "وقت البيع", en: "Sell high", goalAr: "بيع في يوم غالي", goalEn: "Sell on a high day", coins: 35, xp: 30,
+      prog: function (S) { return [Math.min(1, statOf(S.stats, "soldHigh")), 1]; } },
+    { id: "q11", ar: "خمسة مع بعض", en: "Five at once", goalAr: "ازرع ٥ حقول", goalEn: "Five plots planted", coins: 40, xp: 34,
+      prog: function (S) { return [Math.min(5, landPlanted(S)), 5]; } },
+    { id: "q12", ar: "البقرة", en: "The cow", goalAr: "بقرة ولبن", goalEn: "Cow and milk", coins: 50, xp: 40,
+      prog: function (S) { return [(hasAnimal(S, "cow") ? 1 : 0) + (handedOver(S, "milk") ? 1 : 0), 2]; } },
+    { id: "q13", ar: "الإنقاذ", en: "The rescue", goalAr: "اسقي محصول بيموت", goalEn: "Water a dying crop", coins: 40, xp: 36,
+      prog: function (S) { return [Math.min(1, statOf(S.stats, "rescued")), 1]; } },
+    { id: "q14", ar: "طلبين", en: "Two orders", goalAr: "طلبين في يوم", goalEn: "Two orders in one day", coins: 45, xp: 40,
+      prog: function (S) { return [Math.min(2, statOf(S.stats, "dayOrders")), 2]; } },
+    { id: "q15", ar: "ألف", en: "A thousand", goalAr: "اجمع ١٠٠٠ جنيه", goalEn: "Hold 1000 coins", coins: 60, xp: 50,
+      prog: function (S) { return [Math.min(1000, Math.max(statOf(S.stats, "peakCoins"), statOf(S, "coins"))), 1000]; } },
+    { id: "q16", ar: "البطة", en: "The duck", goalAr: "هات بطة", goalEn: "Get a duck", coins: 50, xp: 44,
+      prog: function (S) { return [hasAnimal(S, "duck") ? 1 : 0, 1]; } },
+    { id: "q17", ar: "الطويل", en: "The long one", goalAr: "احصد محصول طويل", goalEn: "Harvest a long crop", coins: 55, xp: 50,
+      prog: function (S) {
+        var n = 0;
+        CROPS.forEach(function (c) { if (c.grow >= 45 && harvested(S, c.id) > 0) n = 1; });
+        return [n, 1];
+      } },
+    { id: "q18", ar: "الجاموسة", en: "The buffalo", goalAr: "جاموسة وقشطة", goalEn: "Buffalo and cream", coins: 65, xp: 56,
+      prog: function (S) { return [(hasAnimal(S, "buffalo") ? 1 : 0) + (handedOver(S, "cream") ? 1 : 0), 2]; } },
+    { id: "q19", ar: "يوم نضيف", en: "A clean day", goalAr: "املا كل الأرض", goalEn: "Fill all your land", coins: 70, xp: 60,
+      prog: function (S) {
+        if (statOf(S.stats, "cleanDay")) return [1, 1];
+        var owned = landOwned(S);
+        return [owned > 0 && landPlanted(S) === owned ? 1 : 0, 1];
+      } },
+    { id: "q20", ar: "المزرعة الكبيرة", en: "Big farm", goalAr: "كل الأرض و٤ حيوانات", goalEn: "All land and 4 animals", coins: 80, xp: 70,
+      prog: function (S) { return [(landOwned(S) >= PLOTS ? 1 : 0) + (animalCount(S) >= 4 ? 1 : 0), 2]; } }
+  ];
+
   return {
-    MIN: MIN,
+    MIN: MIN, QUESTS: QUESTS,
     CROPS: CROPS, ANIMALS: ANIMALS, PRODUCTS: PRODUCTS,
     PLOTS: PLOTS, START_PLOTS: START_PLOTS, LAND_COST: LAND_COST, LAND_LVL: LAND_LVL,
     BARN: BARN, XP_STEPS: XP_STEPS, TUNE: TUNE, STR: STR,

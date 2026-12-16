@@ -33,7 +33,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "مزرعة", "alternateName": "FARM", "url": "https://tantawe.pages.dev/games/farm/", "description": "ازرع واسقي واحصد، ربّي دجاج وبقر، وبيع في السوق. مزرعة بتكبر مع الوقت.", "inLanguage": ["ar", "en"], "applicationCategory": "Game", "gamePlatform": "Web browser", "operatingSystem": "Any browser", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EGP"}, "image": "https://tantawe.pages.dev/og/farm.jpg?v=cd7610ea"}</script>
 <link rel="stylesheet" href="../../fonts.css">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=12">
 <link rel="stylesheet" href="../share.css?v=3">
 </head>
 <body>
@@ -41,7 +41,7 @@
 
   <header class="bar">
     <a class="bar-btn bar-back" href="../../games.html" aria-label="TANTAWE" title="TANTAWE">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
     </a>
 
     <a class="brand" href="./">
@@ -86,9 +86,23 @@
   <div class="views" id="views">
 
     <section class="view is-on" id="view-field" data-view="field">
+      <button class="quest-card" id="questCard" type="button">
+        <span class="quest-num"><b id="qNum">١</b></span>
+        <span class="quest-title" id="qTitle"></span>
+        <span class="quest-prog" id="qProg"></span>
+        <span class="quest-goal" id="qGoal"></span>
+        <span class="quest-reward" id="qReward"></span>
+        <span class="quest-bar"><i id="qBar"></i></span>
+      </button>
+
       <div class="ribbon">
         <span class="ribbon-k" data-i18n="orders">طلبات السوق</span>
         <div class="orders" id="orders"></div>
+      </div>
+      <div class="field-acts" id="fieldActs" hidden>
+        <button class="fchip is-save" type="button" id="actSave" data-act="waterAll" hidden><b></b></button>
+        <button class="fchip is-harvest" type="button" id="actHarvest" data-act="harvestAll" hidden><b></b></button>
+        <button class="fchip is-water" type="button" id="actWater" data-act="waterAll" hidden><b></b></button>
       </div>
       <div class="field" id="field" role="group" aria-label="الحقل"></div>
       <p class="hint" id="fieldHint"></p>
@@ -173,16 +187,16 @@
   </div>
 </div>
 
-<script src="brand.js?v=5"></script>
-<script src="data.js?v=5"></script>
-<script src="art.js?v=5"></script>
-<script src="game.js?v=5"></script>
-<script src="ui.js?v=10"></script>
-<script src="app.js?v=5"></script>
-<script src="../share.js?v=12" defer></script>
+<script src="brand.js?v=12"></script>
+<script src="data.js?v=12"></script>
+<script src="art.js?v=12"></script>
+<script src="game.js?v=12"></script>
+<script src="ui.js?v=12"></script>
+<script src="app.js?v=12"></script>
 <script>if("serviceWorker" in navigator && location.protocol==="https:"){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});}</script>
 <script src="/account-config.js?v=c783a273"></script>
 <script src="/account.js?v=885d9eef" defer></script>
+<script src="../share.js?v=12" defer></script>
 <!-- Cloudflare Web Analytics --><script>window.addEventListener('load',function(){var s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "f78a8e7176c4497d8364e80ecf978dc9"}');document.head.appendChild(s);});</script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

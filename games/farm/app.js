@@ -72,7 +72,7 @@
     if (!c) { openSeeds(i); return; }
     if (F.isRipe(p)) {
       var perfect = p.dried === 0;
-      var qty = c.yield + (perfect ? 1 : 0);
+      var qty = F.harvestQty(p);
       openSheet((F.lang() === "en" ? c.en : c.ar),
         kv(T("ready"), N(qty) + " " + D.itemName(c.id, F.lang())) +
         kv(T("price"), N(F.priceOf(c.id)) + " " + T("coins")) +
@@ -192,6 +192,11 @@
     openSheet(T("levelUp") + " " + N(to),
       '<div class="stats"><div class="stat"><b>' + N(to) + "</b><span>" + T("level") + "</span></div></div>" + rows.join(""),
       '<button class="btn btn-main" type="button" data-close="1">' + T("ok") + "</button>");
+  }
+
+  function openQuests() {
+    openSheet(T("quests"), UI.questRows(),
+      '<button class="btn btn-ghost" type="button" data-close="1">' + T("close") + "</button>");
   }
 
   function openHelp() {
@@ -359,6 +364,27 @@
       UI.toast(T("bought"));
     });
 
+    $("questCard").addEventListener("click", function () { UI.SFX.tap(); openQuests(); });
+
+    $("fieldActs").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-act]");
+      if (!b) return;
+      if (b.dataset.act === "harvestAll") {
+        var got = F.harvestAll();
+        if (!got.length) { UI.SFX.bad(); UI.toast(T("barnFull")); return; }
+        UI.SFX.harvest();
+        UI.renderAll(false);
+        var n = got.reduce(function (a, r) { return a + r.qty; }, 0);
+        UI.toast(T("harvestAll") + " · +" + N(n));
+      } else {
+        var w = F.waterAll();
+        if (!w) return;
+        UI.SFX.water();
+        UI.paintField(true);
+        UI.toast(T("waterAll") + " · " + N(w));
+      }
+    });
+
     $("helpBtn").addEventListener("click", function () { UI.SFX.tap(); openHelp(); });
     $("langBtn").addEventListener("click", function () {
       F.setLang(F.lang() === "ar" ? "en" : "ar");
@@ -475,7 +501,13 @@
     });
 
     F.on(function (name, detail) {
-      if (name === "level") { UI.SFX.level(); setTimeout(function () { openLevelUp(detail.to); }, 380); }
+      if (name === "level") { UI.SFX.level(); setTimeout(function () { openLevelUp(detail.to); }, 380); return; }
+      if (name === "quest") {
+        UI.SFX.quest();
+        var sum = detail.done.reduce(function (a, d) { return { c: a.c + d.coins, x: a.x + d.xp }; }, { c: 0, x: 0 });
+        UI.toast(T("questDone") + " · +" + N(sum.c) + " " + T("coins") + " · +" + N(sum.x) + " " + T("xp"));
+        UI.paintQuest();
+      }
     });
   }
 
@@ -490,7 +522,7 @@
       p.lastAt = now - 1000;
       p.growth = need * ratio;
       p.water = (opts && opts.dry) ? 0 : F.waterCap(p) * (opts && opts.wet ? 1 : 0.5);
-      p.drySince = (opts && opts.dry) ? now - 60000 : 0;
+      p.drySince = (opts && opts.dry) ? now - (opts.wilt ? F.witherMs(p) * opts.wilt : 60000) : 0;
       p.dried = (opts && opts.dry) ? 1 : 0;
       p.dead = !!(opts && opts.dead);
       p.born = p.plantedAt;
@@ -502,7 +534,7 @@
     for (var i = 0; i < s.plots.length; i++) s.plots[i].u = i < 12;
     put(0, "wheat", 1);
     put(1, "tomato", 0.62);
-    put(2, "cucumber", 0.35, { dry: true });
+    put(2, "cucumber", 0.35, { dry: true, wilt: 0.78 });
     put(3, "pepper", 1);
     put(4, "berseem", 0.9);
     put(6, "potato", 0.5);
@@ -524,6 +556,10 @@
       D.makeOrder("shot2", F.marketDay(), s.level),
       D.makeOrder("shot3", F.marketDay(), s.level)
     ];
+    s.stats.dayCrops = ["wheat"];
+    s.stats.peakCoins = 1480;
+    s.stats.handed = { egg: 3 };
+    s.q = { i: 11, done: D.QUESTS.slice(0, 11).map(function (q) { return q.id; }) };
     s.seen.play = 1;
   }
 
@@ -549,6 +585,13 @@
     showTab("field");
     requestAnimationFrame(function () { UI.paintScene(true); });
     if (DEMO) { setInterval(function () { UI.tick(); }, 1000); return; }
+    if (report && report.quests && report.quests.length) {
+      var qsum = report.quests.reduce(function (a, d) { return { c: a.c + d.coins, x: a.x + d.xp }; }, { c: 0, x: 0 });
+      setTimeout(function () {
+        UI.SFX.quest();
+        UI.toast(N(report.quests.length) + " " + T("questsDone") + " · +" + N(qsum.c) + " " + T("coins") + " · +" + N(qsum.x) + " " + T("xp"));
+      }, 1100);
+    }
     if (!S().seen.play) setTimeout(openIntro, 300);
     else if (report && (report.ripened || report.dried || report.died || report.products)) {
       setTimeout(function () { openWelcome(report); }, 400);
@@ -562,6 +605,7 @@
   /* test hooks */
   window.__farm = {
     tab: showTab, sheet: function (t, b, f) { openSheet(t, b, f); }, close: closeSheet,
-    seeds: openSeeds, plot: openPlot, sell: openSell, help: openHelp, seedDemo: seedDemo, order: openOrder
+    seeds: openSeeds, plot: openPlot, sell: openSell, help: openHelp, seedDemo: seedDemo, order: openOrder,
+    quests: openQuests
   };
 })();

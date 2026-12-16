@@ -40,7 +40,8 @@ window.FarmUI = (function () {
     harvest: function () { beep(620, 0.1, "triangle", 0.06); setTimeout(function () { beep(880, 0.14, "triangle", 0.05); }, 70); },
     coin: function () { beep(880, 0.07, "square", 0.035); setTimeout(function () { beep(1180, 0.1, "square", 0.03); }, 60); },
     bad: function () { beep(150, 0.22, "sawtooth", 0.045); },
-    level: function () { [523, 659, 784, 1046].forEach(function (f, i) { setTimeout(function () { beep(f, 0.18, "triangle", 0.055); }, i * 100); }); }
+    level: function () { [523, 659, 784, 1046].forEach(function (f, i) { setTimeout(function () { beep(f, 0.18, "triangle", 0.055); }, i * 100); }); },
+    quest: function () { [740, 988].forEach(function (f, i) { setTimeout(function () { beep(f, 0.13, "triangle", 0.05); }, i * 90); }); }
   };
 
   /* ---------------- toast + floats ---------------- */
@@ -105,7 +106,7 @@ window.FarmUI = (function () {
     var pct = Math.max(0, Math.min(1, (s.xp - floor) / Math.max(1, ceil - floor)));
     $("hudXpBar").style.width = (pct * 100).toFixed(1) + "%";
     var used = F.barnUsed(), cap = F.barnCap();
-    $("hudBarn").textContent = N(used) + " " + T("of") + " " + N(cap);
+    $("hudBarn").textContent = T("barn") + " " + N(used) + " " + T("of") + " " + N(cap);
     $("hudBarnPill").classList.toggle("is-full", used >= cap);
     $("hudBarnPill").title = T("barn");
   }
@@ -151,7 +152,8 @@ window.FarmUI = (function () {
     var dead = !!p.dead;
     var ripe = F.isRipe(p);
     var dry = F.isDry(p);
-    var sig = (p.u ? "u" : "l") + "|" + (p.crop || "") + "|" + stage + "|" + (dead ? 1 : 0) + "|" + (ripe ? 1 : 0) + "|" + (dry ? 1 : 0);
+    var wilt = F.isWilting(p);
+    var sig = (p.u ? "u" : "l") + "|" + (p.crop || "") + "|" + stage + "|" + (dead ? 1 : 0) + "|" + (ripe ? 1 : 0) + "|" + (dry ? 1 : 0) + "|" + (wilt ? 1 : 0);
     if (force || sig !== plotSig[i]) {
       plotSig[i] = sig;
       var art = node.querySelector(".plot-art");
@@ -162,6 +164,7 @@ window.FarmUI = (function () {
       node.classList.toggle("is-locked", !p.u);
       node.classList.toggle("is-ripe", ripe);
       node.classList.toggle("is-dry", dry);
+      node.classList.toggle("is-wilting", wilt);
       node.classList.toggle("is-dead", dead);
       node.classList.toggle("is-wet", !!p.crop && !dead && !ripe && p.water > 0.5);
       node.classList.toggle("is-empty", p.u && !p.crop);
@@ -181,9 +184,10 @@ window.FarmUI = (function () {
           art.innerHTML = "";
           tag.textContent = "";
         } else {
-          art.innerHTML = A.cropArt(c.art, dead ? 1 : stage);
+          art.innerHTML = A.cropArt(c.art, dead ? 1 : (wilt ? 2 : stage));
           if (dead) { tag.textContent = T("dead"); tag.className = "plot-tag t-dead"; }
           else if (ripe) { tag.textContent = T("ready"); tag.className = "plot-tag t-ripe"; }
+          else if (wilt) { tag.textContent = T("dying") + " · " + F.fmt(F.witherLeft(p)); tag.className = "plot-tag t-dying"; }
           else if (dry) { tag.textContent = T("thirsty"); tag.className = "plot-tag t-dry"; }
           else { tag.textContent = F.fmt(F.timeLeft(p)); tag.className = "plot-tag"; }
         }
@@ -193,10 +197,14 @@ window.FarmUI = (function () {
     /* cheap every-second updates */
     if (p.u && c && !dead && !ripe) {
       var pr = F.progress(p);
+      var wiltNow = F.isWilting(p);
       var bar2 = node.querySelector(".plot-bar");
       bar2.firstChild.style.width = (pr * 100).toFixed(1) + "%";
-      bar2.classList.toggle("is-dry", dry);
-      node.querySelector(".plot-tag").textContent = dry ? T("thirsty") : F.fmt(F.timeLeft(p));
+      bar2.classList.toggle("is-dry", dry || wiltNow);
+      if (wiltNow !== wilt) { plotSig[i] = ""; node.classList.toggle("is-wilting", wiltNow); }
+      var tagNow = node.querySelector(".plot-tag");
+      tagNow.textContent = wiltNow ? T("dying") + " · " + F.fmt(F.witherLeft(p)) : dry ? T("thirsty") : F.fmt(F.timeLeft(p));
+      tagNow.className = "plot-tag" + (wiltNow ? " t-dying" : dry ? " t-dry" : "");
     } else if (p.u && ripe) {
       var b3 = node.querySelector(".plot-bar");
       b3.firstChild.style.width = "100%";
@@ -207,18 +215,32 @@ window.FarmUI = (function () {
   function paintField(force) {
     var s = state();
     for (var i = 0; i < s.plots.length; i++) paintPlot(i, force);
-    var ripe = 0, dry = 0, empty = 0;
+    var ripe = 0, dry = 0, empty = 0, dying = 0;
     s.plots.forEach(function (p) {
       if (!p.u) return;
       if (F.isRipe(p)) ripe++;
+      else if (F.isWilting(p)) dying++;
       else if (F.isDry(p)) dry++;
       else if (!p.crop) empty++;
     });
     var hint = $("fieldHint");
-    if (ripe) hint.textContent = T("tapRipe");
+    if (dying) hint.textContent = T("dyingHint");
+    else if (ripe) hint.textContent = T("tapRipe");
     else if (dry) hint.textContent = T("water") + " · " + T("thirsty");
     else if (empty) hint.textContent = T("plotEmpty");
     else hint.textContent = T("tagline");
+    paintActs(ripe, dry + dying, dying);
+  }
+
+  /* bulk taps only show up when there is more than one of them */
+  function paintActs(ripe, dry, dying) {
+    var box = $("fieldActs");
+    if (!box) return;
+    var h = $("actHarvest"), w = $("actWater"), d = $("actSave");
+    if (d) { d.hidden = !dying; if (!d.hidden) d.querySelector("b").textContent = T("rescueAct"); }
+    if (h) { h.hidden = ripe < 2; if (!h.hidden) h.querySelector("b").textContent = T("harvestAll") + " · " + N(ripe); }
+    if (w) { w.hidden = dry < 2; if (!w.hidden) w.querySelector("b").textContent = T("waterAll") + " · " + N(dry); }
+    box.hidden = (!h || h.hidden) && (!w || w.hidden) && (!d || d.hidden);
   }
 
   /* ---------------- orders ---------------- */
@@ -247,20 +269,8 @@ window.FarmUI = (function () {
     var s = state(), box = $("pens");
     $("animalsCount").textContent = N(s.animals.length) + " / " + N(D.TUNE.maxAnimals);
     if (!s.animals.length) {
-      /* a new player learns what an animal gives before he owns one */
-      var cat = D.ANIMALS.map(function (a) {
-        return '<div class="srow' + (a.lvl > s.level ? " is-locked" : "") + '">' +
-          '<span class="srow-ic">' + A.animalArt(a.id, "") + "</span>" +
-          '<span class="srow-txt"><span class="srow-n">' + (F.lang() === "en" ? a.en : a.ar) + "</span>" +
-          '<span class="srow-d">' + D.itemName(a.item, F.lang()) + " · " + N(D.itemBase(a.item)) + " " + T("coins") + " · " + T("every") + " " + F.fmt(a.cycle * F.MIN) + "</span></span>" +
-          (a.lvl > s.level
-            ? '<span class="srow-lock">' + A.icon("lock") + N(a.lvl) + "</span>"
-            : '<span class="srow-lock"><span class="coin-dot"></span>' + N(a.cost) + "</span>") +
-          "</div>";
-      }).join("");
-      box.innerHTML = '<div class="shop-grid" style="grid-column:1/-1">' + cat + "</div>" +
-        '<p class="view-note" style="grid-column:1/-1">' + T("noAnimals") + "</p>" +
-        '<button class="pen pen-add pen-add--bar" type="button" data-go-shop="1" style="grid-column:1/-1">' + A.icon("plus") + "<span>" + T("addAnimal") + "</span></button>";
+      box.innerHTML = '<div class="empty-state" style="grid-column:1/-1">' + T("noAnimals") + "</div>" +
+        '<button class="pen pen-add" type="button" data-go-shop="1" style="grid-column:1/-1">' + A.icon("plus") + "<span>" + T("addAnimal") + "</span></button>";
       return;
     }
     var html = "";
@@ -317,29 +327,28 @@ window.FarmUI = (function () {
     var s = state(), box = $("market");
     var day = Math.floor((F.now() - (s.epoch || F.now())) / 86400000) + 1;
     $("marketDay").textContent = T("day") + " " + N(day);
-    /* the price list is always the whole list: a new player opens this tab to
-       learn what to grow, so an empty barn must not hide the prices */
-    var all = D.CROPS.map(function (c) { return c.id; }).concat(D.PRODUCTS.map(function (c) { return c.id; }));
-    all.sort(function (a, b) { return D.itemBase(b) - D.itemBase(a); });
+    var keys = Object.keys(s.barn).filter(function (k) { return s.barn[k] > 0; });
+    if (!keys.length) {
+      box.innerHTML = '<div class="empty-state">' + T("barnEmpty") + "</div>";
+      return;
+    }
+    keys.sort(function (a, b) { return D.itemBase(b) - D.itemBase(a); });
     var total = 0;
-    all.forEach(function (k) { total += F.priceOf(k) * (s.barn[k] || 0); });
-    var anyStock = all.some(function (k) { return (s.barn[k] || 0) > 0; });
-    box.innerHTML = '<div class="market-total"><span class="coin-dot"></span>' + T("barnWorth") + ' <b' + (total ? "" : ' class="is-zero"') + ">" + N(total) + "</b> " + T("coins") + "</div>" +
-      all.map(function (k) {
+    keys.forEach(function (k) { total += F.priceOf(k) * s.barn[k]; });
+    box.innerHTML = '<div class="market-total"><span class="coin-dot"></span>' + T("barnWorth") + " <b>" + N(total) + "</b> " + T("coins") + "</div>" +
+      keys.map(function (k) {
       var tr = F.marketTrend(k);
-      var qty = s.barn[k] || 0;
       var arrow = tr === "up" ? A.icon("arrowUp") : tr === "down" ? A.icon("arrowDown") : "";
       var word = tr === "flat" ? T("flat") : tr === "up" ? T("up") : T("down");
-      return '<div class="mrow' + (qty ? "" : " is-out") + '">' +
+      return '<div class="mrow">' +
         '<span class="mrow-ic">' + A.itemArt(k) + "</span>" +
         '<span class="mrow-txt"><b class="mrow-n">' + D.itemName(k, F.lang()) + "</b>" +
-        (qty ? '<span class="mrow-q">' + N(qty) + " " + T("inBarn") + "</span>" : "") + "</span>" +
+        '<span class="mrow-q">' + N(s.barn[k]) + " " + T("inBarn") + "</span></span>" +
         '<span class="mrow-price"><b class="mrow-p">' + N(F.priceOf(k)) + "</b>" +
         '<span class="trend ' + tr + '">' + arrow + word + "</span></span>" +
-        (qty ? '<button class="mrow-sell" type="button" data-sell="' + k + '">' + T("sell") + "</button>" : '<span class="mrow-sell is-off"></span>') +
+        '<button class="mrow-sell" type="button" data-sell="' + k + '">' + T("sell") + "</button>" +
         "</div>";
-    }).join("") +
-      (anyStock ? "" : '<p class="view-note">' + T("barnEmpty") + "</p>");
+    }).join("");
   }
 
   /* ---------------- shop ---------------- */
@@ -413,6 +422,53 @@ window.FarmUI = (function () {
     box.innerHTML = html;
   }
 
+  /* ---------------- missions ---------------- */
+  function paintQuest() {
+    var s = state(), list = D.QUESTS || [], card = $("questCard");
+    if (!card || !list.length) return;
+    var i = s.q.i, all = i >= list.length;
+    card.classList.toggle("is-all", all);
+    $("qNum").textContent = N(Math.min(i + 1, list.length));
+    if (all) {
+      $("qTitle").textContent = T("questAllDone");
+      $("qGoal").textContent = T("questAllSub");
+      $("qProg").textContent = N(list.length) + " " + T("of") + " " + N(list.length);
+      $("qBar").style.width = "100%";
+      $("qReward").innerHTML = "";
+      return;
+    }
+    var m = list[i];
+    var pr = m.prog(s);
+    var pct = Math.max(0, Math.min(1, pr[0] / Math.max(1, pr[1])));
+    var en = F.lang() === "en";
+    $("qTitle").textContent = en ? m.en : m.ar;
+    $("qGoal").textContent = en ? m.goalEn : m.goalAr;
+    $("qProg").textContent = N(Math.min(pr[0], pr[1])) + " " + T("of") + " " + N(pr[1]);
+    $("qBar").style.width = (pct * 100).toFixed(1) + "%";
+    $("qReward").innerHTML =
+      '<span class="qrw"><span class="coin-dot"></span>' + N(m.coins) + " " + T("egp") + "</span>" +
+      '<span class="qrw qrw-xp">' + N(m.xp) + " " + T("xp") + "</span>";
+  }
+
+  function questRows() {
+    var s = state(), list = D.QUESTS || [], en = F.lang() === "en";
+    return list.map(function (m, i) {
+      var done = i < s.q.i, now = i === s.q.i;
+      var pr = m.prog(s);
+      var pct = Math.max(0, Math.min(1, pr[0] / Math.max(1, pr[1])));
+      var right = done
+        ? '<span class="qrow-done">' + A.icon("check") + T("done") + "</span>"
+        : '<span class="qrow-prog">' + N(Math.min(pr[0], pr[1])) + " " + T("of") + " " + N(pr[1]) + "</span>" +
+          '<span class="qrow-bar"><i style="width:' + (pct * 100).toFixed(0) + '%"></i></span>';
+      return '<div class="qrow' + (done ? " is-done" : now ? " is-now" : "") + '">' +
+        '<span class="qrow-n">' + N(i + 1) + "</span>" +
+        '<span class="qrow-t"><b>' + (en ? m.en : m.ar) + "</b><span>" + (en ? m.goalEn : m.goalAr) + "</span></span>" +
+        '<span class="qrow-r">' + right +
+        '<span class="qrow-rw"><span class="coin-dot"></span>' + N(m.coins) + " " + T("egp") + " · " + N(m.xp) + " " + T("xp") + "</span></span>" +
+        "</div>";
+    }).join("");
+  }
+
   /* ---------------- dots ---------------- */
   function paintDots() {
     var s = state();
@@ -440,6 +496,7 @@ window.FarmUI = (function () {
     paintBarn();
     paintMarket();
     paintShop();
+    paintQuest();
     paintDots();
     orderSig = F.state().orders.map(function (o) { return F.orderReady(o) ? 1 : 0; }).join("") + "|" + F.state().orders.length;
   }
@@ -450,6 +507,7 @@ window.FarmUI = (function () {
     paintHud();
     paintField(false);
     paintAnimals();
+    paintQuest();
     paintDots();
     var sig = F.state().orders.map(function (o) { return F.orderReady(o) ? 1 : 0; }).join("") + "|" + F.state().orders.length;
     if (sig !== orderSig) { orderSig = sig; paintOrders(); }
@@ -462,6 +520,7 @@ window.FarmUI = (function () {
     paintHud: paintHud, paintField: paintField, paintOrders: paintOrders,
     paintAnimals: paintAnimals, paintBarn: paintBarn, paintMarket: paintMarket,
     paintShop: paintShop, paintScene: paintScene, paintDots: paintDots,
+    paintQuest: paintQuest, questRows: questRows, paintActs: paintActs,
     buildField: buildField, stageOf: stageOf
   };
 })();
