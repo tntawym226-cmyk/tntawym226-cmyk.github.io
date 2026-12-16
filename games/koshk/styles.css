@@ -1,6 +1,7 @@
 /* كشك (KOSHK) — a street corner: sand, wood, a red awning, and money. */
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 :root {
   --paper: #FBF4E6;
@@ -123,7 +124,7 @@ html[dir="ltr"] .bar-back svg { transform: scaleX(-1); }
 .menu-best { color: var(--ink-2); font-size: 13px; }
 
 /* ---------------- day ---------------- */
-.screen--day { gap: 10px; }
+.screen--day { gap: 10px; justify-content: center; }
 
 .hud { display: flex; align-items: center; gap: 12px; }
 .hud-cash {
@@ -192,15 +193,16 @@ html[dir="ltr"] .bar-back svg { transform: scaleX(-1); }
 .tally-cell.is-zero b { color: var(--muted); }
 .tally-cell.money b { color: var(--teal); }
 
-.tally-note { font-size: 11.5px; color: var(--muted); margin: -2px 0 0; }
+.tally-note { font-size: 11.5px; color: var(--muted); margin: 0 0 4px; font-weight: 700; }
 .log { display: flex; flex-direction: column; gap: 0; margin-top: 2px; }
 .log-row {
-  display: grid; grid-template-columns: 62px 1fr 1fr; align-items: center; gap: 6px;
+  display: grid; grid-template-columns: 58px 1fr 1.15fr; align-items: center; gap: 6px;
   font-size: 13px; color: var(--ink-2); padding: 4px 2px; border-bottom: 1px dashed var(--line);
 }
-.log-row .log-day { color: var(--muted); font-size: 12px; }
+.log-row .log-day { color: var(--muted); font-size: 12.5px; }
+.log-row .log-col { font-size: 13.5px; }
 .log-col { font-variant-numeric: tabular-nums; }
-.log-end { text-align: left; font-weight: 700; }
+.log-end { text-align: left; font-weight: 700; white-space: nowrap; }
 .log-head-row { border-bottom: 1px solid var(--line-2); font-size: 11.5px; }
 .log-head-row .log-col, .log-head-row .log-day { color: var(--muted); font-weight: 700; }
 .log-row .plus { color: var(--good); }
@@ -227,15 +229,27 @@ html[dir="ltr"] .bar-back svg { transform: scaleX(-1); }
 .shop-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: rgba(255, 253, 246, .85); border: 1px solid var(--line); }
 .tab { padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 14px; color: var(--ink-2); }
 .tab.is-on { background: var(--ink); color: #FBF7EC; }
+.mini {
+  padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 700;
+  border: 1px solid var(--line-2); background: rgba(255, 255, 255, .6); color: var(--ink-2);
+}
+.mini:hover { background: #fff; color: var(--ink); }
+.fillbtn {
+  padding: 0 8px; height: 30px; border-radius: 9px; font-size: 11px; font-weight: 700;
+  background: rgba(46, 110, 104, .12); color: #235954; white-space: nowrap;
+}
+.fillbtn:hover { background: rgba(46, 110, 104, .2); }
 .shop-cash { margin-inline-start: auto; display: flex; align-items: baseline; gap: 6px; font-size: 12px; color: var(--muted); }
 .shop-cash b { font-family: var(--head); font-size: 17px; color: var(--ink); font-variant-numeric: tabular-nums; }
 
 .shop-body { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; gap: 8px; overflow: auto; padding-bottom: 4px; }
 
 .row {
-  display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px;
-  padding: 9px 12px; border-radius: 14px; background: #FFFDF6; border: 1px solid var(--line);
+  display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 6px 10px;
+  padding: 10px 12px; border-radius: 14px; background: #FFFDF6; border: 1px solid var(--line);
 }
+.row .row-side { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.row .row-side .stepper { margin-inline-start: auto; }
 .row-ic { width: 34px; height: 34px; display: grid; place-items: center; }
 .row-ic svg { width: 30px; height: 30px; }
 .row-name { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
@@ -246,14 +260,22 @@ html[dir="ltr"] .bar-back svg { transform: scaleX(-1); }
 .row-price { font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .row-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
 .tag {
-  font-style: normal; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 99px;
+  white-space: nowrap; font-style: normal; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 99px;
   background: var(--sand-2); color: var(--ink-2);
 }
 .tag.on { background: rgba(63, 122, 68, .14); color: #2F6234; }
 .tag.cold { background: rgba(46, 110, 104, .14); color: #235954; }
-.tag.staple { background: rgba(196, 71, 47, .12); color: #97341F; }
+.tag.staple { background: rgba(43, 33, 24, .08); color: #4A3B2C; }
 .tag.warn { background: rgba(178, 58, 42, .16); color: var(--bad); }
 .row-side { display: flex; align-items: center; gap: 8px; }
+
+.pricestep {
+  display: flex; align-items: center; gap: 2px; padding: 2px;
+  border-radius: 11px; background: rgba(217, 160, 60, .18); border: 1px solid rgba(217, 160, 60, .5);
+}
+.pricestep button { width: 30px; height: 30px; border-radius: 9px; font-weight: 800; font-size: 15px; color: #6B4A12; }
+.pricestep button:hover { background: rgba(255, 255, 255, .7); }
+.pricestep b { min-width: 54px; text-align: center; font-variant-numeric: tabular-nums; font-size: 15px; color: #6B4A12; }
 
 .stepper { display: flex; align-items: center; gap: 2px; background: var(--sand); border-radius: 11px; padding: 2px; }
 .stepper button { width: 30px; height: 30px; border-radius: 9px; font-weight: 800; font-size: 15px; color: var(--ink); }
@@ -321,8 +343,8 @@ html[dir="ltr"] .bar-back svg { transform: scaleX(-1); }
 
 .slip-line { display: flex; justify-content: space-between; font-size: 14px; padding: 5px 0; }
 .slip-line b { font-variant-numeric: tabular-nums; }
-.slip-row { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 12px; font-size: 14px; padding: 4px 0; }
-.slip-row b { font-variant-numeric: tabular-nums; text-align: left; min-width: 76px; }
+.slip-row { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 12px; font-size: 15px; padding: 5px 0; }
+.slip-row b { font-variant-numeric: tabular-nums; text-align: left; min-width: 88px; font-size: 16.5px; }
 .slip-row.minus-row { color: var(--ink-2); }
 .slip-total { border-top: 1px solid var(--line-2); margin-top: 4px; padding-top: 9px; font-family: var(--head); font-size: 17px; font-weight: 700; }
 .slip-total.good b { color: var(--good); }
@@ -336,7 +358,7 @@ html[dir="ltr"] .bar-back svg { transform: scaleX(-1); }
 .short-item svg { width: 15px; height: 15px; }
 
 .toast {
-  position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 20px);
+  position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px);
   padding: 9px 16px; border-radius: 12px; background: var(--ink); color: #FBF7EC;
   font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity .22s, transform .22s; z-index: 60;
 }
@@ -359,18 +381,25 @@ html[dir="ltr"] .bar-back svg { transform: scaleX(-1); }
   .side { grid-area: side; display: flex; flex-direction: column; gap: 10px; align-self: start; }
   .side .log { flex: 1 1 auto; overflow: auto; }
   .side .day-actions { margin-top: auto; }
-  .tally { grid-template-columns: repeat(2, 1fr); }
+  .side .tally { grid-template-columns: 1fr; }   /* one column: reads like the slip */
   .day-actions { flex-direction: column; align-items: stretch; }
   .day-row { justify-content: space-between; }
   .speeds, .runs { justify-content: center; }
   .screen--shop { display: grid; grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; }
-  .shop-body { display: grid; grid-template-columns: 1fr 1fr; align-content: center; gap: 10px 12px; }
-  .shop-body .row { grid-template-columns: 34px 1fr auto; }
+  .shop-body { display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 10px 12px; }
+  .shop-body .row { grid-template-columns: 44px 1fr auto; padding: 14px 16px; }
+  .shop-body .row-ic { width: 42px; height: 42px; }
+  .shop-body .row-ic svg { width: 36px; height: 36px; }
+  .shop-body .row-name b { font-size: 16px; }
+  .shop-body .row-meta { font-size: 12px; }
+  .shop-body .row .row-side { grid-column: auto; flex-direction: column; align-items: flex-end; gap: 6px; }
   .menu-hero { margin-top: 8px; }
   .screen--end { justify-content: center; }
   .end-card { padding: 40px 36px; }
   .end-grade { width: 110px; height: 110px; font-size: 54px; }
   .end-row { font-size: 15px; padding: 10px 0; }
-  .shop-body { max-width: 820px; margin: 0 auto; width: 100%; }
+  .shop-body { max-width: 1040px; margin: 0 auto; width: 100%; }
+  .side .tally-note { margin: 0 0 2px; }
+  .side .log-head { margin-top: 0; }
   .menu-street { max-width: 620px; }
 }

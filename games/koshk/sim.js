@@ -195,6 +195,20 @@
     return true;
   }
 
+  function canBorrow(st) {
+    var empty = true;
+    for (var i = 0; i < SKUS.length; i++) if (st.stock[SKUS[i].id] > 0) empty = false;
+    return empty && st.cash < 400 * P && !st.flags.borrowed && !st.bankrupt;
+  }
+  function borrow(st) {
+    if (!canBorrow(st)) return { ok: false };
+    earn(st, 1500 * P, "borrow");
+    st.debt += 1800 * P;
+    st.flags.borrowed = true;
+    st.log.push({ d: st.day, k: "borrow", v: 1500 * P });
+    return { ok: true };
+  }
+
   function buyUpgrade(st, key) {
     var u = UPGRADES[key];
     if (!u) return { ok: false, why: "none" };
@@ -268,6 +282,32 @@
       out.text = "الجو مولّع " + ev.days + " أيام";
       return out;
     }
+    if (ev.kind === "rush") {
+      st.flags.rushUntil = st.day + (ev.days || 1);
+      st.flags.rushBoost = ev.boost || 0.4;
+      out.text = "الشارع هيزحم النهاردة";
+      return out;
+    }
+    if (ev.kind === "dead") {
+      st.flags.deadUntil = st.day + (ev.days || 3);
+      st.flags.deadDrop = ev.drop || 0.35;
+      out.text = "أسبوع ميّت " + (ev.days || 3) + " أيام";
+      return out;
+    }
+    if (ev.kind === "inspect") {
+      if (choice === "yes") { spend(st, ev.cost, "event:inspect"); out.text = "دفعت " + Math.round(ev.cost / P) + " جنيه وخلصت"; return out; }
+      var gone = 0, k, sid;
+      for (k = 0; k < SKUS.length; k++) {
+        sid = SKUS[k].id;
+        if (st.stock[sid] <= 0) continue;
+        var t2 = Math.floor(st.stock[sid] * ev.loss);
+        if (t2 <= 0) continue;
+        st.stock[sid] -= t2; consume(st, sid, t2); gone += t2;
+      }
+      st.rep = Math.max(0, st.rep - 3);
+      out.text = "رموا " + gone + " حاجة";
+      return out;
+    }
     return out;
   }
 
@@ -283,6 +323,23 @@
   }
 
   /* ------------------------------------------------------------- one day */
+  var PHASE_W = {
+    morning: { morning: 1.6, midday: 0.75, evening: 0.5, all: 1 },
+    midday:  { morning: 0.7, midday: 1.5, evening: 0.85, all: 1 },
+    evening: { morning: 0.5, midday: 0.85, evening: 1.6, all: 1 }
+  };
+  function phaseAt(t) { return t < 0.35 ? "morning" : (t < 0.7 ? "midday" : "evening"); }
+  function tolerance(st) { return 1 + 0.004 * (st.rep - 50); }
+  function partnerCarried(st, id) {
+    var pairs = D.PAIRS || [];
+    for (var i = 0; i < pairs.length; i++) {
+      var a = pairs[i][0], b = pairs[i][1];
+      if (a === id && st.carried.indexOf(b) >= 0) return true;
+      if (b === id && st.carried.indexOf(a) >= 0) return true;
+    }
+    return false;
+  }
+
   function seasonFactor(sku, month) {
     if (!sku.season) return 1;
     var summer = month >= 5 && month <= 8, winter = month === 11 || month === 0 || month === 1;
@@ -321,11 +378,12 @@
     var hot = rngNext(st) < 0.45;
 
     var roadDrop = (st.day < (st.flags.roadUntil || 0)) ? 0.3 : 0;
-    var heat = (st.day < (st.flags.heatUntil || 0)) ? 0.35 : 0;
+    if (st.day < (st.flags.deadUntil || 0)) roadDrop = Math.max(roadDrop, st.flags.deadDrop || 0.35);
+    var rush = (st.day < (st.flags.rushUntil || 0)) ? (st.flags.rushBoost || 0.4) : 0;
 
     var repF = 0.55 + 0.9 * st.rep / 100;
     var wd = [0.9, 0.95, 1.0, 1.0, 1.05, 1.15, 1.1][st.day % 7];
-    var footfall = Math.round(tier.footfall * hood.footMul * C.footMul * repF * wd * (hot ? 1.08 : 0.94) * (1 - roadDrop));
+    var footfall = Math.round(tier.footfall * hood.footMul * C.footMul * repF * wd * (hot ? 1.08 : 0.94) * (1 - roadDrop) * (1 + rush));
     var cap = C.cap;
     var served = Math.min(footfall, cap);
     var queuedOut = footfall - served;
@@ -334,29 +392,32 @@
     for (i = 0; i < SKUS.length; i++) {
       s = SKUS[i];
       var w = s.pop * seasonFactor(s, month) * (hot && s.cold ? 1.3 : 1) * (s.staple ? 1 + hood.stapleShift : 1 - hood.stapleShift);
-      want.push({ s: s, w: w });
-      if (st.carried.indexOf(s.id) >= 0) impulse.push({ s: s, w: w });
+      if (partnerCarried(st, s.id)) w *= 1.10;
+      want.push({ s: s, w: w, pw: w });
+      if (st.carried.indexOf(s.id) >= 0) impulse.push({ s: s, w: w, pw: w });
     }
-    var wsum = 0, isum = 0;
-    for (i = 0; i < want.length; i++) wsum += want[i].w;
-    for (i = 0; i < impulse.length; i++) isum += impulse[i].w;
 
     var revenue = 0, cogs = 0, unitsSold = 0, walkouts = 0, stapleWalk = 0, impulseWalk = 0, missed = 0, notCarried = 0;
     var sold = {}, missedBy = {}, askedBy = {}, events = [], soldOut = {}, soldOutAt = [];
 
-    function pick(list, sum) {
-      if (!list.length || sum <= 0) return null;
+    function pick(list, phase) {
+      if (!list.length) return null;
+      var sum = 0, j;
+      for (j = 0; j < list.length; j++) { list[j].pw = list[j].w * PHASE_W[phase][list[j].s.peak]; sum += list[j].pw; }
+      if (sum <= 0) return null;
       var x = rngNext(st) * sum;
-      for (var j = 0; j < list.length; j++) { x -= list[j].w; if (x <= 0) return list[j].s; }
+      for (j = 0; j < list.length; j++) { x -= list[j].pw; if (x <= 0) return list[j].s; }
       return list[list.length - 1].s;
     }
 
     for (var c = 0; c < served; c++) {
-      var first = pick(want, wsum);
-      var basket = [first];
-      if (rngNext(st) < 0.45) basket.push(pick(impulse, isum));
-      if (rngNext(st) < 0.18) basket.push(pick(impulse, isum));
       var t = served > 1 ? c / (served - 1) : 0;
+      var phase = phaseAt(t);
+      var first = pick(want, phase);
+      var missOnce = false, walkOnce = false;
+      var basket = [first];
+      if (rngNext(st) < 0.45) basket.push(pick(impulse, phase));
+      if (rngNext(st) < 0.18) basket.push(pick(impulse, phase));
       if (first && st.carried.indexOf(first.id) < 0) {
         notCarried++; askedBy[first.id] = (askedBy[first.id] || 0) + 1;
         events.push({ t: t, k: "ask", sku: first.id });
@@ -367,14 +428,16 @@
         if (!it) continue;
         if (st.carried.indexOf(it.id) < 0) { notCarried++; if (b === 0) events.push({ t: t, k: "ask", sku: it.id }); continue; }
         if (st.stock[it.id] <= 0) {
-          missed++; missedBy[it.id] = (missedBy[it.id] || 0) + 1;
+          missedBy[it.id] = (missedBy[it.id] || 0) + 1;
+          if (!missOnce) { missed++; missOnce = true; }   /* people, not basket lines */
           if (b === 0) events.push({ t: t, k: "miss", sku: it.id });
           continue;
         }
         var comp = competitorPrice(st, it);
-        var ratio = st.prices[it.id] / comp;
+        var ratio = st.prices[it.id] / (comp * tolerance(st));
         if (rngNext(st) > buyChance(ratio, it.elast)) {
-          walkouts++; if (it.staple) stapleWalk++; else impulseWalk++;
+          if (!walkOnce) { walkouts++; walkOnce = true; }
+          if (it.staple) stapleWalk++; else impulseWalk++;
           if (b === 0) events.push({ t: t, k: "walk", sku: it.id });
           continue;
         }
@@ -515,6 +578,7 @@
     wholesalePrice: wholesalePrice, setPrice: setPrice, buyUpgrade: buyUpgrade, dropFromShelf: dropFromShelf,
     playDay: playDay, eventFor: eventFor, competitorPrice: competitorPrice, buyChance: buyChance,
     grade: grade, save: save, load: load, invariants: invariants, monthProfit: monthProfit,
+    tolerance: tolerance, canBorrow: canBorrow, borrow: borrow,
     skuById: skuById, hoodOf: hoodOf, tierOf: tierOf, coldCarried: coldCarried, seasonFactor: seasonFactor
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
