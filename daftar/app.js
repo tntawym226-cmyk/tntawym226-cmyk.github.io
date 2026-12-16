@@ -436,6 +436,11 @@
     if (!S.awaiting && !isCsvAsk && (/(^|\s)(صدر|صدروا|تصدير|اصدر)(\s|$)/.test(nt) ||
         /(احفظ نسخه|نزل نسخه|نسخه احتياطيه|باك اب|نسخه من الكتب|خد نسخه)/.test(nt))) { exportBooks(); return; }
     if (!S.awaiting && /(استورد|استيراد|ارفع نسخه|حمل نسخه|افتح نسخه|رجّع نسخه|رجع نسخه)/.test(nt)) { pickImport(); return; }
+    if (!S.awaiting && /تسوي[هة]\s*(ال)?بنك|تسوي[هة]\s*بنكي[هة]/.test(nt)) {
+      var stm = D.findAmount(nt);
+      if (stm) { push({ who: 'app', type: 'report', report: bankReconCard(stm.value) }); return; }
+      askBankRecon(); return;
+    }
     if (!S.awaiting && /شيك|شيكات/.test(nt) && !/^(الشيكات|شيكات|كشف الشيكات)$/.test(nt)) {
       var cq = chequeParse(text);
       if (cq && cq.kind) { chequeCard(cq, text); return; }
@@ -509,6 +514,13 @@
         push({ who: 'app', type: 'report', report: rep });
         return;
       }
+    }
+    if (S.awaiting && S.awaiting.field === 'bankstmt') {
+      var f2 = D.findAmount(D.norm(text));
+      S.awaiting = null;
+      if (f2) { push({ who: 'app', type: 'report', report: bankReconCard(f2.value) }); }
+      else { push({ who: 'app', text: 'محتاج رقم رصيد كشف البنك عشان أقارنه.' }); }
+      return;
     }
     if (S.awaiting && S.awaiting.field === 'assetLife') {
       answerAssetLife(text);
@@ -684,6 +696,7 @@
     if (/المصروفات المقدمه|المصروفات المقدمة|مصروفات مقدمه|مصروفات مقدمة/.test(t)) return { kind: 'prepaids', arg: null };
     if (/التدفقات النقديه|التدفقات النقدية|الكاش فلو|تدفق نقدي|حركه النقديه|حركة النقدية/.test(t)) return { kind: 'cashflow', arg: null };
     if (/^(الشيكات|شيكات|كشف الشيكات)$/.test(t)) return { kind: 'cheques', arg: null };
+    if (/تسوي[هة]\s*(ال)?بنك|تسوي[هة]\s*بنكي[هة]/.test(t)) return { kind: 'bankrecon', arg: null };
     var invQ = t.match(/(?:^|\s)فواتير\s+(.+)/);
     if (invQ) return { kind: 'invoices', arg: cleanArg(invQ[1]) };
     if (/(^|\s)فواتير(\s|$)|الفواتير/.test(t)) return { kind: 'invoices', arg: null };
@@ -824,6 +837,10 @@
     }
     if (kind === 'cheques') {
       return chequeReport();
+    }
+    if (kind === 'bankrecon') {
+      return { title: 'التسوية البنكية', period: 'لحد النهارده', cols: ['البند', 'المبلغ'], rows: [],
+        note: 'اكتب رصيد كشف البنك: «تسوية البنك 45000».' };
     }
     if (kind === 'cashflow') {
       var cf = cashFlow(from, to);
@@ -2281,6 +2298,50 @@
 
 
 
+
+  /* ---------- التسوية البنكية ---------- */
+  function openCheques() {
+    var inn = 0, out = 0;
+    S.entries.forEach(function (e) {
+      (e.lines || []).forEach(function (l) {
+        if (l.role === 'chq_in') inn = D.round2(inn + (l.debit || 0) - (l.credit || 0));
+        if (l.role === 'chq_out') out = D.round2(out + (l.credit || 0) - (l.debit || 0));
+      });
+    });
+    return { in: inn, out: out };
+  }
+
+  function bankRecon(statement) {
+    var t = D.accountTotals(S.entries);
+    var book = D.round2(D.signedBal(t, 'bank'));
+    var ch = openCheques();
+    var adjusted = D.round2(book - ch.out + ch.in);
+    var diff = D.round2(statement - adjusted);
+    return { book: book, statement: statement, adjusted: adjusted, diff: diff, out: ch.out, inn: ch.in };
+  }
+
+  function bankReconCard(statement) {
+    var r = bankRecon(statement);
+    var rows = [
+      ['رصيد البنك في الدفاتر', D.money(r.book)],
+      ['ناقص: شيكات صادرة لسه ما اتصرفتش', '(' + D.money(r.out) + ')'],
+      ['زايد: شيكات عندنا لسه ما اتحصّلتش', D.money(r.inn)],
+      ['الرصيد المعدّل', D.money(r.adjusted)],
+      ['رصيد كشف البنك', D.money(r.statement)]
+    ];
+    return { title: 'التسوية البنكية', period: 'لحد النهارده',
+      cols: ['البند', 'المبلغ'], rows: rows,
+      totals: [r.diff === 0 ? 'مطابق تماماً' : 'الفرق', r.diff === 0 ? D.money(0) : D.money(r.diff)],
+      note: r.diff === 0
+        ? 'الدفاتر وكشف البنك متطابقين بعد الشيكات اللي لسه ما اتصرفتش.'
+        : ('في فرق ' + D.money(r.diff) + '. راجعه: إما حركة في البنك مش مسجلة، أو شيك لسه ما اتصرفش.') };
+  }
+
+  function askBankRecon() {
+    S.awaiting = { field: 'bankstmt', partial: {} };
+    push({ who: 'app', text: 'رصيد كشف البنك كام؟' });
+  }
+
   /* ---------- الشيكات (واردة وصادرة، ومؤجلة) ---------- */
   function chequeParse(text) {
     var t = D.norm(text || '');
@@ -3012,5 +3073,5 @@
   }
 
   document.addEventListener('DOMContentLoaded', init);
-  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled, askClose: askClose, reopenYear: reopenYear, askDepreciation: askDepreciation, runDepreciation: runDepreciation, assetsCard: assetsCard, itemsCard: itemsCard, markAsAsset: markAsAsset, auditCard: auditCard, parsePrepaid: parsePrepaid, runAmortization: runAmortization, prepaidCard: prepaidCard, cashFlow: cashFlow, exportCsv: exportCsv, stockMode: stockMode, chequeParse: chequeParse, chequeReport: chequeReport, setStockMode: setStockMode, csvChart: csvChart, csvJournal: csvJournal, csvTrial: csvTrial, parseManualEntry: parseManualEntry, trackStock: trackStock, answerAssetLife: answerAssetLife, askInvoice: askInvoice, exportPayload: exportPayload, readImport: readImport, exportBooks: exportBooks, periodOf: periodOf, buildReport: buildReport };
+  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled, askClose: askClose, reopenYear: reopenYear, askDepreciation: askDepreciation, runDepreciation: runDepreciation, assetsCard: assetsCard, itemsCard: itemsCard, markAsAsset: markAsAsset, auditCard: auditCard, parsePrepaid: parsePrepaid, runAmortization: runAmortization, prepaidCard: prepaidCard, cashFlow: cashFlow, exportCsv: exportCsv, stockMode: stockMode, chequeParse: chequeParse, bankRecon: bankRecon, bankReconCard: bankReconCard, chequeReport: chequeReport, setStockMode: setStockMode, csvChart: csvChart, csvJournal: csvJournal, csvTrial: csvTrial, parseManualEntry: parseManualEntry, trackStock: trackStock, answerAssetLife: answerAssetLife, askInvoice: askInvoice, exportPayload: exportPayload, readImport: readImport, exportBooks: exportBooks, periodOf: periodOf, buildReport: buildReport };
 })();
