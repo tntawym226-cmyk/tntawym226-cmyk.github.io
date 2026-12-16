@@ -562,3 +562,24 @@ html[dir="ltr"] .bar-back svg { transform: scaleX(-1); }
 /* the day's sheet, one line on the day screen */
 .day-sheet { font-size: 11.5px; color: var(--ink-2); margin: 0; line-height: 1.5; }
 .day-sheet b { color: var(--ink); font-weight: 700; }
+
+/* ---------------- the street around the kiosk ---------------- */
+.scene-idle { position: absolute; inset: 0; pointer-events: none; }
+.scene-idle .idle { position: absolute; bottom: 12%; width: 7%; max-width: 46px; animation: none; }
+.scene-idle .idle svg { width: 100%; height: auto; display: block; }
+.scene-idle .i0 { left: 3%; }
+.scene-idle .i1 { right: 2%; }
+.scene-idle .i2 { left: 12%; bottom: 15%; }
+.scene-idle .i3 { right: 11%; bottom: 15%; }
+.scene-idle .i4 { left: 22%; bottom: 12%; }
+.scene-idle .i5 { right: 21%; bottom: 12%; }
+.scene.is-star { box-shadow: inset 0 0 0 2px rgba(217, 160, 60, .55), var(--shadow-2); }
+
+/* the moment a level lands */
+.slip-promo {
+  display: flex; flex-direction: column; gap: 2px; margin: 10px 0 4px;
+  padding: 10px 12px; border-radius: 12px;
+  background: rgba(217, 160, 60, .13); border: 1px solid rgba(217, 160, 60, .5);
+}
+.slip-promo b { font-size: 15px; color: var(--ink); }
+.slip-promo span { font-size: 12.5px; color: var(--ink-2); }

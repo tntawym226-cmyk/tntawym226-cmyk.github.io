@@ -426,6 +426,26 @@
     $("tallyNote").hidden = false;
   }
 
+  /* the reputation, said on the street before it is said in a number */
+  function paintTier(rep) {
+    var t = S.repTier({ rep: rep });
+    var el = $("hudTier");
+    if (el) el.textContent = t.ar;
+    var scene = $("scene");
+    if (scene) {
+      scene.classList.toggle("is-star", t.ar === "أسطورة الشارع");
+      scene.setAttribute("data-tier", t.ar);
+    }
+    var box = $("sceneIdle");
+    if (!box) return;
+    if (box.getAttribute("data-n") !== String(t.crowd)) {
+      box.setAttribute("data-n", String(t.crowd));
+      var html = "";
+      for (var i = 0; i < t.crowd; i++) html += '<span class="idle i' + i + '">' + B.person(i + 2) + "</span>";
+      box.innerHTML = html;
+    }
+  }
+
   function paintLive(rev, cust, walk, miss, cash, rep) {
     $("tallyNote").textContent = "النهاردة";
     $("tallyNote").hidden = false;
@@ -437,6 +457,7 @@
     ].join("");
     $("hudCash").textContent = egp(cash);
     $("repBar").style.width = Math.max(4, rep) + "%";
+    paintTier(rep);
     renderGoal(cash, rep);
   }
 
@@ -661,6 +682,12 @@
   function showSlip(res) {
     sfx("coin");
     var r = res.row, lines = [];
+    var tierNow = S.repTier(st), tierWas = S.repTier({ rep: st._tierRep == null ? 0 : st._tierRep });
+    if (tierNow.ar !== tierWas.ar) {
+      lines.push('<div class="slip-promo"><b>وصلت لـ ' + tierNow.ar + "</b><span>" + tierNow.gain + "</span></div>");
+      sfx("coin");
+    }
+    st._tierRep = st.rep;
     var profit = r.revenue - r.cogs - r.spoilValue;
     lines.push('<div class="slip-row"><span>مبيعات</span><b>' + money(r.revenue) + "</b></div>");
     lines.push('<div class="slip-row minus-row"><span>تكلفة اللي اتباع</span><b>− ' + money(r.cogs) + "</b></div>");

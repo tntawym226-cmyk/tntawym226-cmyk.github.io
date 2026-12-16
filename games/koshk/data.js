@@ -135,6 +135,17 @@
      the street. pop is the share of the day's customers, tol multiplies what
      the street will accept, basket is the chance of a second item, and fav are
      the items this type reaches for first. */
+  /* The reputation the game already keeps, given a name the player can hear on
+     the street. Nothing here moves a number: the tiers only say out loud what
+     the reputation is already doing, and how many people hang around the kiosk. */
+  var REP_TIERS = [
+    { min: 0,  ar: "مغمور",            talk: "لسه محدش يعرفك",           crowd: 0, gain: "لسه في أول الشارع" },
+    { min: 25, ar: "معروف في الشارع",  talk: "الناس بتبدأ تسأل عليك",     crowd: 1, gain: "الناس بقت تقف تسلم عليك" },
+    { min: 50, ar: "الكل بيجيبه",      talk: "الشارع كله عارف الكشك",     crowd: 2, gain: "بقى فيه ناس واقفين بره الكشك" },
+    { min: 70, ar: "مشهور",            talk: "بيتلمّوا حوالين الكشك",     crowd: 4, gain: "بقى فيه طابور على الكشك" },
+    { min: 85, ar: "أسطورة الشارع",    talk: "الشارع بيتكلم عنك",         crowd: 6, gain: "الشارع نفسه بقى بيتكلم عنك" }
+  ];
+
   var CUSTOMERS = [
     { id: "house",  ar: "ست البيت",     pop: 26, tol: 0.970, basket: 0.62, fav: ["bread", "milk", "cheese", "eggs", "sugar", "tea"] },
     { id: "worker", ar: "الراجل المستعجل", pop: 24, tol: 1.089, basket: 0.30, fav: ["water", "cola", "chips", "biscuit", "juice"] },
@@ -146,6 +157,6 @@
   var NAMES = ["كشك الحاج سيد", "كشك النور", "كشك السلام", "كشك الأمانة", "كشك البركة"];
 
   root.KOSHK_DATA = {
-    P: P, SKUS: SKUS, TIERS: TIERS, UPGRADES: UPGRADES, HOODS: HOODS, EVENTS: EVENTS, NAMES: NAMES, PAIRS: PAIRS, PEOPLE: PEOPLE, CUSTOMERS: CUSTOMERS
+    P: P, SKUS: SKUS, TIERS: TIERS, UPGRADES: UPGRADES, HOODS: HOODS, EVENTS: EVENTS, NAMES: NAMES, PAIRS: PAIRS, PEOPLE: PEOPLE, CUSTOMERS: CUSTOMERS, REP_TIERS: REP_TIERS
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -7,7 +7,7 @@
   var D = root.KOSHK_DATA;
   if (!D && typeof require === "function") { require("./data.js"); D = root.KOSHK_DATA; }
 
-  var P = D.P, SKUS = D.SKUS, TIERS = D.TIERS, UPGRADES = D.UPGRADES, HOODS = D.HOODS, EVENTS = D.EVENTS, PEOPLE = D.PEOPLE, CUSTOMERS = D.CUSTOMERS;
+  var P = D.P, SKUS = D.SKUS, TIERS = D.TIERS, UPGRADES = D.UPGRADES, HOODS = D.HOODS, EVENTS = D.EVENTS, PEOPLE = D.PEOPLE, CUSTOMERS = D.CUSTOMERS, REP_TIERS = D.REP_TIERS;
   var SAVE_VERSION = 1;
 
   /* ------------------------------------------------------------------ rng */
@@ -380,6 +380,13 @@
   };
   function phaseAt(t) { return t < 0.35 ? "morning" : (t < 0.7 ? "midday" : "evening"); }
   function tolerance(st) { return 1 + 0.004 * (st.rep - 50); }
+
+  /* which of the five names the shop wears today */
+  function repTier(st) {
+    var t = REP_TIERS[0];
+    for (var i = 0; i < REP_TIERS.length; i++) if (st.rep >= REP_TIERS[i].min) t = REP_TIERS[i];
+    return t;
+  }
   function partnerCarried(st, id) {
     var pairs = D.PAIRS || [];
     for (var i = 0; i < pairs.length; i++) {
@@ -671,7 +678,7 @@
     playDay: playDay, eventFor: eventFor, competitorPrice: competitorPrice, buyChance: buyChance,
     sheetFor: sheetFor, wholesaleOn: wholesaleOn,
     grade: grade, save: save, load: load, invariants: invariants, monthProfit: monthProfit,
-    tolerance: tolerance, canBorrow: canBorrow, borrow: borrow, customers: CUSTOMERS,
+    tolerance: tolerance, canBorrow: canBorrow, borrow: borrow, customers: CUSTOMERS, repTier: repTier,
     skuById: skuById, hoodOf: hoodOf, tierOf: tierOf, coldCarried: coldCarried, seasonFactor: seasonFactor
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
