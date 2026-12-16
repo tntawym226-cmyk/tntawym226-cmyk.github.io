@@ -25,7 +25,7 @@
     if (mission.starter) slots[0] = { type: mission.starter, level: 1, staff: 0 };
     return {
       mission: mission, slots: slots, cash: mission.cash, day: 1,
-      workers: mission.workers || 0,
+      workers: mission.workers == null ? 3 : mission.workers,   /* a workshop opens with a crew */
       out: 0, shipped: 0, earned: 0, spent: 0, bins: [], runDays: 0,
       setup: 0,                  // days left before the line is ready
       product: null,             // the recipe the line is set to

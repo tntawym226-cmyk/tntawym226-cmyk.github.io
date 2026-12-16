@@ -201,13 +201,15 @@
       var empty = !s;
       var off = s && (cs.powerRatio < 0.999 || (s.staff || 0) < (d.crew || 1));
       var bin = Math.min(40, st.bins[i] || 0);
+      var crates = Math.min(4, Math.ceil(bin / 10));
+      var crateHtml = '';
+      for (var c = 0; c < 4; c++) crateHtml += '<i class="crate' + (c < crates ? ' on' : '') + '"></i>';
       html += '<div class="station' + (isSlow ? ' slow' : '') + (empty ? ' empty' : '') + (off ? ' off' : '') + '" data-i="' + i + '">'
-        + '<span class="step-n">' + fmt(i + 1) + '</span>'
         + '<div class="mach">' + icon(s ? s.type : (need || 'blank'))
         + '<span class="mach-name">' + (s ? bi(d.name) : (need ? bi(MACH[need].name) : t('empty'))) + '</span>'
         + '<span class="mach-cap">' + (s ? fmt(Math.round((d.cap + (d.capUp || 0) * (s.level - 1)) * 10) / 10) : '—') + '</span>'
         + '</div>'
-        + '<div class="bin"><i style="height:' + Math.round(bin / 40 * 100) + '%"></i><span class="bin-n">' + (bin ? fmt(Math.round(bin)) : '') + '</span></div>'
+        + '<div class="bin">' + crateHtml + '<span class="bin-n">' + (bin ? fmt(Math.round(bin)) : '') + '</span></div>'
         + '<div class="lamps">'
         + '<span class="lamp ' + (s ? (cs.powerRatio > 0.999 ? 'on' : 'bad') : '') + '">⚡</span>'
         + '<span class="lamp ' + (s ? ((s.staff || 0) >= (d.crew || 1) ? 'on' : 'bad') : '') + '">' + (s ? fmt(s.staff || 0) + '/' + fmt(d.crew || 1) : '—') + '</span>'
@@ -433,15 +435,46 @@
     $('mapLogo').innerHTML = BRAND.logo;
     applyLang();
     renderMap();
-    var hm = /^#f(\d+)(\+p)?$/.exec(location.hash || '');
-    if (hm) {
-      var i = parseInt(hm[1], 10) - 1;
-      if (i >= 0 && i < MISSIONS.length) {
-        openMission(i);
-        if (hm[2]) { st = SIM.botPlay(mission); st.mission = mission; sel = -1; renderAll(); }
-      }
+    /* #f07 opens level 7, #f07#p shows the bot's own run of it, and #walk
+       drives the real buttons with real clicks so the tap path itself is
+       tested, not just the engine. */
+    var parts = (location.hash || '').split(/[#&+]/).filter(Boolean);
+    var level = null, wantBot = false, wantWalk = false;
+    parts.forEach(function (p) {
+      var m = /^f(\d+)$/.exec(p);
+      if (m) level = parseInt(m[1], 10) - 1;
+      if (p === 'p') wantBot = true;
+      if (p === 'walk') wantWalk = true;
+    });
+    if (level != null && level >= 0 && level < MISSIONS.length) {
+      openMission(level);
+      if (wantBot) { st = SIM.botPlay(mission); st.mission = mission; sel = -1; renderAll(); }
+      if (wantWalk) walkTest();
     }
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
   }
+  function walkTest() {
+    var log = [];
+    function click(el, name) { if (!el) { log.push(name + ':MISSING'); return false; } el.click(); log.push(name + ':ok'); return true; }
+    var i = 0;
+    if (!st) return;
+    click(ordersEl.querySelector('.order'), 'order');
+    var recipe = st.product ? PROD[st.product].recipe : [];
+    recipe.forEach(function (step, k) {
+      if (st.slots[k] && st.slots[k].type === step) return;
+      click(lineEl.querySelector('.station[data-i="' + k + '"]'), 'slot' + k);
+      var chip = paletteEl.querySelector('.chip[data-id="' + step + '"]');
+      click(chip, 'buy' + step);
+    });
+    click(lineEl.querySelector('.station[data-i="0"]'), 'select0');
+    click($('upBtn'), 'upgrade');
+    click($('hireBtn'), 'hire');
+    var before = st.day;
+    for (var d = 0; d < 3; d++) click($('dayBtn'), 'day' + d);
+    var cs = SIM.compute(st);
+    log.push('day ' + before + '->' + st.day, 'rate ' + cs.rate, 'cash ' + Math.round(st.cash), 'made ' + st.made);
+    document.title = 'WALK ' + log.join(' ');
+  }
+
   init();
 })();
