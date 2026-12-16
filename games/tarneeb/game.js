@@ -128,6 +128,15 @@
   var level = null, m = null, r = null;
   var rnd = Math.random;
   var busy = false, timer = null;
+
+  /* وضع «مع صديق»: أربع بشوات على نفس الموبايل، وحاجز قبل كل دور */
+  var MODE_KEY = "tarneeb.mode";
+  var mode = "ai";
+  try { mode = localStorage.getItem(MODE_KEY) === "friend" ? "friend" : "ai"; } catch (e) {}
+  var gateOk = false, gateUp = false;
+
+  function friend() { return mode === "friend"; }
+  function humanSeat(p) { return friend() ? true : p === 0; }
   /* the page moves at a watchable pace; the headless tests ask for ?fast=1 */
   var FAST = /[?&]fast=1/.test(location.search);
   var AI_MS = FAST ? 20 : 620;
@@ -140,7 +149,8 @@
    "scoreTarget", "pipsUs", "table", "trick", "tableMsg", "trumpChip", "bidPanel", "bidTitle",
    "bidSub", "bidNums", "bidPass", "trumpPick", "hand", "meBid", "meTricks", "meHint",
    "overlay", "ovStars", "ovTitle", "ovSub", "ovStats", "ovActions", "toast",
-   "brandLogo", "mapLogo", "langBtn", "soundBtn", "restartBtn", "helpBtn", "mapBtn", "log"
+   "brandLogo", "mapLogo", "langBtn", "soundBtn", "restartBtn", "helpBtn", "mapBtn", "log",
+   "gate", "gateName", "gateScore", "gateBtn", "modeAi", "modeFriend"
   ].forEach(function (k) { el[k] = document.getElementById(k); });
 
   /* ---------------- progress ---------------- */
@@ -215,6 +225,17 @@
       if (T[k]) nodes[i].textContent = t(k);
     }
     el.langBtn.querySelector("span").textContent = lang === "ar" ? "EN" : "ع";
+    if (friend()) {
+      for (var p = 1; p <= 3; p++) {
+        var seat = document.getElementById("seat" + p);
+        var nm = seat && seat.querySelector(".seat-name");
+        if (nm) nm.textContent = seatLabel(p);
+      }
+      var us = document.querySelector(".score-us .score-k");
+      var them = document.querySelector(".score-them .score-k");
+      if (us) us.textContent = lang === "en" ? "Team 1" : "فريق ١";
+      if (them) them.textContent = lang === "en" ? "Team 2" : "فريق ٢";
+    }
     renderMap();
     if (m) { renderScore(); renderSeats(); renderHand(); renderTrick(); renderLog(); renderMe(); }
     if (r && r.phase === "bid" && r.turn === 0) showBidPanel();
@@ -284,7 +305,7 @@
     }
     if (r.phase === "bid") {
       renderAll();
-      if (r.turn === 0) { showBidPanel(); return; }
+      if (humanSeat(r.turn)) { if (!gateReady(r.turn)) return; showBidPanel(); return; }
       hideBidPanel();
       busy = true;
       timer = setTimeout(function () {
@@ -298,7 +319,7 @@
     }
     if (r.phase === "trump") {
       renderAll();
-      if (r.bidder === 0) { showTrumpPanel(); return; }
+      if (humanSeat(r.bidder)) { if (!gateReady(r.bidder)) return; showTrumpPanel(); return; }
       hideBidPanel();
       busy = true;
       timer = setTimeout(function () {
@@ -312,7 +333,7 @@
     if (r.phase === "play") {
       hideBidPanel();
       renderAll();
-      if (r.turn === 0) { busy = false; return; }
+      if (humanSeat(r.turn)) { busy = false; if (!gateReady(r.turn)) return; return; }
       busy = true;
       timer = setTimeout(function () {
         var c = E.aiPlay(r, r.turn, tierOf(r.turn), rnd);
@@ -346,10 +367,11 @@
   }
 
   function humanPlay(card) {
-    if (!r || r.phase !== "play" || r.turn !== 0 || busy) return;
-    var ok = E.play(r, m, 0, card);
+    var seat = friend() ? (r ? r.turn : 0) : 0;
+    if (!r || r.phase !== "play" || !humanSeat(r.turn) || busy) return;
+    var ok = E.play(r, m, seat, card);
     if (!ok) {
-      var okLegal = E.legal(r, 0).some(function (x) { return x.s === card.s && x.r === card.r; });
+      var okLegal = E.legal(r, seat).some(function (x) { return x.s === card.s && x.r === card.r; });
       toast(okLegal ? t("waiting") : t("followSuit"));
       return;
     }
@@ -359,12 +381,13 @@
 
   /* ---------------- bidding UI ---------------- */
   function showBidPanel() {
+    var bidSeat = friend() ? r.turn : 0;
     el.bidPanel.hidden = false;
     el.tableMsg.textContent = "";
     el.trumpPick.hidden = true;
     el.bidNums.hidden = false;
     el.bidPass.hidden = false;
-    el.bidTitle.textContent = t("bidTitle");
+    el.bidTitle.textContent = friend() ? seatLabel(r.turn) : t("bidTitle");
     el.bidSub.textContent = r.high ? t("bidHigh") + ": " + num(r.high) + " · " + seatName(r.highP) : t("bidNone");
     el.bidNums.innerHTML = "";
     for (var v = E.BID_MIN; v <= E.BID_MAX; v++) {
@@ -377,7 +400,7 @@
       b.addEventListener("click", function (ev) {
         var val = +ev.currentTarget.getAttribute("data-v");
         if (val <= r.high) return;
-        E.placeBid(r, 0, val);
+        E.placeBid(r, bidSeat, val);
         sfx("bid");
         hideBidPanel();
         step();
@@ -392,7 +415,7 @@
     el.bidNums.hidden = true;
     el.bidPass.hidden = true;
     el.trumpPick.hidden = false;
-    el.bidTitle.textContent = t("trumpTitle");
+    el.bidTitle.textContent = friend() ? seatLabel(r.bidder) : t("trumpTitle");
     el.bidSub.textContent = t("trumpSub");
     el.trumpPick.innerHTML = "";
     for (var s = 0; s < 4; s++) {
@@ -419,6 +442,35 @@
     return [t("you"), t("opp1"), t("partner"), t("opp2")][p];
   }
 
+  var SEAT_WORD = ["الأول", "التاني", "التالت", "الرابع"];
+  function seatLabel(p) {
+    if (!friend()) return seatName(p);
+    /* كلمات مش أرقام: ٣ و٤ بيتقروا زي بعض على كارت صغير */
+    return lang === "en" ? ["First", "Second", "Third", "Fourth"][p] : SEAT_WORD[p];
+  }
+
+  function teamLabel(p) {
+    var one = p % 2 === 0;
+    if (lang === "en") return one ? "Team 1" : "Team 2";
+    return one ? "فريق ١" : "فريق ٢";
+  }
+
+  function showGate(seat) {
+    gateUp = true;
+    el.gateName.textContent = seatLabel(seat);
+    el.gateScore.textContent = m ? (lang === "en" ? "Team 1 " : "فريق ١ ") + num(m.scores[0]) + " · " + (lang === "en" ? "Team 2 " : "فريق ٢ ") + num(m.scores[1]) : "";
+    el.gate.hidden = false;
+    renderAll();
+  }
+
+  /* كل دور جديد بيبدأ والحاجز مقفول: بنرفعه مرة واحدة بس لكل دور */
+  function gateReady(seat) {
+    if (!friend()) return true;
+    if (gateOk) { gateOk = false; return true; }
+    showGate(seat);
+    return false;
+  }
+
   function renderAll() { renderScore(); renderSeats(); renderHand(); renderTrick(); renderMe(); renderLog(); renderTrump(); }
 
   function renderScore() {
@@ -434,6 +486,12 @@
     for (var p = 1; p <= 3; p++) {
       var seat = document.getElementById("seat" + p);
       if (!seat) continue;
+      var nm = seat.querySelector(".seat-name");
+      if (nm && friend()) {
+        nm.textContent = seatLabel(p);
+        nm.setAttribute("data-team", String(p % 2));
+        seat.setAttribute("data-team", String(p % 2));
+      }
       seat.classList.toggle("is-turn", (r.phase === "bid" && r.turn === p) || (r.phase === "play" && r.turn === p));
       seat.classList.toggle("is-bidder", r.bidder === p);
       var bidEl = seat.querySelector(".seat-bid");
@@ -448,14 +506,16 @@
 
   function renderMe() {
     if (!r) return;
-    var b = r.bids[0];
-    el.meBid.textContent = b === null ? "" : (b === 0 ? t("passed") : t("youBid") + " " + num(b));
-    el.meTricks.textContent = r.tricksWon[0] > 0 ? tricksPhrase(r.tricksWon[0]) : "";
+    var p = friend() ? r.turn : 0;
+    var b = r.bids[p];
+    if (friend()) el.meBid.textContent = b === null ? "" : seatLabel(p) + " · " + teamLabel(p) + " " + (b === 0 ? t("passed") : num(b));
+    else el.meBid.textContent = b === null ? "" : (b === 0 ? t("passed") : t("youBid") + " " + num(b));
+    el.meTricks.textContent = r.tricksWon[p] > 0 ? tricksPhrase(r.tricksWon[p]) : "";
     var hint = "";
-    if (r.phase === "bid" && r.turn === 0) hint = t("bidAsk");
-    else if (r.phase === "trump" && r.bidder === 0) hint = t("trumpSub");
-    else if (r.phase === "play" && r.turn === 0) hint = t("yourTurn") + " · " + t("playPrompt");
-    else if (r.phase === "play") hint = seatName(r.turn) + " · " + t("waiting");
+    if (r.phase === "bid" && humanSeat(r.turn)) hint = (friend() ? seatLabel(r.turn) + " · " + teamLabel(r.turn) + " · " : "") + t("bidAsk");
+    else if (r.phase === "trump" && humanSeat(r.bidder)) hint = (friend() ? seatLabel(r.bidder) + " · " : "") + t("trumpSub");
+    else if (r.phase === "play" && humanSeat(r.turn)) hint = (friend() ? seatLabel(r.turn) + " · " + teamLabel(r.turn) + " · " : "") + t("yourTurn") + " · " + t("playPrompt");
+    else if (r.phase === "play") hint = seatLabel(r.turn) + " · " + t("waiting");
     el.meHint.textContent = hint;
   }
 
@@ -469,15 +529,20 @@
 
   function renderHand() {
     if (!r) { el.hand.innerHTML = ""; return; }
-    var hand = r.hands[0] || [];
-    var W = (el.hand.clientWidth || 370) - 20;
+    /* والحاجز مرفوع مفيش إيد بتترسم خالص */
+    if (friend() && gateUp) { el.hand.innerHTML = ""; return; }
+    var seatNow = friend() ? r.turn : 0;
+    var hand = r.hands[seatNow] || [];
+    /* هامش ١٢ من كل ناحية: الكارت الأول والتاني ما يلمسوش حرف الشاشة */
+    var PAD = 12;
+    var W = (el.hand.clientWidth || 370) - PAD * 2;
     var cw = Math.max(40, Math.min(62, Math.round(W * 0.148)));
-    var step = hand.length > 1 ? Math.min((W - cw - 4) / (hand.length - 1), cw * 0.68) : 0;
+    var step = hand.length > 1 ? Math.min((W - cw - 2) / (hand.length - 1), cw * 0.68) : 0;
     var total = cw + step * Math.max(0, hand.length - 1);
-    var start = Math.max(0, (W - total) / 2);
+    var start = Math.max(PAD, (W - total) / 2 + PAD);
     el.hand.style.setProperty("--cw", cw + "px");
     el.hand.innerHTML = "";
-    var legalList = (r.phase === "play" && r.turn === 0 && !busy) ? E.legal(r, 0) : null;
+    var legalList = (r.phase === "play" && humanSeat(r.turn) && !busy) ? E.legal(r, r.turn) : null;
     hand.forEach(function (card, i) {
       var d = cardEl(card, "card");
       d.style.insetInlineStart = Math.round(start + i * step) + "px";
@@ -525,6 +590,13 @@
 
   function renderLog() {
     el.log.innerHTML = "";
+    if (!logRows.length) {
+      var empty = document.createElement("li");
+      empty.className = "is-empty";
+      empty.textContent = lang === "en" ? "No rounds yet" : "مفيش جولات لسه";
+      el.log.appendChild(empty);
+      return;
+    }
     logRows.forEach(function (row) {
       var li = document.createElement("li");
       if (row.mine) li.className = "mine";
@@ -763,6 +835,28 @@
     save();
     if (!prog.muted) sfx("bid");
   });
+  el.gateBtn.addEventListener("click", function () {
+    gateUp = false;
+    el.gate.hidden = true;
+    gateOk = true;
+    sfx("tap");
+    step();
+  });
+  function setMode(v) {
+    mode = v === "friend" ? "friend" : "ai";
+    try { localStorage.setItem(MODE_KEY, mode); } catch (e) {}
+    gateOk = false; gateUp = false;
+    if (el.gate) el.gate.hidden = true;
+    el.modeAi.classList.toggle("is-on", mode === "ai");
+    el.modeFriend.classList.toggle("is-on", mode === "friend");
+    el.modeAi.setAttribute("aria-pressed", mode === "ai" ? "true" : "false");
+    el.modeFriend.setAttribute("aria-pressed", mode === "friend" ? "true" : "false");
+    if (r) goMap();          /* تغيير الوضع في نص ماتش بيرجّعك للماتشات */
+    else { applyLang(); renderMap(); }
+  }
+  el.modeAi.addEventListener("click", function () { if (mode !== "ai") { sfx("tap"); setMode("ai"); } });
+  el.modeFriend.addEventListener("click", function () { if (mode !== "friend") { sfx("tap"); setMode("friend"); } });
+
   el.restartBtn.addEventListener("click", function () { if (level) startLevel(level.n); });
   el.helpBtn.addEventListener("click", showHelp);
   el.mapBtn.addEventListener("click", goMap);
@@ -775,15 +869,22 @@
   el.soundBtn.setAttribute("aria-pressed", prog.muted ? "false" : "true");
   applyLang();
   renderMap();
+  el.modeAi.classList.toggle("is-on", mode === "ai");
+  el.modeFriend.classList.toggle("is-on", mode === "friend");
 
   /* a small hook so the headless tests can drive the same page */
   window.TB_UI = {
     start: startLevel,
     state: function () { return { m: m, r: r, level: level, busy: busy }; },
     play: humanPlay,
-    bid: function (v) { if (r && r.phase === "bid" && r.turn === 0) { E.placeBid(r, 0, v); hideBidPanel(); step(); } },
-    trump: function (s) { if (r && r.phase === "trump" && r.bidder === 0) { E.setTrump(r, s); hideBidPanel(); step(); } },
-    legal: function () { return r && r.phase === "play" && r.turn === 0 ? E.legal(r, 0) : []; },
+    bid: function (v) { if (r && r.phase === "bid" && humanSeat(r.turn)) { E.placeBid(r, friend() ? r.turn : 0, v); hideBidPanel(); step(); } },
+    trump: function (s) { if (r && r.phase === "trump" && humanSeat(r.bidder)) { E.setTrump(r, s); hideBidPanel(); step(); } },
+    legal: function () { return r && r.phase === "play" && humanSeat(r.turn) ? E.legal(r, r.turn) : []; },
+    mode: function () { return mode; },
+    setMode: setMode,
+    seat: function () { return r ? r.turn : -1; },
+    gateUp: function () { return gateUp; },
+    dismissGate: function () { el.gateBtn.click(); },
     overlayOpen: function () { return el.overlay.classList.contains("is-open"); },
     overlayAction: function (i) {
       var b = el.ovActions.querySelectorAll(".ov-btn");

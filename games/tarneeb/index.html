@@ -32,7 +32,7 @@
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="../../fonts.css">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
 <div class="app" id="app">
@@ -64,6 +64,11 @@
       <h1 class="map-title">طرنيب</h1>
       <p class="map-sub" data-i18n="tagline">أربعة على الطاولة</p>
       <p class="map-intro" data-i18n="intro"></p>
+    </div>
+
+    <div class="modes" id="modes" role="group" aria-label="طريقة اللعب">
+      <button class="mode-btn is-on" id="modeAi" type="button">ضد الكمبيوتر</button>
+      <button class="mode-btn" id="modeFriend" type="button">مع صديق</button>
     </div>
 
     <div class="map-progress">
@@ -144,6 +149,14 @@
 
       <div class="hand" id="hand" role="group" aria-label="أوراقك"></div>
 
+      <div class="gate" id="gate" hidden>
+        <div class="gate-card">
+          <span class="gate-name" id="gateName">لاعب ٢</span>
+          <span class="gate-score" id="gateScore"></span>
+          <button class="gate-btn" id="gateBtn" type="button">دوس</button>
+        </div>
+      </div>
+
       <div class="toolbar">
         <button class="tool" id="restartBtn" type="button" data-i18n="restart">من الأول</button>
         <button class="tool" id="helpBtn" type="button" data-i18n="help">طريقة اللعب</button>
@@ -175,7 +188,7 @@
 <script src="brand.js?v=5"></script>
 <script src="engine.js?v=5"></script>
 <script src="levels.js?v=5"></script>
-<script src="game.js?v=5"></script>
+<script src="game.js?v=6"></script>
 <script>if("serviceWorker" in navigator && location.protocol==="https:"){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});}</script>
 <script src="/account-config.js?v=c783a273"></script>
 <script src="/account.js?v=885d9eef" defer></script>

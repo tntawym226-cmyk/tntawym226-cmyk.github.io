@@ -542,3 +542,77 @@ body {
 
 /* English: numbers and the fan read the other way */
 html[lang="en"] .brand-name { font-family: "Cairo", sans-serif; }
+
+
+/* ---- mode switch + pass-and-play gate ---- */
+.modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: min(100%, 420px);
+  margin: 0 auto 14px;
+  padding: 5px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid rgba(255, 255, 255, .09);
+}
+.mode-btn {
+  appearance: none;
+  border: 0;
+  border-radius: 12px;
+  padding: 11px 8px;
+  font: inherit;
+  font-weight: 800;
+  font-size: 14px;
+  color: rgba(244, 234, 216, .72);
+  background: transparent;
+  cursor: pointer;
+  transition: background .16s, color .16s, transform .16s;
+}
+.mode-btn.is-on {
+  color: #14122B;
+  background: linear-gradient(180deg, #E8C766, #C9A63F);
+  box-shadow: 0 6px 16px rgba(232, 199, 102, .22);
+}
+.mode-btn:active { transform: scale(.98); }
+
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: radial-gradient(120% 80% at 50% 0%, #1B2A24 0%, #101A16 60%, #0A120F 100%);
+}
+.gate[hidden] { display: none; }
+.gate-card { display: grid; justify-items: center; gap: 16px; width: min(100%, 340px); text-align: center; }
+.gate-name { font-size: clamp(30px, 11vw, 46px); font-weight: 900; letter-spacing: -.5px; color: #F4EAD8; }
+.gate-score { margin-top: -6px; font-size: 14px; font-weight: 700; color: rgba(244, 234, 216, .55); }
+.gate-btn {
+  appearance: none;
+  border: 0;
+  width: 100%;
+  padding: 18px 24px;
+  border-radius: 18px;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 900;
+  color: #101A16;
+  background: linear-gradient(180deg, #E8C766, #C9A63F);
+  box-shadow: 0 12px 30px rgba(232, 199, 102, .26);
+  cursor: pointer;
+}
+.gate-btn:active { transform: scale(.985); }
+
+/* seats read by team in pass-and-play, and the name is big enough to tell ٣ from ٤ */
+.seat-name { font-size: 12px; font-weight: 800; letter-spacing: .2px; }
+.seat[data-team="0"] .seat-name { color: #7fe3c8; }
+.seat[data-team="1"] .seat-name { color: #f39a92; }
+.seat[data-team="0"] { border-color: rgba(127, 227, 200, .38); }
+.seat[data-team="1"] { border-color: rgba(243, 154, 146, .38); }
+.log li.is-empty {
+  color: rgba(246, 241, 228, .38);
+  border-inline-start-color: rgba(201, 162, 39, .18);
+  background: transparent;
+}
