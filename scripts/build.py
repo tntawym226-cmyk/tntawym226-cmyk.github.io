@@ -399,7 +399,7 @@ _CAIRO_STAMP = (lambda st: ("?v=" + st) if st else "") (font_stamp("cairo-arabic
 
 
 def head_block(title, desc, path, image, og_type="website", jsonld=None, alt=None):
-    url = SITE + path
+    url = SITE + clean_url(path)
     img_type = "image/png" if image.lower().endswith(".png") else "image/jpeg"
     ld = ""
     if jsonld:
@@ -610,7 +610,7 @@ def patch_counts(page, counts):
 def article_page(template, a, cards, articles):
     cat = CATS.get(a.get("category"), {"ar": a.get("category") or "", "en": a.get("category") or ""})
     page = page_name(a["id"])
-    url = SITE + "/" + page
+    url = SITE + clean_url("/" + page)
     image = cards["article-" + safe_id(a["id"])]
     t_ar = a["title"].get("ar") or a["title"].get("en") or str(a["id"])
     t_en = a["title"].get("en") or t_ar
