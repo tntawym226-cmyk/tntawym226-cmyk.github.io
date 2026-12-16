@@ -4,6 +4,13 @@
   var FB = window.FB;
   var $ = function (id) { return document.getElementById(id); };
   var halfTimer = 0;
+  /* the break card closes itself; the button is only a shortcut */
+  function closeHalfCard() {
+    var c = $('htCard');
+    if (c) c.hidden = true;
+    if (match) match.paused = false;
+    lastTs = 0;
+  }
   var S = {
     lang: 'ar', mode: 'quick', team: 0, opp: 1,
     format: 11, diff: 'normal', half: 180, sound: true, coins: 0,
@@ -1900,11 +1907,6 @@
       $('pause').hidden = false;
     });
     $('btnResume').addEventListener('click', function () { match.paused = false; $('pause').hidden = true; lastTs = 0; });
-    function closeHalfCard() {
-      $('htCard').hidden = true;
-      if (match) match.paused = false;
-      lastTs = 0;
-    }
     $('btnHtGo').addEventListener('click', function () {
       clearTimeout(halfTimer);
       closeHalfCard();
