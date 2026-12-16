@@ -14,7 +14,8 @@
     /* «كلمة» فيها زرار كبير «انسخ نتيجتك» جوه الكارت، فزرار نسخ الرابط في الصف بيتشال
        عشان ميبقاش فيه زرارين نسخ جنب بعض بيعملوا حاجتين */
     word: { c: "#overlay .ov-card", a: /كلمة جديدة/, noCopy: true },
-    basra: { c: "#overlay .ov-card", a: /الجولة اللي بعدها|ماتش جديد/ }
+    basra: { c: "#overlay .ov-card", a: /الجولة اللي بعدها|ماتش جديد/ },
+    taula: { c: "#overlay .ov-card", a: /الجولة اللي بعدها|ماتش جديد|جولة جديدة/ }
   };
   var url = "https://tantawe.pages.dev/games/" + slug + "/";
   var title = (document.title || "").split("—")[0].trim() || slug;
