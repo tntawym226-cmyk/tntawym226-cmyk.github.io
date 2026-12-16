@@ -83,7 +83,7 @@ body {
   font-weight: 700; font-size: 15px; color: var(--brass-light);
   letter-spacing: .3px;
 }
-.brand-sub { font-size: 10.5px; color: rgba(246, 241, 228, .55); }
+.brand-sub { font-size: 12px; color: rgba(246, 241, 228, .55); }
 
 /* ---------------- screens ---------------- */
 .screen { flex: 1 1 auto; min-height: 0; }
@@ -151,7 +151,7 @@ body {
   font-size: 21px; color: var(--brass-light);
   line-height: 1;
 }
-.lvl-target { font-size: 10px; color: rgba(246, 241, 228, .5); }
+.lvl-target { font-size: 11px; color: rgba(246, 241, 228, .5); }
 .lvl-stars { display: flex; gap: 3px; }
 .lvl-stars i {
   width: 9px; height: 9px; display: block;
@@ -169,7 +169,7 @@ body {
 }
 .map-foot {
   text-align: center; margin: 16px 0 0;
-  font-size: 10px; letter-spacing: 2px; color: rgba(201, 162, 39, .45);
+  font-size: 11px; letter-spacing: 2px; color: rgba(201, 162, 39, .45);
 }
 
 /* ---------------- game ---------------- */
@@ -196,7 +196,7 @@ body {
   background: rgba(4, 26, 22, .55);
 }
 .score-team { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
-.score-k { font-size: 10.5px; color: rgba(246, 241, 228, .55); white-space: nowrap; }
+.score-k { font-size: 12px; color: rgba(246, 241, 228, .55); white-space: nowrap; }
 .score-v {
   direction: ltr; unicode-bidi: isolate;
   font-family: "Cairo", sans-serif; font-size: 22px; color: var(--brass-light);
@@ -208,7 +208,7 @@ body {
   padding: 0 4px;
 }
 .score-mid { display: flex; flex-direction: column; align-items: center; gap: 3px; flex: 1; min-width: 0; }
-.score-target { font-size: 10px; color: rgba(246, 241, 228, .45); }
+.score-target { font-size: 11px; color: rgba(246, 241, 228, .45); }
 .score-pips { display: block; width: 100%; height: 3px; border-radius: 99px; background: rgba(246, 241, 228, .1); overflow: hidden; }
 .score-pips i { display: block; height: 100%; width: 0; background: var(--brass); transition: width .4s ease; }
 
@@ -268,8 +268,8 @@ body {
 .seat--top .seat-av::before { content: "♦"; }
 .seat--left .seat-av::before { content: "♣"; }
 .seat--right .seat-av::before { content: "♠"; }
-.seat-name { font-size: 10px; color: rgba(246, 241, 228, .6); white-space: nowrap; }
-.seat-bid, .seat-tricks { font-size: 10px; white-space: nowrap; unicode-bidi: isolate; }
+.seat-name { font-size: 11px; color: rgba(246, 241, 228, .6); white-space: nowrap; }
+.seat-bid, .seat-tricks { font-size: 11px; white-space: nowrap; unicode-bidi: isolate; }
 .seat-bid { color: var(--brass-light); }
 .seat-tricks { color: rgba(246, 241, 228, .5); }
 .seat.is-turn { border-color: var(--brass); box-shadow: 0 0 0 1px rgba(201, 162, 39, .5), 0 0 18px rgba(201, 162, 39, .25); }
@@ -358,7 +358,7 @@ body {
   color: var(--ivory);
   display: flex; flex-direction: column; align-items: center; gap: 2px;
 }
-.trump-btn small { font-size: 9.5px; color: rgba(246, 241, 228, .6); }
+.trump-btn small { font-size: 11px; color: rgba(246, 241, 228, .6); }
 .trump-btn.red { color: #ff8f8f; }
 .trump-btn:active { transform: scale(.96); }
 
@@ -431,7 +431,7 @@ body {
 .pcard.red { color: var(--red); }
 .pcard .c-idx { position: absolute; top: 1px; right: 2px; display: flex; flex-direction: column; align-items: center; line-height: .95; }
 .pcard .c-idx b { font-family: "Cairo", sans-serif; font-size: 12px; font-weight: 700; }
-.pcard .c-idx i { font-style: normal; font-size: 10px; }
+.pcard .c-idx i { font-style: normal; font-size: 11px; }
 .pcard .c-big { position: absolute; bottom: 1px; left: 3px; font-size: 13px; opacity: .5; }
 @keyframes dealIn { from { opacity: 0; transform: scale(.7) translateY(8px); } to { opacity: 1; transform: none; } }
 .pcard.is-win { box-shadow: 0 0 0 2px var(--brass), 0 4px 12px rgba(0, 0, 0, .5); }
