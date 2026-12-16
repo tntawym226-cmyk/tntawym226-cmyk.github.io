@@ -110,18 +110,66 @@
   function pound(x) { return Math.round(x / 100) * 100; }
 
   /* ---------------------------------------------------------- the wholesale */
-  function wholesalePrice(st, sku, week) {
-    var w = Math.sin(week * 1.7 + sku.cost * 0.0011) * 0.10 + Math.cos(week * 0.9 + sku.pop * 0.13) * 0.06;
-    var p = pound(sku.cost * (1 + w));
+  /* Every day the market puts out a sheet: the same list for everyone running
+     the same career, and a new one tomorrow. One item is hot (the wholesaler
+     wants 1.5× for it today), one is going cheap (0.75×), the rest drift a few
+     percent. Nothing here touches the customers' side of the game. */
+  var HOT_MULT = 1.5, CHEAP_MULT = 0.75, DRIFT = 0.08;
+  function waveOf(sku, week) {
+    return Math.sin(week * 1.7 + sku.cost * 0.0011) * 0.10 + Math.cos(week * 0.9 + sku.pop * 0.13) * 0.06;
+  }
+  /* the wholesaler never goes past the price next door, so the multiplier has to
+     be measured after that ceiling: an item whose price cannot move today is not
+     put on the sheet, or the tag would promise a change that never arrives */
+  function capped(sku, raw) { return Math.max(100, Math.min(pound(raw), sku.comp - 100)); }
+  function picks(day, mult) {
+    var week = Math.floor(day / 7), out = [], i, sku;
+    for (i = 0; i < SKUS.length; i++) {
+      sku = SKUS[i];
+      var base = capped(sku, sku.cost * (1 + waveOf(sku, week)));
+      var moved = capped(sku, sku.cost * (1 + waveOf(sku, week)) * mult);
+      /* the tag has to mean something: a pound up is not a hot item */
+      if (mult > 1 ? moved >= base * 1.08 : moved <= base * 0.92) out.push(sku.id);
+    }
+    return out;
+  }
+  /* one item per day, never the same as yesterday's, so the sheet always has
+     news on it; the pick is a pure function of the career's seed and the date */
+  function pickFrom(st, d, salt, mult, avoid) {
+    var list = picks(d, mult), ids = [], i;
+    for (i = 0; i < list.length; i++) if (list[i] !== avoid) ids.push(list[i]);
+    if (!ids.length) ids = list.length ? list.slice() : SKUS.map(function (x) { return x.id; });
+    var wasList = picks(d - 1, mult);
+    var was = wasList.length ? wasList[hash2(st.seed ^ salt, (d - 1) * 131 + 17) % wasList.length] : null;
+    var idx = hash2(st.seed ^ salt, d * 131 + 17) % ids.length;
+    if (was && ids[idx] === was && ids.length > 1) idx = (idx + 1) % ids.length;
+    return ids[idx];
+  }
+  function sheetFor(st, day) {
+    var d = day == null ? st.day : day;
+    if (d < 0) d = 0;
+    var hot = pickFrom(st, d, 0x5bf03635, HOT_MULT, null);
+    var cheap = pickFrom(st, d, 0x2545f491, CHEAP_MULT, hot);
+    return { day: d, hot: hot, cheap: cheap };
+  }
+  /* what one unit costs on a given day, before the bulk discount */
+  function wholesaleOn(st, sku, day) {
+    if (day == null) day = st.day;
+    var w = waveOf(sku, Math.floor(day / 7));
+    var sheet = sheetFor(st, day), mult;
+    if (sku.id === sheet.hot) mult = HOT_MULT;
+    else if (sku.id === sheet.cheap) mult = CHEAP_MULT;
+    else mult = 1 + ((hash2(st.seed ^ 0x68e31da4, day * 53 + sku.pop * 7) / 4294967296) - 0.5) * DRIFT;
+    var p = pound(sku.cost * (1 + w) * mult);
     /* the wholesaler can squeeze you, but never past the price next door:
        an item that cannot make a pound is a trap, not a lesson */
     return Math.max(100, Math.min(p, sku.comp - 100));
   }
-  function weekOf(st) { return Math.floor(st.day / 7); }
+  function wholesalePrice(st, sku) { return wholesaleOn(st, sku, st.day); }
 
   /* what one unit of this item costs today, including the bulk discount */
   function unitCost(st, sku, qty) {
-    var u = wholesalePrice(st, sku, weekOf(st));
+    var u = wholesalePrice(st, sku);
     if (qty >= 50) u = pound(u * 0.92);
     return Math.max(100, u);
   }
@@ -170,7 +218,7 @@
     for (id in ok) {
       sku = skuById(id);
       st.stock[id] += ok[id];
-      st.batches[id].push({ q: ok[id], e: st.day + sku.life });
+      st.batches[id].push({ q: ok[id], e: st.day + sku.life, c: unitCost(st, sku, ok[id]) });
       if (st.carried.indexOf(id) < 0) st.carried.push(id);
     }
     return { ok: true, total: total, refused: refused };
@@ -311,15 +359,17 @@
     return out;
   }
 
-  /* remove n units of an item, oldest batch first */
+  /* remove n units of an item, oldest batch first; returns what they cost */
   function consume(st, id, n) {
-    var left = n;
+    var left = n, cost = 0, base = skuById(id).cost;
     while (left > 0 && st.batches[id].length) {
       var b = st.batches[id][0];
       var take = Math.min(b.q, left);
+      cost += take * (b.c == null ? base : b.c);
       b.q -= take; left -= take;
       if (b.q <= 0) st.batches[id].shift();
     }
+    return cost;
   }
 
   /* ------------------------------------------------------------- one day */
@@ -445,10 +495,11 @@
           if (b === 0) events.push({ t: t, k: "walk", sku: it.id, who: who });
           continue;
         }
-        st.stock[it.id]--; consume(st, it.id, 1);
+        st.stock[it.id]--;
+        cogs += consume(st, it.id, 1);
         if (st.stock[it.id] === 0 && !soldOut[it.id]) { soldOut[it.id] = true; soldOutAt.push({ id: it.id, t: t }); }
         unitsSold++; sold[it.id] = (sold[it.id] || 0) + 1;
-        revenue += st.prices[it.id]; cogs += it.cost;
+        revenue += st.prices[it.id];
         events.push({ t: t, k: "sale", sku: it.id, p: st.prices[it.id], who: who });
       }
     }
@@ -480,7 +531,9 @@
       for (var bi = 0; bi < st.batches[id].length; bi++) {
         var batch = st.batches[id][bi];
         if (batch.e <= st.day) {
-          spoiled += batch.q; spoilValue += batch.q * SKUS[i].cost; st.stock[id] -= batch.q;
+          spoiled += batch.q;
+          spoilValue += batch.q * (batch.c == null ? SKUS[i].cost : batch.c);
+          st.stock[id] -= batch.q;
         } else keep.push(batch);
       }
       st.batches[id] = keep;
@@ -601,6 +654,7 @@
     newCareer: newCareer, caps: caps, order: order, orderTotal: orderTotal, unitCost: unitCost,
     wholesalePrice: wholesalePrice, setPrice: setPrice, buyUpgrade: buyUpgrade, dropFromShelf: dropFromShelf,
     playDay: playDay, eventFor: eventFor, competitorPrice: competitorPrice, buyChance: buyChance,
+    sheetFor: sheetFor, wholesaleOn: wholesaleOn,
     grade: grade, save: save, load: load, invariants: invariants, monthProfit: monthProfit,
     tolerance: tolerance, canBorrow: canBorrow, borrow: borrow,
     skuById: skuById, hoodOf: hoodOf, tierOf: tierOf, coldCarried: coldCarried, seasonFactor: seasonFactor

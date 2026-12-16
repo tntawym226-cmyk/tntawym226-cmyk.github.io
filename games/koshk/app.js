@@ -453,6 +453,7 @@
   /* --------------------------------------------------------- the run */
   function startRunNow() {
     if (running) return;
+    if (st.done || st.bankrupt) { renderEnd(); return; }
     running = true;
     $("btnOpen").disabled = true;
     st._runLeft = runDays;
@@ -477,6 +478,8 @@
 
   function playNext(choice) {
     var res = S.playDay(st, { eventChoice: choice });
+    /* a finished career returns nothing: show the end card instead of throwing */
+    if (!res) { running = false; $("btnOpen").disabled = false; renderEnd(); return; }
     st._runLeft--;
     st._runDays.push(res.row);
     lastRes = res;
@@ -622,7 +625,7 @@
     lines.push('<div class="slip-row slip-total ' + (profit >= 0 ? "good" : "bad") + '"><span>ربح اليوم</span><b>' + profitText(profit) + "</b></div>");
     lines.push('<div class="slip-line"><span>دخلوا المحل</span><b>' + num(r.footfall) + "</b></div>");
     if (r.walkouts) lines.push('<div class="slip-line bad"><span>فاتوا عشان السعر</span><b>' + num(r.walkouts) + "</b></div>");
-    if (r.notCarried) lines.push('<div class="slip-line"><span>سألوا على حاجة مش عندك</span><b>' + num(r.notCarried) + "</b></div>");
+    if (r.notCarried) lines.push('<div class="slip-line"><span>طلبات على حاجة مش عندك</span><b>' + num(r.notCarried) + "</b></div>");
     if (r.queuedOut) lines.push('<div class="slip-line bad"><span>مشيوا من الزحمة</span><b>' + num(r.queuedOut) + "</b></div>");
     var seenRem = {}, rem = [];
     (r.remarks || []).forEach(function (e) {
@@ -714,7 +717,12 @@
     var body = $("shopBody");
     if (tab === "market") body.innerHTML = marketRows();
     else if (tab === "shelf") body.innerHTML = shelfRows();
+    else if (tab === "sheet") body.innerHTML = sheetRows();
     else body.innerHTML = upgradeRows();
+    var sh = S.sheetFor(st);
+    $("shopSheet").hidden = tab === "up";
+    $("shopSheet").innerHTML = "نشرة النهاردة: <b>" + S.skuById(sh.hot).ar + "</b> غالي في الجملة · " +
+      "<b>" + S.skuById(sh.cheap).ar + "</b> رخيص في الجملة";
     wireShop();
     updateSum();
   }
@@ -764,6 +772,25 @@
         '<button type="button" data-p="-100">−</button>' +
         "<b>" + egp(st.prices[id]) + " ج</b>" +
         '<button type="button" data-p="100">+</button></span></span></div>';
+    }).join("");
+  }
+
+  /* today's wholesale sheet: what the market wants for each item today, what it
+     wanted yesterday, and which two items the day singled out */
+  function sheetRows() {
+    var sh = S.sheetFor(st), prevDay = Math.max(0, st.day - 1);
+    return D.SKUS.map(function (s) {
+      var today = S.wholesaleOn(st, s, st.day), was = S.wholesaleOn(st, s, prevDay);
+      var d = today - was;
+      var delta = st.day === 0 ? '<i class="sd same">أول يوم</i>'
+        : (d === 0 ? '<i class="sd same">زي امبارح</i>'
+          : '<i class="sd ' + (d > 0 ? "up" : "down") + '">' + (d > 0 ? "+" : "−") + egp(Math.abs(d)) + " ج</i>");
+      var tag = s.id === sh.hot ? '<i class="tag warn">ساخن النهاردة</i>'
+        : (s.id === sh.cheap ? '<i class="tag on">رخيص في الجملة</i>' : "");
+      return '<div class="srow' + (s.id === sh.hot ? " is-hot" : (s.id === sh.cheap ? " is-cheap" : "")) + '">' +
+        '<span class="srow-ic">' + B.icon(s.icon) + "</span>" +
+        '<span class="srow-name"><b>' + s.ar + "</b>" + (tag ? '<span class="srow-tags">' + tag + "</span>" : "") + "</span>" +
+        '<span class="srow-price"><b>' + egp(today) + " ج</b>" + delta + "</span></div>";
     }).join("");
   }
 
@@ -831,15 +858,16 @@
     var refund = 0, id, left;
     for (id in lastBuy.items) {
       left = lastBuy.items[id];
+      var base = S.skuById(id).cost;
       while (left > 0 && st.batches[id] && st.batches[id].length) {
         var b = st.batches[id][st.batches[id].length - 1];
         var take = Math.min(b.q, left);
+        /* refund the price that was paid for these units, not today's sheet */
+        refund += take * (b.c == null ? base : b.c);
         b.q -= take; left -= take;
         if (b.q <= 0) st.batches[id].pop();
       }
-      var got = lastBuy.items[id] - left;
-      st.stock[id] -= got;
-      refund += got * S.unitCost(st, S.skuById(id), lastBuy.items[id]);
+      st.stock[id] -= lastBuy.items[id] - left;
     }
     if (refund > 0) { st.cash += refund; st.ledger.push({ d: st.day, k: "undo", a: refund }); }
     lastBuy = null;
@@ -922,6 +950,7 @@
       if (!saved) { pickHood(); return; }
       st = saved;
       if (!storedName() && saved.name) { try { localStorage.setItem(KEY_NAME, saved.name); } catch (e) {} setDocTitle(saved.name); }
+      if (st.done || st.bankrupt) { renderEnd(); return; }
       renderDay();
       show("dayScreen");
     };

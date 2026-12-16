@@ -515,3 +515,41 @@ html[dir="ltr"] .bar-back svg { transform: scaleX(-1); }
   .street-foot { justify-content: flex-start; }
   .street-foot .btn { flex: 0 0 auto; min-width: 200px; }
 }
+
+/* ---------------- the wholesale sheet ---------------- */
+.sheet-line { font-size: 11.5px; color: var(--ink-2); margin: -2px 0 0; line-height: 1.5; }
+.sheet-line b { color: var(--ink); font-weight: 700; }
+
+.srow {
+  display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 8px;
+  padding: 8px 12px; border-radius: 13px; background: #FFFDF6; border: 1px solid var(--line);
+}
+.srow.is-hot { border-color: rgba(178, 58, 42, .34); background: #FFF8F4; }
+.srow.is-cheap { border-color: rgba(63, 122, 68, .3); background: #F8FCF5; }
+.srow-ic { width: 26px; height: 26px; display: grid; place-items: center; }
+.srow-ic svg { width: 22px; height: 22px; }
+.srow-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.srow-name b { font-size: 14px; }
+.srow-tags { display: flex; gap: 4px; }
+.srow-price { display: flex; flex-direction: column; align-items: flex-end; gap: 0; }
+.srow-price b { font-family: var(--head); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sd { font-style: normal; font-size: 10.5px; font-weight: 700; }
+.sd.same { color: var(--muted); font-weight: 400; }
+.sd.up { color: var(--bad); }
+.sd.down { color: var(--good); }
+
+@media (min-width: 900px) {
+  /* a short list in a tall window sat at the top and left the rest of the page
+     empty: the cards get more room and the list centres in what is left */
+  .shop-body { align-content: safe center; }
+  .shop-body .row { padding: 18px; }
+  .srow { padding: 11px 14px; }
+  .srow-name b { font-size: 15px; }
+  .srow-price b { font-size: 16px; }
+}
+
+@media (min-width: 900px) {
+  /* the shop screen gained a fourth row (the day's sheet line), so the body
+     must not fall into the flexible row */
+  .screen--shop { grid-template-rows: auto auto 1fr auto; }
+}
