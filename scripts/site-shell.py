@@ -1531,7 +1531,7 @@ def product_page(p):
                _bi(p["tag_ar"], p["tag_en"]),
                p["app"], ext, _bi(p["app_ar"], p["app_en"]), dl,
                feats, p.get("hero") or p["cover"], shots, rate_block(p["kind"]),
-               html.escape(SITE + product_href(p)), html.escape(p["title_ar"]), html.escape(p["title_en"]),
+               html.escape(SITE + clean_url(product_href(p))), html.escape(p["title_ar"]), html.escape(p["title_en"]),
                _bi("تفاصيل", "Details"), dets,
                _bi("التقييمات", "Ratings"),
                _bi("مفيش تقييمات لسه", "No ratings yet"),
