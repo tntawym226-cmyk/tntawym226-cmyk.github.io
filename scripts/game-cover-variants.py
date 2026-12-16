@@ -25,7 +25,12 @@ WIDTHS = (420, 760, 1200)
 
 root = Path(__file__).resolve().parents[1]
 page = root / 'games.html'
-hero_src = 'images/hero-games.jpg'  # Keep the original JPEG: the hero painted sooner in cold tests.
+hero_src = 'images/hero-games.jpg'
+hero_widths = (800, 1200)
+# The hero ships a WebP source too. A cold 390px run measured it at 2,140ms LCP
+# against 2,344ms for the JPEG alone, so the old "the JPEG paints sooner" note
+# no longer holds; the JPEG stays as the fallback and for shared links.
+hero_sizes = '(max-width: 899px) 100vw, 50vw'
 card_sizes = ('(max-width: 559px) calc(100vw - 2 * clamp(18px, 4vw, 32px)), '
               '(max-width: 899px) calc((100vw - 2 * clamp(18px, 4vw, 32px) - 16px) / 2), '
               '(max-width: 1199px) calc((100vw - 104px) / 3), 380px')
@@ -33,14 +38,14 @@ img_pattern = r'<img src="(images/[^"?]+\.jpg)(?:\?[^" ]*)?"[^>]+>'
 pattern = re.compile(r'(?:<picture><source type="image/webp"[^>]*>)?(' + img_pattern + r')(?:</picture>)?')
 
 
-def variants(src, force):
+def variants(src, force, widths=WIDTHS):
     """Write the missing WebP widths for one JPEG and return the srcset entries.
 
     An existing file is reused as-is, so a re-run never re-encodes the artwork
     that is already published. --force rewrites every width."""
     entries = []
     with Image.open(root / src) as original:
-        for width in WIDTHS:
+        for width in widths:
             dest = Path(src).with_name(f'{Path(src).stem}-{width}.webp')
             path = root / dest
             if path.exists() and not force:
@@ -59,7 +64,9 @@ def responsive(match, force):
     src = match.group(2)
     tag = match.group(1)
     if src == hero_src:
-        return tag
+        entries = variants(src, force, hero_widths)
+        options = f' srcset="{", ".join(entries)}" sizes="{hero_sizes}"'
+        return '<picture><source type="image/webp"' + options + '>' + tag + '</picture>'
     entries = variants(src, force)
     # Keep the img itself and its containing boxes untouched.
     options = f' srcset="{", ".join(entries)}" sizes="{card_sizes}"'

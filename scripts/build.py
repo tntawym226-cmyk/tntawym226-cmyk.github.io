@@ -729,6 +729,64 @@ def article_page(template, a, cards, articles):
 # --------------------------------------------------------------------------- #
 # main
 # --------------------------------------------------------------------------- #
+def stamp_images():
+    """Put each image's own content hash on every images/ and og/ reference.
+
+    Cards carry a srcset, and until now only the covers that
+    game-cover-variants.py wrote got stamped, one hash per file. A card or a
+    picture added by hand kept whatever stamp its author typed, or none, so a
+    replaced image could keep feeding caches the old bytes. This walks every
+    page and stamps each path with the hash of the file it names. Idempotent:
+    a path already carrying the right hash is left byte for byte.
+    """
+    import re as _re
+    attr = _re.compile(r'(src|srcset)="([^"]*)"')
+    local = _re.compile(r'^((?:/)?(?:images|og)/[^?\s]+?)(?:\?[^?\s]*)?(\s+\d+[wx])?$')
+    hashes = {}
+    changed = 0
+
+    def stamp(path):
+        if path not in hashes:
+            try:
+                with open(os.path.join(ROOT, path.lstrip("/")), "rb") as f:
+                    hashes[path] = hashlib.sha1(f.read()).hexdigest()[:8]
+            except OSError:
+                hashes[path] = None
+        return hashes[path]
+
+    def one(value, is_set):
+        parts = []
+        for piece in (value.split(",") if is_set else [value]):
+            lead = piece[:len(piece) - len(piece.lstrip())]
+            body = piece.strip()
+            m = local.match(body)
+            if not m:
+                parts.append(piece)
+                continue
+            h = stamp(m.group(1))
+            parts.append(lead + (m.group(1) if h is None else "%s?v=%s" % (m.group(1), h))
+                         + (m.group(2) or ""))
+        return ",".join(parts) if is_set else parts[0]
+
+    for dirpath, dirnames, filenames in os.walk(ROOT):
+        dirnames[:] = [d for d in dirnames if d not in (".git", "node_modules", "tmp", "https:")]
+        for name in filenames:
+            if not name.endswith(".html"):
+                continue
+            full = os.path.join(dirpath, name)
+            with open(full, encoding="utf-8") as f:
+                html = f.read()
+            def sub(m):
+                new = one(m.group(2), m.group(1) == "srcset")
+                return '%s="%s"' % (m.group(1), new)
+            out = attr.sub(sub, html)
+            if out != html:
+                with open(full, "w", encoding="utf-8") as f:
+                    f.write(out)
+                changed += 1
+    return changed
+
+
 def main():
     games = load("games.json")["games"]
     software = load("software.json")["software"]
@@ -916,6 +974,7 @@ def main():
     # Every page must carry the shared head block. A patch generated from an
     # older base used to be able to delete the JSON-LD, the share.css link or
     # the share.js script and still publish; the guard now stops the build.
+
     guard = os.path.join(ROOT, "scripts", "head_guard.py")
     # Pages are regenerated from templates that do not all carry the runtime
     # half of the block, so repair it first and then verify the whole thing.
@@ -925,6 +984,10 @@ def main():
     if proc.returncode != 0:
         sys.stdout.write((proc.stderr or "")[-800:])
         raise SystemExit("build stopped: a page is missing its shared head block")
+
+    stamped = stamp_images()
+    if stamped:
+        print("image stamps refreshed on %d page(s)" % stamped)
 
     print("done")
 
