@@ -662,6 +662,7 @@
     if (/(^|\s)(المخزون|مخزون|الموجود في المخزن|الجرد)(\s|$)/.test(t)) return { kind: 'stock', arg: null };
     if (/سجل التدقيق|سجل التغييرات|التدقيق/.test(t)) return { kind: 'audit', arg: null };
     if (/المصروفات المقدمه|المصروفات المقدمة|مصروفات مقدمه|مصروفات مقدمة/.test(t)) return { kind: 'prepaids', arg: null };
+    if (/التدفقات النقديه|التدفقات النقدية|الكاش فلو|تدفق نقدي|حركه النقديه|حركة النقدية/.test(t)) return { kind: 'cashflow', arg: null };
     var invQ = t.match(/(?:^|\s)فواتير\s+(.+)/);
     if (invQ) return { kind: 'invoices', arg: cleanArg(invQ[1]) };
     if (/(^|\s)فواتير(\s|$)|الفواتير/.test(t)) return { kind: 'invoices', arg: null };
@@ -799,6 +800,14 @@
     }
     if (kind === 'prepaids') {
       return prepaidCard();
+    }
+    if (kind === 'cashflow') {
+      var cf = cashFlow(from, to);
+      return { title: 'التدفقات النقدية', period: per.label,
+        cols: ['البند', 'داخل', 'خارج', 'الصافي'], rows: cf.rows,
+        totals: ['صافي التغير في النقدية', D.money(cf.net)],
+        note: 'تشغيل ' + cfMoney(cf.netOp) + ' · استثمار ' + cfMoney(cf.netInv) + ' · تمويل ' + cfMoney(cf.netFin) +
+          ' · النقدية أول الفترة ' + D.money(cf.opening) + ' وآخرها ' + D.money(cf.closing) + '.' };
     }
     if (kind === 'invoices') {
       var inv = arg ? D.invoices(E, arg, null) : D.invoices(E, null, null);
@@ -2227,6 +2236,92 @@
 
 
 
+
+  /* ---------- قائمة التدفقات النقدية (تشغيل / استثمار / تمويل) ---------- */
+  var EXP_ROLES = ['exp_rent', 'exp_utilities', 'exp_phone', 'exp_salaries', 'exp_insurance', 'exp_fuel',
+    'exp_transport', 'exp_maint', 'exp_ads', 'exp_office', 'exp_hospitality', 'exp_bank', 'exp_dep',
+    'exp_clean', 'exp_guard', 'exp_buffet', 'exp_commission', 'exp_tax', 'exp_other', 'disc_received',
+    'sal_accrued', 'ins_accrued', 'prepaid'];
+
+  var CF_SECTIONS = [
+    { key: 'op', label: 'أنشطة التشغيل', items: [
+      { label: 'تحصيلات من العملاء ومبيعات نقدية', roles: ['receivable', 'revenue', 'sales_return', 'other_income', 'discount'] },
+      { label: 'مدفوعات للموردين ومشتريات', roles: ['payable', 'purchases', 'cogs', 'purch_return', 'inventory'] },
+      { label: 'مصروفات مدفوعة', roles: EXP_ROLES },
+      { label: 'ضريبة القيمة المضافة', roles: ['vat', 'vat_in'] },
+      { label: 'سلف وعهد موظفين', roles: ['emp_loan', 'custody'] }
+    ] },
+    { key: 'inv', label: 'أنشطة الاستثمار', items: [
+      { label: 'شراء وبيع أصول ثابتة', roles: ['fixed', 'acc_dep'] }
+    ] },
+    { key: 'fin', label: 'أنشطة التمويل', items: [
+      { label: 'رأس المال والمسحوبات', roles: ['capital', 'drawings', 'retained', 'opening'] },
+      { label: 'قروض ودائنون', roles: ['loan', 'other_payable'] }
+    ] }
+  ];
+
+  function cfRoleSection(role) {
+    for (var i = 0; i < CF_SECTIONS.length; i++) {
+      for (var j = 0; j < CF_SECTIONS[i].items.length; j++) {
+        if (CF_SECTIONS[i].items[j].roles.indexOf(role) >= 0) return { sec: CF_SECTIONS[i].key, item: j };
+      }
+    }
+    return null;
+  }
+
+  function cfMoney(n) { return n < 0 ? ('(' + D.money(-n) + ')') : D.money(n); }
+
+  function cashOf(e) {
+    var n = 0;
+    (e.lines || []).forEach(function (l) {
+      if (l.role === 'cash' || l.role === 'bank') n = D.round2(n + (l.debit || 0) - (l.credit || 0));
+    });
+    return n;
+  }
+
+  function cashFlow(from, to) {
+    var acc = {};
+    CF_SECTIONS.forEach(function (sec) {
+      acc[sec.key] = { inn: 0, out: 0, items: sec.items.map(function (it) { return { inn: 0, out: 0 }; }) };
+    });
+    var opening = 0, net = 0;
+    S.entries.forEach(function (e) {
+      var c = cashOf(e);
+      if (!c) return;
+      if (from && String(e.date) < String(from)) { opening = D.round2(opening + c); return; }
+      if (to && String(e.date) > to) return;
+      net = D.round2(net + c);
+      var hit = null;
+      (e.lines || []).forEach(function (l) {
+        if (hit || l.role === 'cash' || l.role === 'bank') return;
+        var h = cfRoleSection(l.role);
+        if (h) hit = h;
+      });
+      if (!hit) hit = { sec: 'op', item: 2 };
+      var bucket = acc[hit.sec];
+      if (c > 0) { bucket.inn = D.round2(bucket.inn + c); bucket.items[hit.item].inn = D.round2(bucket.items[hit.item].inn + c); }
+      else { bucket.out = D.round2(bucket.out + (-c)); bucket.items[hit.item].out = D.round2(bucket.items[hit.item].out + (-c)); }
+    });
+    var rows = [], netOp = 0, netInv = 0, netFin = 0;
+    CF_SECTIONS.forEach(function (sec) {
+      var b = acc[sec.key];
+      var secNet = D.round2(b.inn - b.out);
+      if (!b.inn && !b.out) return;
+      rows.push(['— ' + sec.label + ' —', '', '', '']);
+      sec.items.forEach(function (it, i) {
+        var x = b.items[i];
+        if (!x.inn && !x.out) return;
+        rows.push([it.label, x.inn ? D.money(x.inn) : '', x.out ? D.money(x.out) : '', cfMoney(D.round2(x.inn - x.out))]);
+      });
+      rows.push(['إجمالي ' + sec.label, b.inn ? D.money(b.inn) : '', b.out ? D.money(b.out) : '', cfMoney(secNet)]);
+      if (sec.key === 'op') netOp = secNet;
+      if (sec.key === 'inv') netInv = secNet;
+      if (sec.key === 'fin') netFin = secNet;
+    });
+    return { rows: rows, net: net, opening: opening, closing: D.round2(opening + net),
+      netOp: netOp, netInv: netInv, netFin: netFin };
+  }
+
   /* ---------- المصروفات المقدمة وإطفاؤها ---------- */
   function prepaidsReady() { if (!Array.isArray(S.prepaids)) S.prepaids = []; return S.prepaids; }
 
@@ -2707,5 +2802,5 @@
   }
 
   document.addEventListener('DOMContentLoaded', init);
-  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled, askClose: askClose, reopenYear: reopenYear, askDepreciation: askDepreciation, runDepreciation: runDepreciation, assetsCard: assetsCard, itemsCard: itemsCard, markAsAsset: markAsAsset, auditCard: auditCard, parsePrepaid: parsePrepaid, runAmortization: runAmortization, prepaidCard: prepaidCard, parseManualEntry: parseManualEntry, trackStock: trackStock, answerAssetLife: answerAssetLife, askInvoice: askInvoice, exportPayload: exportPayload, readImport: readImport, exportBooks: exportBooks, periodOf: periodOf, buildReport: buildReport };
+  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled, askClose: askClose, reopenYear: reopenYear, askDepreciation: askDepreciation, runDepreciation: runDepreciation, assetsCard: assetsCard, itemsCard: itemsCard, markAsAsset: markAsAsset, auditCard: auditCard, parsePrepaid: parsePrepaid, runAmortization: runAmortization, prepaidCard: prepaidCard, cashFlow: cashFlow, parseManualEntry: parseManualEntry, trackStock: trackStock, answerAssetLife: answerAssetLife, askInvoice: askInvoice, exportPayload: exportPayload, readImport: readImport, exportBooks: exportBooks, periodOf: periodOf, buildReport: buildReport };
 })();
