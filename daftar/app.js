@@ -509,6 +509,9 @@
       push({ who: 'app', type: 'report', report: changesCard() });
       return;
     }
+    if (!S.awaiting && /(ملف المحاسب|ملف واحد للمحاسب|ملف للمحاسب|تصدير للمحاسب|حزمه المحاسب|حزمة المحاسب|ملف المراجع)/.test(nt)) {
+      saveAccountantFile(); return;
+    }
     if (!S.awaiting) {
       var det = detectReport(text);
       if (det) {
@@ -2576,6 +2579,80 @@
     return csvText(rows);
   }
 
+  /* ---------- ملف واحد للمحاسب ---------- */
+  function escHtml(x) {
+    return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  var ACC_TYPE_AR = { asset: 'أصول', liability: 'التزامات', equity: 'حقوق ملكية', revenue: 'إيرادات', expense: 'مصروفات' };
+
+  function repTableHtml(rep) {
+    if (!rep) return '';
+    var h = '<section class="sec"><h2>' + escHtml(rep.title) + '</h2>';
+    if (rep.period) h += '<div class="per">' + escHtml(rep.period) + '</div>';
+    if (rep.cols && rep.cols.length) {
+      h += '<table><thead><tr>' + rep.cols.map(function (c) { return '<th>' + escHtml(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
+      (rep.rows || []).forEach(function (r) {
+        h += '<tr>' + r.map(function (c) { return '<td>' + escHtml(c) + '</td>'; }).join('') + '</tr>';
+      });
+      if (rep.totals) h += '<tr class="tot">' + rep.totals.map(function (c) { return '<td>' + escHtml(c) + '</td>'; }).join('') + '</tr>';
+      h += '</tbody></table>';
+    }
+    if (rep.note) h += '<div class="note">' + escHtml(rep.note) + '</div>';
+    return h + '</section>';
+  }
+
+  function chartTableHtml() {
+    var rows = (D.ACCOUNTS || []).map(function (a) {
+      return '<tr><td>' + escHtml(a.code) + '</td><td>' + escHtml(a.name) + '</td><td>' + escHtml(ACC_TYPE_AR[a.type] || a.type) + '</td></tr>';
+    }).join('');
+    return '<section class="sec"><h2>دليل الحسابات</h2><table><thead><tr><th>الكود</th><th>الحساب</th><th>النوع</th></tr></thead><tbody>' + rows + '</tbody></table></section>';
+  }
+
+  function accountantHtml() {
+    var day = today();
+    var body = '';
+    body += '<header class="cover"><h1>دفتر · ملف المحاسب</h1>'
+      + '<div>الملف ده فيه كتب الحسابات كلها في مكان واحد: دليل الحسابات، دفتر اليومية، ميزان المراجعة، قائمة الدخل، المركز المالي، إقرار الضريبة، وأعمار الأطراف.</div>'
+      + '<div class="meta">اتعمل في ' + escHtml(day) + ' · ' + S.entries.length + ' قيد · العملة: جنيه مصري</div></header>';
+    body += chartTableHtml();
+    ['journal', 'trial', 'income', 'balance'].forEach(function (k) {
+      body += repTableHtml(buildReport(k, null, ''));
+    });
+    body += repTableHtml(buildReport('vat', null, ''));
+    body += repTableHtml(buildReport('aging_detail', 'receivable', ''));
+    body += repTableHtml(buildReport('aging_detail', 'payable', ''));
+    body += repTableHtml(buildReport('closed', null, ''));
+    var css = 'body{font-family:-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;'
+      + 'margin:24px auto;max-width:900px;color:#22201c;background:#fff;line-height:1.6;padding:0 16px}'
+      + 'h1{font-size:24px;margin:0 0 6px}h2{font-size:17px;margin:0 0 4px}'
+      + '.cover{border-bottom:2px solid #4a5d3a;padding-bottom:12px;margin-bottom:20px}'
+      + '.cover .meta{margin-top:8px;font-size:13px;color:#555}'
+      + '.sec{margin:0 0 26px;page-break-inside:avoid}'
+      + '.per{font-size:12px;color:#666;margin-bottom:6px}'
+      + 'table{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}'
+      + 'th,td{border-bottom:1px solid #e2ded6;padding:6px 8px;text-align:right;vertical-align:top}'
+      + 'th{background:#f4f1ea;font-weight:600}'
+      + 'tr.tot td{font-weight:700;border-top:2px solid #4a5d3a;background:#faf8f3}'
+      + '.note{font-size:12px;color:#555;margin-top:6px}'
+      + '@media print{body{margin:0;max-width:none}.sec{page-break-inside:avoid}tr{page-break-inside:avoid}}';
+    return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
+      + '<meta name="viewport" content="width=device-width, initial-scale=1">'
+      + '<title>دفتر · ملف المحاسب · ' + escHtml(day) + '</title><style>' + css + '</style></head><body>'
+      + body + '</body></html>';
+  }
+
+  function saveAccountantFile() {
+    var day = today();
+    var ok = downloadText('daftar-accountant-' + day + '.html', accountantHtml(), 'text/html;charset=utf-8');
+    if (!ok) {
+      push({ who: 'app', text: 'مش قادر أنزّل الملف على المتصفح ده.', sub: 'افتح دفتر على كروم أو سفاري وجرب تاني.' });
+      return;
+    }
+    push({ who: 'app', text: 'جهزت ملف المحاسب: ملف واحد فيه كل حاجة.',
+      sub: 'دليل الحسابات، دفتر اليومية، ميزان المراجعة، قائمة الدخل، المركز المالي، إقرار الضريبة، وأعمار العملاء والموردين. افتحه على أي متصفح، اطبعه أو ابعته للمحاسب زي ما هو.' });
+  }
+
   function exportCsv(which) {
     var day = today();
     var made = [], fails = 0;
@@ -3225,5 +3302,5 @@
   }
 
   document.addEventListener('DOMContentLoaded', init);
-  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled, askClose: askClose, reopenYear: reopenYear, askCloseMonth: askCloseMonth, doCloseMonth: doCloseMonth, reopenMonth: reopenMonth, monthFromText: monthFromText, monthClosed: monthClosed, dateClosed: dateClosed, askDepreciation: askDepreciation, runDepreciation: runDepreciation, assetsCard: assetsCard, itemsCard: itemsCard, markAsAsset: markAsAsset, auditCard: auditCard, parsePrepaid: parsePrepaid, runAmortization: runAmortization, prepaidCard: prepaidCard, cashFlow: cashFlow, exportCsv: exportCsv, stockMode: stockMode, chequeParse: chequeParse, bankRecon: bankRecon, bankReconCard: bankReconCard, chequeReport: chequeReport, setStockMode: setStockMode, csvChart: csvChart, csvJournal: csvJournal, csvTrial: csvTrial, parseManualEntry: parseManualEntry, trackStock: trackStock, answerAssetLife: answerAssetLife, askInvoice: askInvoice, exportPayload: exportPayload, readImport: readImport, exportBooks: exportBooks, periodOf: periodOf, buildReport: buildReport };
+  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled, askClose: askClose, reopenYear: reopenYear, askCloseMonth: askCloseMonth, doCloseMonth: doCloseMonth, reopenMonth: reopenMonth, monthFromText: monthFromText, monthClosed: monthClosed, dateClosed: dateClosed, askDepreciation: askDepreciation, runDepreciation: runDepreciation, assetsCard: assetsCard, itemsCard: itemsCard, markAsAsset: markAsAsset, auditCard: auditCard, parsePrepaid: parsePrepaid, runAmortization: runAmortization, prepaidCard: prepaidCard, cashFlow: cashFlow, exportCsv: exportCsv, stockMode: stockMode, chequeParse: chequeParse, bankRecon: bankRecon, bankReconCard: bankReconCard, chequeReport: chequeReport, setStockMode: setStockMode, csvChart: csvChart, csvJournal: csvJournal, csvTrial: csvTrial, parseManualEntry: parseManualEntry, accountantHtml: accountantHtml, saveAccountantFile: saveAccountantFile, trackStock: trackStock, answerAssetLife: answerAssetLife, askInvoice: askInvoice, exportPayload: exportPayload, readImport: readImport, exportBooks: exportBooks, periodOf: periodOf, buildReport: buildReport };
 })();
