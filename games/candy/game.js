@@ -23,9 +23,12 @@
       intro: "اسحب حلويتين متجاورتين، أو دوس على واحدة وبعدها التانية، عشان تبدّل مكانهم. لازم التبديل يعمل ٣ في صف.",
       tip: "٤ في صف = قاضية صف أو عمود · ٥ في صف = قنبلة ألوان · L أو T = مفرقعة ٩ مربعات · صاروخ = يشيل صفه كله",
       level: "مستوى", moves: "حركات", score: "نقط",
+      settings: "الإعدادات", volume: "مستوى الصوت", sound: "الصوت",
       reach: "اوصل", jelly: "جيلي", collect: "اجمع",
       restart: "من الأول", help: "طريقة اللعب", mapShort: "المستويات",
       won: "برافو!", wonSub: "خلصت المستوى {n}",
+      almost: "فاضل حركتين!", almostSub: "قربت خلاص. خد ٥ حركات زيادة من رصيدك اليومي.",
+      addFive: "+٥ حركات", rescueChip: "فاضل {n} النهاردة",
       lost: "خلصت الحركات", lostSub: "كنت قريب. جرّب خطة تانية.",
       next: "المستوى اللي بعده", retry: "حاول تاني", toMap: "خريطة المستويات", close: "تمام",
       locked: "مقفول", best: "أحسن نتيجة", levelScore: "النقط", movesUsed: "حركات فاضلة",
@@ -44,6 +47,7 @@
       done: "خلصت", lockedMsg: "خلّص المستوى اللي قبله الأول"
     },
     en: {
+      settings: "Settings", volume: "Volume", sound: "Sound",
       tagline: "The sweets game",
       intro: "Swipe two neighbouring sweets, or tap one then the other, to swap them. The swap has to make a line of 3.",
       tip: "4 in a line = row or column clearer · 5 = colour bomb · L or T = 9-square popper · rocket = wipes its row",
@@ -51,6 +55,8 @@
       reach: "Reach", jelly: "Jelly", collect: "Collect",
       restart: "Restart", help: "How to play", mapShort: "Levels",
       won: "Nice one!", wonSub: "Level {n} cleared",
+      almost: "So close!", almostSub: "Take 5 more moves from today's allowance.",
+      addFive: "+5 moves", rescueChip: "{n} left today",
       lost: "Out of moves", lostSub: "So close. Try a different plan.",
       next: "Next level", retry: "Try again", toMap: "Level map", close: "Got it",
       locked: "Locked", best: "Best", levelScore: "Score", movesUsed: "Moves left",
@@ -225,7 +231,7 @@
   var particles = [], floats = [], confetti = [];
   var uid = 1, comboCount = 0, shake = 0, clock = 0, rocketsOn = 0;
   var soundOn = true;
-  var save = { levels: {}, unlocked: 1, sound: true };
+  var save = { levels: {}, unlocked: 1, sound: true, volume: 0.5 };
   var last = 0, rafId = 0;
 
   /* ============================ storage ============================ */
@@ -236,8 +242,10 @@
         var o = JSON.parse(raw);
         if (o && typeof o === "object") {
           if (o.levels) save.levels = o.levels;
+          if (o.rescue && typeof o.rescue.left === "number") save.rescue = o.rescue;
           if (typeof o.unlocked === "number") save.unlocked = clamp(o.unlocked, 1, LEVELS.length);
           if (typeof o.sound === "boolean") save.sound = o.sound;
+          if (typeof o.volume === "number") save.volume = clamp(o.volume, 0, 1);
         }
       }
     } catch (e) {}
@@ -245,6 +253,7 @@
   }
   function persist() {
     save.sound = soundOn;
+    save.volume = clamp(save.volume, 0, 1);
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {}
   }
   function starsOf(i) { var r = save.levels[i]; return r && r.stars ? r.stars : 0; }
@@ -259,12 +268,16 @@
         var AC = window.AudioContext || window.webkitAudioContext;
         actx = new AC();
         master = actx.createGain();
-        master.gain.value = 0.5;
+        master.gain.value = soundOn ? save.volume : 0;
         master.connect(actx.destination);
       } catch (e) { actx = false; return null; }
     }
     if (actx.state === "suspended" && actx.resume) actx.resume();
     return actx;
+  }
+  /* مستوى الصوت بيتحكم في مخرج الصوت كله من مكان واحد */
+  function applyVolume() {
+    if (master && master.gain) master.gain.value = soundOn ? clamp(save.volume, 0, 1) : 0;
   }
   function tone(freq, dur, type, gain, slideTo, delay) {
     if (!soundOn) return;
@@ -1132,11 +1145,78 @@
     });
   }
 
+  /* ============== لحظة الخسارة: رصيد حركات يومي صغير ============== */
+  var RESCUE_PER_DAY = 3, RESCUE_MOVES = 5;
+
+  function dayKey() {
+    var d = new Date();
+    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+  }
+
+  /* الرصيد بيتجدد كل يوم، وبيتحفظ مع باقي التقدم */
+  function rescueLeft() {
+    var today = dayKey();
+    if (!save.rescue || save.rescue.day !== today) {
+      save.rescue = { day: today, left: RESCUE_PER_DAY };
+      persist();
+    }
+    return Math.max(0, save.rescue.left | 0);
+  }
+
+  /* هل اللاعب قريب من الهدف؟ الكارت ما يظهرش غير في اللحظة اللي يستاهلها */
+  function closeToGoal() {
+    function near(g) {
+      if (!g) return true;
+      if (g.type === "score") return score >= g.target * 0.8;
+      if (g.type === "jelly") return countJelly() <= Math.max(3, Math.ceil(jellyTotal * 0.15));
+      if (g.type === "collect") {
+        var left = 0, k;
+        for (k in g.need) {
+          if (Object.prototype.hasOwnProperty.call(g.need, k)) left += Math.max(0, g.need[k] - (collected[k] || 0));
+        }
+        return left <= 3;
+      }
+      if (g.type === "ingredients") return ingredientsLeft <= 2;
+      return true;
+    }
+    return near(goal) && near(goal2);
+  }
+
+  /* +٥ حركات على نفس اللوحة، من غير ما الضغط يضيّع التقدم */
+  function useRescue() {
+    if (rescueLeft() <= 0) return;
+    save.rescue.left = rescueLeft() - 1;
+    persist();
+    movesLeft += RESCUE_MOVES;
+    mode = "play";
+    hideOverlay();
+    updateHUD();
+    sfx("special");
+    haptic(20);
+  }
+
   function loseLevel() {
     if (mode !== "play") return;
     mode = "over";
     sfx("lose");
     haptic(40);
+    var left = rescueLeft();
+    if (left > 0 && closeToGoal()) {
+      showOverlay({
+        title: t("almost"),
+        sub: t("almostSub"),
+        stats: [
+          { v: String(score), k: t("levelScore") },
+          { v: goal && goal.type === "score" ? Math.max(0, goal.target - score) + "" : String(countJelly() || ingredientsLeft || 0), k: t("reach") }
+        ],
+        actions: [
+          { label: t("addFive") + " · " + left, primary: true, fn: useRescue },
+          { label: t("retry"), fn: function () { startLevel(levelIdx); } },
+          { label: t("toMap"), fn: goMap }
+        ]
+      });
+      return;
+    }
     showOverlay({
       title: t("lost"),
       sub: t("lostSub"),
@@ -2112,6 +2192,8 @@
       soundOn = !soundOn;
       document.body.classList.toggle("is-muted", !soundOn);
       $("soundBtn").setAttribute("aria-pressed", soundOn ? "true" : "false");
+      if (window.__paintSettings) window.__paintSettings();
+      applyVolume();
       persist();
       if (soundOn) sfx("tap");
     });
@@ -2119,6 +2201,38 @@
     $("langBtn").addEventListener("click", function () {
       setLang(LANG === "en" ? "ar" : "en");
     });
+
+    /* ===== الإعدادات: صوت + مستوى الصوت ===== */
+    var sheet = $("settingsSheet"), vol = $("volRange"), sw = $("sndSwitch");
+    function paintSettings() {
+      if (vol) vol.value = String(Math.round(clamp(save.volume, 0, 1) * 100));
+      if (sw) sw.checked = soundOn;
+      if ($("soundBtn")) $("soundBtn").setAttribute("aria-pressed", soundOn ? "true" : "false");
+    }
+    function openSettings(open) {
+      if (!sheet) return;
+      sheet.hidden = !open;
+      if ($("settingsBtn")) $("settingsBtn").setAttribute("aria-pressed", open ? "true" : "false");
+      if (open) paintSettings();
+    }
+    if ($("settingsBtn")) $("settingsBtn").addEventListener("click", function () { openSettings(sheet && sheet.hidden); });
+    if ($("settingsClose")) $("settingsClose").addEventListener("click", function () { openSettings(false); });
+    if (sheet) sheet.addEventListener("click", function (e) { if (e.target === sheet) openSettings(false); });
+    if (vol) vol.addEventListener("input", function () {
+      save.volume = clamp(Number(vol.value) / 100, 0, 1);
+      applyVolume();
+      persist();
+      if (Number(vol.value) % 20 === 0) sfx("tap");
+    });
+    if (sw) sw.addEventListener("change", function () {
+      soundOn = !!sw.checked;
+      document.body.classList.toggle("is-muted", !soundOn);
+      paintSettings();
+      applyVolume();
+      persist();
+      if (soundOn) sfx("tap");
+    });
+    window.__paintSettings = paintSettings;
 
     $("restartBtn").addEventListener("click", function () {
       startLevel(levelIdx);
@@ -2247,6 +2361,11 @@
         addMoves: function () { return boosterMoves(); },
         locked: function () { return locked; },
         jellyMap: function () { return jelly; },
+        setMoves: function (m) { movesLeft = Math.max(0, m | 0); updateHUD(); },
+        setScore: function (v) { score = Math.max(0, v | 0); updateHUD(); },
+        loseNow: loseLevel,
+        rescueLeft: rescueLeft,
+        useRescue: useRescue,
         findMove: function () {
           var r, c;
           for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) {

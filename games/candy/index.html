@@ -33,7 +33,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "حلاوة SUGARFALL", "url": "https://tantawe.pages.dev/games/candy/", "description": "SUGARFALL — حلاوة — لعبة مطابقة الحلويات: اسحب، طابق ٣ أو أكتر، واعمل قنابل ألوان. ٦٦ مستوى.", "inLanguage": ["ar", "en"], "applicationCategory": "Game", "gamePlatform": "Web browser", "operatingSystem": "Any browser", "isAccessibleForFree": true, "image": "https://tantawe.pages.dev/og/game-candy.jpg?v=04e06b37", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EGP"}}</script>
 <link rel="stylesheet" href="../../fonts.css">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=10">
 <link rel="stylesheet" href="../share.css?v=3">
 </head>
 <body>
@@ -58,10 +58,28 @@
         <svg class="ic-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
         <svg class="ic-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="m16 9.5 5 5m0-5-5 5"/></svg>
       </button>
+      <button class="bar-btn" id="settingsBtn" type="button" aria-label="الإعدادات" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
     </div>
   </header>
 
-  <main class="screen screen--map" id="mapScreen">
+    <div class="sheet" id="settingsSheet" hidden>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <h2 class="sheet-title" id="settingsTitle" data-i18n="settings">الإعدادات</h2>
+      <label class="sheet-row" for="volRange">
+        <span class="sheet-k" data-i18n="volume">مستوى الصوت</span>
+        <input class="sheet-range" id="volRange" type="range" min="0" max="100" step="5" value="50" aria-label="مستوى الصوت">
+      </label>
+      <label class="sheet-row" for="sndSwitch">
+        <span class="sheet-k" data-i18n="sound">الصوت</span>
+        <input class="sheet-check" id="sndSwitch" type="checkbox" checked>
+      </label>
+      <button class="btn sheet-ok" id="settingsClose" type="button" data-i18n="close">تمام</button>
+    </div>
+  </div>
+
+<main class="screen screen--map" id="mapScreen">
     <div class="map-hero">
       <span class="map-logo" id="mapLogo" aria-hidden="true"></span>
       <h1 class="map-title" id="mapTitle">SUGARFALL</h1>
@@ -148,7 +166,7 @@
 </div>
 
 <script src="brand.js?v=5"></script>
-<script src="game.js?v=6"></script>
+<script src="game.js?v=7"></script>
 <script src="/account-config.js?v=c783a273"></script>
 <script src="/account.js?v=885d9eef" defer></script>
 <script src="../share.js?v=13" defer></script>

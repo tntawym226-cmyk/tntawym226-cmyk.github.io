@@ -444,3 +444,55 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
   .boosters { margin-top: 2px; }
   .boost { padding-block: 6px; }
 }
+
+/* ============================ الإعدادات ============================ */
+.sheet {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(4, 4, 6, .66);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  padding: 16px;
+}
+.sheet[hidden] { display: none; }
+.sheet-card {
+  width: 100%; max-width: 420px;
+  background: linear-gradient(180deg, #16161A, #0E0E11);
+  border: 1px solid rgba(255, 196, 92, .22);
+  border-radius: 20px;
+  padding: 18px 18px 16px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .6);
+  display: flex; flex-direction: column; gap: 14px;
+}
+.sheet-title { margin: 0 0 2px; font-size: 17px; font-weight: 800; color: #F4F1EA; }
+.sheet-row { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
+.sheet-k { font-size: 14px; color: rgba(244, 241, 234, .82); }
+.sheet-range {
+  -webkit-appearance: none; appearance: none;
+  flex: 1 1 auto; max-width: 210px; height: 4px; border-radius: 4px;
+  background: rgba(244, 241, 234, .18); outline: none;
+}
+.sheet-range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: #FFC45C; border: 2px solid #0E0E11;
+  box-shadow: 0 0 0 4px rgba(255, 196, 92, .16);
+  cursor: pointer;
+}
+.sheet-range::-moz-range-thumb {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: #FFC45C; border: 2px solid #0E0E11; cursor: pointer;
+}
+.sheet-check {
+  -webkit-appearance: none; appearance: none;
+  width: 46px; height: 26px; border-radius: 999px; position: relative;
+  background: rgba(244, 241, 234, .16); cursor: pointer; transition: background .15s;
+}
+.sheet-check::after {
+  content: ""; position: absolute; top: 3px; inset-inline-start: 3px;
+  width: 20px; height: 20px; border-radius: 50%; background: #F4F1EA; transition: transform .15s;
+}
+.sheet-check:checked { background: rgba(255, 196, 92, .85); }
+.sheet-check:checked::after { transform: translateX(20px); background: #0E0E11; }
+[dir="rtl"] .sheet-check:checked::after { transform: translateX(-20px); }
+.sheet-ok { margin-top: 4px; }
