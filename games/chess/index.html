@@ -32,7 +32,7 @@
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="../../fonts.css">
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 <div class="app" id="app">
@@ -124,12 +124,18 @@
   <div class="overlay" id="newOverlay" aria-hidden="true">
     <div class="ov-card" role="dialog" aria-modal="true" aria-labelledby="newTitle">
       <h2 class="ov-title" id="newTitle">لعبة جديدة</h2>
-      <p class="ov-sub">اختار مستوى الكمبيوتر</p>
-      <div class="levels" id="levels"></div>
-      <p class="ov-sub ov-sub--tight">تلعب بـ</p>
-      <div class="sides" id="sides">
-        <button class="side-btn is-on" data-side="w" type="button">النهار (تبدأ)</button>
-        <button class="side-btn" data-side="b" type="button">الليل</button>
+      <div class="modes" id="modes">
+        <button class="mode-btn is-on" data-mode="ai" type="button">ضد الكمبيوتر</button>
+        <button class="mode-btn" data-mode="friend" type="button">مع صديق</button>
+      </div>
+      <div id="aiOpts">
+        <p class="ov-sub">اختار مستوى الكمبيوتر</p>
+        <div class="levels" id="levels"></div>
+        <p class="ov-sub ov-sub--tight">تلعب بـ</p>
+        <div class="sides" id="sides">
+          <button class="side-btn is-on" data-side="w" type="button">النهار (تبدأ)</button>
+          <button class="side-btn" data-side="b" type="button">الليل</button>
+        </div>
       </div>
       <div class="ov-actions">
         <button class="btn-solid" id="startBtn" type="button">ابدأ</button>
@@ -185,7 +191,7 @@
 <script src="engine.js?v=2"></script>
 <script src="book.js?v=2"></script>
 <script src="ai.js?v=2"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 <script src="/account-config.js?v=c783a273"></script>
 <script src="/account.js?v=885d9eef" defer></script>
 <!-- Cloudflare Web Analytics --><script>window.addEventListener('load',function(){var s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "f78a8e7176c4497d8364e80ecf978dc9"}');document.head.appendChild(s);});</script><!-- End Cloudflare Web Analytics -->

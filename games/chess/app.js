@@ -65,6 +65,7 @@
   var pos = C.create();
   var game = {
     level: 3,
+    mode: 'ai',          // 'ai' | 'friend'
     playerColor: C.WHITE,
     flipped: false,
     selected: -1,
@@ -242,14 +243,15 @@
   }
 
   function renderPlayers() {
-    var oppColor = game.playerColor ^ 8;
+    var view = isFriend() ? pos.turn : game.playerColor;
+    var oppColor = view ^ 8;
     var mine = capturedCounts(oppColor);   // pieces I took
-    var theirs = capturedCounts(game.playerColor);
-    var myMat = materialOf(game.playerColor), opMat = materialOf(oppColor);
+    var theirs = capturedCounts(view);
+    var myMat = materialOf(view), opMat = materialOf(oppColor);
 
     function takenHtml(list, adv) {
       var h = '';
-      for (var i = 0; i < list.length; i++) h += pieceSvg(list[i], game.playerColor ^ 8, 'tk');
+      for (var i = 0; i < list.length; i++) h += pieceSvg(list[i], view ^ 8, 'tk');
       if (adv > 0) h += '<span class="adv">+' + num(adv) + '</span>';
       return h;
     }
@@ -257,12 +259,23 @@
     meTaken.innerHTML = takenHtml(mine, myMat - opMat);
     oppTaken.innerHTML = takenHtml(theirs, opMat - myMat);
 
-    var lv = AI.LEVELS[game.level - 1];
-    oppMeta.textContent = 'مستوى ' + num(game.level) + ' · ' + lv.name;
-    meMeta.textContent = game.playerColor === C.WHITE ? 'النهار (تبدأ)' : 'الليل';
-    panelLevel.textContent = 'مستوى ' + num(game.level) + ' · ' + lv.name;
-    oppRow.classList.toggle('is-turn', !game.over && pos.turn !== game.playerColor);
-    meRow.classList.toggle('is-turn', !game.over && pos.turn === game.playerColor);
+    if (isFriend()) {
+      oppAva.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-3.8 3.4-6 7.5-6s7.5 2.2 7.5 6"/></svg>';
+      meName.textContent = sideName(pos.turn);
+      oppName.textContent = sideName(oppColor);
+      meMeta.textContent = '';
+      oppMeta.textContent = '';
+      panelLevel.textContent = 'مع صديق';
+    } else {
+      var lv = AI.LEVELS[game.level - 1];
+      meName.textContent = 'انت';
+      oppName.textContent = 'الكمبيوتر';
+      oppMeta.textContent = 'مستوى ' + num(game.level) + ' · ' + lv.name;
+      meMeta.textContent = game.playerColor === C.WHITE ? 'النهار (تبدأ)' : 'الليل';
+      panelLevel.textContent = 'مستوى ' + num(game.level) + ' · ' + lv.name;
+    }
+    oppRow.classList.toggle('is-turn', !game.over && (isFriend() ? false : pos.turn !== game.playerColor));
+    meRow.classList.toggle('is-turn', !game.over && (isFriend() ? true : pos.turn === game.playerColor));
   }
 
   function renderMoves() {
@@ -289,6 +302,8 @@
   }
   function renderEval() {
     if (!evalBar || !pos) return;
+    if (isFriend()) { evalBar.style.display = 'none'; return; }
+    evalBar.style.display = '';
     var mine = game.playerColor === C.WHITE ? evalMine() : -evalMine();
     var cl = Math.max(-6, Math.min(6, mine));
     var pct = 50 + (cl / 6) * 46;
@@ -299,9 +314,21 @@
     if (evalTxt.textContent !== t) evalTxt.textContent = t;
   }
 
+  function isFriend() { return game.mode === 'friend'; }
+  function sideName(c) { return c === C.WHITE ? 'النهار' : 'الليل'; }
+
   function renderStatus() {
     if (game.over) { statusEl.textContent = ''; return; }
     var html;
+    if (isFriend()) {
+      var who = sideName(pos.turn);
+      html = C.inCheck(pos, pos.turn)
+        ? '<b>كش على ' + who + '</b>'
+        : '<b>دور ' + who + '</b>';
+      statusEl.innerHTML = html;
+      undoBtn.disabled = game.snapshots.length === 0;
+      return;
+    }
     if (game.thinking) {
       html = '<span class="thk">الكمبيوتر بيفكر' + (game.depth > 1 ? '… عمق ' + num(game.depth) : '…') + '</span>';
     } else if (pos.turn !== game.playerColor) {
@@ -339,6 +366,7 @@
     hideOverlay('overOverlay');
     render();
     save();
+    if (isFriend()) { game.flipped = pos.turn === C.BLACK; render(); return; }
     if (pos.turn !== game.playerColor) scheduleAI(320);
   }
 
@@ -382,6 +410,11 @@
       showResult(st);
       return;
     }
+    if (isFriend()) {
+      game.flipped = pos.turn === C.BLACK;
+      render();
+      return;
+    }
     if (pos.turn !== game.playerColor) scheduleAI(240);
     else renderStatus();
   }
@@ -390,8 +423,14 @@
     var iWin = st.result === 'white' ? game.playerColor === C.WHITE : (st.result === 'black' ? game.playerColor === C.BLACK : false);
     var title, sub, icon;
     if (st.reason === 'checkmate') {
-      title = iWin ? 'كش مات — كسبت' : 'كش مات — خسرت';
-      sub = iWin ? 'الملك محاصر ومفيش حركة تنجيه.' : 'الملك محاصر. جرّب مستوى أقل أو استخدم تراجع.';
+      if (isFriend()) {
+        title = 'كش مات — ' + (st.result === 'white' ? 'النهار' : 'الليل') + ' كسب';
+        sub = 'الملك محاصر ومفيش حركة تنجيه.';
+        icon = st.result === 'white' ? '♚' : '♔';
+      } else {
+        title = iWin ? 'كش مات — كسبت' : 'كش مات — خسرت';
+        sub = iWin ? 'الملك محاصر ومفيش حركة تنجيه.' : 'الملك محاصر. جرّب مستوى أقل أو استخدم تراجع.';
+      }
       icon = iWin ? '♚' : '♔';
     } else if (st.reason === 'stalemate') {
       title = 'تعادل — ملك مسدود';
@@ -476,7 +515,8 @@
 
   function onSquare(s) {
     if (game.over || game.thinking) return;
-    if (pos.turn !== game.playerColor) return;
+    var mine = isFriend() ? pos.turn : game.playerColor;
+    if (pos.turn !== mine) return;
     // a stray second tap right after a move should not re-select a piece
     if (game.lastMoveAt && Date.now() - game.lastMoveAt < 200) return;
 
@@ -485,11 +525,11 @@
       var cands = findMoveTo(game.selected, s);
       if (cands.length === 1) { playHuman(cands[0]); return; }
       if (cands.length > 1) { askPromotion(cands); return; }
-      if (piece && C.colorOf(piece) === game.playerColor) { select(s); return; }
+      if (piece && C.colorOf(piece) === mine) { select(s); return; }
       game.selected = -1; game.legal = []; renderBoard(); renderStatus(); return;
     }
-    if (piece && C.colorOf(piece) === game.playerColor) select(s);
-    else if (piece) toast('دي قطعة الخصم');
+    if (piece && C.colorOf(piece) === mine) select(s);
+    else if (piece) toast(isFriend() ? 'دي قطعة الخصم' : 'دي قطعة الخصم');
   }
 
   function select(s) {
@@ -645,7 +685,7 @@
     4: 'بيحسب كويس — صعب تغلبه',
     5: 'أقصى قوة — بيفكر لحد ثانيتين ونص'
   };
-  var pendingLevel = 3, pendingSide = C.WHITE;
+  var pendingLevel = 3, pendingSide = C.WHITE, pendingMode = 'ai';
 
   function renderLevels() {
     var html = '';
@@ -676,9 +716,24 @@
     });
   });
 
+  function renderMode() {
+    Array.prototype.forEach.call($('modes').children, function (c) {
+      c.classList.toggle('is-on', c.getAttribute('data-mode') === pendingMode);
+    });
+    $('aiOpts').style.display = pendingMode === 'friend' ? 'none' : '';
+  }
+  $('modes').addEventListener('click', function (e) {
+    var b = e.target.closest('.mode-btn');
+    if (!b) return;
+    pendingMode = b.getAttribute('data-mode');
+    renderMode();
+  });
+
   function openNew() {
     pendingLevel = game.level;
     pendingSide = game.playerColor;
+    pendingMode = game.mode;
+    renderMode();
     renderLevels();
     Array.prototype.forEach.call($('sides').children, function (c) {
       c.classList.toggle('is-on', (c.getAttribute('data-side') === 'b' ? C.BLACK : C.WHITE) === pendingSide);
@@ -688,8 +743,9 @@
 
   $('startBtn').addEventListener('click', function () {
     game.level = pendingLevel;
+    game.mode = pendingMode;
     game.playerColor = pendingSide;
-    game.flipped = pendingSide === C.BLACK;
+    game.flipped = pendingMode === 'friend' ? false : pendingSide === C.BLACK;
     hideOverlay('newOverlay');
     newPosition();
   });
@@ -850,6 +906,7 @@
         fen: game.startFen,
         moves: game.moves.map(function (m) { return m.uci; }),
         level: game.level,
+        mode: game.mode,
         color: game.playerColor,
         flipped: game.flipped
       }));
@@ -864,6 +921,7 @@
         var d = JSON.parse(raw);
         if (d && d.moves && (d.moves.length || d.fen)) {
           game.level = Math.min(5, Math.max(1, d.level || 3));
+          game.mode = d.mode === 'friend' ? 'friend' : 'ai';
           game.playerColor = d.color === C.BLACK ? C.BLACK : C.WHITE;
           game.flipped = !!d.flipped;
           game.startFen = d.fen || C.FEN_START;
@@ -889,6 +947,7 @@
       } catch (e) {}
     }
     game.level = 3;
+    game.mode = 'ai';
     game.playerColor = C.WHITE;
     game.flipped = false;
     game.startFen = C.FEN_START;
@@ -919,6 +978,7 @@
   function afterBoot() {
     var st = C.status(pos);
     if (st.over) { game.over = true; renderStatus(); showResult(st); return; }
+    if (isFriend()) { game.flipped = pos.turn === C.BLACK; render(); return; }
     if (pos.turn !== game.playerColor) scheduleAI(500);
   }
 

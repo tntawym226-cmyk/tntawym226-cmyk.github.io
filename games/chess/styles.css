@@ -628,3 +628,19 @@ body.is-muted #soundBtn { color: var(--muted); }
   color: var(--ink);
   text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
 }
+
+/* ---------------- ضد الكمبيوتر / مع صديق ---------------- */
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 2px 0 12px; }
+.mode-btn {
+  height: 42px; border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,.03);
+  color: var(--muted); font-size: 13.5px; font-weight: 600;
+  transition: transform .12s var(--ease), background .2s, border-color .2s, color .2s;
+}
+.mode-btn.is-on {
+  color: var(--ink); border-color: rgba(126,155,255,.55);
+  background: linear-gradient(180deg, rgba(126,155,255,.22), rgba(126,155,255,.07));
+}
+.mode-btn:active { transform: scale(.97); }
+
