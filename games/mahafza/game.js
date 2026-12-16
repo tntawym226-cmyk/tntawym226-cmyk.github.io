@@ -288,16 +288,30 @@
   /* ------------------------------------------------------------ palette */
   function buildPalette() {
     paletteEl.innerHTML = '';
-    mission.unlocked === 'all'
-      ? DATA.buildings.forEach(addChip)
-      : DATA.buildings.filter(function (b) { return mission.unlocked.indexOf(b.id) >= 0; }).forEach(addChip);
+    /* Demolish goes first: it is the one tool that must never be off-screen,
+       and it makes the row visibly continue past the edge. */
     var bd = document.createElement('button');
     bd.type = 'button';
     bd.className = 'chip chip--tool';
     bd.innerHTML = '<span class="chip-ic">' + icon('bulldoze') + '</span><span class="chip-name">' + t('bulldoze') + '</span><span class="chip-cost">0</span>';
     bd.addEventListener('click', function () { setTool('bulldoze'); });
     paletteEl.appendChild(bd);
+    (mission.unlocked === 'all'
+      ? DATA.buildings
+      : DATA.buildings.filter(function (b) { return mission.unlocked.indexOf(b.id) >= 0; })
+    ).forEach(addChip);
+    paletteEl.scrollLeft = 0;
     syncPalette();
+    setTimeout(updatePaletteFade, 0);
+  }
+
+  /* A soft edge on the side that still has chips past it, so the row looks
+     like something you can pull instead of something that got cut. */
+  function updatePaletteFade() {
+    var max = paletteEl.scrollWidth - paletteEl.clientWidth;
+    var x = Math.abs(paletteEl.scrollLeft);
+    paletteEl.classList.toggle('more-end', max > 2 && x < max - 2);
+    paletteEl.classList.toggle('more-start', max > 2 && x > 2);
   }
   function addChip(b) {
     var el = document.createElement('button');
@@ -358,6 +372,7 @@
 
     renderStats(cs);
     syncPalette();
+    updatePaletteFade();
     $('monthBtn').disabled = !!st.over;
     dirty = true;
     wake();
@@ -926,6 +941,7 @@
   }
 
   /* --------------------------------------------------------------- wire */
+  paletteEl.addEventListener('scroll', updatePaletteFade, { passive: true });
   $('monthBtn').addEventListener('click', nextMonth);
   $('restartBtn').addEventListener('click', function () { if (missionIndex >= 0) openMission(missionIndex); });
   $('mapBtn').addEventListener('click', toMap);

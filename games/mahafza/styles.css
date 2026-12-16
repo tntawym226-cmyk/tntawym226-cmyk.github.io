@@ -266,7 +266,18 @@ body.muted .bar-tools .ic-on { display: none; }
   display: flex; gap: 6px; overflow-x: auto;
   padding: 2px 1px 3px;
   scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 6px;
+  position: relative;
+  -webkit-mask-image: none; mask-image: none;
+  transition: -webkit-mask-image .2s, mask-image .2s;
 }
+/* the side that still has chips past it fades, so the row reads as a strip
+   you can pull rather than one that got cut off */
+.palette.more-end { -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,1) 78%, rgba(0,0,0,.15) 100%); mask-image: linear-gradient(to left, rgba(0,0,0,1) 78%, rgba(0,0,0,.15) 100%); }
+.palette.more-start { -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,1) 78%, rgba(0,0,0,.15) 100%); mask-image: linear-gradient(to right, rgba(0,0,0,1) 78%, rgba(0,0,0,.15) 100%); }
+.palette.more-end.more-start { -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,.15) 0, rgba(0,0,0,1) 12%, rgba(0,0,0,1) 88%, rgba(0,0,0,.15) 100%); mask-image: linear-gradient(to right, rgba(0,0,0,.15) 0, rgba(0,0,0,1) 12%, rgba(0,0,0,1) 88%, rgba(0,0,0,.15) 100%); }
+.chip { scroll-snap-align: start; }
 .palette::-webkit-scrollbar { display: none; }
 .chip {
   flex: 0 0 auto;
