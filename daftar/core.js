@@ -1238,6 +1238,42 @@
     return { title: 'تقرير ضريبة القيمة المضافة', salesVat: out, purchaseVat: inn, net: round2(out - inn) };
   }
 
+  // إقرار الضريبة: الوعاء والضريبة على المبيعات والمشتريات، والصافي
+  function vatReturn(entries, from, to) {
+    var es = filtered(entries, from, to).filter(function (e) { return !e.closing; });
+    var t = accountTotals(es);
+    var outVat = round2((t[BY_ROLE.vat.code].cr || 0) - (t[BY_ROLE.vat.code].dr || 0));
+    var inVat = round2((t[BY_ROLE.vat_in.code].dr || 0) - (t[BY_ROLE.vat_in.code].cr || 0));
+    var salesBase = 0;
+    ACCOUNTS.forEach(function (a) {
+      if (a.type !== 'revenue') return;
+      var row = t[a.code] || { dr: 0, cr: 0 };
+      salesBase += (row.cr || 0) - (row.dr || 0);
+    });
+    salesBase = round2(salesBase);
+    var purchBase = 0, withInput = 0, salesInvoices = 0;
+    es.forEach(function (e) {
+      var hasIn = false, hasOut = false;
+      (e.lines || []).forEach(function (l) {
+        if (l.role === 'vat_in' && (l.debit || 0) > 0) hasIn = true;
+        if (l.role === 'vat' && (l.credit || 0) > 0) hasOut = true;
+      });
+      if (hasOut) salesInvoices++;
+      if (!hasIn) return;
+      withInput++;
+      (e.lines || []).forEach(function (l) {
+        var a = BY_ROLE[l.role]; if (!a) return;
+        if (a.type !== 'expense' && l.role !== 'inventory') return;
+        purchBase += (l.debit || 0) - (l.credit || 0);
+      });
+    });
+    purchBase = round2(purchBase);
+    var net = round2(outVat - inVat);
+    return { salesBase: salesBase, outVat: outVat, purchBase: purchBase, inVat: inVat,
+      net: net, count: es.length, salesInvoices: salesInvoices, purchaseEntries: withInput,
+      salesVat: outVat, purchaseVat: inVat };
+  }
+
   function byAccountTotals(entries, from, to, type) {
     var t = accountTotals(filtered(entries, from, to));
     var rows = [];
@@ -1391,7 +1427,7 @@
     setRemoteEngine: setRemoteEngine, extractDate: extractDate, extractParty: extractParty,
     findDiscount: findDiscount, findVat: findVat, setVatRate: setVatRate, getVatRate: getVatRate,
     cleanParty: cleanParty, addAccount: addAccount, validateEntry: validateEntry, signedBal: signedBal,
-    journal: journal, ledger: ledger, statement: statement, aging: aging, vatReport: vatReport,
+    journal: journal, ledger: ledger, statement: statement, aging: aging, vatReport: vatReport, vatReturn: vatReturn,
     byAccountTotals: byAccountTotals, movement: movement, inRange: inRange, filtered: filtered,
     guessRole: guessRole, entryForRole: entryForRole, isPeriodNumber: isPeriodNumber,
     renameAccount: renameAccount, deactivateAccount: deactivateAccount, activateAccount: activateAccount,

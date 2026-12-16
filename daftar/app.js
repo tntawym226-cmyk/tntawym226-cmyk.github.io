@@ -626,6 +626,12 @@
   function yearRange(y) {
     return { from: y + '-01-01', to: y + '-12-31', label: 'سنة ' + y };
   }
+  function monthRangeOf(y, m) {
+    var e = new Date(y, m, 0);
+    return { from: y + '-' + ('0' + m).slice(-2) + '-01',
+      to: e.getFullYear() + '-' + ('0' + (e.getMonth() + 1)).slice(-2) + '-' + ('0' + e.getDate()).slice(-2),
+      label: 'شهر ' + m + '/' + y };
+  }
   // كلمات من غير و/ل/ب/ال في الأول، عشان «للسنة» تساوي «السنة»
   function stripToks(s) {
     return D.norm(s).split(' ').filter(Boolean).map(function (w) {
@@ -647,6 +653,17 @@
     var t = D.norm(text);
     var yHit = t.match(/سنه\s*(\d{4})/);
     if (yHit) return yearRange(parseInt(yHit[1], 10));
+    var moN = t.match(/(?:^|\s)شهر\s*(\d{1,2})(?:\s*[\/\-]\s*(\d{4}))?/);
+    if (moN) {
+      var mnNum = parseInt(moN[1], 10);
+      if (mnNum >= 1 && mnNum <= 12) return monthRangeOf(moN[2] ? parseInt(moN[2], 10) : new Date().getFullYear(), mnNum);
+    }
+    var mnName = 0;
+    AR_MONTHS.forEach(function (nm, i) { if (!mnName && t.indexOf(nm) >= 0) mnName = i + 1; });
+    if (mnName) {
+      var yrN = t.match(/(\d{4})/);
+      return monthRangeOf(yrN ? parseInt(yrN[1], 10) : new Date().getFullYear(), mnName);
+    }
     if (hasPhrase(t, 'السنة اللي فاتت') || hasPhrase(t, 'السنة السابقة') || hasPhrase(t, 'السنة الماضية')
       || hasPhrase(t, 'العام اللي فات') || hasPhrase(t, 'السنة الفاتت') || hasPhrase(t, 'السنة اللي عدت'))
       return yearRange(new Date().getFullYear() - 1);
@@ -726,7 +743,7 @@
     if (anyIn(t, ['دفتر اليوميه', 'دفتر اليومية', 'اليوميه', 'القيود'])) return { kind: 'journal', arg: null };
     if (anyIn(t, ['قائمة الدخل', 'قايمة الدخل', 'الارباح', 'صافي الربح'])) return { kind: 'income', arg: null };
     if (anyIn(t, ['المركز المالي', 'الميزانية العمومية', 'الميزانيه'])) return { kind: 'balance', arg: null };
-    if (anyIn(t, ['ضريبة القيمة المضافة', 'ضريبه القيمه', 'تقرير الضريبة', 'الضريبة'])) return { kind: 'vat', arg: null };
+    if (anyIn(t, ['ضريبة القيمة المضافة', 'ضريبه القيمه', 'تقرير الضريبة', 'الضريبة', 'ضريبه', 'اقرار الضريبه', 'الاقرار الضريبي', 'اقرار ضريبي'])) return { kind: 'vat', arg: null };
     if (anyIn(t, ['حركة الخزنة', 'حركه الخزنه', 'حركة الكاش', 'حركه الكاش', 'الخزنة', 'الخزنه'])) return { kind: 'cash', arg: null };
     if (anyIn(t, ['حركة البنك', 'حركه البنك'])) return { kind: 'bank', arg: null };
     if (anyIn(t, ['مصروفات'])) return { kind: 'expenses', arg: null };
@@ -877,10 +894,21 @@
         note: rowsI.length ? '' : 'مفيش فواتير مسجلة لسه.' };
     }
     if (kind === 'vat') {
-      var v = D.vatReport(E, from, to);
-      return { title: 'تقرير ضريبة القيمة المضافة', period: per.label, cols: ['البند', 'المبلغ'],
-        rows: [['ضريبة المبيعات', money2(v.salesVat)], ['ضريبة المشتريات', '(' + money2(v.purchaseVat) + ')']],
-        totals: ['الصافي المستحق', money2(v.net)] };
+      var v = D.vatReturn(E, from, to);
+      var vatRows = [
+        ['المبيعات الخاضعة للضريبة', money2(v.salesBase)],
+        ['ضريبة المبيعات (مخرجات)', money2(v.outVat)],
+        ['المشتريات والمصروفات الخاضعة', money2(v.purchBase)],
+        ['ضريبة المشتريات (مدخلات)', v.inVat ? ('(' + money2(v.inVat) + ')') : money2(0)]
+      ];
+      var oneMonth = per.from && per.to && per.from.slice(0, 7) === per.to.slice(0, 7);
+      var closedNow = oneMonth && monthClosed(per.from);
+      return { title: 'إقرار ضريبة القيمة المضافة', period: per.label, cols: ['البند', 'المبلغ'], rows: vatRows,
+        totals: [v.net >= 0 ? 'الصافي المستحق للمصلحة' : 'رصيد ضريبة ليك يترحّل', money2(Math.abs(v.net))],
+        note: (closedNow ? 'الشهر ده مقفول. ' : '')
+          + (v.salesInvoices + v.purchaseEntries
+            ? (v.salesInvoices + ' فاتورة بيع و' + v.purchaseEntries + ' فاتورة شراء في الفترة، والضريبة محسوبة من القيود نفسها.')
+            : 'مفيش فواتير بضريبة في الفترة دي.') };
     }
     if (kind === 'expenses') {
       var rows4 = D.byAccountTotals(E, from, to, 'expense').map(function (x) { return [x.name, money2(x.amount)]; });
