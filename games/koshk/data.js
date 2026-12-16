@@ -25,23 +25,23 @@
 
   var SKUS = [
     /* what people come in for, thin margin, no patience for a price rise */
-    item("water",  "مياه",      500, 0.80, 2.2, 60,  true,  34, "summer", true,  "bottle", "midday", true),
-    item("bread",  "عيش",       200, 0.70, 2.4, 1,   false, 24, null,     true,  "bread",  "morning", true),
-    item("milk",   "لبن",      1300, 0.68, 1.7, 3,   true,  14, null,     true,  "milk",   "morning", true),
-    item("tea",    "شاي",      2500, 0.62, 1.2, 300, false,  7, null,     true,  "gum",    "evening", true),
-    item("sugar",  "سكر",      2000, 0.74, 1.6, 300, false,  6, null,     true,  "biscuit", "morning", false),
-    item("cola",   "بيبسي",    1000, 0.74, 1.9, 120, true,  18, "summer", true,  "can",    "midday", false),
-    item("eggs",   "بيض",      6000, 0.78, 1.5, 14,  false,  4, null,     true,  "eggs",   "morning", false),
-    item("cheese", "جبنة",     1500, 0.62, 1.3, 4,   true,  11, null,     true,  "cheese", "morning", false),
+    item("water",  "مياه",      500,0.840, 2.2, 60,  true,  34, "summer", true,  "bottle", "midday", true),
+    item("bread",  "عيش",       200,0.740, 2.4, 1,   false, 24, null,     true,  "bread",  "morning", true),
+    item("milk",   "لبن",      1300,0.720, 1.7, 3,   true,  14, null,     true,  "milk",   "morning", true),
+    item("tea",    "شاي",      2500,0.660, 1.2, 300, false,  7, null,     true,  "gum",    "evening", true),
+    item("sugar",  "سكر",      2000,0.780, 1.6, 300, false,  6, null,     true,  "biscuit", "morning", false),
+    item("cola",   "بيبسي",    1000,0.780, 1.9, 120, true,  18, "summer", true,  "can",    "midday", false),
+    item("eggs",   "بيض",      6000,0.820, 1.5, 14,  false,  4, null,     true,  "eggs",   "morning", false),
+    item("cheese", "جبنة",     1500,0.660, 1.3, 4,   true,  11, null,     true,  "cheese", "morning", false),
     /* the fat margin shelf: nobody knows what a bag of chips should cost */
-    item("chips",  "شيبسي",     700, 0.62, 1.0, 45,  false, 20, null,     false, "bag",    "evening", false),
-    item("biscuit","بسكوت",     600, 0.62, 1.1, 60,  false, 12, null,     false, "biscuit", "morning", false),
-    item("choc",   "شوكولاتة",  900, 0.60, 1.0, 90,  false,  9, "winter", false, "choc",   "evening", false),
-    item("gum",    "لبان",      300, 0.56, 1.3, 200, false,  5, null,     false, "gum",    "all", false),
-    item("ice",    "آيس كريم", 1000, 0.58, 1.1, 90,  true,  12, "summer", false, "cone",   "evening", false),
-    item("juice",  "عصير",     1200, 0.66, 1.5, 5,   true,   7, "summer", false, "carton", "morning", false),
-    item("pasta",  "مكرونة",    900, 0.68, 1.4, 240, false,  8, null,     false, "bag",    "midday", false),
-    item("tuna",   "تونة",     2500, 0.60, 1.1, 400, false,  5, null,     false, "can",    "evening", false)
+    item("chips",  "شيبسي",     700,0.660, 1.0, 45,  false, 20, null,     false, "bag",    "evening", false),
+    item("biscuit","بسكوت",     600,0.660, 1.1, 60,  false, 12, null,     false, "biscuit", "morning", false),
+    item("choc",   "شوكولاتة",  900,0.640, 1.0, 90,  false,  9, "winter", false, "choc",   "evening", false),
+    item("gum",    "لبان",      300,0.600, 1.3, 200, false,  5, null,     false, "gum",    "all", false),
+    item("ice",    "آيس كريم", 1000,0.620, 1.1, 90,  true,  12, "summer", false, "cone",   "evening", false),
+    item("juice",  "عصير",     1200,0.700, 1.5, 5,   true,   7, "summer", false, "carton", "morning", false),
+    item("pasta",  "مكرونة",    900,0.720, 1.4, 240, false,  8, null,     false, "bag",    "midday", false),
+    item("tuna",   "تونة",     2500,0.640, 1.1, 400, false,  5, null,     false, "can",    "evening", false)
   ];
 
   /* things people buy together: carrying both makes each sell a little better */
@@ -147,11 +147,11 @@
   ];
 
   var CUSTOMERS = [
-    { id: "house",  ar: "ست البيت",     pop: 26, tol: 0.970, basket: 0.62, fav: ["bread", "milk", "cheese", "eggs", "sugar", "tea"] },
-    { id: "worker", ar: "الراجل المستعجل", pop: 24, tol: 1.089, basket: 0.30, fav: ["water", "cola", "chips", "biscuit", "juice"] },
-    { id: "kid",    ar: "الطفل",        pop: 18, tol: 0.929, basket: 0.44, fav: ["chips", "choc", "biscuit", "gum", "ice", "cola"] },
-    { id: "older",  ar: "العم الكبير",  pop: 18, tol: 1.028, basket: 0.38, fav: ["tea", "sugar", "bread", "tuna", "pasta"] },
-    { id: "family", ar: "أبو العيلة",   pop: 14, tol: 0.950, basket: 0.74, fav: ["pasta", "tuna", "eggs", "cheese", "milk", "water"] }
+    { id: "house",  ar: "ست البيت",     pop: 26, tol: 1.070, basket: 0.62, fav: ["bread", "milk", "cheese", "eggs", "sugar", "tea"] },
+    { id: "worker", ar: "الراجل المستعجل", pop: 24, tol: 1.180, basket: 0.30, fav: ["water", "cola", "chips", "biscuit", "juice"] },
+    { id: "kid",    ar: "الطفل",        pop: 18, tol: 1.060, basket: 0.44, fav: ["chips", "choc", "biscuit", "gum", "ice", "cola"] },
+    { id: "older",  ar: "العم الكبير",  pop: 18, tol: 1.120, basket: 0.38, fav: ["tea", "sugar", "bread", "tuna", "pasta"] },
+    { id: "family", ar: "أبو العيلة",   pop: 14, tol: 1.090, basket: 0.74, fav: ["pasta", "tuna", "eggs", "cheese", "milk", "water"] }
   ];
 
   var NAMES = ["كشك الحاج سيد", "كشك النور", "كشك السلام", "كشك الأمانة", "كشك البركة"];
