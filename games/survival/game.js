@@ -131,6 +131,12 @@
   /* ---------------- resize ---------------- */
   function resize() {
     var wrap = $("arenaWrap");
+    /* a laptop gets a wider arena, and the wave counts scale with the area */
+    S.setSize(window.innerWidth >= 1000 ? 720 : 520, 820);
+    if (world) {
+      world.player.x = Math.max(30, Math.min(S.W - 30, world.player.x));
+      world.player.y = Math.max(30, Math.min(S.H - 30, world.player.y));
+    }
     var w = wrap.clientWidth, h = wrap.clientHeight;
     if (w < 20 || h < 20) return;
     var dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -553,6 +559,9 @@
     /* pulse ring under everything else */
     for (var i = 0; i < world.fx.length; i++) if (world.fx[i].k === "ring") drawFx(world.fx[i], t);
 
+    /* stage furniture: gates, pillars, the heart */
+    drawStageFurniture(t);
+
     /* enemy bolts */
     for (var b = 0; b < world.ebolts.length; b++) {
       var eb = world.ebolts[b];
@@ -681,6 +690,8 @@
       ctx.beginPath(); ctx.arc(joy.ox + joy.mx * 30, joy.oy + joy.my * 30, 20, 0, 6.2832); ctx.fill();
     }
 
+    drawNight(t);
+
     drawArenaHud(t);
     ctx.restore();
 
@@ -701,7 +712,10 @@
   function waveBanner(waveIdx) {
     var wv = S.WAVES[waveIdx];
     if (!wv) return null;
-    if (wv.boss) return { title: "الموجة " + num(waveIdx + 1) + " — الزعيم", sub: "آخر موجة. الزعيم بيجيب معاه زحمة." };
+    var st = S.stageFor(waveIdx);
+    var firstOfStage = waveIdx % S.STAGE_WAVES === 0;
+    if (wv.boss) return { title: "الموجة " + num(waveIdx + 1) + " — الزعيم", sub: "آخر موجة. الزعيم بيردّ عليك في النص." };
+    if (firstOfStage && st) return { title: "المرحلة " + num(st.idx + 1) + " — " + st.name, sub: st.rule };
     var types = {}, prev = {};
     (wv.groups || []).forEach(function (g) { types[g.t] = 1; });
     var pv = S.WAVES[waveIdx - 1];
@@ -719,6 +733,149 @@
     ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
     ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
     ctx.closePath();
+  }
+
+  /* ---------------- stage furniture ---------------- */
+  function drawStageFurniture(t) {
+    var arena = world.arena;
+    if (!arena) return;
+
+    /* the boss gets his own floor: red court, a ring in the middle, spikes on the wall */
+    if (arena.lair) {
+      var lg = ctx.createRadialGradient(S.W / 2, S.H / 2, 40, S.W / 2, S.H / 2, S.H * 0.62);
+      lg.addColorStop(0, "rgba(255,45,85,.20)");
+      lg.addColorStop(0.55, "rgba(255,45,85,.09)");
+      lg.addColorStop(1, "rgba(255,45,85,0)");
+      ctx.fillStyle = lg;
+      ctx.fillRect(0, 0, S.W, S.H);
+      /* his platform, not a danger ring: a circle on the floor reads as a zone */
+      ctx.save();
+      ctx.fillStyle = "rgba(255,45,85,.10)";
+      ctx.beginPath(); ctx.arc(S.W / 2, S.H / 2, 96, 0, 6.2832); ctx.fill();
+      ctx.strokeStyle = "rgba(198,212,226,.16)";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(S.W / 2, S.H / 2, 96, 0, 6.2832); ctx.stroke();
+      ctx.restore();
+    }
+
+    /* gates: only stage six and seven */
+    if (arena.doors) {
+      for (var di = 0; di < S.DOORS.length; di++) {
+        var d0 = S.DOORS[di], open = S.doorOpen(world, di);
+        ctx.save();
+        ctx.translate(d0.x, d0.y);
+        ctx.rotate(Math.atan2(d0.dy, d0.dx));
+        var gw = 128, bar = 15;
+        if (open) {
+          ctx.fillStyle = "rgba(53,224,176,.14)";
+          ctx.fillRect(-gw / 2, -bar / 2, gw, bar);
+          ctx.fillStyle = "#35E0B0";
+          ctx.fillRect(-gw / 2 - 9, -bar / 2 - 3, 12, bar + 6);
+          ctx.fillRect(gw / 2 - 3, -bar / 2 - 3, 12, bar + 6);
+          ctx.fillStyle = "rgba(53,224,176,.55)";
+          ctx.fillRect(-gw / 2, -2, gw, 4);
+        } else {
+          ctx.fillStyle = "#2A3546";
+          ctx.fillRect(-gw / 2, -bar / 2, gw, bar);
+          ctx.fillStyle = "rgba(255,194,75,.5)";
+          for (var st2 = 0; st2 < 4; st2++) ctx.fillRect(-gw / 2 + 8 + st2 * 38, -bar / 2 + 3, 16, bar - 6);
+          ctx.fillStyle = "#3C4A5E";
+          ctx.fillRect(-gw / 2 - 9, -bar / 2 - 3, 12, bar + 6);
+          ctx.fillRect(gw / 2 - 3, -bar / 2 - 3, 12, bar + 6);
+        }
+        ctx.restore();
+      }
+    }
+
+    /* pillars: solid for you, your shots, and them */
+    if (arena.walls.length) {
+      var ws = S.wallPx(arena);
+      for (var wi = 0; wi < ws.length; wi++) {
+        var wl = ws[wi];
+        ctx.save();
+        ctx.fillStyle = "rgba(4,8,16,.45)";
+        ctx.fillRect(wl.x + 4, wl.y + 6, wl.w, wl.h);
+        ctx.fillStyle = "#26313F";
+        ctx.fillRect(wl.x, wl.y, wl.w, wl.h);
+        ctx.fillStyle = "rgba(120,140,165,.28)";
+        ctx.fillRect(wl.x, wl.y, wl.w, 5);
+        ctx.strokeStyle = "rgba(120,140,165,.35)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(wl.x + 1, wl.y + 1, wl.w - 2, wl.h - 2);
+        ctx.restore();
+      }
+    }
+
+    /* the heart: stage five only */
+    if (world.core && world.core.hp > 0) {
+      var c0 = world.core, frac = Math.max(0, Math.min(1, c0.hp / c0.maxHp));
+      ctx.save();
+      ctx.translate(c0.x, c0.y);
+      ctx.strokeStyle = "rgba(53,224,176,.22)";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, c0.r + 16, 0, 6.2832); ctx.stroke();
+      ctx.strokeStyle = frac > 0.4 ? "#35E0B0" : "#FF4D6D";
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(0, 0, c0.r + 16, -1.5708, -1.5708 + frac * 6.2832); ctx.stroke();
+      ctx.rotate(t * 0.6);
+      ctx.fillStyle = c0.hurt > 0 ? "#FFFFFF" : "#35E0B0";
+      ctx.beginPath();
+      ctx.moveTo(0, -c0.r); ctx.lineTo(c0.r * 0.72, 0); ctx.lineTo(0, c0.r); ctx.lineTo(-c0.r * 0.72, 0);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "rgba(7,13,25,.5)";
+      ctx.beginPath();
+      ctx.moveTo(0, -c0.r * 0.5); ctx.lineTo(c0.r * 0.34, 0); ctx.lineTo(0, c0.r * 0.5); ctx.lineTo(-c0.r * 0.34, 0);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  /* ---------------- night ---------------- */
+  function drawNight(t) {
+    var arena = world.arena;
+    if (!arena || !arena.vision) return;
+    var p = world.player, vr = arena.vision;
+    var dg = ctx.createRadialGradient(p.x, p.y, vr * 0.52, p.x, p.y, vr);
+    dg.addColorStop(0, "rgba(4,8,16,0)");
+    dg.addColorStop(0.72, "rgba(4,8,16,.74)");
+    dg.addColorStop(1, "rgba(4,8,16,.93)");
+    ctx.save();
+    ctx.fillStyle = dg;
+    ctx.fillRect(0, 0, S.W, S.H);
+
+    /* anything about to hit you shows at the edge of the lamp first */
+    for (var i = 0; i < world.enemies.length; i++) {
+      var e = world.enemies[i];
+      if (e.dead) continue;
+      var atk = (e.type === "leaper" && (e.state === "wind" || e.state === "leap")) ||
+                (e.type === "king" && (e.state === "wind" || e.state === "charge")) ||
+                (e.type === "diver" && e.state === "dive") ||
+                (e.type === "spitter" && e.shootCd < 0.6);
+      if (!atk) continue;
+      var d = Math.hypot(e.x - p.x, e.y - p.y);
+      if (d < vr * 0.9) continue;
+      var a = Math.atan2(e.y - p.y, e.x - p.x);
+      var wx = p.x + Math.cos(a) * vr * 0.94, wy = p.y + Math.sin(a) * vr * 0.94;
+      ctx.save();
+      ctx.translate(wx, wy);
+      ctx.rotate(a);
+      ctx.globalAlpha = 0.55 + 0.35 * Math.sin(t * 12);
+      ctx.fillStyle = S.ENEMY[e.type].color;
+      ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(-7, 8); ctx.lineTo(-7, -8); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    /* incoming shots glow as they cross the lamp edge */
+    for (var b = 0; b < world.ebolts.length; b++) {
+      var eb = world.ebolts[b];
+      var dd = Math.hypot(eb.x - p.x, eb.y - p.y);
+      if (dd < vr * 0.92) continue;
+      var aa = Math.atan2(eb.y - p.y, eb.x - p.x);
+      ctx.fillStyle = "rgba(255,194,75,.75)";
+      ctx.beginPath();
+      ctx.arc(p.x + Math.cos(aa) * vr * 0.95, p.y + Math.sin(aa) * vr * 0.95, 5, 0, 6.2832);
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   function drawArenaHud(t) {
@@ -808,6 +965,11 @@
     if (bar) bar.style.width = (frac * 100).toFixed(1) + "%";
     setText("hpVal", num(Math.ceil(p.hp)));
     setText("waveVal", num(Math.min(world.wave + 1, S.MAX_WAVE)) + "/" + num(S.MAX_WAVE));
+    var stNow = S.stageFor(world.wave);
+    if (stNow) {
+      setText("stageVal", num(stNow.idx + 1) + " · " + stNow.name);
+      setText("stageRule", stNow.rule);
+    }
     setText("scoreVal", num(world.score));
     setText("bestVal", num(best));
     var cell = $("hpCell");
@@ -945,7 +1107,7 @@
       '<div class="ov-stat"><b>' + num(world.bestCombo) + "</b><span>" + TXT.streak + "</span></div>" +
       "</div>" +
       (waveRecord ? '<div class="ov-record">' + TXT.waveRecord + " · " + num(bestWave) + "/" + num(S.MAX_WAVE) + "</div>" : "") +
-      '<p class="ov-sub">' + (won ? TXT.wonSub : TXT.overSub + " " + num(world.wave + 1)) + "</p>" +
+      '<p class="ov-sub">' + (won ? TXT.wonSub : (world.loseReason === "core" ? "القلب اتكسر. الوحوش وصلت له وانت مش هناك." : TXT.overSub + " " + num(world.wave + 1))) + "</p>" +
       '<div class="ov-chips">' + weaponChips() + "</div>" +
       '<div class="ov-actions"><button class="btn-solid" id="ovAgain" type="button">' + TXT.again + "</button></div>";
     ovOpen(html, "ov-end");
@@ -1069,9 +1231,9 @@
       var kd = keyboardDir();
       if (kd.mx || kd.my) { inp.mx = kd.mx; inp.my = kd.my; }
       dashWanted = false;
-      acc += dt;
+      acc += dt * (ui.speed || 1);
       var guard = 0;
-      while (acc >= STEP && guard < 5) { S.step(world, STEP, inp); acc -= STEP; guard++; }
+      while (acc >= STEP && guard < 24) { S.step(world, STEP, inp); acc -= STEP; guard++; }
       if (guard >= 5) acc = 0;
 
       if (world.kills > lastKills) {
@@ -1143,6 +1305,15 @@
       window.SUMUD_DEV = {
         world: function () { return world; },
         jump: function (n) { world = S.makeWorld(7); ui.started = true; world.wave = n; S.startWave(world); ovClose(); syncHud(); },
+        speed: function (n) { ui.speed = n; },
+        snap: function () { return JSON.stringify(world); },
+        load: function (json) {
+          world = JSON.parse(json);
+          world.rnd = S.RNG(world.seed + Math.floor(world.t * 1000));
+          ui.started = true; ovClose(); syncHud();
+          /* a snapshot taken between waves resumes into the next one */
+          if (world.phase === "upgrade") { S.startWave(world); syncHud(); }
+        },
         combo: function (n) { world.combo = n; world.comboT = 2.4; }
       };
     }

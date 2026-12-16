@@ -4,6 +4,7 @@ window.SURV = (function () {
   "use strict";
 
   var W = 520, H = 820;           /* logical arena, portrait */
+  var BASE_AREA = W * H;          /* the arena the wave counts were tuned on */
   var MAX_WAVE = 12;
 
   /* ---------------- seeded random ---------------- */
@@ -85,26 +86,153 @@ window.SURV = (function () {
       text: "سرعة حركتك +٧٪. تعرف تلف حواليهم أسرع." }
   ];
 
-  /* ---------------- waves ---------------- */
-  /* 12 waves. hp is a multiplier on the base hp, gap is seconds between spawns.
-     Waves 1-3 teach one enemy at a time; 4-8 mix; 9-12 add the diver and brutes. */
-  var WAVES = [
-    { hp: 1.00, groups: [{ t: "crawler", n: 18, gap: 1.00 }] },
-    { hp: 1.05, groups: [{ t: "crawler", n: 22, gap: 0.86 }] },
-    { hp: 1.10, groups: [{ t: "crawler", n: 26, gap: 0.70 }, { t: "spitter", n: 4, gap: 2.80, at: 3.0 }] },
-    { hp: 1.15, groups: [{ t: "crawler", n: 28, gap: 0.66 }, { t: "leaper", n: 4, gap: 2.80, at: 2.5 }] },
-    { hp: 1.22, groups: [{ t: "spitter", n: 5, gap: 2.60 }, { t: "crawler", n: 20, gap: 0.86, at: 1.2 }] },
-    { hp: 1.28, groups: [{ t: "leaper", n: 5, gap: 2.60 }, { t: "crawler", n: 20, gap: 0.80, at: 1.6 }] },
-    { hp: 1.34, groups: [{ t: "brute", n: 2, gap: 6.00 }, { t: "crawler", n: 22, gap: 0.76, at: 1.4 }, { t: "spitter", n: 4, gap: 2.80, at: 3.2 }] },
-    { hp: 1.40, groups: [{ t: "diver", n: 4, gap: 3.40 }, { t: "crawler", n: 20, gap: 0.76, at: 1.0 }, { t: "leaper", n: 4, gap: 3.00, at: 4.0 }] },
-    { hp: 1.48, groups: [{ t: "brute", n: 3, gap: 5.40 }, { t: "spitter", n: 6, gap: 2.40, at: 1.0 }, { t: "crawler", n: 24, gap: 0.70, at: 2.0 }] },
-    { hp: 1.56, groups: [{ t: "diver", n: 5, gap: 3.00 }, { t: "leaper", n: 6, gap: 2.60, at: 1.0 }, { t: "crawler", n: 24, gap: 0.66, at: 2.4 }] },
-    { hp: 1.66, groups: [{ t: "brute", n: 4, gap: 4.60 }, { t: "diver", n: 5, gap: 3.00, at: 1.4 }, { t: "spitter", n: 7, gap: 2.20, at: 0.8 }, { t: "crawler", n: 26, gap: 0.62, at: 2.6 }] },
-    { hp: 1.78, groups: [{ t: "brute", n: 5, gap: 4.20 }, { t: "diver", n: 6, gap: 2.80, at: 1.0 }, { t: "leaper", n: 8, gap: 2.20, at: 0.6 }, { t: "spitter", n: 8, gap: 2.00, at: 2.0 }, { t: "crawler", n: 28, gap: 0.58, at: 3.0 }] },
-    { hp: 1.90, groups: [{ t: "brute", n: 6, gap: 3.80 }, { t: "diver", n: 7, gap: 2.60, at: 0.8 }, { t: "leaper", n: 9, gap: 2.00, at: 1.4 }, { t: "crawler", n: 30, gap: 0.54, at: 2.4 }, { t: "spitter", n: 8, gap: 1.90, at: 3.2 }] },
-    { hp: 2.05, boss: true, groups: [{ t: "crawler", n: 24, gap: 0.62, at: 1.0 }, { t: "diver", n: 5, gap: 3.00, at: 3.0 }, { t: "spitter", n: 6, gap: 2.30, at: 5.0 }] }
+  /* ---------------- stages ---------------- */
+  /* Seven stages, three waves each. Every stage adds one rule and keeps it;
+     the heart in stage five is the one rule that stays behind. */
+  var STAGE_WAVES = 3;
+  var STAGES = [
+    { id: "field", name: "الميدان", rule: "الأساس", spawn: "edges", walls: [], vision: 0, doors: false, core: false,
+      waves: [
+        { hp: 1.00, groups: [{ t: "crawler", n: 16, gap: 0.92 }] },
+        { hp: 1.06, groups: [{ t: "crawler", n: 20, gap: 0.80 }, { t: "spitter", n: 3, gap: 3.00, at: 2.6 }] },
+        { hp: 1.12, groups: [{ t: "crawler", n: 22, gap: 0.74 }, { t: "leaper", n: 4, gap: 2.80, at: 2.0 }] }
+      ] },
+    { id: "ring", name: "الطوق", rule: "دايرة حواليك", spawn: "ring", walls: [], vision: 0, doors: false, core: false,
+      waves: [
+        { hp: 1.18, groups: [{ t: "crawler", n: 20, gap: 0.78 }] },
+        { hp: 1.24, groups: [{ t: "crawler", n: 22, gap: 0.70 }, { t: "spitter", n: 4, gap: 2.70, at: 2.0 }] },
+        { hp: 1.30, groups: [{ t: "crawler", n: 24, gap: 0.66 }, { t: "diver", n: 3, gap: 3.40, at: 3.0 }] }
+      ] },
+    { id: "walls", name: "العوائق", rule: "أعمدة", spawn: "ring", vision: 0, doors: false, core: false,
+      walls: [
+        { x: 0.20, y: 0.22, w: 0.13, h: 0.11 },
+        { x: 0.67, y: 0.22, w: 0.13, h: 0.11 },
+        { x: 0.20, y: 0.67, w: 0.13, h: 0.11 },
+        { x: 0.67, y: 0.67, w: 0.13, h: 0.11 }
+      ],
+      waves: [
+        { hp: 1.36, groups: [{ t: "crawler", n: 20, gap: 0.74 }, { t: "brute", n: 1, gap: 6.0, at: 2.0 }] },
+        { hp: 1.42, groups: [{ t: "spitter", n: 5, gap: 2.60 }, { t: "crawler", n: 22, gap: 0.70, at: 1.0 }] },
+        { hp: 1.48, groups: [{ t: "brute", n: 2, gap: 5.4 }, { t: "leaper", n: 4, gap: 2.80, at: 1.6 }, { t: "crawler", n: 20, gap: 0.70, at: 3.0 }] }
+      ] },
+    { id: "night", name: "الليل", rule: "ضلمة", spawn: "ring", vision: 268, doors: false, core: false,
+      walls: [
+        { x: 0.20, y: 0.22, w: 0.13, h: 0.11 },
+        { x: 0.67, y: 0.22, w: 0.13, h: 0.11 },
+        { x: 0.20, y: 0.67, w: 0.13, h: 0.11 },
+        { x: 0.67, y: 0.67, w: 0.13, h: 0.11 }
+      ],
+      waves: [
+        { hp: 1.54, groups: [{ t: "leaper", n: 6, gap: 2.60 }, { t: "crawler", n: 20, gap: 0.72, at: 1.2 }] },
+        { hp: 1.60, groups: [{ t: "spitter", n: 6, gap: 2.40 }, { t: "diver", n: 4, gap: 3.20, at: 2.0 }] },
+        { hp: 1.66, groups: [{ t: "brute", n: 2, gap: 5.2 }, { t: "diver", n: 4, gap: 3.00, at: 1.6 }, { t: "crawler", n: 22, gap: 0.68, at: 3.0 }] }
+      ] },
+    { id: "heart", name: "القلب", rule: "حاجة لازم تحميها", spawn: "ring", vision: 268, doors: false, core: true,
+      walls: [
+        { x: 0.20, y: 0.24, w: 0.13, h: 0.12 },
+        { x: 0.67, y: 0.64, w: 0.13, h: 0.12 }
+      ],
+      waves: [
+        { hp: 1.72, groups: [{ t: "crawler", n: 22, gap: 0.70 }, { t: "brute", n: 1, gap: 6.0, at: 2.4 }] },
+        { hp: 1.78, groups: [{ t: "diver", n: 4, gap: 3.20 }, { t: "spitter", n: 5, gap: 2.50, at: 1.0 }, { t: "crawler", n: 20, gap: 0.70, at: 2.6 }] },
+        { hp: 1.84, groups: [{ t: "brute", n: 2, gap: 5.0 }, { t: "leaper", n: 5, gap: 2.60, at: 1.4 }, { t: "crawler", n: 24, gap: 0.66, at: 3.2 }] }
+      ] },
+    { id: "doors", name: "القفلة", rule: "أبواب", spawn: "doors", vision: 268, doors: true, core: false,
+      walls: [
+        { x: 0.20, y: 0.24, w: 0.13, h: 0.12 },
+        { x: 0.67, y: 0.64, w: 0.13, h: 0.12 }
+      ],
+      waves: [
+        { hp: 1.90, groups: [{ t: "crawler", n: 24, gap: 0.70 }, { t: "spitter", n: 5, gap: 2.50, at: 2.0 }] },
+        { hp: 1.96, groups: [{ t: "brute", n: 2, gap: 5.0 }, { t: "diver", n: 5, gap: 3.00, at: 1.2 }, { t: "crawler", n: 20, gap: 0.70, at: 3.0 }] },
+        { hp: 2.02, groups: [{ t: "leaper", n: 6, gap: 2.50 }, { t: "spitter", n: 6, gap: 2.30, at: 1.0 }, { t: "crawler", n: 24, gap: 0.64, at: 2.6 }] }
+      ] },
+    { id: "boss", name: "الزعيم", rule: "مرحلتين", spawn: "doors", vision: 268, doors: true, core: false, lair: true,
+      /* his court, not the corridors: two long benches make a wide middle */
+      walls: [
+        { x: 0.13, y: 0.30, w: 0.11, h: 0.24 },
+        { x: 0.76, y: 0.30, w: 0.11, h: 0.24 },
+        { x: 0.13, y: 0.62, w: 0.11, h: 0.16 },
+        { x: 0.76, y: 0.62, w: 0.11, h: 0.16 }
+      ],
+      waves: [
+        { hp: 2.08, groups: [{ t: "crawler", n: 22, gap: 0.70 }, { t: "brute", n: 2, gap: 5.0, at: 2.0 }] },
+        { hp: 2.14, groups: [{ t: "diver", n: 5, gap: 3.00 }, { t: "leaper", n: 5, gap: 2.50, at: 1.0 }, { t: "spitter", n: 5, gap: 2.40, at: 2.4 }, { t: "crawler", n: 20, gap: 0.70, at: 3.2 }] },
+        { hp: 2.20, boss: true, groups: [{ t: "crawler", n: 18, gap: 0.70, at: 1.0 }, { t: "spitter", n: 4, gap: 2.40, at: 4.0 }] }
+      ] }
   ];
+
+  var WAVES = [];
+  for (var _s = 0; _s < STAGES.length; _s++) {
+    STAGES[_s].idx = _s;
+    for (var _w = 0; _w < STAGES[_s].waves.length; _w++) WAVES.push(STAGES[_s].waves[_w]);
+  }
   MAX_WAVE = WAVES.length;
+
+  function stageIndexFor(waveIndex) {
+    var i = Math.floor(waveIndex / STAGE_WAVES);
+    return Math.max(0, Math.min(STAGES.length - 1, i));
+  }
+  function stageFor(waveIndex) { return STAGES[stageIndexFor(waveIndex)]; }
+
+  /* walls live as fractions of the arena, so the same stage fits any screen */
+  function wallPx(st) {
+    if (st._px) return st._px;
+    var out = [];
+    for (var i = 0; i < st.walls.length; i++) {
+      var wl = st.walls[i];
+      out.push({ x: wl.x * W, y: wl.y * H, w: wl.w * W, h: wl.h * H });
+    }
+    st._px = out;
+    return out;
+  }
+  function wallAt(st, x, y, r) {
+    if (!st || !st.walls.length) return null;
+    var ws = wallPx(st);
+    for (var i = 0; i < ws.length; i++) {
+      var wl = ws[i];
+      if (x + r > wl.x && x - r < wl.x + wl.w && y + r > wl.y && y - r < wl.y + wl.h) return wl;
+    }
+    return null;
+  }
+
+  /* four gates, one per side, each open for part of a shared cycle */
+  var DOORS = [
+    { x: W / 2, y: 10, dx: 0, dy: 1, side: "top" },
+    { x: W - 10, y: H / 2, dx: -1, dy: 0, side: "right" },
+    { x: W / 2, y: H - 10, dx: 0, dy: -1, side: "bottom" },
+    { x: 10, y: H / 2, dx: 1, dy: 0, side: "left" }
+  ];
+  var DOOR_CYCLE = 5.0, DOOR_OPEN = 2.6;
+  function doorOpen(world, i) {
+    var ph = (world.t + i * (DOOR_CYCLE / 4)) % DOOR_CYCLE;
+    return ph < DOOR_OPEN;
+  }
+
+  function setSize(w, h) {
+    if (!w || !h || (w === W && h === H)) return false;
+    W = w; H = h;
+    for (var i = 0; i < STAGES.length; i++) STAGES[i]._px = null;
+    DOORS[0].x = W / 2; DOORS[1].x = W - 10; DOORS[2].x = W / 2; DOORS[3].x = 10;
+    DOORS[1].y = H / 2; DOORS[2].y = H - 10; DOORS[3].y = H / 2;
+    return true;
+  }
+
+  function setStage(world, waveIndex) {
+    world.stage = stageIndexFor(waveIndex);
+    world.arena = stageFor(waveIndex);
+    if (world.arena.core) {
+      if (!world.core) {
+        world.core = { x: W / 2, y: H / 2, r: 34, hp: 320, maxHp: 320, hurt: 0 };
+        /* you stand beside the heart, not on it */
+        world.player.x = W / 2;
+        world.player.y = H / 2 + 104;
+      }
+    } else {
+      world.core = null;
+    }
+    return world.arena;
+  }
 
   /* ---------------- world ---------------- */
   function makeWorld(seed) {
@@ -128,12 +256,14 @@ window.SURV = (function () {
       score: 0, kills: 0, taken: 0,
       combo: 0, comboT: 0, bestCombo: 0,
       boss: null, surged: false, waveLen: 0,
+      stage: 0, arena: null, core: null, loseReason: null,
       nextId: 1,
       upgradeChoices: [],
       upgradeTaken: [],
       hitStop: 0
     };
     w.rnd = RNG(w.seed);
+    setStage(w, 0);
     return w;
   }
 
@@ -150,7 +280,8 @@ window.SURV = (function () {
       var grp = wv.groups[g], at = grp.at || 0;
       /* crawlers arrive in clumps: a wave should look like a swarm, not a queue */
       var clump = grp.clump || (grp.t === "crawler" ? 3 : grp.t === "diver" ? 2 : 1);
-      for (var i = 0; i < grp.n; i++) {
+      var n = Math.max(1, Math.round(grp.n * (W * H) / BASE_AREA));
+      for (var i = 0; i < n; i++) {
         out.push({ at: (at + Math.floor(i / clump) * grp.gap * clump) * pace, type: grp.t, hp: wv.hp });
       }
     }
@@ -169,6 +300,7 @@ window.SURV = (function () {
   function startWave(world) {
     if (world.phase !== "ready" && world.phase !== "upgrade") return false;
     if (world.wave >= WAVES.length) return false;
+    setStage(world, world.wave);
     world.spawnQ = queueFor(world.wave);
     world.waveLen = world.spawnQ.length;
     world.surged = false;
@@ -186,8 +318,26 @@ window.SURV = (function () {
   }
 
   function spawnPoint(world) {
-    /* edge spawn, never on top of the player */
-    var p = world.player, tries = 0, x, y;
+    var p = world.player, arena = world.arena, tries = 0, x, y;
+    /* stage 6-7: they only come through a gate that is open right now */
+    if (arena && arena.doors) {
+      var open = [];
+      for (var gi = 0; gi < DOORS.length; gi++) if (doorOpen(world, gi)) open.push(gi);
+      if (open.length) {
+        var dd = DOORS[open[Math.floor(world.rnd() * open.length)]];
+        return { x: dd.x + dd.dx * 30, y: dd.y + dd.dy * 30 };
+      }
+    }
+    /* stage 2 on: a ring around you, so backing into one corner stops working */
+    if (arena && arena.spawn === "ring") {
+      for (var k = 0; k < 16; k++) {
+        var a = world.rnd() * 6.2832, rad = 218 + world.rnd() * 96;
+        x = p.x + Math.cos(a) * rad; y = p.y + Math.sin(a) * rad;
+        if (x < 36 || x > W - 36 || y < 36 || y > H - 36) continue;
+        if (wallAt(arena, x, y, 22)) continue;
+        return { x: x, y: y };
+      }
+    }
     do {
       var side = Math.floor(world.rnd() * 4);
       if (side === 0) { x = 40 + world.rnd() * (W - 80); y = 40; }
@@ -394,10 +544,17 @@ window.SURV = (function () {
 
     var spd = p.speed * (p.dashT > 0 ? 3.1 : 1);
     if (p.dashT > 0) { mx = p.faceX; my = p.faceY; ml = 1; }
+    var prevX = p.x, prevY = p.y;
     p.x += mx * spd * dt;
     p.y += my * spd * dt;
     p.x = Math.max(p.r + 6, Math.min(W - p.r - 6, p.x));
     p.y = Math.max(p.r + 6, Math.min(H - p.r - 6, p.y));
+    /* a pillar is solid: slide along it instead of stopping dead */
+    if (wallAt(world.arena, p.x, p.y, p.r)) {
+      if (!wallAt(world.arena, prevX, p.y, p.r)) p.x = prevX;
+      else if (!wallAt(world.arena, p.x, prevY, p.r)) p.y = prevY;
+      else { p.x = prevX; p.y = prevY; }
+    }
     if (p.dashT > 0) p.dashT -= dt;
     if (p.dashCd > 0) p.dashCd -= dt;
     if (p.inv > 0) p.inv -= dt;
@@ -431,6 +588,19 @@ window.SURV = (function () {
     while (world.spawnQ.length && world.spawnQ[0].at <= world.waveClock) {
       var item = world.spawnQ.shift();
       if (world.enemies.length < 110) spawnEnemy(world, item.type, item.hp);
+    }
+
+    /* nothing may stall a wave: if the fight goes quiet, they come for you */
+    if (!world.spawnQ.length && world.enemies.length) {
+      if (world.stallKills == null) world.stallKills = world.kills;
+      if (world.kills === world.stallKills) {
+        world.stallT = (world.stallT || 0) + dt;
+        if (world.stallT > 10) world.enraged = true;
+      } else {
+        world.stallKills = world.kills; world.stallT = 0; world.enraged = false;
+      }
+    } else {
+      world.stallT = 0; world.stallKills = null; world.enraged = false;
     }
 
     /* ---- weapons ---- */
@@ -564,10 +734,16 @@ window.SURV = (function () {
         if (e.hp <= 0) { killEnemy(world, e, "burn"); continue; }
       }
 
-      var dx = p.x - e.x, dy = p.y - e.y;
+      var tx = p.x, ty = p.y;
+      if (world.core && world.core.hp > 0) {
+        var dCore = Math.hypot(world.core.x - e.x, world.core.y - e.y);
+        if (dCore < Math.hypot(p.x - e.x, p.y - e.y) * 1.15) { tx = world.core.x; ty = world.core.y; }
+      }
+      var dx = tx - e.x, dy = ty - e.y;
       var dist = Math.hypot(dx, dy) || 1;
       var nx = dx / dist, ny = dy / dist;
-      var sp = e.speed * (e.slow > 0 ? 0.6 : 1);
+      var ex0 = e.x, ey0 = e.y;
+      var sp = e.speed * (e.slow > 0 ? 0.6 : 1) * (world.enraged ? 1.8 : 1);
       if (world.mods.gravity && dist < 150) sp *= 0.62;
 
       if (e.type === "crawler") {
@@ -607,6 +783,16 @@ window.SURV = (function () {
           if (e.st <= 0) { e.state = "walk"; e.st = 1.7 + world.rnd() * 0.8; }
         }
       } else if (e.type === "king") {
+        if (!e.phase2 && e.hp < e.maxHp * 0.5) {
+          e.phase2 = true;
+          e.speed *= 1.12;
+          world.fx.push({ k: "ring", x: e.x, y: e.y, r: 170, color: "#FF2D55", life: 0.8, max: 0.8 });
+          for (var pk = 0; pk < 4; pk++) {
+            var pa = world.rnd() * 6.2832;
+            var pe = spawnEnemy(world, "diver", 1.05, { x: e.x + Math.cos(pa) * 84, y: e.y + Math.sin(pa) * 84 });
+            pe.born = 0;
+          }
+        }
         var rage = e.hp < e.maxHp * 0.5 ? 1.3 : 1;
         e.st -= dt;
         if (e.state === "walk") {
@@ -661,11 +847,52 @@ window.SURV = (function () {
         }
       }
 
+      if (!world.enraged && world.arena && world.arena.walls.length && wallAt(world.arena, e.x, e.y, e.r)) {
+        if (!wallAt(world.arena, ex0, e.y, e.r)) e.x = ex0;
+        else if (!wallAt(world.arena, e.x, ey0, e.r)) e.y = ey0;
+        else { e.x = ex0; e.y = ey0; }
+      }
+
       e.x = Math.max(e.r, Math.min(W - e.r, e.x));
       e.y = Math.max(e.r, Math.min(H - e.r, e.y));
 
+      /* separation can shove one inside a pillar: push it back out, or the wave never clears */
+      if (world.arena && world.arena.walls.length) {
+        var hit = wallAt(world.arena, e.x, e.y, e.r);
+        if (hit) {
+          var qx = Math.min(Math.max(e.x, hit.x), hit.x + hit.w);
+          var qy = Math.min(Math.max(e.y, hit.y), hit.y + hit.h);
+          var qdx = e.x - qx, qdy = e.y - qy, qd = Math.hypot(qdx, qdy);
+          if (qd < 0.001) {
+            var dl = e.x - hit.x, dr = hit.x + hit.w - e.x, dt2 = e.y - hit.y, db = hit.y + hit.h - e.y;
+            var mn = Math.min(dl, dr, dt2, db);
+            if (mn === dl) e.x = hit.x - e.r - 1;
+            else if (mn === dr) e.x = hit.x + hit.w + e.r + 1;
+            else if (mn === dt2) e.y = hit.y - e.r - 1;
+            else e.y = hit.y + hit.h + e.r + 1;
+          } else {
+            e.x = qx + qdx / qd * (e.r + 1);
+            e.y = qy + qdy / qd * (e.r + 1);
+          }
+        }
+      }
+
+      /* the heart bleeds while something is standing on it */
+      if (world.core && world.core.hp > 0) {
+        if (Math.hypot(e.x - world.core.x, e.y - world.core.y) < e.r + world.core.r) {
+          world.core.hp -= e.dmg * dt * 0.8;
+          world.core.hurt = 0.12;
+          if (world.core.hp <= 0) {
+            world.core.hp = 0;
+            world.phase = "over";
+            world.loseReason = "core";
+            world.fx.push({ k: "ring", x: world.core.x, y: world.core.y, r: 220, color: "#35E0B0", life: 0.9, max: 0.9 });
+          }
+        }
+      }
+
       /* contact damage */
-      if (dist < e.r + p.r - 2) hurtPlayer(world, e.dmg);
+      if (Math.hypot(p.x - e.x, p.y - e.y) < e.r + p.r - 2) hurtPlayer(world, e.dmg);
     }
   }
 
@@ -676,6 +903,10 @@ window.SURV = (function () {
       b.life -= dt;
       b.x += b.vx * dt; b.y += b.vy * dt;
       if (b.life <= 0 || b.x < -20 || b.x > W + 20 || b.y < -20 || b.y > H + 20) { b.dead = true; continue; }
+      if (world.arena && world.arena.walls.length && wallAt(world.arena, b.x, b.y, b.r)) {
+        world.fx.push({ k: "spark", x: b.x, y: b.y, color: WEAPON.bolt.color });
+        b.dead = true; continue;
+      }
       for (var j = 0; j < world.enemies.length; j++) {
         var e = world.enemies[j];
         if (e.dead || e === b.hit) continue;
@@ -730,8 +961,10 @@ window.SURV = (function () {
   }
 
   return {
-    W: W, H: H, MAX_WAVE: MAX_WAVE,
+    get W() { return W; }, get H() { return H; }, MAX_WAVE: MAX_WAVE,
     ENEMY: ENEMY, WEAPON: WEAPON, UPGRADES: UPGRADES, WAVES: WAVES,
+    STAGES: STAGES, STAGE_WAVES: STAGE_WAVES, stageFor: stageFor, stageIndexFor: stageIndexFor,
+    DOORS: DOORS, doorOpen: doorOpen, wallPx: wallPx, wallAt: wallAt, setStage: setStage, setSize: setSize,
     BOLT: BOLT, PULSE: PULSE, ORBS: ORBS, BEAM: BEAM,
     makeWorld: makeWorld, startWave: startWave, step: step,
     queueFor: queueFor, waveCounts: waveCounts, rollUpgrades: rollUpgrades,

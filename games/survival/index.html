@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>صمود — آخر واحد واقف | TANTAWE</title>
-<meta name="description" content="صمود — لعبة بقاء في ساحة: ١٤ موجة وخمس أنواع وحوش، أربع أسلحة بتختلف في الإحساس، وترقية بين كل موجة بتغيّر طريقة لعبك. اسحب بإصبع واحد والعبه على الموبايل.">
+<meta name="description" content="صمود — لعبة بقاء في ساحة: ٧ مراحل و٢١ موجة، كل مرحلة بقاعدة جديدة، وخمس أنواع وحوش، أربع أسلحة بتختلف في الإحساس، وترقية بين كل موجة بتغيّر طريقة لعبك. اسحب بإصبع واحد والعبه على الموبايل.">
 <meta name="author" content="TANTAWE">
 <link rel="canonical" href="https://tantawe.pages.dev/games/survival/">
 <meta name="theme-color" content="#070D19">
@@ -13,7 +13,7 @@
 <meta property="og:site_name" content="TANTAWE">
 <meta property="og:locale" content="ar_EG">
 <meta property="og:title" content="صمود — آخر واحد واقف">
-<meta property="og:description" content="١٤ موجة، خمس أنواع وحوش، أربع أسلحة، وترقية بين كل موجة بتغيّر طريقة لعبك.">
+<meta property="og:description" content="٧ مراحل و٢١ موجة، كل مرحلة بقاعدة جديدة، خمس أنواع وحوش، وأربع أسلحة.">
 <meta property="og:url" content="https://tantawe.pages.dev/games/survival/">
 <meta property="og:image" content="https://tantawe.pages.dev/og/survival.jpg?v=33c46844">
 <meta property="og:image:type" content="image/jpeg">
@@ -21,7 +21,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="صمود — آخر واحد واقف">
-<meta name="twitter:description" content="١٤ موجة، خمس أنواع وحوش، أربع أسلحة. اسحب بإصبع واحد.">
+<meta name="twitter:description" content="٧ مراحل و٢١ موجة، كل مرحلة بقاعدة جديدة. اسحب بإصبع واحد.">
 <meta name="twitter:image" content="https://tantawe.pages.dev/og/survival.jpg?v=33c46844">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -32,7 +32,7 @@
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="../../fonts.css">
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 <div class="app" id="app">
@@ -78,6 +78,11 @@
         <span class="hud-v"><b id="scoreVal">٠</b></span>
         <span class="hud-sub">أحسن <b id="bestVal">٠</b></span>
       </div>
+      <div class="hud-cell hud-cell--stage" id="stageCell">
+        <span class="hud-k">المرحلة</span>
+        <span class="hud-v"><b id="stageVal">١ · الميدان</b></span>
+        <span class="hud-sub">قاعدة المرحلة: <b id="stageRule">الأساس</b></span>
+      </div>
     </div>
 
     <div class="arena-wrap" id="arenaWrap">
@@ -91,6 +96,7 @@
         </span>
         <span class="dash-k">دش</span>
       </button>
+      <span class="dock-k" id="dockK">الأسلحة</span>
       <div class="chips" id="chips" aria-hidden="true"></div>
     </div>
 
@@ -105,8 +111,8 @@
 </div>
 
 <script src="brand.js?v=1"></script>
-<script src="core.js?v=2"></script>
-<script src="game.js?v=2"></script>
+<script src="core.js?v=3"></script>
+<script src="game.js?v=3"></script>
 <script src="/account-config.js?v=c783a273"></script>
 <script src="/account.js?v=885d9eef" defer></script>
 <!-- Cloudflare Web Analytics --><script>window.addEventListener('load',function(){var s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "f78a8e7176c4497d8364e80ecf978dc9"}');document.head.appendChild(s);});</script><!-- End Cloudflare Web Analytics -->

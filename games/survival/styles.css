@@ -375,24 +375,32 @@ body.is-muted #soundBtn { color: var(--muted); }
 }
 
 /* ---------------- شاشة عريضة: الهيد والأزرار على الجنب والساحة تاخد الباقي ---------------- */
+.hud-cell--stage { display: none; }
+.dock-k { display: none; }
 @media (min-width: 1000px) {
-  .app { max-width: 1400px; padding-inline: 22px; }
+  .app { max-width: 1148px; margin-inline: auto; padding-inline: 22px; }
   .screen {
     display: grid;
-    grid-template-columns: 300px minmax(0, 1fr) 300px;
+    grid-template-columns: 380px minmax(0, 1fr);
     grid-template-rows: 1fr auto;
-    gap: 12px 20px;
+    gap: 14px 22px;
+    justify-content: center;
+    height: calc(100vh - 116px);
+    min-height: 620px;
   }
-  .arena-wrap { grid-column: 2; grid-row: 1 / -1; }
-  .hud { grid-column: 1; grid-row: 1 / -1; align-self: start; grid-template-columns: 1fr; gap: 10px; }
-  .hud-cell { align-items: flex-start; padding: 12px 16px 14px; }
+  .arena-wrap { grid-column: 2; grid-row: 1 / -1; align-self: stretch; min-height: 0; max-height: calc(100vh - 124px); }
+  .hud { grid-column: 1; grid-row: 1; grid-template-columns: 1fr; grid-auto-rows: 1fr; gap: 10px; align-self: stretch; align-content: stretch; }
+  .hud-cell { align-items: stretch; justify-content: center; min-height: 88px; padding: 12px 16px 14px; }
+  .hud-cell--stage { display: flex; min-height: 104px; }
   .hud-k { font-size: 11px; }
-  .hud-v { font-size: 30px; }
+  .hud-v { font-size: 28px; }
   .hud-v i { font-size: 13px; }
   .hud-sub { font-size: 11px; }
-  .dock { grid-column: 3; grid-row: 1; align-self: end; flex-direction: column; align-items: center; gap: 12px; }
-  .dash-btn { width: 112px; height: 112px; }
+  .dock { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 14px; align-self: end; }
+  .dock-k { display: block; font-size: 11px; color: var(--ink-2, #8FA3B8); text-align: center; }
+  .dash-btn { width: 112px; height: 112px; align-self: center; }
   .dash-k { font-size: 12px; }
-  .chips { justify-content: center; }
-  .dock-hint { grid-column: 3; grid-row: 2; align-self: end; text-align: center; margin: 0; }
+  .chips { flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 6px; }
+  .chip { justify-content: center; }
+  .dock-hint { display: none; }
 }
