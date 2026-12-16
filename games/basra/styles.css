@@ -175,7 +175,7 @@ body{
 .mode-btn--chal { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 6px;
   border: 1px solid rgba(255,196,120,.45); background: rgba(255,196,120,.12); color: #FFD9A8; }
 .mode-btn--chal:active { background: rgba(255,196,120,.22); }
-.chal-caret { font-style: normal; font-size: 15px; line-height: 1; opacity: .8; }
+.chal-caret { font-style: normal; font-size: 15px; line-height: 1; opacity: .8; direction: ltr; unicode-bidi: isolate; }
 .sv { display: inline-flex; align-items: center; gap: 16px; font-size: 16px; }
 .sv-me { color: var(--mint); font-style: normal; }
 .sv-opp { color: var(--rose); font-style: normal; }
