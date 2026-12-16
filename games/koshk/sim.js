@@ -573,7 +573,7 @@
   }
 
   root.KOSHK_SIM = {
-    P: P, SKUS: SKUS, TIERS: TIERS, UPGRADES: UPGRADES, HOODS: HOODS, EVENTS: EVENTS,
+    P: P, SKUS: SKUS, TIERS: TIERS, UPGRADES: UPGRADES, HOODS: HOODS, EVENTS: EVENTS, GRADE: GRADE,
     newCareer: newCareer, caps: caps, order: order, orderTotal: orderTotal, unitCost: unitCost,
     wholesalePrice: wholesalePrice, setPrice: setPrice, buyUpgrade: buyUpgrade, dropFromShelf: dropFromShelf,
     playDay: playDay, eventFor: eventFor, competitorPrice: competitorPrice, buyChance: buyChance,

@@ -171,7 +171,36 @@
     setRun(runDays);
     $("btnBorrow").hidden = !S.canBorrow(st);
     paintIdle();
+    renderGoal();
     renderLog();
+  }
+
+  /* the goal: where you are, what is left, and what it opens */
+  function renderGoal(cashPiasters, repNow) {
+    var g = S.grade(st);
+    var pounds = cashPiasters == null ? g.cash : Math.round(cashPiasters / S.P);
+    var rep = Math.round(repNow == null ? g.rep : repNow);
+    var score = st.bankrupt ? 0 : Math.max(0, Math.round(pounds + rep * 100));
+    var t = S.GRADE[st.tier] || S.GRADE[1];
+    var last = st.tier >= 3;
+    var goalScore = last ? t.a : t.b;
+    var goalLetter = last ? "أ" : "ب";
+    var nextName = last ? "" : S.TIERS[st.tier].ar;
+    var left = Math.max(0, goalScore - score);
+    var pct = Math.min(100, Math.round(score / goalScore * 100));
+    var daysLeft = Math.max(0, 360 - st.day);
+    var reached = left <= 0;
+    var head = last ? "الهدف: تقييم أ" : "الهدف: افتح " + nextName;
+    var line = reached
+      ? "وصلت لدرجة " + goalLetter + " — خلّيها لآخر السنة"
+      : "نقطتك " + num(score) + " من " + num(goalScore) + " · فاضل " + num(left);
+    var why = "الدرجة = الكاش + السمعة × 100. عندك " + num(pounds) + " ج وسمعة " + num(Math.round(rep));
+    var after = (!last && st.tier === 1) ? "بعدها: سوبر ماركت" : (last ? "أعلى درجة في اللعبة" : "");
+    $("goal").innerHTML =
+      '<div class="goal-top"><b>' + head + "</b><span>" + (reached ? "الشرط خلص" : "فاضل " + num(daysLeft) + " يوم") + "</span></div>" +
+      '<div class="goal-bar' + (reached ? " on" : "") + '"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="goal-line">' + line + "</div>" +
+      '<div class="goal-why">' + why + (after ? " · " + after : "") + "</div>";
   }
 
   /* the counters show the last day until a new one starts, so day one is not a wall of zeros */
@@ -201,6 +230,7 @@
     ].join("");
     $("hudCash").textContent = egp(cash);
     $("repBar").style.width = Math.max(4, rep) + "%";
+    renderGoal(cash, rep);
   }
 
   function dayRow(r) {
