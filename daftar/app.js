@@ -436,6 +436,9 @@
     if (!S.awaiting && !isCsvAsk && (/(^|\s)(صدر|صدروا|تصدير|اصدر)(\s|$)/.test(nt) ||
         /(احفظ نسخه|نزل نسخه|نسخه احتياطيه|باك اب|نسخه من الكتب|خد نسخه)/.test(nt))) { exportBooks(); return; }
     if (!S.awaiting && /(استورد|استيراد|ارفع نسخه|حمل نسخه|افتح نسخه|رجّع نسخه|رجع نسخه)/.test(nt)) { pickImport(); return; }
+    if (!S.awaiting && (/(المخزون)\s+(المستمر|الدوري|الدائم)/.test(nt) || /(شغل|شغّل|خلي|خلى|رجّع|رجع)\s+(المخزون)\s+(مستمر|دوري|دائم)/.test(nt))) {
+      switchStockMode(nt); return;
+    }
     if (!S.awaiting && (isCsvAsk || /(صدر|تصدير)\s+(كل|الحسابات|اليوميه|ميزان)/.test(nt))) {
       var w = 'all';
       if (!/كل/.test(nt)) {
@@ -939,6 +942,23 @@
       before = S.entries.slice();
     }
     var REV = { stock: 1, return: 1, closing: 1, opening: 1, discount: 1, adjust: 1 };
+    // المخزون المستمر: المشتريات على المخزون، والبيعة بتطلّع تكلفة مبيعات
+    if (stockMode() === 'perpetual' && (p.kind === 'purchase' || p.kind === 'purchReturn')) {
+      p.lines.forEach(function (l) {
+        if (l.role === 'purchases') l.role = 'inventory';
+        if (l.role === 'purch_return') l.role = 'inventory';
+      });
+    }
+    if (stockMode() === 'perpetual' && (p.kind === 'sale' || p.kind === 'salesReturn')) {
+      var q0 = qtyOf(p.text || '');
+      if (q0) {
+        var cogs0 = itemCostFor(q0.name, q0.qty);
+        if (cogs0 > 0) {
+          p.lines.push({ role: 'cogs', party: null, debit: cogs0, credit: 0 });
+          p.lines.push({ role: 'inventory', party: null, debit: 0, credit: cogs0 });
+        }
+      }
+    }
     var check = D.validateEntry(p.lines, { reversing: !!REV[p.kind] });
     if (!check.ok) {
       push({ who: 'app', text: 'خليني أظبط القيد ده الأول، محتاج أعرف أكتر.' });
@@ -2241,12 +2261,38 @@
     return { title: 'المخزون', period: 'لحد النهارده',
       cols: ['الصنف', 'الكمية', 'متوسط التكلفة', 'القيمة'], rows: rows,
       totals: ['قيمة المخزون', D.money(total)],
-      note: neg.length ? ('في ' + neg.length + ' صنف كميته سالبة، راجع الجرد.') : '' };
+      note: 'الوضع: ' + stockModeText() + '. ' + (neg.length ? ('في ' + neg.length + ' صنف كميته سالبة، راجع الجرد.') : '') };
   }
 
 
 
 
+
+
+  /* ---------- وضع المخزون: جرد دوري (افتراضي) أو مستمر ---------- */
+  function stockMode() {
+    try { return localStorage.getItem('daftar.stockmode') === 'perpetual' ? 'perpetual' : 'periodic'; } catch (e) { return 'periodic'; }
+  }
+  function setStockMode(m) {
+    try { localStorage.setItem('daftar.stockmode', m === 'perpetual' ? 'perpetual' : 'periodic'); } catch (e) {}
+  }
+  function stockModeText() { return stockMode() === 'perpetual' ? 'مستمر' : 'جرد دوري'; }
+
+  function switchStockMode(nt) {
+    var want = /(مستمر|دائم)/.test(nt) ? 'perpetual' : 'periodic';
+    setStockMode(want);
+    push({ who: 'app', text: 'وضع المخزون بقى: ' + (want === 'perpetual' ? 'مستمر' : 'جرد دوري') + '.',
+      sub: want === 'perpetual'
+        ? 'المشتريات بتروح على المخزون، وكل بيعة بتطلّع تكلفة مبيعات بمتوسط التكلفة، فالربح لحظي.'
+        : 'المشتريات بتروح مصروف، والربح بيبقى مضبوط بعد الجرد.' });
+  }
+
+  function itemCostFor(name, qty) {
+    var it = findItem(name);
+    if (!it || !(it.qty > 0)) return 0;
+    var avg = D.round2(it.cost / it.qty);
+    return D.round2(avg * qty);
+  }
 
   /* ---------- تصدير CSV لأي برنامج محاسبة تاني ---------- */
   function csvCell(v) {
@@ -2883,5 +2929,5 @@
   }
 
   document.addEventListener('DOMContentLoaded', init);
-  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled, askClose: askClose, reopenYear: reopenYear, askDepreciation: askDepreciation, runDepreciation: runDepreciation, assetsCard: assetsCard, itemsCard: itemsCard, markAsAsset: markAsAsset, auditCard: auditCard, parsePrepaid: parsePrepaid, runAmortization: runAmortization, prepaidCard: prepaidCard, cashFlow: cashFlow, exportCsv: exportCsv, csvChart: csvChart, csvJournal: csvJournal, csvTrial: csvTrial, parseManualEntry: parseManualEntry, trackStock: trackStock, answerAssetLife: answerAssetLife, askInvoice: askInvoice, exportPayload: exportPayload, readImport: readImport, exportBooks: exportBooks, periodOf: periodOf, buildReport: buildReport };
+  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled, askClose: askClose, reopenYear: reopenYear, askDepreciation: askDepreciation, runDepreciation: runDepreciation, assetsCard: assetsCard, itemsCard: itemsCard, markAsAsset: markAsAsset, auditCard: auditCard, parsePrepaid: parsePrepaid, runAmortization: runAmortization, prepaidCard: prepaidCard, cashFlow: cashFlow, exportCsv: exportCsv, stockMode: stockMode, setStockMode: setStockMode, csvChart: csvChart, csvJournal: csvJournal, csvTrial: csvTrial, parseManualEntry: parseManualEntry, trackStock: trackStock, answerAssetLife: answerAssetLife, askInvoice: askInvoice, exportPayload: exportPayload, readImport: readImport, exportBooks: exportBooks, periodOf: periodOf, buildReport: buildReport };
 })();
