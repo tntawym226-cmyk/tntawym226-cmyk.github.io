@@ -197,7 +197,8 @@
       sheet("كشك",
         '<div class="slip-line"><span>1</span><b style="font-weight:400">اشتري من السوق</b></div>' +
         '<div class="slip-line"><span>2</span><b style="font-weight:400">حدّد سعرك</b></div>' +
-        '<div class="slip-line"><span>3</span><b style="font-weight:400">افتح الكشك</b></div>',
+        '<div class="slip-line"><span>3</span><b style="font-weight:400">افتح الكشك</b></div>' +
+        '<p class="guide-rule">تكسب لو خلّصت السنة بدرجة ب أو أعلى — وقتها بتفتح البقالة.</p>',
         [{ label: "يلا", kind: "btn-primary", on: closeSheet }]);
     }
   }
@@ -279,12 +280,14 @@
     var line = reached
       ? "وصلت لدرجة " + goalLetter + " — خلّيها لآخر السنة"
       : "نقطتك " + num(score) + " من " + num(goalScore) + " · فاضل " + num(left);
-    var why = "الدرجة = الكاش + السمعة × 100. عندك " + num(pounds) + " ج وسمعة " + num(Math.round(rep));
+    var why = "الكاش " + num(pounds) + " + السمعة " + num(Math.round(rep)) + "×100";
+    var rule = "تكسب لو خلّصت السنة بدرجة " + goalLetter + " أو أعلى";
     var after = (!last && st.tier === 1) ? "بعدها: سوبر ماركت" : (last ? "أعلى درجة في اللعبة" : "");
     $("goal").innerHTML =
       '<div class="goal-top"><b>' + head + "</b><span>" + (reached ? "الشرط خلص" : "فاضل " + num(daysLeft) + " يوم") + "</span></div>" +
       '<div class="goal-bar' + (reached ? " on" : "") + '"><i style="width:' + pct + '%"></i></div>' +
       '<div class="goal-line">' + line + "</div>" +
+      '<div class="goal-rule">' + rule + "</div>" +
       '<div class="goal-why">' + why + (after ? " · " + after : "") + "</div>";
   }
 
@@ -752,16 +755,26 @@
     var el = $("endGrade");
     el.textContent = closed ? "ف" : g.letter;
     el.className = "end-grade " + (closed ? "f" : (g.letter === "أ" || g.letter === "ب" ? "a" : ""));
-    $("endTitle").textContent = closed ? "قفل المحل" : "خلصت السنة";
+    var gt = S.GRADE[st.tier] || S.GRADE[1];
+    var needScore = st.tier >= 3 ? gt.a : gt.b;
+    var needLetter = st.tier >= 3 ? "أ" : "ب";
+    var nextName = st.tier >= 3 ? "" : S.TIERS[st.tier].ar;
+    var short = Math.max(0, needScore - g.score);
+    var won = !closed && short <= 0;
+    $("endTitle").textContent = closed ? "خسرت" : (won ? "كسبت" : "خلصت السنة ومفتحتش");
+    $("endTitle").className = "end-title " + (closed ? "lose" : (won ? "win" : "flat"));
     $("endWord").textContent = closed
-      ? "قفلت والدرج فيه " + owed(st.cash)
-      : (unlocked ? "فتحت " + S.TIERS[S.tierOf(st).id].ar : "لسه " + S.tierOf(st).ar);
+      ? "الكاش خلص يوم " + num(Math.min(st.day + 1, 360)) + " وقفلت المحل"
+      : (won
+        ? (nextName ? "قفلت السنة بدرجة " + g.letter + " وفتحت " + nextName : "قفلت السنة بدرجة " + g.letter + " — أعلى درجة في اللعبة")
+        : "درجتك " + g.letter + " — عشان تفتح " + nextName + " كنت محتاج " + needLetter + " على الأقل");
     var rows = [
       ["الكاش في الآخر", owed(st.cash)],
       ["السمعة", num(Math.round(st.rep))],
       ["أيام شغلت", num(st.day) + " من 360"],
-      ["التقييم", num(g.score) + " نقطة"]
+      ["التقييم", won ? num(g.score) + " نقطة" : num(g.score) + " من " + num(needScore)]
     ];
+    if (!won) rows.push(["اللي كان فاضل", num(short) + " نقطة"]);
     $("endRows").innerHTML = rows.map(function (r) {
       return '<div class="end-row"><span>' + r[0] + "</span><b>" + r[1] + "</b></div>";
     }).join("");
@@ -840,7 +853,8 @@
       sheet("طريقة اللعب",
         '<div class="slip-line"><span>1</span><b style="font-weight:400">اشتري من السوق</b></div>' +
         '<div class="slip-line"><span>2</span><b style="font-weight:400">حدّد سعرك</b></div>' +
-        '<div class="slip-line"><span>3</span><b style="font-weight:400">افتح الكشك</b></div>',
+        '<div class="slip-line"><span>3</span><b style="font-weight:400">افتح الكشك</b></div>' +
+        '<p class="guide-rule">تكسب لو خلّصت السنة بدرجة ب أو أعلى — وقتها بتفتح البقالة.</p>',
         [{ label: "تمام", kind: "btn-primary", on: closeSheet }]);
     };
     $("soundBtn").onclick = function () { setSound(!soundOn); };
