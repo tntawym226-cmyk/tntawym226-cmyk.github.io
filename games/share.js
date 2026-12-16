@@ -41,7 +41,7 @@
     var btn = document.createElement("button");
     btn.type = "button"; btn.className = "bar-btn"; btn.setAttribute("aria-label", "شارك اللعبة");
     btn.title = "شارك اللعبة";
-    btn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8 15.7 6.4"/><path d="m8.3 13.2 7.4 4.4"/></svg>';
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.4" r="2.9"/><circle cx="6" cy="12" r="2.9"/><circle cx="18" cy="18.6" r="2.9"/><path d="M8.6 10.6 15.4 6.9"/><path d="m8.6 13.4 6.8 3.7"/></svg>';
     btn.addEventListener("click", function () { copy(url); });
     if (tools) { tools.appendChild(btn); return; }
     var top = document.querySelector("header .top, header");
