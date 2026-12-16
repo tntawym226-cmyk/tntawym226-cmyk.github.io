@@ -2,7 +2,7 @@
    Bump CACHE_VERSION (and the ?v= in index.html) when you ship changes. */
 var CACHE_VERSION = "mahafza-v4";
 var ASSETS = [
-  "./", "./index.html", "./brand.js", "./data.js", "./sim.js", "./missions.js",
+  "./", "./index.html", "./brand.js", "./data.js", "./sim.js", "./missions.js", "./weekly.js",
   "./game.js", "./styles.css", "./manifest.webmanifest", "./logo.svg",
   "./icon-192.png", "./icon-512.png", "../../fonts.css"
 ];

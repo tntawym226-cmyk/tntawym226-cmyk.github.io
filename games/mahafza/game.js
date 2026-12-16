@@ -7,6 +7,7 @@
   var DATA = window.MAHAFZA_DATA;
   var MISSIONS = window.MAHAFZA_MISSIONS;
   var BRAND = window.MAHAFZA;
+  var WEEKLY = window.MAHAFZA_WEEKLY;
 
   SIM.configure(DATA.buildings);
   var DEF = SIM.defs();
@@ -95,7 +96,7 @@
 
   /* --------------------------------------------------------------- save */
   var KEY = 'mahafza-v1';
-  var save = { stars: {}, best: {}, sound: true, lang: 'ar' };
+  var save = { stars: {}, best: {}, sound: true, lang: 'ar', week: null, bestWeek: 0 };
   try {
     var raw = localStorage.getItem(KEY);
     if (raw) {
@@ -105,6 +106,8 @@
         save.best = o.best || {};
         save.sound = o.sound !== false;
         save.lang = o.lang === 'en' ? 'en' : 'ar';
+        save.week = o.week || null;
+        save.bestWeek = o.bestWeek || 0;
       }
     }
   } catch (e) {}
@@ -192,6 +195,53 @@
     hintEl.classList.add('show');
   }
 
+  /* ------------------------------------------------------------- weekly */
+  /* Three tasks a week, counted from what the player actually does. The week
+     rolls itself: a new ISO week starts a fresh board and keeps the best one. */
+  var week = null;
+  function rollWeek() {
+    var id = WEEKLY.weekId(new Date());
+    if (!save.week || save.week.id !== id) {
+      save.week = { id: id, counts: {}, done: 0 };
+      persist();
+    }
+    week = save.week;
+  }
+  function weekTasks() { return WEEKLY.draw(week.id); }
+  function weekBump(kind, value) {
+    if (!week) return;
+    var before = week.done;
+    WEEKLY.bump(week.counts, kind, value);
+    week.done = weekTasks().filter(function (t) {
+      return WEEKLY.progress(t, week.counts).done;
+    }).length;
+    if (week.done > before) {
+      sfx('win');
+      toast((L === 'ar' ? 'مهمة الأسبوع خلصت — ' : 'Weekly task done — ') + fmt(week.done) + '/' + fmt(3));
+      if (week.done > save.bestWeek) save.bestWeek = week.done;
+    }
+    persist();
+    if (!gameScreen.hidden) { /* nothing on the game screen shows it */ }
+  }
+  function renderWeek() {
+    var card = $('weekCard');
+    if (!card) return;
+    if (!week) rollWeek();
+    var tasks = weekTasks();
+    var rows = tasks.map(function (t) {
+      var p = WEEKLY.progress(t, week.counts);
+      return '<div class="week-row' + (p.done ? ' done' : '') + '">'
+        + '<span class="week-lab">' + bi(t) + '</span>'
+        + '<span class="week-n">' + fmt(Math.min(p.have, p.target)) + ' / ' + fmt(p.target) + '</span>'
+        + '<span class="week-bar"><i style="width:' + Math.round(p.pct * 100) + '%"></i></span>'
+        + '</div>';
+    }).join('');
+    card.innerHTML = '<div class="week-head"><span class="week-title">'
+      + (L === 'ar' ? 'مهام الأسبوع' : 'This week') + '</span>'
+      + '<span class="week-best">' + (L === 'ar' ? 'أحسن أسبوع ' : 'Best week ') + fmt(save.bestWeek) + '/' + fmt(3) + '</span></div>'
+      + rows;
+  }
+
   /* --------------------------------------------------------------- map */
   function starsFor(m, months) {
     if (months <= m.par) return 3;
@@ -248,6 +298,8 @@
       box.appendChild(grid);
       chaptersEl.appendChild(box);
     });
+
+    renderWeek();
 
     var tipsBox = document.querySelector('[data-tips]');
     if (tipsBox) {
@@ -773,7 +825,13 @@
       }
       anim[i] = performance.now();
       sfx(tool === 'road' ? 'road' : 'build');
+      if (tool !== 'road') {
+        weekBump('built', 1);
+        if ((DEF[tool].houses || 0) > 0) weekBump('houses', 1);
+      }
       hint('');
+      /* placed fine, but out of the road's reach: say so without refusing */
+      if (tool !== 'road' && !SIM.compute(st).reach[i]) hint(t('notReach'), true);
       renderAll();
       return;
     }
@@ -807,6 +865,12 @@
     sel = -1;
     hint('');
     sfx('month');
+    weekBump('months', 1);
+    weekBump('pop', res.rec.pop);
+    weekBump('happy', res.rec.happiness);
+    weekBump('health', res.rec.health);
+    weekBump('school', res.rec.school);
+    weekBump('jobs', res.rec.jobs);
     if (res.rec.net !== 0) floatNumber((res.rec.net > 0 ? '+' : '') + fmt(res.rec.net), res.rec.net < 0);
     renderAll();
     if (res.events && res.events.length) {
@@ -837,6 +901,7 @@
       save.stars[mission.id] = Math.max(prev, stars);
       var pb = save.best[mission.id];
       if (!pb || st.wonAt < pb) save.best[mission.id] = st.wonAt;
+      weekBump('levels', 1);
       persist();
       sfx('win');
     } else {
@@ -1009,6 +1074,7 @@
     $('soundBtn').setAttribute('aria-pressed', save.sound ? 'true' : 'false');
     $('brandLogo').innerHTML = BRAND.logo;
     $('mapLogo').innerHTML = BRAND.logo;
+    rollWeek();
     applyLang();
     renderMap();
     /* deep link: #m07 opens level 7 (used by the tests and for sharing a level) */

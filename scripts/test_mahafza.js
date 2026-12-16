@@ -20,6 +20,7 @@ const ROOT = path.dirname(__dirname);
 const SIM = require(path.join(ROOT, 'games/mahafza/sim.js'));
 const DATA = require(path.join(ROOT, 'games/mahafza/data.js'));
 const MISSIONS = require(path.join(ROOT, 'games/mahafza/missions.js'));
+const WEEKLY = require(path.join(ROOT, 'games/mahafza/weekly.js'));
 
 SIM.configure(DATA.buildings);
 
@@ -169,6 +170,35 @@ console.log('\n7. a long random game never breaks the engine');
     }
   });
   ok('random play stays finite and legal', bad === 0, bad + ' bad states');
+})();
+
+/* ---------------------------------------------------------- 8 weekly board */
+console.log('\n8. the weekly board');
+(function () {
+  const ids = [];
+  for (let y = 2026; y <= 2027; y++) for (let w = 1; w <= 52; w++) ids.push(y + '-W' + (w < 10 ? '0' + w : w));
+  let bad = 0, kindsOk = 0;
+  ids.forEach(id => {
+    const a = WEEKLY.draw(id), b = WEEKLY.draw(id);
+    if (JSON.stringify(a) !== JSON.stringify(b)) bad++;                 // same week, same tasks
+    if (a.length !== 3) bad++;
+    const kinds = new Set(a.map(t => t.kind));
+    if (kinds.size === 3) kindsOk++;                                    // three different things to do
+    a.forEach(t => { if (!(t.target > 0) || !t.ar || !t.en) bad++; });
+  });
+  ok('a week always draws three different tasks', kindsOk === ids.length, kindsOk + '/' + ids.length);
+  ok('the draw is stable and well formed', bad === 0, bad + ' bad draws');
+
+  const counts = {};
+  WEEKLY.bump(counts, 'built', 5);
+  WEEKLY.bump(counts, 'pop', 120);
+  WEEKLY.bump(counts, 'pop', 90);            // a best, not a sum
+  WEEKLY.bump(counts, 'months', 3);
+  ok('counts add up, bests take the max', counts.built === 5 && counts.pop === 120 && counts.months === 3,
+     JSON.stringify(counts));
+  const pr = WEEKLY.progress({ kind: 'pop', target: 150 }, counts);
+  ok('progress is a share of the target', pr.have === 120 && pr.pct > 0.79 && pr.pct < 0.81 && !pr.done);
+  ok('a finished task reads done', WEEKLY.progress({ kind: 'built', target: 5 }, counts).done === true);
 })();
 
 /* ------------------------------------------------------------------ report */
