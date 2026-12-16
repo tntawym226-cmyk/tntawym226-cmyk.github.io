@@ -20,7 +20,9 @@
     survival: { c: "#ovCard", k: "ov-end" },
     candy: { c: "#overlay .ov-card", a: /المستوى اللي بعده|حاول تاني/ },
     puzzle: { c: "#overlay .ov-card", a: /المرحلة الجاية|جرّبها تاني/ },
-    makalee: { c: "#overlay .ov-card", a: /الأحجار خلصت|من الأول/ }
+    makalee: { c: "#overlay .ov-card", a: /الأحجار خلصت|من الأول/ },
+    defense: { c: "#overlay .ov-card", a: /الأرواح خلصت|من الأول/ },
+    tarneeb: { c: "#overlay .ov-card", a: /الجولة اللي بعدها|الماتش|جولة/ }
   };
   var url = "https://tantawe.pages.dev/games/" + slug + "/";
   var title = (document.title || "").split("—")[0].trim() || slug;
