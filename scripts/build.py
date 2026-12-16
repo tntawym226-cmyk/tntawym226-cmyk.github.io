@@ -26,6 +26,17 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://tantawe.pages.dev"
 OG_DIR = os.path.join(ROOT, "og")
+
+
+def font_stamp(name):
+    """The ?v= stamp fonts.css carries for this font, so the preload asks for the
+    same URL. Without it the browser fetches the font twice: once for the preload
+    and once for the @font-face."""
+    try:
+        with open(os.path.join(ROOT, "fonts", name), "rb") as f:
+            return hashlib.sha1(f.read()).hexdigest()[:8]
+    except OSError:
+        return None
 TODAY = datetime.date.today().isoformat()
 
 CATS = {
@@ -381,6 +392,9 @@ def build_cards(games, software, articles):
 # --------------------------------------------------------------------------- #
 # <head> block
 # --------------------------------------------------------------------------- #
+_CAIRO_STAMP = (lambda st: ("?v=" + st) if st else "") (font_stamp("cairo-arabic.woff2"))
+
+
 def head_block(title, desc, path, image, og_type="website", jsonld=None, alt=None):
     url = SITE + path
     img_type = "image/png" if image.lower().endswith(".png") else "image/jpeg"
@@ -397,7 +411,7 @@ def head_block(title, desc, path, image, og_type="website", jsonld=None, alt=Non
         '<link rel="alternate" hreflang="x-default" href="' + url + '">\n'
         '<link rel="alternate" type="application/rss+xml" title="TANTAWE — المقالات" href="' + SITE + '/feed.xml">\n'
         '<meta name="author" content="TANTAWE">\n'
-        '<link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>\n'
+        '<link rel="preload" href="/fonts/cairo-arabic.woff2' + _CAIRO_STAMP + '" as="font" type="font/woff2" crossorigin>\n'
         '<meta name="theme-color" content="#FBF9F4">\n'
         '<meta name="color-scheme" content="light">\n'
         '<meta property="og:type" content="' + og_type + '">\n'

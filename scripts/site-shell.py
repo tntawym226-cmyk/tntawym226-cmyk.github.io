@@ -507,8 +507,23 @@ def slot(kind):
             % (kind, kind))
 
 
+def _font_preload(name):
+    """Preload the same URL fonts.css asks for, stamp included, so the font is
+    fetched once instead of once for the preload and once for the @font-face."""
+    import hashlib
+    try:
+        with open(os.path.join(ROOT, "fonts", name), "rb") as f:
+            stamp = "?v=" + hashlib.sha1(f.read()).hexdigest()[:8]
+    except OSError:
+        stamp = ""
+    return ('<link rel="preload" href="/fonts/%s%s" as="font" type="font/woff2" crossorigin>\n'
+            % (name, stamp))
+
+
+# alexandria is declared unstamped by the game pages that use it, so its preload
+# stays unstamped too; cairo is stamped by fonts.css and must match.
 PRELOADS = ('<link rel="preload" href="/fonts/alexandria-arabic.woff2" as="font" type="font/woff2" crossorigin>\n'
-            '<link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>\n')
+            + _font_preload("cairo-arabic.woff2"))
 
 ADS_SCRIPTS = '<script src="/site-config.js"></script>\n<script src="/ads.js" defer></script>\n'
 
