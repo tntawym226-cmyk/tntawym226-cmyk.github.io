@@ -4,7 +4,7 @@
   var D = window.DAFTAR;
   var KEY = 'daftar.v1';
 
-  var S = { entries: [], chat: [], changes: [], closedYears: [], assets: [], items: [], prepaids: [], awaiting: null, editing: null, submitSeq: 0 };
+  var S = { entries: [], chat: [], changes: [], closedYears: [], closedMonths: [], assets: [], items: [], prepaids: [], awaiting: null, editing: null, submitSeq: 0 };
 
   /* ---------- تخزين ---------- */
   var BAK = KEY + '.bak';
@@ -49,6 +49,7 @@
       S.chat = Array.isArray(main.chat) ? main.chat : [];
       S.changes = Array.isArray(main.changes) ? main.changes : [];
       S.closedYears = Array.isArray(main.closedYears) ? main.closedYears : [];
+      S.closedMonths = cleanMonths(main.closedMonths);
       S.assets = Array.isArray(main.assets) ? main.assets : [];
       S.items = Array.isArray(main.items) ? main.items : [];
       S.prepaids = Array.isArray(main.prepaids) ? main.prepaids : [];
@@ -62,6 +63,7 @@
       S.chat = Array.isArray(bak.chat) ? bak.chat : [];
       S.changes = Array.isArray(bak.changes) ? bak.changes : [];
       S.closedYears = Array.isArray(bak.closedYears) ? bak.closedYears : [];
+      S.closedMonths = cleanMonths(bak.closedMonths);
       S.assets = Array.isArray(bak.assets) ? bak.assets : [];
       S.items = Array.isArray(bak.items) ? bak.items : [];
       S.prepaids = Array.isArray(bak.prepaids) ? bak.prepaids : [];
@@ -75,7 +77,7 @@
   }
 
   function save() {
-    var payload = JSON.stringify({ v: 1, entries: S.entries, chat: S.chat, changes: S.changes, closedYears: S.closedYears, assets: S.assets, items: S.items, prepaids: S.prepaids });
+    var payload = JSON.stringify({ v: 1, entries: S.entries, chat: S.chat, changes: S.changes, closedYears: S.closedYears, closedMonths: S.closedMonths, assets: S.assets, items: S.items, prepaids: S.prepaids });
     try {
       var prev = localStorage.getItem(KEY);
       if (prev && readStore(KEY)) {
@@ -242,10 +244,11 @@
           if (o.act === 'restore') { restoreEntry(o.entry, o.index, m); return; }
           if (o.act === 'doimport') { doImport(m); return; }
           if (o.act === 'doclose') { doClose(m); return; }
+          if (o.act === 'doclosemonth') { doCloseMonth(m); return; }
           if (o.act === 'doamort') {
             var ar = runAmortization(m.partial.key);
             m.options = []; m.sub = 'اتعمل.';
-            if (ar.blocked) { closedYearMsg(monthEnd(ar.key)); return; }
+            if (ar.blocked) { closedMsg(monthEnd(ar.key)); return; }
             var at = ar.made.length
               ? ('اتطفّي ' + monthLabel(ar.key) + ' لـ ' + ar.made.length + ' مصروف، بإجمالي ' + D.money(ar.made.reduce(function (n, x) { return n + x.amount; }, 0)) + '.')
               : ('مفيش إطفاء جديد لـ ' + monthLabel(ar.key) + '.');
@@ -256,7 +259,7 @@
           if (o.act === 'dodep') {
             var res = runDepreciation(m.partial.key);
             m.options = []; m.sub = 'اتعمل.';
-            if (res.blocked) { closedYearMsg(monthEnd(res.key)); return; }
+            if (res.blocked) { closedMsg(monthEnd(res.key)); return; }
             var txt = res.made.length
               ? ('اتسجل إهلاك ' + monthLabel(res.key) + ' لـ ' + res.made.length + ' أصل، بإجمالي ' + D.money(res.made.reduce(function (n, x) { return n + x.amount; }, 0)) + '.')
               : ('مفيش إهلاك جديد لـ ' + monthLabel(res.key) + '.');
@@ -490,6 +493,8 @@
         }
       }
     }
+    if (!S.awaiting && /(اقفل|اقفال|قفل)\s*(شهر|الشهر)/.test(nt)) { askCloseMonth(monthFromText(nt)); return; }
+    if (!S.awaiting && /(افتح|فتح)\s*(شهر|الشهر)/.test(nt)) { reopenMonth(monthFromText(nt)); return; }
     if (!S.awaiting && /(اقفل|اقفال|قفل)\s*(سنه|السنه|العام)/.test(nt)) {
       var cy = nt.match(/سنه\s*(\d{4})/);
       var yr = cy ? parseInt(cy[1], 10)
@@ -693,6 +698,7 @@
     if (/(^|\s)(اصول|الاصول|اصل ثابت|الاصول الثابته)(\s|$)/.test(t)) return { kind: 'assets', arg: null };
     if (/(^|\s)(المخزون|مخزون|الموجود في المخزن|الجرد)(\s|$)/.test(t)) return { kind: 'stock', arg: null };
     if (/سجل التدقيق|سجل التغييرات|التدقيق/.test(t)) return { kind: 'audit', arg: null };
+    if (/الشهور المقفوله|الشهور المقفلة|الفترات المقفوله|الفترات المقفلة|الاقفالات|اقفالات|اقفال الشهور/.test(t)) return { kind: 'closed', arg: null };
     if (/المصروفات المقدمه|المصروفات المقدمة|مصروفات مقدمه|مصروفات مقدمة/.test(t)) return { kind: 'prepaids', arg: null };
     if (/التدفقات النقديه|التدفقات النقدية|الكاش فلو|تدفق نقدي|حركه النقديه|حركة النقدية/.test(t)) return { kind: 'cashflow', arg: null };
     if (/^(الشيكات|شيكات|كشف الشيكات)$/.test(t)) return { kind: 'cheques', arg: null };
@@ -761,6 +767,17 @@
         rows: r.rows.map(function (x) { return [fmtDate(x.date), memo2(x.memo), money2(x.debit), money2(x.credit), money2(Math.abs(x.balance))]; }),
         totals: ['الإجمالي', '', money2(r.rows.reduce(function (a, x) { return a + x.debit; }, 0)), money2(r.rows.reduce(function (a, x) { return a + x.credit; }, 0)), money2(Math.abs(r.closing))],
         note: r.closing >= 0 ? ('مطلوب منه ' + money2(r.closing)) : ('مستحق له ' + money2(-r.closing)) };
+    }
+    if (kind === 'closed') {
+      var rows = [];
+      S.closedYears.slice().sort().forEach(function (y) { rows.push(['سنة ' + y, 'السنة كلها', '']); });
+      S.closedMonths.slice().sort().forEach(function (k) {
+        var n = S.entries.filter(function (x) { return monthKeyOf(x.date) === k; }).length;
+        rows.push([monthLabel(k), 'شهر', n + ' قيد']);
+      });
+      if (!rows.length) return { title: 'الشهور المقفولة', period: 'لحد النهارده', cols: [], rows: [],
+        note: 'مفيش شهر ولا سنة مقفولة. كل الفترات مفتوحة.' };
+      return { title: 'الشهور المقفولة', period: 'لحد النهارده', cols: ['الفترة', 'نوع الإقفال', 'الحركة'], rows: rows };
     }
     if (kind === 'aging_cust' || kind === 'aging_supp') {
       var ag = D.aging(E, kind === 'aging_supp' ? 'payable' : 'receivable');
@@ -953,7 +970,29 @@
     var y = String(dateStr || '').slice(0, 4);
     return S.closedYears.some(function (x) { return String(x) === y; });
   }
-  function closedYearMsg(dateStr) {
+  function monthKeyOf(dateStr) { return String(dateStr || '').slice(0, 7); }
+  function cleanMonths(list) {
+    if (!Array.isArray(list)) return [];
+    var out = [];
+    list.forEach(function (x) {
+      var k = String(x || '');
+      if (/^\d{4}-(0[1-9]|1[0-2])$/.test(k) && out.indexOf(k) < 0) out.push(k);
+    });
+    return out.sort();
+  }
+  function monthClosed(dateStr) {
+    var k = monthKeyOf(dateStr);
+    return S.closedMonths.some(function (x) { return String(x) === k; });
+  }
+  // مقفول = سنة مقفولة أو شهر مقفول
+  function dateClosed(dateStr) { return yearClosed(dateStr) || monthClosed(dateStr); }
+  function closedMsg(dateStr) {
+    if (monthClosed(dateStr)) {
+      var k = monthKeyOf(dateStr);
+      push({ who: 'app', text: monthLabel(k) + ' مقفول، مش هسجل فيه قيد جديد.',
+        sub: 'لو عايز تسجل فيه، اكتب «افتح ' + monthLabel(k) + '» الأول.' });
+      return;
+    }
     push({ who: 'app', text: 'سنة ' + String(dateStr).slice(0, 4) + ' مقفولة، مش هسجل فيها قيد جديد.',
       sub: 'لو عايز تسجل فيها، اكتب «افتح سنة ' + String(dateStr).slice(0, 4) + '» الأول.' });
   }
@@ -993,7 +1032,7 @@
       ask('what', p);
       return;
     }
-    if (yearClosed(p.date || today())) { closedYearMsg(p.date || today()); return; }
+    if (dateClosed(p.date || today())) { closedMsg(p.date || today()); return; }
     var e = D.makeEntry(p.lines, p.text || '', p.date || today(), { kind: p.kind, raw: p.text });
     attachInvoice(e, p);
     if (p.kind === 'prepaid' && p.prepaid) { var pr0 = registerPrepaid(p); if (pr0) note += ' وهطفّيه ' + D.money(prepaidMonthly(pr0)) + ' في الشهر على ' + pr0.months + ' شهر.'; }
@@ -1066,7 +1105,7 @@
       { role: drRole, party: party, debit: amt },
       { role: crRole, party: party, credit: amt }
     ];
-    if (yearClosed(date)) { closedYearMsg(date); closeSheet(); return; }
+    if (dateClosed(date)) { closedMsg(date); closeSheet(); return; }
     var ed = S.editing;
     if (ed && ed.entry) {
       var before = S.entries.slice();
@@ -2102,7 +2141,7 @@
   /* ---------- تصدير واستيراد ---------- */
   function exportPayload() {
     return JSON.stringify({ v: 1, app: 'daftar', exportedAt: new Date().toISOString(),
-      entries: S.entries, chat: S.chat, changes: S.changes, closedYears: S.closedYears, assets: S.assets, items: S.items, prepaids: S.prepaids }, null, 1);
+      entries: S.entries, chat: S.chat, changes: S.changes, closedYears: S.closedYears, closedMonths: S.closedMonths, assets: S.assets, items: S.items, prepaids: S.prepaids }, null, 1);
   }
 
   function exportBooks() {
@@ -2167,6 +2206,7 @@
     S.chat = Array.isArray(d.chat) ? d.chat : [];
     S.changes = Array.isArray(d.changes) ? d.changes : [];
     S.closedYears = Array.isArray(d.closedYears) ? d.closedYears : [];
+    S.closedMonths = cleanMonths(d.closedMonths);
     S.assets = Array.isArray(d.assets) ? d.assets : [];
     S.items = Array.isArray(d.items) ? d.items : [];
     S.prepaids = Array.isArray(d.prepaids) ? d.prepaids : [];
@@ -2663,7 +2703,7 @@
     prepaidsReady();
     var made = [];
     var date = monthEnd(key);
-    if (yearClosed(date)) return { blocked: true, key: key };
+    if (dateClosed(date)) return { blocked: true, key: key };
     S.prepaids.forEach(function (x) {
       if ((x.runs || []).indexOf(key) >= 0) return;
       if (x.startMonth && key < x.startMonth) return;
@@ -2805,7 +2845,7 @@
     assetsReady();
     var made = [], skipped = 0;
     var date = monthEnd(key);
-    if (yearClosed(date)) return { blocked: true, key: key };
+    if (dateClosed(date)) return { blocked: true, key: key };
     S.assets.forEach(function (a) {
       if ((a.startDate || '') > date) { skipped++; return; }
       if ((a.runs || []).indexOf(key) >= 0) { skipped++; return; }
@@ -2956,6 +2996,75 @@
       sub: idx >= 0 ? '' : 'مفيش قيد إقفال كنت لاقيه، بس السنة بقت مفتوحة.' });
   }
 
+  /* ---------- إقفال شهر ---------- */
+  var AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'ابريل', 'مايو', 'يونيو', 'يوليو', 'اغسطس', 'سبتمبر', 'اكتوبر', 'نوفمبر', 'ديسمبر'];
+
+  function monthFromText(nt) {
+    var now = new Date();
+    if (/الشهر اللي فات|الشهر السابق|شهر فات|الشهر الماضي|الشهر اللي عدي/.test(nt)) {
+      return monthKey(new Date(now.getFullYear(), now.getMonth(), 0));
+    }
+    if (/الشهر ده|الشهر الحالي|هذا الشهر/.test(nt)) return monthKey(now);
+    var ym = nt.match(/(\d{1,2})\s*[\/\-]\s*(\d{4})/);
+    if (ym) {
+      var m1 = parseInt(ym[1], 10), y1 = parseInt(ym[2], 10);
+      if (m1 >= 1 && m1 <= 12) return y1 + '-' + ('0' + m1).slice(-2);
+    }
+    var yOnly = nt.match(/(?:سنه|عام)\s*(\d{4})/);
+    var nmIdx = 0;
+    AR_MONTHS.forEach(function (nm, i) { if (!nmIdx && nt.indexOf(nm) >= 0) nmIdx = i + 1; });
+    if (nmIdx) {
+      var yr = yOnly ? parseInt(yOnly[1], 10) : now.getFullYear();
+      return yr + '-' + ('0' + nmIdx).slice(-2);
+    }
+    var num = nt.match(/شهر\s*(\d{1,2})(?:\s*(\d{4}))?/);
+    if (num) {
+      var m2 = parseInt(num[1], 10);
+      if (m2 >= 1 && m2 <= 12) {
+        var y2 = num[2] ? parseInt(num[2], 10) : (yOnly ? parseInt(yOnly[1], 10) : now.getFullYear());
+        if (!num[2] && !yOnly && m2 > (now.getMonth() + 1)) y2 = y2 - 1;
+        return y2 + '-' + ('0' + m2).slice(-2);
+      }
+    }
+    return null;
+  }
+
+  function askCloseMonth(key) {
+    if (!key) {
+      push({ who: 'app', text: 'أقفل شهر إيه؟', sub: 'اكتب مثلاً «اقفل شهر 11» أو «اقفل الشهر اللي فات».' });
+      return;
+    }
+    if (monthClosed(key + '-01')) {
+      push({ who: 'app', text: monthLabel(key) + ' مقفول أصلاً.', sub: 'لو عايز تفتحه، اكتب «افتح ' + monthLabel(key) + '».' });
+      return;
+    }
+    var inMonth = S.entries.filter(function (x) { return monthKeyOf(x.date) === key; });
+    if (!inMonth.length) { push({ who: 'app', text: 'مفيش حركة في ' + monthLabel(key) + ' أقفلها.' }); return; }
+    var total = inMonth.reduce(function (a, x) { return a + entryAmount(x); }, 0);
+    push({ who: 'app', type: 'q', qkind: 'closemonth', partial: { key: key },
+      text: 'هقفل ' + monthLabel(key) + ' بعد ' + inMonth.length + ' قيد بإجمالي ' + D.money(total) + '. مش هينفع أسجل فيه قيد جديد بعد كده. أعمل كده؟',
+      options: [{ label: 'أيوه اقفله', act: 'doclosemonth' }, { label: 'لأ، سيبه', act: 'keep' }] });
+  }
+
+  function doCloseMonth(m) {
+    var key = m.partial.key;
+    if (S.closedMonths.indexOf(key) < 0) S.closedMonths.push(key);
+    S.closedMonths = cleanMonths(S.closedMonths);
+    m.options = []; m.sub = 'اتعمل.';
+    save(); renderLog(); renderSum(); renderNums();
+    push({ who: 'app', text: monthLabel(key) + ' اتقفل. أرقامه زي ما هي في تقاريره.',
+      sub: 'أي قيد جديد بتاريخ جوه الشهر ده هيتوقف لحد ما تقول «افتح ' + monthLabel(key) + '».' });
+  }
+
+  function reopenMonth(key) {
+    if (!key) { push({ who: 'app', text: 'أفتح شهر إيه؟', sub: 'اكتب مثلاً «افتح شهر 11».' }); return; }
+    var had = monthClosed(key + '-01');
+    S.closedMonths = S.closedMonths.filter(function (x) { return String(x) !== key; });
+    save(); renderLog(); renderSum(); renderNums();
+    if (had) push({ who: 'app', text: monthLabel(key) + ' اتفتح تاني.', sub: 'تقدر تسجل فيه قيود من دلوقتي.' });
+    else push({ who: 'app', text: monthLabel(key) + ' كان مفتوح أصلاً.', sub: 'مفيش حاجة اتغيرت.' });
+  }
+
   /* ---------- سجل التغييرات والحذف ---------- */
   function logChange(action, e) {
     if (!e) return;
@@ -3073,5 +3182,5 @@
   }
 
   document.addEventListener('DOMContentLoaded', init);
-  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled, askClose: askClose, reopenYear: reopenYear, askDepreciation: askDepreciation, runDepreciation: runDepreciation, assetsCard: assetsCard, itemsCard: itemsCard, markAsAsset: markAsAsset, auditCard: auditCard, parsePrepaid: parsePrepaid, runAmortization: runAmortization, prepaidCard: prepaidCard, cashFlow: cashFlow, exportCsv: exportCsv, stockMode: stockMode, chequeParse: chequeParse, bankRecon: bankRecon, bankReconCard: bankReconCard, chequeReport: chequeReport, setStockMode: setStockMode, csvChart: csvChart, csvJournal: csvJournal, csvTrial: csvTrial, parseManualEntry: parseManualEntry, trackStock: trackStock, answerAssetLife: answerAssetLife, askInvoice: askInvoice, exportPayload: exportPayload, readImport: readImport, exportBooks: exportBooks, periodOf: periodOf, buildReport: buildReport };
+  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled, askClose: askClose, reopenYear: reopenYear, askCloseMonth: askCloseMonth, doCloseMonth: doCloseMonth, reopenMonth: reopenMonth, monthFromText: monthFromText, monthClosed: monthClosed, dateClosed: dateClosed, askDepreciation: askDepreciation, runDepreciation: runDepreciation, assetsCard: assetsCard, itemsCard: itemsCard, markAsAsset: markAsAsset, auditCard: auditCard, parsePrepaid: parsePrepaid, runAmortization: runAmortization, prepaidCard: prepaidCard, cashFlow: cashFlow, exportCsv: exportCsv, stockMode: stockMode, chequeParse: chequeParse, bankRecon: bankRecon, bankReconCard: bankReconCard, chequeReport: chequeReport, setStockMode: setStockMode, csvChart: csvChart, csvJournal: csvJournal, csvTrial: csvTrial, parseManualEntry: parseManualEntry, trackStock: trackStock, answerAssetLife: answerAssetLife, askInvoice: askInvoice, exportPayload: exportPayload, readImport: readImport, exportBooks: exportBooks, periodOf: periodOf, buildReport: buildReport };
 })();
