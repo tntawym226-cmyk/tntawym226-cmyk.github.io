@@ -33,7 +33,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "طاولة", "alternateName": "TAULA", "url": "https://tantawe.pages.dev/games/taula/", "description": "دومينو بقواعد مصرية وطاولة زهر كاملة، ضد الكمبيوتر. سجل لكل لعبة، ولعبتك محفوظة لو سبت.", "inLanguage": ["ar", "en"], "applicationCategory": "Game", "gamePlatform": "Web browser", "operatingSystem": "Any browser", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EGP"}, "image": "https://tantawe.pages.dev/og/taula.jpg?v=8a46afca"}</script>
 <link rel="stylesheet" href="../../fonts.css">
-<link rel="stylesheet" href="styles.css?v=11">
+<link rel="stylesheet" href="styles.css?v=12">
 <link rel="stylesheet" href="../share.css?v=3">
 </head>
 <body>
@@ -173,7 +173,7 @@
   <main class="screen screen--bg" id="bgScreen" hidden>
     <div class="bg-top">
       <div class="bchip bchip--ai"><span class="bchip-k" id="bScoreAiK">الكمبيوتر</span><b class="bchip-v" id="bScoreAi">٠</b><span class="bchip-pip" id="bPipAi">١٦٧</span></div>
-      <div class="bchip bchip--mid"><span class="bchip-k" id="bMatchK">الماتش ٥ نقط</span></div>
+      <div class="bchip bchip--mid"><span class="bchip-k" id="bMatchK">الماتش ٥ نقط</span><b class="bchip-cube" id="bCubeV">المكعب ١ · في النص</b></div>
       <div class="bchip bchip--me"><b class="bchip-v" id="bScoreMe">٠</b><span class="bchip-k" id="bScoreMeK">إنت</span><span class="bchip-pip" id="bPipMe">١٦٧</span></div>
     </div>
 
@@ -196,6 +196,7 @@
         <button class="btn btn-roll" id="bRoll" type="button">ارمي الزهر</button>
       </div>
       <div class="bg-subrow">
+        <button class="btn btn-ghost" id="bDouble" type="button" hidden>ضاعف</button>
         <button class="btn btn-ghost" id="bUndo" type="button">رجّع</button>
         <button class="btn btn-ghost" id="bMenu" type="button">الطاولة</button>
       </div>
@@ -215,7 +216,7 @@
 <script src="brand.js?v=6"></script>
 <script src="game.js?v=8"></script>
 <script src="domino.js?v=8"></script>
-<script src="backgammon.js?v=10"></script>
+<script src="backgammon.js?v=11"></script>
 <script>if("serviceWorker" in navigator && location.protocol==="https:"){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});}</script>
 <script src="/account-config.js?v=c783a273"></script>
 <script src="/account.js?v=885d9eef" defer></script>

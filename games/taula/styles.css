@@ -717,3 +717,8 @@ body.is-muted #soundBtn { color: var(--muted); }
   border-color: var(--mint);
   background: rgba(95, 211, 180, .16);
 }
+
+/* ---------------- المكعب ---------------- */
+.bchip-cube { display: block; font-size: 11px; font-weight: 800; color: var(--gold-light, #FFE0AE); line-height: 1.35; }
+.bchip--mid { flex-direction: column; gap: 1px; }
+#bDouble { color: var(--gold-light, #FFE0AE); border-color: rgba(227,168,87,.45); }

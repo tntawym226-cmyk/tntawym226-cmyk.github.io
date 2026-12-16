@@ -34,6 +34,7 @@
     return {
       pts: pts, bar: { w: 0, b: 0 }, off: { w: 0, b: 0 },
       turn: "w", dice: [], rolled: null, phase: "roll", token: 1,
+      cube: 1, cubeOwner: null, offer: null,
       scoreMe: keepScore ? keepScore.scoreMe : 0,
       scoreAi: keepScore ? keepScore.scoreAi : 0,
       moves: 0, msg: "", lastTo: null, lastFrom: null, lastMover: null,
@@ -419,12 +420,68 @@
     setMsg("رجّعت الحركة.");
   }
 
-  function finish() {
+  /* ---------------- المكعب ----------------
+     المكعب من قواعد الطاولة نفسها: بيبدأ في النص بقيمة ١، وأي لاعب يقدر يضاعف
+     قبل ما يرمي الزهر لو المكعب في النص أو معاه. الخصم ياخد (القيمة تتضاعف
+     والمكعب يبقى مع اللي أخده) أو يسيب (اللي ضاعف بياخد قيمة المكعب الحالية). */
+  function cubeVal() { return S && S.cube ? S.cube : 1; }
+
+  function canDouble(pl) {
+    return !!S && S.phase === "roll" && !S.offer && S.turn === pl &&
+      (S.cubeOwner === null || S.cubeOwner === pl);
+  }
+
+  function cubeWho() {
+    if (!S || !S.cubeOwner) return "في النص";
+    if (friend()) return sideName(S.cubeOwner);
+    return S.cubeOwner === "w" ? "معاك" : "مع الكمبيوتر";
+  }
+
+  function offerDouble(pl) {
+    if (!canDouble(pl)) return;
+    S.offer = pl;
+    S.msg = (friend() ? sideName(pl) : (pl === "w" ? "إنت" : "الكمبيوتر")) + " ضاعف — المكعب " + num(cubeVal() * 2) + " نقط.";
+    save(); render();
+    if (pl === "b" && !friend()) {
+      T.overlay({
+        title: "الكمبيوتر ضاعف",
+        sub: "المكعب بقى " + num(cubeVal() * 2) + " نقط. تاخده ولا تسيب؟",
+        stats: [{ k: "المكعب", v: num(cubeVal()) + " → " + num(cubeVal() * 2) }, { k: "النتيجة", v: num(S.scoreMe) + " - " + num(S.scoreAi) }],
+        actions: [
+          { label: "آخده", cls: "btn-primary", fn: function () { takeCube("w"); } },
+          { label: "أسيبها", cls: "btn-ghost", fn: function () { dropCube("w"); } }
+        ]
+      });
+    } else if (pl === "w" && !friend()) {
+      later(function () { aiAnswerCube(); }, 700);
+    }
+  }
+
+  function takeCube(pl) {
+    if (!S || !S.offer) return;
+    S.cube = cubeVal() * 2;
+    S.cubeOwner = pl;
+    S.offer = null;
+    S.msg = (friend() ? sideName(pl) : (pl === "w" ? "إنت" : "الكمبيوتر")) + " أخد — المكعب " + num(S.cube) + " نقط.";
+    T.sfx("tap");
+    save(); render();
+    if (S.turn === "b" && !friend()) later(aiTurn, 520);
+  }
+
+  function dropCube(pl) {
+    if (!S || !S.offer) return;
+    var by = S.offer;
+    S.offer = null;
+    finish({ drop: true, winner: by });
+  }
+
+  function finish(opt) {
     clearTimers();
-    var winner = S.off.w >= 15 ? "w" : "b";
+    var drop = !!(opt && opt.drop);
+    var winner = drop ? opt.winner : (S.off.w >= 15 ? "w" : "b");
     var loser = other(winner);
-    var kind = 1, label = "لعبة عادية";
-    if (S.off[loser] === 0) {
+    var kind = 1, label = drop ? "انسحاب" : "لعبة عادية";
+    if (!drop && S.off[loser] === 0) {
       kind = 2; label = "جيم";
       for (var p = 1; p <= 24; p++) {
         var c = S.pts[p] * mineSign(loser);
@@ -433,7 +490,9 @@
       if (S.bar[loser] > 0) { kind = 3; label = "باك جيم"; }
     }
     S.phase = "over";
-    if (winner === "w") S.scoreMe += kind; else S.scoreAi += kind;
+    var mult = drop ? cubeVal() : (S.cube || 1);
+    var pts = kind * mult;
+    if (winner === "w") S.scoreMe += pts; else S.scoreAi += pts;
 
     var rec = T.state.bg;
     if (winner === "w") rec.won++; else rec.lost++;
@@ -452,7 +511,7 @@
       { k: sideName("w"), v: num(S.scoreMe) },
       { k: sideName("b"), v: num(S.scoreAi) }
     ];
-    var sub = label + (kind > 1 ? " (" + num(kind) + " نقط)" : "") + " · النتيجة " + num(S.scoreMe) + " - " + num(S.scoreAi) + ".";
+    var sub = label + (kind > 1 ? " (" + num(kind) + " نقط)" : "") + (mult > 1 ? " · المكعب ×" + num(mult) : "") + " · النتيجة " + num(S.scoreMe) + " - " + num(S.scoreAi) + ".";
     if (matchOver) {
       T.overlay({
         title: friend() ? sideName(winner) + " كسب الماتش" : (winner === "w" ? "كسبت الماتش" : "الكمبيوتر كسب الماتش"),
@@ -477,11 +536,62 @@
   }
 
   /* ---------------- computer ---------------- */
+  /* تقدير فرصة الفوز بسرعة: بنلعب من الموضع ده ماتشات عشوائية
+     ونشوف الكمبيوتر كسب كام. ده مش حل مثالي، ده تقدير رخيص للمكعب. */
+  function randDie() { return 1 + Math.floor(Math.random() * 6); }
+
+  function playoutFrom(st0, me) {
+    var st = clone(st0);
+    st.dice = [];
+    for (var t = 0; t < 400; t++) {
+      var pl = st.turn;
+      var a = randDie(), b = randDie();
+      st.dice = a === b ? [a, a, a, a] : [a, b];
+      var guard = 0;
+      while (st.dice.length && guard++ < 8) {
+        var moved = false;
+        for (var i = 0; i < st.dice.length; i++) {
+          var list = movesFor(st, pl, st.dice[i]);
+          if (!list.length) continue;
+          var mv = list[Math.floor(Math.random() * list.length)];
+          applyMove(st, pl, mv);
+          st.dice.splice(i, 1);
+          moved = true;
+          break;
+        }
+        if (!moved) break;
+      }
+      if (st.off.w >= 15) return "w";
+      if (st.off.b >= 15) return "b";
+      st.turn = other(pl);
+    }
+    return null;
+  }
+
+  function winChance(me, n) {
+    var w = 0, played = 0;
+    for (var i = 0; i < n; i++) {
+      var r = playoutFrom(S, me);
+      if (!r) continue;
+      played++;
+      if (r === me) w++;
+    }
+    return played ? w / played : 0.5;
+  }
+
+  function aiAnswerCube() {
+    if (!S || !S.offer || S.offer !== "w") return;
+    var p = winChance("b", 80);
+    if (p >= 0.25) takeCube("b");
+    else dropCube("b");
+  }
+
   function aiTurn() {
     if (friend()) return;
     if (!S || S.turn !== "b" || S.phase === "over") return;
     var tok = S.token;
     if (S.phase === "roll") {
+      if (canDouble("b") && winChance("b", 60) >= 0.62) { offerDouble("b"); return; }
       if (!rollDice("b")) return;
       later(function () { if (S && S.token === tok && S.phase !== "over") aiPlay(tok); }, 430);
       return;
@@ -537,6 +647,14 @@
 
   function render() {
     if (!S) return;
+    var cb = $("bCubeV");
+    if (cb) cb.textContent = "المكعب " + num(cubeVal()) + " · " + cubeWho();
+    var db = $("bDouble");
+    if (db) {
+      var canD = S.phase === "roll" && !S.offer && (friend() ? true : S.turn === "w") && canDouble(S.turn);
+      db.hidden = !canD;
+      db.textContent = "ضاعف لـ" + num(cubeVal() * 2);
+    }
     $("bScoreMe").textContent = num(S.scoreMe) + " / " + num(5);
     $("bScoreAi").textContent = num(S.scoreAi) + " / " + num(5);
     $("bPipMe").textContent = "خرج " + num(S.off.w) + "/" + num(15);
@@ -759,6 +877,8 @@
     $("bDice").addEventListener("click", humanRoll);
     window.addEventListener("resize", function () { if (S) sizeBoard(); });
     window.addEventListener("orientationchange", function () { setTimeout(sizeBoard, 260); });
+    var dbl = $("bDouble");
+    if (dbl) dbl.addEventListener("click", function () { if (S && canDouble(S.turn)) offerDouble(S.turn); });
     $("bUndo").addEventListener("click", undo);
     $("bMenu").addEventListener("click", function () { T.sfx("tap"); T.goMenu(); });
   }
