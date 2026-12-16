@@ -393,7 +393,8 @@ html[dir="ltr"] .bar-back svg { transform: scaleX(-1); }
 .short-item svg { width: 15px; height: 15px; }
 
 .toast {
-  position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px);
+  /* above the action stack, never on top of the shop buttons */
+  position: fixed; left: 50%; bottom: calc(172px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px);
   padding: 9px 16px; border-radius: 12px; background: var(--ink); color: #FBF7EC;
   font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity .22s, transform .22s; z-index: 60;
 }
@@ -402,6 +403,9 @@ html[dir="ltr"] .bar-back svg { transform: scaleX(-1); }
 /* ---------------- wide ---------------- */
 @media (min-width: 900px) {
   .app { padding-inline: 24px; }
+  /* on a wide screen the buttons live in the right column, so the toast does
+     too, instead of floating alone under the kiosk */
+  .toast { left: auto; right: 24px; bottom: 20px; transform: translateY(20px); }
   .screen--day {
     display: grid;
     grid-template-columns: minmax(0, 1.5fr) minmax(330px, .8fr);
@@ -416,7 +420,11 @@ html[dir="ltr"] .bar-back svg { transform: scaleX(-1); }
   .side { grid-area: side; display: flex; flex-direction: column; gap: 10px; align-self: start; }
   .side .log { flex: 1 1 auto; overflow: auto; }
   .side .day-actions { margin-top: auto; }
-  .side .tally { grid-template-columns: 1fr; }   /* one column: reads like the slip */
+  /* four cells across, not four full-width stripes with a line of nothing in
+     each: on a wide screen the tally stays as dense as it is on the phone */
+  .side .tally { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .side .tally-cell { padding: 10px 12px; }
+  .side .tally-cell b { font-size: 18px; }
   .day-actions { flex-direction: column; align-items: stretch; }
   .day-row { justify-content: space-between; }
   .speeds, .runs { justify-content: center; }
