@@ -39,6 +39,19 @@
   function profitText(p) { return p >= 0 ? egp(p) : "خسارة " + egp(-p); }
   function hour(t) { var h = 8 + Math.round(t * 12); return num(h > 12 ? h - 12 : h); }
 
+  /* before there is any history, guess a day's demand from how popular the
+     item is, not from a flat three-a-day for everything */
+  var MEAN_POP = null;
+  function popRate(id) {
+    var s = S.skuById(id);
+    if (MEAN_POP == null) {
+      var sum = 0, n = 0;
+      for (var i = 0; i < S.SKUS.length; i++) { sum += S.SKUS[i].pop; n++; }
+      MEAN_POP = n ? sum / n : 1;
+    }
+    return Math.max(0.6, 3 * (s.pop / MEAN_POP));
+  }
+
   function rateOf(id, days) {
     var d = st.days.slice(-(days || 7));
     if (!d.length) return null;
@@ -662,9 +675,11 @@
     var short = Object.keys(r.missedBy || {}).sort(function (a, b) { return r.missedBy[b] - r.missedBy[a]; });
     var asked = Object.keys(r.askedBy || {}).sort(function (a, b) { return r.askedBy[b] - r.askedBy[a]; });
     if (!short.length && !asked.length) return [];
-    var chips = short.slice(0, 4).map(function (id) {
+    /* every item the street asked for and did not find, the whole list: it is
+       the player's shopping list for tomorrow */
+    var chips = short.map(function (id) {
       return '<span class="short-item">' + B.icon(S.skuById(id).icon) + S.skuById(id).ar + " ×" + num(r.missedBy[id]) + "</span>";
-    }).concat(asked.slice(0, 3).map(function (id) {
+    }).concat(asked.map(function (id) {
       return '<span class="short-item off">' + B.icon(S.skuById(id).icon) + S.skuById(id).ar + "</span>";
     }));
     var fix = [];
@@ -915,7 +930,7 @@
       b.onclick = function () {
         var id = b.getAttribute("data-fill");
         var C = S.caps(st);
-        var rate = rateOf(id) || 3;
+        var rate = rateOf(id) || popRate(id);
         var want = Math.ceil(rate * 7 * 1.1);
         var room = C.hold - st.stock[id];
         var affordable = Math.floor(Math.max(0, st.cash - 600 * P) / S.unitCost(st, S.skuById(id), want));
