@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>كشك — افتح كشكك واشتغل</title>
+<meta name="description" content="كشك: اشتري بضاعة من الجملة، حدّد سعرك، افتح الكشك، وشوف الكاش بيكبر ولا بيقف. إيجار وكهربا في آخر الشهر، وسمعتك في الشارع هي رأس مالك.">
+<meta name="author" content="Mohamed Tantawe">
+<link rel="canonical" href="https://tantawe.pages.dev/games/koshk/">
+<meta name="theme-color" content="#F3E7D3">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TANTAWE">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="كشك — افتح كشكك واشتغل">
+<meta property="og:description" content="اشتري من الجملة، حدّد سعرك، وافتح الكشك. إيجار وكهربا في آخر الشهر، والشارع بيحاسبك.">
+<meta property="og:url" content="https://tantawe.pages.dev/games/koshk/">
+<meta property="og:image" content="https://tantawe.pages.dev/og/koshk.jpg?v=4f8c8e05">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="كشك — افتح كشكك واشتغل">
+<meta name="twitter:description" content="اشتري من الجملة، حدّد سعرك، وافتح الكشك.">
+<meta name="twitter:image" content="https://tantawe.pages.dev/og/koshk.jpg?v=4f8c8e05">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="كشك">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="../../fonts.css">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="bar">
+    <a class="bar-btn bar-back" href="../../games.html" aria-label="كل الألعاب" title="كل الألعاب">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </a>
+    <a class="brand" href="./">
+      <span class="brand-logo" id="brandLogo" aria-hidden="true"></span>
+      <span class="brand-text">
+        <span class="brand-name" id="brandName">كشك</span>
+        <span class="brand-sub" id="brandSub">الشارع بيحاسبك</span>
+      </span>
+    </a>
+    <div class="bar-tools">
+      <button class="bar-btn" id="helpBtn" type="button" aria-label="طريقة اللعب" title="طريقة اللعب">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .9-1 1.6v.4"/><path d="M12 17h.01"/></svg>
+      </button>
+      <button class="bar-btn" id="soundBtn" type="button" aria-label="الصوت" aria-pressed="true">
+        <svg class="ic-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+        <svg class="ic-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="m16 9.5 5 5m0-5-5 5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================== menu ===================== -->
+  <main class="screen screen--menu" id="menuScreen">
+    <div class="menu-hero">
+      <span class="menu-logo" id="menuLogo" aria-hidden="true"></span>
+      <h1 class="menu-title">كشك</h1>
+      <p class="menu-sub">بضاعة · سعر · سمعة</p>
+    </div>
+
+    <div class="menu-street" id="menuStreet" aria-hidden="true"></div>
+
+    <div class="menu-actions">
+      <button class="btn btn-primary" id="btnNew" type="button">افتح كشك</button>
+      <button class="btn btn-ghost" id="btnResume" type="button" hidden>كمّل من يوم <b id="resumeDay">١</b></button>
+    </div>
+    <p class="menu-best" id="menuBest" hidden></p>
+  </main>
+
+  <!-- ===================== day ===================== -->
+  <main class="screen screen--day" id="dayScreen" hidden>
+    <div class="hud">
+      <div class="hud-cash">
+        <span class="hud-k">الكاش</span>
+        <b class="hud-v" id="hudCash">٠</b>
+      </div>
+      <div class="hud-rep">
+        <span class="hud-k">السمعة</span>
+        <span class="rep-bar"><i id="repBar"></i></span>
+      </div>
+      <div class="hud-day">
+        <span class="hud-k" id="hudMonth">شهر ١</span>
+        <b class="hud-v" id="hudDay">يوم ١</b>
+      </div>
+    </div>
+
+    <div class="scene" id="scene">
+      <div class="scene-art" id="sceneArt"></div>
+      <div class="scene-crowd" id="sceneCrowd" aria-hidden="true"></div>
+      <div class="scene-flash" id="sceneFlash" aria-hidden="true"></div>
+    </div>
+
+    <div class="side">
+      <div class="tally" id="tally"></div>
+      <p class="tally-note" id="tallyNote"></p>
+      <div class="log-head" id="logHead" hidden><span>آخر الأيام</span></div>
+      <div class="log" id="log"></div>
+
+      <div class="day-actions">
+        <div class="day-row">
+          <div class="speeds" id="speeds" role="group" aria-label="سرعة اليوم">
+            <button class="sp" data-sp="1" type="button" aria-pressed="true">١×</button>
+            <button class="sp" data-sp="2" type="button" aria-pressed="false">٢×</button>
+            <button class="sp" data-sp="0" type="button" aria-pressed="false">تخطي</button>
+          </div>
+          <div class="runs" role="group" aria-label="عدد الأيام">
+            <button class="rn" data-run="1" type="button" aria-pressed="true">يوم</button>
+            <button class="rn" data-run="3" type="button" aria-pressed="false">٣</button>
+            <button class="rn" data-run="5" type="button" aria-pressed="false">٥</button>
+            <button class="rn" data-run="7" type="button" aria-pressed="false">٧</button>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="btnOpen" type="button">افتح الكشك</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================== shop ===================== -->
+  <main class="screen screen--shop" id="shopScreen" hidden>
+    <div class="shop-head">
+      <div class="shop-tabs" role="tablist">
+        <button class="tab is-on" data-tab="market" type="button">السوق</button>
+        <button class="tab" data-tab="shelf" type="button">الرف</button>
+        <button class="tab" data-tab="up" type="button">تطوير</button>
+      </div>
+      <div class="shop-cash"><span>الكاش</span><b id="shopCash">٠</b></div>
+    </div>
+
+    <div class="shop-body" id="shopBody"></div>
+
+    <div class="shop-foot">
+      <div class="shop-sum">
+        <span id="shopSumK">حساب السوق</span>
+        <b id="shopSum">٠</b>
+      </div>
+      <button class="btn btn-primary" id="btnBuy" type="button">اشتري</button>
+      <button class="btn btn-ghost" id="btnBackDay" type="button">للكشك</button>
+    </div>
+  </main>
+
+  <!-- ===================== end ===================== -->
+  <main class="screen screen--end" id="endScreen" hidden>
+    <div class="end-card">
+      <span class="end-grade" id="endGrade">ب</span>
+      <p class="end-title" id="endTitle">خلصت السنة</p>
+      <p class="end-word" id="endWord"></p>
+      <div class="end-rows" id="endRows"></div>
+    </div>
+    <button class="btn btn-primary" id="btnAgain" type="button">من الأول</button>
+  </main>
+
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="sheet-head">
+        <h2 id="sheetTitle"></h2>
+        <button class="sheet-x" id="sheetX" type="button" aria-label="قفل">×</button>
+      </div>
+      <div class="sheet-body" id="sheetBody"></div>
+      <div class="sheet-foot" id="sheetFoot"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" aria-live="polite"></div>
+</div>
+
+<script src="brand.js?v=1"></script>
+<script src="data.js?v=1"></script>
+<script src="sim.js?v=1"></script>
+<script src="app.js?v=1"></script>
+<script>if("serviceWorker" in navigator && location.protocol==="https:"){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});}</script>
+<script src="/account-config.js?v=c783a273"></script>
+<script src="/account.js?v=885d9eef" defer></script>
+<!-- Cloudflare Web Analytics --><script>window.addEventListener('load',function(){var s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "f78a8e7176c4497d8364e80ecf978dc9"}');document.head.appendChild(s);});</script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

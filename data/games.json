@@ -699,6 +699,52 @@
           "Pass and play"
         ]
       }
+    },
+    {
+      "id": "koshk",
+      "url": "https://tantawe.pages.dev/games/koshk/",
+      "kind": {
+        "ar": "لعبة محل",
+        "en": "Shop simulator"
+      },
+      "status": {
+        "ar": "شغالة دلوقتي",
+        "en": "Live now"
+      },
+      "title": {
+        "ar": "كشك",
+        "en": "KOSHK"
+      },
+      "subtitle": {
+        "ar": "بضاعة وسعر وسمعة",
+        "en": "Stock, price, reputation"
+      },
+      "nav": {
+        "ar": "كشك",
+        "en": "Koshk"
+      },
+      "image": "images/koshk-cover.jpg",
+      "card": "og/koshk.jpg",
+      "summary": {
+        "ar": "افتح كشك: اشتري من الجملة، حدّد سعرك، وافتح الباب. الزباين بتيجي وتشتري أو تفوت، والإيجار والكهربا في آخر الشهر. سمعة الكشك هي رأس مالك.",
+        "en": "Open a kiosk: buy from the wholesaler, set your prices, and open the door. Customers buy or walk out, and the rent and the electricity land at the end of the month. Your reputation is your capital."
+      },
+      "tags": {
+        "ar": [
+          "محل",
+          "إدارة",
+          "فلوس"
+        ],
+        "en": [
+          "Shop",
+          "Management",
+          "Money"
+        ]
+      },
+      "platforms": [
+        "Web browser"
+      ],
+      "alternate": "Koshk"
     }
   ]
 }

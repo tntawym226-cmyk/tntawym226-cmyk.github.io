@@ -1,0 +1,625 @@
+/* كشك (KOSHK) — screens, playback and saving. The rules all live in sim.js;
+   this file only shows them and never recomputes money on its own. */
+(function () {
+  "use strict";
+
+  var D = window.KOSHK_DATA, S = window.KOSHK_SIM, B = window.KOSHK_BRAND;
+  var P = S.P;
+  var KEY = "tantawe.koshk.v1", BEST = "tantawe.koshk.best";
+  var st = null, speed = 1, runDays = 1, running = false, order = {}, tab = "market";
+  var DAY_MS = 7000, lastRes = null;
+
+  function $(id) { return document.getElementById(id); }
+  function num(x) { return String(x).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
+  function group(n) {
+    var s = String(n), out = "", i;
+    for (i = 0; i < s.length; i++) {
+      if (i && (s.length - i) % 3 === 0) out += "٬";
+      out += s[i];
+    }
+    return out;
+  }
+  /* whole pounds only: every price in the engine is a whole pound, so the
+     label never has to round anything and never shows two separators */
+  function egp(piasters) {
+    var v = Math.round(piasters / P);
+    return (v < 0 ? "−" : "") + num(group(Math.abs(v)));
+  }
+  function money(piasters) { return egp(piasters) + " ج"; }
+  function owed(piasters) { return piasters < 0 ? "عليك " + money(-piasters) : money(piasters); }
+  function profitText(p) { return p >= 0 ? egp(p) : "خسارة " + egp(-p); }
+  function hour(t) { var h = 8 + Math.round(t * 12); return num(h > 12 ? h - 12 : h); }
+
+  function toast(msg) {
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("on");
+    clearTimeout(toast.tm);
+    toast.tm = setTimeout(function () { t.classList.remove("on"); }, 1900);
+  }
+
+  function show(id) {
+    ["menuScreen", "dayScreen", "shopScreen", "endScreen"].forEach(function (k) {
+      $(k).hidden = k !== id;
+    });
+  }
+
+  var sheetClose = null;
+  function sheet(title, body, foot, onClose) {
+    $("sheetTitle").textContent = title;
+    $("sheetBody").innerHTML = body;
+    $("sheetFoot").innerHTML = "";
+    sheetClose = onClose || null;
+    if (foot) foot.forEach(function (b) {
+      var el = document.createElement("button");
+      el.type = "button";
+      el.className = "btn " + (b.kind || "btn-ghost");
+      el.textContent = b.label;
+      el.onclick = function () { sheetClose = null; b.on(); };
+      $("sheetFoot").appendChild(el);
+    });
+    $("sheet").hidden = false;
+  }
+  function closeSheet() {
+    $("sheet").hidden = true;
+    var f = sheetClose;
+    sheetClose = null;
+    if (f) f();
+  }
+
+  /* ------------------------------------------------------------ saving */
+  function saveNow() { try { localStorage.setItem(KEY, S.save(st)); } catch (e) {} }
+  function loadSaved() {
+    try { var raw = localStorage.getItem(KEY); return raw ? S.load(raw) : null; } catch (e) { return null; }
+  }
+  function best() { try { return JSON.parse(localStorage.getItem(BEST) || "null"); } catch (e) { return null; } }
+  function keepBest(g) {
+    var b = best();
+    if (!b || g.score > b.score) { try { localStorage.setItem(BEST, JSON.stringify(g)); } catch (e) {} }
+  }
+
+  /* -------------------------------------------------------------- menu */
+  function renderMenu() {
+    $("brandLogo").innerHTML = B.logo;
+    $("menuLogo").innerHTML = B.logo;
+    $("menuStreet").innerHTML = B.scene({ name: "كشك", items: ["bottle", "bag", "bread", "can", "carton", "biscuit", "milk", "gum"] });
+    var saved = loadSaved();
+    $("btnResume").hidden = !saved;
+    if (saved) $("resumeDay").textContent = num(Math.min(saved.day + 1, 360));
+    var b = best();
+    $("menuBest").hidden = !b;
+    if (b) $("menuBest").textContent = "أحسن نتيجة: " + b.letter + " · " + money(b.cash * P);
+    show("menuScreen");
+  }
+
+  function unlockedTier() {
+    try { return Math.max(1, Math.min(3, +(localStorage.getItem("tantawe.koshk.tier") || 1))); } catch (e) { return 1; }
+  }
+  function setUnlockedTier(n) { try { localStorage.setItem("tantawe.koshk.tier", String(n)); } catch (e) {} }
+
+  function startRun(hoodId) {
+    var forced = /[?&]seed=(\d+)/.exec(location.search);
+    st = S.newCareer({ seed: forced ? (+forced[1] >>> 0) : ((Date.now() ^ (Math.random() * 1e9)) >>> 0), hood: hoodId, tier: unlockedTier() });
+    order = {};
+    lastRes = null;
+    saveNow();
+    renderDay();
+    show("dayScreen");
+  }
+
+  function pickHood() {
+    var rows = D.HOODS.map(function (h) {
+      return '<button class="upcard" type="button" data-hood="' + h.id + '">' +
+        '<span class="upcard-body"><b>' + h.ar + '</b><span>' + h.desc + "</span></span>" +
+        '<span class="upcard-price">' + "</span></button>";
+    }).join("");
+    sheet("افتح فين؟", rows, [{ label: "بعدين", on: closeSheet }]);
+    Array.prototype.forEach.call($("sheetBody").querySelectorAll("[data-hood]"), function (el) {
+      el.onclick = function () { closeSheet(); startRun(el.getAttribute("data-hood")); };
+    });
+  }
+
+  /* --------------------------------------------------------------- day */
+  function renderDay() {
+    var month = Math.floor(st.day / 30) + 1;
+    $("hudCash").textContent = egp(st.cash);
+    $("hudMonth").textContent = "شهر " + num(Math.min(month, 12));
+    $("hudDay").textContent = "يوم " + num(Math.min(st.day + 1, 360));
+    $("repBar").style.width = Math.max(4, st.rep) + "%";
+    var icons = st.carried.map(function (id) { return S.skuById(id).icon; });
+    $("sceneArt").innerHTML = B.scene({
+      name: st.name,
+      items: icons.length ? icons : ["bottle", "bag", "bread"],
+      lit: true
+    });
+    $("btnOpen").disabled = running;
+    $("btnOpen").textContent = runDays > 1 ? "افتح " + num(runDays) + " أيام" : "افتح الكشك";
+    setSpeed(speed);
+    setRun(runDays);
+    paintIdle();
+    renderLog();
+  }
+
+  /* the counters show the last day until a new one starts, so day one is not a wall of zeros */
+  function paintIdle() {
+    var last = st.days.length ? st.days[st.days.length - 1] : null;
+    var cells = [
+      ["مبيعات", last ? egp(last.revenue) : "—", "money"],
+      ["زباين", last ? num(last.served) : "—", ""],
+      ["فاتوا", last ? num(last.walkouts) : "—", ""],
+      ["نواقص", last ? num(last.missed) : "—", ""]
+    ];
+    $("tally").innerHTML = cells.map(function (c) {
+      return '<div class="tally-cell ' + c[2] + '"><span>' + c[0] + "</span><b>" + c[1] + "</b></div>";
+    }).join("");
+    $("tallyNote").textContent = last ? "آخر يوم شغلته" : "لسه ما فتحتش";
+    $("tallyNote").hidden = false;
+  }
+
+  function paintLive(rev, cust, walk, miss, cash, rep) {
+    $("tallyNote").hidden = true;
+    $("tally").innerHTML = [
+      '<div class="tally-cell money"><span>مبيعات</span><b>' + egp(rev) + "</b></div>",
+      '<div class="tally-cell"><span>زباين</span><b>' + num(cust) + "</b></div>",
+      '<div class="tally-cell"><span>فاتوا</span><b>' + num(walk) + "</b></div>",
+      '<div class="tally-cell"><span>نواقص</span><b>' + num(miss) + "</b></div>"
+    ].join("");
+    $("hudCash").textContent = egp(cash);
+    $("repBar").style.width = Math.max(4, rep) + "%";
+  }
+
+  function dayRow(r) {
+    var p = r.revenue - r.cogs - r.spoilValue;
+    var empty = r.revenue === 0 && r.unitsSold === 0;
+    return '<div class="log-row' + (empty ? " is-empty" : "") + '">' +
+      '<span class="log-day">يوم ' + num(r.day + 1) + "</span>" +
+      '<span class="log-col">' + (empty ? "مفيش حركة" : egp(r.revenue)) + "</span>" +
+      '<span class="log-col log-end ' + (empty ? "" : (p >= 0 ? "plus" : "minus")) + '">' +
+      (empty ? "" : profitText(p)) + "</span></div>";
+  }
+  function logHead() {
+    return '<div class="log-row log-head-row"><span class="log-day">اليوم</span>' +
+      '<span class="log-col">مبيعات</span><span class="log-col log-end">ربح</span></div>';
+  }
+  function renderLog() {
+    var rows = st.days.slice(-5);
+    if (!rows.length) { $("log").innerHTML = ""; $("logHead").hidden = true; return; }
+    $("logHead").hidden = false;
+    $("log").innerHTML = logHead() + rows.map(dayRow).join("");
+  }
+
+  function setSpeed(v) {
+    speed = v;
+    Array.prototype.forEach.call(document.querySelectorAll(".sp"), function (b) {
+      b.setAttribute("aria-pressed", String(+b.getAttribute("data-sp") === v));
+    });
+  }
+  function setRun(v) {
+    runDays = v;
+    Array.prototype.forEach.call(document.querySelectorAll(".rn"), function (b) {
+      b.setAttribute("aria-pressed", String(+b.getAttribute("data-run") === v));
+    });
+    if (!running) $("btnOpen").textContent = v > 1 ? "افتح " + num(v) + " أيام" : "افتح الكشك";
+  }
+
+  /* --------------------------------------------------------- the run */
+  function startRunNow() {
+    if (running) return;
+    running = true;
+    $("btnOpen").disabled = true;
+    st._runLeft = runDays;
+    st._runStartCash = st.cash;
+    st._runDays = [];
+    step();
+  }
+
+  function step() {
+    if (st._runLeft <= 0) { endOfRun(); return; }
+    var ev = S.eventFor(st);
+    if (ev && !st.event) {
+      st.event = ev;
+      sheet(ev.ar, '<div class="slip-line"><span></span><b style="font-weight:400;text-align:right">' + ev.text + "</b></div>", [
+        { label: ev.no, on: function () { closeSheet(); playNext("no"); } },
+        { label: ev.yes, kind: "btn-primary", on: function () { closeSheet(); playNext("yes"); } }
+      ]);
+      return;
+    }
+    playNext("no");
+  }
+
+  function playNext(choice) {
+    var res = S.playDay(st, { eventChoice: choice });
+    st._runLeft--;
+    st._runDays.push(res.row);
+    lastRes = res;
+    saveNow();
+    renderLog();
+    if (st.bankrupt || st.day >= 360) { running = false; renderEnd(); return; }
+    if (speed === 0) { paintFinal(res); step(); return; }
+    playback(res, step);
+  }
+
+  function paintFinal(res) {
+    var r = res.row;
+    paintLive(r.revenue, r.served, r.walkouts, r.missed, st.cash, r.rep);
+  }
+
+  function playback(res, done) {
+    var events = res.events || [];
+    var total = events.length || 1;
+    var dur = speed === 2 ? DAY_MS / 2 : DAY_MS;
+    var crowd = $("sceneCrowd");
+    crowd.innerHTML = "";
+    var started = performance.now(), shown = 0, custCount = 0;
+
+    function spawn(ev) {
+      if (crowd.children.length > 3) crowd.removeChild(crowd.firstChild);
+      var slot = crowd.children.length;
+      var el = document.createElement("div");
+      el.className = "cust";
+      el.style.left = (12 + slot * 13) + "%";
+      el.innerHTML = B.person(custCount++);
+      var bub = document.createElement("span");
+      bub.className = "cust-bub " + (ev.k === "sale" ? "good" : (ev.k === "walk" || ev.k === "miss" ? "bad" : ""));
+      var label = ev.k === "sale" ? "+" + egp(ev.p) : (ev.k === "walk" ? "غالي" : (ev.k === "miss" ? "مش موجود" : "بيسأل"));
+      bub.innerHTML = B.icon(ev.sku) + "<span>" + label + "</span>";
+      el.appendChild(bub);
+      crowd.appendChild(el);
+      setTimeout(function () { el.classList.add("leaving"); }, 950);
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1550);
+      if (ev.k === "sale") {
+        var coin = document.createElement("span");
+        coin.className = "coin";
+        coin.textContent = "+" + egp(ev.p);
+        coin.style.left = (16 + slot * 13) + "%";
+        coin.style.bottom = "38%";
+        $("scene").appendChild(coin);
+        setTimeout(function () { if (coin.parentNode) coin.parentNode.removeChild(coin); }, 900);
+      }
+    }
+
+    function paint(upto) {
+      var rev = 0, cust = 0, walk = 0, miss = 0;
+      for (var i = 0; i < upto; i++) {
+        var e = events[i];
+        if (e.k === "sale") rev += e.p;
+        else if (e.k === "walk") walk++;
+        else if (e.k === "miss") miss++;
+        if (e.k === "sale" || e.k === "walk" || e.k === "miss" || e.k === "ask") cust++;
+      }
+      paintLive(rev, cust, walk, miss, st.cash - res.row.revenue + rev, res.row.rep);
+    }
+
+    var finished = false;
+    function finish() {
+      if (finished) return;
+      finished = true;
+      crowd.innerHTML = "";
+      paintFinal(res);
+      done();
+    }
+    setTimeout(finish, dur + 400);
+
+    function tick(now) {
+      var u = Math.min(1, (now - started) / dur);
+      var upto = Math.floor(u * total);
+      while (shown < upto) {
+        var ev = events[shown];
+        if (ev.k !== "sale" || shown % 2 === 0) spawn(ev);
+        shown++;
+      }
+      paint(upto);
+      if (u < 1) requestAnimationFrame(tick);
+      else finish();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  /* ------------------------------------------------------ end of a run */
+  function endOfRun() {
+    running = false;
+    $("btnOpen").disabled = false;
+    renderDay();
+    if (st._runDays.length === 1) showSlip(lastRes);
+    else showSummary();
+  }
+
+  function soldOutLines(row) {
+    if (!row.soldOut || !row.soldOut.length) return [];
+    return row.soldOut.slice(0, 4).map(function (o) {
+      return '<div class="slip-line bad"><span>خلص ' + S.skuById(o.id).ar + " الساعة " + hour(o.t) + "</span><b>محدش لقى</b></div>";
+    });
+  }
+
+  function showSlip(res) {
+    var r = res.row, lines = [];
+    var profit = r.revenue - r.cogs - r.spoilValue;
+    lines.push('<div class="slip-row"><span>مبيعات</span><b>' + money(r.revenue) + "</b></div>");
+    lines.push('<div class="slip-row minus-row"><span>تكلفة البضاعة</span><b>' + money(r.cogs) + "</b></div>");
+    if (r.spoilValue > 0) lines.push('<div class="slip-row minus-row"><span>ضايع</span><b>' + money(r.spoilValue) + "</b></div>");
+    lines.push('<div class="slip-row slip-total ' + (profit >= 0 ? "good" : "bad") + '"><span>ربح اليوم</span><b>' + profitText(profit) + "</b></div>");
+    lines.push('<div class="slip-line"><span>زباين</span><b>' + num(r.served) + "</b></div>");
+    if (r.walkouts) lines.push('<div class="slip-line bad"><span>فاتوا عشان السعر</span><b>' + num(r.walkouts) + "</b></div>");
+    if (r.notCarried) lines.push('<div class="slip-line"><span>سألوا على حاجة مش عندك</span><b>' + num(r.notCarried) + "</b></div>");
+    if (r.queuedOut) lines.push('<div class="slip-line bad"><span>مشيوا من الزحمة</span><b>' + num(r.queuedOut) + "</b></div>");
+    lines = lines.concat(soldOutLines(r));
+    if (r.event && r.event.text) lines.push('<div class="slip-line"><span>الحدث</span><b>' + r.event.text + "</b></div>");
+    var asked = Object.keys(r.askedBy || {}).sort(function (a, b) { return r.askedBy[b] - r.askedBy[a]; }).slice(0, 4);
+    if (asked.length) {
+      lines.push('<div class="slip-line"><span>الناس بتسأل على</span><b></b></div>');
+      lines.push('<div class="short-list">' + asked.map(function (id) {
+        return '<span class="short-item">' + B.icon(S.skuById(id).icon) + S.skuById(id).ar + " ×" + num(r.askedBy[id]) + "</span>";
+      }).join("") + "</div>");
+    }
+    var missing = Object.keys(r.missedBy || {});
+    if (missing.length) {
+      lines.push('<div class="slip-line"><span>نواقص النهاردة</span><b></b></div>');
+      lines.push('<div class="short-list">' + missing.map(function (id) {
+        return '<span class="short-item">' + B.icon(S.skuById(id).icon) + S.skuById(id).ar + " ×" + num(r.missedBy[id]) + "</span>";
+      }).join("") + "</div>");
+    }
+    lines = lines.concat(billLines(res.bills));
+    sheet("يوم " + num(Math.min(r.day + 1, 360)), lines.join(""), [
+      { label: "السوق", on: function () { closeSheet(); renderShop("market"); show("shopScreen"); } },
+      { label: "قفل", kind: "btn-primary", on: function () { closeSheet(); renderDay(); } }
+    ]);
+  }
+
+  function billLines(bills) {
+    if (!bills) return [];
+    var out = [];
+    out.push('<div class="slip-line big"><span>الشهر خلص</span><b></b></div>');
+    out.push('<div class="slip-line bad"><span>إيجار</span><b>' + money(bills.rent) + "</b></div>");
+    if (bills.wages) out.push('<div class="slip-line bad"><span>مرتب الولد</span><b>' + money(bills.wages) + "</b></div>");
+    if (bills.loan) out.push('<div class="slip-line bad"><span>سداد السلفة</span><b>' + money(bills.loan) + "</b></div>");
+    if (bills.tookLoan) out.push('<div class="slip-line"><span>أخدت سلفة</span><b>' + money(bills.tookLoan) + "</b></div>");
+    out.push('<div class="slip-line"><span>الكاش بعد الشهر</span><b>' + money(bills.cashAfter) + "</b></div>");
+    return out;
+  }
+
+  function showSummary() {
+    var days = st._runDays, i;
+    var rev = 0, profit = 0, spoil = 0, miss = 0, out = [];
+    var gone = {};
+    for (i = 0; i < days.length; i++) {
+      rev += days[i].revenue;
+      profit += days[i].revenue - days[i].cogs - days[i].spoilValue;
+      spoil += days[i].spoilValue;
+      miss += days[i].missed;
+      (days[i].soldOut || []).forEach(function (o) { gone[o.id] = (gone[o.id] || 0) + 1; });
+    }
+    out.push('<div class="slip-line"><span>مبيعات</span><b>' + money(rev) + "</b></div>");
+    out.push('<div class="slip-line ' + (profit >= 0 ? "good" : "bad") + '"><span>صافي التشغيلة</span><b>' + profitText(profit) + "</b></div>");
+    if (spoil) out.push('<div class="slip-line bad"><span>ضايع</span><b>' + money(spoil) + "</b></div>");
+    out.push('<div class="slip-line"><span>الكاش دلوقتي</span><b>' + money(st.cash) + "</b></div>");
+    out.push('<div class="slip-line"><span>أيام</span><b>' + num(days.length) + "</b></div>");
+
+    var goneIds = Object.keys(gone).sort(function (a, b) { return gone[b] - gone[a]; }).slice(0, 4);
+    if (goneIds.length) {
+      out.push('<div class="slip-line"><span>خلص من الرف</span><b></b></div>');
+      out.push('<div class="short-list">' + goneIds.map(function (id) {
+        var n = gone[id];
+        return '<span class="short-item">' + B.icon(S.skuById(id).icon) + S.skuById(id).ar + " · " + (n === 1 ? "مرة" : (n === 2 ? "مرتين" : num(n) + " مرات")) + "</span>";
+      }).join("") + "</div>");
+    }
+    var rows = days.map(dayRow).join("");
+    var totalRow = '<div class="log-row log-total"><span class="log-day">الإجمالي</span>' +
+      '<span class="log-col">' + egp(rev) + "</span>" +
+      '<span class="log-col log-end ' + (profit >= 0 ? "plus" : "minus") + '">' + profitText(profit) + "</span></div>";
+    out.push('<div class="log-head"><span>يوم بيوم</span></div><div class="log">' + logHead() + rows + totalRow + "</div>");
+
+    sheet("حساب " + num(days.length) + " أيام", out.join(""), [
+      { label: "السوق", on: function () { closeSheet(); renderShop("market"); show("shopScreen"); } },
+      { label: "قفل", kind: "btn-primary", on: function () { closeSheet(); renderDay(); } }
+    ]);
+  }
+
+  /* -------------------------------------------------------------- shop */
+  function renderShop(which) {
+    tab = which || tab;
+    Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (t) {
+      t.classList.toggle("is-on", t.getAttribute("data-tab") === tab);
+    });
+    $("shopCash").textContent = egp(st.cash);
+    var body = $("shopBody");
+    if (tab === "market") body.innerHTML = marketRows();
+    else if (tab === "shelf") body.innerHTML = shelfRows();
+    else body.innerHTML = upgradeRows();
+    wireShop();
+    updateSum();
+  }
+
+  function marketRows() {
+    var C = S.caps(st);
+    return D.SKUS.map(function (s) {
+      var qty = order[s.id] || 0;
+      var unit = S.unitCost(st, s, qty || 1);
+      var carried = st.carried.indexOf(s.id) >= 0;
+      var full = st.stock[s.id] >= C.hold;
+      var tags = "";
+      if (carried) tags += '<i class="tag on">على الرف</i>';
+      if (s.cold) tags += '<i class="tag cold">تلاجة</i>';
+      if (s.staple) tags += '<i class="tag staple">سعره معروف</i>';
+      tags += full ? '<i class="tag warn">الرف مليان</i>'
+        : (st.stock[s.id] ? '<i class="tag">في المخزن ' + num(st.stock[s.id]) + "</i>" : '<i class="tag">فاضي</i>');
+      return '<div class="row" data-sku="' + s.id + '">' +
+        '<span class="row-ic">' + B.icon(s.icon) + "</span>" +
+        '<span class="row-name"><b>' + s.ar + "</b>" +
+        '<span class="row-price">الجملة ' + egp(unit) + ' · عند الناس ' + egp(S.competitorPrice(st, s)) + "</span>" +
+        '<span class="row-tags">' + tags + "</span></span>" +
+        '<span class="row-side"><span class="stepper"><button type="button" data-d="-10">−</button>' +
+        '<b data-q="' + s.id + '">' + num(qty) + "</b>" +
+        '<button type="button" data-d="1">+</button></span></span></div>';
+    }).join("");
+  }
+
+  function shelfRows() {
+    if (!st.carried.length) return '<div class="row"><span class="row-name"><b>الرف فاضي</b><span class="row-meta">اشتري من السوق</span></span></div>';
+    return st.carried.map(function (id) {
+      var s = S.skuById(id);
+      var comp = S.competitorPrice(st, s);
+      var diff = st.prices[id] - comp;
+      return '<div class="row" data-shelf="' + id + '">' +
+        '<span class="row-ic">' + B.icon(s.icon) + "</span>" +
+        '<span class="row-name"><b>' + s.ar + "</b>" +
+        '<span class="row-tags">' +
+        '<i class="tag">في المخزن ' + num(st.stock[id]) + " " + (s.life === 1 ? "يوم" : "وحدة") + "</i>" +
+        '<i class="tag ' + (diff > 0 ? "warn" : "on") + '">بيتباع جنبك بـ ' + egp(comp) + " ج</i>" +
+        (s.staple ? '<i class="tag staple">سعره معروف</i>' : "") + "</span></span>" +
+        '<span class="row-side"><span class="stepper">' +
+        '<button type="button" data-p="-100">−</button>' +
+        "<b>" + egp(st.prices[id]) + "</b>" +
+        '<button type="button" data-p="100">+</button></span></span></div>';
+    }).join("");
+  }
+
+  function upgradeRows() {
+    return Object.keys(D.UPGRADES).map(function (k) {
+      var u = D.UPGRADES[k], owned = !!st.upgrades[k];
+      var short = u.cost - st.cash;
+      var can = short <= 0;
+      return '<div class="upcard ' + (owned ? "is-owned" : (can ? "" : "is-locked")) + '" data-up="' + k + '">' +
+        '<span class="upcard-body"><b>' + u.ar + "</b><span>" + u.desc + "</span>" +
+        (!owned && !can ? '<span class="upcard-short">ناقص ' + money(short) + "</span>" : "") + "</span>" +
+        '<span class="upcard-price">' + (owned ? "شغال" : egp(u.cost) + " ج") + "</span>" +
+        (owned ? "" : '<button class="btn ' + (can ? "btn-primary" : "btn-ghost") + '" type="button" data-buy="' + k + '"' +
+          (can ? "" : " disabled") + ' style="min-height:38px;padding:0 14px;font-size:13px">اشتري</button>') +
+        "</div>";
+    }).join("");
+  }
+
+  function wireShop() {
+    Array.prototype.forEach.call($("shopBody").querySelectorAll("[data-d]"), function (b) {
+      b.onclick = function () {
+        var row = b.closest("[data-sku]");
+        var id = row.getAttribute("data-sku");
+        order[id] = Math.max(0, (order[id] || 0) + (+b.getAttribute("data-d")));
+        row.querySelector("[data-q]").textContent = num(order[id]);
+        updateSum();
+      };
+    });
+    Array.prototype.forEach.call($("shopBody").querySelectorAll("[data-p]"), function (b) {
+      b.onclick = function () {
+        var id = b.closest("[data-shelf]").getAttribute("data-shelf");
+        S.setPrice(st, id, st.prices[id] + (+b.getAttribute("data-p")));
+        saveNow();
+        renderShop("shelf");
+      };
+    });
+    Array.prototype.forEach.call($("shopBody").querySelectorAll("[data-buy]"), function (b) {
+      b.onclick = function () {
+        var r = S.buyUpgrade(st, b.getAttribute("data-buy"));
+        if (!r.ok) { toast(r.why === "cash" ? "الكاش مش كفاية" : "مش متاح"); return; }
+        saveNow(); renderShop("up"); toast("تم");
+      };
+    });
+  }
+
+  function updateSum() {
+    var total = S.orderTotal(st, order);
+    $("shopSum").textContent = egp(total);
+    $("btnBuy").disabled = total <= 0;
+  }
+
+  /* --------------------------------------------------------------- end */
+  function renderEnd() {
+    var g = S.grade(st);
+    keepBest(g);
+    var closed = !!st.bankrupt;
+    var unlocked = false;
+    if (!closed && (g.letter === "أ" || g.letter === "ب") && S.tierOf(st).id < 3) {
+      var next = S.tierOf(st).id + 1;
+      if (next > unlockedTier()) { setUnlockedTier(next); unlocked = true; }
+    }
+    var el = $("endGrade");
+    el.textContent = closed ? "ف" : g.letter;
+    el.className = "end-grade " + (closed ? "f" : (g.letter === "أ" || g.letter === "ب" ? "a" : ""));
+    $("endTitle").textContent = closed ? "قفل الكشك" : "خلصت السنة";
+    $("endWord").textContent = closed
+      ? "قفلت والدرج فيه " + owed(st.cash)
+      : (unlocked ? "فتحت " + S.TIERS[S.tierOf(st).id].ar : "لسه " + S.tierOf(st).ar);
+    var rows = [
+      ["الكاش في الآخر", owed(st.cash)],
+      ["السمعة", num(Math.round(st.rep))],
+      ["أيام شغلت", num(st.day) + " من ٣٦٠"],
+      ["التقييم", num(g.score) + " نقطة"]
+    ];
+    $("endRows").innerHTML = rows.map(function (r) {
+      return '<div class="end-row"><span>' + r[0] + "</span><b>" + r[1] + "</b></div>";
+    }).join("");
+    $("btnAgain").textContent = unlocked ? "افتح " + S.TIERS[S.tierOf(st).id].ar : "من الأول";
+    $("toast").classList.remove("on");
+    show("endScreen");
+  }
+
+  /* -------------------------------------------------------------- wire */
+  function init() {
+    renderMenu();
+
+    $("btnNew").onclick = pickHood;
+    $("btnResume").onclick = function () {
+      var saved = loadSaved();
+      if (!saved) { pickHood(); return; }
+      st = saved;
+      renderDay();
+      show("dayScreen");
+    };
+    $("btnOpen").onclick = function () {
+      if (!st.carried.length) {
+        toast("الرف فاضي، اشتري الأول");
+        renderShop("market");
+        show("shopScreen");
+        return;
+      }
+      startRunNow();
+    };
+
+    Array.prototype.forEach.call(document.querySelectorAll(".sp"), function (b) {
+      b.onclick = function () { setSpeed(+b.getAttribute("data-sp")); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".rn"), function (b) {
+      b.onclick = function () { setRun(+b.getAttribute("data-run")); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (t) {
+      t.onclick = function () { renderShop(t.getAttribute("data-tab")); };
+    });
+
+    $("btnBuy").onclick = function () {
+      var r = S.order(st, order);
+      if (!r.ok) {
+        toast(r.why === "cash" ? "الكاش مش كفاية" : (r.why === "slots" ? "الرف مليان" : "مفيش حاجة"));
+        return;
+      }
+      var held = (r.refused || []).filter(function (x) { return x.why === "hold"; });
+      if (held.length) toast("الرف مليان، الباقي مردود");
+      else if (r.refused && r.refused.length) toast("مش فاضي مكان على الرف");
+      order = {};
+      saveNow();
+      renderShop("market");
+      renderDay();
+    };
+    $("btnBackDay").onclick = function () { renderDay(); show("dayScreen"); };
+    $("btnAgain").onclick = pickHood;
+    $("sheetX").onclick = closeSheet;
+    $("sheet").onclick = function (e) { if (e.target === $("sheet")) closeSheet(); };
+
+    $("helpBtn").onclick = function () {
+      sheet("طريقة اللعب",
+        '<div class="slip-line"><span>١</span><b style="font-weight:400">اشتري من السوق</b></div>' +
+        '<div class="slip-line"><span>٢</span><b style="font-weight:400">حدّد سعرك</b></div>' +
+        '<div class="slip-line"><span>٣</span><b style="font-weight:400">افتح الكشك</b></div>',
+        [{ label: "تمام", kind: "btn-primary", on: closeSheet }]);
+    };
+    $("soundBtn").onclick = function () {
+      var on = $("soundBtn").getAttribute("aria-pressed") === "true";
+      $("soundBtn").setAttribute("aria-pressed", String(!on));
+    };
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
+  }
+
+  window.__koshk = function () {
+    return { running: running, runDays: runDays, speed: speed, day: st && st.day, carried: st && st.carried.length, open: !$("btnOpen").disabled, sheet: !$("sheet").hidden };
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
