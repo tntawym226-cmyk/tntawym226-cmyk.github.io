@@ -162,6 +162,8 @@
       tier: tierId
     });
     $("btnOpen").disabled = running;
+    $("btnGoMarket").disabled = running;
+    $("btnGoShelf").disabled = running;
     $("btnOpen").textContent = runDays > 1 ? "افتح " + num(runDays) + " أيام" : "افتح " + shopNoun(st);
     var t3 = S.tierOf(st).id;
     $("btnBackDay").textContent = t3 === 3 ? "للسوبر ماركت" : (t3 === 2 ? "للبقالة" : "للكشك");
@@ -283,14 +285,17 @@
     var dur = speed === 2 ? DAY_MS / 2 : DAY_MS;
     var crowd = $("sceneCrowd");
     crowd.innerHTML = "";
+    var slots = [null, null, null];
+    var SLOT_X = [15, 28, 41];
     var started = performance.now(), shown = 0, custCount = 0;
 
     function spawn(ev) {
-      if (crowd.children.length > 3) crowd.removeChild(crowd.firstChild);
-      var slot = crowd.children.length;
+      var slot = -1;
+      for (var i = 0; i < slots.length; i++) { if (!slots[i]) { slot = i; break; } }
+      if (slot < 0) return;                    /* three at a time is plenty, and they never overlap */
       var el = document.createElement("div");
       el.className = "cust";
-      el.style.left = (12 + slot * 13) + "%";
+      el.style.left = SLOT_X[slot] + "%";
       el.innerHTML = B.person(custCount++);
       var bub = document.createElement("span");
       bub.className = "cust-bub " + (ev.k === "sale" ? "good" : (ev.k === "walk" || ev.k === "miss" ? "bad" : ""));
@@ -298,13 +303,17 @@
       bub.innerHTML = B.icon(ev.sku) + "<span>" + label + "</span>";
       el.appendChild(bub);
       crowd.appendChild(el);
-      setTimeout(function () { el.classList.add("leaving"); }, 950);
-      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1550);
+      slots[slot] = el;
+      setTimeout(function () { el.classList.add("leaving"); bub.style.opacity = "0"; }, 950);
+      setTimeout(function () {
+        if (el.parentNode) el.parentNode.removeChild(el);
+        if (slots[slot] === el) slots[slot] = null;
+      }, 1550);
       if (ev.k === "sale") {
         var coin = document.createElement("span");
         coin.className = "coin";
         coin.textContent = "+" + egp(ev.p);
-        coin.style.left = (16 + slot * 13) + "%";
+        coin.style.left = SLOT_X[slot] + "%";
         coin.style.bottom = "38%";
         $("scene").appendChild(coin);
         setTimeout(function () { if (coin.parentNode) coin.parentNode.removeChild(coin); }, 900);
@@ -328,6 +337,7 @@
       if (finished) return;
       finished = true;
       crowd.innerHTML = "";
+      slots = [null, null, null];
       paintFinal(res);
       done();
     }
@@ -357,11 +367,22 @@
     else showSummary();
   }
 
-  function soldOutLines(row) {
-    if (!row.soldOut || !row.soldOut.length) return [];
-    return row.soldOut.slice(0, 4).map(function (o) {
-      return '<div class="slip-line bad"><span>خلص ' + S.skuById(o.id).ar + " الساعة " + hour(o.t) + "</span><b>محدش لقى</b></div>";
-    });
+  /* what was missing, said once, with the fix next to it */
+  function shortageBlock(r) {
+    var short = Object.keys(r.missedBy || {}).sort(function (a, b) { return r.missedBy[b] - r.missedBy[a]; });
+    var asked = Object.keys(r.askedBy || {}).sort(function (a, b) { return r.askedBy[b] - r.askedBy[a]; });
+    if (!short.length && !asked.length) return [];
+    var chips = short.slice(0, 4).map(function (id) {
+      return '<span class="short-item">' + B.icon(S.skuById(id).icon) + S.skuById(id).ar + " ×" + num(r.missedBy[id]) + "</span>";
+    }).concat(asked.slice(0, 3).map(function (id) {
+      return '<span class="short-item off">' + B.icon(S.skuById(id).icon) + S.skuById(id).ar + "</span>";
+    }));
+    var fix = [];
+    if (short.length) fix.push("اشتري " + short.slice(0, 2).map(function (id) { return S.skuById(id).ar; }).join(" و") + " أكتر");
+    if (asked.length) fix.push("فكّر تشتري " + asked.slice(0, 2).map(function (id) { return S.skuById(id).ar; }).join(" و"));
+    return ['<div class="slip-line"><span>نواقص النهاردة</span><b></b></div>',
+      '<div class="short-list">' + chips.join("") + "</div>",
+      '<p class="slip-fix">' + fix.join(" · ") + "</p>"];
   }
 
   function showSlip(res) {
@@ -375,22 +396,8 @@
     if (r.walkouts) lines.push('<div class="slip-line bad"><span>فاتوا عشان السعر</span><b>' + num(r.walkouts) + "</b></div>");
     if (r.notCarried) lines.push('<div class="slip-line"><span>سألوا على حاجة مش عندك</span><b>' + num(r.notCarried) + "</b></div>");
     if (r.queuedOut) lines.push('<div class="slip-line bad"><span>مشيوا من الزحمة</span><b>' + num(r.queuedOut) + "</b></div>");
-    lines = lines.concat(soldOutLines(r));
+    lines = lines.concat(shortageBlock(r));
     if (r.event && r.event.text) lines.push('<div class="slip-line"><span>الحدث</span><b>' + r.event.text + "</b></div>");
-    var asked = Object.keys(r.askedBy || {}).sort(function (a, b) { return r.askedBy[b] - r.askedBy[a]; }).slice(0, 4);
-    if (asked.length) {
-      lines.push('<div class="slip-line"><span>الناس بتسأل على</span><b></b></div>');
-      lines.push('<div class="short-list">' + asked.map(function (id) {
-        return '<span class="short-item">' + B.icon(S.skuById(id).icon) + S.skuById(id).ar + " ×" + num(r.askedBy[id]) + "</span>";
-      }).join("") + "</div>");
-    }
-    var missing = Object.keys(r.missedBy || {});
-    if (missing.length) {
-      lines.push('<div class="slip-line"><span>نواقص النهاردة</span><b></b></div>');
-      lines.push('<div class="short-list">' + missing.map(function (id) {
-        return '<span class="short-item">' + B.icon(S.skuById(id).icon) + S.skuById(id).ar + " ×" + num(r.missedBy[id]) + "</span>";
-      }).join("") + "</div>");
-    }
     lines = lines.concat(billLines(res.bills));
     sheet("يوم " + num(Math.min(r.day + 1, 360)), lines.join(""), [
       { label: "السوق", on: function () { closeSheet(); renderShop("market"); show("shopScreen"); } },
@@ -454,6 +461,8 @@
       t.classList.toggle("is-on", t.getAttribute("data-tab") === tab);
     });
     $("shopCash").textContent = egp(st.cash);
+    $("btnBuy").hidden = tab !== "market";
+    $("shopSumK").parentNode.hidden = tab !== "market";
     var body = $("shopBody");
     if (tab === "market") body.innerHTML = marketRows();
     else if (tab === "shelf") body.innerHTML = shelfRows();
@@ -657,6 +666,8 @@
       if (!r.ok) { toast("مش متاح"); return; }
       saveNow(); renderDay(); toast("خدت 1,500 من الجيران");
     };
+    $("btnGoMarket").onclick = function () { if (running) return; renderShop("market"); show("shopScreen"); };
+    $("btnGoShelf").onclick = function () { if (running) return; renderShop("shelf"); show("shopScreen"); };
     $("btnOpen").onclick = function () {
       var any = 0;
       for (var i = 0; i < S.SKUS.length; i++) any += st.stock[S.SKUS[i].id];

@@ -158,7 +158,7 @@ html[dir="ltr"] .bar-back svg { transform: scaleX(-1); }
 .scene-flash.on { opacity: 1; }
 
 .cust {
-  position: absolute; bottom: 12%; width: 9%; max-width: 54px;
+  position: absolute; bottom: 11%; width: 8.5%; max-width: 60px;
   transform: translateX(0); animation: walkIn .5s var(--ease) both;
 }
 .cust svg { width: 100%; height: auto; display: block; }
@@ -175,6 +175,11 @@ html[dir="ltr"] .bar-back svg { transform: scaleX(-1); }
 @keyframes walkIn { from { transform: translateX(-40px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 @keyframes walkOut { to { transform: translateX(-60px); opacity: 0; } }
 .cust.leaving { animation: walkOut .45s var(--ease) forwards; }
+.cust-bub { transition: opacity .2s; }
+.short-item.off { border-style: dashed; color: var(--ink-2); }
+.slip-fix { flex: 0 0 auto; margin: 6px 0 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.5; }
+.day-shop { display: flex; gap: 6px; }
+.day-shop .btn { flex: 1 1 0; min-height: 40px; font-size: 14px; padding: 0 10px; }
 
 .coin {
   position: absolute; font-size: 13px; font-weight: 700; color: var(--good);
@@ -225,7 +230,7 @@ html[dir="ltr"] .bar-back svg { transform: scaleX(-1); }
 
 /* ---------------- shop ---------------- */
 .screen--shop { gap: 10px; }
-.shop-head { display: flex; align-items: center; gap: 10px; }
+.shop-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; row-gap: 6px; }
 .shop-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: rgba(255, 253, 246, .85); border: 1px solid var(--line); }
 .tab { padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 14px; color: var(--ink-2); }
 .tab.is-on { background: var(--ink); color: #FBF7EC; }
@@ -241,6 +246,12 @@ html[dir="ltr"] .bar-back svg { transform: scaleX(-1); }
 .fillbtn:hover { background: rgba(46, 110, 104, .2); }
 .shop-cash { margin-inline-start: auto; display: flex; align-items: baseline; gap: 6px; font-size: 12px; color: var(--muted); }
 .shop-cash b { font-family: var(--head); font-size: 17px; color: var(--ink); font-variant-numeric: tabular-nums; }
+@media (max-width: 430px) {
+  .shop-head { gap: 6px; }
+  .tab { padding: 7px 10px; font-size: 13px; }
+  .mini { padding: 6px 8px; font-size: 11px; }
+  .shop-cash b { font-size: 16px; }
+}
 
 .shop-body { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; gap: 8px; overflow: auto; padding-bottom: 4px; }
 
@@ -353,8 +364,8 @@ html[dir="ltr"] .bar-back svg { transform: scaleX(-1); }
 .slip-line.bad b { color: var(--bad); }
 .slip-line.good b { color: var(--good); }
 
-.short-list { display: flex; flex-wrap: wrap; gap: 6px; }
-.short-item { display: flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 99px; background: rgba(178, 58, 42, .1); color: #97341F; font-size: 12px; font-weight: 700; }
+.short-list { display: flex; flex-wrap: wrap; gap: 6px; flex: 0 0 auto; margin-bottom: 2px; }
+.short-item { flex: 0 0 auto; display: flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 99px; background: rgba(178, 58, 42, .1); color: #97341F; font-size: 12px; font-weight: 700; }
 .short-item svg { width: 15px; height: 15px; }
 
 .toast {

@@ -162,7 +162,7 @@
       personAt(1, 330, 388, 74) +
       goods(items.slice(0, 8), 232, 330, 4, 84, 54) +
       '<rect x="186" y="392" width="360" height="16" rx="6" fill="' + C.woodLight + '"/>' +
-      personAt(3, 726, 462, 84) +
+      personAt(3, 698, 462, 84) +
       '<rect x="572" y="286" width="58" height="162" rx="8" fill="' + C.woodDark + '"/>' +
       '<circle cx="616" cy="366" r="4" fill="' + C.gold + '"/>' +
       '<rect x="92" y="404" width="46" height="44" rx="5" fill="#B4552D"/>' +
