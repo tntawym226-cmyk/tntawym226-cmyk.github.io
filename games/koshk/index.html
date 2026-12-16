@@ -33,7 +33,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "كشك", "alternateName": "KOSHK", "url": "https://tantawe.pages.dev/games/koshk/", "description": "اشتري من الجملة، حدّد سعرك، وافتح الكشك. إيجار وكهربا في آخر الشهر، والشارع بيحاسبك.", "inLanguage": ["ar", "en"], "applicationCategory": "Game", "gamePlatform": "Web browser", "operatingSystem": "Any browser", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EGP"}, "image": "https://tantawe.pages.dev/og/koshk.jpg?v=6f8c8e05"}</script>
 <link rel="stylesheet" href="../../fonts.css">
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 <link rel="stylesheet" href="../share.css?v=3">
 </head>
 <body>
@@ -70,6 +70,7 @@
       <span class="menu-logo" id="menuLogo" aria-hidden="true"></span>
       <h1 class="menu-title">كشك</h1>
       <p class="menu-sub">بضاعة · سعر · سمعة</p>
+      <p class="menu-shop" id="menuShop" hidden></p>
     </div>
 
     <div class="menu-street" id="menuStreet" aria-hidden="true"></div>
@@ -128,6 +129,7 @@
         <div class="day-shop">
           <button class="btn btn-ghost" id="btnGoMarket" type="button">السوق</button>
           <button class="btn btn-ghost" id="btnGoShelf" type="button">الرف</button>
+          <button class="btn btn-ghost" id="btnGoStreet" type="button">الشارع</button>
         </div>
         <button class="btn btn-ghost" id="btnBorrow" type="button" hidden>سلفة من الجيران 1,500</button>
         <button class="btn btn-primary" id="btnOpen" type="button">افتح الكشك</button>
@@ -160,9 +162,27 @@
     </div>
   </main>
 
+  <!-- ===================== street ===================== -->
+  <main class="screen screen--street" id="streetScreen" hidden>
+    <div class="street-head">
+      <div class="street-title">
+        <b>الشارع</b>
+        <span id="streetSub"></span>
+      </div>
+      <div class="shop-cash"><span>الكاش</span><b id="streetCash">0</b></div>
+    </div>
+    <p class="street-hint">السعر اللي جنب كل صنف هو سعر المحل اللي بيبيعه، وهو نفسه اللي بتقارن بيه سعرك في الرف.</p>
+    <div class="street-body" id="streetBody"></div>
+    <div class="street-foot">
+      <button class="btn btn-ghost" id="btnStreetBack" type="button">للكشك</button>
+      <button class="btn btn-primary" id="btnStreetShelf" type="button">الرف</button>
+    </div>
+  </main>
+
   <!-- ===================== end ===================== -->
   <main class="screen screen--end" id="endScreen" hidden>
     <div class="end-card">
+      <p class="end-shop" id="endShop"></p>
       <span class="end-grade" id="endGrade">ب</span>
       <p class="end-title" id="endTitle">خلصت السنة</p>
       <p class="end-word" id="endWord"></p>
@@ -185,10 +205,11 @@
   <div class="toast" id="toast" aria-live="polite"></div>
 </div>
 
-<script src="brand.js?v=7"></script>
-<script src="data.js?v=7"></script>
-<script src="sim.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="brand.js?v=8"></script>
+<script src="data.js?v=8"></script>
+<script src="sim.js?v=8"></script>
+<script src="street.js?v=8"></script>
+<script src="app.js?v=8"></script>
 <script src="../share.js?v=13" defer></script>
 <script>if("serviceWorker" in navigator && location.protocol==="https:"){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});}</script>
 <script src="/account-config.js?v=c783a273"></script>

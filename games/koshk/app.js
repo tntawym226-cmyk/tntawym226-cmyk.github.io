@@ -3,9 +3,9 @@
 (function () {
   "use strict";
 
-  var D = window.KOSHK_DATA, S = window.KOSHK_SIM, B = window.KOSHK_BRAND;
+  var D = window.KOSHK_DATA, S = window.KOSHK_SIM, B = window.KOSHK_BRAND, ST = window.KOSHK_STREET;
   var P = S.P;
-  var KEY = "tantawe.koshk.v1", BEST = "tantawe.koshk.best";
+  var KEY = "tantawe.koshk.v1", BEST = "tantawe.koshk.best", KEY_NAME = "tantawe.koshk.name";
   var savedSpeed = 1;
   try { savedSpeed = +(localStorage.getItem("tantawe.koshk.speed") || 1); } catch (e) {}
   if ([0, 1, 2].indexOf(savedSpeed) < 0) savedSpeed = 1;
@@ -98,6 +98,7 @@
       return '<button class="set-sp" type="button" data-setsp="' + v + '" aria-pressed="' + String(speed === v) + '">' + label + "</button>";
     }).join("");
     var body =
+      '<div class="set-row"><span>اسم المحل</span><b class="set-name">' + esc(shopName()) + '</b><button class="btn btn-ghost" type="button" data-set="name">تغيير</button></div>' +
       '<div class="set-row"><span>الصوت</span><button class="btn ' + (soundOn ? "btn-primary" : "btn-ghost") + '" type="button" data-set="sound">' + (soundOn ? "شغال" : "مقفول") + "</button></div>" +
       '<div class="set-row"><span>سرعة اليوم</span><span class="set-speeds">' + sp + "</span></div>" +
       '<div class="set-row"><span>التقدم</span><button class="btn btn-ghost" type="button" data-set="wipe">امسح التقدم</button></div>';
@@ -106,6 +107,7 @@
       b.onclick = function () {
         var what = b.getAttribute("data-set");
         if (what === "sound") { setSound(!soundOn); openSettings(); }
+        else if (what === "name") askName(afterRename, false);
         else if (what === "wipe") confirmWipe();
       };
     });
@@ -138,7 +140,7 @@
   }
 
   function show(id) {
-    ["menuScreen", "dayScreen", "shopScreen", "endScreen"].forEach(function (k) {
+    ["menuScreen", "dayScreen", "shopScreen", "streetScreen", "endScreen"].forEach(function (k) {
       $(k).hidden = k !== id;
     });
   }
@@ -178,6 +180,88 @@
     if (!b || g.score > b.score) { try { localStorage.setItem(BEST, JSON.stringify(g)); } catch (e) {} }
   }
 
+  /* ------------------------------------------------------- the shop's name */
+  function esc(t) {
+    return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function storedName() { try { return localStorage.getItem(KEY_NAME) || ""; } catch (e) { return ""; } }
+  function shopName() { return storedName() || (st && st.name) || "كشك"; }
+
+  /* the tier word is swapped, never stacked: «كشك النور» opens as «بقالة النور»,
+     and a name that never said كشك is left exactly as the player wrote it */
+  function signName(state) {
+    var t = S.tierOf(state).id, name = shopName();
+    if (t === 1) return name;
+    var bare = name.replace(/^كشك\s+/, "");
+    if (bare === name) return name;
+    return (t === 2 ? "بقالة " : "سوبر ماركت ") + bare;
+  }
+
+  function setDocTitle(n) {
+    document.title = n ? n + " — كشك" : "كشك — افتح كشكك واشتغل";
+    fixShareTitle();
+  }
+
+  /* share.js reads document.title once, when the page loads, and bakes it into
+     the share links. A name typed after that is written back into them here. */
+  function fixShareTitle() {
+    var t = (document.title || "").split("—")[0].trim();
+    if (!t) return;
+    var url = "https://tantawe.pages.dev/games/koshk/";
+    Array.prototype.forEach.call(document.querySelectorAll(".gshare"), function (row) {
+      var wa = row.querySelector('a[href^="https://wa.me/"]');
+      if (wa) wa.href = "https://wa.me/?text=" + encodeURIComponent(t + "\n" + url);
+      var tg = row.querySelector('a[href^="https://t.me/share"]');
+      if (tg) tg.href = "https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(t);
+    });
+  }
+
+  function applyName(raw, fallback) {
+    var n = String(raw == null ? "" : raw).replace(/\s+/g, " ").trim();
+    if (!n) n = fallback;
+    n = n.slice(0, 24).trim() || fallback;
+    try { localStorage.setItem(KEY_NAME, n); } catch (e) {}
+    if (st) { st.name = n; saveNow(); }
+    setDocTitle(n);
+    return n;
+  }
+
+  function afterRename() {
+    if (!$("dayScreen").hidden) { renderDay(); return; }
+    if (!$("shopScreen").hidden) { renderShop(tab); return; }
+    if (!$("streetScreen").hidden) { renderStreet(); return; }
+    if (!$("endScreen").hidden) { $("endShop").textContent = shopName(); return; }
+    renderMenu();
+  }
+
+  /* one sheet, first time the game opens: the name, a suggestion ready to take,
+     and the three steps. Typing is optional; one tap on يلا is enough. */
+  function askName(onDone, first) {
+    var pool = D.NAMES, i = 0, cur = storedName();
+    var suggest = cur || pool[Math.floor(Math.random() * pool.length)];
+    var body =
+      '<p class="name-hint">ده الاسم اللي هيبان على لافتة المحل، وفي قسيمة آخر اليوم، وفي اللينك اللي بتشاركه. تقدر تغيّره بعدين من الإعدادات.</p>' +
+      '<div class="name-field">' +
+        '<input class="name-input" id="nameInput" type="text" maxlength="24" autocomplete="off" spellcheck="false" aria-label="اسم المحل" value="' + esc(suggest) + '">' +
+        '<button class="mini" id="nameDice" type="button" title="اقتراح تاني">اقتراح تاني</button>' +
+      "</div>" +
+      (first ? stepsBlock() : "");
+    sheet("اسم المحل", body, [{ label: "يلا", kind: "btn-primary", on: function () { go(); } }]);
+    var input = $("nameInput");
+    input.onfocus = function () { try { this.select(); } catch (e) {} };
+    input.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); go(); } };
+    $("nameDice").onclick = function () {
+      i = (i + 1) % pool.length;
+      input.value = pool[i];
+      input.focus();
+    };
+    function go() {
+      applyName(input.value, suggest);
+      closeSheet();
+      if (onDone) onDone();
+    }
+  }
+
   /* -------------------------------------------------------------- menu */
   function renderMenu() {
     $("brandLogo").innerHTML = B.logo;
@@ -189,18 +273,30 @@
     var b = best();
     $("menuBest").hidden = !b;
     if (b) $("menuBest").textContent = "أحسن نتيجة: " + b.letter + " · " + money(b.cash * P);
+    var nm = storedName();
+    $("menuShop").hidden = !nm;
+    if (nm) $("menuShop").textContent = "محلك: " + nm;
     show("menuScreen");
     var seen = false;
     try { seen = localStorage.getItem("tantawe.koshk.seen") === "1"; } catch (e) {}
-    if (!seen) {
-      try { localStorage.setItem("tantawe.koshk.seen", "1"); } catch (e) {}
-      sheet("كشك",
-        '<div class="slip-line"><span>1</span><b style="font-weight:400">اشتري من السوق</b></div>' +
-        '<div class="slip-line"><span>2</span><b style="font-weight:400">حدّد سعرك</b></div>' +
-        '<div class="slip-line"><span>3</span><b style="font-weight:400">افتح الكشك</b></div>' +
-        '<p class="guide-rule">تكسب لو خلّصت السنة بدرجة ب أو أعلى — وقتها بتفتح البقالة.</p>',
-        [{ label: "يلا", kind: "btn-primary", on: closeSheet }]);
-    }
+    if (!seen) { try { localStorage.setItem("tantawe.koshk.seen", "1"); } catch (e) {} }
+    /* nobody has named a shop yet (a new player, or a save from before names
+       existed): ask once, with the three steps and the win rule on the sheet */
+    if (!nm) askName(renderMenu, true);
+    else if (!seen) openSteps();
+  }
+
+  /* the three steps and the win rule, as stage 4 wrote them: the first-run sheet
+     and the help sheet show the same block */
+  function stepsBlock() {
+    return '<div class="slip-line"><span>1</span><b style="font-weight:400">اشتري من السوق</b></div>' +
+      '<div class="slip-line"><span>2</span><b style="font-weight:400">حدّد سعرك</b></div>' +
+      '<div class="slip-line"><span>3</span><b style="font-weight:400">افتح الكشك</b></div>' +
+      '<p class="guide-rule">تكسب لو خلّصت السنة بدرجة ب أو أعلى — وقتها بتفتح البقالة.</p>';
+  }
+
+  function openSteps() {
+    sheet("كشك", stepsBlock(), [{ label: "يلا", kind: "btn-primary", on: closeSheet }]);
   }
 
   function unlockedTier() {
@@ -210,7 +306,7 @@
 
   function startRun(hoodId) {
     var forced = /[?&]seed=(\d+)/.exec(location.search);
-    st = S.newCareer({ seed: forced ? (+forced[1] >>> 0) : ((Date.now() ^ (Math.random() * 1e9)) >>> 0), hood: hoodId, tier: unlockedTier() });
+    st = S.newCareer({ seed: forced ? (+forced[1] >>> 0) : ((Date.now() ^ (Math.random() * 1e9)) >>> 0), hood: hoodId, tier: unlockedTier(), name: shopName() });
     order = {};
     lastRes = null;
     saveNow();
@@ -239,10 +335,8 @@
     $("repBar").style.width = Math.max(4, st.rep) + "%";
     var icons = st.carried.map(function (id) { return S.skuById(id).icon; });
     var tierId = S.tierOf(st).id;
-    var bare = st.name.replace(/^كشك\s*/, "");
-    var signName = tierId === 1 ? st.name : (tierId === 2 ? "بقالة " : "سوبر ماركت ") + bare;
     $("sceneArt").innerHTML = B.scene({
-      name: signName,
+      name: signName(st),
       items: icons.length ? icons : ["bottle", "bag", "bread"],
       lit: true,
       tier: tierId
@@ -479,6 +573,13 @@
     requestAnimationFrame(tick);
   }
 
+  /* ---------------------------------------------------------- the street */
+  function renderStreet() {
+    $("streetCash").textContent = egp(st.cash);
+    $("streetSub").textContent = "شارع " + S.hoodOf(st).ar + " · " + num(ST.SHOPS.length) + " محلات حواليك";
+    $("streetBody").innerHTML = ST.render(st, { egp: egp });
+  }
+
   /* ------------------------------------------------------ end of a run */
   function endOfRun() {
     running = false;
@@ -505,6 +606,10 @@
     return ['<div class="slip-line"><span>نواقص النهاردة</span><b></b></div>',
       '<div class="short-list">' + chips.join("") + "</div>",
       '<p class="slip-fix">' + fix.join(" · ") + "</p>"];
+  }
+
+  function slipHead() {
+    return '<div class="slip-shop">' + esc(shopName()) + "</div>";
   }
 
   function showSlip(res) {
@@ -541,7 +646,7 @@
     lines = lines.concat(shortageBlock(r));
     if (r.event && r.event.text) lines.push('<div class="slip-line"><span>الحدث</span><b>' + r.event.text + "</b></div>");
     lines = lines.concat(billLines(res.bills));
-    sheet("يوم " + num(Math.min(r.day + 1, 360)), lines.join(""), [
+    sheet("يوم " + num(Math.min(r.day + 1, 360)), slipHead() + lines.join(""), [
       { label: "السوق", on: function () { closeSheet(); renderShop("market"); show("shopScreen"); } },
       { label: "قفل", kind: "btn-primary", on: function () { closeSheet(); renderDay(); } }
     ]);
@@ -591,7 +696,7 @@
       '<span class="log-col log-end ' + (profit >= 0 ? "plus" : "minus") + '">' + profitText(profit) + "</span></div>";
     out.push('<div class="log-head"><span>يوم بيوم</span></div><div class="log">' + logHead() + rows + totalRow + "</div>");
 
-    sheet("حساب " + num(days.length) + " أيام", out.join(""), [
+    sheet("حساب " + num(days.length) + " أيام", slipHead() + out.join(""), [
       { label: "السوق", on: function () { closeSheet(); renderShop("market"); show("shopScreen"); } },
       { label: "قفل", kind: "btn-primary", on: function () { closeSheet(); renderDay(); } }
     ]);
@@ -774,6 +879,7 @@
       var next = S.tierOf(st).id + 1;
       if (next > unlockedTier()) { setUnlockedTier(next); unlocked = true; }
     }
+    $("endShop").textContent = shopName();
     var el = $("endGrade");
     el.textContent = closed ? "ف" : g.letter;
     el.className = "end-grade " + (closed ? "f" : (g.letter === "أ" || g.letter === "ب" ? "a" : ""));
@@ -815,6 +921,7 @@
       var saved = loadSaved();
       if (!saved) { pickHood(); return; }
       st = saved;
+      if (!storedName() && saved.name) { try { localStorage.setItem(KEY_NAME, saved.name); } catch (e) {} setDocTitle(saved.name); }
       renderDay();
       show("dayScreen");
     };
@@ -825,6 +932,9 @@
     };
     $("btnGoMarket").onclick = function () { if (running) return; renderShop("market"); show("shopScreen"); };
     $("btnGoShelf").onclick = function () { if (running) return; renderShop("shelf"); show("shopScreen"); };
+    $("btnGoStreet").onclick = function () { if (running) return; renderStreet(); show("streetScreen"); };
+    $("btnStreetBack").onclick = function () { renderDay(); show("dayScreen"); };
+    $("btnStreetShelf").onclick = function () { renderShop("shelf"); show("shopScreen"); };
     $("btnOpen").onclick = function () {
       var any = 0;
       for (var i = 0; i < S.SKUS.length; i++) any += st.stock[S.SKUS[i].id];
@@ -872,12 +982,7 @@
     $("sheet").onclick = function (e) { if (e.target === $("sheet")) closeSheet(); };
 
     $("helpBtn").onclick = function () {
-      sheet("طريقة اللعب",
-        '<div class="slip-line"><span>1</span><b style="font-weight:400">اشتري من السوق</b></div>' +
-        '<div class="slip-line"><span>2</span><b style="font-weight:400">حدّد سعرك</b></div>' +
-        '<div class="slip-line"><span>3</span><b style="font-weight:400">افتح الكشك</b></div>' +
-        '<p class="guide-rule">تكسب لو خلّصت السنة بدرجة ب أو أعلى — وقتها بتفتح البقالة.</p>',
-        [{ label: "تمام", kind: "btn-primary", on: closeSheet }]);
+      sheet("طريقة اللعب", stepsBlock(), [{ label: "تمام", kind: "btn-primary", on: closeSheet }]);
     };
     $("soundBtn").onclick = function () { setSound(!soundOn); };
     $("settingsBtn").onclick = function () { sfx("tap"); openSettings(); };
@@ -887,6 +992,24 @@
   window.__koshk = function () {
     return { running: running, runDays: runDays, speed: speed, day: st && st.day, carried: st && st.carried.length, open: !$("btnOpen").disabled, sheet: !$("sheet").hidden };
   };
+  (function bootTitle() {
+    var n = storedName();
+    if (!n) { var sv = loadSaved(); if (sv && sv.name) n = sv.name; }
+    setDocTitle(n);
+  })();
+  /* share.js bakes the title into the share links when it loads, so a name
+     typed later is written into them as soon as the row appears */
+  if (window.MutationObserver) {
+    new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        var added = muts[i].addedNodes;
+        for (var j = 0; j < added.length; j++) {
+          var n = added[j];
+          if (n.nodeType === 1 && ((n.classList && n.classList.contains("gshare")) || (n.querySelector && n.querySelector(".gshare")))) { fixShareTitle(); return; }
+        }
+      }
+    }).observe(document.body, { childList: true, subtree: true });
+  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
