@@ -90,55 +90,94 @@
 
   /* ============================ levels ============================ */
   var LEVELS = [
-    /* 1-4 · the basics */
+    /* 1-11 · The basics */
     { moves: 24, goal: { type: "score", target: 2000 } },
     { moves: 22, goal: { type: "score", target: 3500 } },
     { moves: 26, goal: { type: "jelly", pattern: "center", layers: 1 } },
     { moves: 22, goal: { type: "collect", need: { 0: 15 } } },
-    /* 5-8 · a little pressure */
-    { moves: 22, goal: { type: "score", target: 5000 } },
-    { moves: 28, goal: { type: "jelly", pattern: "checker", layers: 1 } },
-    { moves: 26, goal: { type: "collect", need: { 0: 14, 4: 14 } }, goal2: { type: "score", target: 6000 } },
-    { moves: 22, goal: { type: "score", target: 6000 }, ice: { pattern: "corners" } },
-    /* 9-12 · ice arrives */
-    { moves: 28, goal: { type: "jelly", pattern: "center", layers: 2 }, ice: { pattern: "ring" } },
-    { moves: 24, goal: { type: "collect", need: { 2: 18, 5: 18 } }, ice: { pattern: "edges" } },
-    { moves: 22, goal: { type: "score", target: 7000 }, ice: { pattern: "corners" } },
-    { moves: 30, goal: { type: "jelly", pattern: "border", layers: 1 } },
-    /* 13-16 · ingredients */
-    { moves: 26, goal: { type: "ingredients", count: 5 } },
-    { moves: 30, goal: { type: "ingredients", count: 6 }, ice: { layers: 2, pattern: "edges" } },
-    { moves: 24, goal: { type: "score", target: 8000 }, goal2: { type: "collect", need: { 1: 12 } }, ing: 3 },
-    { moves: 32, goal: { type: "ingredients", count: 7 } },
-    /* 17-20 · mixed */
-    { moves: 28, goal: { type: "jelly", pattern: "diamond", layers: 1 }, ice: { pattern: "ring" } },
-    { moves: 24, goal: { type: "collect", need: { 1: 16, 3: 16 } }, lockColor: { color: 3, need: 10 }, ing: 2 },
-    { moves: 30, goal: { type: "ingredients", count: 6 }, ice: { layers: 2, pattern: "corners" } },
-    { moves: 22, goal: { type: "score", target: 9000 }, ice: { layers: 2, pattern: "checker" } },
-    /* 21-26 · the hard middle */
-    { moves: 30, goal: { type: "jelly", pattern: "checker", layers: 2 }, lockColor: { color: 0, need: 12 } },
-    { moves: 26, goal: { type: "collect", need: { 0: 12, 2: 12, 4: 12 } }, ice: { layers: 2, pattern: "edges" } },
-    { moves: 32, goal: { type: "ingredients", count: 7 }, goal2: { type: "jelly", pattern: "checker", layers: 1 }, lockColor: { color: 4, need: 14 }, ice: { layers: 2, pattern: "ring" } },
-    { moves: 24, goal: { type: "score", target: 10000 }, ing: 3, rockets: 2 },
-    { moves: 30, goal: { type: "jelly", pattern: "border", layers: 2 }, ice: { pattern: "corners" }, rockets: 3 },
+    { moves: 24, goal: { type: "score", target: 4500 } },
+    { moves: 26, goal: { type: "jelly", pattern: "checker", layers: 1 } },
+    { moves: 24, goal: { type: "collect", need: { 0: 14, 4: 14 } } },
+    { moves: 22, goal: { type: "score", target: 5500 } },
+    { moves: 26, goal: { type: "ingredients", count: 3 } },
+    { moves: 24, goal: { type: "jelly", pattern: "border", layers: 1 } },
+    { moves: 26, goal: { type: "score", target: 6000 }, goal2: { type: "jelly", pattern: "center", layers: 1 } },
+    /* 12-22 · Ice */
+    { moves: 22, goal: { type: "score", target: 6000 }, ice: { pattern: "corners", layers: 1 } },
+    { moves: 26, goal: { type: "jelly", pattern: "center", layers: 2 }, ice: { pattern: "ring", layers: 1 } },
+    { moves: 24, goal: { type: "collect", need: { 2: 18, 5: 18 } }, ice: { pattern: "edges", layers: 1 } },
+    { moves: 22, goal: { type: "score", target: 7000 }, ice: { pattern: "corners", layers: 1 } },
+    { moves: 28, goal: { type: "jelly", pattern: "diamond", layers: 1 }, ice: { pattern: "edges", layers: 1 } },
+    { moves: 24, goal: { type: "ingredients", count: 4 }, ice: { pattern: "corners", layers: 1 } },
+    { moves: 26, goal: { type: "collect", need: { 1: 16, 3: 16 } }, ing: 2 },
+    { moves: 24, goal: { type: "score", target: 8000 }, goal2: { type: "collect", need: { 0: 12 } } },
+    { moves: 28, goal: { type: "jelly", pattern: "checker", layers: 2 } },
+    { moves: 26, goal: { type: "ingredients", count: 5 }, ice: { pattern: "ring", layers: 1 } },
+    { moves: 24, goal: { type: "score", target: 8500 }, ice: { pattern: "checker", layers: 1 } },
+    /* 23-33 · Heavy ice and locks */
+    { moves: 26, goal: { type: "jelly", pattern: "center", layers: 2 }, ice: { pattern: "corners", layers: 2 } },
+    { moves: 28, goal: { type: "collect", need: { 0: 20, 3: 20 } }, lockColor: { color: 4, need: 12 } },
+    { moves: 26, goal: { type: "score", target: 9000 }, ice: { pattern: "edges", layers: 2 } },
+    { moves: 30, goal: { type: "jelly", pattern: "border", layers: 2 }, lockColor: { color: 1, need: 14 } },
+    { moves: 26, goal: { type: "ingredients", count: 5 }, ice: { pattern: "ring", layers: 2 } },
+    { moves: 24, goal: { type: "collect", need: { 2: 22, 5: 22 } }, ice: { pattern: "corners", layers: 2 } },
+    { moves: 28, goal: { type: "jelly", pattern: "diamond", layers: 2 }, ice: { pattern: "ring", layers: 1 } },
+    { moves: 26, goal: { type: "score", target: 10000 }, ice: { pattern: "checker", layers: 2 }, lockColor: { color: 0, need: 16 } },
+    { moves: 30, goal: { type: "jelly", pattern: "checker", layers: 2 }, lockColor: { color: 3, need: 12 } },
+    { moves: 26, goal: { type: "ingredients", count: 6 }, ice: { pattern: "edges", layers: 2 }, ing: 2 },
+    { moves: 28, goal: { type: "collect", need: { 1: 18, 4: 18 } }, goal2: { type: "jelly", pattern: "checker", layers: 1 }, ice: { pattern: "ring", layers: 2 } },
+    /* 34-44 · Rockets and peppermints */
+    { moves: 26, goal: { type: "score", target: 10000 }, rockets: 2 },
+    { moves: 28, goal: { type: "jelly", pattern: "border", layers: 2 }, ice: { pattern: "corners", layers: 1 }, rockets: 3 },
     { moves: 26, goal: { type: "collect", need: { 1: 18, 5: 18 } }, ing: 2, rockets: 2 },
-    /* 27-30 · the last stretch */
-    { moves: 32, goal: { type: "jelly", pattern: "diamond", layers: 2 }, ice: { pattern: "ring" }, rockets: 3 },
-    { moves: 34, goal: { type: "ingredients", count: 8 }, ice: { layers: 2, pattern: "checker" }, rockets: 3 },
-    { moves: 24, goal: { type: "score", target: 12000 }, ice: { layers: 2, pattern: "edges" }, ing: 3, rockets: 2 },
-    { moves: 32, goal: { type: "jelly", pattern: "center", layers: 2 }, goal2: { type: "score", target: 14000 }, ice: { pattern: "corners" }, ing: 2, rockets: 4 }
+    { moves: 28, goal: { type: "ingredients", count: 6 }, ice: { pattern: "checker", layers: 2 }, rockets: 3 },
+    { moves: 26, goal: { type: "score", target: 12000 }, ice: { pattern: "edges", layers: 2 }, ing: 3, rockets: 2 },
+    { moves: 30, goal: { type: "jelly", pattern: "diamond", layers: 2 }, ice: { pattern: "ring", layers: 1 }, rockets: 3 },
+    { moves: 26, goal: { type: "collect", need: { 0: 16, 2: 16, 4: 16 } }, rockets: 2 },
+    { moves: 28, goal: { type: "ingredients", count: 6 }, ice: { pattern: "corners", layers: 2 }, ing: 2 },
+    { moves: 26, goal: { type: "score", target: 11000 }, lockColor: { color: 5, need: 14 }, rockets: 2 },
+    { moves: 30, goal: { type: "jelly", pattern: "center", layers: 2 }, goal2: { type: "collect", need: { 3: 14 } }, ice: { pattern: "edges", layers: 2 } },
+    { moves: 28, goal: { type: "ingredients", count: 6 }, ice: { pattern: "ring", layers: 2 }, rockets: 4 },
+    /* 45-55 · Two goals at once */
+    { moves: 28, goal: { type: "score", target: 11000 }, goal2: { type: "jelly", pattern: "checker", layers: 1 }, ice: { pattern: "corners", layers: 1 } },
+    { moves: 28, goal: { type: "ingredients", count: 6 }, goal2: { type: "collect", need: { 0: 14 } }, ice: { pattern: "edges", layers: 2 } },
+    { moves: 26, goal: { type: "jelly", pattern: "diamond", layers: 2 }, goal2: { type: "collect", need: { 2: 14 } }, rockets: 2 },
+    { moves: 30, goal: { type: "score", target: 11500 }, goal2: { type: "ingredients", count: 5 }, ice: { pattern: "checker", layers: 2 } },
+    { moves: 28, goal: { type: "jelly", pattern: "border", layers: 2 }, goal2: { type: "collect", need: { 1: 16, 4: 16 } }, lockColor: { color: 0, need: 12 } },
+    { moves: 26, goal: { type: "ingredients", count: 6 }, goal2: { type: "jelly", pattern: "center", layers: 1 }, ing: 2 },
+    { moves: 32, goal: { type: "score", target: 11000 }, goal2: { type: "jelly", pattern: "border", layers: 1 }, ice: { pattern: "ring", layers: 2 }, rockets: 3 },
+    { moves: 28, goal: { type: "collect", need: { 0: 14, 3: 14, 5: 14 } }, goal2: { type: "jelly", pattern: "checker", layers: 1 }, ice: { pattern: "corners", layers: 1 } },
+    { moves: 30, goal: { type: "ingredients", count: 6 }, goal2: { type: "jelly", pattern: "diamond", layers: 1 }, lockColor: { color: 2, need: 14 } },
+    { moves: 28, goal: { type: "score", target: 12500 }, goal2: { type: "collect", need: { 2: 12 } }, ice: { pattern: "edges", layers: 2 }, rockets: 2 },
+    { moves: 30, goal: { type: "jelly", pattern: "checker", layers: 2 }, goal2: { type: "ingredients", count: 5 }, ice: { pattern: "checker", layers: 2 } },
+    /* 56-66 · The last stretch */
+    { moves: 28, goal: { type: "score", target: 12500 }, ice: { pattern: "edges", layers: 2 }, ing: 3, rockets: 3 },
+    { moves: 32, goal: { type: "jelly", pattern: "border", layers: 2 }, ice: { pattern: "corners", layers: 2 }, lockColor: { color: 4, need: 16 } },
+    { moves: 28, goal: { type: "ingredients", count: 6 }, ice: { pattern: "checker", layers: 2 }, rockets: 3 },
+    { moves: 28, goal: { type: "score", target: 13500 }, goal2: { type: "collect", need: { 0: 16 } }, ice: { pattern: "ring", layers: 2 }, ing: 2 },
+    { moves: 34, goal: { type: "jelly", pattern: "diamond", layers: 2 }, goal2: { type: "score", target: 12500 }, ice: { pattern: "corners", layers: 1 }, ing: 2, rockets: 4 },
+    { moves: 28, goal: { type: "collect", need: { 1: 20, 5: 20 } }, ice: { pattern: "edges", layers: 2 }, rockets: 3 },
+    { moves: 30, goal: { type: "ingredients", count: 6 }, goal2: { type: "jelly", pattern: "checker", layers: 1 }, lockColor: { color: 3, need: 14 } },
+    { moves: 30, goal: { type: "score", target: 14500 }, ice: { pattern: "checker", layers: 2 }, ing: 3, rockets: 2 },
+    { moves: 32, goal: { type: "jelly", pattern: "checker", layers: 2 }, ice: { pattern: "ring", layers: 2 }, rockets: 3 },
+    { moves: 30, goal: { type: "ingredients", count: 6 }, goal2: { type: "collect", need: { 2: 18 } }, ice: { pattern: "corners", layers: 2 } },
+    { moves: 36, goal: { type: "jelly", pattern: "center", layers: 2 }, goal2: { type: "score", target: 16000 }, ice: { pattern: "edges", layers: 2 }, ing: 3, rockets: 4 }
   ];
 
   /* الأبواب: كل باب بيعلّم قاعدة واحدة، والقاعدة بتفضل بعده */
   var BLOCKS = [
-    { from: 1,  to: 7,  name: { ar: "الأساسيات", en: "The basics" },
-      rule: { ar: "مطابقة ٣ وأكتر، وهدف في كل مستوى", en: "Match three or more; a new goal each level" } },
-    { from: 8,  to: 15, name: { ar: "التلج", en: "Ice" },
+    { from: 1, to: 11, name: { ar: "الأساسيات", en: "The basics" },
+      rule: { ar: "مطابقة ٣ وأكتر، وهدف جديد في كل مستوى", en: "Match three or more; a new goal each level" } },
+    { from: 12, to: 22, name: { ar: "التلج", en: "Ice" },
       rule: { ar: "حلويات متجمدة مش بتتحرك غير لما تتكسر", en: "Frozen sweets that cannot move until they break" } },
-    { from: 16, to: 23, name: { ar: "التلج التقيل والقفل", en: "Heavy ice and locks" },
+    { from: 23, to: 33, name: { ar: "التلج التقيل والقفل", en: "Heavy ice and locks" },
       rule: { ar: "تلج محتاج كسرتين، وخلايا مقفولة بلون بتتفتح لما تنضّف اللون ده", en: "Ice takes two hits, and colour locks open only when you clear that colour" } },
-    { from: 24, to: 30, name: { ar: "الصواريخ والخلط", en: "Rockets and mixes" },
-      rule: { ar: "صواريخ جاهزة على اللوحة، أول ما تشيلها بتطير وتشيل صفها كله", en: "Rockets sit on the board ready: clear one and it wipes its whole row" } }
+    { from: 34, to: 44, name: { ar: "الصواريخ والحلويات", en: "Rockets and peppermints" },
+      rule: { ar: "صواريخ جاهزة على اللوحة، وحلويات محتاجة كسرتين عشان تتشال", en: "Rockets sit on the board ready, and peppermints need two clears" } },
+    { from: 45, to: 55, name: { ar: "هدفين في مستوى", en: "Two goals at once" },
+      rule: { ar: "هدفين مع بعض في نفس المستوى، والحركات على قدّهم", en: "Two goals in the same level, with the moves to match" } },
+    { from: 56, to: 66, name: { ar: "آخر الشوط", en: "The last stretch" },
+      rule: { ar: "كل حاجة مع بعض، وأقل حركات في اللعبة", en: "Everything together, with the tightest moves in the game" } }
   ];
 
 
@@ -855,22 +894,43 @@
   }
 
   function reshuffleSync() {
-    var colors = [], r, c, i = 0;
-    for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) {
-      var tl = grid[r][c];
-      if (tl && !tl.ing && !(locked[r] && locked[r][c])) colors.push(tl.color < 0 ? rnd(NCOL) : tl.color);
-    }
-    var guard = 0;
-    do {
-      shuffleArray(colors);
-      i = 0;
+    function attempt() {
+      var colors = [], r, c, i = 0;
       for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) {
-        var t2 = grid[r][c];
-        if (!t2 || t2.ing || (locked[r] && locked[r][c])) continue;
-        if (t2.color >= 0) t2.color = colors[i++];
+        var tl = grid[r][c];
+        if (tl && !tl.ing && !(locked[r] && locked[r][c])) colors.push(tl.color < 0 ? rnd(NCOL) : tl.color);
       }
-      guard++;
-    } while (guard < 80 && (runs().length > 0 || !hasMove()));
+      var guard = 0;
+      do {
+        shuffleArray(colors);
+        i = 0;
+        for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) {
+          var t2 = grid[r][c];
+          if (!t2 || t2.ing || (locked[r] && locked[r][c])) continue;
+          if (t2.color >= 0) t2.color = colors[i++];
+        }
+        guard++;
+      } while (guard < 80 && (runs().length > 0 || !hasMove()));
+    }
+    attempt();
+    /* لو التلج زنق اللوحة كلها ومفيش أي حركة ممكنة، نكسّر طبقة تلج
+       لحد ما حركة تبقى متاحة — المستوى ما يقفش أبداً */
+    var tries = 0;
+    while (!hasMove() && tries < 2) {
+      var freed = false, rr, cc;
+      for (rr = 0; rr < ROWS && !freed; rr++) {
+        for (cc = 0; cc < COLS && !freed; cc++) {
+          if (locked[rr] && locked[rr][cc] && rr < ROWS - 1) {
+            locked[rr][cc] = 0;
+            if (iceLeft > 0) iceLeft--;
+            freed = true;
+          }
+        }
+      }
+      if (!freed) break;
+      attempt();
+      tries++;
+    }
   }
 
   function shuffleArray(a) {
@@ -1021,6 +1081,8 @@
   function afterMove() {
     updateHUD();
     var id = flowId;
+    /* لو الحركة سابت اللوحة من غير أي حركة ممكنة، نخلطها بدل ما اللاعب يقف */
+    if (mode === "play" && movesLeft > 0 && !goalMet() && !hasMove()) reshuffleSync();
     if (goalMet()) {
       setTimeout(function () { if (id === flowId) winLevel(); }, 320);
       return;
@@ -2183,6 +2245,7 @@
         shuffleBoost: function () { return boosterShuffle(); },
         addMoves: function () { return boosterMoves(); },
         locked: function () { return locked; },
+        jellyMap: function () { return jelly; },
         findMove: function () {
           var r, c;
           for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) {
