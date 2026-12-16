@@ -16,7 +16,8 @@
     word: { c: "#overlay .ov-card", a: /كلمة جديدة/, noCopy: true },
     basra: { c: "#overlay .ov-card", a: /الجولة اللي بعدها|ماتش جديد/ },
     taula: { c: "#overlay .ov-card", a: /الجولة اللي بعدها|ماتش جديد|جولة جديدة/ },
-    survival: { c: "#ovCard", a: /خلصت|صمدت لآخر موجة|القلب اتكسر/ }
+    /* صمود بيستخدم نفس الكارت للترقيات بين الموجات وللنهاية — الصف على كارت النهاية بس */
+    survival: { c: "#ovCard", k: "ov-end" }
   };
   var url = "https://tantawe.pages.dev/games/" + slug + "/";
   var title = (document.title || "").split("—")[0].trim() || slug;
@@ -72,6 +73,7 @@
     if (!card) return;
     /* الكارت ممكن يبقى موجود من الأول ومحتواه بيتكتب بعدين، أو بيتعاد كتابته كل جولة،
        فبنستنى النص الصح بدل ما نضيف الصف على كارت فاضي */
+    if (cfg.k && !card.classList.contains(cfg.k)) return;
     if (cfg.a && !cfg.a.test(card.textContent || "")) return;
     if (card.querySelector(".gshare")) return;
     card.appendChild(row());
