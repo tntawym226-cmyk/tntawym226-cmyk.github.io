@@ -971,6 +971,18 @@
     });
     oppClubObj = null;
     match.userHome = userHome;
+    /* the result board says what the match was, like a broadcast scorebar */
+    var compLabel = '';
+    if (pendingComp) {
+      var cd = (FB.COMPS || []).filter(function (x) { return x.id === pendingComp; })[0];
+      if (cd) compLabel = S.lang === 'en' ? cd.en : cd.ar;
+    } else if (S.mode === 'quick') {
+      compLabel = FB.t('quickMatch');
+    } else if (S.mode === 'league' && league) {
+      var lg = (FB.COMPS || [])[0] || { ar: 'الدوري المصري', en: 'Egyptian League' };
+      compLabel = (S.lang === 'en' ? lg.en : lg.ar) + ' · ' + FB.t('matchday') + ' ' + ld(league.round + 1);
+    }
+    match.compLabel = compLabel;
     match.userTeam = 0;
     FB.Renderer.resize();
     $('hudHomeName').textContent = teamName(0);
@@ -1130,12 +1142,20 @@
         $('htScore').innerHTML = '<span>' + teamName(0) + '</span><b dir="ltr">' +
           ld(data.score[0]) + ' - ' + ld(data.score[1]) + '</b><span>' + teamName(1) + '</span>';
         $('htStats').innerHTML = statsHTML(match.stats);
+        var htTitle = $('htCard') && $('htCard').querySelector('.htcard-title');
+        if (htTitle) {
+          var hh = match ? match.half : 1;
+          htTitle.textContent = FB.t(hh >= 3 ? 'htTitleEt' : (hh === 2 ? 'htTitleSecond' : 'htTitleFirst'));
+        }
         $('htCard').hidden = false;
         clearTimeout(halfTimer);
         halfTimer = setTimeout(function () {
           if ($('htCard') && !$('htCard').hidden) closeHalfCard();
-        }, 2600);
+        }, 6000);
       }
+    } else if (type === 'kickoff') {
+      // after a goal the game restarts from the centre spot, and says so
+      if (match && (match.score[0] + match.score[1]) > 0) overlay('kickoffAgain', '', '', 1300);
     } else if (type === 'secondHalf') {
       overlay(data && data.et ? 'extraTime' : 'secondHalf', '', '', 1400);
     } else if (type === 'shootout') {
@@ -1277,7 +1297,15 @@
     $('resAwayKit').style.setProperty('--k2', k1.c2);
     setBadge($('resHomeKit'), match ? match.teams[0].club : k0, 34);
     setBadge($('resAwayKit'), match ? match.teams[1].club : k1, 34);
-    var line = gh > ga ? FB.t('win') : (gh === ga ? FB.t('draw') : FB.t('loss'));
+    /* his side of the score, not the home side's: a 2-3 away win used to read as a loss */
+    var hisHome = !match || match.userHome !== false;
+    var mine = hisHome ? gh : ga, theirs = hisHome ? ga : gh;
+    var line = mine > theirs ? FB.t('win') : (mine === theirs ? FB.t('draw') : FB.t('loss'));
+    var status = FB.t('fullTime');
+    if (res.pens) status = FB.t('pensTally') + ' ' + ld(res.pens.me) + '-' + ld(res.pens.opp);
+    else if (res.et) status = FB.t('afterEt');
+    if ($('resStatus')) $('resStatus').textContent = status;
+    if ($('resComp')) $('resComp').textContent = (match && match.compLabel) || '';
     /* item 15: a knockout tie decided on penalties says so, and says by how much */
     if (res.pens) {
       line = (res.pens.won ? FB.t('pensWin') : FB.t('pensLoss')) + ' ' +

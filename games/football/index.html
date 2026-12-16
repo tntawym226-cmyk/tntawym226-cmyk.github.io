@@ -37,7 +37,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "الدوري المصري", "url": "https://tantawe.pages.dev/games/football/", "description": "لعبة كورة بالفرق المصرية: ماتش 11 ضد 11 أو 7 ضد 7، على الموبايل والكمبيوتر.", "inLanguage": ["ar", "en"], "applicationCategory": "Game", "gamePlatform": "Web browser", "operatingSystem": "Any browser", "isAccessibleForFree": true, "image": "https://tantawe.pages.dev/og/game-football.jpg?v=ceabdbfb", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EGP"}}</script>
 <link rel="stylesheet" href="../../fonts.css">
-<link rel="stylesheet" href="game.css?v=86">
+<link rel="stylesheet" href="game.css?v=88">
 <link rel="stylesheet" href="../share.css?v=3">
 </head>
 <body>
@@ -349,15 +349,25 @@
   <section class="screen" id="s-result">
     <div class="scroll result-scroll">
       <p class="eyebrow"><span class="dot"></span><span data-i18n="fullTime"></span></p>
-      <div class="result-board">
-        <div class="result-team">
-          <i class="chip chip-lg" id="resHomeKit"></i><span id="resHomeName"></span>
-          <b class="result-goals" id="resHomeGoals" dir="ltr">٠</b>
-        </div>
-        <div class="result-score" aria-hidden="true">-</div>
-        <div class="result-team">
-          <i class="chip chip-lg" id="resAwayKit"></i><span id="resAwayName"></span>
-          <b class="result-goals" id="resAwayGoals" dir="ltr">٠</b>
+      <div class="result-board" id="resBoard">
+        <p class="result-comp" id="resComp"></p>
+        <div class="result-main">
+          <div class="result-team">
+            <i class="chip chip-lg" id="resHomeKit"></i>
+            <span id="resHomeName"></span>
+          </div>
+          <div class="result-mid">
+            <div class="result-digits" dir="ltr">
+              <b class="result-goals" id="resHomeGoals">٠</b>
+              <span class="result-dash">:</span>
+              <b class="result-goals" id="resAwayGoals">٠</b>
+            </div>
+            <span class="result-status" id="resStatus"></span>
+          </div>
+          <div class="result-team">
+            <i class="chip chip-lg" id="resAwayKit"></i>
+            <span id="resAwayName"></span>
+          </div>
         </div>
       </div>
       <p class="result-line" id="resLine"></p>
@@ -423,13 +433,13 @@
 
 </div>
 
-<script src="data.js?v=69"></script>
+<script src="data.js?v=71"></script>
 <script src="audio.js?v=21"></script>
-<script src="engine.js?v=84"></script>
-<script src="render.js?v=78"></script>
+<script src="engine.js?v=85"></script>
+<script src="render.js?v=79"></script>
 <script src="coach.js?v=6"></script>
 <script src="market.js?v=4"></script>
-<script src="ui.js?v=106"></script>
+<script src="ui.js?v=108"></script>
 <script src="/account-config.js?v=c783a273"></script>
 <script src="/account.js?v=885d9eef" defer></script>
 <script src="../share.js?v=13" defer></script>

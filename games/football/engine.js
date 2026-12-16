@@ -210,7 +210,7 @@
     m.ball.owner = null;
     m.ball.x = 0; m.ball.y = 0;
     m.state = instant ? 'play' : 'kickoff';
-    m.timer = instant ? 0 : 1.1;
+    m.timer = instant ? 0 : 1.9;   // long enough to see the ball back on the centre spot
     m.kickoffTeam = team;
     // every kickoff gets the whistle and the line, including the first one of the match
     m.onEvent('kickoff', { team: team, half: m.half || 1 });

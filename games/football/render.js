@@ -224,7 +224,10 @@
     ty = clamp(ty, -limY, limY);
     if (!m._camInit) { cam.x = tx; cam.y = ty; m._camInit = true; }
     // a cut is a cut: it lands on the new shot in one frame, everything else drifts
-    var k = cut && !m._camCut ? 1 : Math.min(1, dt * 4.2);
+    /* a kickoff is a cut: the restart is from the centre spot and the camera lands on it */
+    var koCut = m.state === 'kickoff' && !m._koCut;
+    m._koCut = m.state === 'kickoff';
+    var k = (cut && !m._camCut) || koCut ? 1 : Math.min(1, dt * 4.2);
     m._camCut = cut;
     cam.x += (tx - cam.x) * k;
     cam.y += (ty - cam.y) * k;
