@@ -8,6 +8,14 @@
   var DEF = window.DEF;
   var SAVE_KEY = "tantawe-defense-v1";
   var BEST_KEY = "tantawe-defense-best";
+  var MAP = 0;
+  function mapKey() { return DEF.MAPS[MAP] ? DEF.MAPS[MAP].key : "nile"; }
+  function saveKey() { return SAVE_KEY + ":" + mapKey(); }
+  function bestKey() { return BEST_KEY + ":" + mapKey(); }
+  function mapCleared(i) {
+    try { return (parseInt(localStorage.getItem(BEST_KEY + ":" + DEF.MAPS[i].key) || "0", 10) || 0) >= DEF.wavesPerMap; } catch (e) { return false; }
+  }
+  function mapUnlocked(i) { return i === 0 || mapCleared(i - 1); }
   var STEP = 1 / 60;
 
   function $(id) { return document.getElementById(id); }
@@ -120,6 +128,9 @@
       shoot: function (type) {
         if (type === "pyramid") blip(150, 0.12, "sawtooth", 0.05, 70);
         else if (type === "eye") blip(520, 0.1, "sine", 0.035, 300);
+        else if (type === "nile") blip(420, 0.1, "sine", 0.03, 260);
+        else if (type === "storm") blip(760, 0.09, "square", 0.03, 480);
+        else if (type === "sun") blip(240, 0.16, "sawtooth", 0.045, 120);
         else blip(760, 0.05, "square", 0.022, 620);
       },
       kill: function (boss) { blip(boss ? 90 : 220, boss ? 0.3 : 0.07, "triangle", boss ? 0.09 : 0.03, boss ? 50 : 150); },
@@ -137,22 +148,22 @@
   /* ---------------- save / load ---------------- */
   function save() {
     if (!W) return;
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(DEF.snapshot(W))); } catch (e) {}
+    try { localStorage.setItem(saveKey(), JSON.stringify(DEF.snapshot(W))); } catch (e) {}
   }
   function loadSave() {
     try {
-      var raw = localStorage.getItem(SAVE_KEY);
+      var raw = localStorage.getItem(saveKey());
       if (!raw) return null;
       return JSON.parse(raw);
     } catch (e) { return null; }
   }
   function bestWave() {
-    try { return parseInt(localStorage.getItem(BEST_KEY) || "0", 10) || 0; } catch (e) { return 0; }
+    try { return parseInt(localStorage.getItem(bestKey()) || "0", 10) || 0; } catch (e) { return 0; }
   }
   function setBest(n) {
-    try { if (n > bestWave()) localStorage.setItem(BEST_KEY, String(n)); } catch (e) {}
+    try { if (n > bestWave()) localStorage.setItem(bestKey(), String(n)); } catch (e) {}
   }
-  function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+  function clearSave() { try { localStorage.removeItem(saveKey()); } catch (e) {} }
 
   /* ---------------- canvas ---------------- */
   var canvas = $("board");
@@ -184,9 +195,10 @@
   /* ---------------- art: the map ---------------- */
   function pathTrace(c, T) {
     c.beginPath();
-    var p = DEF.WAY[0];
+    var p = DEF.way()[0];
     c.moveTo(p.x * T, p.y * T);
-    for (var i = 1; i < DEF.WAY.length; i++) c.lineTo(DEF.WAY[i].x * T, DEF.WAY[i].y * T);
+    var way = DEF.way();
+    for (var i = 1; i < way.length; i++) c.lineTo(way[i].x * T, way[i].y * T);
   }
 
   function buildStatic() {
@@ -250,7 +262,7 @@
     c.strokeStyle = "rgba(10,8,5,.5)";
     c.lineWidth = Math.max(1, T * 0.022);
     var step = 0.5;
-    for (var dd = 0; dd < DEF.TOTAL; dd += step) {
+    for (var dd = 0; dd < DEF.total(); dd += step) {
       var p = DEF.posAt(dd), a = p.a;
       var nx = -a.dy, ny = a.dx;
       var half = T * 0.37;
@@ -273,7 +285,7 @@
     c.strokeStyle = "rgba(255,224,174,.26)";
     c.lineWidth = Math.max(1.4, T * 0.045);
     c.lineCap = "round";
-    for (var cd = 1.4; cd < DEF.TOTAL - 0.6; cd += 1.9) {
+    for (var cd = 1.4; cd < DEF.total() - 0.6; cd += 1.9) {
       var pp = DEF.posAt(cd), aa = pp.a;
       var ang = Math.atan2(aa.dy, aa.dx);
       var cx2 = pp.x * T, cy2 = pp.y * T;
@@ -309,67 +321,68 @@
     c.strokeRect(0.5, 0.5, w - 1, h - 1);
   }
 
-  function drawGate(c, T) {
-    var y = 1.5 * T;
-    var pw = T * 0.3, ph = T * 0.95;
-    [-1, 1].forEach(function (side) {
-      var yy = y + side * T * 0.62;
-      c.fillStyle = "#3A2F21";
-      c.fillRect(T * 0.02, yy - ph / 2, pw, ph);
-      c.fillStyle = "rgba(227,168,87,.28)";
-      c.fillRect(T * 0.02, yy - ph / 2, pw * 0.32, ph);
-      c.fillStyle = "#4A3C29";
-      c.fillRect(T * 0.02 - T * 0.04, yy - ph / 2 - T * 0.1, pw + T * 0.08, T * 0.1);
+  /* بوابة واحدة نضيفة: عمودين على جنب الطريق وعتبة رفيعة بينهم */
+  function drawDoorway(c, T, px, py, dx, dy, big) {
+    var gap = 0.56;                   /* بداية العمود من نص الطريق */
+    var postH = big ? 1.0 : 0.78;     /* طول العمود */
+    var postW = big ? 0.4 : 0.34;     /* تخانته على اتجاه الطريق */
+    var col = "#3A3022";
+    c.save();
+    c.translate(px * T, py * T);
+    c.rotate(Math.atan2(dy, dx));
+    c.fillStyle = col;
+    [-1, 1].forEach(function (sgn) {
+      var y0 = sgn > 0 ? gap : -(gap + postH);
+      c.fillRect(-postW / 2 * T, y0 * T, postW * T, postH * T);
     });
-    c.fillStyle = "rgba(227,168,87,.13)";
-    c.fillRect(T * 0.02, y - T * 0.62, T * 0.12, T * 1.24);
-    /* arrows pointing in */
-    c.fillStyle = "rgba(255,107,107,.55)";
+    /* العتبة: خط رفيع بيعدّي على الطريق بين العمودين */
+    c.fillStyle = "#4A3E2C";
+    c.fillRect(-postW * 0.1 * T, -(gap + 0.1) * T, postW * 0.2 * T, (gap + 0.1) * 2 * T);
+    c.fillStyle = col;
+    /* خط ذهبي واحد على كل عمود */
+    c.fillStyle = "rgba(227,168,87,.5)";
+    [-1, 1].forEach(function (sgn) {
+      var y0 = sgn > 0 ? gap : -(gap + postH);
+      c.fillRect(-postW / 2 * T, (sgn > 0 ? y0 : y0 + postH - 0.06) * T, postW * T, Math.max(1, T * 0.06));
+    });
+    c.restore();
+  }
+
+  function drawGate(c, T) {
+    var way = DEF.way();
+    var a = way[0], b = way[1];
+    var dx = b.x - a.x, dy = b.y - a.y;
+    var len = Math.hypot(dx, dy) || 1;
+    dx /= len; dy /= len;
+    /* الدخول جوّه الخريطة، مش على الحرف */
+    var px = dx > 0 ? 0.42 : dx < 0 ? 7.58 : a.x;
+    var py = dy > 0 ? 0.42 : dy < 0 ? 10.58 : a.y;
+    drawDoorway(c, T, px, py, dx, dy, false);
+    /* أسهم بتقول الاتجاه */
+    c.fillStyle = "rgba(255,107,107,.5)";
     for (var k = 0; k < 2; k++) {
-      var ax = T * (0.16 + k * 0.2);
+      var ax = (px + dx * (0.7 + k * 0.5)) * T;
+      var ay = (py + dy * (0.7 + k * 0.5)) * T;
       c.beginPath();
-      c.moveTo(ax, y - T * 0.12);
-      c.lineTo(ax + T * 0.12, y);
-      c.lineTo(ax, y + T * 0.12);
+      c.moveTo(ax - dy * T * 0.13 - dx * T * 0.1, ay + dx * T * 0.13 - dy * T * 0.1);
+      c.lineTo(ax + dx * T * 0.12, ay + dy * T * 0.12);
+      c.lineTo(ax + dy * T * 0.13 - dx * T * 0.1, ay - dx * T * 0.13 - dy * T * 0.1);
       c.closePath();
       c.fill();
     }
   }
 
   function drawTemple(c, T) {
-    var y = 9.5 * T;
-    var x0 = T * 7.5, wd = T * 0.5;
-    c.fillStyle = "rgba(0,0,0,.35)";
-    c.beginPath();
-    c.ellipse(x0 + wd * 0.4, y, T * 0.55, T * 1.15, 0, 0, Math.PI * 2);
-    c.fill();
-    /* two pylons + lintel */
-    var ph = T * 1.5;
-    [0, 1].forEach(function (i) {
-      var yy = y + (i ? 1 : -1) * T * 0.62;
-      c.fillStyle = "#33291B";
-      c.beginPath();
-      c.moveTo(x0, yy - ph / 2);
-      c.lineTo(x0 + wd, yy - ph / 2 + T * 0.08);
-      c.lineTo(x0 + wd, yy + ph / 2 - T * 0.08);
-      c.lineTo(x0, yy + ph / 2);
-      c.closePath();
-      c.fill();
-      c.strokeStyle = "rgba(227,168,87,.34)";
-      c.lineWidth = Math.max(1, T * 0.03);
-      c.stroke();
-    });
-    c.fillStyle = "rgba(227,168,87,.2)";
-    c.fillRect(x0, y - T * 0.5, wd, T * 1.0);
-    /* doorway glow */
-    var dg = c.createLinearGradient(x0, 0, x0 + wd, 0);
-    dg.addColorStop(0, "rgba(255,224,174,.20)");
-    dg.addColorStop(1, "rgba(255,224,174,0)");
-    c.fillStyle = dg;
-    c.fillRect(x0, y - T * 0.5, wd, T);
+    var way = DEF.way();
+    var e = way[way.length - 1], p = way[way.length - 2];
+    var dx = e.x - p.x, dy = e.y - p.y;
+    var len = Math.hypot(dx, dy) || 1;
+    dx /= len; dy /= len;
+    var px = dx > 0 ? 7.5 : dx < 0 ? 0.5 : e.x;
+    var py = dy > 0 ? 9.6 : dy < 0 ? 0.4 : e.y;
+    drawDoorway(c, T, px, py, dx, dy, true);
   }
 
-  /* ---------------- art: towers ---------------- */
   function stone(c, x, y, w, h, base, edge) {
     c.fillStyle = base;
     c.fillRect(x, y, w, h);
@@ -490,6 +503,84 @@
       c.restore();
     }
 
+    if (type === "nile") {
+      /* برج النيل: عمود ماء بقبة */
+      stone(c, -s * 0.32, s * 0.18, s * 0.64, s * 0.16, "#1C2A33", "rgba(95,182,217,.45)");
+      c.fillStyle = "#2C4E60";
+      c.beginPath();
+      c.moveTo(-s * 0.2, s * 0.18);
+      c.lineTo(s * 0.2, s * 0.18);
+      c.lineTo(s * 0.16, -s * 0.14 + recoil * s * 0.04);
+      c.lineTo(-s * 0.16, -s * 0.14 + recoil * s * 0.04);
+      c.closePath();
+      c.fill();
+      c.fillStyle = "#5FB6D9";
+      c.beginPath();
+      c.arc(0, -s * 0.16 + recoil * s * 0.04, s * 0.19, Math.PI, 0);
+      c.fill();
+      c.strokeStyle = "rgba(220,245,255,.85)";
+      c.lineWidth = Math.max(1, s * 0.028);
+      c.beginPath();
+      c.moveTo(-s * 0.13, s * 0.02);
+      c.quadraticCurveTo(-s * 0.05, -s * 0.05, s * 0.02, s * 0.02);
+      c.quadraticCurveTo(s * 0.09, s * 0.09, s * 0.14, s * 0.02);
+      c.stroke();
+    } else if (type === "storm") {
+      /* برج العاصفة: قرص وعليه صاعقة */
+      stone(c, -s * 0.32, s * 0.18, s * 0.64, s * 0.16, "#2A2418", "rgba(232,193,90,.45)");
+      c.fillStyle = "#4A3E22";
+      c.beginPath();
+      c.arc(0, s * 0.02, s * 0.27, 0, Math.PI * 2);
+      c.fill();
+      c.strokeStyle = "rgba(232,193,90,.65)";
+      c.lineWidth = Math.max(1, s * 0.024);
+      c.stroke();
+      c.fillStyle = "#FFE7A3";
+      c.beginPath();
+      c.moveTo(-s * 0.05, -s * 0.22 + recoil * s * 0.05);
+      c.lineTo(s * 0.12, -s * 0.06);
+      c.lineTo(s * 0.02, -s * 0.05);
+      c.lineTo(s * 0.09, s * 0.18);
+      c.lineTo(-s * 0.12, s * 0.0);
+      c.lineTo(-s * 0.01, s * 0.01);
+      c.closePath();
+      c.fill();
+    } else if (type === "sun") {
+      /* برج الشمس: مسلة طويلة وعليها قرص */
+      stone(c, -s * 0.32, s * 0.18, s * 0.64, s * 0.16, "#2E2116", "rgba(255,154,77,.45)");
+      var spireG = c.createLinearGradient(-s * 0.12, 0, s * 0.12, 0);
+      spireG.addColorStop(0, "#5A4227");
+      spireG.addColorStop(0.5, "#8A6438");
+      spireG.addColorStop(1, "#4A3520");
+      c.fillStyle = spireG;
+      c.beginPath();
+      c.moveTo(-s * 0.13, s * 0.18);
+      c.lineTo(s * 0.13, s * 0.18);
+      c.lineTo(s * 0.09, -s * 0.24 + recoil * s * 0.05);
+      c.lineTo(-s * 0.09, -s * 0.24 + recoil * s * 0.05);
+      c.closePath();
+      c.fill();
+      c.strokeStyle = "rgba(255,154,77,.5)";
+      c.lineWidth = Math.max(1, s * 0.02);
+      c.stroke();
+      c.strokeStyle = "rgba(255,190,120,.55)";
+      c.lineWidth = Math.max(1, s * 0.02);
+      for (var sr = 0; sr < 8; sr++) {
+        var sa = sr * Math.PI / 4;
+        c.beginPath();
+        c.moveTo(Math.cos(sa) * s * 0.2, -s * 0.3 + recoil * s * 0.05 + Math.sin(sa) * s * 0.2);
+        c.lineTo(Math.cos(sa) * s * 0.28, -s * 0.3 + recoil * s * 0.05 + Math.sin(sa) * s * 0.28);
+        c.stroke();
+      }
+      var sunG = c.createRadialGradient(-s * 0.04, -s * 0.34, 0, 0, -s * 0.3, s * 0.16);
+      sunG.addColorStop(0, "#FFE7BE");
+      sunG.addColorStop(1, "#FF8A34");
+      c.fillStyle = sunG;
+      c.beginPath();
+      c.arc(0, -s * 0.3 + recoil * s * 0.05, s * 0.14, 0, Math.PI * 2);
+      c.fill();
+    }
+
     /* level pips */
     for (var p = 0; p < 4; p++) {
       var px = (p - 1.5) * s * 0.14;
@@ -507,7 +598,9 @@
     jackal: "#D9783B",
     mummy: "#D8D2C2",
     golem: "#8494A0",
-    serpent: "#4FA36B"
+    serpent: "#4FA36B",
+    serpent2: "#D06A3A",
+    serpent3: "#8A63C9"
   };
 
   function drawEnemy(c, e, T) {
@@ -719,7 +812,7 @@
   }
 
   /* ---------------- fx ---------------- */
-  var typeCol = { obelisk: "#E3A857", pyramid: "#8FD6C4", eye: "#C9A6FF" };
+  var typeCol = { obelisk: "#E3A857", pyramid: "#8FD6C4", eye: "#C9A6FF", nile: "#5FB6D9", storm: "#E8C15A", sun: "#FF9A4D" };
   var sfxBudget = 0, sfxClock = 0;
 
   function sfx(fn) {
@@ -740,6 +833,12 @@
       } else if (f.k === "hit") {
         fx.push({ k: "ring", x: f.x, y: f.y, r0: 0.04, r1: f.type === "pyramid" ? 0.4 : 0.24, col: typeCol[f.type] || "#fff", t: 0, ttl: 0.26 });
         if (f.type !== "obelisk") sfx(function () { audio.shoot(f.type); });
+      } else if (f.k === "frost") {
+        fx.push({ k: "ring", x: f.x, y: f.y, r0: 0.05, r1: 0.3, col: "#9FE0F5", t: 0, ttl: 0.3 });
+      } else if (f.k === "chain") {
+        fx.push({ k: "tracer", type: "storm", x: f.x, y: f.y, tx: f.tx, ty: f.ty, t: 0, ttl: 0.12 });
+      } else if (f.k === "beam") {
+        fx.push({ k: "tracer", type: "sun", x: f.x, y: f.y, tx: f.tx, ty: f.ty, t: 0, ttl: 0.22 });
       } else if (f.k === "splash") {
         fx.push({ k: "ring", x: f.x, y: f.y, r0: 0.15, r1: f.r, col: "#C9A6FF", t: 0, ttl: 0.32 });
       } else if (f.k === "kill") {
@@ -769,7 +868,7 @@
         showCombo(TXT.wave + " " + num(f.wave + 1));
       } else if (f.k === "clear") {
         audio.clear();
-        var w = DEF.WAVES[f.wave];
+        var w = DEF.waveDef(f.wave);
         fx.push({ k: "txt", x: 3.4, y: 5.2, txt: "+" + num(w.bonus) + " " + TXT.gold, col: "#FFE0AE", t: 0, ttl: 1.4 });
         showCombo(TXT.waveClear + " · +" + num(w.bonus) + " " + TXT.gold);
         save();
@@ -1177,6 +1276,67 @@
     toast("موجة جديدة — حط أبراجك الأول");
   }
 
+  function renderMaps() {
+    var box = $("maps");
+    if (!box) return;
+    box.innerHTML = "";
+    for (var i = 0; i < DEF.mapCount(); i++) {
+      var d = DEF.MAPS[i];
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "map-tab" + (i === MAP ? " is-on" : "") + (mapUnlocked(i) ? "" : " is-locked");
+      b.textContent = (mapUnlocked(i) ? "" : "🔒 ") + d.name;
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", i === MAP ? "true" : "false");
+      (function (idx) { b.addEventListener("click", function () { switchMap(idx); }); })(i);
+      box.appendChild(b);
+    }
+  }
+
+  function setBrandSub() {
+    var el = document.querySelector(".brand-sub");
+    if (el) el.textContent = DEF.MAPS[MAP].sub;
+  }
+
+  var NEW_ICON = {
+    nile: '<svg viewBox="0 0 32 32" fill="none"><path d="M16 4c4 5.5 7 9.2 7 13a7 7 0 0 1-14 0c0-3.8 3-7.5 7-13z" fill="currentColor" opacity=".85"/><path d="M11 18c2 1.6 4 1.6 6 0s4-1.6 5 .2" stroke="#0A0A0B" stroke-width="1.6" stroke-linecap="round" opacity=".5"/></svg>',
+    storm: '<svg viewBox="0 0 32 32" fill="none"><path d="M18 3 9 18h6l-2 11 10-15h-6l3-11z" fill="currentColor"/></svg>',
+    sun: '<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="6" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M25.2 6.8l-2.8 2.8M9.6 22.4l-2.8 2.8"/></g></svg>'
+  };
+
+  function renderShopNew() {
+    var d = DEF.MAPS[MAP], t = DEF.TOWER[d.tower];
+    if (!t || !$("shopNew")) return;
+    if ($("shopNewIc") && NEW_ICON[d.tower]) $("shopNewIc").innerHTML = NEW_ICON[d.tower];
+    $("shopNew").setAttribute("data-type", d.tower);
+    $("shopNewName").textContent = t.name;
+    $("shopNewRole").textContent = t.role;
+    $("shopNewCost").textContent = num(t.cost);
+    $("shopNewCost").setAttribute("data-cost", d.tower);
+  }
+
+  function switchMap(i) {
+    if (!mapUnlocked(i)) { toast("خلّص " + DEF.MAPS[i - 1].name + " الأول"); return; }
+    if (i === MAP) return;
+    MAP = i;
+    try { localStorage.setItem(SAVE_KEY + ":map", String(MAP)); } catch (e) {}
+    DEF.setMap(MAP);
+    ui.sel = null;
+    ui.tool = null;
+    ui.hover = null;
+    fx.length = 0;
+    var sv = loadSave();
+    if (sv && sv.wave > 0 && sv.wave < DEF.totalWaves()) W = DEF.restore(sv);
+    else W = DEF.makeWorld();
+    renderMaps();
+    renderShopNew();
+    setBrandSub();
+    buildStatic();
+    resize();
+    syncHud();
+    toast(DEF.MAPS[MAP].name + " — " + DEF.MAPS[MAP].sub);
+  }
+
   function arm(type) {
     if (ui.tool === type) { ui.tool = null; ui.sel = null; syncHud(); return; }
     if (W.gold < DEF.TOWER[type].cost) { toast(TXT.noGold); return; }
@@ -1331,12 +1491,20 @@
   /* ---------------- boot ---------------- */
   function boot() {
     var b = window.DEFENSE || {};
+    try {
+      MAP = Math.max(0, Math.min(DEF.mapCount() - 1, parseInt(localStorage.getItem(SAVE_KEY + ":map") || "0", 10) || 0));
+    } catch (e) { MAP = 0; }
+    if (!mapUnlocked(MAP)) MAP = 0;
+    DEF.setMap(MAP);
     var costEls = document.querySelectorAll(".shop-cost");
     for (var ci = 0; ci < costEls.length; ci++) {
       var ck = costEls[ci].getAttribute("data-cost");
       if (ck && DEF.TOWER[ck]) costEls[ci].textContent = num(DEF.TOWER[ck].cost);
     }
     $("speedBtn").textContent = "×" + num(ui.speed);
+    renderMaps();
+    renderShopNew();
+    setBrandSub();
     if (b.logo) $("brandLogo").innerHTML = b.logo;
     if (b.name) $("brandName").textContent = b.name.ar;
     document.body.classList.toggle("is-muted", audio.isMuted());
