@@ -247,24 +247,22 @@
           if (o.act === 'doclosemonth') { doCloseMonth(m); return; }
           if (o.act === 'doamort') {
             var ar = runAmortization(m.partial.key);
-            m.options = []; m.sub = 'اتعمل.';
             if (ar.blocked) { closedMsg(monthEnd(ar.key)); return; }
             var at = ar.made.length
               ? ('اتطفّي ' + monthLabel(ar.key) + ' لـ ' + ar.made.length + ' مصروف، بإجمالي ' + D.money(ar.made.reduce(function (n, x) { return n + x.amount; }, 0)) + '.')
               : ('مفيش إطفاء جديد لـ ' + monthLabel(ar.key) + '.');
+            m.text = at; m.sub = ''; m.options = [];
             save(); renderLog();
-            push({ who: 'app', text: at });
             return;
           }
           if (o.act === 'dodep') {
             var res = runDepreciation(m.partial.key);
-            m.options = []; m.sub = 'اتعمل.';
             if (res.blocked) { closedMsg(monthEnd(res.key)); return; }
             var txt = res.made.length
               ? ('اتسجل إهلاك ' + monthLabel(res.key) + ' لـ ' + res.made.length + ' أصل، بإجمالي ' + D.money(res.made.reduce(function (n, x) { return n + x.amount; }, 0)) + '.')
               : ('مفيش إهلاك جديد لـ ' + monthLabel(res.key) + '.');
+            m.text = txt; m.sub = ''; m.options = [];
             save(); renderLog();
-            push({ who: 'app', text: txt });
             return;
           }
           if (o.act === 'keep') { m.text = 'تمام، سيبه زي ما هو.'; m.options = []; save(); renderLog(); return; }
@@ -2211,12 +2209,11 @@
     S.items = Array.isArray(d.items) ? d.items : [];
     S.prepaids = Array.isArray(d.prepaids) ? d.prepaids : [];
     S.awaiting = null;
+    m.text = 'تم. الكتب بقت ' + S.entries.length + ' قيد.';
+    m.sub = 'النسخة اللي كانت عندك محفوظة عندي لو احتجتها.';
     m.options = [];
-    m.sub = 'اتعمل.';
     save();
     renderLog(); renderSum(); renderNums();
-    push({ who: 'app', text: 'تم. الكتب بقت ' + S.entries.length + ' قيد.',
-      sub: 'النسخة اللي كانت عندك محفوظة عندي لو احتجتها.' });
   }
 
 
@@ -2974,11 +2971,11 @@
     S.entries.push(e);
     logChange('close', e);
     if (S.closedYears.indexOf(year) < 0) S.closedYears.push(year);
-    m.options = []; m.sub = 'اتعمل.';
+    m.text = 'سنة ' + year + ' اتقفلت.';
+    m.sub = 'أي قيد جديد بتاريخ جوه السنة دي هيتوقف لحد ما تقول «افتح سنة ' + year + '».';
+    m.options = [];
     save();
     renderLog(); renderSum(); renderNums();
-    push({ who: 'app', text: 'سنة ' + year + ' اتقفلت. الأرقام بتاعتها زي ما هي في تقاريرها.',
-      sub: 'أي قيد جديد بتاريخ جوه السنة دي هيتوقف لحد ما تقول «افتح سنة ' + year + '».' });
   }
 
   function reopenYear(year) {
@@ -3050,10 +3047,10 @@
     var key = m.partial.key;
     if (S.closedMonths.indexOf(key) < 0) S.closedMonths.push(key);
     S.closedMonths = cleanMonths(S.closedMonths);
-    m.options = []; m.sub = 'اتعمل.';
+    m.text = monthLabel(key) + ' اتقفل.';
+    m.sub = 'أي قيد جديد بتاريخ جوه الشهر ده هيتوقف لحد ما تقول «افتح ' + monthLabel(key) + '».';
+    m.options = [];
     save(); renderLog(); renderSum(); renderNums();
-    push({ who: 'app', text: monthLabel(key) + ' اتقفل. أرقامه زي ما هي في تقاريره.',
-      sub: 'أي قيد جديد بتاريخ جوه الشهر ده هيتوقف لحد ما تقول «افتح ' + monthLabel(key) + '».' });
   }
 
   function reopenMonth(key) {
