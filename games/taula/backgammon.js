@@ -34,7 +34,7 @@
     return {
       pts: pts, bar: { w: 0, b: 0 }, off: { w: 0, b: 0 },
       turn: "w", dice: [], rolled: null, phase: "roll", token: 1,
-      cube: 1, cubeOwner: null, offer: null,
+      cube: 1, cubeOwner: null, offer: null, crawford: false, crawfordDone: false,
       scoreMe: keepScore ? keepScore.scoreMe : 0,
       scoreAi: keepScore ? keepScore.scoreAi : 0,
       moves: 0, msg: "", lastTo: null, lastFrom: null, lastMover: null,
@@ -270,7 +270,13 @@
     clearTimers();
     closeWarn = { w: false, b: false };
     sel = null;
+    var prevDone = keep && S ? !!S.crawfordDone : false;
     S = blankState(keep ? { scoreMe: S.scoreMe, scoreAi: S.scoreAi } : null);
+    /* قاعدة كروفورد: اللعبة اللي بعد ما حد يوصل لنقطة الماتش ناقص واحد
+       بتتلعب من غير مكعب، ومرة واحدة بس في الماتش. */
+    S.crawfordDone = prevDone;
+    S.crawford = (S.scoreMe === TARGET - 1 || S.scoreAi === TARGET - 1) && !prevDone;
+    if (S.crawford) S.crawfordDone = true;
     S.phase = "roll";
     save();
     render();
@@ -427,7 +433,7 @@
   function cubeVal() { return S && S.cube ? S.cube : 1; }
 
   function canDouble(pl) {
-    return !!S && S.phase === "roll" && !S.offer && S.turn === pl &&
+    return !!S && S.phase === "roll" && !S.offer && !S.crawford && S.turn === pl &&
       (S.cubeOwner === null || S.cubeOwner === pl);
   }
 
@@ -648,7 +654,7 @@
   function render() {
     if (!S) return;
     var cb = $("bCubeV");
-    if (cb) cb.textContent = "المكعب " + num(cubeVal()) + " · " + cubeWho();
+    if (cb) cb.textContent = S.crawford ? "كروفورد — من غير مكعب" : ("المكعب " + num(cubeVal()) + " · " + cubeWho());
     var db = $("bDouble");
     if (db) {
       var canD = S.phase === "roll" && !S.offer && (friend() ? true : S.turn === "w") && canDouble(S.turn);
