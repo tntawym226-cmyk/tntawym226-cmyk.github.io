@@ -8,6 +8,15 @@
   var STORE = "tantawe-basra-v1";
 
   function num(n) { return String(n).replace(/\d/g, function (d) { return AR[+d]; }); }
+
+  /* جمع عربي سليم للكروت: ٠ / ١ / ٢ / ٣-١٠ / ١١+ */
+  function cards(n) {
+    if (n === 0) return "مفيش كروت";
+    if (n === 1) return "كارت واحد";
+    if (n === 2) return "كارتين";
+    if (n <= 10) return num(n) + " كروت";
+    return num(n) + " كارت";
+  }
   function $(id) { return document.getElementById(id); }
 
   var S = null;          /* الجولة الحالية */
@@ -107,7 +116,7 @@
     hd.innerHTML = "";
     $("handLabel").textContent = friend() ? "إيد " + nameOf(seatNow) : "إيدك";
     var hand = (gateUp && friend()) ? [] : (S.hands[seatNow] || []);
-    $("handCount").textContent = hand.length === 1 ? "كارت واحد" : hand.length === 2 ? "كارتين" : num(hand.length) + " كارت";
+    $("handCount").textContent = cards(hand.length);
     var myTurn = !S.over && isHuman(S.turn) && (!friend() || (seatNow === S.turn && !gateUp));
     hand.forEach(function (c, i) {
       var el = cardEl(c, "is-play" + (myTurn ? "" : " is-dim"));
@@ -154,7 +163,7 @@
   function after(res, seat, card) {
     lastTaken = res.taken.map(E.cardId);
     if (res.basra) { setMsg("بصرة!"); sfx("basra"); }
-    else if (res.taken.length > 1) { setMsg(nameOf(seat) + " شال " + num(res.taken.length) + " كروت"); sfx("take"); }
+    else if (res.taken.length > 1) { setMsg(nameOf(seat) + " شال " + cards(res.taken.length)); sfx("take"); }
     else if (res.taken.length) { setMsg(nameOf(seat) + " شال " + rankText(card.r)); sfx("take"); }
     else { setMsg(nameOf(seat) + " لعب " + rankText(card.r) + SUIT[card.s]); sfx("drop"); }
     render();
