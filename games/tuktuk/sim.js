@@ -30,8 +30,11 @@
   /* ---------- the map ------------------------------------------------------- */
   function buildMap(m) {
     var r = rng(m.seed), rows = m.rows, cols = m.cols, i, j;
-    var nodes = [];
-    for (i = 0; i < rows; i++) for (j = 0; j < cols; j++) nodes.push({ id: i * cols + j, r: i, c: j });
+    var nodes = [], pool = (D.landmarks || []).slice();
+    for (i = 0; i < rows; i++) for (j = 0; j < cols; j++) {
+      var name = pool.length ? pool.splice(Math.floor(r() * pool.length), 1)[0] : null;
+      nodes.push({ id: i * cols + j, r: i, c: j, name: name });
+    }
     var edges = [], adj = {};
     function id(rr, cc) { return rr * cols + cc; }
     function add(a, b, kind) {
@@ -268,6 +271,24 @@
     return best;
   }
 
+  /* What a plan would pay, without touching the trip: the screen shows this
+     before the driver sets off. */
+  function preview(st, seq) {
+    var probe = clone(st), paid = [], why = '';
+    for (var i = 0; i < seq.length; i++) {
+      var r = go(probe, seq[i]);
+      if (!r.ok) { why = r.why; break; }
+      paid.push({ id: seq[i], paid: r.paid, at: Math.round(probe.clock * 10) / 10, late: Math.round(r.late * 10) / 10 });
+    }
+    var done = probe.clone === undefined ? probe : probe;
+    var all = done.orders.every(function (o) { return o.state === 'done'; });
+    var goal = false;
+    if (all || probe.clock > probe.minutes) { finish(probe); goal = probe.over === 'win'; }
+    return { ok: !why, why: why, cash: probe.cash, clock: Math.round(probe.clock * 10) / 10,
+             fuel: Math.round(probe.fuel * 100) / 100, ontime: probe.ontime, late: probe.late,
+             done: probe.done, paid: paid, win: goal };
+  }
+
   /* Every sequence, scored: the generator and the tests use the spread between
      the best order and the worst to prove the order of the orders matters. */
   function allPlans(st) {
@@ -360,7 +381,7 @@
 
   var API = { configure: configure, newState: newState, clone: clone, route: route, go: go, drive: drive,
               refuel: refuel, canRefuel: canRefuel, endTrip: endTrip, goalMet: goalMet,
-              openOrders: openOrders, bestPlan: bestPlan, allPlans: allPlans, nearestFirst: nearestFirst, botPlay: botPlay, idlePlay: idlePlay,
+              openOrders: openOrders, bestPlan: bestPlan, allPlans: allPlans, nearestFirst: nearestFirst, preview: preview, botPlay: botPlay, idlePlay: idlePlay,
               summary: summary, buildMap: buildMap, nodeOf: nodeOf, jamFactor: jamFactor };
   if (typeof module === 'object' && module.exports) module.exports = API;
   else root.TUKTUK_SIM = API;

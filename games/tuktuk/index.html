@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>توك توك — مشوار</title>
+<meta name="description" content="توك توك: خطّط مشوارك في حي شعبي. ٣–٥ طلبات على الخريطة، تانك بنزين، ساعة، زحمة وكمين. الترتيب هو اللعبة. ٤٠ مشوار في خمس أبواب.">
+<link rel="canonical" href="https://tantawe.pages.dev/games/tuktuk/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TANTAWE">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="توك توك — مشوار">
+<meta property="og:description" content="خطّط مشوارك: الترتيب هو اللعبة. ٣–٥ طلبات، بنزين، ساعة، زحمة وكمين.">
+<meta property="og:url" content="https://tantawe.pages.dev/games/tuktuk/">
+<meta property="og:image" content="https://tantawe.pages.dev/og/game-tuktuk.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="توك توك — مشوار">
+<meta name="twitter:description" content="الترتيب هو اللعبة: ٣–٥ طلبات، بنزين، ساعة، زحمة وكمين. ٤٠ مشوار.">
+<meta name="twitter:image" content="https://tantawe.pages.dev/og/game-tuktuk.png">
+<meta name="author" content="Mohamed Tantawe">
+<meta name="theme-color" content="#0B1016">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="توك توك">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "توك توك", "alternateName": "TUKTUK", "url": "https://tantawe.pages.dev/games/tuktuk/", "description": "خطّط مشوارك في حي شعبي: ٣–٥ طلبات، تانك بنزين، ساعة، زحمة وكمين. الترتيب هو اللعبة. ٤٠ مشوار.", "inLanguage": ["ar", "en"], "applicationCategory": "Game", "gamePlatform": "Web browser", "operatingSystem": "Any browser", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EGP"}, "image": "https://tantawe.pages.dev/og/game-tuktuk.png"}</script>
+<link rel="stylesheet" href="../../fonts.css">
+<link rel="stylesheet" href="styles.css?v=1">
+<link rel="stylesheet" href="../share.css?v=3">
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="bar">
+    <a class="bar-btn bar-back" href="../../games.html" aria-label="كل الألعاب" title="كل الألعاب">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </a>
+    <a class="brand" href="./">
+      <span class="brand-logo" id="brandLogo" aria-hidden="true"></span>
+      <span class="brand-text">
+        <span class="brand-name" id="brandName">توك توك</span>
+        <span class="brand-sub" id="brandSub">مشوار</span>
+      </span>
+    </a>
+    <div class="bar-tools">
+      <button class="bar-btn" id="langBtn" type="button" aria-label="العربية / English"><span>EN</span></button>
+      <button class="bar-btn" id="soundBtn" type="button" aria-label="الصوت" aria-pressed="true">
+        <svg class="ic-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+        <svg class="ic-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="m16 9.5 5 5m0-5-5 5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="screen screen--map" id="mapScreen">
+    <div class="map-hero">
+      <span class="map-logo" id="mapLogo" aria-hidden="true"></span>
+      <h1 class="map-title" id="mapTitle">توك توك</h1>
+      <p class="map-sub" data-i18n="tagline">مشوار</p>
+      <p class="map-intro" data-i18n="intro">إنت سواق توك توك في حي شعبي. كل مشوار فيه ٣–٥ طلبات على الخريطة، وتانك بنزين وساعة. إنت اللي بتختار الترتيب: القريب الأول ولا الغالي الأول ولا اللي في نفس الاتجاه.</p>
+    </div>
+    <div class="map-progress">
+      <span class="map-progress-bar"><i id="mapBar"></i></span>
+      <span class="map-progress-txt" id="mapProgress">٠ / ٤٠</span>
+    </div>
+    <div class="chapters" id="chapters"></div>
+    <div class="tips tips--map" data-tips></div>
+    <p class="map-foot">TANTAWE · <span id="mapFootName">TUKTUK</span></p>
+  </main>
+
+  <main class="screen screen--game" id="gameScreen" hidden>
+    <div class="hud">
+      <div class="hud-cell">
+        <span class="hud-k" data-i18n="cash">الكاش</span>
+        <span class="hud-v" id="hudCash">٠</span>
+        <span class="hud-s" id="hudGoal"></span>
+      </div>
+      <div class="hud-cell">
+        <span class="hud-k" data-i18n="clock">الساعة</span>
+        <span class="hud-v" id="hudClock">٠ / ٠</span>
+        <span class="hud-s" id="hudClockSub"></span>
+      </div>
+      <div class="hud-cell">
+        <span class="hud-k" data-i18n="fuel">البنزين</span>
+        <span class="hud-v" id="hudFuel">٠</span>
+        <span class="hud-s" id="hudFuelSub"></span>
+      </div>
+      <div class="hud-cell">
+        <span class="hud-k" data-i18n="orders">الطلبات</span>
+        <span class="hud-v" id="hudOrders">٠ / ٠</span>
+        <span class="hud-s" id="hudOrdersSub"></span>
+      </div>
+    </div>
+
+    <div class="map-wrap">
+      <svg class="neighbourhood" id="mapSvg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet" aria-label="خريطة الحي"></svg>
+    </div>
+
+    <div class="plan" id="planWrap">
+      <div class="plan-head">
+        <span class="plan-title" data-i18n="planTitle">ترتيب المشوار</span>
+        <span class="plan-hint" data-i18n="planHint">دوس ▲▼ تغيّر الترتيب</span>
+      </div>
+      <div class="plan-rows" id="planRows"></div>
+    </div>
+
+    <div class="forecast" id="forecast">
+      <div class="fc-cell"><span class="fc-k" data-i18n="fcCash">الفلوس المتوقعة</span><span class="fc-v" id="fcCash">٠</span></div>
+      <div class="fc-cell"><span class="fc-k" data-i18n="fcClock">الساعة</span><span class="fc-v" id="fcClock">٠</span></div>
+      <div class="fc-cell"><span class="fc-k" data-i18n="fcFuel">البنزين الفاضل</span><span class="fc-v" id="fcFuel">٠</span></div>
+      <div class="fc-cell"><span class="fc-k" data-i18n="fcOnTime">في وقتها</span><span class="fc-v" id="fcOnTime">٠</span></div>
+    </div>
+
+    <div class="toolbar">
+      <button class="tool tool--go" id="goBtn" type="button">
+        <span data-i18n="drive">امشي</span>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <button class="tool" id="fuelBtn" type="button" data-i18n="refuel">بنزين</button>
+      <button class="tool" id="howBtn" type="button" data-i18n="how">طريقة اللعب</button>
+      <button class="tool" id="mapBtn" type="button" data-i18n="levels">المراحل</button>
+    </div>
+  </main>
+
+  <div class="ov" id="ov" hidden>
+    <div class="ov-card" role="dialog" aria-modal="true">
+      <h2 class="ov-title" id="ovTitle"></h2>
+      <p class="ov-sub" id="ovSub"></p>
+      <div class="ov-stats" id="ovStats"></div>
+      <div class="ov-btns">
+        <button class="btn btn-solid" id="ovNext" type="button"></button>
+        <button class="btn" id="ovRetry" type="button"></button>
+        <button class="btn btn-ghost" id="ovMap" type="button"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-card" role="dialog" aria-modal="true">
+      <h2 class="sheet-title" data-i18n="how">طريقة اللعب</h2>
+      <ul class="sheet-list" id="sheetList"></ul>
+      <button class="btn btn-solid" id="sheetClose" type="button" data-i18n="ok">تمام</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+</div>
+<script src="brand.js?v=1"></script>
+<script src="data.js?v=1"></script>
+<script src="sim.js?v=1"></script>
+<script src="missions.js?v=1"></script>
+<script src="game.js?v=1"></script>
+<script src="/account-config.js"></script>
+<script src="/account.js" defer></script>
+<script src="../share.js?v=13" defer></script>
+</body>
+</html>

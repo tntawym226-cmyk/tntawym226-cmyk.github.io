@@ -36,6 +36,50 @@
     { ar: 'حارة البركة', en: 'Barka alley' }
   ];
 
+  /* Where the orders go: a corner of the neighbourhood with a name on it. */
+  var LANDMARKS = [
+    { ar: 'بقالة النور', en: 'El-Nour grocery' },
+    { ar: 'مخبز الصفا', en: 'El-Safa bakery' },
+    { ar: 'قهوة البلد', en: 'Balad cafe' },
+    { ar: 'صيدلية الشفا', en: 'Shefa pharmacy' },
+    { ar: 'ورشة عم رجب', en: 'Ragab workshop' },
+    { ar: 'كشك أبو حمزة', en: 'Abu Hamza kiosk' },
+    { ar: 'بيت الحاج سيد', en: 'Hag Sayed house' },
+    { ar: 'مدرسة الأمل', en: 'Amal school' },
+    { ar: 'عطارة الحاج موسى', en: 'Mousa spices' },
+    { ar: 'فرن أبو خالد', en: 'Abu Khaled oven' },
+    { ar: 'حلاق الصبر', en: 'Sabr barber' },
+    { ar: 'مغسلة الضحى', en: 'Duha laundry' },
+    { ar: 'ميكانيكا عم صابر', en: 'Saber garage' },
+    { ar: 'جزارة الحرمين', en: 'Haramain butcher' },
+    { ar: 'مكتبة القلم', en: 'Qalam bookshop' },
+    { ar: 'مطعم الشرق', en: 'Sharq restaurant' },
+    { ar: 'ورشة نجارة', en: 'Carpentry shop' },
+    { ar: 'بيت الدكتور منى', en: 'Dr Mona house' },
+    { ar: 'سوبر ماركت الأمانة', en: 'Amana market' },
+    { ar: 'محل موبايلات', en: 'Mobile shop' },
+    { ar: 'عصير القصب', en: 'Sugarcane juice' },
+    { ar: 'بيت أم فاطمة', en: 'Om Fatma house' },
+    { ar: 'ورشة الألوميتال', en: 'Aluminium shop' },
+    { ar: 'مستوصف النور', en: 'Nour clinic' },
+    { ar: 'جمعية الحي', en: 'Neighbourhood co-op' },
+    { ar: 'فرن الفطير', en: 'Feteer oven' },
+    { ar: 'محل أدوات كهربا', en: 'Electrical supplies' },
+    { ar: 'بيت عماد', en: 'Emad house' },
+    { ar: 'مغسلة العربيات', en: 'Car wash' },
+    { ar: 'سوق الخضار', en: 'Vegetable market' },
+    { ar: 'كشك التليفون', en: 'Phone kiosk' },
+    { ar: 'بيت الحاجة زينب', en: 'Hagga Zeinab house' },
+    { ar: 'ورشة سمكرة', en: 'Body shop' },
+    { ar: 'مكتب البريد', en: 'Post office' },
+    { ar: 'محل حدايد', en: 'Hardware shop' },
+    { ar: 'بيت الأسطى محمود', en: 'Osta Mahmoud house' },
+    { ar: 'مركز صيانة', en: 'Repair centre' },
+    { ar: 'بقالة الحاج فتحي', en: 'Fathy grocery' },
+    { ar: 'مخبز الفجر', en: 'Fagr bakery' },
+    { ar: 'قهوة النادي', en: 'Club cafe' }
+  ];
+
   /* What you can buy between trips. Each chapter opens more of them. */
   var UPGRADES = [
     { id: 'engine', name: { ar: 'موتور أحسن', en: 'Better engine' }, cost: 240,
@@ -68,7 +112,7 @@
       rows: 6, cols: 6, holes: 5, orders: 5 }
   ];
 
-  var API = { rules: RULES, streets: STREETS, alleys: ALLEYS, upgrades: UPGRADES,
+  var API = { rules: RULES, streets: STREETS, alleys: ALLEYS, landmarks: LANDMARKS, upgrades: UPGRADES,
               tips: TIPS, chapters: CHAPTERS };
   if (typeof module === 'object' && module.exports) module.exports = API;
   else root.TUKTUK_DATA = API;

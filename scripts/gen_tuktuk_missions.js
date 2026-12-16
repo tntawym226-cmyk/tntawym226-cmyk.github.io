@@ -30,7 +30,7 @@ function rng(seed) {
   };
 }
 
-const GOAL_SHARE = [0.8, 0.88, 0.9, 0.93, 0.95];  // of what the planner made, by chapter
+const GOAL_SHARE = [0.8, 0.9, 0.93, 0.95, 0.96];  // of what the planner made, by chapter
 
 function makeMission(ch, k, seed) {
   const r = rng(seed);
@@ -69,10 +69,23 @@ function makeMission(ch, k, seed) {
   }
 
   // fuel, box and clock tighten with the chapter
+  /* the ladder: what the driver has bought by the time he reaches this chapter */
+  const UPGRADES = [
+    {},
+    { tank: 0.5 },
+    { tank: 0.5, engine: 1 },
+    { tank: 0.5, engine: 1, box: 1 },
+    { tank: 1, engine: 1, box: 1 }
+  ];
+  const up = UPGRADES[ch - 1];
+  mission.upgrades = up;
   const tankByCh = [3, 2.8, 2.5, 2.2, 2];
-  mission.rules.tank = tankByCh[ch - 1];
+  mission.tank = tankByCh[ch - 1] + (up.tank || 0);
+  mission.rules.tank = mission.tank;
   mission.rules.minutes = 99;                 // set from the planner's own clock below
-  mission.rules.box = ch >= 4 ? 2 : 3;
+  mission.rules.box = (ch >= 4 ? 2 : 3) + (up.box || 0);
+  mission.box = mission.rules.box;
+  mission.engine = up.engine || 0;
 
   // a street that jams once the trip is under way
   if (ch >= 2) {
@@ -114,7 +127,7 @@ let seed = 900;
 for (let ch = 1; ch <= 5; ch++) {
   for (let k = 1; k <= 8; k++) {
     let chosen = null;
-    for (let tries = 0; tries < 400 && !chosen; tries++) {
+    for (let tries = 0; tries < 1500 && !chosen; tries++) {
       seed += 17;
       const m = makeMission(ch, k, seed);
       /* first pass: no goal yet, just see what the planner does with the trip */
@@ -123,7 +136,7 @@ for (let ch = 1; ch <= 5; ch++) {
       if (first.done !== m.orders.length) continue;
       if (first.cash < 60) continue;
       /* the clock: the planner's own trip plus a quarter, so time is a real cost */
-      m.rules.minutes = Math.max(4, Math.ceil(first.clock * 1.1));
+      m.rules.minutes = Math.max(4, Math.ceil(first.clock * 1.05));
       const bot = SIM.botPlay(m);
       const idle = SIM.idlePlay(m);
       if (bot.over !== 'win') continue;
@@ -139,6 +152,12 @@ for (let ch = 1; ch <= 5; ch++) {
       const worstCash = Math.min.apply(null, plans.map(p => p.cash));
       const minSpread = [0.08, 0.15, 0.2, 0.2, 0.25][ch - 1];
       if ((bestCash - worstCash) / bestCash < minSpread) continue;
+      /* from the third chapter on, the driver who just takes the nearest order
+         must not clear the goal: the chapter is about thinking */
+      if (ch >= 3) {
+        const near = SIM.nearestFirst(m);
+        if (near.cash >= bestCash * 0.94) continue;
+      }
       // the goal: a share of what the planner reached, in round tens
       const need = Math.max(30, Math.floor((bot.earned * GOAL_SHARE[ch - 1]) / 10) * 10);
       const goal = m.cash + need;
