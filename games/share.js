@@ -17,7 +17,10 @@
     basra: { c: "#overlay .ov-card", a: /الجولة اللي بعدها|ماتش جديد/ },
     taula: { c: "#overlay .ov-card", a: /الجولة اللي بعدها|ماتش جديد|جولة جديدة/ },
     /* صمود بيستخدم نفس الكارت للترقيات بين الموجات وللنهاية — الصف على كارت النهاية بس */
-    survival: { c: "#ovCard", k: "ov-end" }
+    survival: { c: "#ovCard", k: "ov-end" },
+    candy: { c: "#overlay .ov-card", a: /المستوى اللي بعده|حاول تاني/ },
+    puzzle: { c: "#overlay .ov-card", a: /المرحلة الجاية|جرّبها تاني/ },
+    makalee: { c: "#overlay .ov-card", a: /الأحجار خلصت|من الأول/ }
   };
   var url = "https://tantawe.pages.dev/games/" + slug + "/";
   var title = (document.title || "").split("—")[0].trim() || slug;
