@@ -736,6 +736,7 @@
     m = t.match(/(?:استاذ)\s+(.+)/);
     if (m) return { kind: 'ledger', arg: cleanArg(m[1]) };
 
+    if (/(اعمار|أعمار)/.test(t) && /(تفصيل|بالتفصيل|لكل طرف|تفصيلي|بالفاتورة|فاتوره بفاتوره)/.test(t)) return { kind: 'aging_detail', arg: /مورد/.test(t) ? 'payable' : 'receivable' };
     if (anyIn(t, ['اعمار'])) return { kind: 'aging_cust', arg: null };
     if (anyIn(t, ['ارصدة الموردين', 'ارصده موردين', 'ارصدة موردين', 'مين ليه فلوس', 'الموردين اللي ليهم'])) return { kind: 'bal_supp', arg: null };
     if (anyIn(t, ['ارصدة العملاء', 'ارصده عملاء', 'ارصدة عملاء', 'مين عليه فلوس', 'العملاء اللي عليهم'])) return { kind: 'bal_cust', arg: null };
@@ -782,6 +783,23 @@
         rows: r.rows.map(function (x) { return [fmtDate(x.date), memo2(x.memo), money2(x.debit), money2(x.credit), money2(Math.abs(x.balance))]; }),
         totals: ['الإجمالي', '', money2(r.rows.reduce(function (a, x) { return a + x.debit; }, 0)), money2(r.rows.reduce(function (a, x) { return a + x.credit; }, 0)), money2(Math.abs(r.closing))],
         note: r.closing >= 0 ? ('مطلوب منه ' + money2(r.closing)) : ('مستحق له ' + money2(-r.closing)) };
+    }
+    if (kind === 'aging_detail') {
+      var ad = D.agingItems(E, arg === 'payable' ? 'payable' : 'receivable', null);
+      if (!ad.parties.length) return { title: ad.title, period: 'لحد النهارده', cols: [], rows: [],
+        note: 'مفيش أرصدة مفتوحة على الأطراف.' };
+      var arows = [];
+      ad.parties.forEach(function (p) {
+        p.items.slice().sort(function (x, y) { return x.date < y.date ? -1 : 1; }).forEach(function (it) {
+          var m = memo2(it.memo);
+          var noTxt = (it.no && m.indexOf(String(it.no)) < 0) ? ('فاتورة ' + it.no + ' · ') : '';
+          arows.push([p.party, fmtDate(it.date) + ' · ' + noTxt + m + ' · ' + it.days + ' يوم', money2(it.amount)]);
+        });
+        arows.push([p.party, 'إجمالي ' + p.party + ' · ' + p.items.length + ' حركة', money2(p.total)]);
+      });
+      return { title: ad.title, period: 'لحد النهارده', cols: ['الطرف', 'الحركة', 'المتبقي'],
+        rows: arows, totals: ['الإجمالي', '', money2(ad.total)],
+        note: 'كل فاتورة لوحدها، والدفعات بتتخصم من أقدم فاتورة الأول.' };
     }
     if (kind === 'closed') {
       var rows = [];

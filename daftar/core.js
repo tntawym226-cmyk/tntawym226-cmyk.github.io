@@ -1231,6 +1231,57 @@
     return { title: kind === 'payable' ? 'أعمار ديون الموردين' : 'أعمار ديون العملاء', rows: rows, count: rows.length };
   }
 
+  // أعمار بالتفصيل: كل فاتورة/حركة مفتوحة لوحدها لكل طرف، والدفعات بتتخصم من الأقدم
+  function agingItems(entries, kind, asOf) {
+    var role = kind === 'payable' ? 'payable' : 'receivable';
+    var byParty = {};
+    entries.filter(function (e) { return !e.closing; })
+      .slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; })
+      .forEach(function (e) {
+        (e.lines || []).forEach(function (l) {
+          if (l.role !== role || !l.party) return;
+          var k = l.party;
+          if (!byParty[k]) byParty[k] = { party: k, open: [] };
+          var box = byParty[k];
+          var due = role === 'receivable' ? (l.debit || 0) : (l.credit || 0);
+          var pay = role === 'receivable' ? (l.credit || 0) : (l.debit || 0);
+          if (due > 0) {
+            box.open.push({ date: e.date, amount: due, memo: e.memo || '',
+              no: (e.invoice && e.invoice.no) || null, kind: e.kind || null });
+          }
+          if (pay > 0) {
+            var left = pay;
+            while (left > 0.005 && box.open.length) {
+              var first = box.open[0];
+              var take = Math.min(first.amount, left);
+              first.amount = round2(first.amount - take);
+              left = round2(left - take);
+              if (first.amount <= 0.005) box.open.shift();
+            }
+          }
+        });
+      });
+    var today = asOf || new Date().toISOString().slice(0, 10);
+    var parties = [];
+    Object.keys(byParty).forEach(function (k) {
+      var box = byParty[k];
+      var items = [], b = { b0: 0, b31: 0, b61: 0, b90: 0, total: 0 };
+      box.open.forEach(function (o) {
+        if (o.amount <= 0.005) return;
+        var days = Math.max(0, Math.floor((new Date(today) - new Date(o.date)) / 86400000));
+        var bucket = days <= 30 ? 'b0' : days <= 60 ? 'b31' : days <= 90 ? 'b61' : 'b90';
+        items.push({ date: o.date, memo: o.memo, no: o.no, amount: round2(o.amount), days: days,
+          bucket: days <= 30 ? '0-30' : days <= 60 ? '31-60' : days <= 90 ? '61-90' : '+90' });
+        b[bucket] = round2(b[bucket] + o.amount);
+        b.total = round2(b.total + o.amount);
+      });
+      if (b.total > 0.005) parties.push({ party: k, items: items, b0: b.b0, b31: b.b31, b61: b.b61, b90: b.b90, total: b.total, count: items.length });
+    });
+    parties.sort(function (x, y) { return y.total - x.total; });
+    return { title: role === 'payable' ? 'أعمار ديون الموردين بالتفصيل' : 'أعمار ديون العملاء بالتفصيل',
+      parties: parties, total: round2(parties.reduce(function (a, x) { return a + x.total; }, 0)) };
+  }
+
   function vatReport(entries, from, to) {
     var t = accountTotals(filtered(entries, from, to));
     var out = round2(t[BY_ROLE.vat.code].cr - t[BY_ROLE.vat.code].dr);
@@ -1427,7 +1478,7 @@
     setRemoteEngine: setRemoteEngine, extractDate: extractDate, extractParty: extractParty,
     findDiscount: findDiscount, findVat: findVat, setVatRate: setVatRate, getVatRate: getVatRate,
     cleanParty: cleanParty, addAccount: addAccount, validateEntry: validateEntry, signedBal: signedBal,
-    journal: journal, ledger: ledger, statement: statement, aging: aging, vatReport: vatReport, vatReturn: vatReturn,
+    journal: journal, ledger: ledger, statement: statement, aging: aging, agingItems: agingItems, vatReport: vatReport, vatReturn: vatReturn,
     byAccountTotals: byAccountTotals, movement: movement, inRange: inRange, filtered: filtered,
     guessRole: guessRole, entryForRole: entryForRole, isPeriodNumber: isPeriodNumber,
     renameAccount: renameAccount, deactivateAccount: deactivateAccount, activateAccount: activateAccount,
