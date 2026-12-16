@@ -380,6 +380,35 @@
     c.restore();
   }
 
+  function drawGate(c, T) {
+    var way = DEF.way();
+    var a = way[0], b = way[1];
+    var dx = b.x - a.x, dy = b.y - a.y;
+    var len = Math.hypot(dx, dy) || 1;
+    dx /= len; dy /= len;
+    /* الدخول جوّه الخريطة، مش على الحرف */
+    var px = dx > 0 ? 0.42 : dx < 0 ? 7.58 : a.x;
+    var py = dy > 0 ? 0.42 : dy < 0 ? 10.58 : a.y;
+    drawDoorway(c, T, px, py, dx, dy, false);
+    /* أسهم بتقول الاتجاه */
+    c.fillStyle = "rgba(255,107,107,.5)";
+    for (var k = 0; k < 2; k++) {
+      var ax = (px + dx * (0.7 + k * 0.5)) * T;
+      var ay = (py + dy * (0.7 + k * 0.5)) * T;
+      c.beginPath();
+      c.moveTo(ax - dy * T * 0.13 - dx * T * 0.1, ay + dx * T * 0.13 - dy * T * 0.1);
+      c.lineTo(ax + dx * T * 0.12, ay + dy * T * 0.12);
+      c.lineTo(ax + dy * T * 0.13 - dx * T * 0.1, ay - dx * T * 0.13 - dy * T * 0.1);
+      c.closePath();
+      c.fill();
+    }
+  }
+
+  function drawTemple(c, T) {
+    var e = exitCell();
+    drawDoorway(c, T, e.x, e.y, e.dx, e.dy, true);
+  }
+
   function stone(c, x, y, w, h, base, edge) {
     c.fillStyle = base;
     c.fillRect(x, y, w, h);
