@@ -86,16 +86,21 @@ footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:v
 
 <header class="top">
   <h1>فلفل توونز</h1>
-  <p class="when">قراءة الأرقام: 14 ديسمبر، 9:33 صباحًا</p>
+  <p class="when" id="when">بيتقرا…</p>
   <p class="lede">شورتس صامتة: فلفل أبو بريص ضد بعوضة.</p>
+  <p class="stale" id="stale" hidden></p>
 </header>
 
 <section>
   <p class="eyebrow">على يوتيوب</p>
   <div class="stats one">
     <div class="stat">
-      <p class="v"><bdi dir="ltr">8</bdi></p>
+      <p class="v"><bdi dir="ltr" id="subs">—</bdi></p>
       <p class="l">المشتركون</p>
+    </div>
+    <div class="stat" id="v28box" hidden>
+      <p class="v"><bdi dir="ltr" id="v28">—</bdi></p>
+      <p class="l">مشاهدة في ٢٨ يوم</p>
     </div>
   </div>
 </section>
@@ -103,93 +108,88 @@ footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:v
 <section>
   <h2>الأفلام</h2>
   <p class="sub">الأحدث أولًا</p>
-
-  <article class="film">
-    <div class="head">
-      <img class="thumb" src="img/tail.jpg" width="76" height="135" alt="فلفل واقف في المطبخ وذيله ملتف كالزنبرك وبعوضة قريبة منه">
-      <div class="t">
-        <h3>ذيل فلفل يصبح زنبركًا</h3>
-        <p class="orig">Felfel's Tail Becomes a Spring</p>
-        <p class="date">11 ديسمبر، 7:05 م، المدة <bdi dir="ltr">0:26</bdi></p>
-      </div>
-    </div>
-    <ul class="metrics">
-      <li><b><bdi dir="ltr">3</bdi></b><span>مشاهدة</span></li>
-      <li><b><bdi dir="ltr">0</bdi></b><span>إعجاب</span></li>
-      <li><b><bdi dir="ltr">0</bdi></b><span>تعليق</span></li>
-    </ul>
-  </article>
-
-  <article class="film">
-    <div class="head">
-      <img class="thumb" src="img/nose.jpg" width="76" height="135" alt="فلفل واقف في المطبخ ومنخاره منتفخ كالبالون" loading="lazy">
-      <div class="t">
-        <h3>منخار فلفل يصبح بالونًا</h3>
-        <p class="orig">Felfel's Nose Becomes a Balloon</p>
-        <p class="date">11 ديسمبر، 12:19 م، المدة <bdi dir="ltr">0:26</bdi></p>
-      </div>
-    </div>
-    <ul class="metrics">
-      <li><b><bdi dir="ltr">1,010</bdi></b><span>مشاهدة</span></li>
-      <li><b><bdi dir="ltr">6</bdi></b><span>إعجاب</span></li>
-      <li><b><bdi dir="ltr">0</bdi></b><span>تعليق</span></li>
-    </ul>
-  </article>
-
-  <article class="film">
-    <div class="head">
-      <img class="thumb" src="img/jar.jpg" width="76" height="135" alt="فلفل واقف أمام برطمان بسكويت على رف المطبخ" loading="lazy">
-      <div class="t">
-        <h3>فلفل يبلع البرطمان كله</h3>
-        <p class="orig">Felfel Swallows the Whole Jar</p>
-        <p class="date">11 ديسمبر، 11:25 ص، المدة <bdi dir="ltr">0:26</bdi></p>
-      </div>
-    </div>
-    <ul class="metrics">
-      <li><b><bdi dir="ltr">1,161</bdi></b><span>مشاهدة</span></li>
-      <li><b><bdi dir="ltr">7</bdi></b><span>إعجاب</span></li>
-      <li><b><bdi dir="ltr">0</bdi></b><span>تعليق</span></li>
-    </ul>
-  </article>
-
-  <article class="film">
-    <div class="head">
-      <img class="thumb" src="img/mosquito.jpg" width="76" height="135" alt="فلفل ماسك مضرب بعوضة وبعوضة قريبة منه" loading="lazy">
-      <div class="t">
-        <h3>بعوضة واحدة. أبو بريص. لا فرصة</h3>
-        <p class="orig">One Mosquito. One Gecko. No Chance.</p>
-        <p class="date">11 ديسمبر، 7:31 ص، المدة <bdi dir="ltr">0:48</bdi></p>
-      </div>
-    </div>
-    <ul class="metrics">
-      <li><b><bdi dir="ltr">1,252</bdi></b><span>مشاهدة</span></li>
-      <li><b><bdi dir="ltr">4</bdi></b><span>إعجاب</span></li>
-      <li><b><bdi dir="ltr">0</bdi></b><span>تعليق</span></li>
-    </ul>
-  </article>
-
-  <article class="film">
-    <div class="head">
-      <img class="thumb" src="img/biscuits.jpg" width="76" height="135" alt="فلفل واقف جانب برطمان مقفول فيه بسكويت" loading="lazy">
-      <div class="t">
-        <h3>ثلاث بسكويتات وبرطمان مقفول</h3>
-        <p class="orig">Three Biscuits. One Jar. No Chance.</p>
-        <p class="date">10 ديسمبر، 10:07 ص، المدة <bdi dir="ltr">0:58</bdi></p>
-      </div>
-    </div>
-    <ul class="metrics">
-      <li><b><bdi dir="ltr">1,289</bdi></b><span>مشاهدة</span></li>
-      <li><b><bdi dir="ltr">8</bdi></b><span>إعجاب</span></li>
-      <li><b><bdi dir="ltr">0</bdi></b><span>تعليق</span></li>
-    </ul>
-  </article>
+  <div id="films"></div>
 </section>
 
-<footer>
-  قُرئت الأرقام من يوتيوب الساعة 9:33 صباحًا يوم 14 ديسمبر 2026.
-</footer>
+<section class="read">
+  <h2>اللي ناقص والخطوة الجاية</h2>
+  <ol id="read"></ol>
+</section>
+
+<footer id="foot"></footer>
 
 </div>
+
+<style>
+.stale{margin:10px 0 0;padding:12px 16px;border:1px solid rgba(226,120,80,.5);border-radius:14px;
+  background:rgba(226,120,80,.12);color:#F0B49A;font-size:.9rem;line-height:1.7}
+</style>
+
+<script>
+(function () {
+  var nf = new Intl.NumberFormat('ar-EG');
+  function fmt(n) { return n == null ? '—' : nf.format(n); }
+  function el(id) { return document.getElementById(id); }
+
+  fetch('../data/channel.json?v=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(draw)
+    .catch(function () {
+      el('when').textContent = 'مش لاقي ملف الأرقام (data/channel.json)';
+      el('read').innerHTML = '<li>الصفحة بتقرا كل رقم من <bdi dir="ltr">data/channel.json</bdi>، والملف مش متاح دلوقتي.</li>';
+    });
+
+  function draw(d) {
+    var when = d.read_at_text || d.read_at || '';
+    el('when').textContent = 'قراءة الأرقام: ' + when;
+
+    var ageH = (Date.now() - new Date(d.read_at).getTime()) / 36e5;
+    if (isFinite(ageH) && ageH > 24) {
+      var st = el('stale');
+      st.hidden = false;
+      st.textContent = 'آخر قراءة أقدم من ٢٤ ساعة (' + Math.floor(ageH) + ' ساعة) — الأرقام دي مش لحظية.';
+    }
+
+    el('subs').textContent = fmt(d.subscribers);
+    if (d.views_28d != null) { el('v28box').hidden = false; el('v28').textContent = fmt(d.views_28d); }
+
+    var films = d.films || [];
+    el('films').innerHTML = films.map(function (f) {
+      return '<article class="film"><div class="head">'
+        + '<img class="thumb" src="' + f.thumb + '" width="76" height="135" alt="' + (f.alt || '') + '">'
+        + '<div class="t"><h3>' + f.title_ar + '</h3>'
+        + '<p class="orig">' + f.title_en + '</p>'
+        + '<p class="date">' + f.published + '</p></div></div>'
+        + '<ul class="metrics">'
+        + '<li><b><bdi dir="ltr">' + fmt(f.views) + '</bdi></b><span>مشاهدة</span></li>'
+        + '<li><b><bdi dir="ltr">' + fmt(f.likes) + '</bdi></b><span>إعجاب</span></li>'
+        + '<li><b><bdi dir="ltr">' + fmt(f.comments) + '</bdi></b><span>تعليق</span></li>'
+        + '</ul></article>';
+    }).join('');
+
+    var out = [];
+    if (isFinite(ageH) && ageH > 24) out.push('القراءة قديمة (' + Math.floor(ageH) + ' ساعة) — أول خطوة تحديثها قبل أي قرار.');
+    var zero = films.filter(function (f) { return f.views === 0; });
+    if (zero.length) out.push(zero.length === 1
+      ? 'فيلم واحد لسه ٠ مشاهدة: «' + zero[0].title_ar + '» — محتاج دفعة.'
+      : zero.length + ' أفلام لسه ٠ مشاهدة — محتاجين دفعة.');
+    var withV = films.filter(function (f) { return f.views > 0; });
+    if (withV.length > 1) {
+      var top = withV.reduce(function (a, b) { return a.views >= b.views ? a : b; });
+      var low = withV.reduce(function (a, b) { return a.views <= b.views ? a : b; });
+      out.push('أقوى فيلم «' + top.title_ar + '» بـ' + fmt(top.views) + ' مشاهدة، وأضعف واحد «' + low.title_ar + '» بـ' + fmt(low.views) + '.');
+    }
+    var likes = films.reduce(function (s, f) { return s + (f.likes || 0); }, 0);
+    var views = films.reduce(function (s, f) { return s + (f.views || 0); }, 0);
+    if (views > 0) out.push('إعجاب واحد لكل ' + fmt(Math.round(views / Math.max(likes, 1))) + ' مشاهدة على كل الأفلام.');
+    if (d.views_28d == null) out.push('مشاهدات الـ٢٨ يوم مش في القراءة الأخيرة — تتحسب من صفحة تحليلات القناة.');
+    el('read').innerHTML = out.map(function (t) { return '<li>' + t + '</li>'; }).join('');
+
+    el('foot').innerHTML = 'المصدر: ' + (d.source || 'قراءة القناة') + ' · آخر قراءة ' + when
+      + '<br>كل رقم في الصفحة بيتقرا من <bdi dir="ltr">data/channel.json</bdi> — مفيش رقم مكتوب بإيد.';
+  }
+})();
+</script>
 <!-- Cloudflare Web Analytics --><script>window.addEventListener('load',function(){var s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "f78a8e7176c4497d8364e80ecf978dc9"}');document.head.appendChild(s);});</script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

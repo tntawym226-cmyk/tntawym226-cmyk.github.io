@@ -1,0 +1,64 @@
+{
+  "read_at": "2026-12-14T09:33:00+02:00",
+  "read_at_text": "14 ديسمبر، 9:33 صباحًا",
+  "source": "قراءة صفحة القناة على يوتيوب",
+  "subscribers": 8,
+  "views_28d": null,
+  "films": [
+    {
+      "title_ar": "ذيل فلفل يصبح زنبركًا",
+      "title_en": "Felfel's Tail Becomes a Spring",
+      "thumb": "img/tail.jpg",
+      "alt": "فلفل واقف في المطبخ وذيله ملتف كالزنبرك وبعوضة قريبة منه",
+      "published": "11 ديسمبر، 7:05 م،  0:26",
+      "duration": "",
+      "views": 3,
+      "likes": 0,
+      "comments": 0
+    },
+    {
+      "title_ar": "منخار فلفل يصبح بالونًا",
+      "title_en": "Felfel's Nose Becomes a Balloon",
+      "thumb": "img/nose.jpg",
+      "alt": "فلفل واقف في المطبخ ومنخاره منتفخ كالبالون",
+      "published": "11 ديسمبر، 12:19 م،  0:26",
+      "duration": "",
+      "views": 1010,
+      "likes": 6,
+      "comments": 0
+    },
+    {
+      "title_ar": "فلفل يبلع البرطمان كله",
+      "title_en": "Felfel Swallows the Whole Jar",
+      "thumb": "img/jar.jpg",
+      "alt": "فلفل واقف أمام برطمان بسكويت على رف المطبخ",
+      "published": "11 ديسمبر، 11:25 ص،  0:26",
+      "duration": "",
+      "views": 1161,
+      "likes": 7,
+      "comments": 0
+    },
+    {
+      "title_ar": "بعوضة واحدة. أبو بريص. لا فرصة",
+      "title_en": "One Mosquito. One Gecko. No Chance.",
+      "thumb": "img/mosquito.jpg",
+      "alt": "فلفل ماسك مضرب بعوضة وبعوضة قريبة منه",
+      "published": "11 ديسمبر، 7:31 ص،  0:48",
+      "duration": "",
+      "views": 1252,
+      "likes": 4,
+      "comments": 0
+    },
+    {
+      "title_ar": "ثلاث بسكويتات وبرطمان مقفول",
+      "title_en": "Three Biscuits. One Jar. No Chance.",
+      "thumb": "img/biscuits.jpg",
+      "alt": "فلفل واقف جانب برطمان مقفول فيه بسكويت",
+      "published": "10 ديسمبر، 10:07 ص،  0:58",
+      "duration": "",
+      "views": 1289,
+      "likes": 8,
+      "comments": 0
+    }
+  ]
+}
