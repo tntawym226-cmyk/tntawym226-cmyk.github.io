@@ -24,6 +24,9 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# The one place the site's own address is written. The sitemap, every
+# canonical and every og:url are built from it, so a custom domain later is
+# this line and nothing else.
 SITE = "https://tantawe.pages.dev"
 OG_DIR = os.path.join(ROOT, "og")
 
@@ -729,6 +732,57 @@ def article_page(template, a, cards, articles):
 # --------------------------------------------------------------------------- #
 # main
 # --------------------------------------------------------------------------- #
+def clean_url(path):
+    """The address a page is actually served at: no .html, index.html folded away."""
+    if path.endswith("/index.html"):
+        return path[: -len("index.html")]
+    if path.endswith(".html"):
+        return path[: -len(".html")]
+    return path
+
+
+def page_url(rel):
+    """The canonical URL for a file path inside the repo."""
+    rel = rel.replace(os.sep, "/")
+    if rel == "index.html":
+        return SITE + "/"
+    if rel.endswith("/index.html"):
+        return SITE + "/" + clean_url(rel)
+    return SITE + "/" + clean_url(rel)
+
+
+def canonical_pass():
+    """Point every page's canonical and og:url at the address it is served at.
+
+    Cloudflare serves /tools-loan.html as a redirect to /tools-loan, so a
+    canonical naming the .html form named a second address for the same page,
+    and nine tool pages still named the old GitHub Pages host. Both are
+    rewritten from SITE, so the sitemap, the canonical and og:url agree.
+    Idempotent: a page already correct is not touched.
+    """
+    import re as _re
+    can = _re.compile(r'(<link rel="canonical" href=")([^"]*)(")')
+    og = _re.compile(r'(<meta property="og:url" content=")([^"]*)(")')
+    changed = []
+    for dirpath, dirnames, filenames in os.walk(ROOT):
+        dirnames[:] = [d for d in dirnames if d not in (".git", "node_modules", "tmp", "https:")]
+        for name in filenames:
+            if not name.endswith(".html"):
+                continue
+            full = os.path.join(dirpath, name)
+            rel = os.path.relpath(full, ROOT)
+            want = page_url(rel)
+            with open(full, encoding="utf-8") as f:
+                html = f.read()
+            out = can.sub(lambda m: m.group(1) + want + m.group(3), html)
+            out = og.sub(lambda m: m.group(1) + want + m.group(3), out)
+            if out != html:
+                with open(full, "w", encoding="utf-8") as f:
+                    f.write(out)
+                changed.append(rel)
+    return changed
+
+
 def stamp_images():
     """Put each image's own content hash on every images/ and og/ reference.
 
@@ -903,7 +957,7 @@ def main():
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for path, lastmod, prio in urls:
-        sm.append("  <url><loc>" + SITE + path + "</loc><lastmod>" + lastmod +
+        sm.append("  <url><loc>" + SITE + clean_url(path) + "</loc><lastmod>" + lastmod +
                   "</lastmod><priority>" + prio + "</priority></url>")
     sm.append("</urlset>")
     write("sitemap.xml", "\n".join(sm) + "\n")
@@ -984,6 +1038,10 @@ def main():
     if proc.returncode != 0:
         sys.stdout.write((proc.stderr or "")[-800:])
         raise SystemExit("build stopped: a page is missing its shared head block")
+
+    fixed = canonical_pass()
+    if fixed:
+        print("canonical/og:url unified on %d page(s)" % len(fixed))
 
     stamped = stamp_images()
     if stamped:

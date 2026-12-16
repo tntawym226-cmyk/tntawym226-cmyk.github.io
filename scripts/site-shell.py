@@ -992,7 +992,7 @@ run();
 def head_for(t):
     title_ar = t["ar"] + " — TANTAWE"
     title_en = t["en"] + " — TANTAWE"
-    url = SITE + "/" + t["slug"] + ".html"
+    url = SITE + "/" + t["slug"]
     ld = {"@context": "https://schema.org", "@type": "WebApplication",
           "name": title_ar, "url": url, "description": t["d_ar"],
           "inLanguage": ["ar", "en"], "applicationCategory": "UtilitiesApplication",
@@ -1225,6 +1225,18 @@ def _lastmod(path):
         return None
 
 
+def clean_url(path):
+    """The address a page is served at: no .html, index.html folded away.
+
+    Cloudflare answers /tools-loan.html with a redirect to /tools-loan, so the
+    sitemap has to name the final address or every entry costs a hop."""
+    if path.endswith("/index.html"):
+        return path[: -len("index.html")]
+    if path.endswith(".html"):
+        return path[: -len(".html")]
+    return path
+
+
 def build_sitemap(articles):
     urls = [("/", "index.html", "1.0"), ("/games.html", "games.html", "0.9"),
             ("/software.html", "software.html", "0.8"), ("/articles.html", "articles.html", "0.8"),
@@ -1253,13 +1265,13 @@ def build_sitemap(articles):
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for path, page, prio in urls:
         lm = _lastmod(page) if page else None
-        body = "<loc>" + SITE + path + "</loc>"
+        body = "<loc>" + SITE + clean_url(path) + "</loc>"
         if lm:
             body += "<lastmod>" + lm + "</lastmod>"
         out.append("  <url>" + body + "<priority>" + prio + "</priority></url>")
     for a in articles:
         lm = a.get("date")
-        body = "<loc>" + SITE + "/" + page_name(a["id"]) + "</loc>"
+        body = "<loc>" + SITE + clean_url("/" + page_name(a["id"])) + "</loc>"
         if lm:
             body += "<lastmod>" + lm + "</lastmod>"
         out.append("  <url>" + body + "<priority>0.7</priority></url>")
@@ -1535,7 +1547,7 @@ def build_product_pages():
         title_en = p["title_en"]
         desc_ar = p["tag_ar"]
         desc_en = p["tag_en"]
-        url = SITE + product_href(p)
+        url = SITE + clean_url(product_href(p))
         if p["kind"] == "games":
             ld = {"@context": "https://schema.org", "@type": "VideoGame",
                   "name": title_en, "alternateName": title_ar, "url": url,
