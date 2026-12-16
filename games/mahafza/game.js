@@ -830,8 +830,6 @@
         if ((DEF[tool].houses || 0) > 0) weekBump('houses', 1);
       }
       hint('');
-      /* placed fine, but out of the road's reach: say so without refusing */
-      if (tool !== 'road' && !SIM.compute(st).reach[i]) hint(t('notReach'), true);
       renderAll();
       return;
     }
