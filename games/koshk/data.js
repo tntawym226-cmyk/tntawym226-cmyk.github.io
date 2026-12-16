@@ -125,9 +125,13 @@
     }
   ];
 
+  /* the people who come in every day: a name makes a lost customer a person */
+  var PEOPLE = ["أم خالد", "عم صابر", "الأسطى رجب", "هانم", "أبو يوسف", "الست نوال",
+    "محمد الميكانيكي", "سلمى", "عماد الجزار", "الحاجة فاطمة", "شريف", "أميرة",
+    "العم سيد", "منى", "خالد الصغير", "أبو حمزة"];
   var NAMES = ["كشك الحاج سيد", "كشك النور", "كشك السلام", "كشك الأمانة", "كشك البركة"];
 
   root.KOSHK_DATA = {
-    P: P, SKUS: SKUS, TIERS: TIERS, UPGRADES: UPGRADES, HOODS: HOODS, EVENTS: EVENTS, NAMES: NAMES, PAIRS: PAIRS
+    P: P, SKUS: SKUS, TIERS: TIERS, UPGRADES: UPGRADES, HOODS: HOODS, EVENTS: EVENTS, NAMES: NAMES, PAIRS: PAIRS, PEOPLE: PEOPLE
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

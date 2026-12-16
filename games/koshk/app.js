@@ -419,7 +419,8 @@
       var bub = document.createElement("span");
       bub.className = "cust-bub " + (ev.k === "sale" ? "good" : (ev.k === "walk" || ev.k === "miss" ? "bad" : ""));
       sfx(ev.k);
-      var label = ev.k === "sale" ? "+" + egp(ev.p) : (ev.k === "walk" ? "غالي" : (ev.k === "miss" ? "مش موجود" : "بيسأل"));
+      var who = ev.who ? ev.who + ": " : "";
+      var label = ev.k === "sale" ? "+" + egp(ev.p) : who + (ev.k === "walk" ? "غالي" : (ev.k === "miss" ? "مش موجود" : "بيسأل"));
       bub.innerHTML = B.icon(ev.sku) + "<span>" + label + "</span>";
       el.appendChild(bub);
       crowd.appendChild(el);
@@ -518,6 +519,25 @@
     if (r.walkouts) lines.push('<div class="slip-line bad"><span>فاتوا عشان السعر</span><b>' + num(r.walkouts) + "</b></div>");
     if (r.notCarried) lines.push('<div class="slip-line"><span>سألوا على حاجة مش عندك</span><b>' + num(r.notCarried) + "</b></div>");
     if (r.queuedOut) lines.push('<div class="slip-line bad"><span>مشيوا من الزحمة</span><b>' + num(r.queuedOut) + "</b></div>");
+    var seenRem = {}, rem = [];
+    (r.remarks || []).forEach(function (e) {
+      var key = (e.who || "") + e.k;
+      if (seenRem[key] || rem.length >= 2) return;
+      seenRem[key] = 1; rem.push(e);
+    });
+    if (rem.length) {
+      lines.push('<div class="slip-line"><span>من اللي حصل</span><b style="font-weight:400">' +
+        rem.map(function (e) {
+          return (e.who || "زبون") + ": " + (e.k === "walk" ? "غالي" : (e.k === "miss" ? "مش موجود" : "مش بتبيعه"));
+        }).join(" · ") + "</b></div>");
+    }
+    var moves = (r.rivalMoves || []).slice(0, 2);
+    if (moves.length) {
+      lines.push('<div class="slip-line"><span>جارك</span><b style="font-weight:400">' +
+        moves.map(function (m) {
+          return (m.dir === "down" ? "نزّل " : "رفع ") + S.skuById(m.id).ar + " لـ " + money(m.price);
+        }).join(" · ") + "</b></div>");
+    }
     lines = lines.concat(shortageBlock(r));
     if (r.event && r.event.text) lines.push('<div class="slip-line"><span>الحدث</span><b>' + r.event.text + "</b></div>");
     lines = lines.concat(billLines(res.bills));
@@ -625,11 +645,13 @@
       var s = S.skuById(id);
       var comp = S.competitorPrice(st, s);
       var diff = st.prices[id] - comp;
+      var above = st.prices[id] > comp;
       return '<div class="row" data-shelf="' + id + '">' +
         '<span class="row-ic">' + B.icon(s.icon) + "</span>" +
         '<span class="row-name"><b>' + s.ar + "</b>" +
         '<span class="row-tags">' +
         '<i class="tag">في المخزن ' + num(st.stock[id]) + " " + (s.life === 1 ? "يوم" : "وحدة") + "</i>" +
+        (above ? '<i class="tag warn">أغلى من جارك بـ ' + money(st.prices[id] - comp) + "</i>" : "") +
         '<i class="tag ' + (diff > 0 ? "warn" : "on") + '">بيتباع جنبك بـ ' + egp(comp) + " ج</i>" +
         '<i class="tag">الناس بتقبل +' + num(Math.round((S.tolerance(st) - 1) * 100)) + "٪</i>" +
         (s.staple ? '<i class="tag staple">سعره معروف</i>' : "") + "</span></span>" +

@@ -7,7 +7,7 @@
   var D = root.KOSHK_DATA;
   if (!D && typeof require === "function") { require("./data.js"); D = root.KOSHK_DATA; }
 
-  var P = D.P, SKUS = D.SKUS, TIERS = D.TIERS, UPGRADES = D.UPGRADES, HOODS = D.HOODS, EVENTS = D.EVENTS;
+  var P = D.P, SKUS = D.SKUS, TIERS = D.TIERS, UPGRADES = D.UPGRADES, HOODS = D.HOODS, EVENTS = D.EVENTS, PEOPLE = D.PEOPLE;
   var SAVE_VERSION = 1;
 
   /* ------------------------------------------------------------------ rng */
@@ -362,7 +362,10 @@
     if (st.flags.warSku === sku.id && st.day < (st.flags.warUntil || 0)) {
       price = price * (1 - (st.flags.warDrop || 0));
     }
-    return Math.max(100, pound(price * hood.priceTol));
+    /* the shop next door has its own memory: undercut it and it comes back,
+       sit above it and it keeps shaving until you are level again */
+    var rival = (st.rival && st.rival[sku.id]) || 1;
+    return Math.max(100, pound(price * hood.priceTol * rival));
   }
 
   function playDay(st, opts) {
@@ -414,23 +417,24 @@
       var t = served > 1 ? c / (served - 1) : 0;
       var phase = phaseAt(t);
       var first = pick(want, phase);
+      var who = PEOPLE[Math.floor(rngNext(st) * PEOPLE.length)];
       var missOnce = false, walkOnce = false;
       var basket = [first];
       if (rngNext(st) < 0.45) basket.push(pick(impulse, phase));
       if (rngNext(st) < 0.18) basket.push(pick(impulse, phase));
       if (first && st.carried.indexOf(first.id) < 0) {
         notCarried++; askedBy[first.id] = (askedBy[first.id] || 0) + 1;
-        events.push({ t: t, k: "ask", sku: first.id });
+        events.push({ t: t, k: "ask", sku: first.id, who: who });
         continue;
       }
       for (var b = 0; b < basket.length; b++) {
         var it = basket[b];
         if (!it) continue;
-        if (st.carried.indexOf(it.id) < 0) { notCarried++; if (b === 0) events.push({ t: t, k: "ask", sku: it.id }); continue; }
+        if (st.carried.indexOf(it.id) < 0) { notCarried++; if (b === 0) events.push({ t: t, k: "ask", sku: it.id, who: who }); continue; }
         if (st.stock[it.id] <= 0) {
           missedBy[it.id] = (missedBy[it.id] || 0) + 1;
           if (!missOnce) { missed++; missOnce = true; }   /* people, not basket lines */
-          if (b === 0) events.push({ t: t, k: "miss", sku: it.id });
+          if (b === 0) events.push({ t: t, k: "miss", sku: it.id, who: who });
           continue;
         }
         var comp = competitorPrice(st, it);
@@ -438,17 +442,36 @@
         if (rngNext(st) > buyChance(ratio, it.elast)) {
           if (!walkOnce) { walkouts++; walkOnce = true; }
           if (it.staple) stapleWalk++; else impulseWalk++;
-          if (b === 0) events.push({ t: t, k: "walk", sku: it.id });
+          if (b === 0) events.push({ t: t, k: "walk", sku: it.id, who: who });
           continue;
         }
         st.stock[it.id]--; consume(st, it.id, 1);
         if (st.stock[it.id] === 0 && !soldOut[it.id]) { soldOut[it.id] = true; soldOutAt.push({ id: it.id, t: t }); }
         unitsSold++; sold[it.id] = (sold[it.id] || 0) + 1;
         revenue += st.prices[it.id]; cogs += it.cost;
-        events.push({ t: t, k: "sale", sku: it.id, p: st.prices[it.id] });
+        events.push({ t: t, k: "sale", sku: it.id, p: st.prices[it.id], who: who });
       }
     }
     earn(st, revenue, "sales");
+
+    /* what the shop next door does about your prices */
+    var rivalMoves = [];
+    if (!st.rival) st.rival = {};
+    for (var rc = 0; rc < st.carried.length; rc++) {
+      var rsid = st.carried[rc];
+      var rsku = skuById(rsid);
+      var rbase = competitorPrice(st, rsku);
+      var rmine = st.prices[rsid] || 0;
+      var rmult = st.rival[rsid] || 1;
+      if (rmine > rbase * 1.10 && rmult > 0.94) {
+        st.rival[rsid] = Math.round((rmult - 0.01) * 1000) / 1000;
+        rivalMoves.push({ id: rsid, dir: "down", price: competitorPrice(st, rsku) });
+      } else if (rmine <= rbase * 1.02 && rmult < 1) {
+        var next = Math.min(1, Math.round((rmult + 0.015) * 1000) / 1000);
+        if (next >= 1) { delete st.rival[rsid]; rivalMoves.push({ id: rsid, dir: "up", price: competitorPrice(st, rsku) }); }
+        else st.rival[rsid] = next;
+      }
+    }
 
     var spoiled = 0, spoilValue = 0;
     for (i = 0; i < SKUS.length; i++) {
@@ -472,7 +495,8 @@
       walkouts: walkouts, stapleWalk: stapleWalk, missed: missed, missedBy: missedBy,
       notCarried: notCarried, askedBy: askedBy, spoiled: spoiled, spoilValue: spoilValue, rep: st.rep, soldOut: soldOutAt,
       cash: st.cash, hot: hot, queuedOut: queuedOut, unitsSold: unitsSold, sold: sold,
-      event: evOut
+      event: evOut, rivalMoves: rivalMoves,
+      remarks: events.filter(function (e) { return e.who && e.k !== "sale"; }).slice(0, 8)
     };
     st.days.push(row);
     st.day++;
@@ -573,7 +597,7 @@
   }
 
   root.KOSHK_SIM = {
-    P: P, SKUS: SKUS, TIERS: TIERS, UPGRADES: UPGRADES, HOODS: HOODS, EVENTS: EVENTS, GRADE: GRADE,
+    P: P, SKUS: SKUS, TIERS: TIERS, UPGRADES: UPGRADES, HOODS: HOODS, EVENTS: EVENTS, GRADE: GRADE, PEOPLE: PEOPLE,
     newCareer: newCareer, caps: caps, order: order, orderTotal: orderTotal, unitCost: unitCost,
     wholesalePrice: wholesalePrice, setPrice: setPrice, buyUpgrade: buyUpgrade, dropFromShelf: dropFromShelf,
     playDay: playDay, eventFor: eventFor, competitorPrice: competitorPrice, buyChance: buyChance,
