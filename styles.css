@@ -137,7 +137,7 @@ html[lang="en"] [data-l="ar"] { display: none !important; }
   border: 1px solid var(--line); border-radius: var(--radius-pill); background: #fff;
 }
 .lang-btn {
-  font-family: var(--num); font-size: 10.5px; font-weight: 700; letter-spacing: .06em;
+  font-family: var(--num); font-size: 12px; font-weight: 700; letter-spacing: .06em;
   color: var(--muted); padding: 4px 9px; border-radius: var(--radius-pill);
   line-height: 1.5; transition: color .2s, background .2s;
 }
@@ -611,7 +611,7 @@ html.reveal-all .reveal, html:not(.js) .reveal { opacity: 1 !important; transfor
   body.nav-open::after { content: ""; position: fixed; inset: 0; z-index: 55; background: rgba(16,20,24,.42); }
 
   .rail-head { padding: 14px 15px; border-bottom: 1px solid var(--line); min-height: var(--head-h); }
-  .brand-role { display: block; color: var(--muted); font-size: 10.5px; font-weight: 700; letter-spacing: .1em; margin-top: 3px; }
+  .brand-role { display: block; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .1em; margin-top: 3px; }
   .rail-close {
     display: grid; place-items: center; margin-inline-start: auto;
     width: 32px; height: 32px; border-radius: 10px;
@@ -620,13 +620,13 @@ html.reveal-all .reveal, html:not(.js) .reveal { opacity: 1 !important; transfor
   .rail-close:hover { background: var(--bg-soft); }
 
   .nav { flex-direction: column; align-items: stretch; gap: 2px; padding: var(--s-2) 10px; margin: 0; }
-  .nav-sec { display: block; color: var(--muted); font-size: 10.5px; font-weight: 800; letter-spacing: .14em; padding: 14px 12px 6px; }
+  .nav-sec { display: block; color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .14em; padding: 14px 12px 6px; }
   .nav a.nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; font-size: var(--fs-sm); color: var(--ink-soft); }
   .nav a.nav-item:hover { background: var(--bg-soft); color: var(--ink); }
   .nav a.nav-item[aria-current="page"] { background: var(--accent-wash); color: var(--accent-ink); }
   .nav-item .ni { display: block; width: 18px; height: 18px; flex: none; opacity: .8; }
   .nav-item .lb { flex: 1; }
-  .nav-item .cnt { display: inline-block; font-family: var(--num); font-size: 10.5px; font-weight: 700; background: var(--bg-soft); color: var(--ink-soft); padding: 1px 7px; border-radius: var(--radius-pill); }
+  .nav-item .cnt { display: inline-block; font-family: var(--num); font-size: 12px; font-weight: 700; background: var(--bg-soft); color: var(--ink-soft); padding: 1px 7px; border-radius: var(--radius-pill); }
   .nav-sub { display: flex; flex-direction: column; gap: 1px; padding: 3px 0 6px; }
   .nav-sub a { color: #b4b4b4; font-size: var(--fs-xs); padding: 7px 12px; border-radius: 9px; }
   .nav-sub a:hover { color: #fff; }
@@ -954,7 +954,7 @@ html.reveal-all .reveal, html:not(.js) .reveal { opacity: 1 !important; transfor
   .rail .brand-name { font-size: 17px; }
   .nav a.nav-item { font-size: 17.5px; padding: 11px 18px; }
   .nav { gap: 6px; }
-  .rail .lang-btn { font-size: 11.5px; padding: 6px 12px; }
+  .rail .lang-btn { font-size: 11px; padding: 6px 12px; }
 }
 
 .icard { align-items: center; gap: 14px; padding: 24px 26px; min-height: 92px; }

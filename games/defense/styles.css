@@ -75,7 +75,7 @@ a { color: inherit; text-decoration: none; }
 .brand-logo svg { width: 100%; height: 100%; display: block; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
 .brand-name { font-size: 15px; font-weight: 600; letter-spacing: .02em; }
-.brand-sub { font-size: 10.5px; color: var(--muted); letter-spacing: .04em; }
+.brand-sub { font-size: 12px; color: var(--muted); letter-spacing: .04em; }
 
 .bar-tools { display: flex; align-items: center; gap: 2px; }
 #soundBtn .ic-off { display: none; }
@@ -103,7 +103,7 @@ body.is-muted #soundBtn { color: var(--muted); }
   border: 1px solid var(--line);
   background: rgba(255,255,255,.028);
 }
-.hud-k { font-size: 9.5px; letter-spacing: .14em; color: var(--muted); }
+.hud-k { font-size: 11px; letter-spacing: .14em; color: var(--muted); }
 .hud-v { font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.25; }
 .hud-v i { font-style: normal; font-size: 11px; color: var(--muted); }
 .hud-cell--gold { border-color: rgba(227,168,87,.35); background: linear-gradient(180deg, rgba(227,168,87,.13), rgba(227,168,87,.03)); }
@@ -129,7 +129,7 @@ body.is-muted #soundBtn { color: var(--muted); }
   background: rgba(255,255,255,.022);
   overflow: hidden;
 }
-.nw-k { font-size: 10px; letter-spacing: .1em; color: var(--muted); flex: 0 0 auto; }
+.nw-k { font-size: 11px; letter-spacing: .1em; color: var(--muted); flex: 0 0 auto; }
 .nw-list { display: flex; align-items: center; gap: 9px; min-width: 0; overflow: hidden; }
 .nw-item { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .nw-item svg { width: 15px; height: 15px; display: block; }
@@ -175,7 +175,7 @@ body.is-muted #soundBtn { color: var(--muted); }
   margin: 0;
   flex: 0 0 auto;
   text-align: center;
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.5;
   color: rgba(154,150,141,.9);
   min-height: 15px;
@@ -206,7 +206,7 @@ body.is-muted #soundBtn { color: var(--muted); }
 .shop-card[data-type="pyramid"] .shop-ic { color: var(--teal); }
 .shop-card[data-type="eye"] .shop-ic { color: var(--violet); }
 .shop-name { font-size: 12px; font-weight: 600; line-height: 1.3; }
-.shop-role { font-size: 9px; color: var(--muted); letter-spacing: .02em; }
+.shop-role { font-size: 11px; color: var(--muted); letter-spacing: .02em; }
 .shop-cost {
   position: absolute; top: -6px; inset-inline-end: -4px;
   min-width: 26px; padding: 1px 6px;
@@ -214,7 +214,7 @@ body.is-muted #soundBtn { color: var(--muted); }
   border-radius: 99px;
   background: var(--gold);
   color: #1A1206;
-  font-size: 10px; font-weight: 700;
+  font-size: 11px; font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .shop-card.is-poor { opacity: .42; }
@@ -248,7 +248,7 @@ body.is-muted #soundBtn { color: var(--muted); }
 .tp-lvl { display: inline-flex; gap: 3px; }
 .tp-lvl i { width: 6px; height: 6px; border-radius: 2px; background: rgba(244,241,234,.2); transform: rotate(45deg); }
 .tp-lvl i.on { background: var(--gold); box-shadow: 0 0 7px rgba(227,168,87,.6); }
-.tp-stat { margin-inline-start: auto; font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tp-stat { margin-inline-start: auto; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tp-stat b { color: var(--ink-soft); font-weight: 600; }
 .tp-acts { display: grid; grid-template-columns: 1fr 1fr 40px; gap: 6px; }
 .tp-btn {
@@ -272,7 +272,7 @@ body.is-muted #soundBtn { color: var(--muted); }
 .legend { display: none; }
 .lg-row { margin: 0 0 7px; font-size: 11px; line-height: 1.75; color: var(--muted); }
 .lg-row:last-child { margin-bottom: 0; }
-.lg-row b { display: block; color: var(--gold); font-weight: 600; font-size: 10.5px; letter-spacing: .06em; }
+.lg-row b { display: block; color: var(--gold); font-weight: 600; font-size: 12px; letter-spacing: .06em; }
 
 /* ---------------- action row ---------------- */
 .acts { display: grid; grid-template-columns: 1fr 52px 44px; gap: 7px; flex: 0 0 auto; }
@@ -347,11 +347,11 @@ body.is-muted #soundBtn { color: var(--muted); }
 .ov-stats:empty { display: none; }
 .ov-stat { display: flex; flex-direction: column; gap: 1px; }
 .ov-stat b { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.ov-stat span { font-size: 9.5px; letter-spacing: .12em; color: var(--muted); }
+.ov-stat span { font-size: 11px; letter-spacing: .12em; color: var(--muted); }
 
 .ov-leaks { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; text-align: start; }
 .ov-leaks:empty { display: none; }
-.ov-leak { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--ink-soft); }
+.ov-leak { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--ink-soft); }
 .ov-leak svg { width: 18px; height: 18px; flex: 0 0 auto; }
 .ov-leak b { margin-inline-start: auto; font-variant-numeric: tabular-nums; color: var(--ink); }
 
@@ -361,7 +361,7 @@ body.is-muted #soundBtn { color: var(--muted); }
   border-radius: 12px;
   border: 1px solid rgba(227,168,87,.28);
   background: var(--gold-wash);
-  font-size: 11.5px;
+  font-size: 11px;
   line-height: 1.75;
   color: var(--ink-soft);
   text-align: start;
@@ -405,7 +405,7 @@ body.is-muted #soundBtn { color: var(--muted); }
 
 /* ---------------- responsive ---------------- */
 @media (max-height: 700px) {
-  .board-hint { font-size: 9.5px; }
+  .board-hint { font-size: 11px; }
   .hud-v { font-size: 17px; }
   .shop-role { display: none; }
   .shop-card { padding: 4px 3px; }
@@ -421,7 +421,7 @@ body.is-muted #soundBtn { color: var(--muted); }
   .brand-name { font-size: 16px; }
   .hud-v { font-size: 21px; }
   .shop-name { font-size: 13px; }
-  .board-hint { font-size: 11.5px; }
+  .board-hint { font-size: 11px; }
 }
 
 /* desktop: the board gets its own column, the controls sit beside it */
@@ -451,10 +451,10 @@ body.is-muted #soundBtn { color: var(--muted); }
   .shop-card { padding: 10px 6px 9px; }
   .shop-ic { width: 30px; height: 30px; }
   .shop-name { font-size: 13.5px; }
-  .shop-role { font-size: 10px; }
+  .shop-role { font-size: 11px; }
   .btn-solid { padding: 15px 14px; font-size: 15px; }
   .tp-btn { padding: 10px 6px; font-size: 12.5px; }
-  .board-hint { text-align: center; font-size: 11.5px; }
+  .board-hint { text-align: center; font-size: 11px; }
   .toast { bottom: calc(30px + env(safe-area-inset-bottom)); }
   .legend {
     display: block;
