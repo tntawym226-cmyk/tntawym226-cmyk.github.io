@@ -22,7 +22,11 @@
     puzzle: { c: "#overlay .ov-card", a: /المرحلة الجاية|جرّبها تاني/ },
     makalee: { c: "#overlay .ov-card", a: /الأحجار خلصت|من الأول/ },
     defense: { c: "#overlay .ov-card", a: /الأرواح خلصت|من الأول/ },
-    tarneeb: { c: "#overlay .ov-card", a: /الجولة اللي بعدها|الماتش|جولة/ }
+    tarneeb: { c: "#overlay .ov-card", a: /الجولة اللي بعدها|الماتش|جولة/ },
+    /* المزرعة مالهاش نهاية جولة — الميلستون الحقيقي هو «مستوى جديد» */
+    farm: { c: "#sheet .sheet-card", a: /مستوى جديد/ },
+    /* كورة: الصف تحت شاشة النتيجة بس، ومفيش أيقونة في البار */
+    football: { c: "#s-result", k: "is-on", after: "#resHub", noIcon: true }
   };
   var url = "https://tantawe.pages.dev/games/" + slug + "/";
   var title = (document.title || "").split("—")[0].trim() || slug;
@@ -80,6 +84,14 @@
        فبنستنى النص الصح بدل ما نضيف الصف على كارت فاضي */
     if (cfg.k && !card.classList.contains(cfg.k)) return;
     if (cfg.a && !cfg.a.test(card.textContent || "")) return;
+    if (cfg.after) {
+      var anchor = card.querySelector(cfg.after) || document.querySelector(cfg.after);
+      if (!anchor || !anchor.parentNode) return;
+      var nxt = anchor.nextElementSibling;
+      if (nxt && nxt.classList && nxt.classList.contains("gshare")) return;
+      anchor.parentNode.insertBefore(row(), anchor.nextSibling);
+      return;
+    }
     if (card.querySelector(".gshare")) return;
     card.appendChild(row());
   }
@@ -92,7 +104,8 @@
   }
 
   function boot() {
-    addIcon(); addRow();
+    if (!cfg || !cfg.noIcon) addIcon();
+    addRow();
     if (window.MutationObserver && cfg) {
       new MutationObserver(addRow).observe(document.body, { childList: true, subtree: true, characterData: true });
     }
