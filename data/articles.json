@@ -1,7 +1,239 @@
 {
  "version": 1,
- "note": "أخبار ورياضة وعالمي - محدَّث 15 ديسمبر 2026 / News, sport and world, updated 15 December 2026",
+ "note": "أخبار ورياضة وعالمي - محدَّث 16 ديسمبر 2026 / News, sport and world, updated 16 December 2026",
  "articles": [
+  {
+   "id": "tesla-assisted-driving-eu",
+   "category": "news",
+   "date": "2026-12-16",
+   "title": {
+    "ar": "تسلا تاخد موافقة على نظام القيادة الذاتية في كل دول الاتحاد الأوروبي",
+    "en": "Tesla's assisted driving system is approved across the European Union"
+   },
+   "summary": {
+    "ar": "نظام القيادة الذاتية من تسلا، اللي بيخلي العربية تسوق وتفرمل لوحدها، اتدى موافقة على مستوى الاتحاد الأوروبي، وكان مسموح قبل كده في 12 دولة بس.",
+    "en": "Tesla's assisted driving software, which lets a car steer, accelerate and brake by itself, has been approved across the EU after being allowed in 12 countries."
+   },
+   "body": {
+    "ar": [
+     "نظام القيادة الذاتية من تسلا، اللي بيخلي العربية توجّه وتسرّع وتفرمل لوحدها، بقى مسموح على مستوى الاتحاد الأوروبي، بعد ما كان مسموح في 12 دولة أوروبية بس بعد موافقة السلطات الهولندية في أبريل.",
+     "السواق مش ملزم يمسك الطارة، لكن المفروض يبقى مركز ويقدر يتحكم في أي وقت. الخدمة بتتقدم للسواقين باشتراك.",
+     "في أمريكا النظام معروف باسم «Full Self Driving Supervised»، وفي أوروبا اتغير اسمه لـ«Tesla Assisted Driving» بعد ما السلطات الألمانية قالت إن الاسم القديم ممكن يكون مضلل.",
+     "الموافقة الجديدة جم مع تحفظات: مجلس النقل الأوروبي للسلامة (ETSC) قال إن «كل مستخدمي الطرق في الاتحاد الأوروبي، ومنهم السواقين والمشاة وأصحاب العجل، على وشك إنهم يتحطوا في تجربة هم مش بالضرورة اختاروا يكونوا جزء منها»، في إشارة لمخاوف من اعتماد السواقين الزايد على الأنظمة دي.",
+     "الدول اللي كانت بتسمح بيه قبل كده هي هولندا وبلجيكا وكرواتيا والتشيك والدنمارك وإستونيا وفنلندا وإيطاليا ولاتفيا وليتوانيا وسلوفاكيا وسلوفينيا. وتسلا رحبت بالقرار وقالت إنه مفيش إعلان عن موعد وصول النظام لبريطانيا، لكنها شايفاه خطوة إيجابية في الطريق ده."
+    ],
+    "en": [
+     "The software, which allows a Tesla to steer, accelerate and brake by itself, is now approved across the European Union, having previously been allowed in 12 European countries after approval by Dutch authorities in April.",
+     "The driver is not required to hold the steering wheel, but is meant to be alert and able to take control at any time. The technology is provided on a subscription basis.",
+     "Known as Full Self Driving Supervised in the US, it has been renamed Tesla Assisted Driving in Europe after German authorities raised concerns the previous title could be misleading.",
+     "The approval drew safety warnings. \"All road users in the EU including car drivers, pedestrians and cyclists, are about to be opted-in to an experiment they didn't necessarily choose to be involved in,\" the European Transport Safety Council said.",
+     "Countries which had previously allowed its use include the Netherlands, Belgium, Croatia, Czech Republic, Denmark, Estonia, Finland, Italy, Latvia, Lithuania, Slovakia and Slovenia. Welcoming the approval, Tesla said there was \"no further announcement for when the software will come to the UK, however we see this as a positive step towards UK release\"."
+    ]
+   }
+  },
+  {
+   "id": "lemme-brand-sale",
+   "category": "news",
+   "date": "2026-12-16",
+   "title": {
+    "ar": "بيع علامة لمّي للمكمّلات اللي أسستها كورتني كارداشيان في صفقة بتتقدر بمليار دولار",
+    "en": "Kourtney Kardashian Barker's Lemme supplement brand sold in a reported $1bn deal"
+   },
+   "summary": {
+    "ar": "علامة لمّي للمكمّلات الغذائية، اللي أسستها كورتني كارداشيان باركر سنة 2022، اتباعت في صفقة الإعلان عنها قال إن قيمتها حوالي مليار دولار.",
+    "en": "Lemme, the supplements brand co-founded by Kourtney Kardashian Barker in 2022, has been sold in a deal reported to be worth around $1bn."
+   },
+   "body": {
+    "ar": [
+     "علامة لمّي (Lemme) للمكمّلات الغذائية، اللي أسستها كورتني كارداشيان باركر، اتباعت، والتفاصيل المالية للصفقة ما اتنشرتش رسميًا، لكن مجلة «ويمنز ويير ديلي» قالت إن قيمتها حوالي مليار دولار (حوالي 780 مليون جنيه إسترليني).",
+     "لمّي أسستها كارداشيان باركر سنة 2022 مع مدير العلاقات العامة سايمون هاك ورجل الأعمال نير ليبيربويم، ومنتجاتها فيها بروبيوتيك وعلكات ميلاتونين ومكمّلات تانية موجهة لسوق صحة المرأة.",
+     "الشركة كبرت بسرعة في أكتر من 4 سنين، وساعدها في ده إن كارداشيان باركر شخصية معروفة على السوشيال ميديا، وعندها أكتر من 200 مليون متابع على إنستجرام لوحدها.",
+     "الشركة بتقدم نفسها كعلامة مبنية على العلم، وبتشاور على فريقها الاستشاري ومديرتها الطبية د. كاثلين فالنتون، عشان ترد على الشكوك اللي بتدور حوالين المكمّلات اللي بتتباع باسم المشاهير.",
+     "وقالت إن مبيعاتها في متاجر زي تارجت وألتا بيوتي كويسة، وإنها بتتوقع إن إيراداتها السنوية تعدي 250 مليون دولار السنة دي."
+    ],
+    "en": [
+     "Lemme, the supplements brand co-founded by Kourtney Kardashian Barker, has been sold. The financial details have not been disclosed publicly, but according to Women's Wear Daily the deal is valued at around $1bn (£780m).",
+     "Lemme was co-founded by Kardashian Barker in 2022 with public relations executive Simon Huck and entrepreneur Nir Liberboim. Its products include probiotic and melatonin gummies and dietary supplements aimed at the women's wellness market.",
+     "The firm has grown rapidly since it launched just over four years ago, helped by Kardashian Barker's celebrity status. She has more than 200 million followers on Instagram alone.",
+     "Lemme promotes itself as a science-backed brand, highlighting its advisory team and chief medical officer, Dr Kathleen Valenton, to counter scepticism around celebrity-endorsed supplements.",
+     "It said that, with strong sales at retailers like Target and Ulta Beauty, it expected its annual revenue to top $250m this year."
+    ]
+   }
+  },
+  {
+   "id": "last-supper-visits",
+   "category": "news",
+   "date": "2026-12-16",
+   "title": {
+    "ar": "زيارة «العشاء الأخير» لليوناردو دافنشي هتبقى أسهل.. وأغلى",
+    "en": "Seeing Leonardo da Vinci's Last Supper is getting easier, and more expensive"
+   },
+   "summary": {
+    "ar": "لوحة «العشاء الأخير» في ميلانو هتخضع لأعمال صيانة، والمكان اللي بيستقبل الزوار هيتعدل عشان يستقبل 45 زائر بدل 40، لكن سعر التذكرة هيزيد 67% من أول يناير.",
+    "en": "Leonardo da Vinci's Last Supper is set for conservation work and a redesign of the space that holds it, raising capacity from 40 to 45 visitors as ticket prices rise 67%."
+   },
+   "body": {
+    "ar": [
+     "لوحة «العشاء الأخير» اللي رسمها ليوناردو دافنشي بين 1494 و1498 هتخضع لأعمال صيانة، واللوحة مرسومة على جبس ناشف، وهي طريقة بتخلي العمل أكتر عرضة للتلف.",
+     "أعمال الصيانة هتكون مع إعادة تصميم المكان اللي بيحتضن اللوحة في كنيسة سانتا ماريا ديلي جراتسي في ميلانو، وده هيرفع عدد الزوار المسموح لهم في المرة الواحدة من 40 لـ45 زائر.",
+     "ومن أول يناير، سعر التذكرة هيزيد حوالي 67%، من 15 يورو لـ25 يورو (حوالي 12.5 لـ21 جنيه إسترليني).",
+     "اللوحة بترصد اللحظة اللي بعد ما قال المسيح لتلاميذه إن واحد منهم هيسلمه، وبقت واحدة من أشهر أعمال عصر النهضة الإيطالي، واتقلدت كتير في الثقافة الشعبية.",
+     "حوالي 500 ألف شخص بيزوروا اللوحة كل سنة، والزائر بيقعد 15 دقيقة بس قدامها في إطار إجراءات الحفاظ على العمل، وقبل ما يدخل بيمر على نظام فلترة هواء وتحكم في المناخ عشان يشيل التراب والجزيئات اللي ممكن تضرها."
+    ],
+    "en": [
+     "The Last Supper, painted by Leonardo da Vinci sometime between 1494 and 1498, is set to undergo conservation work. It was painted on dry plaster, a technique that makes the work vulnerable to degradation.",
+     "The work will coincide with a redesign of the facility that holds it in the Santa Maria delle Grazie Basilica in Milan, allowing the number of visitors at any one time to increase from 40 to 45.",
+     "From 1 January, ticket prices will rise by around 67%, from €15 to €25 (£12.50-£21).",
+     "The Last Supper depicts the moment after Jesus tells his apostles: \"One of you will betray me.\" The mural has become one of the best-known works of the Italian Renaissance and is regularly imitated in popular culture.",
+     "Some 500,000 people visit the painting each year, with visitors allowed just 15 minutes to view it as part of efforts to preserve the delicate work. Before entering the refectory, they pass through an air filtration and climate control system designed to remove dust and other particles that could damage it."
+    ]
+   }
+  },
+  {
+   "id": "india-rare-earth-magnets",
+   "category": "world",
+   "date": "2026-12-16",
+   "title": {
+    "ar": "الهند تفتح أول مصنع تجاري لمغناطيس العناصر النادرة",
+    "en": "India opens its first commercial-scale rare-earth magnet plant"
+   },
+   "summary": {
+    "ar": "مصنع في حيدر أباد بطاقة 500 طن سنويًا اتعمل بتكلفة حوالي 27 مليون دولار، والهند بتستورد كل احتياجاتها من مغناطيس العناصر النادرة، و90% منها من الصين.",
+    "en": "A 500-tonne plant in Hyderabad costing about $27m is a first step for India, which imports all its rare-earth permanent magnets, 90% of them from China."
+   },
+   "body": {
+    "ar": [
+     "الهند افتتحت أول مصنع تجاري على نطاق كبير لمغناطيس العناصر النادرة، في حيدر أباد، بطاقة 500 طن، وتكلفة حوالي 27 مليون دولار، والمصنع مملوك لشركة خاصة اسمها ميدويست إنرجي.",
+     "المصنع هينتج مغناطيس من نوع «سنتريد نيوديميوم-حديد-بورون» (NdFeB)، وهو نوع أساسي في صناعة السيارات الكهربائية والموبايلات والإلكترونيات المتقدمة والمعدات الدفاعية.",
+     "الصين بتنتج حوالي 60% من معادن العناصر النادرة، والسنة اللي فاتت الهند كانت من الدول اللي اتأثرت بتشديد الصين لضوابط تصدير معادن نادرة، ولسه في قلق من الاعتماد الزايد على بكين.",
+     "الهند محتاجة حوالي 4000 طن من المغناطيس الدائم سنويًا لعمليات التصنيع، والحكومة بتتوقع إن الرقم يوصل لـ8200 طن بحلول 2030.",
+     "دلوقتي الهند بتستورد كل احتياجاتها من المغناطيس الدائم، و90% منها جاي من الصين. مصنع حيدر أباد هيضيف 500 طن للتصنيع المحلي، والخطة إن الإنتاج يبدأ السنة الجاية، وميدويست إنرجي أعلنت إنها تنوي تضيف 4500 طن قدرات جديدة بمرافق تانية بحلول 2029."
+    ],
+    "en": [
+     "India has opened its first commercial-scale rare-earth magnet plant, in the southern city of Hyderabad, with a capacity of 500 tonnes at a cost of nearly $27m. It is owned by private company Midwest Energy.",
+     "The plant will produce sintered neodymium-iron-boron (NdFeB) magnets, which are essential for electric vehicles, smartphones, advanced electronics and defence equipment.",
+     "China mines about 60% of rare-earth metals, and last year India was among several countries affected by China's tightening of export controls on several of them. Concerns persist about over-dependence on Beijing.",
+     "India, the world's most populous country, needs about 4,000 tonnes of rare-earth permanent magnets for manufacturing each year, and the government estimates this will rise to 8,200 tonnes by 2030.",
+     "At the moment India imports all of its rare-earth permanent magnets, with 90% of the supply coming from China. The Hyderabad plant will add 500 tonnes of local capacity, with production due to start next year, and Midwest Energy plans to add 4,500 tonnes of capacity through new facilities by 2029."
+    ]
+   }
+  },
+  {
+   "id": "anthropic-singularity-claim",
+   "category": "world",
+   "date": "2026-12-16",
+   "title": {
+    "ar": "أنثروبيك: النقطة اللي بقى فيها البشر مش قادرين يواكبوا الذكاء الاصطناعي بدأت",
+    "en": "Anthropic says the point where humans can no longer keep pace with AI has begun"
+   },
+   "summary": {
+    "ar": "باحث كبير في أنثروبيك قال إن الشركة بتستعد لـ«التفرد»، وإن النقطة اللي بقى فيها البشر مش قادرين يواكبوا تقدم الذكاء الاصطناعي بدأت الصيف ده.",
+    "en": "A senior Anthropic researcher says the firm is preparing for the singularity and that the point where humans can no longer keep pace with AI began this summer."
+   },
+   "body": {
+    "ar": [
+     "قال باحث كبير في شركة أنثروبيك إن النقطة اللي بقى فيها البشر مش قادرين يواكبوا تقدم الذكاء الاصطناعي بدأت، وإن الشركة بتستعد لما بيسميه «التفرد» (singularity).",
+     "وقال: «الحاجة اللي باصرف فيها كل وقتي في أنثروبيك دلوقتي هي التحضير للتفرد، اللي إحنا شايفينه بدأ الصيف ده»، واستشهد باختراقات رياضية حصلت بمساعدة الذكاء الاصطناعي، وقال إن موجة اكتشافات زي دي هتعم كل العلوم.",
+     "الشهر اللي فات، عالم رياضيات قال إنه استخدم نموذج «كلود» من أنثروبيك عشان يحل فرضية ريمان، اللي حيّرت المتخصصين 170 سنة. الاختراق ده فتح نقاش عن مستقبل الرياضيات، وكمان زوّد القلق على التشفير، اللي مبني هو كمان على مسائل رياضية معقدة.",
+     "وقال الباحث: «فجأة بقى علم الرياضيات ماشي بسرعة أكبر بكتير من قدرة البشر على فهم التقدم ده».",
+     "وسام ألتمان، مدير شركة أوبن إيه آي المنافسة، قال هو كمان إنه شايف إن التفرد قريب جدًا. لكن فيه ناس شايفين إن التصريحات دي تسويق لمنتجات الشركات أكتر منها توصيف علمي."
+    ],
+    "en": [
+     "A senior researcher at Anthropic has said the point at which humans can no longer keep pace with the advance of AI has begun, and that the firm is preparing for what he calls the singularity.",
+     "\"The thing that I'm spending all of my time on at Anthropic now is preparing for the singularity, which we basically think started this summer,\" he said. He cited recent AI-enabled mathematical breakthroughs as evidence and said a spate of similar discoveries would now sweep through the sciences.",
+     "Last month a mathematician claimed to have used Anthropic's model Claude to solve the Riemann hypothesis, which has baffled experts for 170 years. The claim prompted questions about the future of the subject and fuelled concerns about encryption, which also rests on very complex maths.",
+     "\"Suddenly the science of mathematics is now running far ahead of humans' ability to understand the advances,\" he said.",
+     "Sam Altman, the boss of rival firm OpenAI, has also said he believes the singularity is very close. However, some have dismissed these remarks as marketing hype for the firms' products."
+    ]
+   }
+  },
+  {
+   "id": "barcelona-zaragoza-copa",
+   "category": "sport",
+   "date": "2026-12-16",
+   "title": {
+    "ar": "كانسيلو يعمل 3 أسيست ويتطرد، وبرشلونة يعدي ساراجوزا للدور الـ16 في الكأس",
+    "en": "Cancelo makes three assists then is sent off as Barcelona reach the Copa del Rey last 16"
+   },
+   "summary": {
+    "ar": "جواو كانسيلو عمل 3 أسيست في الشوط الأول قبل ما يتطرد في الدقيقة 66، وبرشلونة كسب ريال ساراجوزا من الدرجة التالتة ووصل لدور الـ16 في كأس الملك.",
+    "en": "Joao Cancelo made three assists before a straight red card on 66 minutes as Barcelona beat third-tier Real Zaragoza to reach the Copa del Rey last 16."
+   },
+   "body": {
+    "ar": [
+     "جواو كانسيلو، الظهير البرتغالي السابق لمانشستر سيتي، عمل 3 أسيست في الشوط الأول قبل ما يتطرد في الدقيقة 66، وبرشلونة كسب ريال ساراجوزا من الدرجة التالتة ووصل لدور الـ16 في كأس الملك.",
+     "الحكم أليخاندرو كوينتيرو جونزاليس طرده بكارت أحمر مباشر، وظهر إنه كان بيشاور على إشارة إنه محتاج نظارة، بحسب تقرير المباراة.",
+     "قبل الطرد، برشلونة كان مسيطر تمامًا بعد 3 أهداف في الشوط الأول. كانسيلو جري على الجهة الشمال لحد خط المرمى وعمل عرضية لجابرييل جيسوس (زميله السابق في سيتي) اللي سجل براسه في القائم البعيد في الدقيقة 7.",
+     "بعدها بـ5 دقايق، عرضية كانسيلو المرفوعة وصلت لكريم أديمي اللي حطها في القائم البعيد. والأسيست التالت جم من فاول على اليمين اتحط في منطقة خطرة وجيسوس سجل براسه هدفه التاني في المباراة والتاسع ليه في الموسم.",
+     "يعني رغم الطرد، كان الشوط التاني مريح لبرشلونة، والفريق كمل في البطولة."
+    ],
+    "en": [
+     "Joao Cancelo made a hat-trick of assists before being sent off as Barcelona eased past third-tier Real Zaragoza to reach the Copa del Rey last 16.",
+     "The former Manchester City full-back was shown a straight red card in the 66th minute, with referee Alejandro Quintero Gonzalez appearing to indicate it was for gesturing that he needed glasses.",
+     "By then Barcelona were in complete control after three first-half goals. Cancelo raced down the left to the byeline and crossed for former City team-mate Gabriel Jesus to head home at the back post on seven minutes.",
+     "Five minutes later his clipped ball in was glanced into the far corner by Karim Adeyemi. The third assist came from a free-kick on the right, put into a dangerous area for Jesus to nod in his second of the night and ninth of the season.",
+     "It meant that, despite Cancelo's dismissal, it was a comfortable second half for the visitors."
+    ]
+   }
+  },
+  {
+   "id": "fury-joshua-viewing-figures",
+   "category": "sport",
+   "date": "2026-12-16",
+   "title": {
+    "ar": "مباراة فيوري وجوشوا اتفرج عليها 21 مليون في العالم و7.6 مليون في بريطانيا",
+    "en": "Fury-Joshua drew nearly 21 million viewers worldwide and 7.6m in the UK"
+   },
+   "summary": {
+    "ar": "نتفليكس قالت إن مباراة أنتوني جوشوا وتايسون فيوري اتفرج عليها حوالي 21 مليون مشاهد في العالم، و7.6 مليون في بريطانيا.",
+    "en": "Netflix says Anthony Joshua's win over Tyson Fury drew a global audience of nearly 21 million and a UK audience of 7.6m."
+   },
+   "body": {
+    "ar": [
+     "شركة نتفليكس قالت إن فوز أنتوني جوشوا على تايسون فيوري اتفرج عليه حوالي 21 مليون مشاهد في العالم، و7.6 مليون في بريطانيا.",
+     "المباراة اتعملت قدام 75 ألف متفرج في استاد برينسيباليتي في كارديف الجمعة اللي فاتت، وجوشوا كسب بقرار أغلبية الحكام.",
+     "المباراة كانت مجانية لمشتركي نتفليكس، واتعملت في ساعات متأخرة من يوم الجمعة عشان تناسب جمهور أمريكا، اللي شكّل غالبية المشاهدات. والأرقام بتشمل اللي اتفرجوا مباشرة واللي اتفرجوا في أول 24 ساعة بعد نهاية البث.",
+     "من سنة 1996 لما بدأت مباريات البوكسنج بنظام الدفع مقابل المشاهدة في بريطانيا، أرقام المشاهدة نادرًا ما كانت بتتنشر، لكن مباراة أمير خان وجراهام إيرل جابت 7 مليون على قناة ITV سنة 2007.",
+     "وحوالي 18 مليون اتفرجوا على بي بي سي سنة 1985 لما باري ماجويجان كسب بطولة WBA للوزن الخفيف على يوسيبيو بيدروزا. ونتفليكس عملت مباريات بوكسنج كبيرة قبل كده، منها جيك بول ضد جوشوا السنة اللي فاتت بجمهور عالمي 33 مليون، وكانيلو ألفاريز ضد تيرينس كروفورد بـ41.5 مليون."
+    ],
+    "en": [
+     "Netflix says Anthony Joshua's victory against Tyson Fury drew a global audience of nearly 21 million viewers and a UK audience of 7.6m.",
+     "The fight was staged in front of 75,000 people at Cardiff's Principality Stadium last Friday, with Joshua winning a majority decision.",
+     "It was free for Netflix subscribers and took place overnight on Friday to cater to a US audience, which made up the majority of the viewing figures. The numbers include those who watched live and on demand within 24 hours of the stream ending.",
+     "Since pay-per-view boxing began in the UK in 1996, viewing figures for fights have rarely been released, but Amir Khan v Graham Earl attracted 7m people on ITV in 2007.",
+     "About 18m watched on the BBC as Barry McGuigan became the WBA featherweight champion by beating Eusebio Pedroza in 1985. Netflix has hosted several big boxing events, including Jake Paul v Joshua a year ago, which had a global audience of 33m, and Canelo Alvarez v Terence Crawford, which drew 41.5m."
+    ]
+   }
+  },
+  {
+   "id": "cummins-misses-second-test",
+   "category": "sport",
+   "date": "2026-12-16",
+   "title": {
+    "ar": "أستراليا بدون كامينز في الاختبار التاني قدام نيوزيلندا بسبب إصابة في الكتف",
+    "en": "Australia captain Pat Cummins ruled out of the second Test against New Zealand"
+   },
+   "summary": {
+    "ar": "بات كامينز خرج من الاختبار التاني قدام نيوزيلندا في أديلايد بسبب شد بسيط في عضلة في الكتف، وستيف سميث هيلعب كابتن.",
+    "en": "Pat Cummins has been ruled out of the second Test against New Zealand in Adelaide with a minor shoulder strain, with Steve Smith captaining."
+   },
+   "body": {
+    "ar": [
+     "بات كامينز، كابتن منتخب أستراليا للكريكت، خرج من الاختبار التاني قدام نيوزيلندا بسبب إصابة في الكتف، والاختبار بيبدأ في أديلايد يوم الخميس.",
+     "ستيف سميث هيلعب كابتن بدل منه، والأشعة بينت إن كامينز (33 سنة) عنده شد بسيط في واحدة من عضلات الكتف.",
+     "جوش هازلوود، اللي غاب عن اختبار بيرث، هو المرشح الأقرب لبديل كامينز، واللاعب بيستهدف الرجوع في اختبار يوم الصناديق (Boxing Day) في ميلبورن.",
+     "وقال كامينز: «عملت أشعة صغيرة على كتفي، وطلع شد بسيط في واحدة من العضلات، وأتمنى يبقى أسبوع بس»، وأضاف: «يوم الصناديق أظن هيكون 14 يوم من الإصابة، فهعمل تأهيل الأسبوع الجاي والمفروض أبقى تمام. إحنا عرفنا ده النهاردة الصبح قبل ساعة تقريبًا، فده حظ سيء بالنسبة لي».",
+     "السلسلة من 4 مباريات لسه متعادلة بعد ما أستراليا صمدت وطلعت بتعادل في الاختبار الأول."
+    ],
+    "en": [
+     "Australia captain Pat Cummins has been ruled out of the second Test against New Zealand with a shoulder injury. The Adelaide Test begins on Thursday.",
+     "Steve Smith will take over as captain after scans revealed the 33-year-old fast bowler had suffered a minor shoulder strain.",
+     "Josh Hazlewood, who missed the Perth Test, is the likely replacement, with Cummins targeting a return in the Boxing Day Test in Melbourne.",
+     "\"I had a little scan on my shoulder, so I've got a small low-grade strain in one of my cuff muscles, which will hopefully only be a week or so,\" Cummins said. \"Boxing Day, I think, is 14 days since the injury, so will rehab for the next week or so and should be right. We only worked that out this morning about an hour ago. So that's unfortunate for me.\"",
+     "The four-match series remains level after Australia dug in to earn a draw in the first Test."
+    ]
+   }
+  },
   {
    "id": "euro-banknotes-redesign",
    "category": "news",
