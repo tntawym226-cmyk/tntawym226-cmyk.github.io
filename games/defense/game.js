@@ -338,59 +338,46 @@
   }
 
   /* بوابة واحدة نضيفة: عمودين على جنب الطريق وعتبة رفيعة بينهم */
+  /* قد إيه في مساحة من نقطة لحد حرف اللوحة في اتجاه معيّن (بوحدات البلاط) */
+  function roomToEdge(px, py, nx, ny) {
+    var t = Infinity;
+    if (nx > 1e-6) t = Math.min(t, (DEF.COLS - px) / nx);
+    else if (nx < -1e-6) t = Math.min(t, (0 - px) / nx);
+    if (ny > 1e-6) t = Math.min(t, (DEF.ROWS - py) / ny);
+    else if (ny < -1e-6) t = Math.min(t, (0 - py) / ny);
+    return Math.max(0, t);
+  }
+
   function drawDoorway(c, T, px, py, dx, dy, big) {
     var gap = 0.56;                   /* بداية العمود من نص الطريق */
     var postH = big ? 1.0 : 0.78;     /* طول العمود */
     var postW = big ? 0.4 : 0.34;     /* تخانته على اتجاه الطريق */
     var col = "#3A3022";
+    /* العمود ميقصّش على حرف اللوحة: لو المساحة أقل، يقرّب من الطريق بدل ما يطلع بره */
+    function postLen(sgn) {
+      var room = roomToEdge(px, py, sgn * -dy, sgn * dx) - 0.05;
+      return Math.max(0.26, Math.min(postH, room - gap));
+    }
     c.save();
     c.translate(px * T, py * T);
     c.rotate(Math.atan2(dy, dx));
     c.fillStyle = col;
     [-1, 1].forEach(function (sgn) {
-      var y0 = sgn > 0 ? gap : -(gap + postH);
-      c.fillRect(-postW / 2 * T, y0 * T, postW * T, postH * T);
+      var L = postLen(sgn);
+      var y0 = sgn > 0 ? gap : -(gap + L);
+      c.fillRect(-postW / 2 * T, y0 * T, postW * T, L * T);
     });
     /* العتبة: خط رفيع بيعدّي على الطريق بين العمودين */
     c.fillStyle = "#4A3E2C";
     c.fillRect(-postW * 0.1 * T, -(gap + 0.1) * T, postW * 0.2 * T, (gap + 0.1) * 2 * T);
-    c.fillStyle = col;
     /* خط ذهبي واحد على كل عمود */
     c.fillStyle = "rgba(227,168,87,.5)";
     [-1, 1].forEach(function (sgn) {
-      var y0 = sgn > 0 ? gap : -(gap + postH);
-      c.fillRect(-postW / 2 * T, (sgn > 0 ? y0 : y0 + postH - 0.06) * T, postW * T, Math.max(1, T * 0.06));
+      var L = postLen(sgn);
+      var y0 = sgn > 0 ? gap : -(gap + L);
+      c.fillRect(-postW / 2 * T, (sgn > 0 ? y0 : y0 + L - 0.06) * T, postW * T, Math.max(1, T * 0.06));
     });
     c.restore();
-  }
-
-  function drawGate(c, T) {
-    var way = DEF.way();
-    var a = way[0], b = way[1];
-    var dx = b.x - a.x, dy = b.y - a.y;
-    var len = Math.hypot(dx, dy) || 1;
-    dx /= len; dy /= len;
-    /* الدخول جوّه الخريطة، مش على الحرف */
-    var px = dx > 0 ? 0.42 : dx < 0 ? 7.58 : a.x;
-    var py = dy > 0 ? 0.42 : dy < 0 ? 10.58 : a.y;
-    drawDoorway(c, T, px, py, dx, dy, false);
-    /* أسهم بتقول الاتجاه */
-    c.fillStyle = "rgba(255,107,107,.5)";
-    for (var k = 0; k < 2; k++) {
-      var ax = (px + dx * (0.7 + k * 0.5)) * T;
-      var ay = (py + dy * (0.7 + k * 0.5)) * T;
-      c.beginPath();
-      c.moveTo(ax - dy * T * 0.13 - dx * T * 0.1, ay + dx * T * 0.13 - dy * T * 0.1);
-      c.lineTo(ax + dx * T * 0.12, ay + dy * T * 0.12);
-      c.lineTo(ax + dy * T * 0.13 - dx * T * 0.1, ay - dx * T * 0.13 - dy * T * 0.1);
-      c.closePath();
-      c.fill();
-    }
-  }
-
-  function drawTemple(c, T) {
-    var e = exitCell();
-    drawDoorway(c, T, e.x, e.y, e.dx, e.dy, true);
   }
 
   function stone(c, x, y, w, h, base, edge) {
