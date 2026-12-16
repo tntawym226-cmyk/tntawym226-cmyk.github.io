@@ -56,7 +56,7 @@
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url(fonts/cairo-arabic.woff2?v=df16351d) format('woff2');
+  src: url(fonts/cairo-arabic.woff2?v=3358a198) format('woff2');
   unicode-range: U+0020,U+0041,U+00A0,U+00C1,U+0102,U+060C,U+061B,U+061F,U+0621-063A,U+0640-0655,U+0660-066C,U+06F0-06F9,U+0670-0671;
 }
 @font-face {
@@ -64,6 +64,6 @@
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url(fonts/cairo-latin.woff2?v=0beeef45) format('woff2');
+  src: url(fonts/cairo-latin.woff2?v=9046ca93) format('woff2');
   unicode-range: U+0020-007E,U+00A0-00FF,U+0102,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+2044,U+20AC,U+2122,U+2212;
 }
