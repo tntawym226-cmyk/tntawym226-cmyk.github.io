@@ -917,6 +917,9 @@ def main():
     # older base used to be able to delete the JSON-LD, the share.css link or
     # the share.js script and still publish; the guard now stops the build.
     guard = os.path.join(ROOT, "scripts", "head_guard.py")
+    # Pages are regenerated from templates that do not all carry the runtime
+    # half of the block, so repair it first and then verify the whole thing.
+    subprocess.run([sys.executable, guard, "--fix"], capture_output=True, text=True)
     proc = subprocess.run([sys.executable, guard, "--check"], capture_output=True, text=True)
     sys.stdout.write(proc.stdout)
     if proc.returncode != 0:
