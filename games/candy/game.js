@@ -501,7 +501,7 @@
         swapCells({ r: r, c: c }, { r: r, c: c + 1 });
         if (ok) return { a: { r: r, c: c }, b: { r: r, c: c + 1 } };
       }
-      if (r + 1 < ROWS && !locked[r + 1][c]) {
+      if (r + 1 < ROWS && !locked[r + 1][c] && !(grid[r + 1][c] && grid[r + 1][c].ing)) {
         swapCells({ r: r, c: c }, { r: r + 1, c: c });
         var ok2 = runs().length > 0;
         swapCells({ r: r, c: c }, { r: r + 1, c: c });
@@ -874,10 +874,10 @@
     var r, c;
     for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) {
       var tl = grid[r][c];
-      if (!tl) continue;
+      if (!tl || tl.ing) continue;
       if (tl.special && !locked[r][c]) return true;
       if (locked[r][c]) continue;
-      if (c + 1 < COLS && !locked[r][c + 1]) {
+      if (c + 1 < COLS && !locked[r][c + 1] && !(grid[r][c + 1] && grid[r][c + 1].ing)) {
         swapCells({ r: r, c: c }, { r: r, c: c + 1 });
         var ok = runs().length > 0;
         swapCells({ r: r, c: c }, { r: r, c: c + 1 });
@@ -2226,13 +2226,14 @@
           var out = [], r, c;
           for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) {
             if (locked[r][c]) continue;
-            if (c + 1 < COLS && !locked[r][c + 1]) {
+            if (grid[r][c] && grid[r][c].ing) continue;
+            if (c + 1 < COLS && !locked[r][c + 1] && !(grid[r][c + 1] && grid[r][c + 1].ing)) {
               swapCells({ r: r, c: c }, { r: r, c: c + 1 });
               var ok = runs().length > 0;
               swapCells({ r: r, c: c }, { r: r, c: c + 1 });
               if (ok) out.push({ a: { r: r, c: c }, b: { r: r, c: c + 1 } });
             }
-            if (r + 1 < ROWS && !locked[r + 1][c]) {
+            if (r + 1 < ROWS && !locked[r + 1][c] && !(grid[r + 1][c] && grid[r + 1][c].ing)) {
               swapCells({ r: r, c: c }, { r: r + 1, c: c });
               var ok2 = runs().length > 0;
               swapCells({ r: r, c: c }, { r: r + 1, c: c });
