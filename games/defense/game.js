@@ -353,29 +353,33 @@
     var postH = big ? 1.0 : 0.78;     /* طول العمود */
     var postW = big ? 0.4 : 0.34;     /* تخانته على اتجاه الطريق */
     var col = "#3A3022";
-    /* العمود ميقصّش على حرف اللوحة: لو المساحة أقل، يقرّب من الطريق بدل ما يطلع بره */
-    function postLen(sgn) {
-      var room = roomToEdge(px, py, sgn * -dy, sgn * dx) - 0.05;
-      return Math.max(0.26, Math.min(postH, room - gap));
+    /* قرب الحرف: العمودين بيقرّبوا من الطريق ويقصّروا بدل ما يطلعوا برّه اللوحة */
+    function side(sgn) {
+      var avail = roomToEdge(px, py, sgn * -dy, sgn * dx) - 0.04;
+      var L = Math.min(postH, Math.max(0.26, avail - 0.1));
+      var g0 = Math.max(0.1, Math.min(gap, avail - L));
+      return { L: L, g0: g0, avail: avail };
     }
+    var up = side(1), dn = side(-1);
+    var half = Math.max(0.16, Math.min(gap + 0.1, Math.min(up.avail, dn.avail) - 0.02));
     c.save();
     c.translate(px * T, py * T);
     c.rotate(Math.atan2(dy, dx));
     c.fillStyle = col;
-    [-1, 1].forEach(function (sgn) {
-      var L = postLen(sgn);
-      var y0 = sgn > 0 ? gap : -(gap + L);
-      c.fillRect(-postW / 2 * T, y0 * T, postW * T, L * T);
+    [1, -1].forEach(function (sgn) {
+      var g = sgn > 0 ? up : dn;
+      var y0 = sgn > 0 ? g.g0 : -(g.g0 + g.L);
+      c.fillRect(-postW / 2 * T, y0 * T, postW * T, g.L * T);
     });
     /* العتبة: خط رفيع بيعدّي على الطريق بين العمودين */
     c.fillStyle = "#4A3E2C";
-    c.fillRect(-postW * 0.1 * T, -(gap + 0.1) * T, postW * 0.2 * T, (gap + 0.1) * 2 * T);
+    c.fillRect(-postW * 0.1 * T, -half * T, postW * 0.2 * T, half * 2 * T);
     /* خط ذهبي واحد على كل عمود */
     c.fillStyle = "rgba(227,168,87,.5)";
-    [-1, 1].forEach(function (sgn) {
-      var L = postLen(sgn);
-      var y0 = sgn > 0 ? gap : -(gap + L);
-      c.fillRect(-postW / 2 * T, (sgn > 0 ? y0 : y0 + L - 0.06) * T, postW * T, Math.max(1, T * 0.06));
+    [1, -1].forEach(function (sgn) {
+      var g = sgn > 0 ? up : dn;
+      var y0 = sgn > 0 ? g.g0 : -(g.g0 + g.L);
+      c.fillRect(-postW / 2 * T, (sgn > 0 ? y0 : y0 + g.L - 0.06) * T, postW * T, Math.max(1, T * 0.06));
     });
     c.restore();
   }
