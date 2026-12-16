@@ -5,7 +5,10 @@
   var parts = location.pathname.split("/").filter(Boolean);
   var slug = parts[parts.length - 1] === "index.html" ? parts[parts.length - 2] : parts[parts.length - 1];
   /* كل لعبة بتتضاف هنا بعد ما أتأكد بعيني إن الصف بيقع تحت زر الجولة الجديدة */
-  var END = { chess: "#overOverlay .ov-card", koshk: "#endScreen .end-card" };
+  var END = {
+    chess: "#overOverlay .ov-card", koshk: "#endScreen .end-card",
+    runner: "#deathCard"
+  };
   var url = "https://tantawe.pages.dev/games/" + slug + "/";
   var title = (document.title || "").split("—")[0].trim() || slug;
 
@@ -52,12 +55,20 @@
     else top.appendChild(btn);
   }
 
+  var watched = null;
   function addRow() {
     var sel = END[slug];
     if (!sel) return;
     var card = document.querySelector(sel);
     if (!card || card.querySelector(".gshare")) return;
     card.appendChild(row());
+    /* بعض الألعاب بتعيد كتابة محتوى الكارت عند كل نهاية جولة — نرجّع الصف بعدها */
+    if (watched !== card && window.MutationObserver) {
+      watched = card;
+      new MutationObserver(function () {
+        if (!card.querySelector(".gshare")) card.appendChild(row());
+      }).observe(card, { childList: true });
+    }
   }
 
   function boot() { addIcon(); addRow(); }
