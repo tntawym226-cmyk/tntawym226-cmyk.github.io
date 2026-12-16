@@ -936,3 +936,39 @@ button.mkt-row:active { transform: scale(.995); }
   .pause-card--subs .subs-row { cursor: pointer; }
   .pause-card--subs #btnSubsClose { padding: 5px; }
            }
+
+/* ---------- wide screens: pitch in the middle, information on the side ---------- */
+.rail { display: none; }
+
+@media (min-width: 1000px) {
+  .scroll { max-width: 1140px; padding-inline: 32px; }
+  #s-menu .team-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .result-stats { grid-template-columns: repeat(4, 1fr); }
+  #s-league .season-comps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
+  .table { font-size: .84rem; }
+  .table th { font-size: .68rem; padding: 12px 8px; }
+  .table td { padding: 11px 8px; }
+  .table thead th { position: sticky; top: 0; background: var(--card-2); z-index: 2; }
+  .table tbody tr:nth-child(even) td { background: rgba(244, 241, 234, .022); }
+  .table tbody tr.is-me td { background: var(--gold-wash); }
+
+  /* the pitch gives up a rail on the inline-end side */
+  #s-match #cv { inset-inline-end: 320px; }
+  #s-match .hud { inset-inline-end: 320px; }
+  #s-match .comm { left: calc((100vw - 320px) / 2); }
+  #s-match .radar-wrap { inset-inline-end: 18px; top: calc(58px + var(--safe-t)); width: 284px; }
+
+  .rail {
+    display: flex; flex-direction: column; gap: 4px;
+    position: absolute; inset-block: 0; inset-inline-end: 0; width: 320px;
+    padding: calc(14px + var(--safe-t)) 18px calc(18px + var(--safe-b));
+    background: linear-gradient(180deg, #0C0D0F, #0A0B0C);
+    border-inline-start: 1px solid var(--line);
+    overflow-y: auto;
+  }
+  .rail-title { font-size: .7rem; letter-spacing: .06em; color: var(--gold); margin: 0 0 8px; }
+  .rail-row { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 2px; border-bottom: 1px solid rgba(244, 241, 234, .07); font-size: .78rem; color: var(--muted); }
+  .rail-row b { font-family: var(--display); font-weight: 400; font-size: .98rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .rail-hint { margin-top: auto; padding-top: 14px; font-size: .68rem; line-height: 1.7; color: var(--muted); opacity: .8; }
+}

@@ -3,6 +3,7 @@
   'use strict';
   var FB = window.FB;
   var $ = function (id) { return document.getElementById(id); };
+  var halfTimer = 0;
   var S = {
     lang: 'ar', mode: 'quick', team: 0, opp: 1,
     format: 11, diff: 'normal', half: 180, sound: true,
@@ -1059,6 +1060,10 @@
           ld(data.score[0]) + ' - ' + ld(data.score[1]) + '</b><span>' + teamName(1) + '</span>';
         $('htStats').innerHTML = statsHTML(match.stats);
         $('htCard').hidden = false;
+        clearTimeout(halfTimer);
+        halfTimer = setTimeout(function () {
+          if ($('htCard') && !$('htCard').hidden) closeHalfCard();
+        }, 2600);
       }
     } else if (type === 'secondHalf') {
       overlay('secondHalf', '', '', 1200);
@@ -1095,6 +1100,7 @@
       }
       var tB = performance.now();
       FB.Renderer.frame(match, dt);
+      updateRail(match);
       var tC = performance.now();
       if (fpsBox) { fpsAcc += dt; fpsUpd += tB - tA; fpsRnd += tC - tB; fpsN++; fpsLast = dt; }
       if (FB.Coach && !match.paused) FB.Coach.update(match, dt);
@@ -1157,6 +1163,18 @@
         if (ch) ch.style.height = pct + '%';
       }
     }
+  }
+
+  /* the wide layout puts live numbers beside the pitch */
+  function updateRail(m) {
+    var r = $('matchRail');
+    if (!r || !m || !m.stats) return;
+    var st = m.stats, pf = st.possFrames[0] + st.possFrames[1];
+    var poss = pf > 0 ? Math.round(st.possFrames[0] / pf * 100) : 50;
+    if ($('railShots')) $('railShots').textContent = st.shots[0] + ' - ' + st.shots[1];
+    if ($('railOn')) $('railOn').textContent = st.onTarget[0] + ' - ' + st.onTarget[1];
+    if ($('railSaves')) $('railSaves').textContent = st.saves[0] + ' - ' + st.saves[1];
+    if ($('railPoss')) $('railPoss').textContent = poss + '%';
   }
 
   function finish(res) {
@@ -1772,10 +1790,14 @@
       $('pause').hidden = false;
     });
     $('btnResume').addEventListener('click', function () { match.paused = false; $('pause').hidden = true; lastTs = 0; });
-    $('btnHtGo').addEventListener('click', function () {
+    function closeHalfCard() {
       $('htCard').hidden = true;
       if (match) match.paused = false;
       lastTs = 0;
+    }
+    $('btnHtGo').addEventListener('click', function () {
+      clearTimeout(halfTimer);
+      closeHalfCard();
     });
     $('btnRestart').addEventListener('click', function () { $('pause').hidden = true; startMatch(); });
     $('btnQuit').addEventListener('click', function () {
