@@ -129,9 +129,23 @@
   var PEOPLE = ["أم خالد", "عم صابر", "الأسطى رجب", "هانم", "أبو يوسف", "الست نوال",
     "محمد الميكانيكي", "سلمى", "عماد الجزار", "الحاجة فاطمة", "شريف", "أميرة",
     "العم سيد", "منى", "خالد الصغير", "أبو حمزة"];
+  /* Who comes in. Each type wants different things, fills the basket
+     differently, and has its own patience for a price: the man on his way to
+     work does not argue, the woman doing the house shop knows every price on
+     the street. pop is the share of the day's customers, tol multiplies what
+     the street will accept, basket is the chance of a second item, and fav are
+     the items this type reaches for first. */
+  var CUSTOMERS = [
+    { id: "house",  ar: "ست البيت",     pop: 26, tol: 0.970, basket: 0.62, fav: ["bread", "milk", "cheese", "eggs", "sugar", "tea"] },
+    { id: "worker", ar: "الراجل المستعجل", pop: 24, tol: 1.089, basket: 0.30, fav: ["water", "cola", "chips", "biscuit", "juice"] },
+    { id: "kid",    ar: "الطفل",        pop: 18, tol: 0.929, basket: 0.44, fav: ["chips", "choc", "biscuit", "gum", "ice", "cola"] },
+    { id: "older",  ar: "العم الكبير",  pop: 18, tol: 1.028, basket: 0.38, fav: ["tea", "sugar", "bread", "tuna", "pasta"] },
+    { id: "family", ar: "أبو العيلة",   pop: 14, tol: 0.950, basket: 0.74, fav: ["pasta", "tuna", "eggs", "cheese", "milk", "water"] }
+  ];
+
   var NAMES = ["كشك الحاج سيد", "كشك النور", "كشك السلام", "كشك الأمانة", "كشك البركة"];
 
   root.KOSHK_DATA = {
-    P: P, SKUS: SKUS, TIERS: TIERS, UPGRADES: UPGRADES, HOODS: HOODS, EVENTS: EVENTS, NAMES: NAMES, PAIRS: PAIRS, PEOPLE: PEOPLE
+    P: P, SKUS: SKUS, TIERS: TIERS, UPGRADES: UPGRADES, HOODS: HOODS, EVENTS: EVENTS, NAMES: NAMES, PAIRS: PAIRS, PEOPLE: PEOPLE, CUSTOMERS: CUSTOMERS
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

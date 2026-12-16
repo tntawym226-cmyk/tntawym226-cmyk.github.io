@@ -668,6 +668,15 @@
     lines.push('<div class="slip-row slip-total ' + (profit >= 0 ? "good" : "bad") + '"><span>ربح اليوم</span><b>' + profitText(profit) + "</b></div>");
     lines.push('<div class="slip-line"><span>دخلوا المحل</span><b>' + num(r.footfall) + "</b></div>");
     if (r.walkouts) lines.push('<div class="slip-line bad"><span>فاتوا عشان السعر</span><b>' + num(r.walkouts) + "</b></div>");
+    /* who walked away from the price: the same shelf, two different customers */
+    var walked = Object.keys(r.byTypeWalk || {}).filter(function (k) { return r.byTypeWalk[k] > 0; })
+      .sort(function (a, b) { return r.byTypeWalk[b] - r.byTypeWalk[a]; });
+    if (walked.length) {
+      var byId = {};
+      (S.customers || []).forEach(function (c) { byId[c.id] = c.ar; });
+      lines.push('<div class="slip-line"><span>اللي فاتوا</span><b style="font-weight:400">' +
+        walked.slice(0, 3).map(function (k) { return (byId[k] || k) + " " + num(r.byTypeWalk[k]); }).join(" · ") + "</b></div>");
+    }
     if (r.notCarried) lines.push('<div class="slip-line"><span>طلبات على حاجة مش عندك</span><b>' + num(r.notCarried) + "</b></div>");
     if (r.queuedOut) lines.push('<div class="slip-line bad"><span>مشيوا من الزحمة</span><b>' + num(r.queuedOut) + "</b></div>");
     var seenRem = {}, rem = [];
