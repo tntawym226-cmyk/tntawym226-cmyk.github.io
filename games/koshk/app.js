@@ -677,6 +677,15 @@
       lines.push('<div class="slip-line"><span>اللي فاتوا</span><b style="font-weight:400">' +
         walked.slice(0, 3).map(function (k) { return (byId[k] || k) + " " + num(r.byTypeWalk[k]); }).join(" · ") + "</b></div>");
     }
+    /* the other reason people leave: the shelf did not have what they came for */
+    var missing = Object.keys(r.byTypeMiss || {}).filter(function (k) { return r.byTypeMiss[k] > 0; })
+      .sort(function (a, b) { return r.byTypeMiss[b] - r.byTypeMiss[a]; });
+    if (missing.length) {
+      var byId2 = {};
+      (S.customers || []).forEach(function (c) { byId2[c.id] = c.ar; });
+      lines.push('<div class="slip-line"><span>مش لاقي اللي عايزه</span><b style="font-weight:400">' +
+        missing.slice(0, 3).map(function (k) { return (byId2[k] || k) + " " + num(r.byTypeMiss[k]); }).join(" · ") + "</b></div>");
+    }
     if (r.notCarried) lines.push('<div class="slip-line"><span>طلبات على حاجة مش عندك</span><b>' + num(r.notCarried) + "</b></div>");
     if (r.queuedOut) lines.push('<div class="slip-line bad"><span>مشيوا من الزحمة</span><b>' + num(r.queuedOut) + "</b></div>");
     var seenRem = {}, rem = [];

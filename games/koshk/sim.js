@@ -452,7 +452,7 @@
 
     var revenue = 0, cogs = 0, unitsSold = 0, walkouts = 0, stapleWalk = 0, impulseWalk = 0, missed = 0, notCarried = 0;
     var sold = {}, missedBy = {}, askedBy = {}, events = [], soldOut = {}, soldOutAt = [];
-    var byType = {}, byTypeWalk = {};
+    var byType = {}, byTypeWalk = {}, byTypeMiss = {};
 
     function pickType() {
       var sum = 0, j;
@@ -488,6 +488,7 @@
       if (rngNext(st) < type.basket * 0.4) basket.push(pick(impulse, phase, type));
       if (first && st.carried.indexOf(first.id) < 0) {
         notCarried++; askedBy[first.id] = (askedBy[first.id] || 0) + 1;
+        byTypeMiss[type.id] = (byTypeMiss[type.id] || 0) + 1;
         events.push({ t: t, k: "ask", sku: first.id, who: who, ty: type.id });
         continue;
       }
@@ -497,7 +498,7 @@
         if (st.carried.indexOf(it.id) < 0) { notCarried++; if (b === 0) events.push({ t: t, k: "ask", sku: it.id, who: who }); continue; }
         if (st.stock[it.id] <= 0) {
           missedBy[it.id] = (missedBy[it.id] || 0) + 1;
-          if (!missOnce) { missed++; missOnce = true; }   /* people, not basket lines */
+          if (!missOnce) { missed++; missOnce = true; byTypeMiss[type.id] = (byTypeMiss[type.id] || 0) + 1; }   /* people, not basket lines */
           if (b === 0) events.push({ t: t, k: "miss", sku: it.id, who: who, ty: type.id });
           continue;
         }
@@ -562,7 +563,7 @@
       walkouts: walkouts, stapleWalk: stapleWalk, missed: missed, missedBy: missedBy,
       notCarried: notCarried, askedBy: askedBy, spoiled: spoiled, spoilValue: spoilValue, rep: st.rep, soldOut: soldOutAt,
       cash: st.cash, hot: hot, queuedOut: queuedOut, unitsSold: unitsSold, sold: sold,
-      event: evOut, rivalMoves: rivalMoves, byType: byType, byTypeWalk: byTypeWalk,
+      event: evOut, rivalMoves: rivalMoves, byType: byType, byTypeWalk: byTypeWalk, byTypeMiss: byTypeMiss,
       remarks: events.filter(function (e) { return e.who && e.k !== "sale"; }).slice(0, 8)
     };
     st.days.push(row);
