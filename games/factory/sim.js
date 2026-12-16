@@ -26,7 +26,7 @@
     return {
       mission: mission, slots: slots, cash: mission.cash, day: 1,
       workers: mission.workers || 0,
-      out: 0, shipped: 0, earned: 0, spent: 0,
+      out: 0, shipped: 0, earned: 0, spent: 0, bins: [], runDays: 0,
       setup: 0,                  // days left before the line is ready
       product: null,             // the recipe the line is set to
       queue: 0,                  // units waiting at the front of the line
@@ -159,7 +159,7 @@
        tight workshop can afford to build the line the order needs */
     var dep = Math.round(o.price * (st.mission.dep == null ? 0.25 : st.mission.dep));
     st.cash += dep; st.earned += dep; st.deposit = dep;
-    st.taken = o; st.product = o.product; st.made = 0; st.queue = 0;
+    st.taken = o; st.product = o.product; st.made = 0; st.queue = 0; st.bins = []; st.runDays = 0;
     var d = PROD[o.product];
     st.setup = Math.max(st.setup, d.setup || 0);
     st.orders = st.orders.filter(function (x) { return x.id !== id; });
@@ -174,6 +174,13 @@
     if (st.setup > 0) { st.setup--; }
 
     if (st.taken && st.setup === 0 && cs.rate > 0) {
+      /* what piles up in front of each machine: the previous step is faster,
+         so its output waits here. Capped because it is a drawing, not stock. */
+      st.runDays++;
+      for (var b = 1; b < cs.recipe.length; b++) {
+        var pile = Math.max(0, cs.cap[b - 1] - cs.cap[b]);
+        st.bins[b] = Math.min(40, (st.bins[b] || 0) + pile);
+      }
       var o = st.taken;
       var room = o.qty - st.made;
       var units = Math.min(Math.floor(cs.rate), room);
