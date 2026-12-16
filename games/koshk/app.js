@@ -6,7 +6,10 @@
   var D = window.KOSHK_DATA, S = window.KOSHK_SIM, B = window.KOSHK_BRAND;
   var P = S.P;
   var KEY = "tantawe.koshk.v1", BEST = "tantawe.koshk.best";
-  var st = null, speed = 1, runDays = 1, running = false, order = {}, tab = "market", lastBuy = null;
+  var savedSpeed = 1;
+  try { savedSpeed = +(localStorage.getItem("tantawe.koshk.speed") || 1); } catch (e) {}
+  if ([0, 1, 2].indexOf(savedSpeed) < 0) savedSpeed = 1;
+  var st = null, speed = savedSpeed, runDays = 1, running = false, order = {}, tab = "market", lastBuy = null;
   var DAY_MS = 7000, lastRes = null;
 
   function $(id) { return document.getElementById(id); }
@@ -42,6 +45,88 @@
     var sold = 0, miss = 0;
     for (var i = 0; i < d.length; i++) { sold += (d[i].sold[id] || 0); miss += ((d[i].missedBy && d[i].missedBy[id]) || 0); }
     return (sold + miss * 0.8) / d.length;
+  }
+
+  /* -------------------------------------------------------------- sound */
+  /* nothing is created until the player touches the game: browsers block audio
+     before a gesture, so the context is built on the first sound we play */
+  var KEY_SOUND = "tantawe.koshk.sound", KEY_SPEED = "tantawe.koshk.speed";
+  var AC = null, soundOn = true;
+  try { soundOn = localStorage.getItem(KEY_SOUND) !== "0"; } catch (e) {}
+  function ac() {
+    if (!soundOn) return null;
+    if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+    if (AC && AC.state === "suspended") { try { AC.resume(); } catch (e) {} }
+    return AC;
+  }
+  function note(f, dur, type, gain, at) {
+    var a = ac(); if (!a) return;
+    var o = a.createOscillator(), g = a.createGain();
+    o.type = type || "sine";
+    o.frequency.setValueAtTime(f, at);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(gain, at + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    o.connect(g); g.connect(a.destination);
+    o.start(at); o.stop(at + dur + 0.03);
+  }
+  function sfx(name) {
+    var a = ac(); if (!a) return;
+    var t = a.currentTime + 0.005;
+    if (name === "sale") { note(740, .07, "triangle", .05, t); note(988, .09, "triangle", .04, t + .06); }
+    else if (name === "walk") { note(300, .09, "sine", .035, t); note(220, .1, "sine", .028, t + .05); }
+    else if (name === "miss") { note(170, .11, "square", .02, t); }
+    else if (name === "ask") { note(520, .05, "sine", .022, t); }
+    else if (name === "buy") { note(520, .06, "triangle", .04, t); note(392, .09, "triangle", .032, t + .05); }
+    else if (name === "coin") { note(880, .07, "triangle", .04, t); note(1174, .1, "triangle", .034, t + .06); note(1568, .12, "triangle", .026, t + .13); }
+    else if (name === "day") { note(523, .1, "sine", .035, t); note(659, .1, "sine", .035, t + .1); note(784, .14, "sine", .035, t + .2); }
+    else if (name === "win") { note(523, .12, "triangle", .045, t); note(659, .12, "triangle", .045, t + .12); note(784, .12, "triangle", .045, t + .24); note(1047, .24, "triangle", .045, t + .36); }
+    else if (name === "lose") { note(392, .16, "sine", .04, t); note(311, .16, "sine", .04, t + .15); note(233, .3, "sine", .04, t + .3); }
+    else if (name === "tap") { note(620, .04, "sine", .02, t); }
+  }
+  function setSound(on) {
+    soundOn = !!on;
+    $("soundBtn").setAttribute("aria-pressed", String(soundOn));
+    try { localStorage.setItem(KEY_SOUND, soundOn ? "1" : "0"); } catch (e) {}
+    if (soundOn) sfx("tap");
+  }
+
+  /* ----------------------------------------------------------- settings */
+  function openSettings() {
+    var sp = [1, 2, 0].map(function (v) {
+      var label = v === 0 ? "تخطي" : v + "×";
+      return '<button class="set-sp" type="button" data-setsp="' + v + '" aria-pressed="' + String(speed === v) + '">' + label + "</button>";
+    }).join("");
+    var body =
+      '<div class="set-row"><span>الصوت</span><button class="btn ' + (soundOn ? "btn-primary" : "btn-ghost") + '" type="button" data-set="sound">' + (soundOn ? "شغال" : "مقفول") + "</button></div>" +
+      '<div class="set-row"><span>سرعة اليوم</span><span class="set-speeds">' + sp + "</span></div>" +
+      '<div class="set-row"><span>التقدم</span><button class="btn btn-ghost" type="button" data-set="wipe">امسح التقدم</button></div>';
+    sheet("الإعدادات", body, [{ label: "قفل", kind: "btn-primary", on: closeSheet }]);
+    $("sheetBody").querySelectorAll("[data-set]").forEach(function (b) {
+      b.onclick = function () {
+        var what = b.getAttribute("data-set");
+        if (what === "sound") { setSound(!soundOn); openSettings(); }
+        else if (what === "wipe") confirmWipe();
+      };
+    });
+    $("sheetBody").querySelectorAll("[data-setsp]").forEach(function (b) {
+      b.onclick = function () {
+        setSpeed(+b.getAttribute("data-setsp"));
+        sfx("tap");
+        openSettings();
+      };
+    });
+  }
+  function confirmWipe() {
+    sheet("امسح التقدم",
+      '<div class="slip-line"><span></span><b style="font-weight:400;text-align:right">هيمسح الحفظ وأحسن نتيجة والدرجة اللي فتحتها. مش هينفع ترجع.</b></div>',
+      [{ label: "رجوع", on: openSettings },
+       { label: "امسح", kind: "btn-primary", on: function () {
+         try {
+           [KEY, BEST, "tantawe.koshk.tier", "tantawe.koshk.lastOrder"].forEach(function (k) { localStorage.removeItem(k); });
+         } catch (e) {}
+         location.reload();
+       } }]);
   }
 
   function toast(msg) {
@@ -255,6 +340,7 @@
 
   function setSpeed(v) {
     speed = v;
+    try { localStorage.setItem(KEY_SPEED, String(v)); } catch (e) {}
     Array.prototype.forEach.call(document.querySelectorAll(".sp"), function (b) {
       b.setAttribute("aria-pressed", String(+b.getAttribute("data-sp") === v));
     });
@@ -329,6 +415,7 @@
       el.innerHTML = B.person(custCount++);
       var bub = document.createElement("span");
       bub.className = "cust-bub " + (ev.k === "sale" ? "good" : (ev.k === "walk" || ev.k === "miss" ? "bad" : ""));
+      sfx(ev.k);
       var label = ev.k === "sale" ? "+" + egp(ev.p) : (ev.k === "walk" ? "غالي" : (ev.k === "miss" ? "مش موجود" : "بيسأل"));
       bub.innerHTML = B.icon(ev.sku) + "<span>" + label + "</span>";
       el.appendChild(bub);
@@ -391,6 +478,7 @@
   /* ------------------------------------------------------ end of a run */
   function endOfRun() {
     running = false;
+    sfx("day");
     $("btnOpen").disabled = false;
     renderDay();
     if (st._runDays.length === 1) showSlip(lastRes);
@@ -416,6 +504,7 @@
   }
 
   function showSlip(res) {
+    sfx("coin");
     var r = res.row, lines = [];
     var profit = r.revenue - r.cogs - r.spoilValue;
     lines.push('<div class="slip-row"><span>مبيعات</span><b>' + money(r.revenue) + "</b></div>");
@@ -448,6 +537,7 @@
   }
 
   function showSummary() {
+    sfx("coin");
     var days = st._runDays, i;
     var rev = 0, profit = 0, spoil = 0, miss = 0, out = [];
     var gone = {};
@@ -653,6 +743,7 @@
     var g = S.grade(st);
     keepBest(g);
     var closed = !!st.bankrupt;
+    sfx(closed ? "lose" : (g.letter === "أ" || g.letter === "ب" ? "win" : "day"));
     var unlocked = false;
     if (!closed && (g.letter === "أ" || g.letter === "ب") && S.tierOf(st).id < 3) {
       var next = S.tierOf(st).id + 1;
@@ -682,6 +773,7 @@
   /* -------------------------------------------------------------- wire */
   function init() {
     renderMenu();
+    $("soundBtn").setAttribute("aria-pressed", String(soundOn));
 
     $("btnNew").onclick = pickHood;
     $("btnResume").onclick = function () {
@@ -734,6 +826,7 @@
       if (held.length) toast("الرف مليان، الباقي مردود");
       else if (r.refused && r.refused.length) toast("مش فاضي مكان على الرف");
       order = {};
+      sfx("buy");
       saveNow();
       renderShop("market");
       renderDay();
@@ -750,10 +843,8 @@
         '<div class="slip-line"><span>3</span><b style="font-weight:400">افتح الكشك</b></div>',
         [{ label: "تمام", kind: "btn-primary", on: closeSheet }]);
     };
-    $("soundBtn").onclick = function () {
-      var on = $("soundBtn").getAttribute("aria-pressed") === "true";
-      $("soundBtn").setAttribute("aria-pressed", String(!on));
-    };
+    $("soundBtn").onclick = function () { setSound(!soundOn); };
+    $("settingsBtn").onclick = function () { sfx("tap"); openSettings(); };
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
   }
 
