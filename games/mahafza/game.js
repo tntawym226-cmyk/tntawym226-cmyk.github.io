@@ -754,6 +754,12 @@
       return;
     }
     if (tool) {
+      /* a building that a road cannot reach never gets built: say so and take
+         nothing. The player is charged only for what actually goes up. */
+      if (tool !== 'road' && !st.cells[i]) {
+        var cs0 = SIM.compute(st);
+        if (!cs0.reach[i]) { sfx('no'); hint(t('notReach'), true); return; }
+      }
       var res = SIM.place(st, i, tool);
       if (!res.ok) {
         sfx('no');
@@ -767,9 +773,7 @@
       }
       anim[i] = performance.now();
       sfx(tool === 'road' ? 'road' : 'build');
-      var cs = SIM.compute(st);
-      if (tool !== 'road' && !cs.reach[i]) hint(t('notReach'), true);
-      else hint('');
+      hint('');
       renderAll();
       return;
     }
