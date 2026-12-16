@@ -75,6 +75,8 @@ window.FarmUI = (function () {
       el.textContent = T(k);
     });
     $("langBtn").querySelector("span").textContent = l === "ar" ? "EN" : "ع";
+    $("farmYard").setAttribute("aria-label", T("farmyard"));
+    $("field").setAttribute("aria-label", T("farmField"));
     var help = $("helpBtn");
     if (help) help.setAttribute("aria-label", T("help"));
   }
@@ -89,6 +91,7 @@ window.FarmUI = (function () {
     else if (h >= 17) part = "dusk";
     if (document.documentElement.dataset.shot) { part = "day"; h = 10.4; }
     if (scene.className !== "scene time-" + part) scene.className = "scene time-" + part;
+    if (document.getElementById("app").dataset.tab === "field") return;
     var w = Math.round(scene.clientWidth), hh = Math.round(scene.clientHeight);
     var key = w + "x" + hh + "|" + Math.round(h * 4) + "|" + part;
     if (force || scene.dataset.key !== key) {
@@ -246,6 +249,7 @@ window.FarmUI = (function () {
   /* ---------------- orders ---------------- */
   function paintOrders() {
     var s = state(), box = $("orders");
+    paintOrderClock();
     if (!s.orders.length) {
       box.innerHTML = '<span class="hint" style="margin:0">' + T("noOrders") + "</span>";
       return;
@@ -257,11 +261,28 @@ window.FarmUI = (function () {
         return '<span class="ochip-want"><i>' + A.itemArt(w.item) + "</i><b>" + N(w.n) + "</b></span>";
       }).join("");
       return '<button class="ochip' + (ready ? " is-ready" : "") + (short ? " is-short" : "") + '" type="button" data-order="' + o.id + '">' +
-        wants +
+        (o.express ? '<span class="order-express" title="' + T("express") + '">⚡</span>' : "") + wants +
         '<span class="ochip-reward"><span class="coin-dot"></span>' + N(o.coins) + " " + T("egp") + "</span>" +
         (ready ? '<span class="ochip-tick">' + A.icon("check") + "</span>" : "") +
         "</button>";
     }).join("");
+  }
+
+  function paintOrderClock() {
+    var node = $("orderClock"), text = T("refreshIn") + " " + F.fmt(F.ordersLeft());
+    if (node.textContent !== text) node.textContent = text;
+  }
+  function paintJournal() {
+    var d = F.dailyStatus(), ready = d.tasks.filter(function (q) { return !q.done && q.progress >= q.goal; }).length + (d.visit ? 1 : 0);
+    var complete = d.tasks.filter(function (q) { return q.done; }).length;
+    var html = '<span class="journal-icon">' + A.icon("check") + '</span><b>' + T("daily") + '</b>' +
+      '<span class="journal-progress">' + N(complete) + " " + T("of") + " " + N(d.tasks.length) + '</span>' +
+      (ready ? '<span class="journal-count" aria-label="' + T("reward") + '">' + N(ready) + '</span>' : '') + '<span aria-hidden="true">‹</span>';
+    var btn = $("journalBtn");
+    if (btn.innerHTML !== html) btn.innerHTML = html;
+  }
+  function orderSignature() {
+    return state().orders.map(function (o) { return o.id + ":" + F.orderReady(o); }).join("|");
   }
 
   /* ---------------- animals ---------------- */
@@ -400,8 +421,25 @@ window.FarmUI = (function () {
       html += '<div class="srow">' +
         '<span class="srow-ic" style="color:var(--clay-dark)">' + A.icon("barn") + "</span>" +
         '<span class="srow-txt"><span class="srow-n">' + T("barnUp") + "</span>" +
-        '<span class="srow-d">' + N(F.barnCap()) + " → " + N(nx.cap) + "</span></span>" +
+        '<span class="srow-d">' + N(F.barnCap()) + " → " + N(nx.cap + D.siloCap(s.silo)) + "</span></span>" +
         '<button class="srow-buy" type="button" data-buy-barn="1"' + (s.coins >= nx.cost ? "" : " disabled") + '><span class="coin-dot"></span>' + N(nx.cost) + "</button>" +
+        "</div>";
+    }
+    html += "</div></div>";
+
+    /* the silo: the last thing coins are for */
+    html += '<div class="shop-sec"><h3>' + T("silo") + "</h3><div class=\"shop-grid\">";
+    if (!F.canBuySilo()) {
+      html += '<div class="srow is-locked"><span class="srow-ic" style="color:var(--olive)">' + A.icon("silo") + "</span>" +
+        '<span class="srow-txt"><span class="srow-n">' + T("silo") + '</span><span class="srow-d">' + T("siloNeed") + "</span></span>" +
+        '<span class="srow-lock">' + A.icon("lock") + "</span></div>";
+    } else {
+      var ns = D.siloCost(s.silo);
+      html += '<div class="srow">' +
+        '<span class="srow-ic" style="color:var(--olive)">' + A.icon("silo") + "</span>" +
+        '<span class="srow-txt"><span class="srow-n">' + T("silo") + "</span>" +
+        '<span class="srow-d">' + N(F.barnCap()) + " → " + N(F.barnCap() + D.SILO.step) + "</span></span>" +
+        '<button class="srow-buy" type="button" data-buy-silo="1"' + (s.coins >= ns ? "" : " disabled") + '><span class="coin-dot"></span>' + N(ns) + "</button>" +
         "</div>";
     }
     html += "</div></div>";
@@ -500,6 +538,8 @@ window.FarmUI = (function () {
   function renderAll(rebuildField) {
     if (rebuildField) buildField();
     paintScene();
+    window.FarmYard.render();
+    paintJournal();
     paintHud();
     paintField(true);
     paintOrders();
@@ -509,18 +549,21 @@ window.FarmUI = (function () {
     paintShop();
     paintQuest();
     paintDots();
-    orderSig = F.state().orders.map(function (o) { return F.orderReady(o) ? 1 : 0; }).join("") + "|" + F.state().orders.length;
+    orderSig = orderSignature();
   }
 
   var orderSig = "";
   function tick() {
     var report = F.advanceAll();
+    window.FarmYard.render();
+    paintJournal();
+    paintOrderClock();
     paintHud();
     paintField(false);
     paintAnimals();
     paintQuest();
     paintDots();
-    var sig = F.state().orders.map(function (o) { return F.orderReady(o) ? 1 : 0; }).join("") + "|" + F.state().orders.length;
+    var sig = orderSignature();
     if (sig !== orderSig) { orderSig = sig; paintOrders(); }
     return report;
   }
@@ -531,7 +574,7 @@ window.FarmUI = (function () {
     paintHud: paintHud, paintField: paintField, paintOrders: paintOrders,
     paintAnimals: paintAnimals, paintBarn: paintBarn, paintMarket: paintMarket,
     paintShop: paintShop, paintScene: paintScene, paintDots: paintDots,
-    paintQuest: paintQuest, questRows: questRows, paintActs: paintActs,
+    paintJournal: paintJournal, paintQuest: paintQuest, questRows: questRows, paintActs: paintActs,
     buildField: buildField, stageOf: stageOf
   };
 })();

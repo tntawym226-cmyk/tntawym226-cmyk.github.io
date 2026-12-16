@@ -4,7 +4,7 @@
   var $ = UI.$, T = UI.T, N = UI.N;
   var S = function () { return F.state(); };
   var DEMO = /[?&]shot/.test(location.search);
-  var sheetEl, sheetOpen = false, lastFocus = null;
+  var sheetEl, sheetOpen = false, lastFocus = null, pendingWelcome = null;
 
   /* ---------------- sheet ---------------- */
   function openSheet(title, body, foot) {
@@ -14,6 +14,7 @@
     $("sheetFoot").innerHTML = foot || "";
     lastFocus = document.activeElement;
     sheetEl.hidden = false;
+    document.body.classList.add("sheet-open");
     requestAnimationFrame(function () { sheetEl.classList.add("is-in"); });
     sheetOpen = true;
     var x = sheetEl.querySelector(".sheet-x");
@@ -23,8 +24,12 @@
     if (!sheetEl || !sheetOpen) return;
     sheetOpen = false;
     sheetEl.classList.remove("is-in");
+    document.body.classList.remove("sheet-open");
     setTimeout(function () {
-      if (!sheetOpen) { sheetEl.hidden = true; $("sheetBody").innerHTML = ""; $("sheetFoot").innerHTML = ""; }
+      if (!sheetOpen) {
+        sheetEl.hidden = true; $("sheetBody").innerHTML = ""; $("sheetFoot").innerHTML = "";
+        if (pendingWelcome) { var report = pendingWelcome; pendingWelcome = null; openWelcome(report); }
+      }
     }, 240);
     if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
   }
@@ -44,7 +49,7 @@
         '<span class="seed-ic">' + A.itemArt(c.id) + "</span>" +
         '<span class="seed-txt"><span class="seed-n">' + (F.lang() === "en" ? c.en : c.ar) + "</span>" +
         '<span class="seed-d">' + F.fmt(c.grow * F.MIN) + " · " + T("revenue") + " " + N(rev) +
-        ' · <span class="good">+' + N(profit) + "</span></span></span>" +
+        ' · <span class="good">+' + N(profit) + '</span>' + (!locked && poor ? ' · ' + T("notEnough") : '') + "</span></span>" +
         (locked
           ? '<span class="seed-cost">' + A.icon("lock") + " " + T("unlockAt") + " " + N(c.lvl) + "</span>"
           : '<span class="seed-cost"><span class="coin-dot"></span>' + N(c.seed) + "</span>") +
@@ -63,6 +68,7 @@
       openSheet(T("addPlot") + " " + N(i + 1),
         kv(T("land"), T("statPlots") + " " + N(i + 1)) +
         kv(T("price"), N(cost) + " " + T("coins")) +
+        (canL && s.coins < cost ? '<p class="sheet-lead">' + T("notEnough") + '</p>' : "") +
         (canL ? "" : kv(T("unlockAt"), T("level") + " " + N(D.LAND_LVL[i]))),
         canL
           ? '<button class="btn btn-green" type="button" data-buy-plot="' + i + '"' + (s.coins >= cost ? "" : " disabled") + ">" + T("buy") + " · " + N(cost) + "</button>"
@@ -129,7 +135,7 @@
   function openOrder(orderId) {
     var s = S();
     var o = s.orders.filter(function (x) { return x.id === orderId; })[0];
-    if (!o) return;
+    if (!o) { UI.toast(T("orderExpired")); return; }
     var rows = o.wants.map(function (w) {
       var have = s.barn[w.item] || 0;
       var ok = have >= w.n;
@@ -156,11 +162,34 @@
     if (report.dried) bits.push(kv(T("dry"), N(report.dried)));
     if (report.died) bits.push(kv(T("died"), N(report.died)));
     if (report.products) bits.push(kv(T("products"), N(report.products)));
-    if (!bits.length) return false;
-    openSheet(T("welcome"), '<p class="sheet-lead">' + T("welcomeBody") + "</p>" + bits.join(""),
-      '<button class="btn btn-main" type="button" data-close="1">' + T("ok") + "</button>");
+    if (!report.away) return false;
+    if (report.hungry) bits.push(kv(T("nowHungry"), N(report.hungry)));
+    if (report.newOrders) bits.push(kv(T("newOrders"), N(report.newOrders)));
+    openSheet(T("awayTitle"), kv(T("awayTime"), F.fmt(report.away), "kv-head") +
+      (bits.length ? bits.join("") : '<p class="sheet-lead">' + T("awayQuiet") + '</p>'),
+      '<button class="btn btn-main" type="button" data-close="1">' + T("ok") + '</button>');
     return true;
   }
+
+  function failure(reason) {
+    var map = { coins: "notEnough", level: "needLevel", bad: "actionUnavailable", barn: "barnFull", max: "maxed",
+      fodder: "noFodder", empty: "empty", dead: "dead", growing: "growing", expired: "orderExpired", short: "short", claimed: "done", silo: "siloNeed" };
+    UI.SFX.bad();
+    UI.toast(T(map[reason] || "actionUnavailable"));
+  }
+  function openJournal() {
+    var d = F.dailyStatus();
+    function button(key, ready, done) {
+      return '<button type="button" class="btn ' + (ready ? 'btn-main' : 'btn-ghost') + '" data-claim-daily="' + key + '"' + (ready ? '' : ' disabled') + '>' + T(done ? "done" : "claim") + '</button>';
+    }
+    var rows = '<article class="day-visit"><div><b>' + T("visit") + '</b><small>' + T("visitStreak") + ': ' + N(d.streak) + '</small><span>+' + N(d.visitCoins) + ' ' + T("coins") + '</span></div>' + button("visit", d.visit, !d.visit) + '</article>';
+    rows += d.tasks.map(function (q) {
+      return '<article class="day-task"><div><b>' + T(q.text) + " · " + N(q.progress) + " " + T("of") + " " + N(q.goal) + '</b>' +
+        '<progress value="' + q.progress + '" max="' + q.goal + '"></progress><small>+' + N(q.coins) + ' ' + T("coins") + ' · +' + N(q.xp) + ' ' + T("xp") + '</small></div>' + button(q.key, !q.done && q.progress >= q.goal, q.done) + '</article>';
+    }).join("");
+    openSheet(T("daily"), '<div class="day-sheet">' + rows + '</div>');
+  }
+
 
   function openIntro() {
     var s = S();
@@ -194,6 +223,65 @@
       '<button class="btn btn-main" type="button" data-close="1">' + T("ok") + "</button>");
   }
 
+  function openWin() {
+    var s = S();
+    openSheet(T("winTitle"),
+      '<p class="sheet-lead">' + T("winBody") + "</p>" +
+      '<div class="stats">' +
+      '<div class="stat"><b>' + N(s.stats.harvests) + "</b><span>" + T("statHarvest") + "</span></div>" +
+      '<div class="stat"><b>' + N(s.stats.earned) + "</b><span>" + T("statEarned") + "</span></div>" +
+      '<div class="stat"><b>' + N(s.level) + "</b><span>" + T("level") + "</span></div>" +
+      "</div>",
+      '<button class="btn btn-main" type="button" data-close="1">' + T("ok") + "</button>");
+  }
+
+  function toggleSound() {
+    S().muted = !S().muted;
+    document.body.classList.toggle("is-muted", S().muted);
+    var b = $("soundBtn");
+    if (b) b.setAttribute("aria-pressed", S().muted ? "false" : "true");
+    F.save();
+    if (!S().muted) UI.SFX.tap();
+  }
+  function setLang(l) {
+    F.setLang(l === "en" ? "en" : "ar");
+    UI.applyLang();
+    UI.renderAll(false);
+    showTab(document.getElementById("app").dataset.tab);
+  }
+  function openBackup() {
+    var code = F.exportCode();
+    openSheet(T("backup"),
+      '<p class="sheet-lead">' + T("backupHint") + "</p>" +
+      '<textarea class="codebox" id="codeOut" readonly spellcheck="false">' + code + "</textarea>",
+      '<button class="btn btn-main" type="button" data-copy="1">' + T("copy") + "</button>" +
+      '<button class="btn btn-ghost" type="button" data-close="1">' + T("close") + "</button>");
+  }
+  function openRestore() {
+    openSheet(T("restore"),
+      '<p class="sheet-lead">' + T("restoreHint") + "</p>" +
+      '<textarea class="codebox" id="codeIn" spellcheck="false"></textarea>',
+      '<button class="btn btn-main" type="button" data-do-restore="1">' + T("restoreNow") + "</button>" +
+      '<button class="btn btn-ghost" type="button" data-close="1">' + T("close") + "</button>");
+  }
+
+  function openSettings() {
+    var muted = S().muted, lang = F.lang();
+    openSheet(T("settings"),
+      '<div class="setrow"><span class="setrow-k">' + T("sound") + "</span>" +
+        '<button class="switch' + (muted ? "" : " is-on") + '" type="button" data-sound="1" aria-pressed="' + (muted ? "false" : "true") + '">' +
+        "<i></i><b>" + (muted ? T("offWord") : T("onWord")) + "</b></button></div>" +
+      '<div class="setrow"><span class="setrow-k">' + T("language") + "</span>" +
+        '<span class="seg">' +
+        '<button type="button" data-lang="ar"' + (lang === "ar" ? ' class="is-on"' : "") + ">ع</button>" +
+        '<button type="button" data-lang="en"' + (lang === "en" ? ' class="is-on"' : "") + ">EN</button>" +
+        "</span></div>" +
+      '<button class="setrow" type="button" data-backup="1"><span class="setrow-k">' + T("backup") + "</span></button>" +
+      '<button class="setrow" type="button" data-restore="1"><span class="setrow-k">' + T("restore") + "</span></button>" +
+      '<button class="setrow is-danger" type="button" data-reset="1"><span class="setrow-k">' + T("clearData") + "</span></button>",
+      '<button class="btn btn-ghost" type="button" data-close="1">' + T("close") + "</button>");
+  }
+
   function openQuests() {
     openSheet(T("quests"), UI.questRows(),
       '<button class="btn btn-ghost" type="button" data-close="1">' + T("close") + "</button>");
@@ -212,7 +300,6 @@
       '<div class="stat"><b>' + N(s.stats.earned) + "</b><span>" + T("statEarned") + "</span></div>" +
       '<div class="stat"><b>' + N(s.plots.filter(function (p) { return p.u; }).length) + "</b><span>" + T("statPlots") + "</span></div>" +
       "</div>",
-      '<button class="btn btn-ghost" type="button" data-reset="1">' + T("reset") + "</button>" +
       '<button class="btn btn-main" type="button" data-close="1">' + T("ok") + "</button>");
   }
 
@@ -228,6 +315,7 @@
       v.hidden = !on;
     });
     $("views").scrollTop = 0;
+    if (name !== "field") UI.paintScene(true);
     if (name === "animals") UI.paintAnimals();
     if (name === "barn") UI.paintBarn();
     if (name === "market") UI.paintMarket();
@@ -238,11 +326,7 @@
   /* ---------------- actions with feedback ---------------- */
   function doPlant(i, cropId) {
     var r = F.plant(i, cropId);
-    if (!r.ok) {
-      UI.SFX.bad();
-      UI.toast(r.why === "coins" ? T("notEnough") : r.why === "level" ? T("needLevel") : T("barnFull"));
-      return;
-    }
+    if (!r.ok) { failure(r.why); return; }
     UI.SFX.plant();
     closeSheet();
     UI.renderAll(false);
@@ -256,16 +340,12 @@
       closeSheet();
       UI.paintField(true);
       UI.floatAt(document.querySelector('.plot[data-i="' + i + '"]'), "+" + T("water"));
-    }
+    } else failure(r.why);
   }
 
   function doHarvest(i) {
     var r = F.harvest(i);
-    if (!r.ok) {
-      UI.SFX.bad();
-      UI.toast(r.why === "barn" ? T("barnFull") : T("growing"));
-      return;
-    }
+    if (!r.ok) { failure(r.why); return; }
     UI.SFX.harvest();
     closeSheet();
     UI.renderAll(false);
@@ -281,10 +361,35 @@
       closeSheet();
       UI.renderAll(false);
       UI.toast(T("pull") + " · +" + N(r.back));
-    }
+    } else failure(r.why);
   }
 
   /* ---------------- wiring ---------------- */
+  function interactAnimal(id, node) {
+    var a = S().animals.find(function (x) { return x.id === id; });
+    if (!a) { failure("bad"); return; }
+    F.advanceAnimal(a, F.now());
+    var type = D.animal(a.type), r;
+    if (a.product > 0) {
+      r = F.collect(id);
+      if (!r.ok) { failure(r.why); return; }
+      UI.floatAt(node, "+" + N(r.qty), "");
+      UI.SFX.harvest();
+    } else if (a.hunger <= 0) {
+      r = F.feed(id);
+      if (!r.ok) {
+        UI.SFX.bad();
+        UI.toast(T("noFodder") + " · " + D.itemName(r.need || type.fodder, F.lang()) + " ×" + N(r.qty || type.qty));
+        return;
+      }
+      UI.floatAt(node, T("fed"), "is-xp");
+      UI.SFX.plant();
+    } else {
+      UI.toast((F.lang() === "en" ? type.en : type.ar) + " · " + T("producing") + " · " + F.fmt(type.cycle * F.MIN - a.work));
+      return;
+    }
+    UI.renderAll(false);
+  }
   function wire() {
     $("tabs").addEventListener("click", function (e) {
       var b = e.target.closest(".tab");
@@ -316,24 +421,14 @@
       if (e.target.closest("[data-go-shop]")) { UI.SFX.tap(); showTab("shop"); return; }
       var b = e.target.closest("[data-animal]");
       if (!b) return;
-      var id = b.dataset.animal;
-      var a = S().animals.filter(function (x) { return x.id === id; })[0];
-      if (!a) return;
-      if (a.product > 0) {
-        var r = F.collect(id);
-        if (!r.ok) { UI.toast(r.why === "barn" ? T("barnFull") : T("empty")); return; }
-        UI.SFX.harvest();
-        UI.renderAll(false);
-        var pen = document.querySelector('.pen[data-animal="' + id + '"]');
-        UI.floatAt(pen, "+" + N(r.qty), "");
-      } else if (a.hunger <= 0) {
-        var f = F.feed(id);
-        if (!f.ok) { UI.SFX.bad(); UI.toast(T("noFodder")); return; }
-        UI.SFX.plant();
-        UI.renderAll(false);
-        UI.floatAt(document.querySelector('.pen[data-animal="' + id + '"]'), "+" + T("fed"), "is-xp");
-      }
+      interactAnimal(b.dataset.animal, b);
     });
+    $("yardAdd").addEventListener("click", function () { UI.SFX.tap(); showTab("shop"); });
+    $("yardAnimals").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-animal]");
+      if (b) interactAnimal(b.dataset.animal, b);
+    });
+    $("journalBtn").addEventListener("click", function () { UI.SFX.tap(); openJournal(); });
 
     $("barn").addEventListener("click", function (e) {
       var b = e.target.closest("[data-item]");
@@ -348,15 +443,16 @@
     });
 
     $("shop").addEventListener("click", function (e) {
-      var b = e.target.closest("[data-buy-animal],[data-buy-plot],[data-buy-barn]");
+      var b = e.target.closest("[data-buy-animal],[data-buy-plot],[data-buy-barn],[data-buy-silo]");
       if (!b || b.disabled) return;
       var r;
       if (b.dataset.buyAnimal) r = F.buyAnimal(b.dataset.buyAnimal);
       else if (b.dataset.buyPlot) r = F.buyPlot(+b.dataset.buyPlot);
+      else if (b.dataset.buySilo) r = F.buySilo();
       else r = F.buyBarn();
       if (!r.ok) {
         UI.SFX.bad();
-        UI.toast(r.why === "coins" ? T("notEnough") : r.why === "level" ? T("needLevel") + " " + N(r.need) : T("bought"));
+        failure(r.why);
         return;
       }
       UI.SFX.coin();
@@ -378,7 +474,7 @@
         UI.toast(T("harvestAll") + " · +" + N(n));
       } else {
         var w = F.waterAll();
-        if (!w) return;
+        if (!w) { failure("bad"); return; }
         UI.SFX.water();
         UI.paintField(true);
         UI.toast(T("waterAll") + " · " + N(w));
@@ -386,24 +482,21 @@
     });
 
     $("helpBtn").addEventListener("click", function () { UI.SFX.tap(); openHelp(); });
-    $("langBtn").addEventListener("click", function () {
-      F.setLang(F.lang() === "ar" ? "en" : "ar");
-      UI.applyLang();
-      UI.renderAll(false);
-      showTab(document.getElementById("app").dataset.tab);
-    });
-    $("soundBtn").addEventListener("click", function () {
-      S().muted = !S().muted;
-      document.body.classList.toggle("is-muted", S().muted);
-      $("soundBtn").setAttribute("aria-pressed", S().muted ? "false" : "true");
-      F.save();
-      if (!S().muted) UI.SFX.tap();
-    });
+    $("settingsBtn").addEventListener("click", function () { UI.SFX.tap(); openSettings(); });
+    $("langBtn").addEventListener("click", function () { setLang(F.lang() === "ar" ? "en" : "ar"); });
+    $("soundBtn").addEventListener("click", toggleSound);
 
     /* sheet delegation */
     $("sheet").addEventListener("click", function (e) {
       var t = e.target;
       if (t.closest("[data-close]")) { UI.SFX.tap(); closeSheet(); return; }
+      var daily = t.closest("[data-claim-daily]");
+      if (daily) {
+        var gift = F.claimDaily(daily.dataset.claimDaily);
+        if (!gift.ok) { failure(gift.why); return; }
+        UI.SFX.coin(); UI.renderAll(false); openJournal();
+        return;
+      }
       var plant = t.closest("[data-plant]");
       if (plant) { doPlant(+plant.dataset.plot, plant.dataset.plant); return; }
       var water = t.closest("[data-water]");
@@ -415,19 +508,49 @@
       var bp = t.closest("[data-buy-plot]");
       if (bp) {
         var r = F.buyPlot(+bp.dataset.buyPlot);
-        if (!r.ok) { UI.SFX.bad(); UI.toast(r.why === "coins" ? T("notEnough") : T("needLevel") + " " + N(r.need)); return; }
+        if (!r.ok) { failure(r.why); return; }
         UI.SFX.coin(); closeSheet(); UI.renderAll(false); UI.toast(T("bought")); return;
       }
       var del = t.closest("[data-deliver]");
       if (del) {
         var rd = F.deliver(del.dataset.deliver);
-        if (!rd.ok) { UI.SFX.bad(); return; }
+        if (!rd.ok) { failure(rd.why); if (rd.why === "expired") { closeSheet(); UI.renderAll(false); } return; }
         UI.SFX.coin();
         closeSheet();
         UI.renderAll(false);
         UI.toast("+" + N(rd.coins) + " " + T("coins") + " · +" + N(rd.xp) + " " + T("xp"));
         return;
       }
+      var bk = t.closest("[data-backup]");
+      if (bk) { UI.SFX.tap(); openBackup(); return; }
+      var rs = t.closest("[data-restore]");
+      if (rs) { UI.SFX.tap(); openRestore(); return; }
+      var cp = t.closest("[data-copy]");
+      if (cp) {
+        var box = $("codeOut");
+        var text = box ? box.value : "";
+        var done = function () { UI.toast(T("copied")); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { if (box) { box.select(); done(); } });
+        else if (box) { box.select(); done(); }
+        return;
+      }
+      var dr = t.closest("[data-do-restore]");
+      if (dr) {
+        var inp = $("codeIn");
+        var r = F.importCode(inp ? inp.value : "");
+        if (!r.ok) { UI.SFX.bad(); UI.toast(T("restoreBad")); return; }
+        UI.SFX.coin();
+        closeSheet();
+        UI.applyLang();
+        UI.renderAll(true);
+        showTab("field");
+        UI.toast(T("restoreOk") + " · " + N(r.plots) + " " + T("statPlots") + " · " + N(r.missions) + " " + T("missionsN"));
+        return;
+      }
+      var snd = t.closest("[data-sound]");
+      if (snd) { toggleSound(); openSettings(); return; }
+      var lgb = t.closest("[data-lang]");
+      if (lgb) { setLang(lgb.getAttribute("data-lang")); openSettings(); return; }
       var reset = t.closest("[data-reset]");
       if (reset) {
         openSheet(T("reset"), '<p class="sheet-lead">' + T("resetAsk") + "</p>",
@@ -467,7 +590,7 @@
           closeSheet();
           UI.renderAll(false);
           UI.toast("+" + N(rr.total) + " " + T("coins"));
-        }
+        } else failure(rr.why);
         return;
       }
       var dsa = t.closest("[data-do-sell-all]");
@@ -478,7 +601,7 @@
           closeSheet();
           UI.renderAll(false);
           UI.toast("+" + N(ra.total) + " " + T("coins"));
-        }
+        } else failure(ra.why);
         return;
       }
     });
@@ -491,7 +614,12 @@
 
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) F.save();
-      else { var rep = F.advanceAll(); UI.renderAll(false); }
+      else {
+        var rep = F.advanceAll(); UI.renderAll(false);
+        if (!DEMO && S().seen.play && rep.away) {
+          if (sheetOpen) pendingWelcome = rep; else openWelcome(rep);
+        }
+      }
     });
     window.addEventListener("pagehide", function () { F.save(); });
     var rz = null;
@@ -504,6 +632,11 @@
       if (name === "level") { UI.SFX.level(); setTimeout(function () { openLevelUp(detail.to); }, 380); return; }
       if (name === "quest") {
         UI.SFX.quest();
+        if (detail.index >= D.QUESTS.length && !S().seen.win) {
+          S().seen.win = 1;
+          F.save();
+          setTimeout(openWin, 700);
+        }
         var sum = detail.done.reduce(function (a, d) { return { c: a.c + d.coins, x: a.x + d.xp }; }, { c: 0, x: 0 });
         UI.toast(T("questDone") + " · +" + N(sum.c) + " " + T("coins") + " · +" + N(sum.x) + " " + T("xp"));
         UI.paintQuest();
@@ -552,9 +685,9 @@
       { id: "d4", type: "duck", hunger: 20 * MIN, work: 6 * MIN, product: 0, lastAt: now }
     ];
     s.orders = [
-      D.makeOrder("shot1", F.marketDay(), s.level),
-      D.makeOrder("shot2", F.marketDay(), s.level),
-      D.makeOrder("shot3", F.marketDay(), s.level)
+      D.makeOrder("shot1", F.marketDay(), s, true, false),
+      D.makeOrder("shot2", F.marketDay(), s, false, false),
+      D.makeOrder("shot3", F.marketDay(), s, false, true)
     ];
     s.stats.dayCrops = ["wheat"];
     s.stats.peakCoins = 1480;
@@ -584,7 +717,7 @@
     UI.renderAll(true);
     showTab("field");
     requestAnimationFrame(function () { UI.paintScene(true); });
-    if (DEMO) { setInterval(function () { UI.tick(); }, 1000); return; }
+    if (DEMO) { setInterval(function () { if (!document.hidden) UI.tick(); }, 1000); return; }
     if (report && report.quests && report.quests.length) {
       var qsum = report.quests.reduce(function (a, d) { return { c: a.c + d.coins, x: a.x + d.xp }; }, { c: 0, x: 0 });
       setTimeout(function () {
@@ -593,10 +726,10 @@
       }, 1100);
     }
     if (!S().seen.play) setTimeout(openIntro, 300);
-    else if (report && (report.ripened || report.dried || report.died || report.products)) {
+    else if (report && report.away) {
       setTimeout(function () { openWelcome(report); }, 400);
     }
-    setInterval(function () { UI.tick(); }, 1000);
+    setInterval(function () { if (!document.hidden) UI.tick(); }, 1000);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);

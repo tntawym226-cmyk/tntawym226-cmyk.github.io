@@ -33,7 +33,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "مزرعة", "alternateName": "FARM", "url": "https://tantawe.pages.dev/games/farm/", "description": "ازرع واسقي واحصد، ربّي دجاج وبقر، وبيع في السوق. مزرعة بتكبر مع الوقت.", "inLanguage": ["ar", "en"], "applicationCategory": "Game", "gamePlatform": "Web browser", "operatingSystem": "Any browser", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EGP"}, "image": "https://tantawe.pages.dev/og/farm.jpg?v=cd7610ea"}</script>
 <link rel="stylesheet" href="../../fonts.css">
-<link rel="stylesheet" href="styles.css?v=14">
+<link rel="stylesheet" href="styles.css?v=19">
 <link rel="stylesheet" href="../share.css?v=3">
 </head>
 <body>
@@ -53,6 +53,9 @@
     </a>
 
     <div class="bar-tools">
+      <button class="bar-btn" id="settingsBtn" type="button" aria-label="الإعدادات">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M12 3.2v2.1M12 18.7v2.1M4.8 7.9l1.8 1M17.4 15.1l1.8 1M4.8 16.1l1.8-1M17.4 8.9l1.8-1"/></svg>
+      </button>
       <button class="bar-btn" id="helpBtn" type="button" aria-label="طريقة اللعب">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.2a2.7 2.7 0 0 1 5.2.9c0 1.8-2.6 2-2.6 3.6"/><circle cx="12" cy="17.2" r=".9" fill="currentColor" stroke="none"/></svg>
       </button>
@@ -86,6 +89,7 @@
   <div class="views" id="views">
 
     <section class="view is-on" id="view-field" data-view="field">
+      <button class="journal-button" id="journalBtn" type="button"></button>
       <button class="quest-card" id="questCard" type="button">
         <span class="quest-num"><b id="qNum">١</b></span>
         <span class="quest-title" id="qTitle"></span>
@@ -95,16 +99,27 @@
         <span class="quest-bar"><i id="qBar"></i></span>
       </button>
 
-      <div class="ribbon">
-        <span class="ribbon-k" data-i18n="orders">طلبات السوق</span>
-        <div class="orders" id="orders"></div>
-      </div>
       <div class="field-acts" id="fieldActs" hidden>
         <button class="fchip is-save" type="button" id="actSave" data-act="waterAll" hidden><b></b></button>
         <button class="fchip is-harvest" type="button" id="actHarvest" data-act="harvestAll" hidden><b></b></button>
         <button class="fchip is-water" type="button" id="actWater" data-act="waterAll" hidden><b></b></button>
       </div>
-      <div class="field" id="field" role="group" aria-label="الحقل"></div>
+      <div class="farm-world" id="farmWorld">
+        <div class="farm-yard" id="farmYard" role="group" aria-label="الحوش">
+          <div class="farm-landscape" aria-hidden="true"></div>
+          <span class="world-label yard-label" data-i18n="pasture">مرعى</span>
+          <button class="yard-add" id="yardAdd" type="button" data-i18n="addAnimal">حيوان جديد</button>
+          <div id="yardAnimals" class="yard-animals"></div>
+        </div>
+        <div class="field-bank">
+          <span class="world-label field-label" data-i18n="farmField">أرض الزرع</span>
+          <div class="field" id="field" role="group" aria-label="الحقل"></div>
+        </div>
+      </div>
+      <div class="ribbon">
+        <div class="ribbon-head"><span class="ribbon-k" data-i18n="orders">طلبات السوق</span><span id="orderClock"></span></div>
+        <div class="orders" id="orders"></div>
+      </div>
       <p class="hint" id="fieldHint"></p>
     </section>
 
@@ -187,12 +202,13 @@
   </div>
 </div>
 
-<script src="brand.js?v=14"></script>
-<script src="data.js?v=14"></script>
-<script src="art.js?v=14"></script>
-<script src="game.js?v=14"></script>
-<script src="ui.js?v=14"></script>
-<script src="app.js?v=14"></script>
+<script src="brand.js?v=19"></script>
+<script src="data.js?v=19"></script>
+<script src="art.js?v=19"></script>
+<script src="game.js?v=19"></script>
+<script src="yard.js?v=19"></script>
+<script src="ui.js?v=19"></script>
+<script src="app.js?v=19"></script>
 <script>if("serviceWorker" in navigator && location.protocol==="https:"){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});}</script>
 <script src="/account-config.js?v=c783a273"></script>
 <script src="/account.js?v=885d9eef" defer></script>

@@ -40,7 +40,7 @@ window.Farm = (function () {
     return {
       u: i < D.START_PLOTS,
       crop: null, plantedAt: 0, growth: 0, water: 0,
-      drySince: 0, dried: 0, late: 0, dryGrowth: 0, dead: false, lastAt: 0, born: 0
+      drySince: 0, dried: 0, late: 0, dryGrowth: 0, dead: false, lastAt: 0, born: 0, awayRipe: false
     };
   }
   function blankState() {
@@ -57,14 +57,16 @@ window.Farm = (function () {
       animals: [],
       barn: { wheat: 0, berseem: 0 },
       barnIdx: 0,
+      silo: 0,
       orders: [],
-      orderSeq: 1,
+      orderSeq: 1, orderDay: 0,
+      daily: { day: 0, lastVisit: 0, streak: 0, base: {}, claimed: {} },
       stats: {
         harvests: 0, earned: 0, sold: 0,
         harvestByCrop: {}, fed: {}, handed: {}, collected: {},
         watered: 0, rescued: 0, soldHigh: 0, soldHighQty: 0, orders: 0,
         perfect: 0, streak: 0, bigOrder: 0, sellAllOnce: 0, barnFull: 0, awayHarvest: 0,
-        peakCoins: 0, dayKey: 0, dayCrops: [], dayOrders: 0, cleanDay: 0
+        peakCoins: 0, dayKey: 0, dayCrops: [], dayOrders: 0, bestDayOrders: 0, cleanDay: 0
       },
       q: { i: 0, done: [] },
       seen: {},
@@ -87,6 +89,7 @@ window.Farm = (function () {
       p.late = p.late ? 1 : 0;
       p.dryGrowth = Math.max(0, +p.dryGrowth || 0);
       p.dead = !!p.dead;
+      p.awayRipe = !!p.awayRipe;
       p.drySince = +p.drySince || 0;
       p.lastAt = +p.lastAt || 0;
       p.plantedAt = +p.plantedAt || 0;
@@ -94,7 +97,11 @@ window.Farm = (function () {
     });
     if (!Array.isArray(s.animals)) s.animals = [];
     s.animals = s.animals.filter(function (a) { return a && D.animal(a.type); });
-    s.animals.forEach(function (a) {
+    var animalIds = new Set();
+    s.animals = s.animals.slice(0, TUNE.maxAnimals);
+    s.animals.forEach(function (a, i) {
+      if (typeof a.id !== "string" || !/^a[0-9]+(?:-[0-9]+)?$/.test(a.id) || animalIds.has(a.id)) a.id = "a" + now() + "-" + i;
+      animalIds.add(a.id);
       a.hunger = Math.max(0, +a.hunger || 0);
       a.work = Math.max(0, +a.work || 0);
       a.product = Math.max(0, Math.min(2, +a.product || 0));
@@ -108,15 +115,30 @@ window.Farm = (function () {
     s.coins = Math.max(0, Math.floor(+s.coins || 0));
     s.xp = Math.max(0, Math.floor(+s.xp || 0));
     s.barnIdx = Math.max(0, Math.min(D.BARN.length - 1, +s.barnIdx || 0));
+    s.silo = Math.max(0, Math.floor(+s.silo || 0));
     if (!Array.isArray(s.orders)) s.orders = [];
-    s.orderSeq = Math.max(1, +s.orderSeq || 1);
+    s.orders = s.orders.filter(function (o) {
+      return o && typeof o.id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(o.id) &&
+        Array.isArray(o.wants) && o.wants.length > 0 && o.wants.length <= 3 &&
+        Number.isSafeInteger(o.coins) && o.coins > 0 && Number.isSafeInteger(o.xp) && o.xp >= 0 &&
+        new Set(o.wants.map(function (w) { return w && w.item; })).size === o.wants.length &&
+        o.wants.every(function (w) { return w && D.itemBase(w.item) > 0 && Number.isSafeInteger(w.n) && w.n > 0; });
+    }).slice(0, TUNE.orderCount);
+    s.orderSeq = Math.max(1, Math.floor(+s.orderSeq || 1));
+    s.orderDay = Math.max(0, Math.floor(+s.orderDay || 0));
+    var d = s.daily;
+    if (!d || typeof d !== "object") d = s.daily = b.daily;
+    ["day", "lastVisit", "streak"].forEach(function (k) { d[k] = Math.max(0, Math.floor(+d[k] || 0)); });
+    if (!d.base || typeof d.base !== "object") d.base = {};
+    if (!d.claimed || typeof d.claimed !== "object") d.claimed = {};
+    D.DAILY.forEach(function (t) { d.base[t.key] = Math.max(0, Math.floor(+d.base[t.key] || 0)); });
     if (!s.stats || typeof s.stats !== "object") s.stats = {};
     var defStats = b.stats;
     Object.keys(defStats).forEach(function (k) {
       var d = defStats[k];
       if (s.stats[k] === undefined || s.stats[k] === null) s.stats[k] = Array.isArray(d) ? [] : (typeof d === "object" ? {} : 0);
     });
-    ["harvests", "earned", "sold", "watered", "rescued", "soldHigh", "soldHighQty", "orders", "perfect", "streak", "bigOrder", "sellAllOnce", "barnFull", "awayHarvest", "peakCoins", "dayKey", "dayOrders", "cleanDay"].forEach(function (k) {
+    ["harvests", "earned", "sold", "watered", "rescued", "soldHigh", "soldHighQty", "orders", "perfect", "streak", "bigOrder", "sellAllOnce", "barnFull", "awayHarvest", "peakCoins", "dayKey", "dayOrders", "bestDayOrders", "cleanDay"].forEach(function (k) {
       s.stats[k] = Math.max(0, Math.floor(+s.stats[k] || 0));
     });
     ["harvestByCrop", "fed", "handed", "collected"].forEach(function (k) {
@@ -174,7 +196,7 @@ window.Farm = (function () {
     try { localStorage.removeItem(STORE); localStorage.removeItem(STORE_BAK); } catch (e) {}
     S = blankState();
     lang = S.lang;
-    makeOrders(true);
+    makeOrders();
     advanceAll();
     save();
     emit("reset");
@@ -203,13 +225,17 @@ window.Farm = (function () {
     if (p.water > 0.5) return left;
     return left + 1; /* paused: shown as "waiting for water" by the caller */
   }
-  function barnCap() { return D.BARN[S.barnIdx].cap; }
+  /* the barn counts as full when its own room is full. The silo room is extra and
+     does not count, so buying the silo can never make this mission harder */
+  function noteBarn() { if (barnUsed() >= D.BARN[S.barnIdx].cap) S.stats.barnFull = 1; }
+  function barnCap() { return D.BARN[S.barnIdx].cap + D.siloCap(S.silo); }
   function barnUsed() { var n = 0; for (var k in S.barn) n += S.barn[k] || 0; return n; }
   function barnFree() { return Math.max(0, barnCap() - barnUsed()); }
   function addItem(id, n) {
     var room = Math.min(n, barnFree());
     if (room <= 0) return 0;
     S.barn[id] = (S.barn[id] || 0) + room;
+    noteBarn();
     return room;
   }
   function takeItem(id, n) {
@@ -231,7 +257,44 @@ window.Farm = (function () {
   /* ---------------- missions ---------------- */
   function rollDay() {
     var d = marketDay();
-    if (S.stats.dayKey !== d) { S.stats.dayKey = d; S.stats.dayCrops = []; S.stats.dayOrders = 0; }
+    S.stats.bestDayOrders = Math.max(S.stats.bestDayOrders || 0, S.stats.dayOrders);
+    if (S.stats.dayKey < d) { S.stats.dayKey = d; S.stats.dayCrops = []; S.stats.dayOrders = 0; }
+    if (S.daily.day < d) {
+      S.daily.day = d;
+      S.daily.claimed = {};
+      D.DAILY.forEach(function (q) { S.daily.base[q.key] = S.stats[q.key]; });
+    }
+  }
+  function dailyStatus() {
+    var d = S.daily;
+    var claimable = d.lastVisit < d.day;
+    var streak = d.lastVisit === d.day ? d.streak : d.lastVisit === d.day - 1 ? d.streak + 1 : 1;
+    return { streak: streak, visit: claimable, visitCoins: TUNE.visitBase + TUNE.visitStep * (Math.min(streak, TUNE.visitCap) - 1),
+      tasks: D.DAILY.map(function (q) {
+        return { key: q.key, text: q.text, goal: q.goal, coins: q.coins, xp: q.xp,
+          progress: Math.min(q.goal, Math.max(0, S.stats[q.key] - d.base[q.key])), done: !!d.claimed[q.key] };
+      }) };
+  }
+  function claimDaily(key) {
+    rollDay();
+    var status = dailyStatus(), coins, xp = 0;
+    if (key === "visit") {
+      if (!status.visit) return { ok: false, why: "claimed" };
+      S.daily.lastVisit = S.daily.day;
+      S.daily.streak = status.streak;
+      coins = status.visitCoins;
+    } else {
+      var q = status.tasks.find(function (task) { return task.key === key; });
+      if (!q || q.done || q.progress < q.goal) return { ok: false, why: q && q.done ? "claimed" : "short" };
+      S.daily.claimed[key] = true;
+      coins = q.coins;
+      xp = q.xp;
+    }
+    S.coins += coins;
+    addXp(xp);
+    checkQuests();
+    save();
+    return { ok: true, coins: coins, xp: xp };
   }
   /* a whole farm standing at once: every owned plot planted, every animal fed */
   function cleanDayNow() {
@@ -318,78 +381,81 @@ window.Farm = (function () {
     if (from > at) from = at;
     var elapsed = at - from;
     if (elapsed <= 0) { a.lastAt = at; return; }
-    if (a.product >= 2) { a.lastAt = at; return; }
     var active = Math.min(elapsed, a.hunger);
-    a.work += active;
     a.hunger -= active;
-    var cycle = type.cycle * MIN;
-    while (a.work >= cycle && a.product < 2) { a.work -= cycle; a.product++; }
-    if (a.product >= 2) a.work = Math.min(a.work, cycle - 1);
-    if (a.hunger < 0) a.hunger = 0;
+    if (a.product < 2) {
+      var cycle = type.cycle * MIN;
+      a.work += active;
+      while (a.work >= cycle && a.product < 2) { a.work -= cycle; a.product++; }
+      if (a.product >= 2) a.work = Math.min(a.work, cycle - 1);
+    }
     a.lastAt = at;
   }
 
-  /* what changed while away — used by the welcome-back card */
-  /* away from the farm: the crop still finishes, the dry part of it just yields less */
-  function advancePlotAway(p, to) {
-    if (!p.crop || p.dead) return;
-    var n = need(p);
-    if (p.growth >= n) return;
-    if (to - (p.lastAt || to) >= 2 * 60 * 60 * 1000) S.stats.awayHarvest = 1;
-    var left = n - p.growth;
-    var wet = Math.min(Math.max(0, p.water), left);
-    var dryPart = left - wet;
-    p.growth = n;
+  /* Time away is elapsed work, not a shortcut. Dry soil grows slowly away
+     and yields less; the active-session wilt clock resumes on return. */
+  function advancePlotAway(p, at, away) {
+    if (!p.crop || p.dead || isRipe(p)) return;
+    var n = need(p), elapsed = Math.min(away, Math.max(0, at - (p.lastAt || at)));
+    var wet = Math.min(elapsed, Math.max(0, p.water), n - p.growth);
+    var dry = Math.min((elapsed - wet) * TUNE.awayDryRate, n - p.growth - wet);
+    p.growth = Math.min(n, p.growth + wet + dry);
     p.water = Math.max(0, p.water - wet);
-    if (dryPart > 0) {
-      p.dryGrowth = (p.dryGrowth || 0) + dryPart;
+    if (dry > 0) {
+      p.dryGrowth = (p.dryGrowth || 0) + dry;
       p.dried = Math.max(1, p.dried);
       p.late = 1;
     }
-    p.drySince = 0;
-    p.lastAt = to;
+    p.drySince = p.growth < n && p.water <= 0.5 ? at : 0;
+    p.lastAt = at;
+    if (p.growth >= n) p.awayRipe = true;
   }
 
-  function advanceAll(silent) {
-    var at = now();
-    /* How long were we away? Crops keep growing while the page is closed, but
-       the clock that kills a thirsty crop only runs while the farm is open, so
-       a night's sleep never comes back to a dead farm. */
-    var wall = Date.now();
-    var away = Math.max(0, wall - (S.seenAt || wall));
-    S.seenAt = wall;
-    var wasAway = away > 20000;
-    if (wasAway) { S.plots.forEach(function (p) { advancePlotAway(p, at); }); }
+  function advanceAll() {
+    var at = now(), away = Math.max(0, at - (S.seenAt || S.updatedAt || at));
+    S.seenAt = at;
+    var wasAway = away >= TUNE.awayMin;
     rollDay();
-    var report = { ripened: 0, dried: 0, died: 0, products: 0, firstRun: !S.seen.play };
+    var report = { ripened: 0, dried: 0, died: 0, products: 0, hungry: 0,
+      away: wasAway ? away : 0, newOrders: 0, firstRun: !S.seen.play };
     S.plots.forEach(function (p) {
       var wasRipe = isRipe(p), wasDead = p.dead, wasDry = isDry(p);
-      advancePlot(p, at);
+      if (wasAway) advancePlotAway(p, at, away); else advancePlot(p, at);
       if (!wasRipe && isRipe(p)) report.ripened++;
       if (!wasDead && p.dead) report.died++;
       if (!wasDry && isDry(p)) report.dried++;
     });
     S.animals.forEach(function (a) {
-      var before = a.product;
+      var before = a.product, fed = a.hunger > 0;
       advanceAnimal(a, at);
-      if (a.product > before) report.products += (a.product - before);
+      if (a.product > before) report.products += a.product - before;
+      if (fed && !a.hunger) report.hungry++;
     });
     if (report.died) S.stats.streak = 0;
-    if (barnUsed() >= barnCap()) S.stats.barnFull = 1;
-    if (!S.orders.length) makeOrders(true);
+    noteBarn();
+    var fresh = makeOrders();
+    if (fresh) report.newOrders = S.orders.length;
     checkQuests();
+    if (wasAway || fresh) save();
     return report;
   }
 
-  /* ---------------- orders ---------------- */
-  function makeOrders(fill) {
-    var want = TUNE.orderCount - S.orders.length;
-    for (var i = 0; i < want; i++) {
+  /* A new game day replaces the whole board, while a delivery replaces only
+     its own slot. Old saves get one fresh board with reachable requests. */
+  function makeOrders() {
+    var day = marketDay();
+    var fresh = S.orderDay < day;
+    if (fresh) { S.orders = []; S.orderDay = day; }
+    if (!S.plots.some(function (p) { return p.u; })) return fresh;
+    while (S.orders.length < TUNE.orderCount) {
+      var express = !S.orders.some(function (o) { return o.express; });
+      var large = !express && !S.orders.some(function (o) { return o.large; });
       var seed = "o" + (S.orderSeq++) + "-" + S.level;
-      S.orders.push(D.makeOrder(seed, marketDay(), S.level));
+      S.orders.push(D.makeOrder(seed, Math.max(day, S.orderDay), S, express, large));
     }
-    if (fill && !S.orders.length) S.orders.push(D.makeOrder("o0", marketDay(), S.level));
+    return fresh;
   }
+  function ordersLeft() { return Math.max(0, (Math.max(S.orderDay, marketDay()) + 1) * DAY - now()); }
 
   /* ---------------- actions ---------------- */
   function emit(name, detail) {
@@ -421,11 +487,13 @@ window.Farm = (function () {
   }
 
   function water(i) {
+    rollDay();
     var p = S.plots[i];
-    if (!p || !p.crop || p.dead || isRipe(p)) return { ok: false };
+    if (!p || !p.crop || p.dead || isRipe(p)) return { ok: false, why: p && p.dead ? "dead" : "bad" };
     var rescue = isWilting(p);
     advancePlot(p, now());
     if (p.dead) { saveSoon(); return { ok: false, why: "dead" }; }
+    if (isRipe(p)) return { ok: false, why: "bad" };
     p.water = waterCap(p);
     p.drySince = 0;
     p.late = 0;
@@ -440,7 +508,7 @@ window.Farm = (function () {
   function waterAll() {
     var n = 0;
     S.plots.forEach(function (p, i) {
-      if (p.crop && !p.dead && !isRipe(p) && isDry(p)) { water(i); n++; }
+      if (p.crop && !p.dead && !isRipe(p) && isDry(p) && water(i).ok) n++;
     });
     return n;
   }
@@ -457,18 +525,21 @@ window.Farm = (function () {
   }
 
   function harvest(i) {
+    rollDay();
     var p = S.plots[i];
-    if (!p || !p.crop) return { ok: false };
+    if (!p || !p.crop) return { ok: false, why: "bad" };
     advancePlot(p, now());
     if (!isRipe(p)) return { ok: false, why: p.dead ? "dead" : "growing" };
     var c = D.crop(p.crop);
     var perfect = p.dried === 0;
     var qty = harvestQty(p);
     var put = addItem(c.id, qty);
-    if (put <= 0) { S.stats.barnFull = 1; return { ok: false, why: "barn" }; }
-    if (put < qty) S.stats.barnFull = 1;
+    if (put <= 0) { noteBarn(); return { ok: false, why: "barn" }; }
+    if (put < qty) noteBarn();
     addXp(c.xp);
     S.stats.harvests++;
+    if (p.awayRipe) S.stats.awayHarvest = 1;
+    p.awayRipe = false;
     var coinsBonus = perfect ? Math.round(c.seed * 0.2) : 0;
     S.coins += coinsBonus;
     S.stats.harvestByCrop[c.id] = (S.stats.harvestByCrop[c.id] || 0) + 1;
@@ -491,9 +562,10 @@ window.Farm = (function () {
 
   function pull(i) {
     var p = S.plots[i];
-    if (!p || !p.crop) return { ok: false };
+    if (!p || !p.crop) return { ok: false, why: "bad" };
     var c = D.crop(p.crop);
     var back = Math.round(c.seed * TUNE.seedSell);
+    p.awayRipe = false;
     S.coins += back;
     p.crop = null; p.growth = 0; p.water = 0; p.dried = 0; p.dead = false; p.drySince = 0; p.plantedAt = 0;
     saveSoon();
@@ -504,7 +576,7 @@ window.Farm = (function () {
 
   function buyPlot(i) {
     var p = S.plots[i];
-    if (!p || p.u) return { ok: false };
+    if (!p || p.u) return { ok: false, why: "bad" };
     if (!canUnlockPlot(i)) return { ok: false, why: "level", need: D.LAND_LVL[i] };
     var cost = D.LAND_COST[i];
     if (S.coins < cost) return { ok: false, why: "coins" };
@@ -530,15 +602,30 @@ window.Farm = (function () {
     return { ok: true, cap: barnCap() };
   }
 
+  function siloAt() { return Math.ceil(D.QUESTS.length / 2); }
+  function canBuySilo() { return S.silo > 0 || S.q.i >= siloAt(); }
+  function buySilo() {
+    if (!canBuySilo()) return { ok: false, why: "silo" };
+    var next = D.siloCost(S.silo);
+    if (S.coins < next) return { ok: false, why: "coins" };
+    S.coins -= next;
+    S.silo++;
+    addXp(10);
+    save();
+    checkQuests();
+    emit("silo", { cap: barnCap() });
+    return { ok: true, cap: barnCap() };
+  }
+
   function buyAnimal(typeId) {
     var type = D.animal(typeId);
-    if (!type) return { ok: false };
+    if (!type) return { ok: false, why: "bad" };
     if (type.lvl > S.level) return { ok: false, why: "level", need: type.lvl };
     if (S.animals.length >= TUNE.maxAnimals) return { ok: false, why: "max" };
     if (S.coins < type.cost) return { ok: false, why: "coins" };
     S.coins -= type.cost;
     S.animals.push({
-      id: "a" + now() + Math.floor(Math.random() * 999),
+      id: "a" + now() + "-" + S.animals.length,
       type: type.id, hunger: 0, work: 0, product: 0, lastAt: now()
     });
     addXp(6);
@@ -550,7 +637,7 @@ window.Farm = (function () {
 
   function feed(animalId) {
     var a = S.animals.filter(function (x) { return x.id === animalId; })[0];
-    if (!a) return { ok: false };
+    if (!a) return { ok: false, why: "bad" };
     var type = D.animal(a.type);
     advanceAnimal(a, now());
     if (!takeItem(type.fodder, type.qty)) return { ok: false, why: "fodder", need: type.fodder, qty: type.qty };
@@ -565,7 +652,7 @@ window.Farm = (function () {
 
   function collect(animalId) {
     var a = S.animals.filter(function (x) { return x.id === animalId; })[0];
-    if (!a) return { ok: false };
+    if (!a) return { ok: false, why: "bad" };
     var type = D.animal(a.type);
     advanceAnimal(a, now());
     if (a.product <= 0) return { ok: false, why: "empty" };
@@ -582,9 +669,10 @@ window.Farm = (function () {
   }
 
   function sell(itemId, qty) {
+    rollDay();
     var have = S.barn[itemId] || 0;
     qty = Math.min(Math.max(1, Math.floor(qty || 1)), have);
-    if (!have) return { ok: false };
+    if (!have || !D.itemBase(itemId)) return { ok: false, why: "empty" };
     var unit = priceOf(itemId);
     var total = unit * qty;
     S.barn[itemId] = have - qty;
@@ -604,7 +692,7 @@ window.Farm = (function () {
   function sellAll(itemId) {
     var n = S.barn[itemId] || 0;
     var r = sell(itemId, n);
-    if (r.ok && n >= 10) { S.stats.sellAllOnce = 1; save(); }
+    if (r.ok && n >= 10) { S.stats.sellAllOnce = 1; checkQuests(); save(); }
     return r;
   }
 
@@ -612,9 +700,10 @@ window.Farm = (function () {
     return o.wants.every(function (w) { return (S.barn[w.item] || 0) >= w.n; });
   }
   function deliver(orderId) {
+    if (makeOrders()) save();
     var idx = -1;
     S.orders.forEach(function (o, i) { if (o.id === orderId) idx = i; });
-    if (idx < 0) return { ok: false };
+    if (idx < 0) return { ok: false, why: "expired" };
     var o = S.orders[idx];
     if (!orderReady(o)) return { ok: false, why: "short" };
     o.wants.forEach(function (w) {
@@ -626,21 +715,149 @@ window.Farm = (function () {
     S.stats.orders++;
     rollDay();
     S.stats.dayOrders++;
-    if (o.coins >= 200) S.stats.bigOrder = 1;
+    S.stats.bestDayOrders = Math.max(S.stats.bestDayOrders, S.stats.dayOrders);
+    if (o.coins >= D.TUNE.bigOrder) S.stats.bigOrder = 1;
     addXp(o.xp);
     S.orders.splice(idx, 1);
-    makeOrders(false);
+    makeOrders();
     save();
     checkQuests();
     emit("order", { coins: o.coins, xp: o.xp });
     return { ok: true, coins: o.coins, xp: o.xp };
   }
 
+  /* ---------------- backup code ----------------
+     A short text that carries the whole farm, so a lost browser does not mean a
+     lost farm. No server: the player copies it somewhere and pastes it back. */
+  var ITEMS = D.CROPS.map(function (c) { return c.id; }).concat(D.PRODUCTS.map(function (p) { return p.id; }));
+  var ANIMALS = D.ANIMALS.map(function (a) { return a.id; });
+
+  function b64encode(str) {
+    var bytes = unescape(encodeURIComponent(str));
+    return btoa(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function b64decode(str) {
+    var s = str.replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    return decodeURIComponent(escape(atob(s)));
+  }
+
+  function exportCode() {
+    var at = now(), sec = function (ms) { return Math.max(0, Math.round(ms / 1000)); };
+    var unlocked = 0;
+    S.plots.forEach(function (p, i) { if (p.u) unlocked |= (1 << i); });
+    var plots = [];
+    S.plots.forEach(function (p, i) {
+      if (!p.crop) return;
+      plots.push([i, ITEMS.indexOf(p.crop), sec(p.growth), sec(p.water), (p.dead ? 1 : 0) + (p.late ? 2 : 0) + (p.awayRipe ? 4 : 0), sec(p.dryGrowth), sec(at - (p.plantedAt || at))]);
+    });
+    var barn = [];
+    Object.keys(S.barn).forEach(function (k) {
+      var i = ITEMS.indexOf(k);
+      if (i > -1 && S.barn[k] > 0) barn.push([i, S.barn[k]]);
+    });
+    var animals = S.animals.map(function (a) {
+      return [ANIMALS.indexOf(a.type), sec(a.hunger), sec(a.work), a.product || 0];
+    });
+    var orders = S.orders.map(function (o) {
+      return [o.id, o.wants.map(function (w) { return [ITEMS.indexOf(w.item), w.n]; }), o.coins, o.xp, o.express ? 1 : 0, o.large ? 1 : 0];
+    });
+    var st = {};
+    Object.keys(S.stats).forEach(function (k) {
+      var v = S.stats[k];
+      if (typeof v === "number" && v) st[k] = v;
+      else if (v && typeof v === "object" && !Array.isArray(v)) {
+        var o = {};
+        Object.keys(v).forEach(function (id) { if (v[id]) o[ITEMS.indexOf(id) > -1 ? ITEMS.indexOf(id) : id] = v[id]; });
+        if (Object.keys(o).length) st[k] = o;
+      } else if (Array.isArray(v) && v.length) st[k] = v;
+    });
+    var payload = {
+      v: 1, t: at, c: S.coins, x: S.xp, b: S.barnIdx, sl: S.silo, o: S.orderSeq,
+      l: S.lang, m: S.muted ? 1 : 0, u: unlocked, q: S.q.i,
+      p: plots, n: animals, bn: barn, or: orders, st: st, od: S.orderDay, dy: S.daily,
+      sn: Object.keys(S.seen).filter(function (k) { return S.seen[k]; }).join(",")
+    };
+    return b64encode(JSON.stringify(payload));
+  }
+
+  function importCode(code) {
+    var raw;
+    try { raw = JSON.parse(b64decode(String(code || "").trim())); } catch (e) { return { ok: false, why: "read" }; }
+    if (!raw || raw.v !== 1 || typeof raw.c !== "number") return { ok: false, why: "read" };
+    var b = blankState();
+    var at = now();
+    if ([raw.p, raw.n, raw.bn, raw.or].some(function (a) { return a != null && (!Array.isArray(a) || a.some(function (row) { return !Array.isArray(row); })); })) return { ok: false, why: "read" };
+    b.coins = Math.max(0, Math.floor(raw.c));
+    b.xp = Math.max(0, Math.floor(raw.x || 0));
+    b.barnIdx = Math.max(0, Math.min(D.BARN.length - 1, raw.b || 0));
+    b.silo = Math.max(0, Math.floor(raw.sl || 0));
+    b.orderSeq = Math.max(1, raw.o || 1);
+    b.orderDay = raw.od;
+    b.daily = raw.dy;
+    b.lang = raw.l === "en" ? "en" : "ar";
+    b.muted = !!raw.m;
+    b.q = { i: Math.max(0, Math.min(D.QUESTS.length, raw.q || 0)), done: D.QUESTS.slice(0, raw.q || 0).map(function (q) { return q.id; }) };
+    b.plots.forEach(function (p, i) { p.u = !!(raw.u & (1 << i)); });
+    (raw.p || []).forEach(function (row) {
+      var p = b.plots[row[0]], c = D.crop(ITEMS[row[1]]);
+      if (!p || !c) return;
+      p.u = true;
+      p.crop = c.id;
+      p.growth = (row[2] || 0) * 1000;
+      p.water = (row[3] || 0) * 1000;
+      p.dead = !!(row[4] & 1);
+      p.awayRipe = !!(row[4] & 4);
+      p.late = !!(row[4] & 2);
+      p.dried = p.late ? 1 : 0;
+      p.dryGrowth = (row[5] || 0) * 1000;
+      p.plantedAt = at - (row[6] || 0) * 1000;
+      p.lastAt = at;
+    });
+    (raw.n || []).forEach(function (row) {
+      var type = ANIMALS[row[0]];
+      if (!type) return;
+      b.animals.push({ id: "a" + at + "-" + b.animals.length, type: type, hunger: (row[1] || 0) * 1000, work: (row[2] || 0) * 1000, product: Math.min(2, row[3] || 0), lastAt: at });
+    });
+    (raw.bn || []).forEach(function (row) {
+      var id = ITEMS[row[0]];
+      if (id && row[1] > 0) b.barn[id] = Math.floor(row[1]);
+    });
+    b.orders = (raw.or || []).map(function (row) {
+      return {
+        id: String(row[0]),
+        wants: (Array.isArray(row[1]) ? row[1] : []).filter(Array.isArray).map(function (w) { return { item: ITEMS[w[0]], n: w[1] }; }).filter(function (w) { return !!D.itemBase(w.item); }),
+        coins: row[2] || 0,
+        xp: row[3] || 0, express: !!row[4], large: !!row[5]
+      };
+    }).filter(function (o) { return o.wants.length; });
+    var st = raw.st || {};
+    Object.keys(st).forEach(function (k) {
+      var v = st[k];
+      if (typeof v === "number") b.stats[k] = v;
+      else if (Array.isArray(v)) b.stats[k] = v.slice();
+      else if (v && typeof v === "object") {
+        var o = {};
+        Object.keys(v).forEach(function (key) {
+          var id = /^\d+$/.test(key) ? ITEMS[+key] : key;
+          if (id) o[id] = v[key];
+        });
+        b.stats[k] = o;
+      }
+    });
+    String(raw.sn || "").split(",").forEach(function (k) { if (k) b.seen[k] = 1; });
+    S = normalize(b);
+    lang = S.lang;
+    rollDay();
+    makeOrders();
+    save();
+    emit("reset");
+    return { ok: true, plots: S.plots.filter(function (p) { return p.u; }).length, missions: S.q.i };
+  }
+
   /* ---------------- boot ---------------- */
   function start() {
     load();
-    rollDay();
-    makeOrders(false);
     bootQuestLog = [];
     var report = advanceAll();
     report.quests = bootQuestLog;
@@ -668,8 +885,9 @@ window.Farm = (function () {
     unlockedCrops: unlockedCrops, unlockedAnimals: unlockedAnimals, canUnlockPlot: canUnlockPlot,
     advanceAll: advanceAll, advancePlot: advancePlot, advanceAnimal: advanceAnimal,
     plant: plant, water: water, waterAll: waterAll, harvest: harvest, harvestAll: harvestAll, pull: pull,
-    buyPlot: buyPlot, buyBarn: buyBarn, buyAnimal: buyAnimal, feed: feed, collect: collect,
+    buyPlot: buyPlot, buyBarn: buyBarn, buySilo: buySilo, canBuySilo: canBuySilo, siloAt: siloAt, buyAnimal: buyAnimal, feed: feed, collect: collect,
     sell: sell, sellAll: sellAll, orderReady: orderReady, deliver: deliver,
-    makeOrders: makeOrders
+    exportCode: exportCode, importCode: importCode,
+    makeOrders: makeOrders, ordersLeft: ordersLeft, dailyStatus: dailyStatus, claimDaily: claimDaily
   };
 })();
