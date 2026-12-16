@@ -61,25 +61,30 @@
   }
 
   var cfg = END[slug] || null;
-  var watched = null;
-  function addRow() {
+  function put() {
     if (!cfg) return;
     var card = document.querySelector(cfg.c);
     if (!card) return;
+    /* الكارت ممكن يبقى موجود من الأول ومحتواه بيتكتب بعدين، أو بيتعاد كتابته كل جولة،
+       فبنستنى النص الصح بدل ما نضيف الصف على كارت فاضي */
     if (cfg.a && !cfg.a.test(card.textContent || "")) return;
     if (card.querySelector(".gshare")) return;
     card.appendChild(row());
-    /* بعض الألعاب بتعيد كتابة محتوى الكارت عند كل نهاية جولة — نرجّع الصف بعدها */
-    if (watched !== card && window.MutationObserver) {
-      watched = card;
-      new MutationObserver(function () {
-        if (cfg.a && !cfg.a.test(card.textContent || "")) return;
-        if (!card.querySelector(".gshare")) card.appendChild(row());
-      }).observe(card, { childList: true, subtree: true, characterData: true });
-    }
+  }
+  var pending = 0;
+  function addRow() {
+    if (!cfg) return;
+    if (pending) return;
+    pending = setTimeout(function () { pending = 0; put(); }, 90);
+    put();
   }
 
-  function boot() { addIcon(); addRow(); }
+  function boot() {
+    addIcon(); addRow();
+    if (window.MutationObserver && cfg) {
+      new MutationObserver(addRow).observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
   document.addEventListener("click", function () { setTimeout(addRow, 60); }, true);
