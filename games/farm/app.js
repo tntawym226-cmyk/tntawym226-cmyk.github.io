@@ -184,7 +184,7 @@
     }
     var rows = '<article class="day-visit"><div><b>' + T("visit") + '</b><small>' + T("visitStreak") + ': ' + N(d.streak) + '</small><span>+' + N(d.visitCoins) + ' ' + T("coins") + '</span></div>' + button("visit", d.visit, !d.visit) + '</article>';
     rows += d.tasks.map(function (q) {
-      return '<article class="day-task"><div><b>' + T(q.text) + " · " + N(q.progress) + " " + T("of") + " " + N(q.goal) + '</b>' +
+      return '<article class="day-task"><div><b>' + T(q.text) + " — " + N(q.progress) + " " + T("of") + " " + N(q.goal) + '</b>' +
         '<progress value="' + q.progress + '" max="' + q.goal + '"></progress><small>+' + N(q.coins) + ' ' + T("coins") + ' · +' + N(q.xp) + ' ' + T("xp") + '</small></div>' + button(q.key, !q.done && q.progress >= q.goal, q.done) + '</article>';
     }).join("");
     openSheet(T("daily"), '<div class="day-sheet">' + rows + '</div>');
