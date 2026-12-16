@@ -546,10 +546,9 @@
     p.sliding = false; p.slideT = 0; p.dead = false; p.deadT = 0; p.cut = false; p.phase = 0;
     run.t = 0; run.flow = 0; run.mul = 1; run.speed = 0; run.parts.length = 0; run.shake = 0; run.flowJump = false;
     run.state = "ready";
-    run.coins = 0; run.chain = 0; run.chainT = 0;
+    run.coins = 0; run.chain = 0; run.chainT = 0; run.deaths = 0;
     if (lvl && lvl.coins) for (var ci2 = 0; ci2 < lvl.coins.length; ci2++) lvl.coins[ci2].got = 0;
-    var dc = document.getElementById("deathCard");
-    if (dc && !dc.hidden) { dc.hidden = true; resize(); } else if (dc) dc.hidden = true;
+    /* كارت الموت بيفضل ظاهر لحد ما الجولة الجديدة تبدأ — مش بيختفي مع نهاية الجولة */
     input.jumpBuf = 0; input.jumpQueued = false; input.slide = false;
     run.camX = p.x - (W / scale) * 0.30;
     if (lvl) {
@@ -562,6 +561,8 @@
   function startRun() {
     if (run.state !== "ready") return;
     run.state = "run";
+    var dc = document.getElementById("deathCard");
+    if (dc && !dc.hidden) { dc.hidden = true; resize(); }
     sfx.tap();
     hideMsg();
   }
@@ -574,6 +575,7 @@
     if (isBest) save.best[lvl.id] = Math.round(t * 100) / 100;
     var medal = t <= lvl.gold ? 3 : t <= lvl.silver ? 2 : 1;
     save.medal[lvl.id] = Math.max(save.medal[lvl.id] || 0, medal);
+    save.bestPct[lvl.id] = 100; run.bestPct = 100;
     if (lvl.id + 1 > save.unlocked && lvl.id < LEVELS.length) save.unlocked = lvl.id + 1;
     writeSave();
     sfx.win();
@@ -873,6 +875,8 @@
     run.idx = id - 1; run.lvl = LEVELS[run.idx]; run.active = true;
     if (!run.lvl.coins) run.lvl.coins = buildCoins(run.lvl);
     $("mapScreen").hidden = true; $("playScreen").hidden = false;
+    var dc0 = document.getElementById("deathCard");
+    if (dc0 && !dc0.hidden) { dc0.hidden = true; }
     resize(); restart();
     showMsg("دوس عشان تبدأ", run.lvl.name + " · سرعة " + num(Math.round(run.lvl.speed)));
     buildMap(); buildSide();

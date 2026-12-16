@@ -1,5 +1,5 @@
 /* عدّاء (RUNNER) — كاش بإصدار، عشان أي تحديث يوصل. غيّر CACHE_VERSION مع أي نشر. */
-var CACHE_VERSION = "runner-v10";
+var CACHE_VERSION = "runner-v11";
 var ASSETS = [
   "./", "./index.html", "./brand.js", "./sim.js", "./levels.js", "./game.js", "./styles.css",
   "./manifest.webmanifest", "./logo.svg", "./icon-192.png", "./icon-512.png", "../../fonts.css"
