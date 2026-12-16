@@ -679,11 +679,10 @@
 
   // ---------- new game ----------
   var LEVEL_NOTES = {
-    1: 'بيشوف حركة واحدة قدامه — كويس للتعلم',
-    2: 'بيشوف حركتين — بياخد قطع سايبة',
+    1: 'أضعف مستوى — بيغلط كتير، كويس للتعلم',
+    2: 'بياخد القطع السايبة — أول مستوى بيحاسبك',
     3: 'بيحسب أعمق — مستوى متوازن',
-    4: 'بيحسب كويس — صعب تغلبه',
-    5: 'أقصى قوة — بيفكر لحد ثانيتين ونص'
+    4: 'صعب تغلبه — بيحسب كويس'
   };
   var pendingLevel = 3, pendingSide = C.WHITE, pendingMode = 'ai';
 
@@ -692,7 +691,7 @@
     for (var i = 0; i < AI.LEVELS.length; i++) {
       var lv = AI.LEVELS[i];
       var dots = '';
-      for (var d = 0; d < 5; d++) dots += '<i class="' + (d < lv.id ? 'on' : '') + '"></i>';
+      for (var d = 0; d < AI.LEVELS.length; d++) dots += '<i class="' + (d < lv.id ? 'on' : '') + '"></i>';
       html += '<button type="button" class="lv-btn' + (lv.id === pendingLevel ? ' is-on' : '') + '" data-lv="' + lv.id + '">' +
         '<span><span class="lv-name">' + lv.name + '</span>' +
         '<span class="lv-note">' + LEVEL_NOTES[lv.id] + '</span></span>' +
@@ -920,7 +919,7 @@
       try {
         var d = JSON.parse(raw);
         if (d && d.moves && (d.moves.length || d.fen)) {
-          game.level = Math.min(5, Math.max(1, d.level || 3));
+          game.level = Math.min(AI.LEVELS.length, Math.max(1, d.level || 3));
           game.mode = d.mode === 'friend' ? 'friend' : 'ai';
           game.playerColor = d.color === C.BLACK ? C.BLACK : C.WHITE;
           game.flipped = !!d.flipped;
