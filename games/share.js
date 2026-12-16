@@ -26,7 +26,7 @@
     /* المزرعة مالهاش نهاية جولة — الميلستون الحقيقي هو «مستوى جديد» */
     farm: { c: "#sheet .sheet-card", a: /مستوى جديد/ },
     /* كورة: الصف تحت شاشة النتيجة بس، ومفيش أيقونة في البار */
-    football: { c: "#s-result", k: "is-on", after: "#resHub", noIcon: true }
+    football: { c: "#s-result", k: "is-on", after: ".result-actions", noIcon: true }
   };
   var url = "https://tantawe.pages.dev/games/" + slug + "/";
   var title = (document.title || "").split("—")[0].trim() || slug;
