@@ -6,8 +6,13 @@
   var slug = parts[parts.length - 1] === "index.html" ? parts[parts.length - 2] : parts[parts.length - 1];
   /* كل لعبة بتتضاف هنا بعد ما أتأكد بعيني إن الصف بيقع تحت زر الجولة الجديدة */
   var END = {
-    chess: "#overOverlay .ov-card", koshk: "#endScreen .end-card",
-    runner: "#deathCard"
+    chess: { c: "#overOverlay .ov-card" },
+    koshk: { c: "#endScreen .end-card" },
+    runner: { c: "#deathCard" },
+    /* الشروط النصية: بعض الألعاب بتستخدم نفس الكارت للشرح والتأكيد، فالصف بيظهر بس
+       لما الكارت يبقى كارت نهاية جولة فعلاً */
+    word: { c: "#overlay .ov-card", a: /كلمة جديدة/ },
+    basra: { c: "#overlay .ov-card", a: /الجولة اللي بعدها|ماتش جديد/ }
   };
   var url = "https://tantawe.pages.dev/games/" + slug + "/";
   var title = (document.title || "").split("—")[0].trim() || slug;
@@ -55,19 +60,22 @@
     else top.appendChild(btn);
   }
 
+  var cfg = END[slug] || null;
   var watched = null;
   function addRow() {
-    var sel = END[slug];
-    if (!sel) return;
-    var card = document.querySelector(sel);
-    if (!card || card.querySelector(".gshare")) return;
+    if (!cfg) return;
+    var card = document.querySelector(cfg.c);
+    if (!card) return;
+    if (cfg.a && !cfg.a.test(card.textContent || "")) return;
+    if (card.querySelector(".gshare")) return;
     card.appendChild(row());
     /* بعض الألعاب بتعيد كتابة محتوى الكارت عند كل نهاية جولة — نرجّع الصف بعدها */
     if (watched !== card && window.MutationObserver) {
       watched = card;
       new MutationObserver(function () {
+        if (cfg.a && !cfg.a.test(card.textContent || "")) return;
         if (!card.querySelector(".gshare")) card.appendChild(row());
-      }).observe(card, { childList: true });
+      }).observe(card, { childList: true, subtree: true, characterData: true });
     }
   }
 
