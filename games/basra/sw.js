@@ -1,0 +1,24 @@
+/* بصرة — service worker. Bump CACHE_VERSION (and the ?v= in index.html) when you ship changes. */
+var CACHE_VERSION = "basra-v4";
+var ASSETS = ["./", "./index.html", "./styles.css?v=4", "./engine.js?v=1", "./ai.js?v=1", "./game.js?v=4"];
+
+self.addEventListener("install", function (e) {
+  e.waitUntil(caches.open(CACHE_VERSION).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
+});
+self.addEventListener("activate", function (e) {
+  e.waitUntil(caches.keys().then(function (keys) {
+    return Promise.all(keys.map(function (k) { if (k !== CACHE_VERSION && k.indexOf("basra-") === 0) return caches.delete(k); }));
+  }).then(function () { return self.clients.claim(); }));
+});
+self.addEventListener("fetch", function (e) {
+  var req = e.request;
+  if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
+  e.respondWith(caches.match(req).then(function (hit) {
+    if (hit) return hit;
+    return fetch(req).then(function (res) {
+      var copy = res.clone();
+      caches.open(CACHE_VERSION).then(function (c) { c.put(req, copy); });
+      return res;
+    }).catch(function () { return caches.match("./index.html"); });
+  }));
+});

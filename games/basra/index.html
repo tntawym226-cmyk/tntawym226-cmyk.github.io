@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>بصرة — لعبة الورق | TANTAWE</title>
+<meta name="description" content="بصرة بقواعد البيت: ٥٢ كارت، الجاك بياخد الطاولة، والبصرة بـ١٠. العب ضد الكمبيوتر أو مع صديق على نفس الموبايل.">
+<meta name="author" content="Mohamed Tantawe">
+<meta name="theme-color" content="#14122B">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="بصرة">
+<link rel="stylesheet" href="styles.css?v=4">
+</head>
+<body>
+<header class="top">
+  <a class="ic" href="/games/" aria-label="رجوع"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a>
+  <div class="brand"><b>بصرة</b><span>لعبة الورق</span></div>
+  <button class="ic" id="soundBtn" type="button" aria-label="الصوت">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="M16 9c1.3 1.6 1.3 4.4 0 6"/></svg>
+  </button>
+</header>
+
+<main class="wrap" id="gameScreen">
+  <div class="modes" id="modes" role="group" aria-label="طريقة اللعب">
+    <button class="mode-btn is-on" id="modeAi" type="button">ضد الكمبيوتر</button>
+    <button class="mode-btn" id="modeFriend" type="button">مع صديق</button>
+  </div>
+
+  <div class="scorebar">
+    <div class="chip chip--me"><span class="chip-k" id="nameMe">إنت</span><b class="chip-v" id="ptsMe">٠</b></div>
+    <div class="chip chip--mid"><span class="chip-k">الورق</span><b class="chip-v" id="cardsMid">٠ / ٠</b></div>
+    <div class="chip chip--opp"><b class="chip-v" id="ptsOpp">٠</b><span class="chip-k" id="nameOpp">الكمبيوتر</span></div>
+  </div>
+
+  <div class="table" id="table" aria-live="polite">
+    <div class="deckbox"><span class="deck-n" id="deckN">٠</span></div>
+    <div class="cards" id="tableCards"></div>
+    <p class="tmsg" id="tableMsg"></p>
+  </div>
+
+  <div class="handwrap">
+    <div class="handhead"><span id="handLabel">إيدك</span><span id="handCount">٠ كارت</span></div>
+    <div class="hand" id="hand" role="group" aria-label="كروتك"></div>
+  </div>
+
+  <aside class="side" id="side">
+    <div class="shead"><span id="sNameMe">إنت</span><span id="sNameOpp">الكمبيوتر</span></div>
+    <div class="srow"><span class="sk">كروت</span><b class="sv" id="sCards">٠ · ٠</b></div>
+    <div class="srow"><span class="sk">ديناري</span><b class="sv" id="sDiamonds">٠ · ٠</b></div>
+    <div class="srow"><span class="sk">بصرة</span><b class="sv" id="sBasras">٠ · ٠</b></div>
+  </aside>
+
+  <div class="actions">
+    <button class="btn btn-ghost" id="newBtn" type="button">جولة جديدة</button>
+    <button class="btn btn-ghost" id="menuBtn" type="button">الألعاب</button>
+  </div>
+</main>
+
+<div class="gate" id="gate" hidden>
+  <div class="gate-card">
+    <span class="gate-name" id="gateName">التاني</span>
+    <span class="gate-score" id="gateScore"></span>
+    <button class="gate-btn" id="gateBtn" type="button">دوس</button>
+  </div>
+</div>
+
+<div class="ov" id="overlay" hidden>
+  <div class="ov-card">
+    <h2 id="ovTitle"></h2>
+    <p id="ovSub"></p>
+    <div class="ov-stats" id="ovStats"></div>
+    <div class="ov-actions" id="ovActions"></div>
+  </div>
+</div>
+
+<script src="engine.js?v=1"></script>
+<script src="ai.js?v=1"></script>
+<script src="game.js?v=4"></script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+  }
+</script>
+</body>
+</html>
