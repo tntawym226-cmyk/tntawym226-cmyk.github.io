@@ -1190,6 +1190,9 @@
       rows.forEach(function (r) {
         html += '<div class="help-row"><span class="help-ic">' + r[0] + '</span><span class="help-txt">' + r[1] + "</span></div>";
       });
+      /* على الموبايل صندوق الشرح الجانبي مخفي — نحمّل نفس السطور جوه الشرح */
+      var lg = document.getElementById("legend");
+      if (lg && !lg.offsetParent) html += '<div class="help-legend">' + lg.innerHTML + "</div>";
       $("ovTip").innerHTML = html;
       $("ovTip").style.padding = "4px 12px";
       $("ovActions").innerHTML = '<button class="btn-solid" id="ovOk" type="button">' + TXT.close + "</button>";
