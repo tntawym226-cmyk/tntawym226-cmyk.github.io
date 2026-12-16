@@ -529,7 +529,7 @@ def build_feed(articles):
     for a in articles[:30]:
         t_ar = a["title"].get("ar") or a["title"].get("en") or ""
         s_ar = a["summary"].get("ar") or a["summary"].get("en") or ""
-        url = SITE + "/" + page_name(a["id"])
+        url = SITE + clean_url("/" + page_name(a["id"]))
         cat = CATS.get(a.get("category"), {"ar": a.get("category") or "", "en": ""})["ar"]
         items.append("    <item>\n"
                      "      <title>" + e(t_ar) + "</title>\n"
@@ -922,7 +922,7 @@ def main():
                        "@type": "Article",
                        "headline": a["title"].get("ar") or a["title"].get("en"),
                        "alternativeHeadline": a["title"].get("en") or a["title"].get("ar"),
-                       "url": SITE + "/" + page_name(a["id"]),
+                       "url": SITE + clean_url("/" + page_name(a["id"])),
                        "datePublished": a["date"], "inLanguage": ["ar", "en"],
                        "author": {"@type": "Organization", "name": "TANTAWE"},
                        "image": cards["article-" + safe_id(a["id"])]}}
