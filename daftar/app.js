@@ -73,7 +73,7 @@
   }
 
   function save() {
-    var payload = JSON.stringify({ v: 1, entries: S.entries, chat: S.chat, changes: S.changes.slice(0, 200), closedYears: S.closedYears, assets: S.assets, items: S.items });
+    var payload = JSON.stringify({ v: 1, entries: S.entries, chat: S.chat, changes: S.changes, closedYears: S.closedYears, assets: S.assets, items: S.items });
     try {
       var prev = localStorage.getItem(KEY);
       if (prev && readStore(KEY)) {
@@ -422,6 +422,7 @@
     if (!S.awaiting && /(^|\s)(صدر|صدروا|تصدير|اصدر)(\s|$)/.test(nt) ||
         !S.awaiting && /(احفظ نسخه|نزل نسخه|نسخه احتياطيه|باك اب|نسخه من الكتب|خد نسخه)/.test(nt)) { exportBooks(); return; }
     if (!S.awaiting && /(استورد|استيراد|ارفع نسخه|حمل نسخه|افتح نسخه|رجّع نسخه|رجع نسخه)/.test(nt)) { pickImport(); return; }
+    if (!S.awaiting && /(^|\s)قيد(\s|$)/.test(nt) && /(مدين|دائن|داين)/.test(nt)) { parseManualEntry(text); return; }
     if (!S.awaiting && /^(?:ده|دا|دي|دى)?\s*اصل$/.test(nt)) { markAsAsset(); return; }
     if (!S.awaiting && /(اهلاك|إهلاك|الاهلاك)/.test(nt) && /(الشهر|شهر|سنه|السنه)/.test(nt)) {
       var dk = /(الشهر اللي فات|الشهر السابق|شهر فات)/.test(nt)
@@ -639,6 +640,7 @@
     // «فواتير» كلمة تقرير هنا، مع إن «فاتورة» من كلمات القيود
     if (/(^|\s)(اصول|الاصول|اصل ثابت|الاصول الثابته)(\s|$)/.test(t)) return { kind: 'assets', arg: null };
     if (/(^|\s)(المخزون|مخزون|الموجود في المخزن|الجرد)(\s|$)/.test(t)) return { kind: 'stock', arg: null };
+    if (/سجل التدقيق|سجل التغييرات|التدقيق/.test(t)) return { kind: 'audit', arg: null };
     var invQ = t.match(/(?:^|\s)فواتير\s+(.+)/);
     if (invQ) return { kind: 'invoices', arg: cleanArg(invQ[1]) };
     if (/(^|\s)فواتير(\s|$)|الفواتير/.test(t)) return { kind: 'invoices', arg: null };
@@ -770,6 +772,9 @@
     }
     if (kind === 'stock') {
       return itemsCard();
+    }
+    if (kind === 'audit') {
+      return auditCard();
     }
     if (kind === 'invoices') {
       var inv = arg ? D.invoices(E, arg, null) : D.invoices(E, null, null);
@@ -2005,7 +2010,7 @@
   /* ---------- تصدير واستيراد ---------- */
   function exportPayload() {
     return JSON.stringify({ v: 1, app: 'daftar', exportedAt: new Date().toISOString(),
-      entries: S.entries, chat: S.chat, changes: S.changes.slice(0, 200), closedYears: S.closedYears, assets: S.assets, items: S.items }, null, 1);
+      entries: S.entries, chat: S.chat, changes: S.changes, closedYears: S.closedYears, assets: S.assets, items: S.items }, null, 1);
   }
 
   function exportBooks() {
@@ -2358,6 +2363,58 @@
       note: noLife.length ? ('في ' + noLife.length + ' أصل من غير عمر، فمفيش إهلاك ليه. قوللي عمره وأنا أظبطه.') : '' };
   }
 
+
+  /* ---------- قيد يدوي متعدد السطور ---------- */
+  var SIDE_W = { 'مدين': 'dr', 'دائن': 'cr', 'داين': 'cr' };
+
+  function parseManualEntry(text) {
+    var t = D.norm(text || '');
+    var t2 = t.replace(/\s*(و?(?:مدين|دائن|داين))\s+/g, ' | $1 ');
+    var segs = t2.split('|').map(function (x) { return x.trim(); }).filter(Boolean);
+    var parts = [];
+    segs.forEach(function (seg) {
+      var sideM = seg.match(/(مدين|دائن|داين)/);
+      if (!sideM) return;
+      var amtM = seg.match(/(\d[\d,]*(?:\.\d+)?)/);
+      if (!amtM) return;
+      var name = seg
+        .replace(/(مدين|دائن|داين)/g, ' ')
+        .replace(/\d[\d,]*(?:\.\d+)?/g, ' ')
+        .replace(/(^|\s)(قيد|القيد|بـ|ب)(\s|$)/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      var amt = parseFloat(String(amtM[1]).replace(/,/g, ''));
+      if (!name || !(amt > 0)) return;
+      parts.push({ name: name, amount: amt, side: SIDE_W[sideM[1]] });
+    });
+    if (parts.length < 2) {
+      push({ who: 'app', text: 'محتاج سطرين على الأقل: حساب ومبلغ وكلمة مدين أو دائن.',
+        sub: 'مثال: «قيد مدين كاش 1000 ودائن إيرادات أخرى 1000».' });
+      return;
+    }
+    var lines = [], unknown = [];
+    parts.forEach(function (x) {
+      var role = D.guessRole(x.name);
+      if (!role) { unknown.push(x.name); return; }
+      lines.push({ role: role, party: null,
+        debit: x.side === 'dr' ? x.amount : 0,
+        credit: x.side === 'cr' ? x.amount : 0 });
+    });
+    if (unknown.length) {
+      push({ who: 'app', text: 'مش عارف حساب «' + unknown[0] + '».',
+        sub: 'اكتبه باسم من دليل الحسابات، زي «كاش» أو «إيرادات أخرى».' });
+      return;
+    }
+    var dr = D.round2(lines.reduce(function (a, l) { return a + (l.debit || 0); }, 0));
+    var cr = D.round2(lines.reduce(function (a, l) { return a + (l.credit || 0); }, 0));
+    if (Math.abs(dr - cr) > 0.004) {
+      push({ who: 'app', text: 'القيد مش متوازن: مدين ' + D.money(dr) + ' ودائن ' + D.money(cr) + '.',
+        sub: 'الفرق ' + D.money(Math.abs(dr - cr)) + '. عدّل السطور وأنا أسجله.' });
+      return;
+    }
+    present({ kind: 'manual', amount: dr, lines: lines, text: text, date: today(), party: null });
+  }
+
   /* ---------- إقفال السنة ---------- */
   function askClose(year) {
     var c = D.closeYear(S.entries, year);
@@ -2401,8 +2458,8 @@
   /* ---------- سجل التغييرات والحذف ---------- */
   function logChange(action, e) {
     if (!e) return;
-    S.changes.unshift({ ts: Date.now(), action: action, id: e.id, memo: e.memo || '', amount: entryAmount(e) });
-    if (S.changes.length > 200) S.changes.length = 200;
+    S.changes.unshift({ ts: Date.now(), action: action, id: e.id, memo: e.memo || '', amount: entryAmount(e),
+      lines: (e.lines || []).map(function (l) { return { role: l.role, party: l.party || null, debit: l.debit || 0, credit: l.credit || 0 }; }) });
   }
 
   function findEntryIndex(id) {
@@ -2446,6 +2503,19 @@
     save();
     renderLog(); renderSum(); renderNums();
     push({ who: 'app', text: 'رجّع القيد تاني، والأرقام رجعت زي ما كانت.' });
+  }
+
+  function auditCard() {
+    var rows = S.changes.map(function (c) {
+      var d = new Date(c.ts);
+      var p2 = function (x) { return (x < 10 ? '0' : '') + x; };
+      var when = p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+      var act = c.action === 'delete' ? 'حذف' : (c.action === 'edit' ? 'تعديل'
+        : (c.action === 'restore' ? 'ترجيع' : (c.action === 'close' ? 'إقفال' : (c.action === 'reopen' ? 'فتح سنة' : 'تسجيل'))));
+      return [when, act, c.memo || 'قيد', D.money(c.amount)];
+    });
+    return { title: 'سجل التدقيق', period: rows.length + ' حركة', cols: ['الوقت', 'الحركة', 'القيد', 'المبلغ'],
+      rows: rows, note: rows.length ? '' : 'لسه مفيش حركات.' };
   }
 
   function changesCard() {
@@ -2502,5 +2572,5 @@
   }
 
   document.addEventListener('DOMContentLoaded', init);
-  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled, askClose: askClose, reopenYear: reopenYear, askDepreciation: askDepreciation, runDepreciation: runDepreciation, assetsCard: assetsCard, itemsCard: itemsCard, markAsAsset: markAsAsset, trackStock: trackStock, answerAssetLife: answerAssetLife, askInvoice: askInvoice, exportPayload: exportPayload, readImport: readImport, exportBooks: exportBooks, periodOf: periodOf, buildReport: buildReport };
+  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled, askClose: askClose, reopenYear: reopenYear, askDepreciation: askDepreciation, runDepreciation: runDepreciation, assetsCard: assetsCard, itemsCard: itemsCard, markAsAsset: markAsAsset, auditCard: auditCard, parseManualEntry: parseManualEntry, trackStock: trackStock, answerAssetLife: answerAssetLife, askInvoice: askInvoice, exportPayload: exportPayload, readImport: readImport, exportBooks: exportBooks, periodOf: periodOf, buildReport: buildReport };
 })();
