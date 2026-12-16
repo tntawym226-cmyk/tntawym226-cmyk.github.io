@@ -1,6 +1,6 @@
 /* توك توك (TUKTUK) service worker — versioned cache so a new deploy lands.
    Bump CACHE_VERSION (and the ?v= in index.html) when you ship changes. */
-var CACHE_VERSION = "tuktuk-v2";
+var CACHE_VERSION = "tuktuk-v3";
 var ASSETS = [
   "./", "./index.html", "./brand.js", "./data.js", "./sim.js", "./missions.js",
   "./game.js", "./styles.css", "./manifest.webmanifest", "./logo.svg",
