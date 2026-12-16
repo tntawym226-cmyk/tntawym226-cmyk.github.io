@@ -431,7 +431,7 @@ window.FarmUI = (function () {
     $("qNum").textContent = N(Math.min(i + 1, list.length));
     if (all) {
       $("qTitle").textContent = T("questAllDone");
-      $("qGoal").textContent = T("questAllSub");
+      $("qGoal").textContent = N(list.length) + " " + T("missionsN");
       $("qProg").textContent = N(list.length) + " " + T("of") + " " + N(list.length);
       $("qBar").style.width = "100%";
       $("qReward").innerHTML = "";
@@ -452,21 +452,32 @@ window.FarmUI = (function () {
 
   function questRows() {
     var s = state(), list = D.QUESTS || [], en = F.lang() === "en";
-    return list.map(function (m, i) {
-      var done = i < s.q.i, now = i === s.q.i;
-      var pr = m.prog(s);
-      var pct = Math.max(0, Math.min(1, pr[0] / Math.max(1, pr[1])));
-      var right = done
-        ? '<span class="qrow-done">' + A.icon("check") + T("done") + "</span>"
-        : '<span class="qrow-prog">' + N(Math.min(pr[0], pr[1])) + " " + T("of") + " " + N(pr[1]) + "</span>" +
-          '<span class="qrow-bar"><i style="width:' + (pct * 100).toFixed(0) + '%"></i></span>';
-      return '<div class="qrow' + (done ? " is-done" : now ? " is-now" : "") + '">' +
-        '<span class="qrow-n">' + N(i + 1) + "</span>" +
-        '<span class="qrow-t"><b>' + (en ? m.en : m.ar) + "</b><span>" + (en ? m.goalEn : m.goalAr) + "</span></span>" +
-        '<span class="qrow-r">' + right +
-        '<span class="qrow-rw"><span class="coin-dot"></span>' + N(m.coins) + " " + T("egp") + " · " + N(m.xp) + " " + T("xp") + "</span></span>" +
-        "</div>";
-    }).join("");
+    var groups = D.GROUPS || [{ id: list[0] && list[0].group, ar: "", en: "" }];
+    var out = [];
+    groups.forEach(function (g) {
+      var rows = [];
+      list.forEach(function (m, i) {
+        if (m.group !== g.id) return;
+        var done = i < s.q.i, now = i === s.q.i;
+        var pr = m.prog(s);
+        var pct = Math.max(0, Math.min(1, pr[0] / Math.max(1, pr[1])));
+        var right = done
+          ? '<span class="qrow-done">' + A.icon("check") + T("done") + "</span>"
+          : '<span class="qrow-prog">' + N(Math.min(pr[0], pr[1])) + " " + T("of") + " " + N(pr[1]) + "</span>" +
+            '<span class="qrow-bar"><i style="width:' + (pct * 100).toFixed(0) + '%"></i></span>';
+        rows.push('<div class="qrow' + (done ? " is-done" : now ? " is-now" : "") + '">' +
+          '<span class="qrow-n">' + N(i + 1) + "</span>" +
+          '<span class="qrow-t"><b>' + (en ? m.en : m.ar) + "</b><span>" + (en ? m.goalEn : m.goalAr) + "</span></span>" +
+          '<span class="qrow-r">' + right +
+          '<span class="qrow-rw"><span class="coin-dot"></span>' + N(m.coins) + " " + T("egp") + " · " + N(m.xp) + " " + T("xp") + "</span></span>" +
+          "</div>");
+      });
+      if (!rows.length) return;
+      var head = en ? g.en : g.ar;
+      if (head) out.push('<div class="qgroup">' + head + "</div>");
+      out.push(rows.join(""));
+    });
+    return out.join("");
   }
 
   /* ---------------- dots ---------------- */

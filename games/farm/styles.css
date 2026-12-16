@@ -968,3 +968,16 @@ body.is-muted #soundBtn { color: var(--muted); }
   #view-field .hint { grid-area: hint; }
   .fchip { flex: 0 0 auto; padding: 0 18px; min-width: 132px; }
 }
+
+/* the mission list is grouped into chapters */
+.qgroup {
+  font-family: var(--head);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--clay-dark);
+  margin: 12px 4px 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed var(--line-2);
+  letter-spacing: .01em;
+}
+.qgroup:first-child { margin-top: 0; }
