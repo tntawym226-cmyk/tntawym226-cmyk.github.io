@@ -4,7 +4,7 @@
   var D = window.DAFTAR;
   var KEY = 'daftar.v1';
 
-  var S = { entries: [], chat: [], changes: [], closedYears: [], assets: [], items: [], awaiting: null, editing: null, submitSeq: 0 };
+  var S = { entries: [], chat: [], changes: [], closedYears: [], assets: [], items: [], prepaids: [], awaiting: null, editing: null, submitSeq: 0 };
 
   /* ---------- تخزين ---------- */
   var BAK = KEY + '.bak';
@@ -51,6 +51,7 @@
       S.closedYears = Array.isArray(main.closedYears) ? main.closedYears : [];
       S.assets = Array.isArray(main.assets) ? main.assets : [];
       S.items = Array.isArray(main.items) ? main.items : [];
+      S.prepaids = Array.isArray(main.prepaids) ? main.prepaids : [];
       return;
     }
     if (!raw) return;
@@ -63,6 +64,7 @@
       S.closedYears = Array.isArray(bak.closedYears) ? bak.closedYears : [];
       S.assets = Array.isArray(bak.assets) ? bak.assets : [];
       S.items = Array.isArray(bak.items) ? bak.items : [];
+      S.prepaids = Array.isArray(bak.prepaids) ? bak.prepaids : [];
       STORE.loadNote = 'الملف المحفوظ على الجهاز كان بايظ، رجّعت آخر نسخة سليمة.';
       STORE.broken = true;
       save();
@@ -73,7 +75,7 @@
   }
 
   function save() {
-    var payload = JSON.stringify({ v: 1, entries: S.entries, chat: S.chat, changes: S.changes, closedYears: S.closedYears, assets: S.assets, items: S.items });
+    var payload = JSON.stringify({ v: 1, entries: S.entries, chat: S.chat, changes: S.changes, closedYears: S.closedYears, assets: S.assets, items: S.items, prepaids: S.prepaids });
     try {
       var prev = localStorage.getItem(KEY);
       if (prev && readStore(KEY)) {
@@ -240,6 +242,17 @@
           if (o.act === 'restore') { restoreEntry(o.entry, o.index, m); return; }
           if (o.act === 'doimport') { doImport(m); return; }
           if (o.act === 'doclose') { doClose(m); return; }
+          if (o.act === 'doamort') {
+            var ar = runAmortization(m.partial.key);
+            m.options = []; m.sub = 'اتعمل.';
+            if (ar.blocked) { closedYearMsg(monthEnd(ar.key)); return; }
+            var at = ar.made.length
+              ? ('اتطفّي ' + monthLabel(ar.key) + ' لـ ' + ar.made.length + ' مصروف، بإجمالي ' + D.money(ar.made.reduce(function (n, x) { return n + x.amount; }, 0)) + '.')
+              : ('مفيش إطفاء جديد لـ ' + monthLabel(ar.key) + '.');
+            save(); renderLog();
+            push({ who: 'app', text: at });
+            return;
+          }
           if (o.act === 'dodep') {
             var res = runDepreciation(m.partial.key);
             m.options = []; m.sub = 'اتعمل.';
@@ -422,6 +435,13 @@
     if (!S.awaiting && /(^|\s)(صدر|صدروا|تصدير|اصدر)(\s|$)/.test(nt) ||
         !S.awaiting && /(احفظ نسخه|نزل نسخه|نسخه احتياطيه|باك اب|نسخه من الكتب|خد نسخه)/.test(nt)) { exportBooks(); return; }
     if (!S.awaiting && /(استورد|استيراد|ارفع نسخه|حمل نسخه|افتح نسخه|رجّع نسخه|رجع نسخه)/.test(nt)) { pickImport(); return; }
+    if (!S.awaiting && /(مصروف مقدم|مدفوع مقدما|مقدم)\s/.test(nt) && /(شهر|شهور|سنه|سنين)/.test(nt)) { parsePrepaid(text); return; }
+    if (!S.awaiting && /(اطفاء|استهلاك|استنفاد)/.test(nt) && /(الشهر|شهر|مقدم)/.test(nt)) {
+      var ak = /(الشهر اللي فات|الشهر السابق|شهر فات)/.test(nt)
+        ? monthKey(new Date(new Date().getFullYear(), new Date().getMonth(), 0))
+        : monthKey(new Date());
+      askAmortize(ak); return;
+    }
     if (!S.awaiting && /(^|\s)قيد(\s|$)/.test(nt) && /(مدين|دائن|داين)/.test(nt)) { parseManualEntry(text); return; }
     if (!S.awaiting && /^(?:ده|دا|دي|دى)?\s*اصل$/.test(nt)) { markAsAsset(); return; }
     if (!S.awaiting && /(اهلاك|إهلاك|الاهلاك)/.test(nt) && /(الشهر|شهر|سنه|السنه)/.test(nt)) {
@@ -641,6 +661,7 @@
     if (/(^|\s)(اصول|الاصول|اصل ثابت|الاصول الثابته)(\s|$)/.test(t)) return { kind: 'assets', arg: null };
     if (/(^|\s)(المخزون|مخزون|الموجود في المخزن|الجرد)(\s|$)/.test(t)) return { kind: 'stock', arg: null };
     if (/سجل التدقيق|سجل التغييرات|التدقيق/.test(t)) return { kind: 'audit', arg: null };
+    if (/المصروفات المقدمه|المصروفات المقدمة|مصروفات مقدمه|مصروفات مقدمة/.test(t)) return { kind: 'prepaids', arg: null };
     var invQ = t.match(/(?:^|\s)فواتير\s+(.+)/);
     if (invQ) return { kind: 'invoices', arg: cleanArg(invQ[1]) };
     if (/(^|\s)فواتير(\s|$)|الفواتير/.test(t)) return { kind: 'invoices', arg: null };
@@ -776,6 +797,9 @@
     if (kind === 'audit') {
       return auditCard();
     }
+    if (kind === 'prepaids') {
+      return prepaidCard();
+    }
     if (kind === 'invoices') {
       var inv = arg ? D.invoices(E, arg, null) : D.invoices(E, null, null);
       var open = inv.filter(function (x) { return x.due > 0.004; });
@@ -905,6 +929,7 @@
     if (yearClosed(p.date || today())) { closedYearMsg(p.date || today()); return; }
     var e = D.makeEntry(p.lines, p.text || '', p.date || today(), { kind: p.kind, raw: p.text });
     attachInvoice(e, p);
+    if (p.kind === 'prepaid' && p.prepaid) { var pr0 = registerPrepaid(p); if (pr0) note += ' وهطفّيه ' + D.money(prepaidMonthly(pr0)) + ' في الشهر على ' + pr0.months + ' شهر.'; }
     var stockItem = trackStock(p.text || '', p.kind, p.amount || 0);
     S.entries.push(e);
     var payRes = applyInvoicePayment(e, p);
@@ -2010,7 +2035,7 @@
   /* ---------- تصدير واستيراد ---------- */
   function exportPayload() {
     return JSON.stringify({ v: 1, app: 'daftar', exportedAt: new Date().toISOString(),
-      entries: S.entries, chat: S.chat, changes: S.changes, closedYears: S.closedYears, assets: S.assets, items: S.items }, null, 1);
+      entries: S.entries, chat: S.chat, changes: S.changes, closedYears: S.closedYears, assets: S.assets, items: S.items, prepaids: S.prepaids }, null, 1);
   }
 
   function exportBooks() {
@@ -2077,6 +2102,7 @@
     S.closedYears = Array.isArray(d.closedYears) ? d.closedYears : [];
     S.assets = Array.isArray(d.assets) ? d.assets : [];
     S.items = Array.isArray(d.items) ? d.items : [];
+    S.prepaids = Array.isArray(d.prepaids) ? d.prepaids : [];
     S.awaiting = null;
     m.options = [];
     m.sub = 'اتعمل.';
@@ -2199,6 +2225,115 @@
       note: neg.length ? ('في ' + neg.length + ' صنف كميته سالبة، راجع الجرد.') : '' };
   }
 
+
+
+  /* ---------- المصروفات المقدمة وإطفاؤها ---------- */
+  function prepaidsReady() { if (!Array.isArray(S.prepaids)) S.prepaids = []; return S.prepaids; }
+
+  function prepaidMonthly(x) {
+    var months = x.months > 0 ? x.months : 0;
+    if (!months) return 0;
+    return D.round2((x.total || 0) / months);
+  }
+  function prepaidUsed(x) { return D.round2(prepaidMonthly(x) * (x.runs || []).length); }
+  function prepaidLeft(x) { return D.round2(Math.max(0, (x.total || 0) - prepaidUsed(x))); }
+
+  function parsePrepaid(text) {
+    var t = D.norm(text || '');
+    var m = t.match(/(?:مصروف مقدم|مدفوع مقدما|مقدم)\s+([\u0600-\u06FF\s]{2,25}?)\s*(?:بـ|ب)?\s*(\d[\d,]*(?:\.\d+)?)\s*(?:علي|على|لمده|مده)?\s*(\d{1,3})\s*(شهر|شهور|سنه|سنين)/);
+    if (!m) {
+      push({ who: 'app', text: 'قوللي المصروف المقدم كده: «مصروف مقدم تأمين 12000 على 12 شهر».' });
+      return;
+    }
+    var name = m[1].replace(/\s+/g, ' ').trim();
+    var total = parseFloat(String(m[2]).replace(/,/g, ''));
+    var months = parseInt(m[3], 10) * (/(سنه|سنين)/.test(m[4]) ? 12 : 1);
+    if (!(total > 0) || !(months > 0)) {
+      push({ who: 'app', text: 'محتاج المبلغ وعدد الشهور صح.' });
+      return;
+    }
+    var role = D.guessRole(name), acc = null;
+    (D.ACCOUNTS || []).forEach(function (a) { if (a.role === role) acc = a; });
+    if (!acc || acc.type !== 'expense') role = 'exp_other';
+    var method = /بنك|تحويل|فيزا|انستاباي/.test(t) ? 'bank' : 'cash';
+    var lines = [{ role: 'prepaid', party: null, debit: total, credit: 0 },
+                 { role: method, party: null, debit: 0, credit: total }];
+    present({ kind: 'prepaid', amount: total, lines: lines, text: text, date: today(), party: null,
+      prepaid: { name: name, total: total, months: months, expRole: role } });
+  }
+
+  function registerPrepaid(p) {
+    if (!p || !p.prepaid) return null;
+    prepaidsReady();
+    var x = { id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      name: p.prepaid.name, total: D.round2(p.prepaid.total), months: p.prepaid.months,
+      expRole: p.prepaid.expRole || 'exp_other', startMonth: monthKey(today()), runs: [] };
+    S.prepaids.push(x);
+    save();
+    return x;
+  }
+
+  function askAmortize(key) {
+    prepaidsReady();
+    if (!S.prepaids.length) {
+      push({ who: 'app', text: 'لسه مفيش مصروفات مقدمة مسجلة.',
+        sub: 'قول مثلاً: «مصروف مقدم تأمين 12000 على 12 شهر» وأنا أطفيه كل شهر.' });
+      return;
+    }
+    var pending = S.prepaids.filter(function (x) {
+      return (x.runs || []).indexOf(key) < 0 && prepaidLeft(x) > 0;
+    });
+    if (!pending.length) {
+      push({ who: 'app', text: 'مفيش إطفاء مستحق لـ ' + monthLabel(key) + '.' });
+      return;
+    }
+    var total = pending.reduce(function (n, x) { return D.round2(n + Math.min(prepaidMonthly(x), prepaidLeft(x))); }, 0);
+    push({ who: 'app', type: 'q', qkind: 'amort', partial: { key: key },
+      text: 'هطفّي ' + monthLabel(key) + ' لـ ' + pending.length + ' مصروف مقدم، بإجمالي ' + D.money(total) + '. أعمل كده؟',
+      options: [{ label: 'أيوه اطفيه', act: 'doamort' }, { label: 'لأ، سيبه', act: 'keep' }] });
+  }
+
+  function runAmortization(key) {
+    prepaidsReady();
+    var made = [];
+    var date = monthEnd(key);
+    if (yearClosed(date)) return { blocked: true, key: key };
+    S.prepaids.forEach(function (x) {
+      if ((x.runs || []).indexOf(key) >= 0) return;
+      if (x.startMonth && key < x.startMonth) return;
+      var amt = prepaidMonthly(x);
+      var left = prepaidLeft(x);
+      if (amt > left) amt = left;
+      if (!(amt > 0)) return;
+      var e = D.makeEntry([{ role: x.expRole || 'exp_other', debit: amt }, { role: 'prepaid', credit: amt }],
+        'إطفاء ' + x.name + ' · ' + monthLabel(key), date, { kind: 'prepaidExpense' });
+      e.amort = { prepaidId: x.id, month: key };
+      S.entries.push(e);
+      logChange('add', e);
+      x.runs = (x.runs || []).concat([key]);
+      made.push({ name: x.name, amount: amt });
+    });
+    if (made.length) { save(); renderLog(); renderSum(); renderNums(); }
+    return { made: made, key: key };
+  }
+
+  function prepaidCard() {
+    prepaidsReady();
+    if (!S.prepaids.length) {
+      return { title: 'المصروفات المقدمة', period: 'لحد النهارده',
+        cols: ['المصروف', 'الإجمالي', 'اتطفّي', 'الباقي', 'شهور باقية'], rows: [],
+        note: 'لسه مفيش مصروفات مقدمة.' };
+    }
+    var rows = S.prepaids.map(function (x) {
+      var used = prepaidUsed(x);
+      var monthsLeft = Math.max(0, (x.months || 0) - (x.runs || []).length);
+      return [x.name, D.money(x.total), D.money(used), D.money(prepaidLeft(x)), String(monthsLeft)];
+    });
+    var left = S.prepaids.reduce(function (n, x) { return D.round2(n + prepaidLeft(x)); }, 0);
+    return { title: 'المصروفات المقدمة', period: 'لحد النهارده',
+      cols: ['المصروف', 'الإجمالي', 'اتطفّي', 'الباقي', 'شهور باقية'], rows: rows,
+      totals: ['الباقي غير مطفأ', D.money(left)] };
+  }
 
   /* ---------- تصحيح سريع: «ده أصل» ---------- */
   function lastPurchaseEntry() {
@@ -2572,5 +2707,5 @@
   }
 
   document.addEventListener('DOMContentLoaded', init);
-  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled, askClose: askClose, reopenYear: reopenYear, askDepreciation: askDepreciation, runDepreciation: runDepreciation, assetsCard: assetsCard, itemsCard: itemsCard, markAsAsset: markAsAsset, auditCard: auditCard, parseManualEntry: parseManualEntry, trackStock: trackStock, answerAssetLife: answerAssetLife, askInvoice: askInvoice, exportPayload: exportPayload, readImport: readImport, exportBooks: exportBooks, periodOf: periodOf, buildReport: buildReport };
+  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled, askClose: askClose, reopenYear: reopenYear, askDepreciation: askDepreciation, runDepreciation: runDepreciation, assetsCard: assetsCard, itemsCard: itemsCard, markAsAsset: markAsAsset, auditCard: auditCard, parsePrepaid: parsePrepaid, runAmortization: runAmortization, prepaidCard: prepaidCard, parseManualEntry: parseManualEntry, trackStock: trackStock, answerAssetLife: answerAssetLife, askInvoice: askInvoice, exportPayload: exportPayload, readImport: readImport, exportBooks: exportBooks, periodOf: periodOf, buildReport: buildReport };
 })();
