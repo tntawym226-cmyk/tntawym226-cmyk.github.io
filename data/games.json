@@ -3,6 +3,78 @@
   "note": "Add a game by adding an object to this list. image / phone / screens are optional relative paths under images/.",
   "games": [
     {
+      "id": "tuktuk",
+      "url": "https://tantawe.pages.dev/games/tuktuk/",
+      "kind": {
+        "ar": "لعبة تخطيط",
+        "en": "Planning game"
+      },
+      "status": {
+        "ar": "شغالة دلوقتي",
+        "en": "Live now"
+      },
+      "title": {
+        "ar": "توك توك",
+        "en": "TUKTUK"
+      },
+      "subtitle": {
+        "ar": "خطّط مشوارك",
+        "en": "Plan the trip"
+      },
+      "nav": {
+        "ar": "توك توك",
+        "en": "Tuktuk"
+      },
+      "image": "images/tuktuk-cover.jpg",
+      "summary": {
+        "ar": "إنت سواق توك توك في حي شعبي. كل مشوار فيه ٣–٥ طلبات على خريطة الحي، وتانك بنزين وساعة. إنت اللي بتختار الترتيب — القريب الأول ولا الغالي الأول ولا اللي في نفس الاتجاه — والشارع اللي بيزحم بعد شوية والكمين بيفرقوا في الحساب. الترتيب هو اللعبة: نفس الطلبات بترتيب تاني بتجيب فلوس أقل. ٤٠ مشوار في خمس أبواب.",
+        "en": "You drive a tuk-tuk in a Cairo neighbourhood. Every trip has 3 to 5 orders on the map, a tank of fuel and a clock. You pick the order: the near one, the rich one, or the one on the way, with a street that jams later and an alley with a checkpoint. The order is the game: the same orders in another order pay less. 40 trips in five chapters."
+      },
+      "screens": [
+        {
+          "src": "images/tuktuk-cover.jpg",
+          "caption": {
+            "ar": "خطة المشوار",
+            "en": "The plan"
+          }
+        }
+      ],
+      "highlights": {
+        "ar": [
+          "٤٠ مشوار في خمس أبواب، كل مشوار خريطة حي بطلبات وبنزين وساعة",
+          "الترتيب هو القرار: ٣–٥ طلبات، والفرق بين أحسن ترتيب وأوحشه بيوصل نص الفلوس",
+          "الخريطة هي اللعبة: الزحمة والكمين على الخريطة قبل ما تختار، مش أرقام في جدول",
+          "توقّع قبل ما تمشي: الفلوس والساعة والبنزين الفاضل وعدد اللي في وقته بيتحدّثوا مع كل تغيير في الترتيب",
+          "قواعد حقيقية: البنزين على البلوك، الكمين ٣ دقايق و٢٥ جنيه، والتأخير بينقص الأجرة ١٢٪ في الدقيقة",
+          "أهداف متحققة بالقياس: كل مشوار اتلعبت بالمخطط على نفس المحرك قبل ما يتنشر"
+        ],
+        "en": [
+          "40 trips in five chapters, each a neighbourhood map with orders, fuel and a clock",
+          "The order is the decision: 3 to 5 orders, and the gap between the best and the worst order reaches half the money",
+          "The map is the game: the jam and the checkpoint are on the map before you choose, not numbers in a table",
+          "A forecast before you drive: cash, clock, fuel left and how many arrive on time update with every reorder",
+          "Real rules: fuel per block, a checkpoint costs 3 minutes and 25 pounds, and lateness cuts the fare 12% a minute",
+          "Measured targets: every trip was played by the planner on the same engine before it shipped"
+        ]
+      },
+      "tags": {
+        "ar": [
+          "توك توك",
+          "تخطيط",
+          "مسارات"
+        ],
+        "en": [
+          "Tuk-tuk",
+          "Planning",
+          "Routes"
+        ]
+      },
+      "platforms": [
+        "Web browser"
+      ],
+      "alternate": "TUKTUK"
+    },
+    {
       "id": "factory",
       "url": "https://tantawe.pages.dev/games/factory/",
       "kind": {

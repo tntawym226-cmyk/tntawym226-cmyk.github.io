@@ -6,7 +6,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var LANG = 'ar', SOUND = true, STORE = 'tuktuk.v1';
-  var stars = {}, st = null, plan = [], busy = false;
+  var stars = {}, runs = {}, st = null, plan = [], busy = false;
 
   /* ---------- words ---------- */
   var S = {
@@ -62,10 +62,14 @@
 
   /* ---------- storage ---------- */
   function load() {
-    try { stars = JSON.parse(localStorage.getItem(STORE) || '{}').stars || {}; } catch (e) { stars = {}; }
+    try {
+      var d = JSON.parse(localStorage.getItem(STORE) || '{}');
+      stars = d.stars || {};
+      runs = d.runs || {};
+    } catch (e) { stars = {}; runs = {}; }
   }
   function save() {
-    try { localStorage.setItem(STORE, JSON.stringify({ stars: stars })); } catch (e) {}
+    try { localStorage.setItem(STORE, JSON.stringify({ stars: stars, runs: runs })); } catch (e) {}
   }
 
   /* ---------- the map ---------- */
@@ -204,6 +208,7 @@
     $('hudFuelSub').textContent = T('of') + ' ' + fmt(one(st.rules.tank)) + ' ' + T('litre');
     $('hudOrders').textContent = fmt(st.done);
     $('hudOrdersSub').textContent = T('of') + ' ' + fmt(st.orders.length) + ' · ' + T('fcOnTime') + ' ' + fmt(st.ontime);
+    drawHistory();
     var canFuel = SIM.canRefuel(st);
     $('fuelBtn').disabled = !canFuel;
     $('fuelBtn').textContent = canFuel ? T('refuel') + ' · ' + fmt(Math.round((st.rules.tank - st.fuel) * st.rules.fuelPrice)) : T('refuel');
@@ -229,6 +234,30 @@
       remaining = remaining.filter(function (x) { return x !== best; });
     }
     return out;
+  }
+
+  /* last trip against the best this trip ever paid — the reason to go again */
+  function drawHistory() {
+    var box = $('history');
+    if (!box) return;
+    var r = st && runs[st.mission.id];
+    if (!r || !r.last) { box.hidden = true; box.innerHTML = ''; return; }
+    var rows = [];
+    rows.push('<div class="hist-row"><span class="hist-k">' + (LANG === 'ar' ? 'آخر مشوار' : 'Last trip') + '</span>' +
+      '<span class="hist-v last">' + fmt(r.last.cash) + '</span>' +
+      '<span class="hist-note">' + T('fcOnTime') + ' ' + fmt(r.last.ontime) + ' ' + T('of') + ' ' + fmt(st.orders.length) +
+      ' · ' + fmt(one(r.last.clock)) + ' ' + T('mins') + '</span></div>');
+    rows.push('<div class="hist-row"><span class="hist-k">' + (LANG === 'ar' ? 'أحسن مشوار' : 'Best trip') + '</span>' +
+      '<span class="hist-v best">' + fmt(r.best.cash) + '</span>' +
+      '<span class="hist-note">' + T('fcOnTime') + ' ' + fmt(r.best.ontime) + ' ' + T('of') + ' ' + fmt(st.orders.length) +
+      ' · ' + fmt(one(r.best.clock)) + ' ' + T('mins') + '</span></div>');
+    if (r.best.cash > r.last.cash) {
+      rows.push('<div class="hist-row"><span class="hist-k">' + (LANG === 'ar' ? 'فرق' : 'Gap') + '</span>' +
+        '<span class="hist-v">' + fmt(r.best.cash - r.last.cash) + '</span>' +
+        '<span class="hist-note">' + (LANG === 'ar' ? 'جرّب ترتيب تاني' : 'try another order') + '</span></div>');
+    }
+    box.innerHTML = rows.join('');
+    box.hidden = false;
   }
 
   function render() { drawHud(); drawMap(); drawPlan(); }
@@ -284,7 +313,15 @@
     var win = st.over === 'win', m = st.mission;
     var s = 0;
     if (win) { s = st.cash >= m.par ? 3 : st.cash >= m.par * 0.85 ? 2 : 1; }
-    if (win && (!stars[m.id] || stars[m.id] < s)) { stars[m.id] = s; save(); }
+    if (win && (!stars[m.id] || stars[m.id] < s)) { stars[m.id] = s; }
+    /* what this trip paid, and the best it ever paid: the reason to run it again */
+    var r = runs[m.id] || {};
+    r.last = { cash: st.cash, ontime: st.ontime, clock: Math.round(st.clock * 10) / 10 };
+    if (!r.best || st.cash > r.best.cash || (st.cash === r.best.cash && st.ontime > r.best.ontime)) {
+      r.best = { cash: st.cash, ontime: st.ontime, clock: Math.round(st.clock * 10) / 10 };
+    }
+    runs[m.id] = r;
+    save();
     beep(win ? 660 : 200, win ? 220 : 320, win ? 'sine' : 'sawtooth', 0.05);
     $('ovTitle').textContent = win ? T('win') : T('lose');
     $('ovSub').textContent = win
@@ -458,6 +495,8 @@
           (function pump() {
             if (st.over || tries++ > 12) {
               document.title = 'WALK ' + log.join(' ') + ' | ' + JSON.stringify(SIM.summary(st));
+              /* leave the screen on a fresh run of the same trip, so the last/best panel shows */
+              setTimeout(function () { $('ov').hidden = true; startMission(st.mission); }, 200);
               return;
             }
             drive();

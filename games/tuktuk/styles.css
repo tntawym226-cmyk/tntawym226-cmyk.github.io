@@ -169,6 +169,16 @@ a { color: inherit; text-decoration: none; }
 .fc-v { font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .fc-v.pos { color: var(--good); } .fc-v.neg { color: var(--bad); } .fc-v.warn { color: var(--hot); }
 
+.history { display: none; }
+.hist-row { display: flex; align-items: baseline; gap: 8px; font-size: 10.5px; color: var(--ink-2);
+  padding: 4px 2px; border-top: 1px solid var(--line); }
+.hist-row:first-child { border-top: 0; }
+.hist-k { color: var(--muted); min-width: 68px; }
+.hist-v { font-weight: 800; font-variant-numeric: tabular-nums; }
+.hist-v.best { color: var(--gold-2); }
+.hist-v.last { color: var(--ink-2); }
+.hist-note { font-size: 9.5px; color: var(--muted); margin-inline-start: auto; }
+
 .toolbar { flex: 0 0 auto; display: flex; gap: 6px; }
 .tool { flex: 1 1 0; border: 1px solid var(--line); background: var(--panel); color: var(--ink-2);
   border-radius: 12px; padding: 9px 4px; font-size: 11px; font-weight: 700; cursor: pointer;
@@ -212,15 +222,18 @@ a { color: inherit; text-decoration: none; }
     max-width: 1180px; height: calc(100dvh - var(--bar-h)); padding: 12px 18px 16px; gap: 10px 14px;
     display: grid;
     grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
-    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto auto auto;
     align-content: stretch;
   }
   .screen--game .hud { grid-column: 1 / -1; grid-row: 1; }
-  .screen--game .map-wrap { grid-column: 1; grid-row: 2 / 5; min-height: 420px; }
-  .screen--game .plan { grid-column: 2; grid-row: 2; align-self: start; }
-  .screen--game .plan-rows { max-height: 34vh; }
+  .screen--game .map-wrap { grid-column: 1; grid-row: 2 / 6; min-height: 420px; }
+  .screen--game .plan { grid-column: 2; grid-row: 2; align-self: stretch; display: flex; flex-direction: column; }
+  .screen--game .plan-rows { max-height: none; flex: 1 1 auto; }
   .screen--game .forecast { grid-column: 2; grid-row: 3; align-self: start; }
-  .screen--game .toolbar { grid-column: 2; grid-row: 4; align-self: end; }
+  .screen--game .history { display: block; grid-column: 2; grid-row: 4; align-self: start;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 5px 9px; }
+  .screen--game .history[hidden] { display: none; }
+  .screen--game .toolbar { grid-column: 2; grid-row: 5; align-self: end; }
   .hud-v { font-size: 17px; }
   .levels { grid-template-columns: repeat(8, 1fr); }
   .map-title { font-size: 38px; }
