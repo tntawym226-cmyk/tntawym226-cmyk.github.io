@@ -55,6 +55,9 @@
       return { ang: b.ang || 0, alive: true, r: 27 };
     });
     this.magnets = (lv.magnets || []).map(function (m) { return { on: !!m.on }; });
+    this.movers = (lv.movers || []).map(function (m) {
+      return { a: [m.a[0], m.a[1]], b: [m.b[0], m.b[1]], dx: m.dx || 0, dy: m.dy || 0, period: m.period || 2.4, phase: m.phase || 0 };
+    });
     this.portalCool = 0;
     this.fx = [];             // أحداث للصوت والجزيئات: {k:'cut'|'pop'|'magnet'|'bounce'|'portal'|'win'|'fail'}
     this.dropped = 0;
@@ -214,7 +217,8 @@
     }
 
     /* 3) الحيطة والأرضيات (مرتين عشان الزوايا) */
-    var walls = lv.walls || [];
+    var walls = (lv.walls || []).slice();
+
     for (var it = 0; it < 2; it++) {
       for (i = 0; i < walls.length; i++) {
         var s = walls[i];
@@ -233,6 +237,27 @@
             if (vn < -260) this.emit("bounce", b.x, b.y);
           }
         }
+      }
+    }
+
+    /* 3أ) المنصات المتحركة: بتمنع، وبتحمل اللي واقف عليها */
+    this.onMover = -1;
+    for (i = 0; i < this.movers.length; i++) {
+      var mv = this.movers[i];
+      var ph = (this.t / mv.period) * Math.PI * 2 + mv.phase;
+      var kk = Math.sin(ph), om = Math.cos(ph) * Math.PI * 2 / mv.period;
+      var ox = mv.dx * kk, oy = mv.dy * kk;
+      var mvx = mv.dx * om, mvy = mv.dy * om;
+      var qm = closest(b.x, b.y, mv.a[0] + ox, mv.a[1] + oy, mv.b[0] + ox, mv.b[1] + oy);
+      var emx = b.x - qm.x, emy = b.y - qm.y;
+      var emd = Math.hypot(emx, emy);
+      if (emd < b.r) {
+        var nmx = emd > 0.0001 ? emx / emd : 0, nmy = emd > 0.0001 ? emy / emd : -1;
+        b.x = qm.x + nmx * b.r;
+        b.y = qm.y + nmy * b.r;
+        var vnm = b.vx * nmx + b.vy * nmy;
+        if (vnm < 0) { b.vx -= nmx * vnm; b.vy -= nmy * vnm; }
+        if (nmy < -0.5) { b.x += mvx * DT; b.y += mvy * DT; this.onMover = i; }
       }
     }
 

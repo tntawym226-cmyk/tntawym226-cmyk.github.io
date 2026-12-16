@@ -228,6 +228,7 @@
       drawPortals(ts);
       drawGravZones();
       drawWalls();
+      drawMovers(ts);
       drawPads();
       drawSpikes();
       drawBasket(ts);
@@ -378,6 +379,40 @@
       ctx.fillStyle = "rgba(99,216,198,.95)";
       ctx.fill();
       ctx.restore();
+    }
+  }
+
+  /* منصات بتتحرك: نفس شكل الحيطة بس بلون مختلف وسهم على الجناب */
+  function drawMovers(ts) {
+    var lv = level();
+    if (!lv.movers || !world || !world.movers) return;
+    ctx.lineCap = "round";
+    for (var i = 0; i < world.movers.length; i++) {
+      var mv = world.movers[i];
+      var ph = (world.t / mv.period) * Math.PI * 2 + mv.phase;
+      var ox = mv.dx * Math.sin(ph), oy = mv.dy * Math.sin(ph);
+      var x1 = mv.a[0] + ox, y1 = mv.a[1] + oy, x2 = mv.b[0] + ox, y2 = mv.b[1] + oy;
+      ctx.strokeStyle = "rgba(209,140,255,.18)";
+      ctx.lineWidth = 26;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.strokeStyle = "#3A2B57";
+      ctx.lineWidth = 16;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.strokeStyle = "#D18CFF";
+      ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      /* سهمين على الجناب بيوضحوا إنها بتتحرك */
+      var mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      var dirx = mv.dx >= 0 ? 1 : -1;
+      ctx.strokeStyle = "rgba(209,140,255,.8)";
+      ctx.lineWidth = 5;
+      var len = (mv.dx || mv.dy) * 0.9;
+      ctx.beginPath();
+      ctx.moveTo(mx - dirx * (len + 26), my);
+      ctx.lineTo(mx - dirx * 26, my);
+      ctx.moveTo(mx + dirx * 26, my);
+      ctx.lineTo(mx + dirx * (len + 26), my);
+      ctx.stroke();
     }
   }
 
