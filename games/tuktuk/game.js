@@ -73,7 +73,7 @@
   }
 
   /* ---------- the map ---------- */
-  var STEP = 100, PAD = 62;
+  var STEP = 100, PAD = 76;
   function mapBox(m) { return { w: (m.cols - 1) * STEP + PAD * 2, h: (m.rows - 1) * STEP + PAD * 2 }; }
   function nodeXY(m, id) {
     var n = m.nodes[id];
