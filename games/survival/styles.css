@@ -379,6 +379,12 @@ body.is-muted #soundBtn { color: var(--muted); }
 .dock-k { display: none; }
 @media (min-width: 1000px) {
   .app { max-width: 1148px; margin-inline: auto; padding-inline: 22px; }
+  /* كارت البداية كان ٣٦٠ بكسل في نص شاشة ١٤٤٠ — بيكبر مع الشاشة الكبيرة */
+  .ov-card { max-width: 520px; padding: 26px 26px 22px; border-radius: 26px; }
+  .ov-mark svg { width: 86px; height: 86px; }
+  .ov-title { font-size: 46px; }
+  .ov-sub { font-size: 14px; line-height: 1.8; }
+  .ov-line { font-size: 13.5px; }
   .screen {
     display: grid;
     grid-template-columns: 380px minmax(0, 1fr);
