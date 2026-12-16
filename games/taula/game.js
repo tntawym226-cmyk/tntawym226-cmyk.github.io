@@ -21,6 +21,7 @@ window.TAULA = (function () {
     return {
       v: 1,
       muted: false,
+      mode: "ai",
       dom: { won: 0, lost: 0, best: 0, saved: null },
       bg: { won: 0, lost: 0, gammons: 0, saved: null }
     };
@@ -34,6 +35,7 @@ window.TAULA = (function () {
       var base = blank();
       if (!o || typeof o !== "object") return base;
       base.muted = !!o.muted;
+      base.mode = o.mode === "friend" ? "friend" : "ai";
       if (o.dom && typeof o.dom === "object") {
         base.dom.won = +o.dom.won || 0;
         base.dom.lost = +o.dom.lost || 0;
@@ -199,7 +201,17 @@ window.TAULA = (function () {
     return s;
   }
 
+  function mode() { return state.mode === "friend" ? "friend" : "ai"; }
+
   function renderMenu() {
+    var a = $("modeAi"), f = $("modeFriend");
+    if (a && f) {
+      var fr = mode() === "friend";
+      a.classList.toggle("is-on", !fr);
+      f.classList.toggle("is-on", fr);
+      a.setAttribute("aria-pressed", fr ? "false" : "true");
+      f.setAttribute("aria-pressed", fr ? "true" : "false");
+    }
     $("recDom").textContent = recText(state.dom, false);
     $("recBg").textContent = recText(state.bg, true);
     var r1 = $("resDom"), r2 = $("resBg");
@@ -218,7 +230,7 @@ window.TAULA = (function () {
   var HELP = {
     menu: {
       title: "طاولة",
-      sub: "لعبتين على نفس الصفحة، والكمبيوتر هو الخصم في الاتنين. اختار اللي تحبه، وكل لعبة بتحفظ حالتها لوحدها: تقفل الصفحة وترجع تكمل من نفس المكان.",
+      sub: "لعبتين على نفس الصفحة، ضد الكمبيوتر أو مع صديق على نفس الموبايل. اختار اللي تحبه، وكل لعبة بتحفظ حالتها لوحدها: تقفل الصفحة وترجع تكمل من نفس المكان.",
       html:
         '<ul class="ov-list">' +
         "<li><b>دومينو</b> — قواعد مصرية: ٢٨ حجر، ٧ في إيدك، أعلى دوبل يبدأ، والماتش لـ ١٠١.</li>" +
@@ -228,7 +240,7 @@ window.TAULA = (function () {
     },
     dom: {
       title: "قواعد الدومينو",
-      sub: "زي اللي بتتلعب في القهوة، بس بالكمبيوتر.",
+      sub: "زي اللي بتتلعب في القهوة.",
       html:
         '<ul class="ov-list">' +
         "<li>٢٨ حجر (دوبل ستة). كل واحد بياخد ٧ أحجار، ومفيش سحب من النص.</li>" +
@@ -288,6 +300,15 @@ window.TAULA = (function () {
       toast(state.muted ? "الصوت مقفول" : "الصوت شغال");
     });
 
+    $("modeAi").addEventListener("click", function () {
+      if (mode() === "ai") return;
+      state.mode = "ai"; persist(); sfx("tap"); renderMenu();
+    });
+    $("modeFriend").addEventListener("click", function () {
+      if (mode() === "friend") return;
+      state.mode = "friend"; persist(); sfx("tap"); renderMenu();
+    });
+
     $("helpBtn").addEventListener("click", help);
     $("cardDom").addEventListener("click", function () { sfx("tap"); openGame("dom"); });
     $("cardBg").addEventListener("click", function () { sfx("tap"); openGame("bg"); });
@@ -307,7 +328,7 @@ window.TAULA = (function () {
   else boot();
 
   return {
-    num: num, sfx: sfx, toast: toast, overlay: overlay, closeOverlay: closeOverlay,
+    num: num, sfx: sfx, mode: mode, toast: toast, overlay: overlay, closeOverlay: closeOverlay,
     overlayOpen: overlayOpen, show: show, goMenu: goMenu, renderMenu: renderMenu,
     register: register, persist: persist,
     get state() { return state; },

@@ -32,7 +32,7 @@
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="../../fonts.css">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
 <div class="app" id="app">
@@ -67,7 +67,12 @@
       <span class="menu-logo" id="menuLogo" aria-hidden="true"></span>
       <h1 class="menu-title">طاولة</h1>
       <p class="menu-sub">دومينو · زهر</p>
-      <p class="menu-intro">لعبتين على طاولة واحدة، والكمبيوتر قدامك في الاتنين. كل لعبة ليها سجلها ولعبتها المحفوظة لوحدها، تسيب وتكمّل وقت ما تحب.</p>
+      <p class="menu-intro">لعبتين على طاولة واحدة: ضد الكمبيوتر أو مع صديق على نفس الموبايل. كل لعبة ليها سجلها ولعبتها المحفوظة لوحدها، تسيب وتكمّل وقت ما تحب.</p>
+    </div>
+
+    <div class="modes" id="modes" role="group" aria-label="طريقة اللعب">
+      <button class="mode-btn is-on" id="modeAi" type="button">ضد الكمبيوتر</button>
+      <button class="mode-btn" id="modeFriend" type="button">مع صديق</button>
     </div>
 
     <div class="menu-cards">
@@ -117,9 +122,9 @@
   <!-- ============ domino ============ -->
   <main class="screen screen--dom" id="domScreen" hidden>
     <div class="dom-top">
-      <div class="dchip dchip--me"><span class="dchip-k">إنت</span><b class="dchip-v" id="dScoreMe">٠</b></div>
+      <div class="dchip dchip--me"><span class="dchip-k" id="dScoreMeK">إنت</span><b class="dchip-v" id="dScoreMe">٠</b></div>
       <div class="dchip dchip--round"><span class="dchip-k">جولة</span><b class="dchip-v" id="dRound">١</b><span class="dchip-k">لـ ١٠١</span></div>
-      <div class="dchip dchip--ai"><b class="dchip-v" id="dScoreAi">٠</b><span class="dchip-k">الكمبيوتر</span></div>
+      <div class="dchip dchip--ai"><b class="dchip-v" id="dScoreAi">٠</b><span class="dchip-k" id="dScoreAiK">الكمبيوتر</span></div>
     </div>
 
     <div class="dom-table">
@@ -152,14 +157,22 @@
       <button class="btn btn-ghost" id="dNew" type="button">جولة جديدة</button>
       <button class="btn btn-ghost" id="dMenu" type="button">الطاولة</button>
     </div>
+
+    <div class="gate" id="dGate" hidden>
+      <div class="gate-card">
+        <span class="gate-name" id="dGateName">لاعب ٢</span>
+        <span class="gate-score" id="dGateScore"></span>
+        <button class="gate-btn" id="dGateBtn" type="button">دوس</button>
+      </div>
+    </div>
   </main>
 
   <!-- ============ backgammon ============ -->
   <main class="screen screen--bg" id="bgScreen" hidden>
     <div class="bg-top">
-      <div class="bchip bchip--ai"><span class="bchip-k">الكمبيوتر</span><b class="bchip-v" id="bScoreAi">٠</b><span class="bchip-pip" id="bPipAi">١٦٧</span></div>
+      <div class="bchip bchip--ai"><span class="bchip-k" id="bScoreAiK">الكمبيوتر</span><b class="bchip-v" id="bScoreAi">٠</b><span class="bchip-pip" id="bPipAi">١٦٧</span></div>
       <div class="bchip bchip--mid"><span class="bchip-k" id="bMatchK">الماتش ٥ نقط</span></div>
-      <div class="bchip bchip--me"><b class="bchip-v" id="bScoreMe">٠</b><span class="bchip-k">إنت</span><span class="bchip-pip" id="bPipMe">١٦٧</span></div>
+      <div class="bchip bchip--me"><b class="bchip-v" id="bScoreMe">٠</b><span class="bchip-k" id="bScoreMeK">إنت</span><span class="bchip-pip" id="bPipMe">١٦٧</span></div>
     </div>
 
     <div class="bg-board" id="bBoard" role="group" aria-label="طاولة الزهر">
@@ -198,9 +211,9 @@
 </div>
 
 <script src="brand.js?v=6"></script>
-<script src="game.js?v=7"></script>
-<script src="domino.js?v=7"></script>
-<script src="backgammon.js?v=9"></script>
+<script src="game.js?v=8"></script>
+<script src="domino.js?v=8"></script>
+<script src="backgammon.js?v=10"></script>
 <script>if("serviceWorker" in navigator && location.protocol==="https:"){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});}</script>
 <script src="/account-config.js?v=c783a273"></script>
 <script src="/account.js?v=885d9eef" defer></script>

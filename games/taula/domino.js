@@ -14,6 +14,37 @@
   var timers = [];
 
   function $(id) { return document.getElementById(id); }
+
+  var gateOn = false;
+
+  function friend() { return !!(S && S.mode === "friend"); }
+  function handOf(who) { return who === "me" ? S.hand : S.ai; }
+  function nameOf(who) {
+    if (friend()) return who === "me" ? "لاعب ١" : "لاعب ٢";
+    return who === "me" ? "إنت" : "الكمبيوتر";
+  }
+
+  function showGate() {
+    var g = $("dGate");
+    if (!g || !S) return;
+    gateOn = true;
+    var n = $("dGateName");
+    if (n) n.textContent = nameOf(S.turn);
+    var sc = $("dGateScore");
+    if (sc) sc.textContent = nameOf("me") + " " + num(S.scoreMe) + " · " + nameOf("ai") + " " + num(S.scoreAi);
+    g.hidden = false;
+    render();
+    requestAnimationFrame(function () { g.classList.add("is-in"); });
+  }
+
+  function hideGate() {
+    var g = $("dGate");
+    if (!g) return;
+    gateOn = false;
+    g.classList.remove("is-in");
+    setTimeout(function () { if (!gateOn) g.hidden = true; }, 170);
+    render();
+  }
   function later(fn, ms) { var t = setTimeout(fn, ms); timers.push(t); return t; }
   function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 
@@ -102,6 +133,7 @@
       turn: "me", phase: "start", scoreMe: carry ? carry.scoreMe : 0,
       scoreAi: carry ? carry.scoreAi : 0, round: carry ? carry.round : 1,
       starter: "me", mustOpen: null, passStreak: 0, passBy: null,
+      mode: (T.mode ? T.mode() : "ai"),
       knownMissing: [], lastPlaced: null, msg: ""
     };
     S = st;
@@ -118,9 +150,11 @@
     st.turn = st.starter;
     save();
     render();
-    if (st.turn === "ai") later(aiTurn, 700);
-    else if (st.starter === "me") {
-      setMsg("إنت اللي بتبدأ. حط " + nameTile(st.mustOpen) + " في النص.");
+    if (st.turn === "ai") {
+      if (st.mode === "friend") showGate();
+      else later(aiTurn, 700);
+    } else if (st.starter === "me") {
+      setMsg((friend() ? nameOf("me") + " يبدأ" : "إنت اللي بتبدأ") + ". حط " + nameTile(st.mustOpen) + " في النص.");
     }
   }
 
@@ -140,15 +174,15 @@
       turn: S.turn, phase: S.phase, scoreMe: S.scoreMe, scoreAi: S.scoreAi,
       round: S.round, starter: S.starter, mustOpen: S.mustOpen,
       passStreak: S.passStreak, passBy: S.passBy, knownMissing: S.knownMissing,
-      lastPlaced: S.lastPlaced, msg: S.msg
+      lastPlaced: S.lastPlaced, msg: S.msg, mode: S.mode
     };
   }
 
   /* ---------------- player moves ---------------- */
   function humanPlay(i, end) {
     if (!S || S.phase !== "play" && S.phase !== "start") return;
-    if (S.turn !== "me") return;
-    var tile = S.hand[i];
+    if (S.turn !== "me" && !friend()) return;
+    var tile = handOf(S.turn)[i];
     if (!tile) return;
     var ends = endsOf(tile);
     if (!ends.length) { T.sfx("bad"); T.toast("الحجر ده مش راكب على الأطراف"); return; }
@@ -168,24 +202,31 @@
 
   function commit(i, end) {
     pending = null;
-    var tile = removeAt(S.hand, i);
+    var who = S.turn;
+    var tile = removeAt(handOf(who), i);
     layTile(tile, end);
     S.lastPlaced = (end === "L") ? 0 : S.chain.length - 1;
     S.passStreak = 0; S.passBy = null;
     S.phase = "play";
     T.sfx("place");
-    if (!S.hand.length) { endRound("me"); return; }
-    S.turn = "ai";
+    if (!handOf(who).length) { endRound(who); return; }
+    S.turn = who === "me" ? "ai" : "me";
+    if (friend()) {
+      setMsg("");
+      save(); render(); showGate();
+      return;
+    }
     save(); render();
     setMsg("الكمبيوتر بيلعب…");
     later(aiTurn, 620);
   }
 
   function humanPass() {
-    if (!S || S.turn !== "me" || S.phase !== "play") return;
-    if (playableIn(S.hand).length) { T.toast("عندك حجر راكب، مش مسموح باص"); return; }
+    if (!S || S.phase !== "play") return;
+    if (S.turn !== "me" && !friend()) return;
+    if (playableIn(handOf(S.turn)).length) { T.toast("عندك حجر راكب، مش مسموح باص"); return; }
     T.sfx("tap");
-    pass("me");
+    pass(S.turn);
   }
 
   function pass(who) {
@@ -194,8 +235,13 @@
     if (S.passStreak >= 2) { endRound("blocked"); return; }
     S.turn = who === "me" ? "ai" : "me";
     save(); render();
-    if (S.turn === "ai") { setMsg("الكمبيوتر بيلعب…"); later(aiTurn, 620); }
-    else {
+    if (S.turn === "ai") {
+      if (friend()) { setMsg(""); showGate(); }
+      else { setMsg("الكمبيوتر بيلعب…"); later(aiTurn, 620); }
+    } else if (friend()) {
+      setMsg("");
+      showGate();
+    } else {
       var pl = playableIn(S.hand);
       if (!pl.length) setMsg("مفيش حجر راكب عندك، دوس باص.");
       else setMsg("دورك.");
@@ -206,8 +252,8 @@
     S.phase = "roundOver";
     var mine = pipSum(S.hand), theirs = pipSum(S.ai);
     var winner = null, pts = 0, note = "";
-    if (how === "me") { winner = "me"; pts = theirs; note = "خلّصت أحجارك."; }
-    else if (how === "ai") { winner = "ai"; pts = mine; note = "الكمبيوتر خلّص أحجاره."; }
+    if (how === "me") { winner = "me"; pts = theirs; note = friend() ? nameOf("me") + " خلّص أحجاره." : "خلّصت أحجارك."; }
+    else if (how === "ai") { winner = "ai"; pts = mine; note = friend() ? nameOf("ai") + " خلّص أحجاره." : "الكمبيوتر خلّص أحجاره."; }
     else {
       if (mine < theirs) { winner = "me"; pts = theirs; note = "الجولة اتقفلت، ونقط أحجارك أقل."; }
       else if (theirs < mine) { winner = "ai"; pts = mine; note = "الجولة اتقفلت، ونقط أحجاره أقل."; }
@@ -234,9 +280,9 @@
     T.renderMenu();
 
     var stats = [
-      { k: "نقطك", v: num(S.scoreMe) },
+      { k: friend() ? nameOf("me") : "نقطك", v: num(S.scoreMe) },
       { k: "نقط الجولة", v: num(pts) },
-      { k: "الكمبيوتر", v: num(S.scoreAi) }
+      { k: friend() ? nameOf("ai") : "الكمبيوتر", v: num(S.scoreAi) }
     ];
     if (how === "blocked") {
       note += " نقط أحجارك " + num(mine) + " ونقط أحجاره " + num(theirs) + ".";
@@ -245,7 +291,7 @@
     if (done) {
       var won = S.scoreMe >= TARGET;
       T.overlay({
-        title: won ? "كسبت الماتش" : "الكمبيوتر كسب الماتش",
+        title: friend() ? (won ? nameOf("me") + " كسب الماتش" : nameOf("ai") + " كسب الماتش") : (won ? "كسبت الماتش" : "الكمبيوتر كسب الماتش"),
         sub: note + " النتيجة النهائية " + num(S.scoreMe) + " - " + num(S.scoreAi) + ".",
         stats: stats,
         actions: [
@@ -255,7 +301,9 @@
       });
     } else {
       T.overlay({
-        title: winner === "me" ? "كسبت الجولة" : winner === "ai" ? "الكمبيوتر كسب الجولة" : "تعادل في الجولة",
+        title: friend()
+          ? (winner === "me" ? nameOf("me") + " كسب الجولة" : winner === "ai" ? nameOf("ai") + " كسب الجولة" : "تعادل في الجولة")
+          : (winner === "me" ? "كسبت الجولة" : winner === "ai" ? "الكمبيوتر كسب الجولة" : "تعادل في الجولة"),
         sub: note,
         stats: stats,
         actions: [
@@ -355,6 +403,7 @@
   }
 
   function aiTurn() {
+    if (friend()) return;
     if (!S || S.turn !== "ai" || (S.phase !== "play" && S.phase !== "start")) return;
     var mv = aiChoose();
     if (!mv) {
@@ -412,8 +461,13 @@
     $("dScoreMe").textContent = num(S.scoreMe) + " / " + num(TARGET);
     $("dScoreAi").textContent = num(S.scoreAi) + " / " + num(TARGET);
     $("dRound").textContent = num(S.round);
-    $("dCount").textContent = num(S.hand.length) + " " + (S.hand.length === 1 ? "حجر" : "أحجار") + " في إيدك";
-    $("dAiCount").textContent = "الكمبيوتر: " + num(S.ai.length);
+    var kMe = $("dScoreMeK"), kAi = $("dScoreAiK");
+    if (kMe) kMe.textContent = nameOf("me");
+    if (kAi) kAi.textContent = nameOf("ai");
+    var curHand = friend() ? handOf(S.turn) : S.hand;
+    var other = friend() ? (S.turn === "me" ? S.ai : S.hand) : S.ai;
+    $("dCount").textContent = num(curHand.length) + " " + (curHand.length === 1 ? "حجر" : "أحجار") + " في إيدك";
+    $("dAiCount").textContent = nameOf(friend() ? (S.turn === "me" ? "ai" : "me") : "ai") + ": " + num(other.length);
 
     // ends
     var lp = $("dEndLP"), rp = $("dEndRP");
@@ -451,8 +505,11 @@
     // hand
     var hd = $("dHand");
     hd.innerHTML = "";
-    var playable = (S.turn === "me" && (S.phase === "play" || S.phase === "start")) ? playableIn(S.hand) : [];
-    S.hand.forEach(function (t, i) {
+    var live = S.phase === "play" || S.phase === "start";
+    var myTurn = friend() ? live : (S.turn === "me" && live);
+    var playable = myTurn ? playableIn(curHand) : [];
+    if (gateOn) { hd.innerHTML = ""; }
+    (gateOn ? [] : curHand).forEach(function (t, i) {
       var ok = playable.indexOf(i) >= 0;
       if (!S.chain.length && S.mustOpen) ok = (t[0] === S.mustOpen[0] && t[1] === S.mustOpen[1]);
       var el = tileEl(t, "dtile--hand" + (ok ? " is-play" : " is-dim") + (pending && pending.i === i ? " is-sel" : ""));
@@ -466,15 +523,20 @@
 
     // pass button
     var pb = $("dPass");
-    var needPass = S.turn === "me" && S.phase === "play" && playable.length === 0;
+    var needPass = myTurn && S.phase === "play" && playable.length === 0 && !gateOn;
     pb.hidden = !needPass;
 
     // turn chip
     var tc = $("dTurn");
-    tc.textContent = S.turn === "me" ? "دورك" : "الكمبيوتر";
-    tc.classList.toggle("is-ai", S.turn === "ai");
-
-    $("dHint").textContent = S.msg || (S.turn === "me" ? "دوس على حجر من إيدك." : "الكمبيوتر بيلعب…");
+    if (friend()) {
+      tc.textContent = "دور " + nameOf(S.turn);
+      tc.classList.remove("is-ai");
+      $("dHint").textContent = S.msg || "";
+    } else {
+      tc.textContent = S.turn === "me" ? "دورك" : "الكمبيوتر";
+      tc.classList.toggle("is-ai", S.turn === "ai");
+      $("dHint").textContent = S.msg || (S.turn === "me" ? "دوس على حجر من إيدك." : "الكمبيوتر بيلعب…");
+    }
   }
 
   /* ---------------- restore ---------------- */
@@ -490,16 +552,29 @@
     }
     if (!saved.hand.length && !saved.ai.length) return false;
     S = saved;
+    S.mode = S.mode === "friend" ? "friend" : "ai";
     S.knownMissing = S.knownMissing || [];
     pending = null;
     busy = false;
     render();
-    if (S.turn === "ai" && (S.phase === "play" || S.phase === "start")) later(aiTurn, 800);
+    if (S.turn === "ai" && (S.phase === "play" || S.phase === "start")) {
+      if (S.mode === "friend") showGate();
+      else later(aiTurn, 800);
+    }
     return true;
   }
 
   /* ---------------- wiring ---------------- */
   function wire() {
+    $("dGateBtn").addEventListener("click", function () {
+      T.sfx("tap");
+      hideGate();
+      if (!S) return;
+      if (S.phase === "start" && !S.chain.length) setMsg(nameOf(S.turn) + " يبدأ. حط " + nameTile(S.mustOpen) + " في النص.");
+      else if (S.phase === "start") setMsg(nameOf(S.turn) + " يبدأ. حط " + nameTile(S.mustOpen) + " في النص.");
+      else if (!playableIn(handOf(S.turn)).length && S.phase === "play") setMsg("مفيش حجر راكب، دوس باص.");
+      else setMsg("");
+    });
     $("dPass").addEventListener("click", humanPass);
     $("dEndL").addEventListener("click", function () {
       if (!pending) return;
@@ -532,7 +607,7 @@
       if (!wired) { wire(); wired = true; }
       clearTimers();
       if (!restore()) newRound(null);
-      else { save(); }
+      else { if (gateOn) { var g = $("dGate"); if (g) { g.hidden = false; g.classList.add("is-in"); } } save(); }
     },
     pause: function () { clearTimers(); if (S) save(); }
   });

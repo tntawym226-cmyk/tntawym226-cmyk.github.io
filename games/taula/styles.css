@@ -620,3 +620,100 @@ body.is-muted #soundBtn { color: var(--muted); }
   .dhand { min-height: 78px; }
   .dtile--hand { --w: 40px; }
 }
+
+
+/* ---- mode switch + pass-and-play gate ---- */
+.modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: min(100%, 460px);
+  margin: 0 auto 14px;
+  padding: 5px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid rgba(255, 255, 255, .09);
+}
+.mode-btn {
+  appearance: none;
+  border: 0;
+  border-radius: 12px;
+  padding: 11px 8px;
+  font: inherit;
+  font-weight: 800;
+  font-size: 14px;
+  color: rgba(244, 234, 216, .72);
+  background: transparent;
+  cursor: pointer;
+  transition: background .16s, color .16s, transform .16s;
+}
+.mode-btn.is-on {
+  color: #14122B;
+  background: linear-gradient(180deg, #F2B33D, #E39B22);
+  box-shadow: 0 6px 16px rgba(242, 179, 61, .22);
+}
+.mode-btn:active { transform: scale(.98); }
+
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(120% 80% at 50% 0%, #221E45 0%, #14122B 62%, #0E0C20 100%);
+  opacity: 0;
+  transition: opacity .16s ease;
+}
+.gate[hidden] { display: none; }
+.gate.is-in { opacity: 1; }
+.gate-card {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  width: min(100%, 340px);
+  text-align: center;
+}
+.gate-name {
+  font-size: clamp(30px, 11vw, 46px);
+  font-weight: 900;
+  letter-spacing: -.5px;
+  color: #F4EAD8;
+}
+.gate-btn {
+  appearance: none;
+  border: 0;
+  width: 100%;
+  padding: 18px 24px;
+  border-radius: 18px;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 900;
+  color: #14122B;
+  background: linear-gradient(180deg, #5FD3B4, #3FB79A);
+  box-shadow: 0 12px 30px rgba(95, 211, 180, .28);
+  cursor: pointer;
+}
+.gate-btn:active { transform: scale(.985); }
+
+.gate-score {
+  margin-top: -8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(244, 234, 216, .55);
+  letter-spacing: .2px;
+}
+.bchip.is-turn {
+  border-color: rgba(242, 179, 61, .75);
+  box-shadow: 0 0 0 2px rgba(242, 179, 61, .35), 0 8px 22px rgba(242, 179, 61, .18);
+}
+
+.bg-tray.is-empty {
+  border-color: rgba(244, 234, 216, .07);
+  background: rgba(8, 6, 22, .28);
+}
+.bg-tray.is-dest.is-empty {
+  border-color: var(--mint);
+  background: rgba(95, 211, 180, .16);
+}

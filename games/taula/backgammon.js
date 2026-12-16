@@ -36,7 +36,8 @@
       turn: "w", dice: [], rolled: null, phase: "roll", token: 1,
       scoreMe: keepScore ? keepScore.scoreMe : 0,
       scoreAi: keepScore ? keepScore.scoreAi : 0,
-      moves: 0, msg: "", lastTo: null, lastFrom: null, lastMover: null
+      moves: 0, msg: "", lastTo: null, lastFrom: null, lastMover: null,
+      mode: (T.mode ? T.mode() : "ai")
     };
   }
 
@@ -44,12 +45,19 @@
     return {
       pts: st.pts.slice(), bar: { w: st.bar.w, b: st.bar.b }, off: { w: st.off.w, b: st.off.b },
       turn: st.turn, dice: st.dice.slice(), rolled: st.rolled ? st.rolled.slice() : null,
-      phase: st.phase, token: st.token, scoreMe: st.scoreMe, scoreAi: st.scoreAi, moves: st.moves, msg: st.msg, lastTo: st.lastTo, lastFrom: st.lastFrom, lastMover: st.lastMover
+      phase: st.phase, token: st.token, scoreMe: st.scoreMe, scoreAi: st.scoreAi, moves: st.moves, msg: st.msg, lastTo: st.lastTo, lastFrom: st.lastFrom, lastMover: st.lastMover,
+      mode: st.mode || "ai"
     };
   }
 
   function mineSign(pl) { return pl === "w" ? 1 : -1; }
   function other(pl) { return pl === "w" ? "b" : "w"; }
+  function friend() { return !!(S && S.mode === "friend"); }
+  function sideName(pl) {
+    if (friend()) return pl === "w" ? "الأبيض" : "الأسود";
+    return pl === "w" ? "إنت" : "الكمبيوتر";
+  }
+  function myTurnNow() { return !!S && (S.turn === "w" || friend()); }
   function inHome(pl, p) { return pl === "w" ? (p >= 1 && p <= 6) : (p >= 19 && p <= 24); }
 
   /* ---------------- rules ---------------- */
@@ -265,7 +273,7 @@
     S.phase = "roll";
     save();
     render();
-    setMsg("دورك، ارمي الزهر.");
+    setMsg(friend() ? "الأبيض يبدأ، ارمي الزهر." : "دورك، ارمي الزهر.");
   }
 
   function rollDice(pl) {
@@ -279,7 +287,7 @@
     render();
     tumble(S.token);
     if (!anyMove(S, pl)) {
-      setMsg(pl === "w" ? "الزهر ده مفيش بيه حركة، الدور بيروح للكمبيوتر." : "الكمبيوتر مفيش عنده حركة.");
+      setMsg(friend() ? sideName(pl) + " مفيش عنده حركة بالزهر ده." : (pl === "w" ? "الزهر ده مفيش بيه حركة، الدور بيروح للكمبيوتر." : "الكمبيوتر مفيش عنده حركة."));
       var tok = S.token;
       later(function () { if (S && S.token === tok) endTurn(); }, 1200);
       return false;
@@ -299,15 +307,16 @@
     S.token = (S.token || 0) + 1;
     save();
     render();
-    if (S.turn === "w") setMsg("دورك، ارمي الزهر.");
+    if (friend()) setMsg(sideName(S.turn) + "، ارمي الزهر.");
+    else if (S.turn === "w") setMsg("دورك، ارمي الزهر.");
     else { setMsg("الكمبيوتر بيلعب…"); later(aiTurn, 620); }
   }
 
   function humanRoll() {
     if (rolling) return;
-    if (!S || S.turn !== "w" || S.phase !== "roll") return;
+    if (!S || !myTurnNow() || S.phase !== "roll") return;
     T.sfx("tap");
-    rollDice("w");
+    rollDice(S.turn);
     render();
   }
 
@@ -324,7 +333,7 @@
     S.lastMover = mover;
     S.moves++;
     T.sfx(mv.to === "off" ? "good" : (wasHit || mv.hit ? "hit" : "place"));
-    if (wasHit) T.toast(mover === "w" ? "قتلته! حجره رجع للبار" : "قتلك — حجرك في البار");
+    if (wasHit) T.toast(friend() ? sideName(mover) + " قتل حجر " + sideName(other(mover)) : (mover === "w" ? "قتلته! حجره رجع للبار" : "قتلك — حجرك في البار"));
     sel = null;
     if (S.off[S.turn] >= 15) { finish(); return; }
     save(); render();
@@ -334,7 +343,7 @@
      end the turn and keep playing the same dice */
   function afterHumanMove() {
     if (!S || S.phase === "over") return;
-    if (!anyMove(S, "w")) {
+    if (!anyMove(S, S.turn)) {
       setMsg("مفيش حركة بالزهر اللي فاضل.");
       var tok = S.token;
       later(function () { if (S && S.token === tok) endTurn(); }, 900);
@@ -343,8 +352,8 @@
 
   function humanTapPoint(p) {
     if (rolling) return;
-    if (!S || S.turn !== "w" || S.phase !== "move") return;
-    var sign = mineSign("w");
+    if (!S || !myTurnNow() || S.phase !== "move") return;
+    var sign = mineSign(S.turn);
     if (sel === null) {
       if (S.pts[p] * sign > 0) { sel = { from: p }; T.sfx("tick"); render(); }
       return;
@@ -378,22 +387,22 @@
   }
 
   function humanBar() {
-    if (!S || S.turn !== "w" || S.phase !== "move") return;
-    if (S.bar.w <= 0) return;
+    if (!S || !myTurnNow() || S.phase !== "move") return;
+    if (S.bar[S.turn] <= 0) return;
     sel = { from: "bar" };
     T.sfx("tick");
     render();
   }
 
   function humanOff() {
-    if (!S || S.turn !== "w" || S.phase !== "move" || !sel) return;
+    if (!S || !myTurnNow() || S.phase !== "move" || !sel) return;
     var mv = pickMove(sel.from, "off");
     if (mv) { doMove(mv); afterHumanMove(); }
     else T.sfx("bad");
   }
 
   function undo() {
-    if (!S || S.turn !== "w" || S.phase !== "move" || !S.history || !S.history.length) {
+    if (!S || !myTurnNow() || S.phase !== "move" || !S.history || !S.history.length) {
       T.toast("مفيش حركة ترجعها");
       return;
     }
@@ -440,13 +449,13 @@
 
     T.sfx(winner === "w" ? "win" : "lose");
     var stats = [
-      { k: "نقطك", v: num(S.scoreMe) },
-      { k: "الكمبيوتر", v: num(S.scoreAi) }
+      { k: sideName("w"), v: num(S.scoreMe) },
+      { k: sideName("b"), v: num(S.scoreAi) }
     ];
     var sub = label + (kind > 1 ? " (" + num(kind) + " نقط)" : "") + " · النتيجة " + num(S.scoreMe) + " - " + num(S.scoreAi) + ".";
     if (matchOver) {
       T.overlay({
-        title: winner === "w" ? "كسبت الماتش" : "الكمبيوتر كسب الماتش",
+        title: friend() ? sideName(winner) + " كسب الماتش" : (winner === "w" ? "كسبت الماتش" : "الكمبيوتر كسب الماتش"),
         sub: sub,
         stats: stats,
         actions: [
@@ -456,7 +465,7 @@
       });
     } else {
       T.overlay({
-        title: winner === "w" ? "كسبت اللعبة" : "الكمبيوتر كسب اللعبة",
+        title: friend() ? sideName(winner) + " كسب اللعبة" : (winner === "w" ? "كسبت اللعبة" : "الكمبيوتر كسب اللعبة"),
         sub: sub,
         stats: stats,
         actions: [
@@ -469,6 +478,7 @@
 
   /* ---------------- computer ---------------- */
   function aiTurn() {
+    if (friend()) return;
     if (!S || S.turn !== "b" || S.phase === "over") return;
     var tok = S.token;
     if (S.phase === "roll") {
@@ -532,17 +542,31 @@
     $("bPipMe").textContent = "خرج " + num(S.off.w) + "/" + num(15);
     $("bPipAi").textContent = "خرج " + num(S.off.b) + "/" + num(15);
     var meChip = $("bPipMe").closest(".bchip"), aiChip = $("bPipAi").closest(".bchip");
+    if (friend()) {
+      var mk = $("bMatchK");
+      if (mk) mk.textContent = "دور " + sideName(S.turn);
+      if (meChip) meChip.classList.toggle("is-turn", S.turn === "w");
+      if (aiChip) aiChip.classList.toggle("is-turn", S.turn === "b");
+    } else {
+      if (meChip) meChip.classList.remove("is-turn");
+      if (aiChip) aiChip.classList.remove("is-turn");
+      var mk2 = $("bMatchK");
+      if (mk2 && mk2.textContent !== "الماتش ٥ نقط") mk2.textContent = "الماتش ٥ نقط";
+    }
     if (meChip) meChip.classList.toggle("is-close", S.off.w === 14);
     if (aiChip) aiChip.classList.toggle("is-close", S.off.b === 14);
     if (S.off.w === 14 && !closeWarn.w) { closeWarn.w = true; T.toast("آخر حجر ليك — قرّبت تخلص!"); }
     if (S.off.b === 14 && !closeWarn.b) { closeWarn.b = true; T.toast("الكمبيوتر فضله حجر واحد"); }
 
+    var kMe = $("bScoreMeK"), kAi = $("bScoreAiK");
+    if (kMe) kMe.textContent = sideName("w");
+    if (kAi) kAi.textContent = sideName("b");
     var board = $("bBoard");
-    var canAct = S.turn === "w" && S.phase === "move";
+    var canAct = myTurnNow() && S.phase === "move";
     var dests = {};
     if (canAct && sel) {
       for (var i = 0; i < S.dice.length; i++) {
-        var list = movesFor(S, "w", S.dice[i]);
+        var list = movesFor(S, S.turn, S.dice[i]);
         for (var j = 0; j < list.length; j++) {
           if (list[j].from === sel.from) dests[list[j].to] = true;
         }
@@ -551,7 +575,7 @@
     var srcs = {};
     if (canAct && !sel) {
       for (var k = 0; k < S.dice.length; k++) {
-        var l2 = movesFor(S, "w", S.dice[k]);
+        var l2 = movesFor(S, S.turn, S.dice[k]);
         for (var m = 0; m < l2.length; m++) srcs[l2[m].from] = true;
       }
     }
@@ -579,7 +603,7 @@
       cell.appendChild(stack);
 
       if (dests[p]) cell.classList.add("is-dest");
-      if (dests[p] === true && S.pts[p] * mineSign("w") === -1) cell.classList.add("is-hit");
+      if (dests[p] === true && S.pts[p] * mineSign(S.turn) === -1) cell.classList.add("is-hit");
       if (srcs[p]) cell.classList.add("is-src");
       if (sel && sel.from === p) cell.classList.add("is-sel");
       if (S.lastTo === p) cell.classList.add("is-last");
@@ -595,9 +619,9 @@
       cell.className = "bg-barcell bg-barcell--" + pl;
       cell.setAttribute("data-zone", "bar");
       cell.setAttribute("data-owner", pl);
-      if (pl === "w" && sel && sel.from === "bar") cell.classList.add("is-sel");
-      if (pl === "w" && srcs["bar"]) cell.classList.add("is-src");
-      if (pl === "w" && dests["bar"]) cell.classList.add("is-dest");
+      if (pl === S.turn && sel && sel.from === "bar") cell.classList.add("is-sel");
+      if (pl === S.turn && srcs["bar"]) cell.classList.add("is-src");
+      if (pl === S.turn && dests["bar"]) cell.classList.add("is-dest");
       if (S.lastFrom === "bar" && S.lastMover === pl) cell.classList.add("is-from");
       var stack = document.createElement("div");
       stack.className = "bg-stack";
@@ -614,10 +638,12 @@
       cell.className = "bg-tray bg-tray--" + pl;
       cell.setAttribute("data-zone", "off");
       cell.setAttribute("data-owner", pl);
-      if (pl === "w" && dests["off"]) cell.classList.add("is-dest");
+      if (pl === S.turn && dests["off"]) cell.classList.add("is-dest");
       var inner = document.createElement("span");
       inner.className = "bg-tray-n";
-      inner.textContent = num(S.off[pl]);
+      /* صفر في خانة الخروج بيتقري كقطعة زيادة، فبنكتبه بس لما يبقى فيه حجر طالع فعلًا */
+      inner.textContent = S.off[pl] > 0 ? num(S.off[pl]) : "";
+      if (!S.off[pl]) cell.classList.add("is-empty");
       cell.appendChild(inner);
       board.appendChild(cell);
     });
@@ -625,8 +651,8 @@
     renderDice();
     sizeBoard();
 
-    $("bRoll").disabled = !(S.turn === "w" && S.phase === "roll");
-    $("bUndo").disabled = !(S.turn === "w" && S.phase === "move" && S.history && S.history.length);
+    $("bRoll").disabled = !(myTurnNow() && S.phase === "roll");
+    $("bUndo").disabled = !(myTurnNow() && S.phase === "move" && S.history && S.history.length);
     $("bMsg").textContent = S.msg || "";
   }
 
@@ -747,11 +773,16 @@
     if (typeof S.phase !== "string") S.phase = "roll";
     if (!S.dice) S.dice = [];
     /* the stored message can be one turn old, so derive it from the real state */
-    if (S.phase === "roll") S.msg = S.turn === "w" ? "دورك، ارمي الزهر." : "الكمبيوتر بيلعب…";
-    else if (!S.msg) S.msg = S.turn === "w" ? "دورك." : "الكمبيوتر بيلعب…";
+    if (S.mode === "friend") {
+      if (S.phase === "roll") S.msg = sideName(S.turn) + "، ارمي الزهر.";
+      else if (!S.msg) S.msg = "دور " + sideName(S.turn) + ".";
+    } else {
+      if (S.phase === "roll") S.msg = S.turn === "w" ? "دورك، ارمي الزهر." : "الكمبيوتر بيلعب…";
+      else if (!S.msg) S.msg = S.turn === "w" ? "دورك." : "الكمبيوتر بيلعب…";
+    }
     sel = null;
     render();
-    if (S.turn === "b") later(aiTurn, 800);
+    if (S.turn === "b" && !friend()) later(aiTurn, 800);
     return true;
   }
 
@@ -771,7 +802,7 @@
         S = blankState(null);
         save();
         render();
-        setMsg("دورك، ارمي الزهر.");
+        setMsg(friend() ? "الأبيض يبدأ، ارمي الزهر." : "دورك، ارمي الزهر.");
       }
     },
     pause: function () { clearTimers(); if (S && S.phase !== "over") save(); }
