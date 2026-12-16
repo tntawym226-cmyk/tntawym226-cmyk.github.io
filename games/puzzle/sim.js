@@ -151,6 +151,17 @@
        وهي طالعة عشان الطلوع يبقى مقروء على شاشة الموبايل. */
     var drag = 0.35;
     ay += G;
+    /* منطقة جاذبية: [x, y, w, h, ax, ay] — تسارع زيادة جوه المستطيل.
+       ay سالب بيشيل الجاذبية ويرفع، وax بيدفع جنب. */
+    var zones = lv.grav || [];
+    for (i = 0; i < zones.length; i++) {
+      var z = zones[i];
+      if (b.x > z[0] && b.x < z[0] + z[2] && b.y > z[1] && b.y < z[1] + z[3]) {
+        ax += z[4] || 0;
+        ay += z[5] || 0;
+        break;
+      }
+    }
     if (lift > 0) {
       ay -= G * (1.25 + 0.75 * (lift - 1));
       drag = 1.2;
@@ -221,6 +232,28 @@
             b.vx *= 0.985; b.vy *= 0.985;
             if (vn < -260) this.emit("bounce", b.x, b.y);
           }
+        }
+      }
+    }
+
+    /* 3ب) منصات الردّ: بترجّع البلحة بقوة ثابتة على اتجاه عمودها */
+    var pads = lv.pads || [];
+    for (i = 0; i < pads.length; i++) {
+      var pd = pads[i];
+      var q4 = closest(b.x, b.y, pd[0], pd[1], pd[2], pd[3]);
+      var e4x = b.x - q4.x, e4y = b.y - q4.y;
+      var e4d = Math.hypot(e4x, e4y);
+      if (e4d < b.r) {
+        var n4x = e4d > 0.0001 ? e4x / e4d : 0, n4y = e4d > 0.0001 ? e4y / e4d : -1;
+        b.x = q4.x + n4x * b.r;
+        b.y = q4.y + n4y * b.r;
+        var vn4 = b.vx * n4x + b.vy * n4y;
+        if (vn4 < 0) {
+          var pw = pd[4] || 900;
+          var t4x = b.vx - n4x * vn4, t4y = b.vy - n4y * vn4;
+          b.vx = t4x * 0.3 + n4x * pw;
+          b.vy = t4y * 0.3 + n4y * pw;
+          this.emit("bounce", b.x, b.y);
         }
       }
     }

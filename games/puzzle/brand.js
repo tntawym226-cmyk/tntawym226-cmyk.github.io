@@ -12,8 +12,8 @@ window.PUZZLE = (function () {
     name: { ar: "ألغاز فيزيائية", en: "PHYSICS PUZZLES" },
     sub: { ar: "بلحة في الهوا", en: "Cut, drop, land" },
     desc: {
-      ar: "ألغاز فيزيائية: ٤٠ مرحلة. اقطع الحبل، سيب الجاذبية تشتغل، واستغل الفقاعات والمراوح والتيارات والمغناطيس والبوابات عشان توصّل البلحة للسبت.",
-      en: "PHYSICS PUZZLES: 40 levels. Cut the rope, use bubbles, spinners, wind, magnets and portals to land the date in the basket."
+      ar: "ألغاز فيزيائية: اقطع الحبل، سيب الجاذبية تشتغل، واستغل الفقاعات والمراوح والتيارات والمغناطيس والبوابات عشان توصّل البلحة للسبت.",
+      en: "PHYSICS PUZZLES: cut the rope, use bubbles, spinners, wind, magnets and portals to land the date in the basket."
     },
     colors: { bg: bg, copper: copper, copperLight: copperLight, mint: mint },
     logo: logo

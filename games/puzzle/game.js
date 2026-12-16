@@ -10,7 +10,7 @@
   var KEY = "tantawe.puzzle.v1";
 
   var el = {};
-  ["board", "boardWrap", "hudWorld", "hudLevel", "hudMoves", "hudStars", "say", "overlay", "ovCard",
+  ["board", "boardWrap", "hudWorld", "hudLevel", "hudMoves", "hudStars", "say", "sideTip", "overlay", "ovCard",
    "toast", "brandLogo", "helpBtn", "soundBtn", "restartBtn", "hintBtn", "levelsBtn"].forEach(function (id) {
     el[id] = document.getElementById(id);
   });
@@ -120,6 +120,7 @@
     if (ghost && ghost.n !== cur) ghost = null;
     store.last = cur + 1; save();
     el.say.classList.remove("on");
+    if (el.sideTip) el.sideTip.textContent = level().tip || "";
     if (!quiet && level().tip) {
       el.say.textContent = level().tip;
       el.say.classList.add("on");
@@ -142,6 +143,16 @@
     /* the stars fall while you play: three moves in and you can see them go */
     el.hudStars.innerHTML = starsRow(live ? starsFor(moves, lv.par) : (store.stars[lv.id] || 0));
     el.hudStars.classList.toggle("is-live", live);
+    /* على الشاشة العريضة العمود بيحمل معلومات المرحلة بدل ما يتكرر سطر الشرح */
+    if (el.sideTip) {
+      var doneN = 0;
+      for (var q = 0; q < inWorld.length; q++) if ((store.stars[inWorld[q].id] || 0) > 0) doneN++;
+      el.sideTip.innerHTML =
+        '<span class="st-k">نجوم المرحلة</span>' +
+        '<span class="st-stars">' + starsRow(store.stars[lv.id] || 0) + "</span>" +
+        '<span class="st-k">الهدف</span><b class="st-v">' + (lv.par ? num(lv.par) + " حركة" : "من غير حد") + "</b>" +
+        '<span class="st-k">العالم</span><b class="st-v">' + num(doneN) + " من " + num(inWorld.length) + " خلصوا</b>";
+    }
   }
 
   /* ---------------- الحلقة ---------------- */
@@ -215,7 +226,9 @@
     if (world) {
       drawWinds(ts);
       drawPortals(ts);
+      drawGravZones();
       drawWalls();
+      drawPads();
       drawSpikes();
       drawBasket(ts);
       drawSpinners(ts);
@@ -259,6 +272,113 @@
     g2.addColorStop(1, "rgba(227,168,87,0)");
     ctx.fillStyle = g2;
     ctx.fillRect(0, H - 520, W, 520);
+  }
+
+  /* مناطق الجاذبية المقلوبة: تدرّج في اتجاه الدفع، سهم واحد كبير، ونقط طالعة */
+  function drawGravZones() {
+    var lv = level();
+    if (!lv.grav) return;
+    var tt = (window.performance && performance.now ? performance.now() : Date.now()) / 1000;
+    for (var i = 0; i < lv.grav.length; i++) {
+      var z = lv.grav[i];
+      var x = z[0], y = z[1], w = z[2], h = z[3], gx = z[4] || 0, gy = z[5] || 0;
+      var a = Math.atan2(gy, gx);
+      var ux = Math.cos(a), uy = Math.sin(a);
+      ctx.save();
+      /* التدرّج بيقوّي ناحية اللي المنطقة بترمي عليه */
+      var g = ctx.createLinearGradient(x + w / 2 - ux * w * 0.5, y + h / 2 - uy * h * 0.5,
+                                       x + w / 2 + ux * w * 0.5, y + h / 2 + uy * h * 0.5);
+      g.addColorStop(0, "rgba(154,230,180,.26)");
+      g.addColorStop(1, "rgba(154,230,180,.05)");
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.strokeStyle = "rgba(154,230,180,.55)";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([14, 10]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      /* نقط بتطلع في اتجاه الدفع */
+      for (var k = 0; k < 7; k++) {
+        var ph = ((tt * 0.45 + k / 7) % 1);
+        var sx = x + w * 0.5 + (k - 3) * (w * 0.16) + ux * ph * h * 0.32;
+        var sy = y + h * 0.82 + uy * ph * h * 0.62;
+        if (sy < y + 6 || sy > y + h - 6) continue;
+        ctx.globalAlpha = 0.55 * (1 - ph);
+        ctx.fillStyle = "#BFF3D0";
+        ctx.beginPath(); ctx.arc(sx, sy, 4, 0, 6.2832); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      /* سهم واحد كبير في نص المنطقة */
+      var cx = x + w / 2, cy = y + h / 2;
+      var L = Math.min(w, h) * 0.34;
+      var bx = cx - ux * L * 0.5, by = cy - uy * L * 0.5;
+      var hx = cx + ux * L * 0.5, hy = cy + uy * L * 0.5;
+      ctx.strokeStyle = "rgba(191,243,208,.95)";
+      ctx.lineWidth = 10;
+      ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(hx, hy); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(hx + ux * 20, hy + uy * 20);
+      ctx.lineTo(hx - ux * 4 - uy * 20, hy - uy * 4 + ux * 20);
+      ctx.lineTo(hx - ux * 4 + uy * 20, hy - uy * 4 - ux * 20);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(191,243,208,.95)";
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  /* منصات الردّ: سطح مطاطي بلون مختلف خالص عن الشوك، ومفيش أي مثلثات على سطحه */
+  function drawPads() {
+    var lv = level();
+    if (!lv.pads) return;
+    ctx.lineCap = "round";
+    for (var i = 0; i < lv.pads.length; i++) {
+      var p = lv.pads[i];
+      var dx = p[2] - p[0], dy = p[3] - p[1];
+      var len = Math.hypot(dx, dy) || 1;
+      var ux = dx / len, uy = dy / len;
+      var nx = -uy, ny = ux;
+      if (ny > 0) { nx = -nx; ny = -ny; }
+      var mx = p[0] + dx / 2, my = p[1] + dy / 2;
+      ctx.save();
+      /* هالة */
+      ctx.strokeStyle = "rgba(99,216,198,.22)";
+      ctx.lineWidth = 34;
+      ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[2], p[3]); ctx.stroke();
+      /* الجسم */
+      ctx.strokeStyle = "#1E4F52";
+      ctx.lineWidth = 20;
+      ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[2], p[3]); ctx.stroke();
+      ctx.strokeStyle = "#63D8C6";
+      ctx.lineWidth = 14;
+      ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[2], p[3]); ctx.stroke();
+      /* الوش اللي بيردّ */
+      ctx.strokeStyle = "rgba(234,255,250,.9)";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(p[0] + nx * 8, p[1] + ny * 8);
+      ctx.lineTo(p[2] + nx * 8, p[3] + ny * 8);
+      ctx.stroke();
+      /* سهم واحد كبير فوق المنصة */
+      var ax0 = mx + nx * 26, ay0 = my + ny * 26;
+      var ax1 = mx + nx * 78, ay1 = my + ny * 78;
+      ctx.strokeStyle = "rgba(99,216,198,.95)";
+      ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.moveTo(ax0, ay0); ctx.lineTo(ax1, ay1); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(ax1 + nx * 18, ay1 + ny * 18);
+      ctx.lineTo(ax1 - nx * 2 - ux * 16, ay1 - ny * 2 + ux * 16);
+      ctx.lineTo(ax1 - nx * 2 + ux * 16, ay1 - ny * 2 - ux * 16);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(99,216,198,.95)";
+      ctx.fill();
+      ctx.restore();
+    }
   }
 
   function drawWalls() {
@@ -785,7 +905,8 @@
   }
 
   function openLevels() {
-    var html = '<h2 class="ov-title" id="ovTitle">المراحل</h2><p class="ov-sub">٤٠ مرحلة في ٤ عوالم. النجم بيتحسب على عدد الحركات.</p>';
+    var html = '<h2 class="ov-title" id="ovTitle">المراحل</h2><p class="ov-sub">' +
+      num(LV.length) + " مرحلة في " + num(WORLDS.length) + " عوالم. النجم بيتحسب على عدد الحركات.</p>";
     var done = 0;
     for (var i = 0; i < LV.length; i++) if (store.stars[LV[i].id]) done++;
     html += '<div class="ov-stats"><div class="ov-stat"><b>' + num(done) + "</b><span>مرحلة خلصت</span></div>" +
