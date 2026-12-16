@@ -23,6 +23,7 @@ The keystore is never read from the repo; pass it in from the vault.
 """
 import argparse
 import json
+import base64
 import os
 import re
 import shutil
@@ -35,6 +36,7 @@ import zipfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_desktop_zips as bdz
 
+SITE = "https://tntawym226-cmyk.github.io"
 ROOT = bdz.ROOT
 DOWNLOADS = bdz.DOWNLOADS
 SDK = os.environ.get("ANDROID_SDK_ROOT") or "/home/sandbox/sdk"
@@ -66,6 +68,8 @@ MANIFEST = """<?xml version="1.0" encoding="utf-8"?>
 
     <uses-sdk android:minSdkVersion="{min_sdk}" android:targetSdkVersion="{target_sdk}" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <!-- only used to look for a newer version; the game itself is inside the app -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:label="@string/app_name"
@@ -103,6 +107,43 @@ STRINGS = """<?xml version="1.0" encoding="utf-8"?>
     <string name="app_name">{label}</string>
 </resources>
 """
+UPDATE_CSS = """#fbup{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,6,5,.86);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);direction:rtl;font-family:"Cairo","Tajawal",system-ui,-apple-system,"Segoe UI",sans-serif}
+#fbup .fbup-card{position:relative;width:100%;max-width:330px;background:linear-gradient(180deg,#12140f,#0a0b09);border:1px solid rgba(232,192,120,.45);border-radius:22px;padding:34px 22px 20px;box-shadow:0 24px 60px rgba(0,0,0,.6);text-align:center;color:#F5EFE2}
+#fbup h2{margin:0 0 14px;font-size:19px;line-height:1.4;color:#E8C078;font-weight:700}
+#fbup p{margin:0 0 10px;font-size:15px;line-height:1.75;color:#E7E2D6}
+#fbup .fbup-go{display:block;width:100%;margin:18px 0 12px;padding:15px 10px;border:0;border-radius:14px;background:linear-gradient(180deg,#F0CE8E,#D9A557);color:#0A0A0B;font-size:17px;font-weight:700;font-family:inherit;cursor:pointer}
+#fbup .fbup-go:active{transform:translateY(1px)}
+#fbup .fbup-hint{margin:0;font-size:13px;line-height:1.65;color:#B9B3A5}
+#fbup .fbup-hint b{color:#E8C078;font-weight:700}
+#fbup .fbup-x{position:absolute;top:9px;left:9px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#CFC8B8;font-size:20px;line-height:1;font-family:inherit;cursor:pointer}
+"""
+
+UPDATE_JS = """(function () {
+  if (window.__fbUpdate) { return; }
+  window.__fbUpdate = function (url) {
+    if (!url || document.getElementById('fbup')) { return; }
+    var back = document.createElement('div');
+    back.id = 'fbup';
+    back.setAttribute('dir', 'rtl');
+    back.innerHTML =
+      '<div class="fbup-card" role="dialog" aria-modal="true">' +
+        '<button class="fbup-x" type="button" aria-label="\\u0625\\u063a\\u0644\\u0627\\u0642">\\u00d7</button>' +
+        '<h2>\\u0641\\u064a\\u0647 \\u0646\\u0633\\u062e\\u0629 \\u0623\\u062d\\u062f\\u062b \\u0645\\u0646 \\u0627\\u0644\\u0644\\u0639\\u0628\\u0629</h2>' +
+        '<p>\\u0647\\u0646\\u0632\\u0644 \\u0646\\u0633\\u062e\\u0629 \\u062c\\u062f\\u064a\\u062f\\u0629 \\u0645\\u0646 \\u0627\\u0644\\u0644\\u0639\\u0628\\u0629.</p>' +
+        '<p>\\u0628\\u062a\\u062a\\u062b\\u0628\\u062a \\u0641\\u0648\\u0642 \\u0627\\u0644\\u0642\\u062f\\u064a\\u0645\\u0629\\u060c \\u0648\\u062a\\u0642\\u062f\\u0645\\u0643 \\u0641\\u064a \\u0627\\u0644\\u0644\\u0639\\u0628 \\u0645\\u0634 \\u0647\\u064a\\u0636\\u064a\\u0639.</p>' +
+        '<button class="fbup-go" type="button">\\u062d\\u062f\\u0651\\u062b \\u062f\\u0644\\u0648\\u0642\\u062a\\u064a</button>' +
+        '<p class="fbup-hint">\\u0627\\u0644\\u0645\\u062a\\u0635\\u0641\\u062d \\u0647\\u064a\\u0633\\u0623\\u0644\\u0643 <b>\\u00ab\\u062a\\u0633\\u0645\\u062d \\u0628\\u0627\\u0644\\u062a\\u062b\\u0628\\u064a\\u062a\\u061f\\u00bb</b> \\u2014 \\u062f\\u0648\\u0633 <b>\\u062a\\u062b\\u0628\\u064a\\u062a</b>.<br>' +
+        '\\u0648\\u0644\\u0648 \\u0627\\u0644\\u0634\\u0643\\u0644 \\u0645\\u062e\\u062a\\u0644\\u0641 \\u0639\\u0646\\u062f\\u0643\\u060c \\u062f\\u0648\\u0651\\u0631 \\u0639\\u0644\\u0649 \\u0632\\u0631\\u0627\\u0631 \\u00ab\\u062a\\u062b\\u0628\\u064a\\u062a\\u00bb.</p>' +
+      '</div>';
+    document.body.appendChild(back);
+    back.querySelector('.fbup-go').addEventListener('click', function () {
+      try { window.location.href = url; } catch (e) {}
+    });
+    back.querySelector('.fbup-x').addEventListener('click', function () { back.remove(); });
+  };
+})();
+"""
+
 
 STYLES = """<?xml version="1.0" encoding="utf-8"?>
 <resources>
@@ -250,7 +291,7 @@ public class MainActivity extends Activity {
                         runOnUiThread(new Runnable() {
                             @Override
                             public void run() {
-                                showUpdateBanner(apk);
+                                showUpdateDialog(apk);
                             }
                         });
                     }
@@ -265,6 +306,20 @@ public class MainActivity extends Activity {
         });
         t.setDaemon(true);
         t.start();
+    }
+
+    /** Opens the update dialog that ships inside the game's own pages. */
+    private void showUpdateDialog(final String apkUrl) {
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 19) {
+                String js = "window.__fbUpdate&&window.__fbUpdate(" + JSONObject.quote(apkUrl) + ")";
+                web.evaluateJavascript(js, null);
+                return;
+            }
+        } catch (Throwable ignored) {
+            // fall through to the plain banner
+        }
+        showUpdateBanner(apkUrl);
     }
 
     private void showUpdateBanner(final String apkUrl) {
@@ -400,6 +455,75 @@ def badging(apk):
     return info
 
 
+def inline_fonts(root):
+    """file:// blocks cross-origin @font-face loads, so the woff2 files ride in the CSS."""
+    path = os.path.join(root, "fonts.css")
+    if not os.path.exists(path):
+        return
+    with open(path, encoding="utf-8") as f:
+        css = f.read()
+
+    def sub(m):
+        rel = m.group(1).split("?")[0]
+        full = os.path.join(root, rel)
+        if not os.path.exists(full):
+            return m.group(0)
+        with open(full, "rb") as fh:
+            data = base64.b64encode(fh.read()).decode("ascii")
+        return "url(data:font/woff2;base64," + data + ")"
+
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(re.sub(r"url\((fonts/[^)]+)\)", sub, css))
+    shutil.rmtree(os.path.join(root, "fonts"), ignore_errors=True)
+
+
+def rewrite_links(html, page, root):
+    """Whatever is not inside the app becomes a live-site link, so a tap opens the browser."""
+    def sub(m):
+        url = m.group(3)
+        low = url.lower()
+        if not url or low.startswith(("http:", "https:", "//", "#", "mailto:", "tel:",
+                                      "data:", "javascript:", "/")):
+            return m.group(0)
+        clean = url.split("?")[0].split("#")[0]
+        joined = os.path.normpath(os.path.join(os.path.dirname(page), clean)).replace(os.sep, "/")
+        if os.path.exists(os.path.join(root, joined)):
+            return m.group(0)
+        return m.group(1) + m.group(2) + SITE + "/" + joined + m.group(2)
+
+    return re.sub(r"(\b(?:href|src)=)([\"'])([^\"']*)\2", sub, html)
+
+
+def inject_update_prompt(www):
+    """The update dialog lives in the app's own pages: the native check calls it by name.
+
+    It is added to the bundled copy only, so the website never shows it.
+    """
+    with open(os.path.join(www, "__fbupdate.css"), "w", encoding="utf-8") as f:
+        f.write(UPDATE_CSS)
+    with open(os.path.join(www, "__fbupdate.js"), "w", encoding="utf-8") as f:
+        f.write(UPDATE_JS)
+    for base, _dirs, files in os.walk(www):
+        for name in files:
+            if not name.endswith(".html"):
+                continue
+            path = os.path.join(base, name)
+            with open(path, encoding="utf-8") as f:
+                html = f.read()
+            if "__fbupdate.js" in html:
+                continue
+            depth = os.path.relpath(base, www)
+            prefix = "" if depth == "." else "../" * (depth.count(os.sep) + 1)
+            tag = ('<link rel="stylesheet" href="%s__fbupdate.css">'
+                   '<script src="%s__fbupdate.js"></script>' % (prefix, prefix))
+            if "</body>" in html:
+                html = html.replace("</body>", tag + "</body>", 1)
+            else:
+                html = html + tag
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(html)
+
+
 def stage_assets(game, www):
     """The same files the desktop zip ships, laid out for the app's assets."""
     os.makedirs(www, exist_ok=True)
@@ -427,7 +551,7 @@ def stage_assets(game, www):
             shutil.copytree(os.path.join(ROOT, "fonts"), os.path.join(www, "fonts"),
                             dirs_exist_ok=True)
         bdz.prepare_page(www, needs_fonts, has_map)
-        bdz.inline_fonts(www)
+        inline_fonts(www)
         # the site and the download links stay absolute, so they open in the browser
         for base, _dirs, files in os.walk(www):
             for name in files:
@@ -438,7 +562,8 @@ def stage_assets(game, www):
                 with open(full, encoding="utf-8") as f:
                     html = f.read()
                 with open(full, "w", encoding="utf-8") as f:
-                    f.write(bdz.rewrite_links(html, rel, www))
+                    f.write(rewrite_links(html, rel, www))
+        inject_update_prompt(www)
     finally:
         if tmp:
             shutil.rmtree(tmp, ignore_errors=True)
@@ -528,7 +653,7 @@ def build(game, ks, alias, storepass, keypass, keep=False, version_code=None):
         os.makedirs(src_dir)
         with open(os.path.join(src_dir, "MainActivity.java"), "w", encoding="utf-8") as f:
             f.write(JAVA.replace("__PKG__", pkg)
-                    .replace("__VERSION_URL__", "%s/downloads/apps/%s/version.json" % (bdz.SITE, ident))
+                    .replace("__VERSION_URL__", "%s/downloads/apps/%s/version.json" % (SITE, ident))
                     .replace("__VERSION_CODE__", str(code)))
 
         compiled = os.path.join(proj, "res.zip")
@@ -592,7 +717,7 @@ def build(game, ks, alias, storepass, keypass, keep=False, version_code=None):
         manifest = {
             "versionCode": info.get("versionCode", code),
             "versionName": info.get("versionName", version_name),
-            "apk": "%s/downloads/%s" % (bdz.SITE, apk_rel),
+            "apk": "%s/downloads/%s" % (SITE, apk_rel),
             "size": os.path.getsize(out_apk),
             "certificate": digest,
         }
