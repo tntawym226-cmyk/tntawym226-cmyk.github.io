@@ -436,6 +436,13 @@
     if (!S.awaiting && !isCsvAsk && (/(^|\s)(صدر|صدروا|تصدير|اصدر)(\s|$)/.test(nt) ||
         /(احفظ نسخه|نزل نسخه|نسخه احتياطيه|باك اب|نسخه من الكتب|خد نسخه)/.test(nt))) { exportBooks(); return; }
     if (!S.awaiting && /(استورد|استيراد|ارفع نسخه|حمل نسخه|افتح نسخه|رجّع نسخه|رجع نسخه)/.test(nt)) { pickImport(); return; }
+    if (!S.awaiting && /شيك|شيكات/.test(nt) && !/^(الشيكات|شيكات|كشف الشيكات)$/.test(nt)) {
+      var cq = chequeParse(text);
+      if (cq && cq.kind) { chequeCard(cq, text); return; }
+      if (cq && cq.ask === 'amount') { push({ who: 'app', text: 'الشيك بمبلغ كام؟' }); return; }
+      push({ who: 'app', text: 'قوللي الشيك كده: «استلمت شيك 5000 من أحمد» أو «عملت شيك 3000 لمحمد».' });
+      return;
+    }
     if (!S.awaiting && (/(المخزون)\s+(المستمر|الدوري|الدائم)/.test(nt) || /(شغل|شغّل|خلي|خلى|رجّع|رجع)\s+(المخزون)\s+(مستمر|دوري|دائم)/.test(nt))) {
       switchStockMode(nt); return;
     }
@@ -676,6 +683,7 @@
     if (/سجل التدقيق|سجل التغييرات|التدقيق/.test(t)) return { kind: 'audit', arg: null };
     if (/المصروفات المقدمه|المصروفات المقدمة|مصروفات مقدمه|مصروفات مقدمة/.test(t)) return { kind: 'prepaids', arg: null };
     if (/التدفقات النقديه|التدفقات النقدية|الكاش فلو|تدفق نقدي|حركه النقديه|حركة النقدية/.test(t)) return { kind: 'cashflow', arg: null };
+    if (/^(الشيكات|شيكات|كشف الشيكات)$/.test(t)) return { kind: 'cheques', arg: null };
     var invQ = t.match(/(?:^|\s)فواتير\s+(.+)/);
     if (invQ) return { kind: 'invoices', arg: cleanArg(invQ[1]) };
     if (/(^|\s)فواتير(\s|$)|الفواتير/.test(t)) return { kind: 'invoices', arg: null };
@@ -813,6 +821,9 @@
     }
     if (kind === 'prepaids') {
       return prepaidCard();
+    }
+    if (kind === 'cheques') {
+      return chequeReport();
     }
     if (kind === 'cashflow') {
       var cf = cashFlow(from, to);
@@ -2269,6 +2280,78 @@
 
 
 
+
+  /* ---------- الشيكات (واردة وصادرة، ومؤجلة) ---------- */
+  function chequeParse(text) {
+    var t = D.norm(text || '');
+    if (!/شيك|شيكات/.test(t)) return null;
+    var amt = D.findAmount(t);
+    if (!amt) return { ask: 'amount' };
+    var party = D.extractParty(t, text) || null;
+    party = D.cleanParty(party) || null;
+    var when = D.extractDate(t) || null;
+    // شيك داخل: استلمت شيك / خدت شيك / قبضت شيك
+    if (/(استلمت|اخدت|خدت|قبضت|وصلني)\s*(شيك|شيكات)|شيك\s*(وارد|من)/.test(t)) {
+      return { kind: 'chqIn', amount: amt.value, party: party, date: when };
+    }
+    // تحصيل شيك عندنا
+    if (/(حصلت|اتحصل|تحصل|اتقبض|قبضت)\s*(شيك)|شيك\s*(اتحصل|تحصل|اتقبض)/.test(t)) {
+      return { kind: 'chqClearIn', amount: amt.value, party: party, date: when };
+    }
+    // شيك صادر
+    if (/(عملت|كتبت|طلعت|اديت|سلمت)\s*(شيك)|شيك\s*(صادر|لـ|ل)/.test(t)) {
+      return { kind: 'chqOut', amount: amt.value, party: party, date: when };
+    }
+    // صرف شيك صادر
+    if (/شيك\s*(اتصرف|اتدفع|اتسدد|خلص)|(صرفت|دفعت)\s*(شيك)/.test(t)) {
+      return { kind: 'chqClearOut', amount: amt.value, party: party, date: when };
+    }
+    return { ask: 'what' };
+  }
+
+  function chequeEntry(p) {
+    var a = p.amount;
+    var lines = [];
+    if (p.kind === 'chqIn') {
+      lines = [{ role: 'chq_in', party: null, debit: a, credit: 0 },
+               { role: 'receivable', party: p.party || null, debit: 0, credit: a }];
+    } else if (p.kind === 'chqOut') {
+      lines = [{ role: 'payable', party: p.party || null, debit: a, credit: 0 },
+               { role: 'chq_out', party: null, debit: 0, credit: a }];
+    } else if (p.kind === 'chqClearIn') {
+      lines = [{ role: 'bank', party: null, debit: a, credit: 0 },
+               { role: 'chq_in', party: null, debit: 0, credit: a }];
+    } else {
+      lines = [{ role: 'chq_out', party: null, debit: a, credit: 0 },
+               { role: 'bank', party: null, debit: 0, credit: a }];
+    }
+    return lines;
+  }
+
+  function chequeCard(p, text) {
+    var lines = chequeEntry(p);
+    present({ kind: p.kind, amount: p.amount, lines: lines, text: text,
+      date: p.date || today(), party: p.party || null });
+  }
+
+  function chequeReport() {
+    var rows = [], openIn = 0, openOut = 0;
+    S.entries.forEach(function (e) {
+      var party = null;
+      (e.lines || []).forEach(function (l) { if (!party && l.party) party = l.party; });
+      (e.lines || []).forEach(function (l) {
+        if (l.role === 'chq_in' && l.debit) { openIn = D.round2(openIn + l.debit); rows.push(['شيك وارد', fmtDate(e.date), party || '—', D.money(l.debit)]); }
+        if (l.role === 'chq_in' && l.credit) { openIn = D.round2(openIn - l.credit); rows.push(['تحصيل شيك', fmtDate(e.date), party || '—', '(' + D.money(l.credit) + ')']); }
+        if (l.role === 'chq_out' && l.credit) { openOut = D.round2(openOut + l.credit); rows.push(['شيك صادر', fmtDate(e.date), party || '—', D.money(l.credit)]); }
+        if (l.role === 'chq_out' && l.debit) { openOut = D.round2(openOut - l.debit); rows.push(['صرف شيك', fmtDate(e.date), party || '—', '(' + D.money(l.debit) + ')']); }
+      });
+    });
+    return { title: 'الشيكات', period: 'لحد النهارده',
+      cols: ['النوع', 'التاريخ', 'الطرف', 'المبلغ'], rows: rows,
+      totals: ['شيكات عندنا ' + D.money(openIn) + ' · شيكات علينا ' + D.money(openOut), ''],
+      note: rows.length ? '' : 'مفيش شيكات مسجلة.' };
+  }
+
   /* ---------- وضع المخزون: جرد دوري (افتراضي) أو مستمر ---------- */
   function stockMode() {
     try { return localStorage.getItem('daftar.stockmode') === 'perpetual' ? 'perpetual' : 'periodic'; } catch (e) { return 'periodic'; }
@@ -2929,5 +3012,5 @@
   }
 
   document.addEventListener('DOMContentLoaded', init);
-  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled, askClose: askClose, reopenYear: reopenYear, askDepreciation: askDepreciation, runDepreciation: runDepreciation, assetsCard: assetsCard, itemsCard: itemsCard, markAsAsset: markAsAsset, auditCard: auditCard, parsePrepaid: parsePrepaid, runAmortization: runAmortization, prepaidCard: prepaidCard, cashFlow: cashFlow, exportCsv: exportCsv, stockMode: stockMode, setStockMode: setStockMode, csvChart: csvChart, csvJournal: csvJournal, csvTrial: csvTrial, parseManualEntry: parseManualEntry, trackStock: trackStock, answerAssetLife: answerAssetLife, askInvoice: askInvoice, exportPayload: exportPayload, readImport: readImport, exportBooks: exportBooks, periodOf: periodOf, buildReport: buildReport };
+  window.DAFTAR_APP = { submit: submit, state: S, confirmCard: confirmCard, modelEnabled: modelEnabled, askClose: askClose, reopenYear: reopenYear, askDepreciation: askDepreciation, runDepreciation: runDepreciation, assetsCard: assetsCard, itemsCard: itemsCard, markAsAsset: markAsAsset, auditCard: auditCard, parsePrepaid: parsePrepaid, runAmortization: runAmortization, prepaidCard: prepaidCard, cashFlow: cashFlow, exportCsv: exportCsv, stockMode: stockMode, chequeParse: chequeParse, chequeReport: chequeReport, setStockMode: setStockMode, csvChart: csvChart, csvJournal: csvJournal, csvTrial: csvTrial, parseManualEntry: parseManualEntry, trackStock: trackStock, answerAssetLife: answerAssetLife, askInvoice: askInvoice, exportPayload: exportPayload, readImport: readImport, exportBooks: exportBooks, periodOf: periodOf, buildReport: buildReport };
 })();

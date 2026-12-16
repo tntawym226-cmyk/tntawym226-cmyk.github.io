@@ -17,11 +17,13 @@
     { code: '1100', name: 'عملاء',                type: 'asset',     normal: 'debit',  role: 'receivable' },
     { code: '1110', name: 'مخزون',                type: 'asset',     normal: 'debit',  role: 'inventory' },
     { code: '1120', name: 'مصروفات مدفوعة مقدماً', type: 'asset',    normal: 'debit',  role: 'prepaid' },
+    { code: '1130', name: 'شيكات برسم التحصيل',    type: 'asset',     normal: 'debit',  role: 'chq_in' },
     { code: '1200', name: 'أصول ثابتة',           type: 'asset',     normal: 'debit',  role: 'fixed' },
     { code: '1210', name: 'مجمع إهلاك',           type: 'asset',     normal: 'credit', role: 'acc_dep' },
     // الالتزامات
     { code: '2000', name: 'موردين',               type: 'liability', normal: 'credit', role: 'payable' },
     { code: '2010', name: 'دائنون متنوعون',       type: 'liability', normal: 'credit', role: 'other_payable' },
+    { code: '2040', name: 'شيكات صادرة',          type: 'liability', normal: 'credit', role: 'chq_out' },
     { code: '2100', name: 'قروض',                 type: 'liability', normal: 'credit', role: 'loan' },
     { code: '2200', name: 'ضريبة قيمة مضافة مبيعات', type: 'liability', normal: 'credit', role: 'vat' },
     { code: '2210', name: 'ضريبة قيمة مضافة مشتريات', type: 'liability', normal: 'debit', role: 'vat_in' },
