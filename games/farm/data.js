@@ -112,7 +112,7 @@ window.FARM_DATA = (function () {
       every: "كل", addAnimal: "حيوان جديد", reward: "المكافأة", short: "ناقص", barnWorth: "قيمة المخزن", barnTap: "دوس على أي حاجة عشان تبيعها",
       have: "عندك", of: "من", shortOf: "ناقصك", egp: "ج",
       quests: "المهمات", questDone: "مهمة خلصت", questAllDone: "خلصت المهمات", questAllSub: "٢٠ مهمة",
-      done: "تم", dying: "هيموت", dyingHint: "محصول بيموت · اسقيه", rescue: "انقذته", questsDone: "مهام خلصت", rescueAct: "اسقي محصول بيموت"
+      done: "تم", dying: "هيموت", dyingHint: "المحصول عطشان · اسقيه", rescue: "انقذته", questsDone: "مهام خلصت", rescueAct: "اسقي المحصول العطشان"
     },
     en: {
       tagline: "Your farm grows",
@@ -269,7 +269,7 @@ window.FARM_DATA = (function () {
       prog: function (S) { return [Math.min(5, landPlanted(S)), 5]; } },
     { id: "q12", ar: "البقرة", en: "The cow", goalAr: "بقرة ولبن", goalEn: "Cow and milk", coins: 50, xp: 40,
       prog: function (S) { return [(hasAnimal(S, "cow") ? 1 : 0) + (handedOver(S, "milk") ? 1 : 0), 2]; } },
-    { id: "q13", ar: "الإنقاذ", en: "The rescue", goalAr: "اسقي محصول بيموت", goalEn: "Water a dying crop", coins: 40, xp: 36,
+    { id: "q13", ar: "الإنقاذ", en: "The rescue", goalAr: "اسقي محصول عطشان", goalEn: "Water a dying crop", coins: 40, xp: 36,
       prog: function (S) { return [Math.min(1, statOf(S.stats, "rescued")), 1]; } },
     { id: "q14", ar: "طلبين", en: "Two orders", goalAr: "طلبين في يوم", goalEn: "Two orders in one day", coins: 45, xp: 40,
       prog: function (S) { return [Math.min(2, statOf(S.stats, "dayOrders")), 2]; } },
