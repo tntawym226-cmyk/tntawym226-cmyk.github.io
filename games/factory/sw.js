@@ -1,8 +1,8 @@
-/* مصنع (MAHAFZA) service worker — versioned cache so a new deploy lands.
+/* مصنع (MASNA3) service worker — versioned cache so a new deploy lands.
    Bump CACHE_VERSION (and the ?v= in index.html) when you ship changes. */
-var CACHE_VERSION = "masna3-v4";
+var CACHE_VERSION = "masna3-v1";
 var ASSETS = [
-  "./", "./index.html", "./brand.js", "./data.js", "./sim.js", "./missions.js", "./weekly.js",
+  "./", "./index.html", "./brand.js", "./data.js", "./sim.js", "./missions.js",
   "./game.js", "./styles.css", "./manifest.webmanifest", "./logo.svg",
   "./icon-192.png", "./icon-512.png", "../../fonts.css"
 ];

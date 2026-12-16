@@ -200,16 +200,17 @@
       var isSlow = recipe && i < recipe.length && i === slowAt && cs.rate > 0;
       var empty = !s;
       var off = s && (cs.powerRatio < 0.999 || (s.staff || 0) < (d.crew || 1));
-      var bin = Math.min(40, st.bins[i] || 0);
-      var crates = Math.min(4, Math.ceil(bin / 10));
+      var bin = Math.min(48, st.bins[i] || 0);
+      var crates = Math.min(8, Math.ceil(bin / 5));
       var crateHtml = '';
-      for (var c = 0; c < 4; c++) crateHtml += '<i class="crate' + (c < crates ? ' on' : '') + '"></i>';
+      for (var c = 0; c < crates; c++) crateHtml += '<i class="crate on"></i>';
       html += '<div class="station' + (isSlow ? ' slow' : '') + (empty ? ' empty' : '') + (off ? ' off' : '') + '" data-i="' + i + '">'
         + '<div class="mach">' + icon(s ? s.type : (need || 'blank'))
         + '<span class="mach-name">' + (s ? bi(d.name) : (need ? bi(MACH[need].name) : t('empty'))) + '</span>'
         + '<span class="mach-cap">' + (s ? fmt(Math.round((d.cap + (d.capUp || 0) * (s.level - 1)) * 10) / 10) : '—') + '</span>'
         + '</div>'
-        + '<div class="bin">' + crateHtml + '<span class="bin-n">' + (bin ? fmt(Math.round(bin)) : '') + '</span></div>'
+        + '<div class="bin' + (crates ? '' : ' bin--empty') + '">' + crateHtml + '</div>'
+        + '<div class="bin-n">' + (bin ? fmt(Math.round(bin)) : '') + '</div>'
         + '<div class="lamps">'
         + '<span class="lamp ' + (s ? (cs.powerRatio > 0.999 ? 'on' : 'bad') : '') + '">⚡</span>'
         + '<span class="lamp ' + (s ? ((s.staff || 0) >= (d.crew || 1) ? 'on' : 'bad') : '') + '">' + (s ? fmt(s.staff || 0) + '/' + fmt(d.crew || 1) : '—') + '</span>'
