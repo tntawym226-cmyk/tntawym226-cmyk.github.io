@@ -21,6 +21,9 @@
       goal: 'الهدف', chapter: 'باب', level: 'مرحلة',
       locked: 'اقفل المرحلة اللي قبلها الأول',
       poor: 'الكاش مش مكفي',
+      taken: 'الخلية مش فاضية — اهدها الأول',
+      lockedB: 'المبنى ده مش مفتوح في الفصل ده لسه',
+      cant: 'مش ينفع يتحط هنا',
       notReach: 'بعيد عن الطريق — مش هيشتغل',
       onRoad: 'على الطريق',
       gate: 'بوابة المدينة',
@@ -52,6 +55,9 @@
       goal: 'Target', chapter: 'Chapter', level: 'Level',
       locked: 'Finish the level before it first',
       poor: 'Not enough cash',
+      taken: 'That cell is not empty — bulldoze it first',
+      lockedB: 'That building is not open in this chapter yet',
+      cant: 'It cannot go here',
       notReach: 'Too far from a road — it will not work',
       onRoad: 'On the road',
       gate: 'City gate',
@@ -754,6 +760,9 @@
         if (res.why === 'cash') toast(t('poor'), true);
         else if (res.why === 'terrain') hint(t('notReach'), true);
         else if (res.why === 'gate') hint(t('gate'), true);
+        else if (res.why === 'taken') hint(t('taken'), true);
+        else if (res.why === 'locked') hint(t('lockedB'), true);
+        else hint(t('cant'), true);   /* never refuse without saying why */
         return;
       }
       anim[i] = performance.now();
