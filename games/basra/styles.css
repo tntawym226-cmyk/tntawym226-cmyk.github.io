@@ -146,3 +146,8 @@ body{
 .ov-head span:last-child { color: var(--rose); }
 .ov-stat span { color: var(--muted); font-weight: 700; }
 .ov-stat b { font-weight: 800; }
+
+.chip--mid .chip-v { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex: 0 0 auto; }
+.dot--me { background: var(--mint); }
+.dot--opp { background: var(--rose); margin-inline-start: 4px; }

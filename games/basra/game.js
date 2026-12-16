@@ -84,9 +84,12 @@
     if (!S) return;
     $("nameMe").textContent = nameOf(0);
     $("nameOpp").textContent = nameOf(1);
-    $("ptsMe").textContent = num(match.me);
-    $("ptsOpp").textContent = num(match.opp);
-    $("cardsMid").textContent = num(S.captured[0].length) + " / " + num(S.captured[1].length);
+    /* الصفر في الأرقام الهندية بيتقري نقطة، فبنكتب شرطة لحد ما حد يجيب نقط */
+    $("ptsMe").textContent = match.me > 0 ? num(match.me) : "—";
+    $("ptsOpp").textContent = match.opp > 0 ? num(match.opp) : "—";
+    var cm = $("cardsMid");
+    cm.innerHTML = '<i class="dot dot--me"></i>' + num(S.captured[0].length) + '<i class="dot dot--opp"></i>' + num(S.captured[1].length);
+    cm.setAttribute("aria-label", nameOf(0) + " " + num(S.captured[0].length) + " · " + nameOf(1) + " " + num(S.captured[1].length));
     var d0 = 0, d1 = 0;
     S.captured[0].forEach(function (c) { if (c.s === 2) d0++; });
     S.captured[1].forEach(function (c) { if (c.s === 2) d1++; });
