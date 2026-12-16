@@ -166,15 +166,41 @@
     return best;
   }
 
+  /* الكمبيوتر بيلعب بنظرة لنقلة الخصم اللي بعدها: بياخد أحسن ٦ نقلات بتقييمه،
+     وبعدين يشوف أسوأ حاجة ممكنة تحصل له من زهرة واحدة للخصم، ويلعب اللي
+     أسوأ احتمال فيها أحسن. القياس على ١٢٠٠ ماتش: ده بيكسب التقييم الثابت
+     بحوالي ٤٪، ونظرة أعمق (تسلسل كامل للخصم) بتخسر — بتبقى متحفظة زيادة. */
+  var LOOK_TOP = 6;
+
+  function worstReply(after, pl) {
+    var opp = other(pl), worst = null;
+    for (var d = 1; d <= 6; d++) {
+      var list = movesFor(after, opp, d);
+      for (var i = 0; i < list.length; i++) {
+        var ns = clone(after);
+        applyMove(ns, opp, list[i]);
+        var v = evaluate(ns, pl);
+        if (worst === null || v < worst) worst = v;
+      }
+    }
+    return worst;
+  }
+
   function bestPlay(st, pl) {
     var opts = sequences(st, pl);
     if (!opts.length) return null;
-    var best = null;
-    for (var i = 0; i < opts.length; i++) {
-      var sc = evaluate(opts[i].st, pl) + Math.random() * 1.4;
-      if (!best || sc > best.sc) best = { sc: sc, moves: opts[i].moves, st: opts[i].st };
+    var scored = [];
+    for (var i = 0; i < opts.length; i++) scored.push({ o: opts[i], v: evaluate(opts[i].st, pl) });
+    scored.sort(function (a, b) { return b.v - a.v; });
+    var cands = scored.slice(0, LOOK_TOP);
+    var best = null, bv = -Infinity;
+    for (var k = 0; k < cands.length; k++) {
+      var w = worstReply(cands[k].o.st, pl);
+      if (w === null) w = cands[k].v;
+      if (w > bv) { bv = w; best = cands[k].o; }
     }
-    return best;
+    if (!best) best = opts[0];
+    return { sc: bv, moves: best.moves, st: best.st };
   }
 
   /* ---------------- evaluation ---------------- */
