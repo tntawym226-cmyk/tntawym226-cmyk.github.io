@@ -114,7 +114,7 @@
      the same career, and a new one tomorrow. One item is hot (the wholesaler
      wants 1.5× for it today), one is going cheap (0.75×), the rest drift a few
      percent. Nothing here touches the customers' side of the game. */
-  var HOT_MULT = 1.5, CHEAP_MULT = 0.75, DRIFT = 0.08;
+  var HOT_MULT = 1.35, CHEAP_MULT = 0.75, DRIFT = 0.02;
   function waveOf(sku, week) {
     return Math.sin(week * 1.7 + sku.cost * 0.0011) * 0.10 + Math.cos(week * 0.9 + sku.pop * 0.13) * 0.06;
   }

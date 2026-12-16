@@ -1,6 +1,6 @@
 /* كشك (KOSHK) service worker — versioned cache so a new deploy lands.
    Bump CACHE_VERSION (and the ?v= in index.html) when you ship changes. */
-var CACHE_VERSION = "koshk-v8";
+var CACHE_VERSION = "koshk-v9";
 var ASSETS = [
   "./", "./index.html", "./styles.css", "./brand.js", "./data.js", "./sim.js", "./street.js", "./app.js",
   "./logo.svg", "./manifest.webmanifest", "../../fonts.css"

@@ -327,6 +327,17 @@
   }
 
   /* --------------------------------------------------------------- day */
+  /* the day's sheet, said in one line on the day screen: whoever never opens
+     the tab still knows that something moved in the market today */
+  var FEM = { water: 1, cheese: 1, chips: 1, choc: 1, pasta: 1, tuna: 1 };
+  function adj(id, m, f) { return FEM[id] ? f : m; }
+  function paintSheetLine() {
+    var sh = S.sheetFor(st);
+    $("daySheet").innerHTML = "النهاردة في الجملة: <b>" + S.skuById(sh.hot).ar + "</b> " +
+      adj(sh.hot, "ساخن", "ساخنة") + " · <b>" + S.skuById(sh.cheap).ar + "</b> " +
+      adj(sh.cheap, "رخيص", "رخيصة");
+  }
+
   function renderDay() {
     var month = Math.floor(st.day / 30) + 1;
     $("hudCash").textContent = egp(st.cash);
@@ -351,6 +362,7 @@
     setRun(runDays);
     $("btnBorrow").hidden = !S.canBorrow(st);
     paintIdle();
+    paintSheetLine();
     renderGoal();
     renderLog();
   }
@@ -493,6 +505,7 @@
   function paintFinal(res) {
     var r = res.row;
     paintLive(r.revenue, r.footfall, r.walkouts, r.missed, st.cash, r.rep);
+    paintSheetLine();
   }
 
   function playback(res, done) {
