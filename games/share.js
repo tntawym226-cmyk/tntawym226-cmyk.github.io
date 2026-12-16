@@ -11,7 +11,9 @@
     runner: { c: "#deathCard" },
     /* الشروط النصية: بعض الألعاب بتستخدم نفس الكارت للشرح والتأكيد، فالصف بيظهر بس
        لما الكارت يبقى كارت نهاية جولة فعلاً */
-    word: { c: "#overlay .ov-card", a: /كلمة جديدة/ },
+    /* «كلمة» فيها زرار كبير «انسخ نتيجتك» جوه الكارت، فزرار نسخ الرابط في الصف بيتشال
+       عشان ميبقاش فيه زرارين نسخ جنب بعض بيعملوا حاجتين */
+    word: { c: "#overlay .ov-card", a: /كلمة جديدة/, noCopy: true },
     basra: { c: "#overlay .ov-card", a: /الجولة اللي بعدها|ماتش جديد/ }
   };
   var url = "https://tantawe.pages.dev/games/" + slug + "/";
@@ -35,8 +37,9 @@
       '<a class="gshare-btn" href="https://wa.me/?text=' + encodeURIComponent(title + "\n" + url) + '" target="_blank" rel="noopener noreferrer">واتساب</a>' +
       '<a class="gshare-btn" href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url) + '" target="_blank" rel="noopener noreferrer">فيسبوك</a>' +
       '<a class="gshare-btn" href="https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(title) + '" target="_blank" rel="noopener noreferrer">تيليجرام</a>' +
-      '<button type="button" class="gshare-btn gshare-copy">نسخ الرابط</button>';
-    d.querySelector(".gshare-copy").addEventListener("click", function () {
+      (cfg && cfg.noCopy ? "" : '<button type="button" class="gshare-btn gshare-copy">نسخ الرابط</button>');
+    var cp = d.querySelector(".gshare-copy");
+    if (cp) cp.addEventListener("click", function () {
       var b = this; copy(url).then(function () {
         b.textContent = "اتنسخ"; setTimeout(function () { b.textContent = "نسخ الرابط"; }, 1400);
       });
