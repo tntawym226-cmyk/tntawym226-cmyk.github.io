@@ -1,7 +1,241 @@
 {
  "version": 1,
- "note": "أخبار ورياضة وعالمي - محدَّث 16 ديسمبر 2026 / News, sport and world, updated 16 December 2026",
+ "note": "أخبار ورياضة وعالمي - محدَّث 17 ديسمبر 2026 / News, sport and world, updated 17 December 2026",
  "articles": [
+  {
+   "id": "google-ftc-ai-children",
+   "category": "news",
+   "date": "2026-12-17",
+   "title": {
+    "ar": "جوجل تدفع غرامة قياسية بمليار دولار بسبب أدوات الذكاء الاصطناعي في المدارس",
+    "en": "Google to pay a record $1bn over pushing AI tools on children and schools"
+   },
+   "summary": {
+    "ar": "لجنة التجارة الفيدرالية الأمريكية قالت إن جوجل هتدفع مليار دولار، أكبر غرامة في تاريخها بخصوص حماية خصوصية الأطفال، بعد ما فرضت أدوات ذكاء اصطناعي على المدارس والأطفال.",
+    "en": "The US Federal Trade Commission says Google will pay $1bn, its largest ever penalty under children's privacy law, over how it pushed AI tools into schools and children's accounts."
+   },
+   "body": {
+    "ar": [
+     "لجنة التجارة الفيدرالية الأمريكية (FTC) أعلنت إن جوجل هتدفع مليار دولار، وهي أكبر غرامة في تاريخ اللجنة بموجب قانون حماية خصوصية الأطفال على الإنترنت (COPPA) اللي صدر سنة 1998.",
+     "الغرامة السابقة القياسية كانت السنة اللي فاتت في تسوية مع تيك توك، بحسب بي بي سي.",
+     "جوجل قالت إنها هتسمح للمدارس باستخدام نسخة من محرك البحث بتاعها من غير خصائص الذكاء الاصطناعي، وإن الأهل هيقدروا يوقفوا الخصائص دي في حسابات أطفالهم في البيت.",
+     "كريستوفر موفاريج، مدير مكتب حماية المستهلك في اللجنة، وصف التسوية بالتاريخية، وقال إن جوجل «فرضت» أدوات الذكاء الاصطناعي على الأطفال، واتهمها إنها دمجت الأدوات في محرك البحث اللي بيستخدمه الجميع لدرجة إن الأهل ما قدروش يوقفوها.",
+     "وقال: «الأهل، مش شركات التكنولوجيا، هما اللي بيقرروا امتى وإزاي أطفالهم يتعاملوا مع تقنيات جديدة قوية».",
+     "لما جوجل أعلنت تغييرات في أدوات الذكاء الاصطناعي للمدارس الشهر اللي فات، قالت إن المدارس اللي هتمنع الذكاء الاصطناعي مش هتقدر تستخدم محرك البحث بتاعها."
+    ],
+    "en": [
+     "The US Federal Trade Commission says Google will pay $1bn, the largest penalty the agency has ever imposed under the Children's Online Privacy Protection Act (COPPA), enacted in 1998.",
+     "The previous record settlement came last summer against TikTok, according to the BBC.",
+     "Google also said it would allow schools to use a version of its search engine that does not have AI features, and that parents would be able to turn those features off in their children's accounts at home.",
+     "Christopher Mufarrige, director of the FTC's Bureau of Consumer Protection, called the settlement historic. He said Google had pushed its AI tools onto children and accused the company of embedding them so completely into its search engine that parents could not disable them.",
+     "\"Parents, not technology companies, get to decide when and how their children interact with powerful new technologies,\" he said.",
+     "When Google announced changes to its AI tools for schools last month, it said schools that banned AI would no longer be able to use its search engine."
+    ]
+   }
+  },
+  {
+   "id": "woolworths-sites-down",
+   "category": "news",
+   "date": "2026-12-17",
+   "title": {
+    "ar": "وولوورثز: مواقعنا المخترقة هتفضل متوقفة لحد السنة الجديدة",
+    "en": "Woolworths says its hacked websites will stay down until next year"
+   },
+   "summary": {
+    "ar": "سلسلة السوبر ماركت الأسترالية قالت إن مواقعها وأنظمة التوصيل هتفضل متوقفة لحد السنة الجديدة بعد الهجوم السيبراني، وإن بعض الفروع فيها نقص في البضاعة.",
+    "en": "The Australian supermarket giant says its customer websites and supplier delivery systems will stay down until next year after the cyber-attack, with some stores short of stock."
+   },
+   "body": {
+    "ar": [
+     "سلسلة السوبر ماركت الأسترالية وولوورثز قالت إن التعطل اللي سببه هجوم سيبراني هيستمر، وإن مواقعها اللي بتتعامل مع العملاء والأنظمة اللي بتنسق توصيل البضاعة من الموردين هتفضل متوقفة لحد السنة الجديدة.",
+     "المتحدث باسم الشركة قال في بيان: «إحنا بنشتغل بجد عشان نرجع البضاعة على الرفوف، لكن عارفين إن ده هيبقى تجربة مش منتظمة للعملاء في الأيام الجاية».",
+     "الشركة قالت إن كل الفروع الفعلية لسه فاتحة، لكن بعض الفروع فيها نقص في البقالة، وإن أكبر تأثير في جنوب شرق كوينزلاند وجنوب أستراليا ومناطق ميلبورن وسيدني الكبرى.",
+     "يوم 8 ديسمبر، وولوورثز قالت إنها وقفت التسوق أونلاين وخدمات برنامج الولاء مؤقتًا بعد ما اكتشفت الهجوم السيبراني.",
+     "أستراليا شافت عشرات الحوادث الأمنية في الأسابيع الأخيرة طالت مؤسسات، منها سلسلة متاجر العدد والأدوات بنينجز وهيئة البريد الأسترالية."
+    ],
+    "en": [
+     "The Australian supermarket giant Woolworths says the outages caused by a cyber-attack will continue, with its customer-facing websites and the systems used to coordinate deliveries from suppliers across the country down until next year.",
+     "\"We are working hard to get stock on shelves, but we recognise this is going to be an inconsistent experience for our customers over the days ahead,\" a company spokesman said.",
+     "Woolworths said all of its physical stores remain open but some are seeing shortages of groceries, with the largest impacts in south east Queensland, South Australia, Greater Melbourne and Greater Sydney.",
+     "On 8 December, Woolworths said it had temporarily shut down online shopping and loyalty programme services after detecting the cyber-attack.",
+     "Australia has faced dozens of cyber-security incidents in recent weeks that have hit organisations including hardware chain Bunnings and Australia Post."
+    ]
+   }
+  },
+  {
+   "id": "meta-teen-changes",
+   "category": "news",
+   "date": "2026-12-17",
+   "title": {
+    "ar": "ميتا تغيّر إعدادات المراهقين في أمريكا بعد تسوية بـ18 مليار دولار",
+    "en": "Meta changes its teen settings in the US after an $18bn settlement"
+   },
+   "summary": {
+    "ar": "ميتا بدأت تنفذ أول مجموعة تغييرات للمراهقين في أمريكا، ومنها تذكيرات بإيقاف التمرير وإمكانية إجبار الأهل على ترتيب المنشورات زمنيًا، ضمن تسوية بـ18 مليار دولار.",
+    "en": "Meta has begun rolling out its first set of teen measures in the US, including scroll reminders and a parental option to force a chronological feed, under an $18bn settlement."
+   },
+   "body": {
+    "ar": [
+     "شركة ميتا بدأت تنفذ أول مجموعة من التغييرات اللي بتهدف لتقليل استخدام المراهقين لمنصاتها، في إطار تسوية تاريخية بـ18 مليار دولار (حوالي 13.3 مليار جنيه إسترليني) مع معظم الولايات الأمريكية في أغسطس.",
+     "التغييرات فيها تذكيرات جديدة للمستخدمين إنهم يوقفوا التمرير، وكمان الأهل بقى بإمكانهم يفرضوا على حساب الطفل إن المنشورات تظهر بترتيب زمني بدل ما الخوارزمية هي اللي تحددها.",
+     "حسب الاتفاق، الشركة عندها لحد فبراير عشان تطبق حدود يومية افتراضية للوقت عند المستخدمين الصغار.",
+     "ميتا كمان هتضيف قيود على الاستخدام بالليل وفي وقت المدرسة للمراهقين في الشهور الجاية.",
+     "الشركة كانت بقالها شهور في حملة علنية تحاول تقنع منافسين زي تيك توك ويوتيوب وسناب شات إنهم يطبقوا حدود وقت مشابهة، ووصل الأمر إنها اشترت إعلانات بتضغط على الشركات التانية تعمل زيها."
+    ],
+    "en": [
+     "Meta has begun the first phase of measures aimed at curbing teen use of its platforms, part of a historic $18bn (£13.3bn) settlement reached with most US states in August.",
+     "The changes include new reminders to stop scrolling. Parents can now require that their child's social media feed shows posts in chronological order, rather than having it determined by an algorithm.",
+     "Under the agreement, the company has until February to implement default daily time limits for young users.",
+     "Meta is also set to introduce night-time and school restrictions for teen users in the coming months.",
+     "For months the company has run a public campaign to convince competitors TikTok, YouTube and Snapchat to implement similar time limits, including buying advertisements aimed at pressuring other social media companies to follow suit."
+    ]
+   }
+  },
+  {
+   "id": "south-korea-ai-for-all",
+   "category": "world",
+   "date": "2026-12-17",
+   "title": {
+    "ar": "كوريا الجنوبية تطلق «AI للجميع»، بديل محلي مجاني لشات جي بي تي",
+    "en": "South Korea launches AI for All, a free domestic alternative to ChatGPT"
+   },
+   "summary": {
+    "ar": "كوريا الجنوبية شغّلت برنامج «AI للجميع» اللي بيقدم 3 خدمات مجانية من شركات محلية، والهدف إن البلد يبقى من أكبر 3 قوى في الذكاء الاصطناعي بحلول 2030.",
+    "en": "South Korea has launched AI for All, offering three free services from domestic companies, as the country targets a place among the world's top three AI powers by 2030."
+   },
+   "body": {
+    "ar": [
+     "كوريا الجنوبية شغّلت برنامج اسمه «AI للجميع» (AI for All) يوم الثلاثاء، والمسؤولين وصفوه بأنه «خطوة مهمة» لتقليل الاعتماد على التكنولوجيا الأجنبية في بلد بيستخدم فيه تقريبًا نص السكان تطبيق شات جي بي تي على الموبايل.",
+     "المستخدم بيقدر يختار من 3 خدمات بتشغلها شركات الاتصالات SK تيليكوم وKT، وشركة الإنترنت كاكاو اللي ورا أشهر تطبيق محادثات في البلد.",
+     "المراجعات الأولية كانت متباينة، لكن الرئيس لي جاي-ميونج وصف الإطلاق بأنه «محطة مهمة» في «الرحلة الجريئة» بتاعة كوريا الجنوبية عشان تبقى «قوة عالمية في الذكاء الاصطناعي».",
+     "الحكومة، اللي عايزة البلد يبقى من أكبر 3 قوى في الذكاء الاصطناعي بحلول 2030، اختارت التحالفات التلاتة اللي هتشغل الخدمات في أغسطس، وكل خدمة ليها تخصصها.",
+     "خدمة SK تيليكوم اسمها «A.ll» وبتشتغل بالمكالمات والرسايل من غير تطبيق، وبتقدر تعمل مكالمات وتحجيزات وتدي إحاطات منتظمة. وخدمة كاكاو اسمها «Dr.TalkTalk» وبتشتغل جوه تطبيق كاكاو توك، وبتقدر تستخرج شهادات رسمية وتحجز تذاكر قطارات."
+    ],
+    "en": [
+     "South Korea's programme, called AI for All, went live on Tuesday, with officials describing it as a crucial step towards reducing dependence on foreign technology in a country where nearly half the population uses the mobile app of ChatGPT.",
+     "Users can choose from three services, run by telecommunications companies SK Telecom and KT, and Kakao, the internet company behind the country's dominant messaging app.",
+     "Early reviews have been mixed, but President Lee Jae-myung described the launch as an important milestone in South Korea's journey towards becoming a global AI powerhouse.",
+     "The government, which wants the country to become one of the world's top three AI powers by 2030, selected the three consortiums to run the services in August. Each service has its own speciality.",
+     "SK Telecom's agent, A.ll, works through phone calls and text messages with no app needed, and can make calls and reservations and give regular briefings. Kakao's Dr.TalkTalk operates inside the KakaoTalk messaging app, where it can obtain public certificates and book train tickets."
+    ]
+   }
+  },
+  {
+   "id": "uk-tap-water-worries",
+   "category": "world",
+   "date": "2026-12-17",
+   "title": {
+    "ar": "مياه الحنفية في بريطانيا آمنة، لكن فيه ناس لسه خايفة.. ليه؟",
+    "en": "Britain's tap water is overwhelmingly safe, so why are some people still worried?"
+   },
+   "summary": {
+    "ar": "تقرير بي بي سي بيقول إن مياه الحنفية في بريطانيا آمنة في الغالب، لكن حادثة تلوث في بريوكسهام في ديفون خلت 39 ألف شخص يغلوا المية وخلت ناس كتير تفقد الثقة.",
+    "en": "BBC reporting says Britain's tap water is overwhelmingly safe, but a contamination incident in Brixham, Devon, left 39,000 people boiling their water and shook confidence."
+   },
+   "body": {
+    "ar": [
+     "تقرير لبي بي سي بيقول إن مياه الحنفية في بريطانيا آمنة في الغالب، لكن بيسأل ليه لسه فيه ناس قلقانة من اللي بيطلع من الحنفية.",
+     "واحدة من الناس دي اسمها تانيا، وقالت إنها «عمرها ما عانت من حاجة زي كده في حياتها»، وإنها لحد دلوقتي بتعاني من نوبات من متلازمة القولون العصبي.",
+     "تانيا كتبت عن الموضوع في جروب محلي على فيسبوك، وصحيت الصبح لقيت 1200 رد. وقالت: «كان واضح إن فيه حاجة غلط، لأن الحالات كانت في منطقة صغيرة جدًا، وساعتها الناس فهمت إن المشكلة ممكن تكون في المية».",
+     "تحقيق لاحق لقى إن طفيل «كريبتوسبوريديوم»، وهو طفيل موجود في فضلات الحيوانات، دخل على إمدادات مية الشرب على الأرجح عن طريق صمام هواء تالف مدفون في طين في أرض زراعية قريبة.",
+     "39 ألف شخص في بريوكسهام في ديفون وحواليها اتبلغوا إنهم يغلوا المية، وبعضهم فضل يعمل كده لحد 8 أسابيع، واتوزع 2.5 مليون لتر مية معبأة. المئات عيّوا، والأعمال اتأثرت، وحضور المدارس قل قبل امتحانات الصيف."
+    ],
+    "en": [
+     "BBC reporting says Britain's tap water is overwhelmingly safe, and asks why some people are still worried about what comes out of the tap.",
+     "One of them, Tanya, said she had never suffered anything like it in her life and still experiences bouts of irritable bowel syndrome.",
+     "She posted about it in a local Facebook group and woke the next morning to 1,200 replies. \"It was obvious something wasn't right, because the cluster was across such a small area, and that's when people realised it was possibly in the water,\" she said.",
+     "An investigation later found that cryptosporidium, a parasite found in animal faeces, had probably entered the drinking water supply through a faulty air valve buried in mud on nearby farmland.",
+     "39,000 people in and around Brixham, Devon, were told to boil their water, some for up to eight weeks, and 2.5 million litres of bottled water were handed out. Hundreds fell sick, businesses were disrupted and school attendance fell just before the summer exams."
+    ]
+   }
+  },
+  {
+   "id": "liverpool-bournemouth-cup",
+   "category": "sport",
+   "date": "2026-12-17",
+   "title": {
+    "ar": "ليفربول يهزم بورنموث 4-2 ويوصل لنص نهائي كأس الرابطة",
+    "en": "Liverpool beat Bournemouth 4-2 to reach the Carabao Cup semi-finals"
+   },
+   "summary": {
+    "ar": "ليفربول كسب بورنموث 4-2، ومونيوز سجل هدفين، ووصل لنص نهائي كأس الرابطة الإنجليزية.",
+    "en": "Liverpool beat Bournemouth 4-2, with Munoz scoring twice, to reach the semi-finals of the Carabao Cup."
+   },
+   "body": {
+    "ar": [
+     "ليفربول كسب بورنموث 4-2 ووصل لنص نهائي كأس الرابطة الإنجليزية، ومونيوز سجل هدفين في المباراة.",
+     "مدرب بورنموث ماركو روز قال لقناة سكاي سبورتس بعد المباراة: «فوز مستحق لليفربول. أظن إنه سهل جدًا إنك تسجل أهداف علينا. كنا في مواقف كويسة كتير بس مش قادرين ندخل منطقة الجزاء ولا نهدد المرمى».",
+     "وأضاف: «بدأنا كويس في أول 10 دقايق، ومستوى الطاقة كان عالي جدًا في آخر 35 دقيقة، لكن في الدقايق اللي بينهم ليفربول كان فريق أحسن بكتير».",
+     "وقال: «إحنا دلوقتي في 4 خساير ورا بعض ولازم نغير حاجة ونحسن في حاجات تانية. أنا متأكد 100% إن لاعبيّ عندهم الشخصية والعقلية اللي تخليهم يتعاملوا مع الموقف ده ويغيروه».",
+     "البطولة كملت بنتيجة تانية، وبكره إيفرتون هيلعب مع فليتوود تاون، الفريق الوحيد من دوري أقل اللي لسه في البطولة."
+    ],
+    "en": [
+     "Liverpool beat Bournemouth 4-2 to reach the semi-finals of the Carabao Cup, with Munoz scoring twice.",
+     "Bournemouth manager Marco Rose told Sky Sports afterwards: \"Deserved win for Liverpool. I think it is way too simple and easy to score goals against us. We were in a lot of good situations but we can't get into the box, we can't really threaten the goal.\"",
+     "He added: \"We started well in the first 10 minutes, the energy level was there, and for the last 35 minutes it was on a really high level, but in the minutes between, Liverpool were a much better team.\"",
+     "\"We are on four losses in a row and we have to change something and get better in some stuff again,\" he said. \"I'm 100 per cent convinced that my players have the character and the mentality to handle and change this kind of situation.\"",
+     "The competition continues on Thursday when Everton take on Fleetwood Town, the only Football League side remaining."
+    ]
+   }
+  },
+  {
+   "id": "arsenal-inter-womens-champions-league",
+   "category": "sport",
+   "date": "2026-12-17",
+   "title": {
+    "ar": "روسو تعمل هاتريك وأرسنال تكسب إنتر ميلان 6-1 في دوري أبطال أوروبا للسيدات",
+    "en": "Russo hits a hat-trick as Arsenal beat Inter Milan 6-1 in the Women's Champions League"
+   },
+   "summary": {
+    "ar": "أليسانيا روسو سجلت هاتريك وأرسنال كسبت إنتر ميلان 6-1، وتشيلسي كمان عدت لدور التمانية بعد فوزها على لوفين 4-0.",
+    "en": "Alessia Russo scored a hat-trick as Arsenal beat Inter Milan 6-1 in the Women's Champions League, with Chelsea also reaching the quarter-finals by beating Leuven 4-0."
+   },
+   "body": {
+    "ar": [
+     "أرسنال كسبت إنتر ميلان 6-1 في دوري أبطال أوروبا للسيدات، وأليسانيا روسو سجلت هاتريك في المباراة.",
+     "تشيلسي كمان كملت لدور التمانية بعد فوزها على لوفين 4-0، ومانشستر سيتي كسبت أوستريا فيينا 3-0، بحسب نتايج الجولة اللي نشرتها بي بي سي سبورت.",
+     "تشيلسي عدت مباشرة لدور التمانية، لكن أرسنال ومانشستر سيتي لازم يعدوا من الملحق (play-offs).",
+     "قرعة دور التمانية هتكون يوم الجمعة، والبث هيبقى على موقع بي بي سي سبورت من الساعة 11:30 بتوقيت جرينتش.",
+     "أرسنال كانت واحدة من الفرق اللي قدمت مباراة قوية في الجولة، والنتيجة الكبيرة جم في وقت الفريق بيدور على مكان في الأدوار الأخيرة."
+    ],
+    "en": [
+     "Arsenal beat Inter Milan 6-1 in the Women's Champions League, with Alessia Russo scoring a hat-trick.",
+     "Chelsea also reached the quarter-finals by beating Leuven 4-0, and Manchester City beat Austria Vienna 3-0, according to the round's results published by BBC Sport.",
+     "Chelsea are through to the quarter-finals directly, while Arsenal and Manchester City must go through the play-offs.",
+     "The draw for the quarter-finals takes place on Friday, with coverage on the BBC Sport website from 11:30 GMT.",
+     "Arsenal's big win came as the competition moves into its knockout phase."
+    ]
+   }
+  },
+  {
+   "id": "ipl-auction-baker-pathirana",
+   "category": "sport",
+   "date": "2026-12-17",
+   "title": {
+    "ar": "سوني بيكر أغلى إنجليزي في تاريخ الدوري الهندي وباثيرانا أغلى صفقة في التاريخ",
+    "en": "Sonny Baker becomes the most expensive England player in IPL history as Pathirana tops the auction"
+   },
+   "summary": {
+    "ar": "دلهي كابيتالز دفعت 2 مليون جنيه إسترليني لسوني بيكر، ومومباي إنديانز دفعت 2.4 مليون لماتيشا باثيرانا، وبن ستوكس رجع للدوري مع كولكاتا بـ1.2 مليون.",
+    "en": "Delhi Capitals paid £2m for Sonny Baker and Mumbai Indians paid £2.4m for Matheesha Pathirana, while Ben Stokes returns with Kolkata for £1.2m."
+   },
+   "body": {
+    "ar": [
+     "سوني بيكر، اللاعب الشاب السريع في فريق هامبشاير واللي لعب 11 مرة مع منتخب إنجلترا، بقى أغلى لاعب إنجليزي في تاريخ الدوري الهندي الممتاز (IPL) بعد ما دلهي كابيتالز خدته بمبلغ 2 مليون جنيه إسترليني في مزاد نسخة 2027.",
+     "المبلغ ده عدى الـ1.85 مليون جنيه اللي اتدفعوا للاعب الوسط الإنجليزي سام كوران سنة 2022، وبيكر عنده 23 سنة.",
+     "بس مش أعلى مبلغ في اليوم: مومباي إنديانز دفعت 2.4 مليون جنيه لماتيشا باثيرانا، السريلانكي اللي عنده 23 سنة، وبقى أغلى صفقة في تاريخ الدوري.",
+     "بن ستوكس (35 سنة) اتنقل لكولكاتا نايت رايدرز بـ1.2 مليون جنيه بعد معركة مزاد مع رويال تشالنجرز بنجالور، وده معناه إنه هيرجع للدوري لأول مرة من 2023 بعد اعتزاله اللعب الدولي السنة دي.",
+     "كولكاتا، اللي كسبت البطولة 3 مرات وكان مدربها بريندون مكولوم، دلوقتي بدون كابتن بعد اعتزال أجينكيا راهان. ومالكي النادي عندهم فريق لوس أنجلوس نايت رايدرز في دوري أمريكا، وبيقال إن ستوكس مهتم يلعب فيه كمان."
+    ],
+    "en": [
+     "Sonny Baker, the 23-year-old Hampshire seamer who has played 11 times for England, became the most expensive England player in Indian Premier League history when Delhi Capitals secured him for £2m at the auction for the 2027 tournament.",
+     "The fee eclipsed the £1.85m paid for England all-rounder Sam Curran in 2022.",
+     "It was not the highest bid of the day: Mumbai Indians paid £2.4m for Matheesha Pathirana, the 23-year-old Sri Lanka seamer, making him the most expensive signing in IPL history.",
+     "Ben Stokes, 35, went to Kolkata Knight Riders for £1.2m after a bidding war with Royal Challengers Bengaluru, returning to the IPL for the first time since 2023 following his international retirement earlier this year.",
+     "KKR, the three-time champions previously coached by Brendon McCullum, are without a captain following Ajinkya Rahane's retirement. Their owners also own Los Angeles Knight Riders in Major League Cricket, a tournament Stokes is understood to be interested in playing in."
+    ]
+   }
+  },
   {
    "id": "tesla-assisted-driving-eu",
    "category": "news",

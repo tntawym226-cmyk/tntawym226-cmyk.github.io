@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://tantawe.pages.dev/</loc><lastmod>2026-12-16</lastmod><priority>1.0</priority></url>
-  <url><loc>https://tantawe.pages.dev/games</loc><lastmod>2026-12-16</lastmod><priority>0.9</priority></url>
-  <url><loc>https://tantawe.pages.dev/software</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
-  <url><loc>https://tantawe.pages.dev/articles</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
-  <url><loc>https://tantawe.pages.dev/tools</loc><lastmod>2026-12-16</lastmod><priority>0.9</priority></url>
-  <url><loc>https://tantawe.pages.dev/felfel</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
+  <url><loc>https://tantawe.pages.dev/</loc><lastmod>2026-12-17</lastmod><priority>1.0</priority></url>
+  <url><loc>https://tantawe.pages.dev/games</loc><lastmod>2026-12-17</lastmod><priority>0.9</priority></url>
+  <url><loc>https://tantawe.pages.dev/software</loc><lastmod>2026-12-17</lastmod><priority>0.8</priority></url>
+  <url><loc>https://tantawe.pages.dev/articles</loc><lastmod>2026-12-17</lastmod><priority>0.8</priority></url>
+  <url><loc>https://tantawe.pages.dev/tools</loc><lastmod>2026-12-17</lastmod><priority>0.9</priority></url>
+  <url><loc>https://tantawe.pages.dev/felfel</loc><lastmod>2026-12-17</lastmod><priority>0.7</priority></url>
   <url><loc>https://tantawe.pages.dev/games/tuktuk/</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
   <url><loc>https://tantawe.pages.dev/games/factory/</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
   <url><loc>https://tantawe.pages.dev/games/mahafza/</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
@@ -25,37 +25,45 @@
   <url><loc>https://tantawe.pages.dev/games/basra/</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
   <url><loc>https://tantawe.pages.dev/games/koshk/</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
   <url><loc>https://tantawe.pages.dev/tantawe-erp/</loc><priority>0.7</priority></url>
-  <url><loc>https://tantawe.pages.dev/room/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
+  <url><loc>https://tantawe.pages.dev/room/</loc><lastmod>2026-12-17</lastmod><priority>0.8</priority></url>
   <url><loc>https://tantawe.pages.dev/pos/</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
   <url><loc>https://tantawe.pages.dev/center/</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
   <url><loc>https://tantawe.pages.dev/clinic/</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
   <url><loc>https://tantawe.pages.dev/broiler/</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
   <url><loc>https://tantawe.pages.dev/invoice/</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
   <url><loc>https://tantawe.pages.dev/cv/</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
-  <url><loc>https://tantawe.pages.dev/tools-loan</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
-  <url><loc>https://tantawe.pages.dev/tools-percent</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
-  <url><loc>https://tantawe.pages.dev/tools-savings</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
-  <url><loc>https://tantawe.pages.dev/tools-bill</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
-  <url><loc>https://tantawe.pages.dev/tools/files/</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
-  <url><loc>https://tantawe.pages.dev/tools-currency</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
-  <url><loc>https://tantawe.pages.dev/tools-salary</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
-  <url><loc>https://tantawe.pages.dev/tools-gpa</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
-  <url><loc>https://tantawe.pages.dev/tools-count</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
-  <url><loc>https://tantawe.pages.dev/tools-digits</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
-  <url><loc>https://tantawe.pages.dev/tools-units</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
-  <url><loc>https://tantawe.pages.dev/tools-datediff</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
-  <url><loc>https://tantawe.pages.dev/tools-age</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
-  <url><loc>https://tantawe.pages.dev/tools-hijri</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
-  <url><loc>https://tantawe.pages.dev/tools-password</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
-  <url><loc>https://tantawe.pages.dev/tools-fuel</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
-  <url><loc>https://tantawe.pages.dev/tools-bmi</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
-  <url><loc>https://tantawe.pages.dev/tools/photo/</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
-  <url><loc>https://tantawe.pages.dev/game-football</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
-  <url><loc>https://tantawe.pages.dev/game-candy</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
-  <url><loc>https://tantawe.pages.dev/game-shebin</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
-  <url><loc>https://tantawe.pages.dev/software-erp</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
-  <url><loc>https://tantawe.pages.dev/software-cashier</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
-  <url><loc>https://tantawe.pages.dev/software-center</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
+  <url><loc>https://tantawe.pages.dev/tools-loan</loc><lastmod>2026-12-17</lastmod><priority>0.6</priority></url>
+  <url><loc>https://tantawe.pages.dev/tools-percent</loc><lastmod>2026-12-17</lastmod><priority>0.6</priority></url>
+  <url><loc>https://tantawe.pages.dev/tools-savings</loc><lastmod>2026-12-17</lastmod><priority>0.6</priority></url>
+  <url><loc>https://tantawe.pages.dev/tools-bill</loc><lastmod>2026-12-17</lastmod><priority>0.6</priority></url>
+  <url><loc>https://tantawe.pages.dev/tools/files/</loc><lastmod>2026-12-17</lastmod><priority>0.6</priority></url>
+  <url><loc>https://tantawe.pages.dev/tools-currency</loc><lastmod>2026-12-17</lastmod><priority>0.6</priority></url>
+  <url><loc>https://tantawe.pages.dev/tools-salary</loc><lastmod>2026-12-17</lastmod><priority>0.6</priority></url>
+  <url><loc>https://tantawe.pages.dev/tools-gpa</loc><lastmod>2026-12-17</lastmod><priority>0.6</priority></url>
+  <url><loc>https://tantawe.pages.dev/tools-count</loc><lastmod>2026-12-17</lastmod><priority>0.6</priority></url>
+  <url><loc>https://tantawe.pages.dev/tools-digits</loc><lastmod>2026-12-17</lastmod><priority>0.6</priority></url>
+  <url><loc>https://tantawe.pages.dev/tools-units</loc><lastmod>2026-12-17</lastmod><priority>0.6</priority></url>
+  <url><loc>https://tantawe.pages.dev/tools-datediff</loc><lastmod>2026-12-17</lastmod><priority>0.6</priority></url>
+  <url><loc>https://tantawe.pages.dev/tools-age</loc><lastmod>2026-12-17</lastmod><priority>0.6</priority></url>
+  <url><loc>https://tantawe.pages.dev/tools-hijri</loc><lastmod>2026-12-17</lastmod><priority>0.6</priority></url>
+  <url><loc>https://tantawe.pages.dev/tools-password</loc><lastmod>2026-12-17</lastmod><priority>0.6</priority></url>
+  <url><loc>https://tantawe.pages.dev/tools-fuel</loc><lastmod>2026-12-17</lastmod><priority>0.6</priority></url>
+  <url><loc>https://tantawe.pages.dev/tools-bmi</loc><lastmod>2026-12-17</lastmod><priority>0.6</priority></url>
+  <url><loc>https://tantawe.pages.dev/tools/photo/</loc><lastmod>2026-12-17</lastmod><priority>0.6</priority></url>
+  <url><loc>https://tantawe.pages.dev/game-football</loc><lastmod>2026-12-17</lastmod><priority>0.8</priority></url>
+  <url><loc>https://tantawe.pages.dev/game-candy</loc><lastmod>2026-12-17</lastmod><priority>0.8</priority></url>
+  <url><loc>https://tantawe.pages.dev/game-shebin</loc><lastmod>2026-12-17</lastmod><priority>0.8</priority></url>
+  <url><loc>https://tantawe.pages.dev/software-erp</loc><lastmod>2026-12-17</lastmod><priority>0.8</priority></url>
+  <url><loc>https://tantawe.pages.dev/software-cashier</loc><lastmod>2026-12-17</lastmod><priority>0.8</priority></url>
+  <url><loc>https://tantawe.pages.dev/software-center</loc><lastmod>2026-12-17</lastmod><priority>0.8</priority></url>
+  <url><loc>https://tantawe.pages.dev/article-google-ftc-ai-children</loc><lastmod>2026-12-17</lastmod><priority>0.7</priority></url>
+  <url><loc>https://tantawe.pages.dev/article-woolworths-sites-down</loc><lastmod>2026-12-17</lastmod><priority>0.7</priority></url>
+  <url><loc>https://tantawe.pages.dev/article-meta-teen-changes</loc><lastmod>2026-12-17</lastmod><priority>0.7</priority></url>
+  <url><loc>https://tantawe.pages.dev/article-south-korea-ai-for-all</loc><lastmod>2026-12-17</lastmod><priority>0.7</priority></url>
+  <url><loc>https://tantawe.pages.dev/article-uk-tap-water-worries</loc><lastmod>2026-12-17</lastmod><priority>0.7</priority></url>
+  <url><loc>https://tantawe.pages.dev/article-liverpool-bournemouth-cup</loc><lastmod>2026-12-17</lastmod><priority>0.7</priority></url>
+  <url><loc>https://tantawe.pages.dev/article-arsenal-inter-womens-champions-league</loc><lastmod>2026-12-17</lastmod><priority>0.7</priority></url>
+  <url><loc>https://tantawe.pages.dev/article-ipl-auction-baker-pathirana</loc><lastmod>2026-12-17</lastmod><priority>0.7</priority></url>
   <url><loc>https://tantawe.pages.dev/article-tesla-assisted-driving-eu</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
   <url><loc>https://tantawe.pages.dev/article-lemme-brand-sale</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
   <url><loc>https://tantawe.pages.dev/article-last-supper-visits</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
