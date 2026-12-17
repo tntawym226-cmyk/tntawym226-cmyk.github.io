@@ -26,6 +26,7 @@ MONTHS_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو",
 MONTHS_EN = ["January", "February", "March", "April", "May", "June",
              "July", "August", "September", "October", "November", "December"]
 AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
+CATS = {"news": ("أخبار", "News"), "sport": ("رياضة", "Sport"), "world": ("عالمي", "World")}
 
 
 def date_pair(iso):
@@ -46,15 +47,16 @@ def render(articles):
     rows = []
     for a in articles:
         ar, en = date_pair(a["date"])
+        cat_ar, cat_en = CATS.get(a.get("category"), ("", ""))
         title_ar = a["title"]["ar"]
         title_en = a["title"].get("en") or title_ar
         rows.append(
             '      <li class="band-item">\n'
             '        <a href="/article-%s">\n'
-            '          <span class="band-date"><span data-l="ar">%s</span><span data-l="en">%s</span></span>\n'
+            '          <span class="band-date"><span class="band-cat" data-l="ar">%s</span><span class="band-cat" data-l="en">%s</span><span data-l="ar">%s</span><span data-l="en">%s</span></span>\n'
             '          <span class="band-ttl"><span data-l="ar">%s</span><span data-l="en">%s</span></span>\n'
             '        </a>\n'
-            '      </li>' % (a["id"], ar, en, title_ar, title_en)
+            '      </li>' % (a["id"], cat_ar, cat_en, ar, en, title_ar, title_en)
         )
     return (
         START + "\n"
