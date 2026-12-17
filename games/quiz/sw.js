@@ -1,6 +1,6 @@
 /* تحدي المعلومات — service worker. Bump CACHE_VERSION (and the ?v= in index.html)
    when the game files change, so a phone that already has the page updates. */
-var CACHE_VERSION = "tahaddy-v1";
+var CACHE_VERSION = "tahaddy-v2";
 var ASSETS = [
   "./",
   "./index.html",

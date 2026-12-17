@@ -56,7 +56,9 @@
   });
   function dayKey(d) { return dayFmt.format(d || new Date()); }
   function dayIndex(key) { return Math.floor(Date.parse(key + "T00:00:00Z") / 86400000); }
+  var shortFmt = new Intl.DateTimeFormat("ar-EG", { timeZone: TZ, day: "numeric", month: "long" });
   function prettyDate(d) { return longFmt.format(d || new Date()).replace(/،/g, " ·"); }
+  function shortDate(d) { return shortFmt.format(d || new Date()); }
 
   function cairoParts(d) {
     var o = {};
@@ -402,7 +404,7 @@
     }
     var squares = res.answers.map(function (a) { return a.ok ? "🟩" : "🟥"; }).join("");
     var day = res.key ? new Date(res.key + "T12:00:00Z") : new Date();
-    return "تحدي المعلومات · " + prettyDate(day) + "\n" +
+    return "تحدي المعلومات · " + shortDate(day) + "\n" +
       squares + " " + ar(score) + "/" + ar(res.of || PER_DAY) + "\n" + SITE;
   }
 
