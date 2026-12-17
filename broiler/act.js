@@ -477,6 +477,50 @@
     }, true);
   }
 
+  /* ---------- الترخيص: التجربة والتفعيل ---------- */
+  function trialEnded() {
+    var L = BR.lic.last();
+    var dev = (L && L.deviceKey) || '';
+    var html = '<div class="lic-sheet">' +
+      '<p class="sheet-p">البرنامج شغال في وضع القراءة. بياناتك كلها موجودة، وبتتفتح وبتتطبع وبتتصدّر زي ما هي — اللي مقفول هو التسجيل الجديد.</p>' +
+      '<div class="lic-row"><span>حالة البرنامج</span><b>' + (L && L.mode === 'licensed' ? 'مفعّل' : 'التجربة خلصت') + '</b></div>' +
+      '<div class="lic-row"><span>السعر</span><b>' + esc(BR.lic.priceLine()) + '</b></div>' +
+      (dev ? '<div class="lic-row"><span>كود الجهاز</span><b dir="ltr" class="lic-key">' + esc(BR.lic.fmtCode(dev)) + '</b></div>' : '') +
+      (dev ? '<button class="btn btn--ghost rec-copy" type="button" data-act="lic:copy" data-key="' + esc(BR.lic.fmtCode(dev)) + '">' + U.icon('down') + 'انسخ كود الجهاز</button>' : '') +
+      '<p class="card-note">ابعت كود الجهاز ده وتاخد كود تفعيل. التفعيل بيشتغل من غير إنترنت.</p>' +
+      '</div>';
+    U.sheet({
+      title: 'التجربة خلصت', html: html, ok: 'عندي كود تفعيل', cancel: 'اقفل',
+      onOk: function (wrap, close) { close(); setTimeout(activate, 240); return false; }
+    });
+  }
+
+  function activate() {
+    var L = BR.lic.last();
+    var dev = (L && L.deviceKey) || '';
+    var html = '<form data-f="lic" autocomplete="off">' +
+      '<p class="sheet-p">اكتب كود التفعيل اللي وصلك. الكود ده بيخص الجهاز ده.</p>' +
+      U.field({ label: 'كود التفعيل', name: 'code', type: 'text', placeholder: 'XXXX-XXXX-XXXX-XXXX-XXXX', autofocus: true }) +
+      '<div class="form-err" hidden></div>' +
+      '<div class="lic-row"><span>كود الجهاز</span><b dir="ltr" class="lic-key">' + esc(BR.lic.fmtCode(dev)) + '</b></div>' +
+      '<div class="lic-row"><span>السعر</span><b>' + esc(BR.lic.priceLine()) + '</b></div>' +
+      '</form>';
+    U.sheet({
+      title: 'تفعيل البرنامج', html: html, ok: 'فعّل',
+      onOk: function (wrap, close) {
+        var v = vals(wrap), form = wrap.querySelector('[data-f="lic"]');
+        if (BR.lic.normCode(v.code).length < BR.lic.CODE_LEN) return fail(form, 'الكود ناقص.');
+        BR.lic.activate(v.code).then(function (r) {
+          if (!r.ok) { fail(form, 'الكود مش صح للجهاز ده.'); return; }
+          close();
+          BR.app.render();
+          U.toast('تم التفعيل، البرنامج رجع للتسجيل', 'ok');
+        });
+        return false;
+      }
+    });
+  }
+
   /* ---------- الإعدادات ---------- */
   /* التحقق من صاحب الجهاز: الكود الحالي أو كود الاسترجاع */
   function ownerCheck(form, curCode, recCode) {
@@ -719,7 +763,8 @@
     vacToggle: vacToggle,
     cycleNew: cycleNew, cycleClose: cycleClose, cycleReopen: cycleReopen, cycleDel: cycleDel,
     cycleSet: function (id) { S().cur = id; after('اتفتحت'); core.go('#/'); },
-    setCode: setCode, newRecovery: newRecoverySheet, forgot: forgot, setExport: setExport, setImport: setImport, setWipe: setWipe, setDemo: setDemo,
+    setCode: setCode, newRecovery: newRecoverySheet, forgot: forgot, setExport: setExport,
+    trialEnded: trialEnded, activate: activate, setImport: setImport, setWipe: setWipe, setDemo: setDemo,
     setLock: function () { core.lock(); BR.app.render(); },
     curveReset: curveReset
   };

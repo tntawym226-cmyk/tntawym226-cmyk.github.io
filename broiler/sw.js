@@ -9,7 +9,7 @@
       أو المحوّل بيتخطى.
    النطاق /broiler/ بس.
    ============================================================ */
-var VERSION = 'anbar-v7';
+var VERSION = 'anbar-v9';
 var SHELL = [
   '/broiler/',
   '/broiler/index.html',

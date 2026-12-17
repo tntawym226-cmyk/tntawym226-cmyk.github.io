@@ -234,8 +234,16 @@
   }
 
   /* ============ الإعدادات ============ */
+  function licStatusText() {
+    var L = BR.lic.last() || {};
+    if (L.mode === 'licensed') return 'مفعّل';
+    if (L.mode === 'readonly') return 'وضع القراءة — التجربة خلصت';
+    return 'تجربة — فاضل ' + ((L.trial && L.trial.left) || 0) + ' يوم من ' + BR.lic.TRIAL_DAYS;
+  }
+
   function settings() {
     var S = core.S;
+    var licDev = (BR.lic.last() || {}).deviceKey || '';
     var std = S.std;
     var curveRows = (std.curve || []).map(function (row) {
       return '<tr><td data-l="يوم">' + row.d + '</td>' +
@@ -305,6 +313,18 @@
       '<button class="btn btn--ghost" type="button" data-act="set:vacadd">' + U.icon('plus') + 'أضف سطر</button>' +
       '<button class="btn btn--primary" type="submit">حفظ البرنامج</button>' +
       '</form></details>' +
+
+      '<div class="card">' +
+      '<div class="card-h"><h2>الترخيص</h2><span class="pill">' + licStatusText() + '</span></div>' +
+      '<div class="lic-row"><span>حالة البرنامج</span><b>' + licStatusText() + '</b></div>' +
+      (licDev ? '<div class="lic-row"><span>كود الجهاز</span><b dir="ltr" class="lic-key">' + esc(BR.lic.fmtCode(licDev)) + '</b></div>' : '') +
+      '<div class="lic-row"><span>السعر</span><b>' + esc(BR.lic.priceLine()) + '</b></div>' +
+      '<div class="btn-row">' +
+      '<button class="btn btn--primary" data-act="lic:enter">' + U.icon('lock') + 'تفعيل بكود</button>' +
+      (licDev ? '<button class="btn btn--ghost" data-act="lic:copy" data-key="' + esc(BR.lic.fmtCode(licDev)) + '">' + U.icon('down') + 'انسخ كود الجهاز</button>' : '') +
+      '</div>' +
+      '<p class="card-note">التفعيل بيشتغل من غير إنترنت، والكود مربوط بالجهاز ده. لو التجربة خلصت، البرنامج بيمشي بوضع القراءة — بياناتك بتفضل كاملة وبتتطبع وبتتصدّر، بس مش هتقدر تسجل جديد.</p>' +
+      '</div>' +
 
       '<div class="card">' +
       '<div class="card-h"><h2>الكود والنسخ الاحتياطي</h2></div>' +

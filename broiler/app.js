@@ -127,7 +127,26 @@
       '<button class="tab" data-act="more">' + U.icon('list') + '<span>المزيد</span></button>' +
       '</nav>';
 
-    el('app').innerHTML = top + side + '<main class="main" id="main"></main>' + bottom;
+    el('app').innerHTML = top + side + licenseStrip() + '<main class="main" id="main"></main>' + bottom;
+  }
+
+  /* شريط الترخيص: تجربة فاضلة، أو وضع القراءة */
+  function licenseStrip() {
+    var L = BR.lic.last();
+    if (!L) return '';
+    if (L.mode === 'readonly') {
+      return '<div class="lic-bar lic-bar--ro">' +
+        '<span class="lic-tx"><b>وضع القراءة</b> البيانات كلها موجودة وبتتطبع وبتتصدّر، والتسجيل الجديد مقفول.</span>' +
+        '<button class="btn btn--sm btn--primary" data-act="lic:enter">عندي كود تفعيل</button>' +
+        '</div>';
+    }
+    if (L.mode === 'trial' && L.trial && L.trial.left <= 3) {
+      return '<div class="lic-bar lic-bar--soon">' +
+        '<span class="lic-tx"><b>فاضل ' + L.trial.left + ' يوم في التجربة</b> بعد كده البرنامج بيمشي بوضع القراءة.</span>' +
+        '<button class="btn btn--sm btn--ghost" data-act="lic:enter">تفعيل</button>' +
+        '</div>';
+    }
+    return '';
   }
 
   function moreSheet() {
@@ -240,8 +259,29 @@
           function () { U.toast('مقدرتش أنسخ، اكتبه بإيدك', 'bad'); });
       } else U.toast('انسخه بإيدك: ' + code, 'ok');
     },
+    'lic:enter': function () { A.activate(); },
+    'lic:copy': function (id, node) {
+      var k = node.getAttribute('data-key') || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(k).then(function () { U.toast('اتنسخ', 'ok'); },
+          function () { U.toast('انسخه بإيدك: ' + k, 'ok'); });
+      } else U.toast('انسخه بإيدك: ' + k, 'ok');
+    },
     'more': function () { moreSheet(); },
     'print': function () { window.print(); }
+  };
+
+  /* الأزرار اللي بتكتب في البيانات — بتتقفل في وضع القراءة */
+  var WRITE_ACTS = {
+    'daily:quick': 1, 'daily:add': 1, 'daily:edit': 1, 'daily:del': 1,
+    'w:add': 1, 'w:edit': 1, 'w:del': 1,
+    'feed:add': 1, 'feed:edit': 1, 'feed:del': 1,
+    'cost:add': 1, 'cost:edit': 1, 'cost:del': 1,
+    'sale:add': 1, 'sale:edit': 1, 'sale:del': 1, 'manure:add': 1,
+    'vac:toggle': 1,
+    'cycle:new': 1, 'cycle:close': 1, 'cycle:reopen': 1, 'cycle:del': 1,
+    'set:import': 1, 'set:wipe': 1, 'set:demo': 1, 'set:curveReset': 1,
+    'set:vacadd': 1, 'set:vacdel': 1
   };
 
   document.addEventListener('click', function (e) {
@@ -251,6 +291,7 @@
     var fn = ACT[key];
     if (!fn) return;
     e.preventDefault();
+    if (WRITE_ACTS[key] && !BR.lic.canWrite()) { A.trialEnded(); return; }
     fn(node.getAttribute('data-id'), node);
   });
 
@@ -269,6 +310,10 @@
     if (!f) return;
     e.preventDefault();
     var kind = f.getAttribute('data-form');
+    if (['farm', 'std', 'curve', 'vacc'].indexOf(kind) >= 0 && !BR.lic.canWrite()) {
+      A.trialEnded();
+      return;
+    }
     var v = {};
     f.querySelectorAll('[name]').forEach(function (n) { v[n.name] = n.value; });
     function err(msg) {
@@ -383,7 +428,9 @@
   function start() {
     A = BR.act;
     core.load();
-    render();
+    BR.lic.ensure();
+    BR.lic.refresh().then(function () { render(); });
+    return;
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       navigator.serviceWorker.register('/broiler/sw.js', { scope: '/broiler/' }).catch(function () { });
     }

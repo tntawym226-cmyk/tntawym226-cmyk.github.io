@@ -57,7 +57,8 @@
       U.kpi({ label: 'الكفاءة الأوروبي', value: r.eef === null ? '—' : C.fmtNum(r.eef, 0), sub: r.eef === null ? (r.feedComplete ? 'EEF' : 'بيانات العلف ناقصة') : 'EEF', tone: eefTone }) +
       U.kpi({ label: 'تكلفة الكيلو', value: r.costPerKg === null ? '—' : C.fmtNum(r.costPerKg, 2), sub: 'جنيه للكيلو المنتج' });
 
-    var al = r.alerts;
+    /* في وضع القراءة منعرضش تنبيهات بتطلب تسجيل جديد */
+    var al = BR.lic.canWrite() ? r.alerts : r.alerts.filter(function (a) { return a.k !== 'noEntry'; });
     var alerts = '<div class="alerts">' + al.slice(0, 4).map(U.alertCard).join('') +
       (al.length > 4 ? '<details class="alerts-more"><summary>و' + (al.length - 4) + ' تنبيه تاني</summary>' + al.slice(4).map(U.alertCard).join('') + '</details>' : '') +
       '</div>';
@@ -143,7 +144,10 @@
       (cy.closed ? 'مقفولة على يوم ' + r.day + ' · بدأت ' : 'يوم ' + r.day + ' من ' + (cy.targetDays || 35) + ' · بدأت ') + C.fmtDate(cy.start),
       headAct) +
       switcher +
-      (cy.closed
+      (!BR.lic.canWrite()
+        ? '<div class="quick quick--closed"><span class="quick-note">وضع القراءة: البيانات كلها موجودة وبتتطبع وبتتصدّر، والتسجيل الجديد مقفول لحد ما تفعّل البرنامج.</span>' +
+          '<button class="btn btn--primary" data-act="lic:enter">عندي كود تفعيل</button></div>'
+        : cy.closed
         ? '<div class="quick quick--closed"><span class="quick-note">الدورة مقفولة، والأرقام مثبتة على يوم ' + r.day + '. لو رجعت تسجل، افتحها تاني.</span></div>'
         : '<div class="quick">' +
           '<button class="btn btn--primary btn--lg" data-act="daily:quick">' + U.icon('plus') + (hasToday ? 'عدّل إدخال النهارده' : 'سجّل النهارده') + '</button>' +
