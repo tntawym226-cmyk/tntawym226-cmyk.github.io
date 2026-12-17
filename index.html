@@ -43,6 +43,23 @@
 <noscript><style>.reveal{opacity:1 !important;transform:none !important}</style></noscript>
 <script>document.documentElement.classList.add("js");window.__mtFallback=setTimeout(function(){document.documentElement.classList.add("reveal-all")},2600);</script>
 <link rel="stylesheet" href="/account.css?v=b9cd9c78">
+<style>
+/* آخر ما نزل — the strip under the stage. Scoped to this page so no shared
+   stylesheet stamp moves for one band. */
+.band{background:var(--paper);border-top:1px solid var(--line);padding:clamp(26px,5vw,56px) 0}
+.band-in{display:grid;gap:16px}
+.band-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.band-title{margin:0;font-size:var(--fs-2xl);font-weight:800;color:var(--ink)}
+.band-more{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-sm);font-weight:700;color:var(--accent);text-decoration:none}
+.band-more:hover{color:var(--accent-2)}
+.band-list{list-style:none;margin:0;padding:0}
+.band-item + .band-item{border-top:1px solid var(--line-2)}
+.band-item a{display:grid;grid-template-columns:minmax(112px,148px) 1fr;gap:16px;align-items:baseline;padding:14px 2px;text-decoration:none;color:inherit}
+.band-date{color:var(--muted);font-size:var(--fs-xs);white-space:nowrap}
+.band-ttl{color:var(--ink);font-size:var(--fs-lg);font-weight:600;line-height:1.55}
+.band-item a:hover .band-ttl{color:var(--accent)}
+@media (max-width:560px){.band-item a{grid-template-columns:1fr;gap:4px}}
+</style>
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
@@ -89,6 +106,54 @@
       </nav>
     </div>
   </section>
+  <!-- band:start -->
+<section class="band" aria-labelledby="band-title">
+  <div class="wrap band-in">
+    <div class="band-head">
+      <h2 class="band-title" id="band-title"><span data-l="ar">آخر ما نزل</span><span data-l="en">Latest</span></h2>
+      <a class="band-more" href="/articles.html"><span data-l="ar">كل المقالات</span><span data-l="en">All articles</span><span class="band-arrow" aria-hidden="true">←</span></a>
+    </div>
+    <ul class="band-list">
+      <li class="band-item">
+        <a href="/article-woolworths-sites-down.html">
+          <span class="band-date"><span data-l="ar">١٧ ديسمبر ٢٠٢٦</span><span data-l="en">17 December 2026</span></span>
+          <span class="band-ttl"><span data-l="ar">وولوورثز: مواقعنا المخترقة هتفضل متوقفة لحد السنة الجديدة</span><span data-l="en">Woolworths says its hacked websites will stay down until next year</span></span>
+        </a>
+      </li>
+      <li class="band-item">
+        <a href="/article-uk-tap-water-worries.html">
+          <span class="band-date"><span data-l="ar">١٧ ديسمبر ٢٠٢٦</span><span data-l="en">17 December 2026</span></span>
+          <span class="band-ttl"><span data-l="ar">مياه الحنفية في بريطانيا آمنة، لكن فيه ناس لسه خايفة.. ليه؟</span><span data-l="en">Britain's tap water is overwhelmingly safe, so why are some people still worried?</span></span>
+        </a>
+      </li>
+      <li class="band-item">
+        <a href="/article-south-korea-ai-for-all.html">
+          <span class="band-date"><span data-l="ar">١٧ ديسمبر ٢٠٢٦</span><span data-l="en">17 December 2026</span></span>
+          <span class="band-ttl"><span data-l="ar">كوريا الجنوبية تطلق «AI للجميع»، بديل محلي مجاني لشات جي بي تي</span><span data-l="en">South Korea launches AI for All, a free domestic alternative to ChatGPT</span></span>
+        </a>
+      </li>
+      <li class="band-item">
+        <a href="/article-meta-teen-changes.html">
+          <span class="band-date"><span data-l="ar">١٧ ديسمبر ٢٠٢٦</span><span data-l="en">17 December 2026</span></span>
+          <span class="band-ttl"><span data-l="ar">ميتا تغيّر إعدادات المراهقين في أمريكا بعد تسوية بـ18 مليار دولار</span><span data-l="en">Meta changes its teen settings in the US after an $18bn settlement</span></span>
+        </a>
+      </li>
+      <li class="band-item">
+        <a href="/article-liverpool-bournemouth-cup.html">
+          <span class="band-date"><span data-l="ar">١٧ ديسمبر ٢٠٢٦</span><span data-l="en">17 December 2026</span></span>
+          <span class="band-ttl"><span data-l="ar">ليفربول يهزم بورنموث 4-2 ويوصل لنص نهائي كأس الرابطة</span><span data-l="en">Liverpool beat Bournemouth 4-2 to reach the Carabao Cup semi-finals</span></span>
+        </a>
+      </li>
+      <li class="band-item">
+        <a href="/article-ipl-auction-baker-pathirana.html">
+          <span class="band-date"><span data-l="ar">١٧ ديسمبر ٢٠٢٦</span><span data-l="en">17 December 2026</span></span>
+          <span class="band-ttl"><span data-l="ar">سوني بيكر أغلى إنجليزي في تاريخ الدوري الهندي وباثيرانا أغلى صفقة في التاريخ</span><span data-l="en">Sonny Baker becomes the most expensive England player in IPL history as Pathirana tops the auction</span></span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</section>
+<!-- band:end -->
 </main>
 <footer class="foot"><div class="wrap foot-inner"><span class="foot-name"><svg class="mark" width="20" height="20" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><g transform="translate(256,256) scale(1.0000) translate(-256,-256)"><path fill="#5C6B2E" d="M 106 111 H 406 A 20 20 0 0 1 426 131 V 199 H 302 V 391 A 10 10 0 0 1 292 401 H 220 A 10 10 0 0 1 210 391 V 199 H 86 V 131 A 20 20 0 0 1 106 111 Z"/></g></svg><b>TANTAWE</b> · <span data-year>2026</span></span><nav class="foot-links" aria-label="روابط الموقع / Site links"><a href="/index.html"><span data-l="ar">الرئيسية</span><span data-l="en">Home</span></a><a href="/games.html"><span data-l="ar">الألعاب</span><span data-l="en">Games</span></a><a href="/tools.html"><span data-l="ar">الأدوات</span><span data-l="en">Tools</span></a><a href="/articles.html"><span data-l="ar">المقالات</span><span data-l="en">Articles</span></a><a href="/felfel.html"><span data-l="ar">فلفل</span><span data-l="en">Felfel</span></a><a href="/software.html"><span data-l="ar">البرامج</span><span data-l="en">Software</span></a><a href="https://tntawym226-cmyk.github.io/tantawe-erp/?demo=1&v=20261211"><span data-l="ar">TANTAWE ERP</span><span data-l="en">TANTAWE ERP</span></a><a href="/room/"><span data-l="ar">صمّم أوضتك</span><span data-l="en">Design your room</span></a><a href="/invoice/"><span data-l="ar">الفاتورة</span><span data-l="en">Invoice</span></a><a href="/cv/"><span data-l="ar">السيرة الذاتية</span><span data-l="en">CV</span></a></nav></div></footer>
 </div>

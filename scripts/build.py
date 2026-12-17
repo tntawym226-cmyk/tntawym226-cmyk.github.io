@@ -24,6 +24,8 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+import home_band
 # The one place the site's own address is written. The sitemap, every
 # canonical and every og:url are built from it, so a custom domain later is
 # this line and nothing else.
@@ -908,6 +910,10 @@ def main():
                "أدوات وألعاب وبرامج بالعربي، بتشتغل في المتصفح من غير تثبيت.",
                "/", page_cards["index.html"], "website", site_ld,
                "TANTAWE — بطاقة الموقع")
+
+    # The homepage carries the newest articles under the stage, rendered from
+    # data/articles.json so it stays current on its own.
+    home_band.main()
 
     games_ld = {"@context": "https://schema.org", "@type": "CollectionPage",
                 "name": "TANTAWE — الألعاب", "url": SITE + "/games.html",
