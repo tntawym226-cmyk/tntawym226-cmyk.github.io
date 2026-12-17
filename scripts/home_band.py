@@ -50,7 +50,7 @@ def render(articles):
         title_en = a["title"].get("en") or title_ar
         rows.append(
             '      <li class="band-item">\n'
-            '        <a href="/article-%s.html">\n'
+            '        <a href="/article-%s">\n'
             '          <span class="band-date"><span data-l="ar">%s</span><span data-l="en">%s</span></span>\n'
             '          <span class="band-ttl"><span data-l="ar">%s</span><span data-l="en">%s</span></span>\n'
             '        </a>\n'
