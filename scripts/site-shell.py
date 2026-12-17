@@ -1246,8 +1246,10 @@ def build_sitemap(articles):
     for g in (games_catalog() or []):
         path = game_path(g)
         if g.get("ext"):
-            # another deployment: a real URL, no date to report
-            urls.append((path, None, "0.7"))
+            # another deployment: its own absolute URL, never this host's path.
+            # Writing SITE + path here put https://tantawe.pages.dev/shebin-game/
+            # in the sitemap for a game that only exists on GitHub Pages.
+            urls.append((g["url"], None, "0.7"))
         else:
             urls.append((path, path.strip("/") + "/index.html", "0.7"))
     # served from this domain but not from this repo: real URLs, unknown dates,
@@ -1265,7 +1267,7 @@ def build_sitemap(articles):
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for path, page, prio in urls:
         lm = _lastmod(page) if page else None
-        body = "<loc>" + SITE + clean_url(path) + "</loc>"
+        body = "<loc>" + (path if path.startswith("http") else SITE + clean_url(path)) + "</loc>"
         if lm:
             body += "<lastmod>" + lm + "</lastmod>"
         out.append("  <url>" + body + "<priority>" + prio + "</priority></url>")

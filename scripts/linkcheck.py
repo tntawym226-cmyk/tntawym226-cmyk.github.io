@@ -21,6 +21,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -49,6 +50,19 @@ NOT_FOUND_MARKERS = ("مش لاقي الصفحة", "الصفحة غير موجو
 SKIP_PREFIX = ("mailto:", "tel:", "javascript:", "data:", "sms:", "whatsapp:")
 # Hosts the site links to on purpose and that answer on their own.
 EXTERNAL_OK = ("tntawym226-cmyk.github.io", "github.com", "static.cloudflareinsights.com")
+
+
+def bust(url):
+    """A unique query so the edge cache cannot answer for the deployment.
+
+    Cloudflare keeps serving a cached page after the file behind it is gone: a
+    path can answer 200 with cf-cache-status: HIT and age in the days while the
+    same URL with a fresh query is a 404. Checking without this would call a
+    removed page healthy."""
+    if any(url.startswith(p) for p in SKIP_PREFIX) or not url.startswith(SITE):
+        return url
+    sep = "&" if "?" in url else "?"
+    return url + sep + "lc=" + str(int(time.time() * 1000))
 
 
 def get(url, timeout=25):
@@ -171,7 +185,7 @@ def main():
                         return url, "SOFT404", m
             return url, "200", ""
         try:
-            status, body = get(url)
+            status, body = get(bust(url))
         except urllib.error.HTTPError as e:
             return url, str(e.code), "http error"
         except Exception as e:
