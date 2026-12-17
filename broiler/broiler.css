@@ -169,11 +169,7 @@ b,strong{font-weight:700}
 }
 .hide-xs{display:none}
 @media (min-width:620px){.hide-xs{display:inline}}
-@media (max-width:520px){
-  .top-day{display:none}
-  .brand-t b,.brand-t i{max-width:52vw}
-  .page-t{font-size:20px}
-}
+
 
 /* ---------- عنوان الصفحة ---------- */
 .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
@@ -559,3 +555,16 @@ textarea.input{resize:vertical;min-height:60px}
   background:var(--warn-wash,#FBEFD2);border:1.5px solid var(--warn,#C99A2E);color:#6B4A0A;
 }
 .quick--closed{background:var(--surface);border-color:var(--line)}
+
+/* موبايل: في آخر الملف عشان يغلب القواعد اللي فوقه */
+@media (max-width:520px){
+  .top-day{display:none}
+  .brand-t b,.brand-t i{max-width:52vw}
+  .page-t{font-size:20px}
+  /* آيفون بيعمل زووم على الحقل لو خطه أقل من ١٦ */
+  .input,.input--mini{font-size:16px}
+  .icon-btn{width:40px;height:40px}
+  .icon-btn .ic{width:19px;height:19px}
+  .btn--sm{min-height:40px;padding:8px 13px}
+  .tbl .icon-btn{width:38px;height:38px}
+}

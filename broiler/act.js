@@ -430,15 +430,28 @@
     });
   }
 
+  /* آخر يوم فيه بيانات فعلية. الإقفال بيتثبت عليه، مش على عمر النهارده:
+     لو سجل آخر وزنة يوم ٣٥ وقفل يوم ٣٨، عمر التسويق ٣٥ مش ٣٨،
+     وإلا الـEEF بيتحسب على عمر أكبر من الحقيقي ويطلع أقل من حقه. */
+  function lastDataDay(cy) {
+    var days = [];
+    (cy.daily || []).forEach(function (e) { days.push(C.dayNo(cy.start, e.date)); });
+    (cy.weights || []).forEach(function (w) { days.push(C.dayNo(cy.start, w.date)); });
+    (cy.sales || []).forEach(function (s) { if (s.kind !== 'manure') days.push(C.dayNo(cy.start, s.date)); });
+    days = days.filter(function (d) { return d >= 1; });
+    return days.length ? Math.max.apply(null, days) : 0;
+  }
+
   function cycleClose(id) {
     var cy = id ? core.cycleById(id) : cur();
     if (!cy) return;
     var r = core.compute(cy);
-    var msg = 'هتقفل الدورة على يوم ' + r.day + '، وكل الأرقام بتتثبت.';
+    var dataDay = Math.min(r.day, lastDataDay(cy) || r.day);
+    var msg = 'هتقفل الدورة على يوم ' + dataDay + (dataDay < r.day ? ' (آخر يوم فيه بيانات، مش ' + r.day + ' النهارده)' : '') + '، وكل الأرقام بتتثبت.';
     if (r.liveBirds > 0) msg += ' لسه فيه ' + C.fmtInt(r.liveBirds) + ' طير حي مش متسجل بيعهم — هيتحسبوا ضمن الوزن المنتج من غير إيراد.';
     U.confirm('إقفال الدورة؟', msg, 'اقفل', function () {
       cy.closed = true;
-      cy.closeDay = r.day;
+      cy.closeDay = dataDay;
       after('الدورة اتقفلت');
     });
   }
