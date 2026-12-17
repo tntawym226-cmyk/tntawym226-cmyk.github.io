@@ -441,6 +441,11 @@
       out.push({ k: 'fcr', level: 'warn', title: 'التحويل بيسوء', body: 'FCR ' + fmtNum(c.fcr, 3) + ' مقابل ' + fmtNum(c.stdFcr, 3) + ' للمعيار (+' + fmtNum(c.fcrVsStd, 1) + '%).' });
     }
 
+    /* الوزن أعلى من المعيار بكتير: غالباً الوزنة اتكتبت غلط (وزن الطير مكان الوزن الكلي) */
+    if (c.wVsStd !== null && c.wVsStd > 25) {
+      out.push({ k: 'weightHigh', level: 'warn', title: 'الوزن أعلى من المعيار بكتير', body: fmtNum(c.liveAvgWeight, 3) + ' كجم مقابل ' + fmtNum(c.stdWeight, 3) + ' للمعيار (+' + fmtNum(c.wVsStd, 0) + '%). راجع عدد الطيور الموزونة والوزن الكلي.' });
+    }
+
     /* الوزن */
     if (c.wVsStd !== null && c.wVsStd < -7) {
       out.push({ k: 'weight', level: 'warn', title: 'الوزن تحت المعيار', body: fmtNum(c.liveAvgWeight, 3) + ' كجم مقابل ' + fmtNum(c.stdWeight, 3) + ' كجم في اليوم ' + c.day + '.' });
