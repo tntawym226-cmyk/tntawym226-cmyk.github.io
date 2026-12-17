@@ -48,7 +48,7 @@
   <div class="chal" id="chalStrip">
     <b class="chal-name" id="chalName">أول مباراة</b>
     <span class="chal-line" id="chalLine">٤ كروت في الإيد و٤ على الطاولة، والأول لـ١٠٠ نقطة.</span>
-    <span class="chal-jack">الجاك بياخد الطاولة كلها — أهم قاعدة في اللعبة.</span>
+    <span class="chal-jack" id="chalJack">الجاك بياخد الطاولة كلها — أهم قاعدة في اللعبة.</span>
   </div>
 
   <div class="scorebar">
@@ -77,7 +77,7 @@
       <span class="chal-tag">التحدي الحالي</span>
       <b class="chal-name" id="chalName2">أول مباراة</b>
       <span class="chal-line" id="chalLine2">القواعد زي ما هي</span>
-      <span class="chal-jack">الجاك بياخد الطاولة كلها — أهم قاعدة في اللعبة.</span>
+      <span class="chal-jack" id="chalJack2">الجاك بياخد الطاولة كلها — أهم قاعدة في اللعبة.</span>
       <span class="chal-prog" id="chalProg">خلصت ٠ من ١٠</span>
       <div class="chal-mini" id="chalMini"></div>
       <button class="btn btn-ghost chal-more" id="chalMore" type="button">بدّل التحدي</button>
@@ -109,7 +109,7 @@
 
 <script src="engine.js?v=2"></script>
 <script src="ai.js?v=2"></script>
-<script src="game.js?v=9"></script>
+<script src="game.js?v=10"></script>
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });

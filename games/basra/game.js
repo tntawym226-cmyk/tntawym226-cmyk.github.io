@@ -310,8 +310,14 @@
 
   function paintChal() {
     var c = chalNow();
+    var cr = c.rules || {};
+    var jackTxt = cr.NO_JACKS ? "مفيش جاك في الكوتشينة — ٤٨ كارت."
+      : (cr.JACK_TAKES_ALL === false ? "الجاك مش بياخد الطاولة في التحدي ده."
+      : "الجاك بياخد الطاولة كلها — أهم قاعدة في اللعبة.");
     $("chalName").textContent = "التحدي " + num(chal + 1) + " · " + c.n;
     $("chalLine").textContent = c.line;
+    if ($("chalJack")) $("chalJack").textContent = jackTxt;
+    if ($("chalJack2")) $("chalJack2").textContent = jackTxt;
     if ($("chalName2")) {
       $("chalName2").textContent = c.n;
       $("chalLine2").textContent = c.line;
