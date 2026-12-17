@@ -47,10 +47,11 @@
     { id: 'press',  key: 'X', ar: 'ضغط',       en: 'Press'  },
     { id: 'sprint', key: 'E', ar: 'جري',       en: 'Sprint' },
     { id: 'lift',   key: 'W', ar: 'رفع الكرة', en: 'Lift'   },
-    { id: 'switch', key: 'Q', ar: 'تبديل',     en: 'Switch' }
+    { id: 'switch', key: 'Q', ar: 'تبديل',     en: 'Switch' },
+    { id: 'trick',  key: 'F', ar: 'مراوغة',    en: 'Take on' }
   ];
-  var SLOTS = ['switch', 'pass', 'shoot', 'sprint', 'tackle', 'cross'];
-  var DEFAULT_BINDS = { switch: 'switch', pass: 'pass', shoot: 'shoot', sprint: 'sprint', tackle: 'press', cross: 'cross' };
+  var SLOTS = ['switch', 'pass', 'shoot', 'sprint', 'tackle', 'cross', 'trick'];
+  var DEFAULT_BINDS = { switch: 'switch', pass: 'pass', shoot: 'shoot', sprint: 'sprint', tackle: 'press', cross: 'cross', trick: 'trick' };
   function findAct(id) {
     for (var i = 0; i < ACTS.length; i++) if (ACTS[i].id === id) return ACTS[i];
     return null;
@@ -1114,6 +1115,10 @@
     } else if (type === 'penalty') {
       say('commentPen1');
       if (FB.Audio && FB.Audio.whistle) FB.Audio.whistle();
+    } else if (type === 'trick') {
+      overlay('trickDone', '', '', 1200);
+    } else if (type === 'trickLost') {
+      overlay('trickLost', '', '', 1200);
     } else if (type === 'kickoff') {
       // the opening one is spoken by the formation read, after it has read both sides
       if (commOpening) { commOpening = false; return; }
@@ -1153,6 +1158,10 @@
           if ($('htCard') && !$('htCard').hidden) closeHalfCard();
         }, 6000);
       }
+    } else if (type === 'trick') {
+      overlay('trickDone', '', '', 1200);
+    } else if (type === 'trickLost') {
+      overlay('trickLost', '', '', 1200);
     } else if (type === 'kickoff') {
       // after a goal the game restarts from the centre spot, and says so
       if (match && (match.score[0] + match.score[1]) > 0) overlay('kickoffAgain', '', '', 1300);
@@ -1399,7 +1408,7 @@
       gBox.innerHTML = '<p class="mini-title">' + FB.t('goalsTitle') + '</p>' +
         goals.goals.map(function (g) {
           return '<div class="goal-row' + (g.done ? ' is-done' : '') + '"><i>' + (g.done ? '✓' : '·') + '</i>' +
-            '<span>' + FB.t(g.key) + '</span><b dir="ltr">' + (g.done ? '+' + g.coins : '0') + '</b></div>';
+            '<span>' + FB.t(g.key) + '</span><b>' + (g.done ? '+' + ld(g.coins) : ld(0)) + '</b></div>';
         }).join('') +
         '<div class="goal-total"><span>' + FB.t('coinsEarned') + '</span><b dir="ltr">+' + goals.coins + ' ' +
         FB.t('coinsShort') + '</b><span class="goal-wallet">' + FB.t('coinsTotal') + ' ' +
@@ -1496,6 +1505,7 @@
           var act = btn.getAttribute('data-act');
           downAt = Date.now();
           if (act === 'press') FB.input.tackle = true;
+          if (act === 'trick') FB.input.trick = true;
           if (act === 'cross') FB.input.crossHeld = true;
           if (act === 'sprint') FB.input.sprint = true;
           if (act === 'lift') FB.input.liftPass = true;
@@ -1550,6 +1560,7 @@
       if (match && !match.done) e.preventDefault();
       if (k === 'pass' && !held.pass) passAt = Date.now();
       if (k === 'press' && !held.press) FB.input.tackle = true;
+      if (k === 'trick' && !held.trick) FB.input.trick = true;
       if (k === 'cross' && !held.cross) { crossAt = Date.now(); FB.input.crossHeld = true; }
       if (k === 'lift' && !held.lift) FB.input.liftPass = true;
       if (k === 'shoot' && !held.shoot) { FB.input.shootHeld = true; FB.input.shootPress = true; }

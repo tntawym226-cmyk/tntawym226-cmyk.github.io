@@ -69,7 +69,7 @@
       restart: null, celebrate: 0, lastGoalTeam: -1,
       human: !!o.human, knockout: !!o.knockout, setPiece: null, scorers: [], elapsed: 0, charge: 0,
       stats: {
-        shots: [0, 0], onTarget: [0, 0], tackles: [0, 0], saves: [0, 0], headers: [0, 0],
+        shots: [0, 0], onTarget: [0, 0], tackles: [0, 0], saves: [0, 0], headers: [0, 0], tricks: [0, 0],
         corners: [0, 0], fouls: [0, 0],
         passes: [0, 0], possFrames: [0, 0],
         // item 10: what the proof counts, kept in the match so the tester reads them off the engine
@@ -410,6 +410,9 @@
       var p = m.players[i];
       p.touchLock = Math.max(0, p.touchLock - dt);
       p.shield = Math.max(0, (p.shield || 0) - dt);
+      p.trick = Math.max(0, (p.trick || 0) - dt);
+      p.trickCd = Math.max(0, (p.trickCd || 0) - dt);
+      p.tricked = Math.max(0, (p.tricked || 0) - dt);
       p.slide = Math.max(0, p.slide - dt);
       p.dive = Math.max(0, p.dive - dt);
       /* item 10: a controlled player is driven by the thumb, so with no human in the match
@@ -592,7 +595,7 @@
      ================================================================== */
   FB.input = { x: 0, y: 0, sprint: false, pass: false, tackle: false, cross: false,
                crossHeld: false, crossFire: false, crossLow: false,
-               shootHeld: false, shootPress: false };
+               shootHeld: false, shootPress: false, trick: false };
 
   function angLerp(a, b, t) {
     var d = b - a;
@@ -749,6 +752,48 @@
     return true;
   };
 
+  /* ---- the take-on: you beat your man with a decision, not with speed ----
+     The ball is pushed past him on the side he is not covering, his own momentum is what
+     decides which side that is, and the timing window is his distance: too far and there
+     is nothing to beat, already in your feet and he has won it before you moved. */
+  function tryTrick(m, p) {
+    var b = m.ball;
+    if (b.owner !== p || (p.trickCd || 0) > 0) return;
+    p.trickCd = 0.8;
+    var best = null, bd = 1e9;
+    for (var i = 0; i < m.players.length; i++) {
+      var o = m.players[i];
+      if (o.team === p.team || o.off || o.isGK) continue;
+      var dx = o.x - p.x, dy = o.y - p.y, d = Math.hypot(dx, dy);
+      if (d > 2.4 || d < 0.01) continue;
+      var ahead = (dx * Math.cos(p.dir) + dy * Math.sin(p.dir)) / d;
+      if (ahead < 0.2) continue;              // he is behind you: there is nothing to beat
+      if (d < bd) { bd = d; best = o; }
+    }
+    if (!best) { m.onEvent('trickEmpty', {}); return; }
+    if (bd < 0.8) {                            // he was already on top of you
+      takeBall(m, best);
+      m.onEvent('trickLost', {});
+      return;
+    }
+    var rx = Math.cos(p.dir), ry = Math.sin(p.dir);   // where you are facing
+    var sx = -ry, sy = rx;                             // your right
+    var lat = best.vx * sx + best.vy * sy;             // which way he is already moving
+    var side = lat > 0 ? -1 : 1;                       // go the other way
+    var push = 5.6 + Math.min(2.4, bd * 1.0);
+    b.owner = null; b.last = p; b.lastTeam = p.team;
+    b.vx = (rx * 0.8 + sx * side * 0.9) * push;
+    b.vy = (ry * 0.8 + sy * side * 0.9) * push;
+    b.z = 0; b.vz = 0; b.spin = 0; b.shotInfo = null;
+    p.x += sx * side * 0.32; p.y += sy * side * 0.32;  // the body goes with the ball
+    p.trick = 0.5; p.touchLock = 0.3;   // he has to go and get it: that is the take-on
+    best.tricked = 0.5; best.touchLock = 0.5;          // sold: he cannot turn in time
+    m.stats.tricks[p.team] = (m.stats.tricks[p.team] || 0) + 1;
+    puff(m, b.x, b.y, 4);
+    m.onEvent('trick', { team: p.team, num: p.num });
+  }
+  FB.tryTrick = tryTrick;
+
   function controlledMove(m, p, dt) {
     if (p.off) return;
     var inp = FB.input;
@@ -757,7 +802,7 @@
     /* item 14: a charged shot has to fire even when the stick is neutral - standing still
        and releasing the shoot button is how most shots are taken on a phone */
     if (mag < 0.08 && !inp.pass && !inp.liftPass && !inp.tackle && !inp.shootHeld && !inp.shootPress &&
-        !inp.cross && !inp.crossFire && !inp.crossHeld && (m.charge || 0) <= 0.05) {
+        !inp.cross && !inp.crossFire && !inp.crossHeld && !inp.trick && (m.charge || 0) <= 0.05) {
       // keys up: he brakes with his own momentum and stays under your control. He is
       // never handed to the AI, so letting go stops him instead of running him on.
       moveTo(m, p, p.x, p.y, dt, false, 0);
@@ -794,6 +839,10 @@
     if ((m.passBuf || 0) > 0) {
       m.passBuf -= dt;
       if (m.ball.owner === p) { m.passBuf = 0; doPass(m, p, ax, ay, false); }
+    }
+    if (inp.trick) {
+      inp.trick = false;
+      tryTrick(m, p);
     }
     if (inp.tackle) {
       inp.tackle = false;
@@ -1014,7 +1063,7 @@
       if (Math.hypot(o.x - b.x, o.y - b.y) > 2.6) { b.owner = null; b.last = o; b.lastTeam = o.team; return; }
       for (i = 0; i < m.players.length; i++) {
         p = m.players[i];
-        if (p.team === o.team || p.touchLock > 0 || p.off) continue;
+        if (p.team === o.team || p.touchLock > 0 || p.off || p.tricked > 0) continue;
         var d = Math.hypot(p.x - b.x, p.y - b.y);
         var reach = p.isGK ? 1.7 : (p.slide > 0 ? 1.65 : (humanDriven(m, p) ? 2.0 : 1.15));
         if (d > reach) continue;

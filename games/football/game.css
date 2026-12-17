@@ -318,6 +318,7 @@ html[dir="ltr"] .select { padding-right: 32px; background-position: right 12px c
 .abtn-tackle { right: 106px; bottom: 92px; width: 60px; height: 60px; }
 .abtn-cross { right: 172px; bottom: 30px; width: 58px; height: 58px; }
 .abtn-switch { left: 152px; bottom: calc(24px + var(--safe-b)); width: 64px; height: 64px; font-size: .66rem; }
+.abtn-trick { right: 176px; bottom: 98px; width: 58px; height: 58px; border-color: rgba(227, 168, 87, .3); }
 /* item 14: on a 390 wide phone the pad and the action cluster used to meet in the middle,
    so switch sat on top of cross and a tap could hit the wrong button. Below 520 they shrink
    and separate; nothing else about the layout moves. */
@@ -328,6 +329,7 @@ html[dir="ltr"] .select { padding-right: 32px; background-position: right 12px c
   .abtn-tackle { right: 96px; bottom: 84px; width: 54px; height: 54px; }
   .abtn-cross { right: 152px; bottom: 22px; width: 52px; height: 52px; }
   .abtn-switch { left: 150px; bottom: calc(96px + var(--safe-b)); width: 56px; height: 56px; }
+  .abtn-trick { right: 156px; bottom: 88px; width: 52px; height: 52px; }
 }
 .charge {
   position: absolute; inset-inline: 0; bottom: 0; height: 0%;
