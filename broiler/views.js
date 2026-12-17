@@ -131,9 +131,18 @@
       ? '<button class="btn btn--ghost btn--sm" data-act="cycle:reopen" data-id="' + cy.id + '">' + U.icon('unlock') + 'أعد فتح الدورة</button>'
       : '<button class="btn btn--ghost btn--sm" data-act="cycle:close">' + U.icon('lock') + 'اقفل الدورة</button>';
 
+    /* لو عنده أكتر من دورة (أكتر من عنبر)، التبديل بينهم من غير ما يدخل السجل */
+    var all = core.cycles();
+    var switcher = all.length > 1 ? '<div class="cycle-switch" role="tablist" aria-label="الدورات">' +
+      all.slice().sort(function (a, b) { return a.start > b.start ? -1 : 1; }).map(function (c) {
+        return '<button role="tab" aria-selected="' + (c.id === cy.id) + '" class="chip' + (c.id === cy.id ? ' on' : '') + '" data-act="cycle:set" data-id="' + c.id + '">' +
+          esc(c.name) + (c.closed ? ' · مقفولة' : '') + '</button>';
+      }).join('') + '</div>' : '';
+
     return pageTitle(cy.name + (cy.house ? ' · ' + cy.house : ''),
       (cy.closed ? 'مقفولة على يوم ' + r.day + ' · بدأت ' : 'يوم ' + r.day + ' من ' + (cy.targetDays || 35) + ' · بدأت ') + C.fmtDate(cy.start),
       headAct) +
+      switcher +
       (cy.closed
         ? '<div class="quick quick--closed"><span class="quick-note">الدورة مقفولة، والأرقام مثبتة على يوم ' + r.day + '. لو رجعت تسجل، افتحها تاني.</span></div>'
         : '<div class="quick">' +

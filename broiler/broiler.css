@@ -192,6 +192,14 @@ details.card>summary::-webkit-details-marker{display:none}
 details[open].card>summary .ic{transform:rotate(180deg)}
 .sub-h{font-size:13px;color:var(--ink-2);margin:14px 0 6px}
 
+/* ---------- مبدّل الدورات ---------- */
+.cycle-switch{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:8px;-webkit-overflow-scrolling:touch}
+.chip{
+  flex:none;padding:7px 13px;border-radius:999px;border:1.5px solid var(--line-2);
+  background:var(--surface);font-weight:700;font-size:13px;color:var(--ink-2);white-space:nowrap;
+}
+.chip.on{background:var(--line-2);color:#F6F2E4;border-color:var(--line-2)}
+
 /* ---------- البطاقة السريعة ---------- */
 .quick{
   display:flex;align-items:center;gap:12px;flex-wrap:wrap;

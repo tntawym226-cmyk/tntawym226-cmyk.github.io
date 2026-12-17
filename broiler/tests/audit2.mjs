@@ -36,6 +36,7 @@ const go = async h => { await b.evalJS(`location.hash='${h}'`); await sleep(400)
 
 try {
   await b.goto(BASE + '/broiler/', 1200);
+  await fresh(b); await b.goto(BASE + '/broiler/', 1000);
   await b.fill('[name="name"]', 'عنبر التيست');
   await b.fill('[name="c1"]', '123456');
   await b.fill('[name="c2"]', '123456');
@@ -180,6 +181,16 @@ try {
     return JSON.stringify(bad);})()`);
   ck('كل رقم FCR في السجل مطابق للحساب', cycNums === '[]', cycNums);
 
+
+  /* مبدّل الدورات من الرئيسية */
+  await go('#/');
+  const chips = await b.evalJS(`document.querySelectorAll('.cycle-switch .chip').length`);
+  ck('مبدّل الدورات ظاهر في الرئيسية (' + chips + ')', chips === 8, String(chips));
+  const before2 = await b.evalJS(`BR.core.S.cur`);
+  await b.evalJS(`(()=>{const cur=BR.core.S.cur;const chips=[...document.querySelectorAll('.cycle-switch .chip')];
+    const other=chips.find(c=>c.getAttribute('data-id')!==cur); other.click();})()`); await sleep(400);
+  const after2 = await b.evalJS(`BR.core.S.cur`);
+  ck('التبديل بين الدورات شغال', before2 !== after2 && after2, before2 + '→' + after2);
   /* النسخ الاحتياطي والاسترجاع */
   await b.evalJS(`window.__dump = JSON.stringify(BR.core.S)`);
   const rt = await b.evalJS(`(()=>{const j=JSON.parse(window.__dump); const m=BR.core.migrate(j);
