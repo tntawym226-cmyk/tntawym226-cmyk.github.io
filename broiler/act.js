@@ -478,20 +478,124 @@
   }
 
   /* ---------- الإعدادات ---------- */
+  /* التحقق من صاحب الجهاز: الكود الحالي أو كود الاسترجاع */
+  function ownerCheck(form, curCode, recCode) {
+    var pin = String(curCode || '').trim();
+    var rec = String(recCode || '').trim();
+    if (!pin && !rec) return Promise.resolve(false);
+    if (pin) {
+      return core.verifyCode(pin).then(function (ok) {
+        if (ok) return true;
+        return rec ? core.verifyRecovery(rec) : false;
+      });
+    }
+    return core.verifyRecovery(rec);
+  }
+
+  /* تغيير الكود: لازم الكود القديم أو كود الاسترجاع */
   function setCode() {
     var html = '<form data-f="code" autocomplete="off">' +
+      U.row(U.field({ label: 'الكود الحالي', name: 'old', type: 'password', inputmode: 'numeric', placeholder: 'الكود اللي بتفتح بيه' }) +
+        U.field({ label: 'أو كود الاسترجاع', name: 'rec', type: 'text', placeholder: 'لو ناسي الحالي' })) +
       U.row(U.field({ label: 'الكود الجديد', name: 'c1', type: 'password', inputmode: 'numeric', placeholder: '٦ أرقام على الأقل' }) +
-        U.field({ label: 'تأكيد الكود', name: 'c2', type: 'password', inputmode: 'numeric' })) +
+        U.field({ label: 'تأكيد الكود الجديد', name: 'c2', type: 'password', inputmode: 'numeric' })) +
       '<div class="form-err" hidden></div>' +
-      '<p class="card-note">الكود بيتطلب كل مرة تفتح البرنامج على الجهاز ده.</p>' +
+      '<p class="card-note">مينفعش تغيّر الكود من غير الكود القديم أو كود الاسترجاع. الكود بيتطلب كل مرة تفتح البرنامج على الجهاز ده.</p>' +
       '</form>';
     U.sheet({
       title: 'تغيير الكود', html: html, ok: 'حفظ',
-      onOk: function (wrap) {
+      onOk: function (wrap, close) {
         var v = vals(wrap), form = wrap.querySelector('[data-f="code"]');
+        if (String(v.c1).length < 6) return fail(form, 'الكود الجديد ٦ أرقام على الأقل.');
+        if (v.c1 !== v.c2) return fail(form, 'الكودين الجداد مش زي بعض.');
+        ownerCheck(form, v.old, v.rec).then(function (ok) {
+          if (!ok) { fail(form, 'الكود القديم أو كود الاسترجاع غلط.'); return; }
+          core.setCode(String(v.c1)).then(function () {
+            close();
+            U.toast('الكود اتغير', 'ok');
+          });
+        });
+        return false;
+      }
+    });
+  }
+
+  /* عرض الكود في شيت (بعد ما يكون اتخزن هاشه) */
+  function showRecoveryCode(pretty) {
+    var html = '<div class="rec-box">' +
+      '<div class="rec-code" dir="ltr">' + esc(pretty) + '</div>' +
+      '<button class="btn btn--ghost rec-copy" type="button" data-act="rec:copy" data-code="' + esc(pretty) + '">' + U.icon('down') + 'انسخه</button>' +
+      '<p class="rec-warn">ده آخر مرة هيظهر. اكتبه أو صوّره دلوقتي. أي كود استرجاع قديم بقى مش شغال.</p>' +
+      '</div>';
+    U.sheet({ title: 'كود الاسترجاع', html: html, ok: 'حفظته', cancel: 'اقفل' });
+  }
+
+  /* عرض كود استرجاع جديد (بيظهر مرة واحدة) */
+  function newRecoverySheet() {
+    var html = '<form data-f="rec2" autocomplete="off">' +
+      '<p class="sheet-p">قبل ما نعرض كود جديد، أكد إنك صاحب الجهاز.</p>' +
+      U.row(U.field({ label: 'الكود الحالي', name: 'old', type: 'password', inputmode: 'numeric' }) +
+        U.field({ label: 'أو كود الاسترجاع', name: 'rec', type: 'text' })) +
+      '<div class="form-err" hidden></div>' +
+      '</form>';
+    U.sheet({
+      title: 'كود استرجاع جديد', html: html, ok: 'اعرض الكود',
+      onOk: function (wrap, close) {
+        var v = vals(wrap), form = wrap.querySelector('[data-f="rec2"]');
+        ownerCheck(form, v.old, v.rec).then(function (ok) {
+          if (!ok) { fail(form, 'الكود أو كود الاسترجاع غلط.'); return; }
+          var code = core.randomRecovery();
+          core.setRecovery(code).then(function () {
+            close();
+            setTimeout(function () { showRecoveryCode(core.fmtRecovery(code)); }, 220);
+          });
+        });
+        return false;
+      }
+    });
+  }
+
+  /* نسيت الكود: كود الاسترجاع → كود جديد */
+  function forgot() {
+    var html = '<form data-f="forgot" autocomplete="off">' +
+      '<p class="sheet-p">اكتب كود الاسترجاع اللي ظهرلك أول مرة. مش بيفتح البيانات لوحده — بس بيخليك تعيّن كود جديد.</p>' +
+      U.field({ label: 'كود الاسترجاع', name: 'rec', type: 'text', placeholder: 'XXXX-XXXX-XXXX-XXXX' }) +
+      '<div class="form-err" hidden></div>' +
+      '</form>';
+    U.sheet({
+      title: 'نسيت الكود', html: html, ok: 'تحقق',
+      onOk: function (wrap, close) {
+        var v = vals(wrap), form = wrap.querySelector('[data-f="forgot"]');
+        core.verifyRecovery(v.rec).then(function (ok) {
+          if (!ok) { fail(form, 'كود الاسترجاع غلط.'); return; }
+          close();
+          setTimeout(newCodeAfterRecovery, 240);
+        });
+        return false;
+      }
+    });
+  }
+
+  function newCodeAfterRecovery() {
+    var html = '<form data-f="newpin" autocomplete="off">' +
+      '<p class="sheet-p">تمام، الكود اتأكد. اختار كود دخول جديد — البيانات كلها زي ما هي.</p>' +
+      U.row(U.field({ label: 'الكود الجديد', name: 'c1', type: 'password', inputmode: 'numeric', placeholder: '٦ أرقام على الأقل' }) +
+        U.field({ label: 'تأكيد الكود', name: 'c2', type: 'password', inputmode: 'numeric' })) +
+      '<div class="form-err" hidden></div>' +
+      '</form>';
+    U.sheet({
+      title: 'كود جديد', html: html, ok: 'حفظ وافتح',
+      onOk: function (wrap, close) {
+        var v = vals(wrap), form = wrap.querySelector('[data-f="newpin"]');
         if (String(v.c1).length < 6) return fail(form, 'الكود ٦ أرقام على الأقل.');
         if (v.c1 !== v.c2) return fail(form, 'الكودين مش زي بعض.');
-        core.setCode(String(v.c1)).then(function () { U.toast('الكود اتغير', 'ok'); });
+        core.setCode(String(v.c1)).then(function () {
+          core.unlock();
+          close();
+          BR.app.render();
+          U.toast('الكود اتغير، وبياناتك زي ما هي', 'ok');
+        });
+        return false;
       }
     });
   }
@@ -615,7 +719,7 @@
     vacToggle: vacToggle,
     cycleNew: cycleNew, cycleClose: cycleClose, cycleReopen: cycleReopen, cycleDel: cycleDel,
     cycleSet: function (id) { S().cur = id; after('اتفتحت'); core.go('#/'); },
-    setCode: setCode, setExport: setExport, setImport: setImport, setWipe: setWipe, setDemo: setDemo,
+    setCode: setCode, newRecovery: newRecoverySheet, forgot: forgot, setExport: setExport, setImport: setImport, setWipe: setWipe, setDemo: setDemo,
     setLock: function () { core.lock(); BR.app.render(); },
     curveReset: curveReset
   };

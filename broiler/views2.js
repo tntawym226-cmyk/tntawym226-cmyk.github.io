@@ -309,11 +309,13 @@
       '<div class="card">' +
       '<div class="card-h"><h2>الكود والنسخ الاحتياطي</h2></div>' +
       '<div class="btn-row">' +
+      '<button class="btn btn--ghost" data-act="set:recovery">' + (core.hasRecovery() ? 'كود استرجاع جديد' : 'اعمل كود استرجاع') + '</button>' +
       '<button class="btn btn--ghost" data-act="set:code">تغيير الكود</button>' +
       '<button class="btn btn--ghost" data-act="set:lock">اقفل البرنامج</button>' +
       '<button class="btn btn--ghost" data-act="set:export">' + U.icon('down') + 'نسخة احتياطية</button>' +
       '<button class="btn btn--ghost" data-act="set:import">' + U.icon('up') + 'استرجاع نسخة</button>' +
       '</div>' +
+      '<p class="card-note">كود الاسترجاع بيظهر مرة واحدة وقت أول تشغيل، ووظيفته إنك تعمل كود جديد لو نسيته — البيانات بتفضل زي ما هي. لو ضاع هو والكود، مفيش طريقة تفتح البيانات.</p>' +
       '<p class="card-note">النسخة الاحتياطية ملف على جهازك. من غيرها، مسح بيانات المتصفح بيمسح كل حاجة.</p>' +
       '</div>' +
 

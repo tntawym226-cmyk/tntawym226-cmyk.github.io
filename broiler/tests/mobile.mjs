@@ -26,6 +26,8 @@ try {
   await b.fill('[name="c2"]', '123456');
   await b.submit('[data-form="setup"]');
   await sleep(700);
+  await b.evalJS(`(()=>{const a=document.getElementById('recAck'); if(a){a.click(); document.getElementById('recGo').click();}})()`);
+  await sleep(700);
   await b.evalJS(`(()=>{
     const C=BR.calc; const start=C.addDays('${TODAY}',-29);
     const cy=BR.core.newCycle({name:'دورة العنبر ١٢ — نوفمبر', start:start, chicks:12500, chickPrice:19.75, targetDays:38});
@@ -67,8 +69,9 @@ try {
   const fonts = JSON.parse(await b.evalJS(`(()=>{
     const bad=[];
     document.querySelectorAll('input,select,textarea').forEach(e=>{
+      if(e.type==='checkbox'||e.type==='radio'||e.type==='range') return;
       const fs=parseFloat(getComputedStyle(e).fontSize);
-      if(fs<16) bad.push(e.name+':'+fs);
+      if(fs<16) bad.push((e.name||e.id||e.type)+':'+fs);
     });
     return JSON.stringify(bad.slice(0,8));})()`));
   ck('خط الحقول ١٦ بكسل أو أكتر', fonts.length === 0, fonts.join(', '));

@@ -124,10 +124,53 @@
       .then(toHex)
       .catch(function () { return weakHash(code, salt); });
   }
+  /* ---------- كود الاسترجاع ----------
+     كود طويل بيتعرض مرة واحدة وقت أول تشغيل. وظيفته الوحيدة إنه يسمح
+     بتعيين كود جديد لو الكود اتنسي. مش بيفتح البيانات بنفسه،
+     ومحتفظين بالهاش بتاعه بس — النص نفسه مش بيتخزن في أي مكان. */
+  var REC_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; /* من غير 0/O و1/I */
+  var REC_LEN = 20;
+
+  function randomRecovery() {
+    var a = new Uint8Array(REC_LEN);
+    if (root.crypto && root.crypto.getRandomValues) root.crypto.getRandomValues(a);
+    else for (var i = 0; i < REC_LEN; i++) a[i] = Math.floor(Math.random() * 256);
+    var s = '';
+    for (var j = 0; j < REC_LEN; j++) s += REC_ALPHABET.charAt(a[j] % REC_ALPHABET.length);
+    return s;
+  }
+  /* K7M2-QP9X-3RTF-WD8N */
+  function fmtRecovery(raw) {
+    return String(raw || '').replace(/(.{4})(?=.)/g, '$1-');
+  }
+  /* المستخدم بيكتب حروف صغيرة أو شرطات أو مسافات — كلها بتتظبط */
+  function normRecovery(v) {
+    return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  }
+  function setRecovery(raw) {
+    var salt = randSalt();
+    return hashCode(normRecovery(raw), salt).then(function (h) {
+      S.sec.recSalt = salt;
+      S.sec.recHash = h;
+      S.sec.recAt = new Date().toISOString();
+      save();
+      return true;
+    });
+  }
+  function hasRecovery() { return !!(S.sec && S.sec.recHash); }
+  function verifyRecovery(raw) {
+    if (!hasRecovery()) return Promise.resolve(false);
+    var code = normRecovery(raw);
+    if (code.length < 12) return Promise.resolve(false);
+    return hashCode(code, S.sec.recSalt).then(function (h) { return h === S.sec.recHash; });
+  }
+
   function setCode(code) {
     var salt = randSalt();
     return hashCode(code, salt).then(function (h) {
-      S.sec = { salt: salt, hash: h };
+      /* الكود بيتغير من غير ما نلمس كود الاسترجاع */
+      S.sec.salt = salt;
+      S.sec.hash = h;
       save();
       return true;
     });
@@ -227,6 +270,8 @@
     uid: uid, esc: esc,
     emptyState: emptyState, load: load, save: save, saveSoon: saveSoon, migrate: migrate,
     setCode: setCode, verifyCode: verifyCode, unlocked: unlocked, unlock: unlock, lock: lock,
+    randomRecovery: randomRecovery, fmtRecovery: fmtRecovery, normRecovery: normRecovery,
+    setRecovery: setRecovery, verifyRecovery: verifyRecovery, hasRecovery: hasRecovery,
     tries: tries, noteTry: noteTry, waitLeft: waitLeft,
     cycles: cycles, curCycle: curCycle, cycleById: cycleById, newCycle: newCycle, compute: compute,
     activeCycles: activeCycles,

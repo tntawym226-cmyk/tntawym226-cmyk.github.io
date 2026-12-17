@@ -11,6 +11,8 @@ try {
   await b.fill('[name="c2"]', '123456');
   await b.submit('[data-form="setup"]');
   await sleep(900);
+  await b.evalJS(`(()=>{const a=document.getElementById('recAck'); if(a){a.click(); document.getElementById('recGo').click();}})()`);
+  await sleep(700);
   const t = new Date();
   const TODAY = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
   await b.evalJS(`(()=>{const C=BR.calc; const start=C.addDays('${TODAY}',-39);

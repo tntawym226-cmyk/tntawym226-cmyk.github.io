@@ -63,11 +63,35 @@
       '<div class="form-err" hidden>' + (wait > 0 ? 'استنى ' + Math.ceil(wait / 1000) + ' ثانية وحاول تاني.' : '') + '</div>' +
       '<button class="btn btn--primary btn--lg" type="submit">افتح</button>' +
       '</form>' +
+      (core.hasRecovery() ? '<button type="button" class="lnk lnk--gate" data-act="gate:forgot">نسيت الكود؟</button>' : '') +
       '</div></div>';
     setTimeout(function () {
       var i = gate.querySelector('input');
       if (i) i.focus();
     }, 80);
+  }
+
+  /* ---------- كود الاسترجاع: بيظهر مرة واحدة ---------- */
+  function showRecovery(code, done) {
+    el('app').hidden = true;
+    var gate = el('gate');
+    gate.hidden = false;
+    var pretty = core.fmtRecovery(code);
+    gate.innerHTML =
+      '<div class="gate-wrap">' +
+      '<div class="gate-card">' +
+      '<div class="gate-mark">' + U.icon('lock') + '</div>' +
+      '<h1 class="gate-t">كود الاسترجاع</h1>' +
+      '<p class="gate-s">ده بيظهر مرة واحدة بس. وظيفته إنك تعمل كود دخول جديد لو نسيت القديم، وبياناتك تفضل زي ما هي.</p>' +
+      '<div class="rec-code" dir="ltr">' + esc(pretty) + '</div>' +
+      '<button class="btn btn--ghost rec-copy" type="button" data-act="rec:copy" data-code="' + esc(pretty) + '">' + U.icon('down') + 'انسخه</button>' +
+      '<p class="rec-warn">اكتبه في ورقة أو صوّره دلوقتي. لو ضاع هو والكود، البيانات مش هتفتح تاني — ولا أنا ولا أي حد يقدر يفتحها.</p>' +
+      '<label class="chk"><input type="checkbox" id="recAck"> كتبته أو صوّرته وحفظته في مكان أمين</label>' +
+      '<button class="btn btn--primary btn--lg" id="recGo" type="button" disabled>تمام، ابدأ</button>' +
+      '</div></div>';
+    var ack = gate.querySelector('#recAck'), goBtn = gate.querySelector('#recGo');
+    ack.onchange = function () { goBtn.disabled = !ack.checked; };
+    goBtn.onclick = function () { if (ack.checked) done(); };
   }
 
   /* ---------- الهيكل ---------- */
@@ -187,6 +211,7 @@
     'cycle:reopen': function (id) { A.cycleReopen(id); },
     'cycle:del': function (id) { A.cycleDel(id); },
     'set:code': function () { A.setCode(); },
+    'set:recovery': function () { A.newRecovery(); },
     'set:lock': function () { A.setLock(); },
     'set:export': function () { A.setExport(); },
     'set:import': function () { A.setImport(); },
@@ -206,6 +231,14 @@
     'set:vacdel': function (id, node) {
       var tr = node.closest('tr');
       if (tr) tr.remove();
+    },
+    'gate:forgot': function () { A.forgot(); },
+    'rec:copy': function (id, node) {
+      var code = node.getAttribute('data-code') || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(function () { U.toast('اتنسخ', 'ok'); },
+          function () { U.toast('مقدرتش أنسخ، اكتبه بإيدك', 'bad'); });
+      } else U.toast('انسخه بإيدك: ' + code, 'ok');
     },
     'more': function () { moreSheet(); },
     'print': function () { window.print(); }
@@ -255,9 +288,14 @@
       if (v.c1 !== v.c2) return err('الكودين مش زي بعض.');
       core.S.farm.name = String(v.name).trim();
       core.setCode(String(v.c1)).then(function () {
-        core.unlock();
-        render();
-        U.toast('أهلاً بيك', 'ok');
+        var rec = core.randomRecovery();
+        return core.setRecovery(rec).then(function () {
+          showRecovery(rec, function () {
+            core.unlock();
+            render();
+            U.toast('أهلاً بيك', 'ok');
+          });
+        });
       });
       return;
     }
@@ -351,7 +389,7 @@
     }
   }
 
-  BR.app = { start: start, render: render, more: moreSheet };
+  BR.app = { start: start, render: render, more: moreSheet, showRecovery: showRecovery };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })(typeof window !== 'undefined' ? window : globalThis);

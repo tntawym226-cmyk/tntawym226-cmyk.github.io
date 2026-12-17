@@ -42,6 +42,8 @@ try {
   await b.fill('[name="c2"]', '123456');
   await b.submit('[data-form="setup"]');
   await sleep(700);
+  await b.evalJS(`(()=>{const a=document.getElementById('recAck'); if(a){a.click(); document.getElementById('recGo').click();}})()`);
+  await sleep(700);
 
   /* ---------- أ) إقفال متأخر ---------- */
   console.log('\n-- أ) دورة بياناتها بتخلص يوم ٣٥ والنهارده يوم ٤٠ --');

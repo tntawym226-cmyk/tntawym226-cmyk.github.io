@@ -368,11 +368,11 @@ textarea.input{resize:vertical;min-height:60px}
 
 /* ---------- الشيت ---------- */
 #scrim{
-  position:fixed;inset:0;background:rgba(27,36,21,.5);z-index:60;
+  position:fixed;inset:0;background:rgba(27,36,21,.5);z-index:110;
   opacity:0;pointer-events:none;transition:opacity .18s ease;
 }
 #scrim.on{opacity:1;pointer-events:auto}
-#sheet-host{position:fixed;inset:0;z-index:70;pointer-events:none}
+#sheet-host{position:fixed;inset:0;z-index:120;pointer-events:none}
 .sheet{
   position:absolute;inset-inline:0;bottom:0;
   max-height:92vh;display:flex;flex-direction:column;
@@ -414,7 +414,7 @@ textarea.input{resize:vertical;min-height:60px}
 
 /* ---------- التوست ---------- */
 #toasts{
-  position:fixed;inset-inline:0;bottom:calc(var(--tab-h) + 14px);z-index:90;
+  position:fixed;inset-inline:0;bottom:calc(var(--tab-h) + 14px);z-index:130;
   display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none;
 }
 @media (min-width:1000px){#toasts{bottom:22px;inset-inline-start:var(--side-w)}}
@@ -576,3 +576,19 @@ textarea.input{resize:vertical;min-height:60px}
   .btn--sm{min-height:40px;padding:8px 13px}
   .tbl .icon-btn{width:38px;height:38px}
 }
+
+/* ---------- كود الاسترجاع ---------- */
+.lnk--gate{display:block;width:100%;margin-top:12px;background:none;border:0;color:var(--accent);font-weight:700;font-size:13.5px;text-decoration:underline}
+.rec-code{
+  font-family:'IBM Plex Sans Arabic',ui-monospace,monospace;
+  font-size:clamp(13px,3.6vw,17px);font-weight:700;letter-spacing:.06em;
+  text-align:center;padding:14px 10px;margin:10px 0;
+  background:var(--gold-wash);border:2px dashed var(--gold);border-radius:12px;
+  word-break:break-all;user-select:all;
+}
+.rec-copy{width:100%;margin-bottom:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;transform:none}
+.rec-warn{background:var(--bad-wash);border:1.5px solid var(--bad);color:var(--bad);border-radius:10px;padding:9px 11px;font-size:12.5px;font-weight:700;margin:0 0 12px}
+.chk{display:flex;align-items:flex-start;gap:9px;font-size:13.5px;font-weight:700;margin:10px 0 14px;cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;accent-color:var(--accent);margin-top:1px}
+.rec-box{padding:2px 0 4px}
