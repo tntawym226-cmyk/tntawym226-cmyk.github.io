@@ -775,7 +775,8 @@ def canonical_pass():
     names this page. A publisher url or a breadcrumb pointing at another page
     is left alone - an earlier version of this pass rewrote those too and
     turned every article's publisher into the article itself.
-    Idempotent: a page already correct is not touched.
+    Idempotent: a page already correct is not touched. The excel/ section is
+    another agent's and is left alone: this pass does not walk into it.
     """
     import re as _re
     can = _re.compile(r'(<link rel="canonical" href=")([^"]*)(")')
@@ -786,7 +787,7 @@ def canonical_pass():
     asset_host = _re.compile(r'https://tntawym226-cmyk\.github\.io/(og|images)/')
     changed = []
     for dirpath, dirnames, filenames in os.walk(ROOT):
-        dirnames[:] = [d for d in dirnames if d not in (".git", "node_modules", "tmp", "https:")]
+        dirnames[:] = [d for d in dirnames if d not in (".git", "node_modules", "tmp", "https:", "excel")]
         for name in filenames:
             if not name.endswith(".html"):
                 continue
@@ -866,7 +867,7 @@ def stamp_images():
         return ",".join(parts) if is_set else parts[0]
 
     for dirpath, dirnames, filenames in os.walk(ROOT):
-        dirnames[:] = [d for d in dirnames if d not in (".git", "node_modules", "tmp", "https:")]
+        dirnames[:] = [d for d in dirnames if d not in (".git", "node_modules", "tmp", "https:", "excel")]
         for name in filenames:
             if not name.endswith(".html"):
                 continue
