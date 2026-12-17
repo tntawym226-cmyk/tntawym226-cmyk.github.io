@@ -1,0 +1,5 @@
+# /shebin-game/ was never published from this repo: the folder is not in any
+# branch, and the copy visitors reach is a stale edge-cache entry from an old
+# deploy whose files are gone. The game itself lives on its own GitHub Pages
+# site, so send the old path there instead of serving a broken page.
+/shebin-game/*  https://tntawym226-cmyk.github.io/shebin-game/:splat  301
