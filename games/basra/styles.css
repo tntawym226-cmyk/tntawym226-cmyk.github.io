@@ -46,6 +46,7 @@ body{
 .handwrap{display:flex;flex-direction:column;gap:6px}
 .handhead{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--muted)}
 .hand{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+.hand .card{flex:0 1 46px;min-width:32px}
 .hand::-webkit-scrollbar{display:none}
 
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
