@@ -3,6 +3,70 @@
   "note": "Add a game by adding an object to this list. image / phone / screens are optional relative paths under images/.",
   "games": [
     {
+      "id": "quiz",
+      "url": "https://tantawe.pages.dev/games/quiz/",
+      "kind": {
+        "ar": "لعبة أسئلة",
+        "en": "Quiz game"
+      },
+      "status": {
+        "ar": "شغالة دلوقتي",
+        "en": "Live now"
+      },
+      "title": {
+        "ar": "تحدي المعلومات",
+        "en": "TAHADDY"
+      },
+      "subtitle": {
+        "ar": "خمس أسئلة مصرية كل يوم",
+        "en": "Five Egyptian questions a day"
+      },
+      "nav": {
+        "ar": "تحدي المعلومات",
+        "en": "Tahaddy"
+      },
+      "image": "games/quiz/cover.jpg",
+      "logo": "games/quiz/logo.svg",
+      "summary": {
+        "ar": "خمس أسئلة مصرية كل يوم، سؤال من كل باب: مترو ومواصلات، أمثال، أفلام ومسلسلات، أكل، كورة، أماكن، وتاريخ، وباب تامن للغة العربية. نفس الأسئلة لكل الناس في نفس اليوم، وبتتغير ١٢ بالليل بتوقيت القاهرة، ونتيجتك بتطلع مربعات تتشير على واتساب من غير ما تحرق الإجابات. وفيه لعب حر من غير آخر، ٣ غلطات وبس.",
+        "en": "Five Egyptian questions a day, one from each section: metro and transport, proverbs, films and series, food, football, places, history, and an eighth for the Arabic language. The same questions for everyone on the same day, changing at midnight Cairo time, with a result you share to WhatsApp as squares without spoiling the answers. Plus an endless mode: three mistakes and you are out."
+      },
+      "highlights": {
+        "ar": [
+          "٤٦٣ سؤال في ٨ أبواب، كل سؤال بإجابة واحدة صح وسطر بيقول ليه",
+          "تحدي يومي واحد لكل الناس: ٥ أسئلة من ٥ أبواب، بتتغير ١٢ بالليل بتوقيت القاهرة",
+          "مفيش سؤال بيتكرر قبل ٨٩ يوم، والترتيب محسوب من التاريخ مش عشوائي",
+          "نتيجة بالمربعات جاهزة للواتساب، من غير ما تحرق الإجابات",
+          "لعب حر من غير آخر، ٣ غلطات وبس، وأحسن نتيجة محفوظة على جهازك",
+          "بتتثبت على الموبايل كتطبيق من المتصفح، وبتشتغل أوفلاين بعد أول زيارة"
+        ],
+        "en": [
+          "463 questions across 8 sections, each with one right answer and a line saying why",
+          "One daily set for everyone: five questions from five sections, changing at midnight Cairo time",
+          "No question repeats within 89 days, and the order comes from the date, not a random draw",
+          "A squares result built for WhatsApp that never spoils the answers",
+          "Endless mode: three mistakes and you are out, best score kept on your device",
+          "Installs from the browser as an app and works offline after the first visit"
+        ]
+      },
+      "tags": {
+        "ar": [
+          "أسئلة",
+          "مصر",
+          "يومي"
+        ],
+        "en": [
+          "Quiz",
+          "Egypt",
+          "Daily"
+        ]
+      },
+      "platforms": [
+        "Web browser"
+      ],
+      "alternate": "Tahaddy"
+    },
+    {
       "id": "tuktuk",
       "url": "https://tantawe.pages.dev/games/tuktuk/",
       "kind": {
