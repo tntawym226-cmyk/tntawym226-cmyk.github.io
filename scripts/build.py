@@ -26,6 +26,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 import home_band
+import clean_links
 # The one place the site's own address is written. The sitemap, every
 # canonical and every og:url are built from it, so a custom domain later is
 # this line and nothing else.
@@ -1096,6 +1097,11 @@ def main():
     stamped = stamp_images()
     if stamped:
         print("image stamps refreshed on %d page(s)" % stamped)
+
+    # Very last: every internal link in the clean form the site serves from, so
+    # no click takes the .html -> clean 308 hop. Runs after every other pass so
+    # nothing can put the .html form back.
+    clean_links.main()
 
     print("done")
 

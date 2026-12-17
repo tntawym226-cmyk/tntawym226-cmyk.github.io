@@ -91,7 +91,7 @@ def data_links():
 def local_pages():
     out = []
     for dirpath, dirnames, filenames in os.walk(ROOT):
-        dirnames[:] = [d for d in dirnames if d not in (".git", "node_modules", "tmp", "https:", "excel", "tantawe-erp")]
+        dirnames[:] = [d for d in dirnames if d not in (".git", "node_modules", "tmp", "https:", "build", "excel", "tantawe-erp")]
         for fn in filenames:
             if fn.endswith(".html"):
                 rel = os.path.relpath(os.path.join(dirpath, fn), ROOT).replace(os.sep, "/")
@@ -104,7 +104,7 @@ def local_target(url):
     p = urllib.parse.urlparse(url).path
     if p in ("", "/"):
         return os.path.join(ROOT, "index.html")
-    rel = p.lstrip("/")
+    rel = p.lstrip("/").rstrip("/")
     for cand in (rel, rel + ".html", os.path.join(rel, "index.html")):
         full = os.path.join(ROOT, cand)
         if os.path.isfile(full):
@@ -153,6 +153,8 @@ def main():
             for u in found:
                 seen.setdefault(u, []).append(page)
     for u in data_links():
+        if local and not u.startswith(SITE):
+            continue
         seen.setdefault(u, []).append("data/*.json")
 
     def check(url):
@@ -162,9 +164,11 @@ def main():
                 return url, "MISSING", "no file for this path"
             with open(path, encoding="utf-8", errors="replace") as f:
                 body = f.read()
-            for m in NOT_FOUND_MARKERS:
-                if m in body:
-                    return url, "SOFT404", m
+            # the 404 page is supposed to carry its own words
+            if not urllib.parse.urlparse(url).path.startswith("/404"):
+                for m in NOT_FOUND_MARKERS:
+                    if m in body:
+                        return url, "SOFT404", m
             return url, "200", ""
         try:
             status, body = get(url)
@@ -172,9 +176,10 @@ def main():
             return url, str(e.code), "http error"
         except Exception as e:
             return url, "ERR", str(e)[:60]
-        for m in NOT_FOUND_MARKERS:
-            if m in body:
-                return url, "SOFT404", m
+        if not urllib.parse.urlparse(url).path.startswith("/404"):
+            for m in NOT_FOUND_MARKERS:
+                if m in body:
+                    return url, "SOFT404", m
         return url, str(status), ""
 
     all_rows = []
