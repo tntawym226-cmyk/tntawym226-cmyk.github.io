@@ -177,10 +177,20 @@ def main():
                 return url, "SOFT404", m
         return url, str(status), ""
 
+    all_rows = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=10) as ex:
         for url, status, note in ex.map(check, sorted(seen)):
+            all_rows.append((url, status, note, seen[url][0]))
             if status != "200":
                 rows.append((url, status, note, seen[url][0]))
+
+    if "--csv" in sys.argv:
+        path = sys.argv[sys.argv.index("--csv") + 1]
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("page,status,note,url\n")
+            for url, status, note, page in all_rows:
+                f.write('"%s","%s","%s","%s"\n' % (page, status, note, url))
+        print("wrote %s (%d rows)" % (path, len(all_rows)))
 
     print("pages checked: %d" % len(pages))
     for page, err in page_errors:
