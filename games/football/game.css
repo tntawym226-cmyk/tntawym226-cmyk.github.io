@@ -960,10 +960,24 @@ button.mkt-row:active { transform: scale(.995); }
   .table tbody tr:nth-child(even) td { background: rgba(244, 241, 234, .022); }
   .table tbody tr.is-me td { background: var(--gold-wash); }
 
-  /* the pitch gives up a rail on the inline-end side */
-  #s-match #cv { inset-inline-end: 320px; }
+  /* the pitch is a 16:9 stage in the middle, the information sits in the rail */
+  #s-match #cv {
+    width: calc(100vw - 320px);
+    inset-inline-start: 0; inset-inline-end: 320px;
+    inset-block: auto; top: 50%;
+    height: min(100%, calc((100vw - 320px) * 9 / 16));
+    transform: translateY(-50%);
+  }
   #s-match .hud { inset-inline-end: 320px; }
-  #s-match .comm { left: calc((100vw - 320px) / 2); }
+  #s-match .comm { left: calc(320px + (100vw - 320px) / 2); }
+  /* .controls sets direction: ltr, so its inline-start is the physical left */
+  #s-match .controls {
+    inset-inline-start: 320px; inset-inline-end: 0;
+    width: auto; bottom: auto; top: 50%;
+    height: min(100%, calc((100vw - 320px) * 9 / 16));
+    transform: translateY(-50%);
+  }
+  /* the radar is the first thing in the rail, and the rail's own rows start under it */
   #s-match .radar-wrap { inset-inline-end: 18px; top: calc(58px + var(--safe-t)); width: 284px; }
 
   .rail {
@@ -979,6 +993,14 @@ button.mkt-row:active { transform: scale(.995); }
     padding: 9px 2px; border-bottom: 1px solid rgba(244, 241, 234, .07); font-size: .78rem; color: var(--muted); }
   .rail-row b { font-family: var(--display); font-weight: 400; font-size: .98rem; color: var(--ink); font-variant-numeric: tabular-nums; }
   .rail-hint { margin-top: auto; padding-top: 14px; font-size: .68rem; line-height: 1.7; color: var(--muted); opacity: .8; }
+  /* the radar is the first thing in the rail, and the rail's own rows start under it */
+  .rail { padding-block-start: calc(276px + var(--safe-t)); }
+  /* the coach tip belongs to the pitch, not to the whole window */
+  #s-match .coach {
+    inset-inline-start: 0; inset-inline-end: 320px;
+    width: fit-content; max-width: min(620px, calc(100vw - 368px));
+    margin-inline: auto;
+  }
 }
 
 /* ---------- match objectives ---------- */

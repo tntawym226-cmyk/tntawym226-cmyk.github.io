@@ -1286,8 +1286,9 @@
     function scoreDigits(n) {
       return ld(n).replace(/٠/g, '<span class="z0">٠</span>');
     }
-    $('resHomeGoals').innerHTML = scoreDigits(gh);
-    $('resAwayGoals').innerHTML = scoreDigits(ga);
+    /* western numerals on the board: an Arabic-Indic zero is a dot, so 0-0 read as empty */
+    $('resHomeGoals').textContent = String(gh);
+    $('resAwayGoals').textContent = String(ga);
     $('resHomeName').textContent = teamName(0);
     $('resAwayName').textContent = teamName(1);
     var k0 = kitOf(0), k1 = kitOf(1);
