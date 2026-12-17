@@ -789,7 +789,7 @@ def canonical_pass():
     asset_host = _re.compile(r'https://tntawym226-cmyk\.github\.io/(og|images)/')
     changed = []
     for dirpath, dirnames, filenames in os.walk(ROOT):
-        dirnames[:] = [d for d in dirnames if d not in (".git", "node_modules", "tmp", "https:", "excel")]
+        dirnames[:] = [d for d in dirnames if d not in (".git", "node_modules", "tmp", "https:", "excel", "tantawe-erp")]
         for name in filenames:
             if not name.endswith(".html"):
                 continue
@@ -869,7 +869,7 @@ def stamp_images():
         return ",".join(parts) if is_set else parts[0]
 
     for dirpath, dirnames, filenames in os.walk(ROOT):
-        dirnames[:] = [d for d in dirnames if d not in (".git", "node_modules", "tmp", "https:", "excel")]
+        dirnames[:] = [d for d in dirnames if d not in (".git", "node_modules", "tmp", "https:", "excel", "tantawe-erp")]
         for name in filenames:
             if not name.endswith(".html"):
                 continue
