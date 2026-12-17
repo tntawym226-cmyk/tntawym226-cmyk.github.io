@@ -831,8 +831,9 @@
       hudCache.score = score;
       var hh = document.getElementById('hudHomeGoals');
       var ha = document.getElementById('hudAwayGoals');
-      if (hh) hh.textContent = localDigits(String(m.score[0]));
-      if (ha) ha.textContent = localDigits(String(m.score[1]));
+      /* western numerals on the scoreboard: an Arabic-Indic zero is a dot, so 0-0 read as empty */
+      if (hh) hh.textContent = String(m.score[0]);
+      if (ha) ha.textContent = String(m.score[1]);
     }
     var clk = clockText(m);
     if (clk !== hudCache.clock) {
