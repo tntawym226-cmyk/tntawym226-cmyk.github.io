@@ -1,0 +1,332 @@
+/* ============================================================
+   Reports built on the ledger, plus aging, statements and VAT
+   ============================================================ */
+function jeLines(j){
+  if(Array.isArray(j.lines)&&j.lines.length)return j.lines;
+  const out=[];
+  if(j.dr)out.push({acc:j.dr,dr:+j.amt||0,cr:0,desc:j.desc||''});
+  if(j.cr)out.push({acc:j.cr,dr:0,cr:+j.amt||0,desc:j.desc||''});
+  return out;
+}
+function ledgerFlat(){
+  const out=[];
+  (db.journals||[]).forEach(j=>{
+    jeLines(j).forEach(l=>{
+      out.push({dt:j.dt,ref:j.ref||j.id||'',desc:l.desc||j.desc||'',acc:l.acc,dr:+l.dr||0,cr:+l.cr||0,entry:j.id,cc:l.cc||j.cc||''});
+    });
+  });
+  return out;
+}
+function accByType(t){return (db.coa||[]).filter(a=>a.type===t)}
+function accTotalsRange(accName,from,to){
+  let dr=0,cr=0;
+  ledgerFlat().forEach(l=>{
+    if(l.acc!==accName)return;
+    if(from&&l.dt<from)return;
+    if(to&&l.dt>to)return;
+    dr+=l.dr;cr+=l.cr;
+  });
+  const a=(db.coa||[]).find(x=>x.name===accName);
+  const open=(a&&a.openBal)||0;
+  const sign=['أصول','مصروفات'].includes(a&&a.type)?1:-1;
+  if(open){if(sign>0)dr+=+open;else cr+=+open}
+  return {dr,cr,net:dr-cr};
+}
+function tbRows(from,to){
+  return (db.coa||[]).filter(a=>a.parent).map(a=>{
+    const {dr,cr}=accTotalsRange(a.name,from,to);
+    return {a,dr,cr,net:dr-cr};
+  }).filter(r=>Math.abs(r.dr)>0.001||Math.abs(r.cr)>0.001);
+}
+function rangeBar(id,from,to,onChange){
+  return `<div class="toolbar" style="margin-bottom:12px">
+    <div class="field" style="max-width:170px"><label>${T('من تاريخ','From')}</label><input type="date" class="inp" value="${from||''}" onchange="${onChange}('from',this.value)"></div>
+    <div class="field" style="max-width:170px"><label>${T('إلى تاريخ','To')}</label><input type="date" class="inp" value="${to||''}" onchange="${onChange}('to',this.value)"></div>
+    <span class="sp"></span><div id="${id}"></div></div>`;
+}
+
+/* ---------------- trial balance ---------------- */
+function trialBalanceView(B,tb){
+  const st=window.__tbRange||(window.__tbRange={from:'',to:''});
+  const rows=tbRows(st.from,st.to);
+  const totDr=rows.reduce((s,r)=>s+r.dr,0), totCr=rows.reduce((s,r)=>s+r.cr,0);
+  B.innerHTML=`${pageHead(L(tb.title),T('كل حساب برصيده المدين والدائن من القيود المرحّلة.','Every account with its debit and credit from posted entries.'),
+    `<button class="btn sec" onclick="printReport('tb')">${icon('print')} ${T('طباعة','Print')}</button>
+     <button class="btn sec" onclick="exportReport('tb')">${icon('download')} ${T('تصدير','Export')}</button>`,'book')}
+  ${rangeBar('tbSum',st.from,st.to,'tbSet')}
+  <div class="card tight"><div class="table-wrap" style="border:0">
+    <table class="tbl"><thead><tr><th>${T('الكود','Code')}</th><th>${T('الحساب','Account')}</th><th>${T('النوع','Type')}</th>
+      <th style="text-align:end">${T('مدين','Debit')}</th><th style="text-align:end">${T('دائن','Credit')}</th><th style="text-align:end">${T('الرصيد','Balance')}</th></tr></thead>
+      <tbody>${rows.map(r=>`<tr><td class="mono">${esc2(r.a.code)}</td><td>${esc2(typeof accLabel==='function'?accLabel(r.a):L(r.a.name))}</td><td><span class="badge">${esc2(L(r.a.type))}</span></td>
+        <td class="num" style="text-align:end">${r.dr?fmtNum(r.dr):'—'}</td><td class="num" style="text-align:end">${r.cr?fmtNum(r.cr):'—'}</td>
+        <td class="num" style="text-align:end;font-weight:800">${fmtNum(Math.abs(r.net))} ${r.net>=0?T('مدين','Dr'):T('دائن','Cr')}</td></tr>`).join('')
+        ||`<tr><td colspan="6">${emptyState(T('لا حركة في الفترة','No movement in this period'))}</td></tr>`}</tbody>
+      <tfoot><tr><td colspan="3">${T('الإجمالي','Total')}</td><td class="num" style="text-align:end">${fmtNum(totDr)}</td>
+        <td class="num" style="text-align:end">${fmtNum(totCr)}</td><td class="num" style="text-align:end">${Math.abs(totDr-totCr)<0.01?badge(T('متوازن','Balanced'),'ok'):badge(T('غير متوازن','Not balanced'),'bad')}</td></tr></tfoot>
+    </table></div></div>`;
+  window.__rep={cols:[T('الكود','Code'),T('الحساب','Account'),T('مدين','Debit'),T('دائن','Credit')],rows:rows.map(r=>[r.a.code,(typeof accLabel==='function'?accLabel(r.a):r.a.name),r.dr,r.cr])};
+}
+function tbSet(k,v){window.__tbRange[k]=v;render()}
+
+/* ---------------- general ledger ---------------- */
+function glView(B,tb){
+  const st=window.__gl||(window.__gl={acc:(accByType('أصول')[0]||{}).name||'',from:'',to:''});
+  const lines=ledgerFlat().filter(l=>l.acc===st.acc&&(!st.from||l.dt>=st.from)&&(!st.to||l.dt<=st.to))
+    .sort((a,b)=>String(a.dt).localeCompare(String(b.dt)));
+  let bal=0;
+  const rows=lines.map(l=>{bal+=l.dr-l.cr;return {...l,bal}});
+  B.innerHTML=`${pageHead(L(tb.title),T('حركة كل حساب بالترتيب مع الرصيد الجاري.','Account movement in order with the running balance.'),'','book')}
+  <div class="card tight">
+    <div style="padding:12px 14px 0"><div class="toolbar">
+      <div class="field" style="max-width:280px"><label>${T('الحساب','Account')}</label>
+        <select class="select" onchange="glSet('acc',this.value)">${(db.coa||[]).filter(a=>a.parent).map(a=>`<option ${a.name===st.acc?'selected':''}>${esc2(a.name)}</option>`).join('')}</select></div>
+      <div class="field" style="max-width:170px"><label>${T('من','From')}</label><input type="date" class="inp" value="${st.from}" onchange="glSet('from',this.value)"></div>
+      <div class="field" style="max-width:170px"><label>${T('إلى','To')}</label><input type="date" class="inp" value="${st.to}" onchange="glSet('to',this.value)"></div>
+      <span class="sp"></span><button class="btn sec sm" onclick="exportReport('gl')">${icon('download')} ${T('تصدير','Export')}</button>
+    </div></div>
+    <div class="table-wrap" style="border:0">
+      <table class="tbl stmt" data-tab="stmt"><thead><tr><th class="s-date">${T('التاريخ','Date')}</th><th class="s-doc">${T('المستند','Document')}</th><th class="s-desc">${T('البيان','Description')}</th>
+        <th class="s-dr" style="text-align:end">${T('مدين','Debit')}</th><th class="s-cr" style="text-align:end">${T('دائن','Credit')}</th><th class="s-bal" style="text-align:end">${T('الرصيد','Balance')}</th></tr></thead>
+        <tbody>${rows.map(r=>`<tr><td class="mono s-date">${fmtDate(r.dt)}</td><td class="mono s-doc">${esc2(r.ref)}</td><td class="s-desc">${esc2(r.desc)}</td>
+          <td class="num s-dr" style="text-align:end">${r.dr?fmtNum(r.dr):'—'}</td><td class="num s-cr" style="text-align:end">${r.cr?fmtNum(r.cr):'—'}</td>
+          <td class="num s-bal" style="text-align:end;font-weight:700">${fmtNum(Math.abs(r.bal))}</td></tr>`).join('')
+          ||`<tr><td colspan="6">${emptyState(T('لا حركة على هذا الحساب','No movement on this account'))}</td></tr>`}</tbody></table>
+    </div>
+  </div>`;
+  window.__rep={cols:[T('التاريخ','Date'),T('المستند','Doc'),T('البيان','Description'),T('مدين','Debit'),T('دائن','Credit'),T('الرصيد','Balance')],
+    rows:rows.map(r=>[fmtDate(r.dt),r.ref,r.desc,r.dr,r.cr,r.bal])};
+}
+function glSet(k,v){window.__gl[k]=v;render()}
+
+/* ---------------- profit & loss / balance sheet ---------------- */
+function pnlView(B,tb){
+  const st=window.__pnl||(window.__pnl={from:'',to:''});
+  const rev=accByType('إيرادات').filter(a=>a.parent).map(a=>({a,v:-accTotalsRange(a.name,st.from,st.to).net}));
+  const exp=accByType('مصروفات').filter(a=>a.parent).map(a=>({a,v:accTotalsRange(a.name,st.from,st.to).net}));
+  const tr=rev.reduce((s,x)=>s+x.v,0), te=exp.reduce((s,x)=>s+x.v,0);
+  B.innerHTML=`${pageHead(L(tb.title),T('من القيود المرحّلة، مش من إجماليات الفواتير.','From posted entries, not invoice totals.'),'','chart')}
+  ${rangeBar('pnlSum',st.from,st.to,'pnlSet')}
+  <div class="grid2">
+    <div class="card tight"><div class="card-h"><h3>${T('الإيرادات','Revenue')}</h3></div>
+      <table class="tbl"><tbody>${rev.filter(x=>Math.abs(x.v)>0.01).map(x=>`<tr><td>${esc2(typeof accLabel==='function'?accLabel(x.a):L(x.a.name))}</td><td class="num" style="text-align:end">${money2(x.v)}</td></tr>`).join('')||`<tr><td class="empty">${T('لا إيرادات','No revenue')}</td></tr>`}</tbody>
+      <tfoot><tr><td>${T('إجمالي الإيرادات','Total revenue')}</td><td class="num" style="text-align:end">${money2(tr)}</td></tr></tfoot></table></div>
+    <div class="card tight"><div class="card-h"><h3>${T('المصروفات','Expenses')}</h3></div>
+      <table class="tbl"><tbody>${exp.filter(x=>Math.abs(x.v)>0.01).map(x=>`<tr><td>${esc2(typeof accLabel==='function'?accLabel(x.a):L(x.a.name))}</td><td class="num" style="text-align:end">${money2(x.v)}</td></tr>`).join('')||`<tr><td class="empty">${T('لا مصروفات','No expenses')}</td></tr>`}</tbody>
+      <tfoot><tr><td>${T('إجمالي المصروفات','Total expenses')}</td><td class="num" style="text-align:end">${money2(te)}</td></tr></tfoot></table></div>
+  </div>
+  <div class="card" style="display:flex;align-items:center;gap:14px">
+    <div style="flex:1"><div style="color:var(--muted);font-weight:800;font-size:12px">${T('صافي الربح','Net profit')}</div>
+      <div style="font-size:26px;font-weight:900;color:${tr-te>=0?'var(--ok)':'var(--bad)'}">${money2(tr-te)}</div></div>
+    <div class="badge ${tr-te>=0?'ok':'bad'}">${tr-te>=0?T('ربح','Profit'):T('خسارة','Loss')}</div>
+  </div>`;
+  window.__rep={cols:[T('البند','Item'),T('المبلغ','Amount')],rows:[...rev.map(x=>[(typeof accLabel==='function'?accLabel(x.a):x.a.name),x.v]),...exp.map(x=>[(typeof accLabel==='function'?accLabel(x.a):x.a.name),x.v]),['صافي الربح',tr-te]]};
+}
+function pnlSet(k,v){window.__pnl[k]=v;render()}
+function bsView(B,tb){
+  const st=window.__bsR||(window.__bsR={to:''});
+  const get=t=>accByType(t).filter(a=>a.parent).map(a=>{const r=accTotalsRange(a.name,'',st.to);return {a,v:t==='أصول'?r.net:-r.net}});
+  const assets=get('أصول'),liab=get('التزامات'),eq=get('حقوق ملكية');
+  const ta=assets.reduce((s,x)=>s+x.v,0),tl=liab.reduce((s,x)=>s+x.v,0),te=eq.reduce((s,x)=>s+x.v,0);
+  const pl=(()=>{const rev=accByType('إيرادات').filter(a=>a.parent).reduce((s,a)=>s-accTotalsRange(a.name,'',st.to).net,0);
+    const exp=accByType('مصروفات').filter(a=>a.parent).reduce((s,a)=>s+accTotalsRange(a.name,'',st.to).net,0);return rev-exp})();
+  const blk=(title,arr,total,cls)=>`<div class="card tight"><div class="card-h"><h3>${title}</h3></div>
+    <table class="tbl"><tbody>${arr.filter(x=>Math.abs(x.v)>0.01).map(x=>`<tr><td>${esc2(typeof accLabel==='function'?accLabel(x.a):L(x.a.name))}</td><td class="num" style="text-align:end">${money2(x.v)}</td></tr>`).join('')||`<tr><td class="empty">—</td></tr>`}</tbody>
+    <tfoot><tr><td>${T('الإجمالي','Total')}</td><td class="num" style="text-align:end">${money2(total)}</td></tr></tfoot></table></div>`;
+  B.innerHTML=`${pageHead(L(tb.title),T('أصول والتزامات وحقوق ملكية من الأستاذ، مع ربح الفترة.','Assets, liabilities and equity from the ledger, including the period result.'),'','building')}
+  ${rangeBar('bsSum',null,st.to,'bsSet').replace('name="from"','name="from"')}
+  <div class="grid3">${blk(T('الأصول','Assets'),assets,ta)}${blk(T('الالتزامات','Liabilities'),liab,tl)}
+  ${blk(T('حقوق الملكية','Equity'),[...eq,{a:{name:T('أرباح الفترة','Period result')},v:pl}],te+pl)}</div>
+  <div class="card" style="display:flex;gap:18px;flex-wrap:wrap">
+    <div><small style="color:var(--muted);font-weight:800">${T('إجمالي الأصول','Total assets')}</small><div style="font-size:20px;font-weight:900">${money2(ta)}</div></div>
+    <div><small style="color:var(--muted);font-weight:800">${T('الالتزامات + الملكية','Liabilities + equity')}</small><div style="font-size:20px;font-weight:900">${money2(tl+te+pl)}</div></div>
+    <div style="margin-inline-start:auto;align-self:center">${Math.abs(ta-(tl+te+pl))<1?badge(T('متوازن','Balanced'),'ok'):badge(T('فرق: ','Difference: ')+money2(ta-(tl+te+pl)),'warn')}</div>
+  </div>`;
+  window.__rep={cols:[T('البند','Item'),T('المبلغ','Amount')],rows:[...assets.map(x=>[(typeof accLabel==='function'?accLabel(x.a):x.a.name),x.v]),...liab.map(x=>[(typeof accLabel==='function'?accLabel(x.a):x.a.name),x.v]),...eq.map(x=>[(typeof accLabel==='function'?accLabel(x.a):x.a.name),x.v])]};
+}
+function bsSet(k,v){window.__bsR[k]=v;render()}
+
+/* ---------------- aging ---------------- */
+function agingView(B,tb){
+  const side=(window.__ageSide||'sales');
+  /* credit notes are not a payment on a document, they are a reduction of what
+     the customer owes, so they are netted off here; a sale paid at the counter
+     never enters the list at all because it has no open amount */
+  const notesOff={};
+  (side==='sales'?docsOf('credit'):docsOf('debit')).forEach(n=>{
+    if(n.status==='draft'||n.status==='cancelled')return;
+    notesOff[n.partner]=(notesOff[n.partner]||0)+(+n.total||0);
+  });
+  /* an advance already applied and a receipt nobody tied to an invoice both sit
+     as a credit on the party account, so they come off the same way a note does
+     and the aging total lands on the control account */
+  const creditOff={};
+  (side==='sales'?db.customers:db.vendors).forEach(x=>{
+    const off=lfAdvancesApplied(x.name)+lfUnallocated(x.name,side);
+    if(off>0.005)creditOff[x.name]=off;
+  });
+  const rows=settlementOutstanding().filter(r=>DOCS[r.doc.type].side===side);
+  const buckets=[[0,30],[31,60],[61,90],[91,99999]];
+  const byPartner={};
+  rows.forEach(r=>{
+    const days=Math.floor((new Date()-new Date(r.doc.due||r.doc.date))/86400000);
+    const b=buckets.findIndex(([a,z])=>days>=a&&days<=z);
+    const p=r.doc.partner;
+    byPartner[p]=byPartner[p]||{p,total:0,b:[0,0,0,0]};
+    byPartner[p].total+=r.open; byPartner[p].b[b<0?0:b]+=r.open;
+  });
+  Object.keys(byPartner).forEach(p=>{
+    const off=(notesOff[p]||0)+(creditOff[p]||0); if(!off)return;
+    const x=byPartner[p];
+    /* take it off the newest bucket first, the way an accountant would */
+    let left=off;
+    for(let i=0;i<x.b.length&&left>0;i++){const take=Math.min(x.b[i],left);x.b[i]-=take;left-=take}
+    x.total=Math.max(0,x.total-off);
+    if(x.total<0.5)delete byPartner[p];
+  });
+  const list=Object.values(byPartner).sort((a,b)=>b.total-a.total);
+  const colT=[0,1,2,3].map(i=>list.reduce((s,x)=>s+x.b[i],0));
+  B.innerHTML=`${pageHead(T('أعمار الديون','Aging report'),T('المستحق على كل طرف موزع على فترات التأخير.','What each party owes, split by how late it is.'),
+    `<div class="chipset"><button class="chip ${side==='sales'?'on':''}" onclick="ageSet('sales')">${T('عملاء','Customers')}</button>
+     <button class="chip ${side==='purchase'?'on':''}" onclick="ageSet('purchase')">${T('موردون','Suppliers')}</button></div>
+     <button class="btn sec" onclick="exportReport('age')">${icon('download')} ${T('تصدير','Export')}</button>`,'clock')}
+  <div class="card tight"><div class="table-wrap" style="border:0">
+    <table class="tbl"><thead><tr><th>${T('الطرف','Party')}</th><th style="text-align:end">0-30</th><th style="text-align:end">31-60</th>
+      <th style="text-align:end">61-90</th><th style="text-align:end">+90</th><th style="text-align:end">${T('الإجمالي','Total')}</th></tr></thead>
+      <tbody>${list.map(x=>`<tr><td><b>${esc2(x.p)}</b></td>${x.b.map(v=>`<td class="num" style="text-align:end">${v?money2(v):'—'}</td>`).join('')}
+        <td class="num" style="text-align:end;font-weight:900">${money2(x.total)}</td></tr>`).join('')
+        ||`<tr><td colspan="6">${emptyState(T('لا مستحقات','Nothing outstanding'))}</td></tr>`}</tbody>
+      ${list.length?`<tfoot><tr><td>${T('الإجمالي','Total')}</td>${colT.map(v=>`<td class="num" style="text-align:end">${money2(v)}</td>`).join('')}
+        <td class="num" style="text-align:end">${money2(colT.reduce((a,b)=>a+b,0))}</td></tr></tfoot>`:''}
+    </table></div></div>`;
+  window.__rep={cols:[T('الطرف','Party'),'0-30','31-60','61-90','+90',T('الإجمالي','Total')],rows:list.map(x=>[x.p,...x.b,x.total])};
+}
+function ageSet(s){window.__ageSide=s;render()}
+
+/* ---------------- statements ---------------- */
+function statementView(B,tb,side){
+  side=side||'sales';
+  const st=window.__stmt||(window.__stmt={sales:(db.customers[0]||{}).name||'',purchase:(db.vendors[0]||{}).name||''});
+  const partner=st[side], from=st.from||'', to=st.to||'';
+  const docs=docsOf(side==='sales'?'invoice':'bill').filter(d=>d.partner===partner&&d.status!=='draft'&&d.status!=='cancelled');
+  const notes=docsOf(side==='sales'?'credit':'debit').filter(d=>d.partner===partner&&d.status!=='draft'&&d.status!=='cancelled');
+  const setts=(side==='sales'?db.collections:db.payments).filter(s=>(side==='sales'?s.cust:s.vnd)===partner);
+  const advRows=(side==='sales'?(db.custAdvances||[]).filter(a=>a.cust===partner):[])
+    .reduce((list,a)=>{ (a.apps||[]).forEach(x=>list.push({dt:x.dt||a.dt||'',amt:+x.amt||0})); return list },[]);
+  const advances=advRows.reduce((s,x)=>s+x.amt,0);
+  const all=[];
+  docs.forEach(d=>all.push({dt:d.date,ref:d.no,desc:docLab(d.type),dr:+d.total||0,cr:0}));
+  notes.forEach(d=>all.push({dt:d.date,ref:d.no,desc:docLab(d.type),dr:0,cr:+d.total||0}));
+  setts.forEach(s=>{
+    const amt=+s.amt||0;
+    if(side==='sales')all.push({dt:s.dt,ref:s.id||s.note||'تحصيل',desc:T('تحصيل','Receipt')+' — '+(s.note||''),dr:0,cr:amt});
+    else all.push({dt:s.dt,ref:s.id||s.note||'دفعة',desc:T('دفعة','Payment')+' — '+(s.note||''),dr:amt,cr:0});
+  });
+  /* each advance application carries its own date, so the running balance stays
+     in order instead of starting the statement in credit */
+  advRows.forEach(x=>{
+    if(!(x.amt>0.005))return;
+    all.push({dt:x.dt,ref:'ADV',desc:T('دفعة مقدمة مستخدمة','Advance applied'),
+      dr:side==='sales'?0:x.amt,cr:side==='sales'?x.amt:0});
+  });
+  all.sort((a,b)=>String(a.dt).localeCompare(String(b.dt)));
+  const sign=side==='sales'?1:-1;
+  const prior=all.filter(r=>from&&String(r.dt)<from);
+  const opening=prior.reduce((x,r)=>x+sign*(r.dr-r.cr),0);
+  const rows=all.filter(r=>(!from||String(r.dt)>=from)&&(!to||String(r.dt)<=to));
+  let bal=opening;
+  rows.forEach(r=>{bal+=sign*(r.dr-r.cr);r.bal=bal});
+  const drT=rows.reduce((x,r)=>x+r.dr,0), crT=rows.reduce((x,r)=>x+r.cr,0);
+  const headRow={dt:from||'',ref:'—',desc:T('رصيد افتتاحي','Opening balance'),dr:0,cr:0,bal:opening,open:true};
+  const show=prior.length?[headRow].concat(rows):rows;
+  B.innerHTML=`${pageHead(L(tb.title),T('كشف حساب بالفترة والرصيد الافتتاحي والرصيد الجاري مع كل مستند ودفعة.','A statement for a period, with the opening balance and a running balance on every document and payment.'),
+    `<button class="btn sec" onclick="printStatement('${side}')">${icon('print')} ${T('طباعة','Print')}</button>
+     <button class="btn sec" onclick="exportReport('stmt')">${icon('download')} ${T('تصدير','Export')}</button>`,side==='sales'?'users':'truck')}
+  <div class="card"><div class="form-grid">
+    <div class="field"><label>${side==='sales'?T('العميل','Customer'):T('المورد','Supplier')}</label>
+      <select class="select" onchange="stmtSet('${side}',this.value)">${(side==='sales'?db.customers:db.vendors).map(x=>`<option ${x.name===partner?'selected':''}>${esc2(x.name)}</option>`).join('')}</select></div>
+    <div class="field"><label>${T('من تاريخ','From')}</label><input type="date" class="inp" value="${from}" onchange="stmtRange('from',this.value)"></div>
+    <div class="field"><label>${T('إلى تاريخ','To')}</label><input type="date" class="inp" value="${to}" onchange="stmtRange('to',this.value)"></div>
+    <div class="field"><label>${T('الرصيد في نهاية الفترة','Balance at the end')}</label>
+      <div style="font-size:20px;font-weight:900;padding-top:4px;color:${bal<0?'var(--bad)':'var(--brand)'}">${money2(bal)}</div></div>
+  </div>
+  <div style="margin-top:10px">${periodChips('stmtPreset',from,to)}</div></div>
+  <div class="card tight"><div class="table-wrap" style="border:0">
+    <table class="tbl stmt" data-tab="stmt"><thead><tr><th class="s-date">${T('التاريخ','Date')}</th><th class="s-doc">${T('المستند','Document')}</th><th class="s-desc">${T('البيان','Description')}</th>
+      <th class="s-dr" style="text-align:end">${T('مدين','Debit')}</th><th class="s-cr" style="text-align:end">${T('دائن','Credit')}</th><th class="s-bal" style="text-align:end">${T('الرصيد','Balance')}</th></tr></thead>
+      <tbody>${show.map(r=>`<tr${r.open?' style="background:rgba(63,224,164,.06)"':''}><td class="mono s-date">${r.open?(from?fmtDate(from):'—'):fmtDate(r.dt)}</td><td class="mono s-doc">${esc2(r.ref)}</td>
+        <td class="s-desc"${r.open?' style="font-weight:800"':''}>${esc2(r.desc)}</td>
+        <td class="num s-dr" style="text-align:end">${r.dr?money2(r.dr):'—'}</td><td class="num s-cr" style="text-align:end">${r.cr?money2(r.cr):'—'}</td>
+        <td class="num s-bal" style="text-align:end;font-weight:800;color:${r.bal<0?'var(--bad)':'inherit'}">${money2(r.bal)}</td></tr>`).join('')
+        ||`<tr><td colspan="6">${emptyState(T('لا حركة على هذا الحساب في الفترة','No movement for this party in the period'))}</td></tr>`}
+        ${show.length?`<tr style="font-weight:900"><td colspan="3">${T('إجمالي الفترة','Period total')}</td>
+          <td class="num" style="text-align:end">${money2(drT)}</td><td class="num" style="text-align:end">${money2(crT)}</td>
+          <td class="num" style="text-align:end;color:${bal<0?'var(--bad)':'var(--brand)'}">${money2(bal)}</td></tr>`:''}</tbody></table>
+  </div></div>`;
+  window.__rep={cols:[T('التاريخ','Date'),T('المستند','Doc'),T('البيان','Description'),T('مدين','Debit'),T('دائن','Credit'),T('الرصيد','Balance')],
+    rows:show.map(r=>[r.open?(from||''):fmtDate(r.dt),r.ref,r.desc,r.dr,r.cr,r.bal])};
+  window.__stmtRows=show; window.__stmtPartner=partner; window.__stmtSide=side;
+}
+function stmtRange(k,v){const st=window.__stmt||(window.__stmt={});st[k]=v;render()}
+function stmtPreset(from,to){const st=window.__stmt||(window.__stmt={});st.from=from||'';st.to=to||'';render()}
+function stmtSet(side,v){window.__stmt[side]=v;render()}
+function printStatement(side){
+  const rows=window.__stmtRows||[],partner=window.__stmtPartner||'';
+  printHtml(T('كشف حساب','Statement')+' — '+partner,`<table><tr><th>${T('التاريخ','Date')}</th><th>${T('المستند','Doc')}</th><th>${T('البيان','Description')}</th><th>${T('مدين','Dr')}</th><th>${T('دائن','Cr')}</th><th>${T('الرصيد','Balance')}</th></tr>
+    ${rows.map(r=>`<tr><td>${fmtDate(r.dt)}</td><td>${esc2(r.ref)}</td><td>${esc2(r.desc)}</td><td>${fmtNum(r.dr)}</td><td>${fmtNum(r.cr)}</td><td>${fmtNum(r.bal)}</td></tr>`).join('')}</table>`);
+}
+
+/* ---------------- VAT ---------------- */
+function vatView(B,tb){
+  const st=window.__vat||(window.__vat={from:'',to:''});
+  const inv=docsOf('invoice').filter(d=>d.status!=='draft'&&d.status!=='cancelled'&&(!st.from||d.date>=st.from)&&(!st.to||d.date<=st.to));
+  const bills=docsOf('bill').filter(d=>d.status!=='draft'&&d.status!=='cancelled'&&(!st.from||d.date>=st.from)&&(!st.to||d.date<=st.to));
+  /* a sales return gives back output VAT, a purchase return takes back input
+     VAT; leaving them out overstates what the shop owes the tax office */
+  const notes=docsOf('credit').filter(d=>d.status!=='draft'&&d.status!=='cancelled'&&(!st.from||d.date>=st.from)&&(!st.to||d.date<=st.to));
+  const debits=docsOf('debit').filter(d=>d.status!=='draft'&&d.status!=='cancelled'&&(!st.from||d.date>=st.from)&&(!st.to||d.date<=st.to));
+  const outV=inv.reduce((s,d)=>s+(+d.taxTotal||docTotals(d).tax),0)
+            -notes.reduce((s,d)=>s+(+d.taxTotal||docTotals(d).tax),0);
+  const inV=bills.reduce((s,d)=>s+(+d.taxTotal||docTotals(d).tax),0)
+            -debits.reduce((s,d)=>s+(+d.taxTotal||docTotals(d).tax),0);
+  const byMonth={};
+  inv.forEach(d=>{const k=String(d.date).slice(0,7);byMonth[k]=byMonth[k]||{out:0,in:0};byMonth[k].out+=(+d.taxTotal||0)});
+  bills.forEach(d=>{const k=String(d.date).slice(0,7);byMonth[k]=byMonth[k]||{out:0,in:0};byMonth[k].in+=(+d.taxTotal||0)});
+  notes.forEach(d=>{const k=String(d.date).slice(0,7);byMonth[k]=byMonth[k]||{out:0,in:0};byMonth[k].out-=(+d.taxTotal||0)});
+  debits.forEach(d=>{const k=String(d.date).slice(0,7);byMonth[k]=byMonth[k]||{out:0,in:0};byMonth[k].in-=(+d.taxTotal||0)});
+  B.innerHTML=`${pageHead(L(tb.title),T('ضريبة المخرجات ناقص ضريبة المدخلات عن الفترة.','Output VAT minus input VAT for the period.'),'','shield')}
+  ${rangeBar('vatSum',st.from,st.to,'vatSet')}
+  <div class="kpis">
+    <div class="kpi"><small>${T('ضريبة المخرجات (مبيعات)','Output VAT (sales)')}</small><b>${money2(outV)}</b></div>
+    <div class="kpi"><small>${T('ضريبة المدخلات (مشتريات)','Input VAT (purchases)')}</small><b>${money2(inV)}</b></div>
+    <div class="kpi"><small>${T('المستحق للمصلحة','Net payable')}</small><b>${money2(outV-inV)}</b></div>
+  </div>
+  <div class="card tight"><div class="card-h"><h3>${T('بالتفصيل الشهري','Monthly breakdown')}</h3></div>
+    <table class="tbl"><thead><tr><th>${T('الشهر','Month')}</th><th style="text-align:end">${T('مخرجات','Output')}</th><th style="text-align:end">${T('مدخلات','Input')}</th><th style="text-align:end">${T('الصافي','Net')}</th></tr></thead>
+    <tbody>${Object.keys(byMonth).sort().map(k=>`<tr><td class="mono">${k}</td><td class="num" style="text-align:end">${money2(byMonth[k].out)}</td>
+      <td class="num" style="text-align:end">${money2(byMonth[k].in)}</td><td class="num" style="text-align:end;font-weight:800">${money2(byMonth[k].out-byMonth[k].in)}</td></tr>`).join('')
+      ||`<tr><td colspan="4">${emptyState(T('لا حركة ضريبية','No tax movement'))}</td></tr>`}</tbody></table></div>`;
+  window.__rep={cols:[T('الشهر','Month'),T('مخرجات','Output'),T('مدخلات','Input'),T('الصافي','Net')],rows:Object.keys(byMonth).sort().map(k=>[k,byMonth[k].out,byMonth[k].in,byMonth[k].out-byMonth[k].in])};
+}
+function vatSet(k,v){window.__vat[k]=v;render()}
+
+/* ---------------- install report tabs ---------------- */
+function installReportTabs(){
+  const acc=MODS.find(m=>m.id==='acc'), rep=MODS.find(m=>m.id==='rep');
+  const set=(mod,id,patch)=>{const t=mod.tabs.find(x=>x.id===id);if(t)Object.assign(t,patch)};
+  if(acc){
+    set(acc,'tb',{custom:trialBalanceView});
+    set(acc,'ledger',{custom:glView});
+    set(acc,'is',{custom:pnlView});
+    set(acc,'bs',{custom:bsView});
+  }
+  if(rep){
+    rep.tabs=rep.tabs.filter(t=>!['r1','r2','r3','r4','r5','r6'].includes(t.id));
+    rep.tabs.unshift(
+      {id:'stmtC',title:'كشف حساب عميل',icon:'users',custom:B=>statementView(B,{title:'كشف حساب عميل'},'sales')},
+      {id:'stmtV',title:'كشف حساب مورد',icon:'truck',custom:B=>statementView(B,{title:'كشف حساب مورد'},'purchase')},
+      {id:'age',title:'أعمار الديون',icon:'clock',custom:agingView},
+      {id:'vat',title:'تقرير الضريبة',icon:'shield',custom:vatView}
+    );
+    rep.tabs.push({id:'bal',title:'تقييم المخزون',icon:'box',rep:()=>({cols:['الكود','الصنف','المخزن','الرصيد','التكلفة','القيمة'],rows:db.items.map(i=>[i.code,i.name,i.wh||'-',fmtNum(i.qty,0),fmtNum(i.cost||0),fmtNum((+i.qty||0)*(+i.cost||i.price||0))])})});
+  }
+}
