@@ -11,12 +11,12 @@
   var CHALLENGES = [
     { n: "أول مباراة", rules: {}, line: "القواعد زي ما هي: بصرة ١٠، أكتر ورق ٧، ديناري ٣." },
     { n: "بصرة ممنوعة", rules: { BASRA: 0 }, line: "البصرة مش محسوبة خالص — الفوز بالورق والديناري." },
-    { n: "الورق بس", rules: { DIAMONDS: 0 }, line: "الديناري مش محسوب. كل كارت بيفرق." },
+    { n: "الورق بس", rules: { DIAMONDS: 0, MOST_CARDS: 25 }, line: "الديناري مش محسوب، والورق بـ٢٥ نقطة — اللي بيشيل أكتر كروت بيكسب." },
     { n: "الديناري بس", rules: { MOST_CARDS: 0 }, line: "أكتر ورق مش محسوب. اللي معاه ديناري أكتر هو اللي بيكسب." },
     { n: "بصرة بس", rules: { MOST_CARDS: 0, DIAMONDS: 0 }, line: "الورق والديناري مش محسوبين. البصرة لوحدها." },
-    { n: "إيد مليانة", rules: { HAND: 6 }, line: "٦ كروت في الإيد بدل ٤. قرارات أكتر في كل دور." },
-    { n: "طاولة مليانة", rules: { TABLE: 6 }, line: "الجولة بتبدأ بـ٦ كروت على الطاولة بدل ٤." },
-    { n: "طاولة فاضية", rules: { TABLE: 0 }, line: "الجولة بتبدأ من غير كروت. أول واحد بيحط كارت، والتاني ممكن ياخده على طول." },
+    { n: "إيد مليانة", rules: { HAND: 6, DIAMONDS: 10 }, line: "٦ كروت في الإيد بدل ٤، والديناري بـ١٠ نقط بدل ٣." },
+    { n: "طاولة مليانة", rules: { TABLE: 6, BASRA: 0 }, line: "٦ كروت على الطاولة بدل ٤، والبصرة مش محسوبة خالص." },
+    { n: "طاولة فاضية", rules: { TABLE: 0, MOST_CARDS: 12 }, line: "الجولة بتبدأ من غير كروت، والورق بـ١٢ نقطة بدل ٧." },
     { n: "بصرة غالية", rules: { BASRA: 20 }, line: "البصرة بـ٢٠ نقطة بدل ١٠ — خطر ومكسب أكبر." },
     { n: "التحدي", rules: { HAND: 6, TABLE: 6, BASRA: 20 }, line: "٦ كروت في الإيد، ٦ على الطاولة، والبصرة بـ٢٠." },
     { n: "من غير جاك", rules: { JACK_TAKES_ALL: false }, line: "الجاك بقى كارت عادي — مش بياخد الطاولة كلها." },
@@ -236,26 +236,47 @@
       { k: "نقط الجولة", v: me + " " + num(sc.p[0]) + " · " + op + " " + num(sc.p[1]) }
     ];
     var over = match.me >= matchTarget() || match.opp >= matchTarget();
-    if (over && match.me > match.opp && chalDone.indexOf(chal) < 0) {
-      chalDone.push(chal); save();
+    // كسب التحدي أول مرة = مكافأة: التحدي اللي بعده بيتفتح. قبل كده الشاشة كانت بتقول
+    // «كسبت الماتش» وتقفل، والمكافأة كانت بتحصل في السكات من غير ما اللاعب يشوفها.
+    var wonChal = over && match.me > match.opp && chalDone.indexOf(chal) < 0;
+    if (wonChal) { chalDone.push(chal); save(); }
+    var nextC = CHALLENGES[chal + 1];
+    var left = CHALLENGES.length - chalDone.length;
+    var reward = "";
+    if (wonChal) {
+      reward = nextC
+        ? '<div class="ov-reward"><b>اتفتح تحدّي جديد</b>' +
+          '<span class="ov-reward-name">' + num(chal + 2) + " · " + nextC.n + "</span>" +
+          '<span class="ov-reward-line">' + nextC.line + "</span>" +
+          '<i class="ov-reward-left">باقي ' + num(left) + " تحدّي</i></div>"
+        : '<div class="ov-reward is-final"><b>خلصت التحديات ' + num(CHALLENGES.length) + ' كلها</b>' +
+          '<span class="ov-reward-line">مفيش تحدّي ورا ده. ارجع للي كسبتهم وحاول تكسبهم بفرق أكبر.</span></div>';
     }
     var title = sc.p[0] > sc.p[1] ? (friend() ? nameOf(0) + " كسب الجولة" : "كسبت الجولة")
       : sc.p[1] > sc.p[0] ? (friend() ? nameOf(1) + " كسب الجولة" : "الكمبيوتر كسب الجولة")
       : "تعادل في الجولة";
     if (over) title = match.me >= matchTarget() ? (friend() ? nameOf(0) + " كسب الماتش" : "كسبت الماتش") : (friend() ? nameOf(1) + " كسب الماتش" : "الكمبيوتر كسب الماتش");
 
+    var acts = [];
+    if (wonChal && nextC) {
+      acts.push({ label: "التحدي الجاي: " + nextC.n, cls: "btn-primary", fn: function () {
+          chal++; save(); match.me = 0; match.opp = 0; match.round = 1; newRound();
+        } });
+    } else {
+      acts.push({ label: over ? "ماتش جديد" : "الجولة اللي بعدها", cls: "btn-primary", fn: function () {
+          if (over) { match.me = 0; match.opp = 0; match.round = 1; } else { match.round++; }
+          newRound();
+        } });
+    }
+    if (wonChal) acts.push({ label: "التحديات", cls: "btn-ghost", fn: openChallenges });
+    acts.push({ label: "الألعاب", cls: "btn-ghost", fn: function () { location.href = "/games/"; } });
     overlay({
       title: title,
       sub: "المجموع " + num(match.me) + " - " + num(match.opp) + " · الهدف " + num(matchTarget()),
+      html: reward,
       stats: stats,
       head: [nameOf(0), nameOf(1)],
-      actions: [
-        { label: over ? "ماتش جديد" : "الجولة اللي بعدها", cls: "btn-primary", fn: function () {
-            if (over) { match.me = 0; match.opp = 0; match.round = 1; } else { match.round++; }
-            newRound();
-          } },
-        { label: "الألعاب", cls: "btn-ghost", fn: function () { location.href = "/games/"; } }
-      ]
+      actions: acts
     });
   }
 
@@ -418,4 +439,5 @@
     state: function () { return { S: S, match: match, mode: mode, gateUp: gateUp }; },
     play: humanPlay, dismissGate: function () { $("gateBtn").click(); }
   };
+  window.__t = { endRound: endRound, match: match, chalDone: chalDone, setChal: function(i){ chal = i; } };
 })();

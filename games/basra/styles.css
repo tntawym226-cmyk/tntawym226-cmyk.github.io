@@ -164,6 +164,17 @@ body{
   padding: 0 2px 4px; border-bottom: 1px solid rgba(255,255,255,.08); }
 .ov-head span:first-child { color: var(--mint); }
 .ov-head span:last-child { color: var(--rose); }
+/* مكافأة كسب التحدي: بيت قاله إيه اللي اتفتح، وكام باقي */
+.ov-reward { display: grid; gap: 3px; margin: 0 0 12px; padding: 11px 13px; border-radius: 14px;
+  background: linear-gradient(180deg, rgba(232,196,120,.20), rgba(232,196,120,.07));
+  border: 1px solid rgba(232,196,120,.45); }
+.ov-reward b { font-size: 13px; font-weight: 800; color: #f0d39a; }
+.ov-reward-name { font-size: 14px; font-weight: 800; color: var(--ink, #fff); }
+.ov-reward-line { font-size: 12px; font-weight: 700; color: var(--muted); line-height: 1.45; }
+.ov-reward-left { font-size: 11px; font-weight: 800; color: rgba(240,211,154,.85); font-style: normal; }
+.ov-reward.is-final { background: linear-gradient(180deg, rgba(120,220,180,.20), rgba(120,220,180,.06));
+  border-color: rgba(120,220,180,.45); }
+.ov-reward.is-final b { color: #9fe8c8; }
 .ov-stat span { color: var(--muted); font-weight: 700; }
 .ov-stat b { font-weight: 800; }
 

@@ -1,5 +1,5 @@
 /* بصرة — service worker. Bump CACHE_VERSION (and the ?v= in index.html) when you ship changes. */
-var CACHE_VERSION = "basra-v12";
+var CACHE_VERSION = "basra-v13";
 var ASSETS = ["./", "./index.html", "./styles.css?v=11", "./engine.js?v=2", "./ai.js?v=2", "./game.js?v=11"];
 
 self.addEventListener("install", function (e) {
