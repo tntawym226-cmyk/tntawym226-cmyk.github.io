@@ -1683,34 +1683,6 @@ def og_stamp_pass(only=None, dry=False):
     return changed
 
 
-def daftar_stamp_pass(only=None, dry=False):
-    """Stamp ?v=<hash> on the daftar page's own files.
-
-    The daftar page is hand-authored outside the generated shell, so its
-    app.css / core.js / app.js were served without a version and a phone that
-    kept the old copy went on showing the old behaviour. The stamp is the file
-    hash, so it moves by itself whenever the file changes. Idempotent.
-    """
-    import re as _re
-    pages = only if only is not None else ["daftar/index.html"]
-    pat = _re.compile(r'(href|src)="(app\.css|core\.js|app\.js)(?:\?[^"]*)?"')
-    changed = []
-    for page in pages:
-        s = read(page)
-        orig = s
-
-        def stamp(m):
-            h = _asset_hash(os.path.join(os.path.dirname(page), m.group(2)))
-            return '%s="%s?v=%s"' % (m.group(1), m.group(2), h) if h else m.group(0)
-
-        s = pat.sub(stamp, s)
-        if s != orig:
-            changed.append(page)
-            if not dry:
-                write(page, s)
-    return changed
-
-
 def version_assets():
     changed = 0
     html_files = []
@@ -1750,7 +1722,6 @@ def main():
     bars = bars_pass()
     versioned = version_assets()
     ogstamped = og_stamp_pass()
-    daftared = daftar_stamp_pass()
     beacons = beacon_pass()
     accounts = account_pass()
     stamped = stamp_account_assets()
@@ -1766,7 +1737,6 @@ def main():
     print("pages given section bars:", bars)
     print("pages with versioned assets:", versioned)
     print("pages with a share-image stamp:", len(ogstamped), ogstamped)
-    print("daftar page stamped:", daftared)
     print("pages given the analytics beacon:", beacons)
     print("pages given the account layer:", accounts)
     print("pages with the account layer re-stamped:", stamped)
