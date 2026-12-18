@@ -385,6 +385,9 @@ function docValidate(){
   return null;
 }
 function docStore(){
+  /* سطر من غير صنف بيتشال قبل التحقق: السطر الفاضي الافتراضي مش غلطة المستخدم،
+     لكن سطر بصنف وكمية أو سعر صفر غلطة وبيترفض في docValidate */
+  try{ if(DOC&&Array.isArray(DOC.lines)) DOC.lines=DOC.lines.filter(l=>String((l&&l.item)||'').trim()) }catch(e){}
   const bad=docValidate();
   if(bad){toast(bad,'bad');return false}
   const t=docTotals(DOC);
