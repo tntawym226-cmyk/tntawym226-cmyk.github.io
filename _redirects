@@ -3,3 +3,9 @@
 # deploy whose files are gone. The game itself lives on its own GitHub Pages
 # site, so send the old path there instead of serving a broken page.
 /shebin-game/*  https://tntawym226-cmyk.github.io/shebin-game/:splat  301
+
+# Daftar was removed from the site on 18 Dec 2026. The deployment no longer has
+# it, but the edge kept serving a cached copy; this rule is evaluated before the
+# cache, so a visitor lands on the site 404 instead of the retired app. The
+# target does not exist on purpose: the answer is a real 404, not a page.
+/daftar/*  /removed-daftar  301
