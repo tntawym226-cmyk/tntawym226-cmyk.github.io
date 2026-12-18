@@ -1,7 +1,243 @@
 {
  "version": 1,
- "note": "أخبار ورياضة وعالمي - محدَّث 17 ديسمبر 2026 / News, sport and world, updated 17 December 2026",
+ "note": "أخبار ورياضة وعالمي - محدَّث 18 ديسمبر 2026 / News, sport and world, updated 18 December 2026",
  "articles": [
+  {
+   "id": "tiktok-eu-fine",
+   "category": "news",
+   "date": "2026-12-18",
+   "title": {
+    "ar": "المفوضية الأوروبية تغرّم تيك توك 1.9 مليار يورو وتطالبها بإيقاف الخصائص «اللي بتسبب الإدمان»",
+    "en": "TikTok fined €1.9bn and told to stop its 'addictive features'"
+   },
+   "summary": {
+    "ar": "المفوضية الأوروبية غرّمت تيك توك 1.9 مليار يورو، أكبر غرامة في تاريخها بخصوص تنظيم شركات التكنولوجيا، وقالت إن الشركة ما عالجتش مخاطر تضر المستخدمين.",
+    "en": "The European Commission has fined TikTok €1.9bn, its largest under its tech regulations, saying the company failed to address risks that harm users."
+   },
+   "body": {
+    "ar": [
+     "المفوضية الأوروبية غرّمت شركة تيك توك 1.9 مليار يورو، وهي أكبر غرامة بتفرضها لحد دلوقتي بموجب قوانينها اللي بتنظم شركات التكنولوجيا.",
+     "المفوضية قالت إن الشركة الصينية المالكة ما عالجتش المخاطر المتعلقة بضرر المستخدمين. وهينا فيركونين، واحدة من المفوضين المسؤولين عن التكنولوجيا، قالت إن تيك توك «بيشتغل زي ماكينة قمار، وحتى القُصّر بيقدروا يوصلوا له 24 ساعة». ",
+     "تيك توك قالت إنها بتختلف بشدة مع القرار وإنها هتستأنف. والمتحدث باسمها قال لبي بي سي إن المفوضية «اختارت تتجاهل» المقترحات اللي قدمتها، وإن القرار مش مبني على «أدلة موضوعية».",
+     "وفي منشور على موقعها، وصفت القرار بأنه «قرار سياسي بالانسحاب من غير تعامل جدي مع مقترحاتنا، رغم إنهم أعلنوا علنًا الأسبوع اللي فات إنهم هيراجعوها بعناية».",
+     "المنصة عندها 189 مليون مستخدم في الاتحاد الأوروبي، وقالت إن الغرامة ما كانش المفروض تتفرض."
+    ],
+    "en": [
+     "The European Commission has fined TikTok €1.9bn, its biggest fine to date under its laws regulating tech companies.",
+     "The Commission said the Chinese-owned company had failed to address risks relating to harm to users. Henna Virkkunen, one of the commissioners responsible for technology, said TikTok \"functions like a slot machine, that even minors can access 24/7\".",
+     "TikTok said it strongly disagreed with the decision and would be appealing. A spokesperson told the BBC that the Commission \"chose to disregard\" proposals the company had put forward, adding that the decision was not based on objective evidence.",
+     "In a post on its website it called the decision \"a political decision to walk away without meaningful engagement on our proposals, despite publicly stating they would carefully review them only last week\".",
+     "The platform, which has 189 million users in the EU, said the fine should not have been imposed."
+    ]
+   }
+  },
+  {
+   "id": "crypto-thefts-record",
+   "category": "news",
+   "date": "2026-12-18",
+   "title": {
+    "ar": "سرقات العملات الرقمية تعدي 9 مليارات دولار في 2026.. رقم قياسي",
+    "en": "Crypto thefts pass $9bn in 2026, a new record"
+   },
+   "summary": {
+    "ar": "باحثون قالوا إن سرقات العملات الرقمية في 2026 عدت 9 مليارات دولار، وإن عصابات مرتبطة بكوريا الشمالية يُعتقد إنها ورا حوالي 8 مليارات منها في أكتر من 40 هجوم.",
+    "en": "Researchers say crypto thefts passed $9bn in 2026, with hackers linked to North Korea believed to be behind nearly $8bn of it across more than 40 attacks."
+   },
+   "body": {
+    "ar": [
+     "سرقات العملات الرقمية في 2026 عدت 9 مليارات دولار، وده رقم قياسي جديد، بحسب باحثين في أمن البلوكشين.",
+     "جزء من المبلغ المسروق مرتبط بسرقة غير مسبوقة بقيمة 6.3 مليار دولار من منصة بينانس في أكتوبر، وبيُعتقد إنها أكبر عملية اختراق للعملات الرقمية في التاريخ.",
+     "شركة الأبحاث تشيناليسيس قالت يوم الخميس إن قراصنة مرتبطين بكوريا الشمالية يُعتقد إنهم ورا حوالي 8 مليارات دولار من الأموال المسروقة السنة دي في أكتر من 40 هجوم.",
+     "بيونج يانج نفت مرارًا أي علاقة ليها بالسرقات دي، ووصفتها بأنها جزء من «محاولة خبيثة» أمريكية للإضرار بصورتها العامة.",
+     "شركة الأبحاث TRM قالت الأسبوع ده إن 2026 كان «أكبر سنة في التاريخ من حيث القيمة الإجمالية اللي سرقها المجرمون»، وإن خساير العملات الرقمية بسبب الهجمات السيبرانية زادت 210% عن 2025، وإن عدد الاختراقات اتضاعف تقريبًا 3 مرات السنة دي.",
+     "العملات الرقمية نوع من الأصول الرقمية بيعتمد على سجل موزع اسمه البلوكشين عشان يتمم المعاملات بشكل آمن، لكن المهاجمين بيستهدفوا المستخدمين أو الأجهزة الموصولة بالمحافظ الرقمية عشان يسرقوا العملات، واللي بيكون صعب استرجاعها بعد كده."
+    ],
+    "en": [
+     "Crypto thefts passed $9bn in 2026, a new record, according to blockchain security researchers.",
+     "Part of the stolen sum was linked to an unprecedented $6.3bn heist on the Binance exchange in October, believed to be the biggest crypto hack ever.",
+     "Blockchain research company Chainalysis said on Thursday that hackers linked to North Korea were believed to have been behind nearly $8bn in stolen funds this year across more than 40 attacks.",
+     "Pyongyang has repeatedly denied any involvement in such thefts, calling them part of a \"sinister attempt\" by the US to damage its public image.",
+     "Research firm TRM said this week that 2026 was \"biggest year in history in terms of the total value stolen by criminals\", with crypto losses from cyber-attacks up 210% from 2025 and the number of hacks nearly tripling.",
+     "Cryptocurrency is a digital asset that uses a distributed ledger called a blockchain to enable secure transactions, but attackers have targeted users or devices connected to digital wallets to steal coins, which can then be difficult to recover."
+    ]
+   }
+  },
+  {
+   "id": "netflix-world-cup-rights-us",
+   "category": "news",
+   "date": "2026-12-18",
+   "title": {
+    "ar": "نتفليكس تكسب حقوق بث مونديال 2030 و2034 في أمريكا",
+    "en": "Netflix wins US rights for the 2030 and 2034 World Cups"
+   },
+   "summary": {
+    "ar": "فيفا ونتفليكس أكدوا إن المنصة خدت حقوق بث كأس العالم للرجال 2030 و2034 في أمريكا، وإن الـ104 مباريات هتكون متاحة للمشتركين في أمريكا وبورتوريكو بالإنجليزي والإسباني.",
+    "en": "Fifa and Netflix confirmed the streaming service has won US rights to the 2030 and 2034 men's World Cups, with all 104 matches available to subscribers."
+   },
+   "body": {
+    "ar": [
+     "نتفليكس كسبت حقوق بث كأس العالم للرجال 2030 و2034 في الولايات المتحدة، والاتفاق أكده الاتحاد الدولي لكرة القدم (فيفا) والمنصة يوم الخميس.",
+     "الاتفاق معناه إن البطولة هتبقى خلف اشتراك مدفوع في أمريكا. ونتفليكس كانت قبل كده واخدة اتفاق لبث كأس العالم للسيدات 2027 و2031 في البلد.",
+     "رئيس فيفا جياني إنفانتينو وصف الشراكة اللي مدتها 8 سنين بأنها «اتفاق تاريخي»، وقال إنها هتغذي نمو كرة القدم في أكبر سوق رياضي في العالم.",
+     "كجزء من الترتيب، كل الـ104 مباريات هتكون متاحة لمشتركي نتفليكس في أمريكا وبورتوريكو بالإنجليزي والإسباني.",
+     "كأس العالم 2030 هتتنظم بشكل مشترك بين المغرب والبرتغال وإسبانيا، ونسخة 2034 هتكون في السعودية."
+    ],
+    "en": [
+     "Netflix has won the rights to show the 2030 and 2034 men's World Cups in the United States. The deal was confirmed by Fifa and the streaming service on Thursday.",
+     "It means the tournament will be placed behind a paywall in the US. Netflix had already agreed to show live coverage of the 2027 and 2031 Women's World Cups in the country.",
+     "Fifa president Gianni Infantino called the eight-year partnership a \"landmark agreement\" and said it would \"fuel the growth of football, or soccer, in the world's biggest sports market\".",
+     "As part of the arrangement, all 104 matches will be available to Netflix subscribers in the US and Puerto Rico in English and Spanish.",
+     "The 2030 World Cup will be jointly hosted by Morocco, Portugal and Spain, while the 2034 event will be held in Saudi Arabia."
+    ]
+   }
+  },
+  {
+   "id": "cyber-chaos-phase",
+   "category": "world",
+   "date": "2026-12-18",
+   "title": {
+    "ar": "«مرحلة الفوضى» في الأمن السيبراني: أداة ذكاء اصطناعي جديدة بتسهّل الاختراق",
+    "en": "The 'chaos phase' of cyber security: how one AI tool is supercharging hacking"
+   },
+   "summary": {
+    "ar": "تقرير بي بي سي بيقول إن العالم عايش موجة اختراقات غير مسبوقة، وإن السبب الأساسي على ما يبدو أداة اختراق جديدة بالذكاء الاصطناعي اسمها «أرتكس».",
+    "en": "BBC reporting describes an unprecedented global surge in hacks, with the arrival of a powerful AI hacking tool called Artex apparently the main reason."
+   },
+   "body": {
+    "ar": [
+     "تقرير لبي بي سي بيقول إن العالم عايش موجة غير مسبوقة من الاختراقات، وإنه على ما يبدو مفيش قطاع في أمان.",
+     "خدمات حكومية مهمة اتأثرت، ومنها وزارة العمل والمعاشات البريطانية (DWP)، وكمان علامات تجارية كبيرة وشركات سفر ومواصلات ومؤسسات مالية وطبية، وحتى شركات أمن سيبراني، وبنسب مختلفة من الضرر أو التعطيل أو البيانات المسروقة.",
+     "اللي بيكتب عن الأمن السيبراني من 25 سنة، بودكاستر اسمه باتريك جراي، قال في برنامجه: «عمري ما شفت حاجة زي كده في 25 سنة من التغطية»، وأضاف: «لسه بدعك في عيني. الموضوع ما وصلش لمرحلة إني مش قادر ألاحق اللي بيحصل غير دلوقتي».",
+     "السبب الأساسي على ما يبدو، بحسب التقرير، هو ظهور أداة اختراق قوية جديدة بالذكاء الاصطناعي اسمها «أرتكس» (Artex).",
+     "التقرير بيحط الحوادث دي في سياق موجة عالمية، وبيشير لضحاياها من القطاعين العام والخاص على حد سواء."
+    ],
+    "en": [
+     "BBC reporting describes an unprecedented global surge in hacks, and says it seems no sector is safe.",
+     "Crucial government services, including the UK's Department for Work and Pensions, have been hit, along with big brands, travel and transport firms, financial and medical organisations and even cyber-security companies, with varying amounts of damage, disruption or data stolen from them or their suppliers.",
+     "\"I've never seen anything like this in my 25 years of reporting on cyber security,\" podcaster Patrick Gray said on his Risky Business show. \"I just keep rubbing my eyes. It's never got to a point where I can't keep up with what's going on until now.\"",
+     "The main reason appears to be the arrival of a new powerful AI hacking tool called Artex, according to the report.",
+     "The piece places the incidents in the context of a global wave, with victims across both the public and private sectors."
+    ]
+   }
+  },
+  {
+   "id": "amazon-walmart-delivery",
+   "category": "world",
+   "date": "2026-12-18",
+   "title": {
+    "ar": "أمازون ووول مارت في سباق التوصيل السريع في أمريكا",
+    "en": "Amazon and Walmart race for faster delivery in the US"
+   },
+   "summary": {
+    "ar": "أمازون ووول مارت بيدفعوا خدمات توصيل أسرع على تشكيلة أكبر من السلع في موسم الأعياد، وأمازون الأولى في البيع أونلاين بحصة 40% ووول مارت التانية بـ9%.",
+    "en": "Amazon and Walmart are pushing faster delivery on a wider range of goods this holiday season, with Amazon first in US online retail at a 40% share and Walmart second at 9%."
+   },
+   "body": {
+    "ar": [
+     "أمازون ووول مارت، أكبر شركتين في تجارة التجزئة الأمريكية، بيدفعوا خدمات توصيل أسرع على تشكيلة أوسع من السلع في موسم التسوق بتاع الأعياد، وده جزء من صراع أكبر بينهم على السيطرة على التجزئة.",
+     "التوصيل في ساعتين للبقالة مش حاجة جديدة، لكن الاتنين بقوا بيسوقوا خدمات توصيل أسرع على سلع كتير أكتر، بحسب تقرير بي بي سي.",
+     "التقرير بيشرح الفرق من موقع في سان فرانسيسكو: مفيش فروع لوول مارت في المدينة، لكن وول مارت كان ممكن يبعت الطلب اليوم اللي بعده، أو يخليه جاهز للاستلام في ساعة لو الواحد مستعد يسوق 20 ميل، في حين أمازون بتوعد بالتوصيل للباب في 3 ساعات مقابل رسوم إضافية.",
+     "أمازون ووول مارت في المركزين الأول والتاني في البيع أونلاين في أمريكا، بحصص سوقية متقدمة بـ40% و9% على التوالي.",
+     "وول مارت كمان أكبر بائع تجزئة فعلي في البلد، بينما أمازون عندها وجود فعلي صغير نسبيًا مركز على سلسلة البقالة «هول فودز»."
+    ],
+    "en": [
+     "Amazon and Walmart are pushing faster delivery services on a far wider range of goods this holiday shopping rush, part of their broader battle for retail dominance in the US.",
+     "Delivery of groceries within a couple of hours is not new, but both are now promoting faster services on many more products, according to BBC reporting.",
+     "The report sets out the difference from a location in San Francisco: there are no Walmart stores in the city, but Walmart could ship an item for next-day delivery or have it ready to collect in an hour for a 20-mile drive, while Amazon promises delivery to the door in three hours for an extra fee.",
+     "Amazon and Walmart rank first and second in US online retail, with estimated market shares of 40% and 9% respectively.",
+     "Walmart is also the country's largest physical retailer, while Amazon has a relatively small physical retail presence centred on its Whole Foods grocery chain."
+    ]
+   }
+  },
+  {
+   "id": "everton-fleetwood-semi",
+   "category": "sport",
+   "date": "2026-12-18",
+   "title": {
+    "ar": "إيفرتون يهزم فليتوود 4-0 ويوصل لنص نهائي كأس الرابطة",
+    "en": "Everton beat Fleetwood 4-0 to reach the Carabao Cup semi-finals"
+   },
+   "summary": {
+    "ar": "إيفرتون كسب فليتوود 4-0 ووصل لنص النهائي، وهيلعب مع مانشستر سيتي، وليفربول مع كريستال بالاس في النص النهائي التاني.",
+    "en": "Everton beat Fleetwood 4-0 to reach the Carabao Cup semi-finals, where they will face Manchester City, with Liverpool taking on Crystal Palace."
+   },
+   "body": {
+    "ar": [
+     "إيفرتون كسب فليتوود تاون 4-0 ووصل لنص نهائي كأس الرابطة الإنجليزية، وبارّي سجل هدفين في المباراة.",
+     "فليتوود كان الفريق الوحيد من دوري أقل اللي لسه في البطولة، ومقدرش يوقف إيفرتون.",
+     "في قرعة النص النهائي، إيفرتون هيلعب مع مانشستر سيتي حامل اللقب، وده تكرار لنهائي 2016، وليفربول هيلعب مع كريستال بالاس في النص التاني.",
+     "مساعد مدرب إيفرتون، آلان إيرفين، قال عن القرعة: «هنروح للمباراة وإحنا مؤمنين إننا نقدر نطلع بنتايج كويسة في المباراتين. لازم نبقى كويسين من غير كرة وبرضه كويسين جدًا بالكرة».",
+     "مانشستر سيتي هو حامل اللقب، وليفربول كسب البطولة 10 مرات، والمباراتين هيتلعبوا على مرحلتين."
+    ],
+    "en": [
+     "Everton beat Fleetwood Town 4-0 to reach the semi-finals of the Carabao Cup, with Barry scoring twice.",
+     "Fleetwood were the only Football League side left in the competition and could not stop Everton.",
+     "In the semi-final draw, Everton will face holders Manchester City, a repeat of the 2016 final, while Liverpool take on Crystal Palace in the other tie.",
+     "Everton assistant Alan Irvine said of the draw: \"We will go into that believing we can get two good results. We'll have to be good out of possession and very good in possession.\"",
+     "Manchester City are the holders and Liverpool have won the competition 10 times. The semi-finals are two-legged."
+    ]
+   }
+  },
+  {
+   "id": "price-out-worlds",
+   "category": "sport",
+   "date": "2026-12-18",
+   "title": {
+    "ar": "خروج المصنف التالت جيروين برايس من الدور الأول في مونديال الدارتس",
+    "en": "Third seed Gerwyn Price knocked out in the first round at the World Championship"
+   },
+   "summary": {
+    "ar": "جيروين برايس خسر 3-2 قدام الأسترالي ريموند سميث وخرج من الدور الأول، في أكبر مفاجأة في البطولة لحد دلوقتي.",
+    "en": "Gerwyn Price lost 3-2 to Australia's Raymond Smith and went out in the first round, the biggest shock of the tournament so far."
+   },
+   "body": {
+    "ar": [
+     "جيروين برايس، المصنف التالت، خرج من الدور الأول في بطولة العالم للدارتس بعد خسارته 3-2 قدام الأسترالي ريموند سميث، في أكبر مفاجأة في البطولة لحد دلوقتي.",
+     "برايس كان من أكتر اللاعبين في الفورمة وهو داخل البطولة، وكان كسب بطولة «جراند سلام» في نهاية نوفمبر وكسر انتظار 4 سنين للقب كبير في PDC.",
+     "الفايز في البطولة دي كان بيكمل ويكسب اللقب في أليكساندرا بالاس في كل السنوات الأربعة اللي فاتت، لكن برايس وقع من أول عقبة.",
+     "بدأ ببطء قبل ما يولّع بـ«تشيك أوت» رائع بـ167 وخد المجموعة الأولى، لكنه ما قدرش يبني على ده. وفي المجموعة التانية وصل لـ6 رميات في ليج كامل (perfect leg) لكن خسر الليج والمجموعة، وبعدها رجع تقدم في التالتة اللي الاتنين عانوا فيها من عدم الثبات.",
+     "برايس بطل العالم سنة 2021، وخروجه بيسيب النص التاني من الجدول مفتوح."
+    ],
+    "en": [
+     "Gerwyn Price, the third seed, went out in the opening round of the PDC World Championship, losing 3-2 to Australia's Raymond Smith in the biggest shock of the tournament so far.",
+     "The Welshman came into the tournament as one of the most in-form players on the circuit, having won the Grand Slam at the end of November to end a four-year wait for a major PDC title.",
+     "The winner of that event has gone on to lift the title at Alexandra Palace in each of the past four years, but Price fell at the first hurdle.",
+     "He started slowly before igniting with a 167 checkout to claim the first set, but could not build momentum. He went six darts into a perfect leg in set two but lost that leg and the set in a decider, before regaining the lead in the third, where both players struggled for fluency.",
+     "Price is the 2021 world champion, and his exit leaves the bottom half of the draw open."
+    ]
+   }
+  },
+  {
+   "id": "real-madrid-avila-copa",
+   "category": "sport",
+   "date": "2026-12-18",
+   "title": {
+    "ar": "ريال مدريد يعدي ريال أفيلا للدور الـ16 في كأس الملك بأهداف دامفريس وإسبي وفينيسيوس",
+    "en": "Real Madrid reach the Copa del Rey last 16 with goals from Dumfries, Espi and Vinicius"
+   },
+   "summary": {
+    "ar": "ريال مدريد كسب ريال أفيلا من الدرجة الرابعة بأهداف دامفريس وإسبي وفينيسيوس جونيور، ووصل لدور الـ16 في كأس الملك.",
+    "en": "Real Madrid beat fourth-tier Real Avila with goals from Denzel Dumfries, Carlos Espi and Vinicius Jr to reach the Copa del Rey last 16."
+   },
+   "body": {
+    "ar": [
+     "ريال مدريد عدى ريال أفيلا، الفريق من الدرجة الرابعة وأقل فريق ترتيبًا في البطولة، ووصل لدور الـ16 في كأس الملك.",
+     "أهداف دينزل دامفريس وكارلوس إسبي وفينيسيوس جونيور كانت كفاية لتجاوز الفريق اللي لعب مباراة قوية رغم مستواه.",
+     "المدرب جوزيه مورينيو عمل 9 تغييرات في التشكيل، وريّح كيليان مبابي وجود بيلينجهام، والفريق عانى في أوقات كتير عشان يلاقي انسيابيته.",
+     "أفيلا كان خطر بالهجمات المرتدة طول الشوط الأول، وكان المفروض يتقدم بعد 58 ثانية من بداية المباراة، لكن أنطونيو مولينا سدد في الحارس أندريه لونين بعد ما استلم تمريرة بينية.",
+     "ريال مدريد عاقب الفرصة الضايعة بعد أقل من 4 دقايق، لما دامفريس جري على تمريرة قطرية ممتازة من براهيم دياز وحط الكرة من بين رجلين الحارس ألفارو كورتيس.",
+     "الظهير الهولندي فضل أخطر لاعب في هجوم ريال مدريد على الجهة اليمنى، لكن الفريق عانى عشان يخلق فرص واضحة."
+    ],
+    "en": [
+     "Real Madrid survived several early scares before beating semi-professional side Real Avila to reach the last 16 of the Copa del Rey.",
+     "Goals from Denzel Dumfries, Carlos Espi and Vinicius Jr were enough to overpower the fourth-tier side, who were the lowest-ranked club left in the competition.",
+     "Boss Jose Mourinho made nine changes, with Kylian Mbappe and Jude Bellingham given the night off, and his side struggled at times to find fluency as Avila produced a gutsy performance.",
+     "The hosts threatened on the counter throughout the first half and should have taken the lead 58 seconds after kick-off, but Antonio Molina fired straight at Andriy Lunin after running onto a through-ball.",
+     "Madrid punished that miss less than four minutes later, when Dumfries ran on to a diagonal pass from Brahim Diaz and slotted through the legs of goalkeeper Alvaro Cortes.",
+     "The Dutch full-back continued to bomb down the right as Madrid's main attacking outlet, but the La Liga side struggled to create clear chances."
+    ]
+   }
+  },
   {
    "id": "google-ftc-ai-children",
    "category": "news",
