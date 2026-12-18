@@ -23,8 +23,9 @@ function rightsOf(g){
 }
 function perms(){
   const users=db.users||[];
-  if(!users.length)return 'acc,sales,pur,inv,hr,cmp,rep,sys'.split(',');
-  if(!db.session)return 'acc,sales,pur,inv,hr,cmp,rep,sys'.split(',');
+  /* رفض مش سماح: مفيش مستخدمين ولا جلسة = مفيش وحدات ظاهرة (إلا أول تشغيل) */
+  if(!users.length)return db.setupDone?[]:'acc,sales,pur,inv,hr,cmp,rep,sys'.split(',');
+  if(!db.session)return [];
   const u=users.find(x=>x.username===db.session);
   if(!u)return [];                              /* جلسة مش معروفة = مفيش وحدات */
   const r=rightsOf(groupOf(u));
@@ -47,8 +48,9 @@ function canDo(mid,action){
   /* جلسة مش معروفة = مفيش صلاحيات. قبل كده كانت بترجع «مدير عام» فكان أي اسم
      مستخدم غلط (أو جلسة محوّلة يدويًا) بيدّي كل الصلاحيات على كل الوحدات. */
   const users=db.users||[];
-  if(!users.length)return true;                 /* دفتر قديم بلا مستخدمين */
-  if(!db.session)return true;                   /* مفيش جلسة أصلًا: الشاشة مش بتفتح */
+  /* رفض مش سماح: دفتر ليه إعداد ومفيش مستخدمين مش معناه «الكل يقدر» */
+  if(!users.length)return db.setupDone?false:true;
+  if(!db.session)return false;                  /* مفيش جلسة = مفيش صلاحيات */
   const u=users.find(x=>x.username===db.session);
   if(!u)return false;                          /* اسم مستخدم غلط = مفيش صلاحيات */
   /* لو بنسأل عن الشاشة المفتوحة حاليًا، قاعدة الشاشة هي اللي بتحكم —
