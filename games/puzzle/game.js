@@ -20,11 +20,14 @@
     try {
       var raw = localStorage.getItem(KEY);
       var o = raw ? JSON.parse(raw) : null;
-      if (!o || typeof o !== "object") return { stars: {}, last: 1, muted: false };
+      if (!o || typeof o !== "object") return { stars: {}, last: 1, muted: false, best: {}, streak: 0, topStreak: 0 };
       if (!o.stars) o.stars = {};
+      if (!o.best) o.best = {};
+      if (typeof o.streak !== "number") o.streak = 0;
+      if (typeof o.topStreak !== "number") o.topStreak = o.streak || 0;
       if (!o.last) o.last = 1;
       return o;
-    } catch (e) { return { stars: {}, last: 1, muted: false }; }
+    } catch (e) { return { stars: {}, last: 1, muted: false, best: {}, streak: 0, topStreak: 0 }; }
   }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
@@ -867,6 +870,14 @@
       var st = starsFor(moves, lv.par);
       var prev = store.stars[lv.id] || 0;
       if (st > prev) store.stars[lv.id] = st;
+      /* أقل حركات وصلت بيها: رقم بيتحسن، وبيبقى سبب ترجع للمرحلة تاني */
+      var prevBest = store.best[lv.id] || 0;
+      var isBest = !prevBest || moves < prevBest;
+      if (isBest) store.best[lv.id] = moves;
+      /* سلسلة: مراحل ورا بعض من غير ما البلحة تضيع — أول ما تضيع بتبدأ من الأول */
+      store.streak = (store.streak || 0) + 1;
+      if (store.streak > (store.topStreak || 0)) store.topStreak = store.streak;
+      var streak = store.streak, top = store.topStreak;
       save();
       var isLast = cur === LV.length - 1;
       var inWorld = LV.filter(function (l) { return l.w === lv.w; });
@@ -877,12 +888,17 @@
       ghost = null;
       showCard(
         '<div class="ov-icon">' + starBig("win") + "</div>" +
-        '<h2 class="ov-title" id="ovTitle">وصلت السبت</h2>' +
+        '<h2 class="ov-title" id="ovTitle">' + (isBest && prevBest ? "أقل حركات من قبل" : "وصلت السبت") + "</h2>" +
         '<p class="ov-sub">' + lv.n + "</p>" +
         '<div class="ov-stars">' + starsRow(st) + "</div>" +
+        (streak >= 2
+          ? '<div class="ov-badge' + (streak === top && streak >= 3 ? " is-top" : "") + '">' +
+            (streak === top && streak >= 3 ? "أطول سلسلة ليك · " : "") + num(streak) + " مراحل ورا بعض من غير ما تضيع</div>"
+          : (st === 3 && prev < 3 ? '<div class="ov-badge is-top">تلات نجوم — أول مرة</div>' : "")) +
         '<div class="ov-stats">' +
           '<div class="ov-stat"><b>' + num(moves) + "</b><span>حركة</span></div>" +
           '<div class="ov-stat"><b>' + num(lv.par) + "</b><span>الهدف</span></div>" +
+          '<div class="ov-stat"><b>' + num(store.best[lv.id]) + "</b><span>أقل حركة</span></div>" +
         "</div>" +
         (isWorldEnd ? '<div class="ov-world"><b>خلصت عالم ' + wd.name + "</b><span>" + num(wStars) + "/" + num(inWorld.length * 3) + " نجمة</span>" +
           (nextWd ? '<span class="ov-world-next">الجاي: ' + nextWd.name + " — " + nextWd.sub + "</span>" : "") + "</div>" : "") +
@@ -898,6 +914,7 @@
       document.getElementById("ovLevels").onclick = function () { openLevels(); };
       if (isLast) toast("خلّصت الأربعين مرحلة كلها");
     } else {
+      store.streak = 0; save();
       var bk = lv.basket;
       var d = Math.hypot(world.body.x - bk.x, world.body.y - bk.y);
       ghost = { n: cur, path: attempt.slice(), x: world.body.x, y: world.body.y, d: d };
