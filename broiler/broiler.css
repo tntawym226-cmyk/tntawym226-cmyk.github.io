@@ -606,3 +606,27 @@ textarea.input{resize:vertical;min-height:60px}
 .lic-row b{font-family:var(--head)}
 .lic-key{letter-spacing:.08em;font-size:14px}
 .lic-sheet{padding-top:2px}
+
+/* ---------- demo mode ----------
+   الشريط ثابت تحت، والصفحة بتاخد مساحته عشان مايتغطاش آخر سطر. */
+.demo-bar{
+  position:fixed; inset-inline:0; bottom:0; z-index:60;
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:space-between;
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(180deg, rgba(15,110,80,.97), rgba(10,86,62,.97));
+  color:#fff; font-size:.86rem; line-height:1.5;
+  box-shadow:0 -8px 24px -16px rgba(0,0,0,.6);
+}
+.demo-bar .demo-tx{ flex:1 1 300px; }
+.demo-bar .demo-acts{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.demo-bar a.demo-btn, .demo-bar button{
+  font:inherit; font-size:.85rem; border-radius:999px; padding:7px 13px;
+  border:1px solid rgba(255,255,255,.45); background:#fff; color:#0a563e;
+  text-decoration:none; cursor:pointer; white-space:nowrap;
+}
+.demo-bar .demo-btn--ghost{ background:transparent; color:#fff; }
+body.has-demo-bar{ padding-bottom:96px; }
+@media (max-width:640px){
+  body.has-demo-bar{ padding-bottom:150px; }
+  .demo-bar{ font-size:.78rem; padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px)); }
+}
