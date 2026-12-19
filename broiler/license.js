@@ -1,190 +1,474 @@
 /* ============================================================
-   عنبر — license.js
-   التجربة والتفعيل. كل حاجة بتشتغل من غير إنترنت.
+   TANTAWE — license core
+   Same file in every program. The only thing that changes is the
+   CFG block at the top.
 
-   القواعد:
-   - ١٥ يوم تجربة من أول تشغيل، من غير تسجيل.
-   - بعدها البرنامج بيفضل يفتح: كل البيانات بتتقرا وتتطبع وتتصدّر.
-     بس الكتابة الجديدة بتتقفل. مفيش أي حالة بيتمسح فيها بيانات.
-   - كود التفعيل مربوط بالجهاز: بصمة بسيطة + رقم عشوائي محفوظ.
-     لو البصمة اتغيرت (الملف اتنقل لجهاز تاني) البرنامج بيرجع
-     لقراءة بس، والبيانات زي ما هي.
-   - السعر في مكان واحد تحت (PRICE_TEXT). فاضي = «السعر لسه ما اتحددش».
+   Activation is a signed code: the seller signs (product, customer,
+   type, expiry, device) with a private key that never leaves his
+   machine. The program carries only the public key and checks the
+   signature locally with WebCrypto. No server call at activation or
+   at run time, and the customer's data never leaves his device.
+
+   The 15-day trial is kept in IndexedDB (primary) and localStorage
+   (second copy); the earliest start wins. A clock moved backwards is
+   detected. This is a bar against casual tampering, not against
+   someone with the device and devtools open - offline has no better
+   answer, and that is deliberate: no punishing honest customers.
    ============================================================ */
 (function (root) {
   'use strict';
-  var BR = root.BR || (root.BR = {});
 
-  var PRICE_TEXT = '';        /* ← المكان الوحيد لسعر البرنامج */
-  var TRIAL_DAYS = 15;
-  var SECRET = 'ANBAR-2026-7f3c9d1b4a6e8c02';   /* سر توليد الأكواد — مش بيتغير */
-  var ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  var CODE_LEN = 20;
+  var LIC = {};
+  var CFG = {
+    product: 'BROILER',
+    productName: 'عنبر',
+    store: 'tantawe-license-broiler',
+    trialDays: 15,
+    priceMonth: 5,
+    priceLife: 150,
+    wa: '201028438896'
+  };
+  /* Public key only. The private key stays with the seller. */
+  var PUB_SPKI = 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEie5xP63q546axcuCjr9F0y+z2vj378XIP08kBlM9e8RVjdibiVLFKe4X/7l71jTNnDpoc6kG75OxUtmpCsSi6w==';
 
-  var C = BR.calc;
+  var PREFIX = 'TW1', SEP = '.';
+  var ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
-  /* ---------- أدوات ---------- */
+  /* ---------- helpers ---------- */
+  function bytesOf(s) { return new TextEncoder().encode(String(s)); }
   function hexOf(buf) {
     var b = new Uint8Array(buf), s = '';
     for (var i = 0; i < b.length; i++) s += ('0' + b[i].toString(16)).slice(-2);
     return s;
   }
-  function weak(s) {
+  function b64uToBytes(s) {
+    s = String(s).replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    var bin = atob(s), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function subtle() { return (root.crypto && root.crypto.subtle) || null; }
+  function weak(str) {
     var h1 = 0x811c9dc5, h2 = 0x1000193, h3 = 0x9e3779b9;
-    for (var i = 0; i < s.length; i++) {
-      var ch = s.charCodeAt(i);
+    for (var i = 0; i < str.length; i++) {
+      var ch = str.charCodeAt(i);
       h1 = (h1 ^ ch) * 16777619 >>> 0;
       h2 = (h2 + ch * 31) >>> 0;
       h3 = ((h3 ^ ch) + (h3 << 5) + (h3 >> 2)) >>> 0;
     }
-    return (h1.toString(16) + h2.toString(16) + h3.toString(16));
+    return (h1.toString(16) + h2.toString(16) + h3.toString(16) + '00000000').slice(0, 32);
   }
   function digest(str) {
-    if (root.crypto && root.crypto.subtle && root.crypto.subtle.digest) {
-      return root.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str))
-        .then(hexOf).catch(function () { return weak(str); });
+    var s = subtle();
+    if (s && s.digest) {
+      return s.digest('SHA-256', bytesOf(str)).then(hexOf).catch(function () { return weak(str); });
     }
     return Promise.resolve(weak(str));
   }
-  function base32ish(hex, len) {
-    var out = '';
-    for (var i = 0; i < len; i++) {
-      var pair = parseInt(hex.substr((i * 2) % (hex.length - 1), 2), 16);
-      out += ALPHABET.charAt(pair % ALPHABET.length);
-    }
-    return out;
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function todayISO() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   }
-  function fmtCode(raw) { return String(raw || '').replace(/(.{4})(?=.)/g, '$1-'); }
-  function normCode(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  function dayIndex(a, b) {
+    var x = Date.parse(a + 'T00:00:00'), y = Date.parse(b + 'T00:00:00');
+    if (isNaN(x) || isNaN(y)) return 0;
+    return Math.round((y - x) / 86400000);
+  }
+  function randHex(n) {
+    var a = new Uint8Array(n);
+    if (root.crypto && root.crypto.getRandomValues) root.crypto.getRandomValues(a);
+    else for (var i = 0; i < n; i++) a[i] = Math.floor(Math.random() * 256);
+    return hexOf(a);
+  }
 
-  /* ---------- هوية الجهاز ----------
-     بنعتمد على حاجات بتفضل ثابتة: رقم عشوائي محفوظ + نظام التشغيل
-     واللغة والتوقيت. مش بنستخدم مقاس الشاشة ولا إصدار المتصفح،
-     عشان تحديث المتصفح أو تغيير حجم النافذة ميكسرش الترخيص. */
-  function fingerprint() {
-    var n = root.navigator || {};
+  /* ---------- device id ----------
+     Built from things that stay put on one machine: platform, language,
+     timezone, screen size, core count. Not the browser version and not a
+     random number in storage, so a browser update or clearing site data
+     does not break a paying customer's licence. Another device = another id. */
+  var cachedDevice = null;
+  LIC.deviceId = function () {
+    if (cachedDevice) return Promise.resolve(cachedDevice);
+    var n = root.navigator || {}, sc = root.screen || {};
     var tz = '';
     try { tz = (root.Intl && Intl.DateTimeFormat().resolvedOptions().timeZone) || ''; } catch (e) { }
-    return [n.platform || '', n.language || '', tz].join('|');
+    var parts = [
+      n.platform || '', n.language || '', (n.languages || []).slice(0, 3).join(','), tz,
+      (sc.width || 0) + 'x' + (sc.height || 0) + '@' + (root.devicePixelRatio || 1),
+      n.hardwareConcurrency || 0, n.deviceMemory || 0, n.maxTouchPoints || 0,
+      (n.userAgent || '').indexOf('Mobile') >= 0 ? 'm' : 'd'
+    ].join('|');
+    return digest('DEV|' + CFG.product + '|' + parts).then(function (h) {
+      var out = '';
+      for (var i = 0; i < 8; i++) out += ALPHA.charAt(parseInt(h.substr(i * 2, 2), 16) % ALPHA.length);
+      cachedDevice = out;
+      return out;
+    });
+  };
+  LIC.fmtDevice = function (id) { return String(id || '').replace(/(.{4})(?=.)/g, '$1-'); };
+
+  /* ---------- the code ----------
+     payload: 1|PRODUCT|customer|type|expiry|device|issued|serial
+     signed bytes = the payload string itself, UTF-8. */
+  function splitCode(code) {
+    var raw = String(code || '').replace(/\s+/g, '');
+    if (!raw) return null;
+    var bits = raw.split(SEP);
+    if (bits.length !== 3) return null;
+    if (String(bits[0]).toUpperCase() !== PREFIX) return null;
+    return { payload: bits[1], sig: bits[2] };
   }
-  function deviceKey() {
-    var S = BR.core.S;
-    if (!S.lic || !S.lic.device) return '';
-    return digest(S.lic.device + '#' + fingerprint())
-      .then(function (h) { return h.slice(0, 16).toUpperCase(); });
-  }
-  /* الكود المتوقع للجهاز ده */
-  function expectedFor(devKey) {
-    return digest(SECRET + '|' + String(devKey || '').toUpperCase())
-      .then(function (h) { return base32ish(h, CODE_LEN); });
-  }
-  function hashOfCode(code) {
-    return digest('C|' + normCode(code)).then(function (h) { return h; });
+  LIC.parse = function (code) {
+    var p = splitCode(code);
+    if (!p) return null;
+    var txt;
+    try { txt = new TextDecoder().decode(b64uToBytes(p.payload)); } catch (e) { return null; }
+    var f = txt.split('|');
+    if (f.length < 8) return null;
+    return {
+      v: f[0], product: f[1], customer: f[2], type: f[3],
+      expiry: f[4], device: f[5], issued: f[6], serial: f[7],
+      text: txt, payload: p.payload, sig: p.sig
+    };
+  };
+
+  function importPub() {
+    var s = subtle();
+    if (!s) return Promise.reject(new Error('no-subtle'));
+    if (LIC._pub) return Promise.resolve(LIC._pub);
+    return s.importKey('spki', b64uToBytes(PUB_SPKI), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify'])
+      .then(function (k) { LIC._pub = k; return k; });
   }
 
-  /* ---------- الحالة ---------- */
-  function ensure() {
-    var S = BR.core.S;
-    if (!S.lic) S.lic = {};
-    if (!S.lic.install) S.lic.install = C.todayISO();
-    if (!S.lic.device) {
-      var a = new Uint8Array(12);
-      if (root.crypto && root.crypto.getRandomValues) root.crypto.getRandomValues(a);
-      else for (var i = 0; i < 12; i++) a[i] = Math.floor(Math.random() * 256);
-      S.lic.device = hexOf(a);
-      BR.core.save();
+  /* signature first, then product, then device, then the date */
+  LIC.verify = function (code) {
+    var lic = LIC.parse(code);
+    if (!lic) return Promise.resolve({ ok: false, why: 'format' });
+    if (String(lic.product).toUpperCase() !== CFG.product) {
+      return Promise.resolve({ ok: false, why: 'product', lic: lic });
     }
-    return S.lic;
-  }
+    var data = bytesOf(lic.text), sig;
+    try { sig = b64uToBytes(lic.sig); } catch (e) { return Promise.resolve({ ok: false, why: 'format' }); }
+    var s = subtle();
+    if (!s) return Promise.resolve({ ok: false, why: 'nobrowser', lic: lic });
+    return importPub().then(function (key) {
+      return s.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, sig, data);
+    }).then(function (good) {
+      if (!good) return { ok: false, why: 'signature', lic: lic };
+      return LIC.deviceId().then(function (dev) {
+        if (lic.device && lic.device !== '*' && String(lic.device).toUpperCase() !== String(dev).toUpperCase()) {
+          return { ok: false, why: 'device', lic: lic, device: dev };
+        }
+        if (lic.type !== 'l' && lic.expiry && dayIndex(todayISO(), lic.expiry) < 0) {
+          return { ok: false, why: 'expired', lic: lic };
+        }
+        return { ok: true, lic: lic, device: dev };
+      });
+    }).catch(function () { return { ok: false, why: 'browser', lic: lic }; });
+  };
 
-  function trialInfo() {
-    var S = BR.core.S;
-    var start = (S.lic && S.lic.install) || C.todayISO();
-    var used = C.dayIndex(start, C.todayISO());   /* 0 = أول يوم */
-    if (used < 0) used = 0;
-    var left = TRIAL_DAYS - used;
-    return { start: start, used: used, left: Math.max(0, left), days: TRIAL_DAYS, expired: left <= 0 };
+  /* ---------- storage: IndexedDB primary, localStorage a copy ---------- */
+  function lsKey() { return CFG.store + '.state'; }
+  function lsGet() {
+    try { return JSON.parse(localStorage.getItem(lsKey()) || 'null'); } catch (e) { return null; }
   }
-
-  /* mode: 'trial' | 'licensed' | 'readonly' */
-  function state() {
-    var S = BR.core.S;
-    ensure();
-    var t = trialInfo();
-    if (S.lic.codeHash) {
-      /* الترخيص متخزن كـhash. لازم نتأكد إنه يخص الجهاز الحالي:
-         لو البصمة اتغيرت، الكود المتوقع بيتغير وبالتالي مش هيتطابق. */
-      if (S.lic.deviceKeyHash) {
-        return deviceKey().then(function (dk) {
-          return digest('K|' + dk).then(function (h) {
-            if (h === S.lic.deviceKeyHash) {
-              return { mode: 'licensed', trial: t, deviceKey: dk };
-            }
-            return { mode: 'readonly', trial: t, deviceKey: dk, reason: 'device' };
-          });
-        });
-      }
-      return { mode: 'readonly', trial: t, reason: 'device' };
-    }
-    return deviceKey().then(function (dk) {
-      return { mode: t.expired ? 'readonly' : 'trial', trial: t, deviceKey: dk };
+  function lsSet(v) {
+    try { localStorage.setItem(lsKey(), JSON.stringify(v)); } catch (e) { }
+  }
+  function idbOpen() {
+    return new Promise(function (res) {
+      var idb = root.indexedDB;
+      if (!idb) return res(null);
+      var req;
+      try { req = idb.open(CFG.store, 1); } catch (e) { return res(null); }
+      req.onupgradeneeded = function () {
+        try { req.result.createObjectStore('kv'); } catch (e) { }
+      };
+      req.onsuccess = function () { res(req.result); };
+      req.onerror = function () { res(null); };
+      setTimeout(function () { res(null); }, 1500);
     });
   }
-
-  var last = { mode: 'trial', trial: { left: TRIAL_DAYS, days: TRIAL_DAYS, expired: false }, deviceKey: '' };
-
-  function refresh() {
-    return state().then(function (s) {
-      last = s;
-      BR.core.saveSoon();
-      return s;
+  function idbGet(key) {
+    return idbOpen().then(function (db) {
+      if (!db) return null;
+      return new Promise(function (res) {
+        try {
+          var t = db.transaction('kv', 'readonly').objectStore('kv').get(key);
+          t.onsuccess = function () { res(t.result === undefined ? null : t.result); };
+          t.onerror = function () { res(null); };
+        } catch (e) { res(null); }
+      });
     });
   }
-  function canWrite() { return last.mode !== 'readonly'; }
-
-  /* ---------- التفعيل ---------- */
-  function activate(code) {
-    var clean = normCode(code);
-    if (clean.length < CODE_LEN) return Promise.resolve({ ok: false, why: 'short' });
-    return deviceKey().then(function (dk) {
-      return expectedFor(dk).then(function (exp) {
-        return hashOfCode(clean).then(function (h) {
-          return expectedFor(dk).then(function (e2) {
-            return hashOfCode(exp).then(function (hexp) {
-              if (h !== hexp) return { ok: false, why: 'wrong' };
-              var S = BR.core.S;
-              S.lic.codeHash = h;
-              S.lic.deviceKeyHash = null;
-              return digest('K|' + dk).then(function (k) {
-                S.lic.deviceKeyHash = k;
-                S.lic.activatedAt = new Date().toISOString();
-                BR.core.save();
-                last = { mode: 'licensed', trial: trialInfo(), deviceKey: dk };
-                return { ok: true };
-              });
-            });
-          });
-        });
+  function idbSet(key, val) {
+    return idbOpen().then(function (db) {
+      if (!db) return false;
+      return new Promise(function (res) {
+        try {
+          var t = db.transaction('kv', 'readwrite').objectStore('kv').put(val, key);
+          t.onsuccess = function () { res(true); };
+          t.onerror = function () { res(false); };
+        } catch (e) { res(false); }
       });
     });
   }
 
-  function priceLine() {
-    return PRICE_TEXT ? String(PRICE_TEXT) : 'السعر لسه ما اتحددش';
+  function stamp(rec, secret) {
+    return digest('R|' + secret + '|' + rec.start + '|' + rec.last + '|' + (rec.lic || '')).then(function (h) {
+      return h.slice(0, 24);
+    });
+  }
+  function readState() {
+    return Promise.all([idbGet('secret'), idbGet('rec')]).then(function (r) {
+      var secret = r[0], rec = r[1], local = lsGet();
+      if (!secret) { secret = randHex(16); idbSet('secret', secret); }
+      if (!rec && local) rec = local;
+      if (!rec) return { secret: secret, rec: null };
+      return stamp(rec, secret).then(function (h) {
+        return { secret: secret, rec: rec, tampered: !!rec.sig && rec.sig !== h };
+      });
+    });
+  }
+  function writeState(secret, rec) {
+    return stamp(rec, secret).then(function (h) {
+      var copy = { start: rec.start, last: rec.last, lic: rec.lic || '', sig: h };
+      lsSet(copy);
+      return idbSet('rec', copy).then(function () { return copy; });
+    });
   }
 
-  BR.lic = {
-    PRICE_TEXT: PRICE_TEXT,
-    TRIAL_DAYS: TRIAL_DAYS,
-    SECRET: SECRET,
-    ALPHABET: ALPHABET,
-    CODE_LEN: CODE_LEN,
-    ensure: ensure, state: state, refresh: refresh,
-    canWrite: canWrite,
-    trial: trialInfo,
-    deviceKey: deviceKey, expectedFor: expectedFor, hashOfCode: hashOfCode,
-    fmtCode: fmtCode, normCode: normCode,
-    activate: activate, priceLine: priceLine,
-    last: function () { return last; }
+  /* ---------- state ---------- */
+  LIC._last = { mode: 'trial', daysLeft: CFG.trialDays, expired: false };
+  LIC.last = function () { return LIC._last; };
+
+  LIC.state = function () {
+    return LIC.deviceId().then(function (dev) {
+      return readState().then(function (st) {
+        var rec = st.rec || { start: todayISO(), last: todayISO(), lic: '' };
+        var today = todayISO();
+        /* clock moved back: keep the last day seen, so no days come back */
+        var rolled = dayIndex(rec.last || today, today) < 0;
+        var last = rolled ? rec.last : today;
+        if (!rec.start) rec.start = today;
+
+        function finish(mode, extra) {
+          var used = Math.max(0, dayIndex(rec.start, last));
+          var left = Math.max(0, CFG.trialDays - used);
+          var out = {
+            mode: mode, device: dev, trialStart: rec.start, trialLast: last,
+            used: used, daysLeft: left, expired: left <= 0,
+            rolled: rolled, tampered: !!st.tampered,
+            priceMonth: CFG.priceMonth, priceLife: CFG.priceLife,
+            product: CFG.product, productName: CFG.productName
+          };
+          if (extra) for (var k in extra) out[k] = extra[k];
+          return out;
+        }
+
+        var base = { start: rec.start, last: last, lic: rec.lic || '' };
+        if (rec.lic) {
+          return LIC.verify(rec.lic).then(function (v) {
+            if (v.ok) {
+              return writeState(st.secret, base).then(function () {
+                var s = finish('licensed', { lic: v.lic });
+                LIC._last = s;
+                return s;
+              });
+            }
+            /* a stored licence that stopped being valid: expired or moved device */
+            if (v.why !== 'expired' && v.why !== 'device') base.lic = '';
+            return writeState(st.secret, base).then(function () {
+              var s = finish(v.why === 'device' ? 'device' : (v.why === 'expired' ? 'expired' : 'readonly'),
+                { lic: v.lic, why: v.why });
+              LIC._last = s;
+              return s;
+            });
+          });
+        }
+        return writeState(st.secret, base).then(function () {
+          var s = finish((CFG.trialDays - Math.max(0, dayIndex(rec.start, last))) > 0 ? 'trial' : 'readonly');
+          LIC._last = s;
+          return s;
+        });
+      });
+    });
   };
+
+  LIC.activate = function (code) {
+    return LIC.verify(code).then(function (v) {
+      if (!v.ok) return { ok: false, why: v.why, device: v.device, lic: v.lic };
+      return readState().then(function (st) {
+        var rec = st.rec || { start: todayISO(), last: todayISO() };
+        rec.lic = String(code).replace(/\s+/g, '');
+        rec.last = todayISO();
+        return writeState(st.secret, rec).then(function () {
+          return LIC.state();
+        }).then(function (s) {
+          return { ok: true, state: s, lic: v.lic };
+        });
+      });
+    });
+  };
+
+  LIC.deactivate = function () {
+    return readState().then(function (st) {
+      var rec = st.rec || { start: todayISO(), last: todayISO() };
+      rec.lic = '';
+      return writeState(st.secret, rec).then(function () { return LIC.state(); });
+    });
+  };
+
+  /* ---------- words ---------- */
+  LIC.whyText = function (why) {
+    var ar = {
+      empty: 'اكتب كود التفعيل الأول.',
+      format: 'الكود مش مكتوب صح. انسخه كامل من الرسالة.',
+      signature: 'الكود مش صحيح — التوقيع مش مطابق. راجع الكود أو اطلب كود جديد.',
+      product: 'الكود ده لبرنامج تاني، مش للبرنامج ده.',
+      expired: 'الكود ده انتهى. جدد الاشتراك وهنبعتلك كود جديد.',
+      device: 'الكود ده متسجل لجهاز تاني. ابعتلنا كود الجهاز اللي تحت وهنبعتلك كود إعادة تفعيل.',
+      nobrowser: 'المتصفح ده مش بيدعم التحقق من التوقيع. حدّثه أو افتح البرنامج في كروم أو إيدج أو سفاري.',
+      browser: 'المتصفح مش قادر يتحقق من الكود. جرّب تحديث الصفحة.'
+    };
+    return ar[why] || 'الكود مش صالح.';
+  };
+  LIC.typeText = function (t) {
+    return ({ m: 'شهري', y: 'سنوي', l: 'دائم' })[t] || 'ترخيص';
+  };
+  LIC.priceLine = function () {
+    if (!CFG.priceMonth && !CFG.priceLife) return 'السعر لسه ما اتحددش';
+    var p = [];
+    if (CFG.priceMonth) p.push(CFG.priceMonth + ' دولار في الشهر');
+    if (CFG.priceLife) p.push(CFG.priceLife + ' دولار دائم');
+    return p.join(' · ');
+  };
+  LIC.buyLink = function (type) {
+    var txt = 'عايز أشتري ' + CFG.productName + ' — ترخيص ' + (type === 'l' ? 'دائم' : 'شهري');
+    return 'https://wa.me/' + CFG.wa + '?text=' + encodeURIComponent(txt);
+  };
+
+  LIC.CFG = CFG;
+  root.TANTAWE_LIC = LIC;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ============================================================
+   عنبر — ربط الترخيص بالبرنامج
+   نفس نواة الترخيص بالظبط اللي في السنتر والـERP؛ اللي بيتغيّر
+   هنا هو اسم المنتج والسعر وشكل الشاشة.
+   ============================================================ */
+(function (root) {
+  'use strict';
+  var LIC = root.TANTAWE_LIC;
+  if (!LIC) return;
+  var DEMO = !!root.BR_DEMO;
+  var BR = root.BR;
+  var TRIAL = LIC.CFG.trialDays;
+  var view = { mode: 'trial', trial: { left: TRIAL, days: TRIAL, expired: false }, deviceKey: '', why: '', lic: null };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
+    });
+  }
+
+  function map(s) {
+    view = {
+      mode: s.mode === 'licensed' ? 'licensed' : (s.mode === 'trial' ? 'trial' : 'readonly'),
+      trial: { left: s.daysLeft, days: TRIAL, expired: s.expired },
+      deviceKey: s.device || '',
+      why: s.why || '',
+      lic: s.lic || null,
+      raw: s
+    };
+    return view;
+  }
+
+  /* ---------- الشكل اللي البرنامج بيتوقعه ---------- */
+  var API = {
+    TRIAL_DAYS: TRIAL,
+    CODE_LEN: 12,
+    priceLine: function () { return LIC.priceLine(); },
+    fmtCode: function (d) { return LIC.fmtDevice(d); },
+    normCode: function (s) { return String(s || '').replace(/\s+/g, '').toUpperCase(); },
+    last: function () { return view; },
+    ensure: function () { },
+    refresh: function () {
+      return LIC.state().then(function (s) { map(s); return view; });
+    },
+    state: function () { return API.refresh(); },
+    canWrite: function () {
+      if (DEMO) return true;
+      return view.mode !== 'readonly';
+    },
+    activate: function (code) {
+      return LIC.activate(code).then(function (r) {
+        if (r.ok) map(r.state);
+        return { ok: r.ok, why: r.why, device: r.device, lic: r.lic };
+      });
+    },
+    deviceKey: function () { return LIC.deviceId(); },
+    expectedFor: function () { return Promise.resolve(''); },
+    hashOfCode: function () { return Promise.resolve(''); }
+  };
+  root.BR = BR || {};
+  BR.lic = API;
+
+  /* ---------- شاشة التفعيل ----------
+     بتحل محل الشاشة القديمة: نفس المكان، بس رسالة واضحة لكل حالة
+     (كود غلط / منتهي / لبرنامج تاني / لجهاز تاني) + السعر وزرار شراء. */
+  function sheet() {
+    var U = BR.ui;
+    if (!U) return;
+    var s = view.raw || {};
+    var dev = LIC.fmtDevice(view.deviceKey);
+    var status = view.mode === 'licensed'
+      ? 'مفعّل' + (view.lic && view.lic.customer ? ' — ' + esc(view.lic.customer) : '') +
+        (view.lic && view.lic.type === 'l' ? ' · دائم' : (view.lic && view.lic.expiry ? ' · لحد ' + esc(view.lic.expiry) : ''))
+      : (view.mode === 'trial' ? 'تجربة — فاضل ' + view.trial.left + ' يوم من ' + TRIAL : 'التجربة خلصت — وضع القراءة');
+    var html = '<form data-f="lic" autocomplete="off">' +
+      '<div class="lic-row"><span>الحالة</span><b>' + status + '</b></div>' +
+      '<div class="lic-row"><span>كود الجهاز</span><b dir="ltr" class="lic-key">' + esc(dev) + '</b></div>' +
+      '<div class="lic-row"><span>السعر</span><b>' + esc(LIC.priceLine()) + '</b></div>' +
+      (view.mode === 'licensed'
+        ? '<p class="sheet-p">البرنامج مفعّل على الجهاز ده. لو غيّرت الجهاز ابعتلنا كود الجهاز اللي فوق وهنبعتلك كود إعادة تفعيل.</p>'
+        : '<p class="sheet-p">اكتب كود التفعيل اللي وصلك. الكود ده بيخص الجهاز ده، وبيشتغل من غير إنترنت.</p>' +
+          U.field({ label: 'كود التفعيل', name: 'code', type: 'text', placeholder: 'TW1....', autofocus: true }) +
+          '<div class="form-err" hidden></div>' +
+          '<p class="sheet-p" style="margin-top:10px"><a href="' + LIC.buyLink('l') + '" target="_blank" rel="noopener">اشتري ترخيص — ' + esc(LIC.priceLine()) + '</a></p>') +
+      '</form>';
+    U.sheet({
+      title: 'الترخيص والتفعيل',
+      html: html,
+      ok: view.mode === 'licensed' ? 'تمام' : 'فعّل',
+      onOk: function (wrap, close) {
+        if (view.mode === 'licensed') return true;
+        var form = wrap.querySelector('[data-f="lic"]');
+        var err = wrap.querySelector('.form-err');
+        var input = form.querySelector('[name="code"]');
+        var code = (input && input.value || '').trim();
+        if (!code) { err.textContent = LIC.whyText('empty'); err.hidden = false; return false; }
+        API.activate(code).then(function (r) {
+          if (!r.ok) {
+            err.textContent = LIC.whyText(r.why) + (r.why === 'device' && r.device ? ' كود الجهاز ده: ' + LIC.fmtDevice(r.device) : '');
+            err.hidden = false;
+            return;
+          }
+          close();
+          BR.app.render();
+          U.toast('تم التفعيل، البرنامج رجع للتسجيل', 'ok');
+        });
+        return false;
+      }
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    if (BR && BR.act) BR.act.activate = sheet;
+    API.refresh();
+  });
+
+  BR.lic.sheet = sheet;
 })(typeof window !== 'undefined' ? window : globalThis);
