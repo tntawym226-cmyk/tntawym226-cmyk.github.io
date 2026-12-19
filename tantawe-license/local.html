@@ -38,7 +38,22 @@
   <div class="card" id="keyCard">
     <b>١) المفتاح الخاص</b>
     <p class="hint">مرة واحدة بس. اختار ملف <code>tantawe-license-key.json</code> أو الصق محتواه.</p>
-    <label>ملف المفتاح</label>
+    <div id="genBox" style="margin:6px 0 14px;padding:12px;border:1px dashed var(--line);border-radius:10px">
+      <b>مفيش مفتاح لسه؟ ولّد واحد هنا</b>
+      <p class="hint">المفتاح بيتولّد جوه المتصفح ده على الجهاز ده. بعد التوليد لازم <b>تنزّل النسخة الاحتياطية</b> قبل ما تطلع أي كود — الملف ده هو اللي بيفتح لك إصدار الأكواد للأبد.</p>
+      <button id="genKey" type="button">ولّد مفتاح جديد</button>
+      <div id="pubBox" style="display:none;margin-top:12px">
+        <label>المفتاح العام (ده اللي بيتبعت للبرامج — مش سر)</label>
+        <textarea id="pubText" readonly style="min-height:70px"></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <button class="ghost" id="copyPub" type="button">انسخ المفتاح العام</button>
+          <button id="downloadKey" type="button">نزّل النسخة الاحتياطية للمفتاح</button>
+        </div>
+        <p class="hint bad" id="backupWarn" style="display:none">لازم تنزّل النسخة الاحتياطية الأول — من غيرها ماتقدرش تطلع أكواد.</p>
+      </div>
+    </div>
+
+    <label>أو عندك ملف مفتاح؟</label>
     <input type="file" id="keyFile" accept=".json,application/json">
     <label>أو الصق المحتوى</label>
     <textarea id="keyText" placeholder='{"kty":"EC","crv":"P-256","x":"...","y":"...","d":"..."}'></textarea>
@@ -301,7 +316,67 @@
     }
   }
 
+  var NEED_BACKUP = 'tantawe-issuer-needs-backup';
+
+  async function generate() {
+    if (!(window.crypto && crypto.subtle && crypto.subtle.generateKey)) {
+      setKeyState('المتصفح ده مش قادر يولّد مفتاح. استخدم issue.mjs على الجهاز.', 'bad');
+      return;
+    }
+    var pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    var jwk = await crypto.subtle.exportKey('jwk', pair.privateKey);
+    var spki = await crypto.subtle.exportKey('spki', pair.publicKey);
+    var pub = b64u(new Uint8Array(spki));
+    await useKey(jwk);
+    $('pubText').value = pub;
+    $('pubBox').style.display = 'block';
+    $('backupWarn').style.display = 'block';
+    localStorage.setItem(KEYNAME, JSON.stringify(jwk));
+    localStorage.setItem(NEED_BACKUP, '1');
+    $('issue').disabled = true;
+    setKeyState('المفتاح اتولّد على الجهاز ده. نزّل النسخة الاحتياطية عشان تقدر تطلع أكواد.', 'bad');
+    window.__generatedJwk = jwk;
+    window.__generatedPub = pub;
+  }
+
+  function downloadKeyFile() {
+    var jwk = window.__generatedJwk || JSON.parse(localStorage.getItem(KEYNAME) || 'null');
+    if (!jwk) return;
+    var blob = new Blob([JSON.stringify(jwk, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'tantawe-license-key.json';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    localStorage.removeItem(NEED_BACKUP);
+    $('backupWarn').style.display = 'none';
+    $('issue').disabled = false;
+    setKeyState('النسخة الاحتياطية نزلت. احفظ الملف في مكان أمين — من غيره ماتقدرش تطلع أكواد جديدة.', 'ok');
+  }
+
+  $('genKey').addEventListener('click', function () { generate().catch(function (e) { setKeyState('التوليد فشل: ' + e.message, 'bad'); }); });
+  $('downloadKey').addEventListener('click', downloadKeyFile);
+  $('copyPub').addEventListener('click', function () {
+    var t = $('pubText').value;
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t);
+    else window.prompt('انسخ المفتاح العام:', t);
+  });
+
   async function boot() {
+    if (localStorage.getItem(NEED_BACKUP)) {
+      $('issue').disabled = true;
+      $('pubBox').style.display = 'block';
+      var jj = JSON.parse(localStorage.getItem(KEYNAME) || 'null');
+      if (jj) {
+        window.__generatedJwk = jj;
+        crypto.subtle.exportKey('spki', await crypto.subtle.importKey('jwk', Object.assign({}, jj, { d: undefined, key_ops: [] }), { name: 'ECDSA', namedCurve: 'P-256' }, true, ['verify'])).then(function (spki) {
+          window.__generatedPub = b64u(new Uint8Array(spki));
+          $('pubText').value = window.__generatedPub;
+        }).catch(function () { });
+      }
+      $('backupWarn').style.display = 'block';
+      setKeyState('فيه مفتاح متولّد لسه ماعملهوش نسخة احتياطية. نزّل الملف الأول.', 'bad');
+    }
     var saved = localStorage.getItem(KEYNAME);
     if (saved) {
       try { await useKey(JSON.parse(saved)); setKeyState('المفتاح متسجل على الجهاز ده وجاهز.', 'ok'); }
