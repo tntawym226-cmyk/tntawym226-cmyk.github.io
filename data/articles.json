@@ -1,7 +1,247 @@
 {
  "version": 1,
- "note": "أخبار ورياضة وعالمي - محدَّث 18 ديسمبر 2026 / News, sport and world, updated 18 December 2026",
+ "note": "أخبار ورياضة وعالمي - محدَّث 19 ديسمبر 2026 / News, sport and world, updated 19 December 2026",
  "articles": [
+  {
+   "id": "cma-construction-cartel",
+   "category": "news",
+   "date": "2026-12-19",
+   "title": {
+    "ar": "هيئة المنافسة البريطانية: شركات بناء اتفقت على المناقصات وأضرت مدارس ومستشفيات",
+    "en": "UK competition regulator says building firms rigged bids for schools and hospitals"
+   },
+   "summary": {
+    "ar": "هيئة المنافسة والأسواق البريطانية قالت إن تحقيقها لقى تلاعب في المناقصات «على نطاق ضخم» طال أكتر من 1100 مناقصة، وإن مئات المدارس ممكن تكون دفعت أكتر من اللازم.",
+    "en": "The UK's Competition and Markets Authority says it found bids rigged 'on a massive scale' across more than 1,100 tenders, and that hundreds of schools may have overpaid."
+   },
+   "body": {
+    "ar": [
+     "هيئة المنافسة والأسواق البريطانية (CMA) قالت إن تحقيقها لقى إن عروض أسعار كانت متلاعب فيها «على نطاق ضخم»، وطالت أكتر من 1100 مناقصة، ومنها أعمال في دور رعاية وجامعات ومراكز تجارية وإسكان.",
+     "الهيئة قالت إن الشركات قوّت شبكتها غير القانونية برحلات للخارج وفعاليات رياضية وغدا في مطاعم ستيك، وإنها عملت «مجهود كبير» عشان تخفي نشاطها باستخدام تطبيقات مراسلة مشفرة وتليفونات مستعملة مرة واحدة.",
+     "جولييت إنسر، المديرة التنفيذية لتنفيذ المنافسة في الهيئة، قالت: «إحنا شايفين إن الشركات تلاعبت بالمناقصات عشان تخلي الشكل إن العملاء بياخدوا سعر عادل، وعملت مجهود كبير عشان تغطي آثارها»، وأضافت: «إحنا قلقانين جدًا إن مئات المدارس وجهات عامة كتير تانية ممكن تكون دفعت أكتر من اللازم في أعمال بناء أساسية».",
+     "الهيئة أكدت إن النتايج دي مبدئية، وإنه ما ينفعش نفترض في المرحلة دي إن الـ13 شركة اللي اتسمت خالفت القانون.",
+     "التحقيق شمل كمان أعمال في مدارس ومستشفيات، والهيئة لسه في مرحلة النتايج المبدئية قبل أي قرار نهائي."
+    ],
+    "en": [
+     "The UK's Competition and Markets Authority said an investigation found bids were rigged \"on a massive scale\", affecting more than 1,100 tenders, including work on care homes, universities, shopping centres and housing.",
+     "Contractors bolstered their illegal network using trips abroad, sports events and steakhouse lunches, the CMA said. The firms went to \"significant lengths\" to conceal activities, it added, using encrypted messaging services and burner phones.",
+     "\"We believe the businesses manipulated tenders to make it look like customers were getting a fair deal and went to great lengths to cover their tracks,\" said Juliette Enser, executive director for competition enforcement at the CMA. \"We're very concerned that hundreds of schools and many other public bodies may have overpaid for essential building work.\"",
+     "The CMA said that as the findings were provisional it should not be assumed at this stage that the 13 firms it named had broken the law.",
+     "The investigation covered work on schools and hospitals among other public buildings, and the authority is still at the provisional-findings stage before any final decision."
+    ]
+   }
+  },
+  {
+   "id": "gta6-retail-sales",
+   "category": "news",
+   "date": "2026-12-19",
+   "title": {
+    "ar": "الطلب على «GTA VI» يرفع مبيعات المحلات في بريطانيا",
+    "en": "Demand for Grand Theft Auto VI drives up shop sales in the UK"
+   },
+   "summary": {
+    "ar": "مبيعات التجزئة في بريطانيا زادت 0.3% في نوفمبر، وهيئة الإحصاء قالت إن ألعاب الفيديو وأجهزتها كان ليها دور، بعد ما GTA VI سجل 3.8 مليار دولار في أول يوم كامل.",
+    "en": "UK retail sales volumes rose 0.3% in November, with the statistics agency pointing to games and consoles after GTA VI took $3.8bn in its first full day."
+   },
+   "body": {
+    "ar": [
+     "مبيعات التجزئة في بريطانيا زادت 0.3% في نوفمبر عن الشهر اللي قبله، وده أعلى من المتوقع، بحسب مكتب الإحصاءات الوطنية (ONS).",
+     "المكتب قال إن خصومات الجمعة السوداء ساعدت، وإن ملاحظات تجار التجزئة أشارت لنتايج كويسة من «الألعاب وأجهزة الألعاب، بعد الإصدارات الأخيرة».",
+     "لعبة «GTA VI» سجلت مبيعات تجزئة قياسية في أول يوم كامل ليها، بـ3.8 مليار دولار (حوالي 2.9 مليار جنيه إسترليني)، وبقت أكبر إطلاق ترفيهي في التاريخ.",
+     "إعادة إصدار «The Legend of Zelda: Ocarina of Time» نزلت هي كمان في نوفمبر، ومكتب الإحصاءات قال إنها ساهمت في زيادة المبيعات الشهر اللي فات.",
+     "چاكي بيكر، شريكة ورئيسة قسم التجزئة في RSM UK، قالت: «إصدار GTA VI خلّى المبيعات الإلكترونية تقفز 35% عن السنة اللي فاتت، والناس صرفت كمان على أجهزة تحكم وسماعات عشان تستفيد من الإطلاق اللي انتظروه كتير».",
+     "المكتب أضاف إن مبيعات الوقود زادت 0.1% في نوفمبر مع نزول أسعار البنزين، وده شجع ناس أكتر يمونوا."
+    ],
+    "en": [
+     "UK retail sales volumes rose 0.3% in November from the previous month, better than expected, the Office for National Statistics said.",
+     "Black Friday discounts also helped to boost demand, and ONS senior statistician Hannah Finselbach said feedback from retailers indicated they had done well from \"games and gaming consoles, following recent releases\".",
+     "Grand Theft Auto VI saw record retail sales in its first full day of release, hitting $3.8bn (£2.9bn), making it the biggest entertainment launch in history.",
+     "The remake of The Legend of Zelda: Ocarina of Time was also released in November, which the ONS said contributed to the sales boost.",
+     "Jacqui Baker, partner and head of retail at RSM UK, said: \"The release of Grand Theft Auto VI saw electronic sales soar 35% year-on-year, with consumers also spending on new consoles, controllers and headsets to make the most of the long-awaited launch.\"",
+     "The ONS added that fuel sales rose 0.1% in November as petrol prices fell, encouraging more people to fill up."
+    ]
+   }
+  },
+  {
+   "id": "japan-rate-hike",
+   "category": "news",
+   "date": "2026-12-19",
+   "title": {
+    "ar": "اليابان ترفع الفايدة تاني وتنهي السنة بأكتر زيادات من 1989",
+    "en": "Japan raises interest rates again, ending the year with the most hikes since 1989"
+   },
+   "summary": {
+    "ar": "بنك اليابان رفع سعر الفايدة من 1.25% لـ1.5%، ودي أول مرة في 37 سنة يرفع الفايدة 3 مرات في سنة واحدة.",
+    "en": "The Bank of Japan raised its policy rate to 1.5% from 1.25%, the first time in 37 years it has raised borrowing costs three times in a single year."
+   },
+   "body": {
+    "ar": [
+     "بنك اليابان رفع سعر الفايدة من 1.25% لـ1.5%، والقرار كان متوقع على نطاق واسع، وده أول مرة في 37 سنة إن البنك المركزي الياباني يرفع تكلفة الاقتراض 3 مرات في سنة واحدة، بعد زيادتين في يونيو وسبتمبر.",
+     "البنك بيمشي في طريق بعيد عن استراتيجية استمرت عقود بفايدة منخفضة جدًا، عشان يخفف الضغط الاقتصادي على البلد.",
+     "اليابان كانت حافظت على تكلفة اقتراض منخفضة من التسعينات لما خفضت الفايدة عشان تواجه أزمة بنوك وعقارات شديدة.",
+     "تحركات البنك المركزي الياباني ليها تأثير على الاقتصاد العالمي، لأن المستثمرين بقالهم فترة بيقترضوا الين بفايدة منخفضة عشان يستثمروا في عملات وأصول بعائد أعلى.",
+     "طوكيو قضت عقود بتحاول تحرك التضخم عشان تخرج من الركود، ووصلت لدرجة إنها طبقت فايدة سلبية قبل 10 سنين وبعدين سابتها في 2024، وأعلنت في أكتوبر إن معدل التضخم وصل لهدف 2%.",
+     "بس البنك المركزي دلوقتي بيواجه تحدي مختلف: السيطرة على التضخم اللي بقى فوق هدف 2% بشكل مستمر."
+    ],
+    "en": [
+     "The Bank of Japan raised its policy rate to 1.5% from 1.25%. The widely expected decision marks the first time in 37 years that Japan's central bank has increased borrowing costs three times in a single year, following hikes in June and September.",
+     "The BoJ is moving away from a decades-long strategy of holding ultra-low interest rates so it can ease the economic pressure facing the country.",
+     "Japan had maintained low borrowing costs since it cut rates in the 1990s to counter a severe banking and property crisis.",
+     "The central bank's moves have implications for the global economy, as investors have long borrowed yen at low interest rates to invest in higher-yielding currencies and assets.",
+     "Tokyo spent decades trying to get inflation going to break out of stagnation, introducing negative interest rates a decade ago before abandoning them in 2024, and announced in October that inflation had reached its 2% target.",
+     "The bank now faces a different challenge: keeping inflation under control when it is consistently above the 2% target."
+    ]
+   }
+  },
+  {
+   "id": "fiji-drought-disaster",
+   "category": "world",
+   "date": "2026-12-19",
+   "title": {
+    "ar": "فيجي تمدد حالة الكارثة بسبب جفاف إل نينيو",
+    "en": "Fiji extends its state of disaster as the El Niño drought deepens"
+   },
+   "summary": {
+    "ar": "حكومة فيجي مددت حالة الكارثة على مستوى البلد لحد 16 يناير، وقالت إن الجفاف وصل «حدود الأزمة»، وأكتر من 65% من مصادر المية اللي بيتراقبها البلد في مستويات حرجة.",
+    "en": "Fiji has extended its nationwide state of disaster to 16 January, saying the drought has reached crisis thresholds and more than 65% of monitored water sources are at critical levels."
+   },
+   "body": {
+    "ar": [
+     "حكومة فيجي مددت حالة الكارثة على مستوى البلد لحد 16 يناير، بعد ما مجلس إدارة مخاطر الكوارث الوطني وصى بكده، وأعلنها رئيس الوزراء سيتيفيني رابوكا يوم الجمعة.",
+     "الحكومة قالت إن «جفاف إل نينيو المستمر وصل لحدود الأزمة»، وده اللي خلاها تعلن حالة كارثة وطنية يوم 18 نوفمبر.",
+     "إمدادات المية كمان تحت تهديد، وأكتر من 65% من المصادر اللي بيتراقبها البلد وصلت لمستويات حرجة.",
+     "رابوكا قال: «الموقف لسه خطير. هيئة الأرصاد في فيجي بتتوقع استمرار المطر أقل من المعدل لحد فبراير، ومفيش فرج كبير متوقع قبل مارس 2027».",
+     "بلدة «با» ما سجلتش ولا نقطة مطر طول نوفمبر، وده رقم ما اتسجلش من 1914.",
+     "ظاهرة إل نينيو بتحصل بسبب حرارة سطح البحر في أجزاء من المحيط الهادي أعلى من المتوسط، وده بيغير أنماط الرياح والحرارة والمطر في العالم، وإل نينيو الحالية هي الأقوى في السجلات."
+    ],
+    "en": [
+     "Fiji has extended its nationwide state of disaster until 16 January, after its National Disaster Risk Management Council advised keeping the measure in place. Prime Minister Sitiveni Rabuka announced the extension on Friday.",
+     "The Fijian government said the \"ongoing El Niño drought has reached crisis thresholds\", prompting the declaration of a nationwide state of disaster on 18 November.",
+     "Water supplies are also under threat, with more than 65% of the country's monitored sources at critical levels.",
+     "\"The situation remains serious. The Fiji Meteorological Service anticipates below-normal rainfall to continue through February, with significant relief unlikely before March 2027,\" Rabuka said.",
+     "The town of Ba has not recorded a single drop of rain throughout November, a record not seen since 1914.",
+     "El Niño is driven by warmer than average sea surface temperatures in parts of the Pacific Ocean, triggering changes in global wind, heat and rainfall patterns. The current El Niño is the strongest on record."
+    ]
+   }
+  },
+  {
+   "id": "bond-game-sequel",
+   "category": "world",
+   "date": "2026-12-19",
+   "title": {
+    "ar": "لعبة جيمس بوند هترجع: الاستوديو بيشتغل على جزء تاني",
+    "en": "007 will return as IO Interactive works on a Bond game sequel"
+   },
+   "summary": {
+    "ar": "استوديو IO Interactive أكد إنه بيشتغل على جزء تاني من لعبة «007 First Light» اللي باعت 5 مليون نسخة من مايو، وقال إنه نفسه الممثل باتريك جيبسون يرجع.",
+    "en": "IO Interactive has confirmed a sequel to 007 First Light, which has sold five million copies since May, and says it would love the actor Patrick Gibson to return."
+   },
+   "body": {
+    "ar": [
+     "استوديو IO Interactive، المعروف بسلسلة ألعاب «هيتمان»، أكد إنه بيشتغل على جزء تاني من لعبة جيمس بوند «007 First Light».",
+     "هاكان أبراك، المدير التنفيذي للاستوديو الدنماركي، قال لبي بي سي إن الشغل على اللعبة الأولى كان «شرف كبير»، وإن الفريق «متحمس جدًا» للجزء الجديد.",
+     "اللعبة الأولى كان بطلها باتريك جيبسون في دور جيمس بوند شاب، في قصة أصل مستقلة، وكانت ناجحة وباعت 5 مليون نسخة من إطلاقها في مايو.",
+     "أبراك قال إن الاستوديو «بيحب جدًا» إن الممثل يرجع، وإنه بيأمل يكون فيه مشاهد أكشن «أجنن وأكتر إبهارًا» في اللعبة الجديدة، اللي هتكون قصة أصلية كمان.",
+     "«007 First Light» كانت مرشحة لجائزة لعبة العام في حفل جوائز الألعاب السنة دي، لكنها خسرت لصالح «GTA 6».",
+     "الإعلان عن جزء تاني خبر كويس لمحبي بوند، اللي استنوا 14 سنة للعبة جديدة في السلسلة بعد «007 Legends» سنة 2012."
+    ],
+    "en": [
+     "IO Interactive, the studio behind the Hitman games, has confirmed it is working on a sequel to its James Bond game, 007 First Light.",
+     "Hakan Abrak, chief executive of the Danish studio, told the BBC it had been a \"great honour\" to work on the first game and that the team were \"very excited\" to work on the sequel.",
+     "007 First Light starred Patrick Gibson as a young James Bond in a standalone origin story. It was a hit, selling five million copies since its launch in May.",
+     "Abrak said the studio \"would love\" to have the actor return and he hoped to have \"crazier and more spectacular\" action set pieces in the new game, which will be another original story.",
+     "007 First Light was nominated for game of the year at this year's Game Awards, though it lost out to Grand Theft Auto 6.",
+     "The sequel is good news for Bond fans, who previously had to wait 14 years for a new game in the series following 2012's 007 Legends."
+    ]
+   }
+  },
+  {
+   "id": "bayern-beat-bremen",
+   "category": "sport",
+   "date": "2026-12-19",
+   "title": {
+    "ar": "بايرن يهزم فيردر بريمن 2-0 ودياز يسجل",
+    "en": "Bayern beat Werder Bremen 2-0 as Diaz scores"
+   },
+   "summary": {
+    "ar": "بايرن ميونخ كسب فيردر بريمن 2-0 في الدوري الألماني، ولويس دياز سجل في المباراة، والفريق قرّب من المتصدر.",
+    "en": "Bayern Munich beat Werder Bremen 2-0 in the Bundesliga, with Luis Diaz scoring, to close in on the leaders."
+   },
+   "body": {
+    "ar": [
+     "بايرن ميونخ كسب فيردر بريمن 2-0 في الدوري الألماني، ولويس دياز سجل في المباراة، والفريق قرّب من المتصدر.",
+     "النتيجة النهائية كانت 2-0 لبايرن، والمباراة اتلعبوا يوم الجمعة.",
+     "بعد المباراة كان فيه عرض كريسماس على الملعب، بشكل شجرة عيد ميلاد من النور، وأطفال بيغنوا ترانيم، بحسب تغطية بي بي سي سبورت.",
+     "بايرن كان خسر أول مباراة ليه في الدوري الموسم ده قدام هوفنهايم الأسبوع اللي فات، وكان متأخر 4 نقاط عن دورتموند، والفوز ده بيرجعه يقرب من القمة."
+    ],
+    "en": [
+     "Bayern Munich beat Werder Bremen 2-0 in the Bundesliga, with Luis Diaz scoring, to close in on the leaders.",
+     "The final score was 2-0 to Bayern in the Friday night match.",
+     "After the game there was a Christmas display on the pitch, a Christmas tree shape made out of lights with children singing carols, according to BBC Sport's coverage.",
+     "Bayern had lost their first league match of the season at Hoffenheim the previous week and were four points behind Dortmund; the win closes that gap."
+    ]
+   }
+  },
+  {
+   "id": "lazio-six-frosinone",
+   "category": "sport",
+   "date": "2026-12-19",
+   "title": {
+    "ar": "لاتسيو المتصدر يسجل ستة في فروزينوني ويحافظ على سجله بدون خسارة",
+    "en": "Serie A leaders Lazio hit six past Frosinone to stay unbeaten"
+   },
+   "summary": {
+    "ar": "لاتسيو سجل ستة أهداف في مرمى فروزينوني خارج أرضه، وفضل بدون خسارة في 16 مباراة في الدوري الإيطالي الموسم ده.",
+    "en": "Lazio scored six away at Frosinone and remain unbeaten in 16 Serie A matches this season."
+   },
+   "body": {
+    "ar": [
+     "لاتسيو، متصدر الدوري الإيطالي، سجل ستة أهداف وكسب فروزينوني خارج أرضه، وكمل موسمه في الدوري بدون خسارة في 16 مباراة، كسب 13 منهم وتعادل في 3.",
+     "لاتسيو ما كسبش لقب إيطاليا من موسم 1999-2000 اللي كسبه تحت المدرب سفين-جوران إريكسون.",
+     "فروزينوني كمان كان بيعمل موسم كويس، وكان في المركز السادس وبيحاول يتأهل لبطولة أوروبية لأول مرة، لكنه ما قدرش يوقف فريق جينارو جاتوزو.",
+     "فيسايو ديلي-باشيرو، اللي لعب قبل كده لشيفيلد ونزدي وأكاديمية مانشستر سيتي، سجل الأول في الدقيقة 29 بعد هجمة مرتدة سريعة، وبعدها عمل أسيست للتاني لـجوستاف إيساكسن اللي سدد منخفض في الزاوية.",
+     "لاتسيو عمل الهدف التالت بعد 21 ثانية بس من بداية الشوط التاني، ونيكولو روفيلا سجل من متابعة بعد ما الحارس لورينزو بالميساني صد تسديدة ديلي-باشيرو.",
+     "روفيلا سجل هدفه التاني والرابع للاتسيو بتسديدة مقوسة من 25 ياردة، والكابتن ماتيا زاكاني عمل الخامس في الدقيقة 63 بتسديدة منخفضة من حدود منطقة الجزاء."
+    ],
+    "en": [
+     "Serie A leaders Lazio scored six times as they thrashed Frosinone away from home. They are unbeaten in their 16 league matches this season, winning 13 and drawing three.",
+     "Lazio have not been Italian champions since Sven-Goran Eriksson guided them to the title in 1999-2000.",
+     "Frosinone are also enjoying an excellent season, sitting sixth and in contention to qualify for European football for the first time, but they were swept aside by Gennaro Gattuso's side.",
+     "Fisayo Dele-Bashiru, formerly of Sheffield Wednesday and Manchester City's academy, opened the scoring in the 29th minute after a quick counter-attack and then set up the second for Gustav Isaksen, who shot low into the bottom corner.",
+     "Lazio made it 3-0 after only 21 seconds of the second half, Nicolo Rovella finishing the rebound after goalkeeper Lorenzo Palmisani parried Dele-Bashiru's strike.",
+     "Rovella got his second and Lazio's fourth with a curling shot from 25 yards, and captain Mattia Zaccagni made it 5-0 in the 63rd minute with a low strike from the edge of the penalty area."
+    ]
+   }
+  },
+  {
+   "id": "van-gerwen-second-round",
+   "category": "sport",
+   "date": "2026-12-19",
+   "title": {
+    "ar": "فان جيرفن يعدي ماركيز 3-0 ويواجه كين باري في الدور التاني",
+    "en": "Van Gerwen beats Marques 3-0 to set up a second-round tie with Keane Barry"
+   },
+   "summary": {
+    "ar": "مايكل فان جيرفن، بطل العالم 3 مرات، عدى البرتغالي جوزيه ماركيز 3-0 في مونديال الدارتس، وهيلعب مع كين باري اللي كسب فالون شيروك.",
+    "en": "Three-time champion Michael van Gerwen beat Portugal's Jose Marques 3-0 at the World Championship and will face Keane Barry, who beat Fallon Sherrock."
+   },
+   "body": {
+    "ar": [
+     "مايكل فان جيرفن، بطل العالم 3 مرات، عدى الدور الأول في بطولة العالم للدارتس بفوز 3-0 على البرتغالي جوزيه ماركيز، لكن المباراة كانت أصعب مما الرقم بيقول.",
+     "الهولندي اتحُوِّط في أول مجموعتين، ووصلوا لجولة فاصلة، وفان جيرفن خرج منها بـ«تشيك أوت» بـ149 بعد ما ماركيز ضيع رميات حسم المجموعة في التانية.",
+     "في المجموعة التالتة، «تشيك أوت» بـ160 ساعد فان جيرفن (37 سنة) يكسر إرسال ماركيز، وخد المجموعة 3-0 وحسم المباراة.",
+     "في الدور التاني هيلاقي الأيرلندي كين باري، اللي كسب فالون شيروك 3-1 في المباراة اللي قبلها.",
+     "وقال فان جيرفن لقناة سكاي سبورتس: «لعب أحسن مما توقعت، كانت صعبة»، وأضاف: «كان لازم أشتغل بجد، وأحيانًا ده حلو في بداية البطولة لأنك عايز حد يزقّك. دلوقتي حاسس إني في البطولة»."
+    ],
+    "en": [
+     "Three-time champion Michael van Gerwen was made to work hard by Portugal's Jose Marques but progressed to the second round of the PDC World Championship with a 3-0 win.",
+     "The Dutchman was taken to final-leg deciders in the first two sets, taking out a 149 to break after Marques missed set darts in the second.",
+     "A 160 checkout helped the 37-year-old break in the third set as he claimed it 3-0 to wrap up victory.",
+     "In the second round he will face Ireland's Keane Barry, who beat Fallon Sherrock 3-1 in the preceding match.",
+     "\"He played better than I expected, it was tough and hard,\" Van Gerwen told Sky Sports. \"I had to work hard for it. Sometimes that is nice to start a tournament because you want to get pushed a bit. Now I've got the feeling that I'm in the tournament.\""
+    ]
+   }
+  },
   {
    "id": "tiktok-eu-fine",
    "category": "news",
