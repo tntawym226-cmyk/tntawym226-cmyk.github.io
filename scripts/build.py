@@ -1024,19 +1024,34 @@ def main():
 
     build_feed(articles)
 
-    # sitemap
-    urls = [("/", TODAY, "1.0"), ("/games.html", TODAY, "0.9"), ("/software.html", TODAY, "0.8"),
-            ("/articles.html", TODAY, "0.8"),
-            ("/tools.html", TODAY, "0.9")]
-    # same host, separate repos/deployments: the games and the ERP
+    # sitemap. A lastmod has to be the date the page really changed, not the
+    # day the build ran: telling Google everything changed this morning, every
+    # morning, is how a sitemap stops being believed. The shell's helper answers
+    # from git (today when the file has uncommitted changes, the commit date
+    # otherwise), and a page it cannot answer for goes in without a lastmod.
+    shell = _site_shell()
+    def _lm(path):
+        try:
+            return shell._lastmod(path)
+        except Exception:
+            return None
+    urls = [("/", _lm("index.html"), "1.0"), ("/games.html", _lm("games.html"), "0.9"),
+            ("/software.html", _lm("software.html"), "0.8"),
+            ("/articles.html", _lm("articles.html"), "0.8"),
+            ("/tools.html", _lm("tools.html"), "0.9")]
+    # same host, separate repos/deployments: the games
     for extra in ("/games/candy/", "/games/football/", "/games/koshk/", "/games/mahafza/", "/games/factory/", "/games/tuktuk/", "/felfel.html"):
-        urls.append((extra, TODAY, "0.7"))
+        page = extra.strip("/")
+        page = page if page.endswith(".html") else page + "/index.html"
+        urls.append((extra, _lm(page), "0.7"))
     urls += [("/" + page_name(a["id"]), a["date"], "0.7") for a in articles]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for path, lastmod, prio in urls:
-        sm.append("  <url><loc>" + SITE + clean_url(path) + "</loc><lastmod>" + lastmod +
-                  "</lastmod><priority>" + prio + "</priority></url>")
+        body = "<loc>" + SITE + clean_url(path) + "</loc>"
+        if lastmod:
+            body += "<lastmod>" + lastmod + "</lastmod>"
+        sm.append("  <url>" + body + "<priority>" + prio + "</priority></url>")
     sm.append("</urlset>")
     write("sitemap.xml", "\n".join(sm) + "\n")
     write("robots.txt", "User-agent: *\nAllow: /\nDisallow: /tantawe-erp/\n\nSitemap: " + SITE + "/sitemap.xml\n")
