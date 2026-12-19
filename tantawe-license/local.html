@@ -50,6 +50,12 @@
           <button id="downloadKey" type="button">نزّل النسخة الاحتياطية للمفتاح</button>
         </div>
         <p class="hint bad" id="backupWarn" style="display:none">لازم تنزّل النسخة الاحتياطية الأول — من غيرها ماتقدرش تطلع أكواد.</p>
+        <div style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)">
+          <b>اختبر النسخة الاحتياطية</b>
+          <p class="hint">اختار الملف اللي نزّلته، والصفحة هتوقّع بيه كود تجريبي وتتحقق منه. نسخة ماتجرّبتش مش نسخة.</p>
+          <input type="file" id="testFile" accept=".json,application/json">
+          <p class="hint" id="testState"></p>
+        </div>
       </div>
     </div>
 
@@ -353,6 +359,45 @@
     $('issue').disabled = false;
     setKeyState('النسخة الاحتياطية نزلت. احفظ الملف في مكان أمين — من غيره ماتقدرش تطلع أكواد جديدة.', 'ok');
   }
+
+  /* اختبر الملف اللي نزّل: توقيع بكود تجريبي + تحقق منه بالمفتاح العام اللي جواه */
+  $('testFile').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    var out = $('testState');
+    if (!f) return;
+    out.className = 'hint';
+    out.textContent = 'بجرّب…';
+    var rd = new FileReader();
+    rd.onload = async function () {
+      try {
+        var jwk = JSON.parse(String(rd.result));
+        if (!jwk || jwk.kty !== 'EC' || !jwk.d || !jwk.x || !jwk.y) throw new Error('الملف مش ملف مفتاح');
+        var cur = JSON.parse(localStorage.getItem(KEYNAME) || 'null');
+        var same = cur && cur.x === jwk.x && cur.y === jwk.y;
+
+        if (window.crypto && crypto.subtle) {
+          var priv = await crypto.subtle.importKey('jwk', jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+          var pub = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: jwk.x, y: jwk.y }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+          var payload = '1|CENTER|اختبار النسخة الاحتياطية|l||*|' + iso(new Date()) + '|TEST01';
+          var data = new TextEncoder().encode(payload);
+          var sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, priv, data);
+          var okv = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pub, sig, data);
+          if (!okv) throw new Error('التوقيع مش متطابق');
+          out.className = 'hint ok';
+          out.textContent = 'النسخة سليمة — وقّعت بكود تجريبي واتحقق منه بالمفتاح اللي جوه الملف.' +
+            (same ? ' وهي نفس المفتاح المحمّل دلوقتي.' : ' بس خد بالك: الملف ده مش نفس المفتاح المحمّل في الأداة دلوقتي.');
+        } else {
+          out.className = 'hint ok';
+          out.textContent = 'الملف مقروء ومظبوط الشكل' + (same ? ' وهو نفس المفتاح المحمّل.' : ' بس مش نفس المفتاح المحمّل.') +
+            ' — المتصفح ده مش بيدعم اختبار التوقيع؛ افتح الصفحة في كروم أو إيدج للاختبار الكامل.';
+        }
+      } catch (err) {
+        out.className = 'hint bad';
+        out.textContent = 'الملف مش سليم: ' + err.message;
+      }
+    };
+    rd.readAsText(f);
+  });
 
   $('genKey').addEventListener('click', function () { generate().catch(function (e) { setKeyState('التوليد فشل: ' + e.message, 'bad'); }); });
   $('downloadKey').addEventListener('click', downloadKeyFile);
