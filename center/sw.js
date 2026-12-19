@@ -1,16 +1,22 @@
 /* ============================================================
    MADAR — sw.js
    Makes the program work with the network off. The whole app is a
-   handful of small files, so every one of them is cached on install
-   and served from the cache first; the network only refreshes the
-   copy in the background. Scope is /center/, so nothing else on the
-   site is touched.
+   handful of small files, so every one of them is cached on install.
+
+   Navigation is network first: a page load asks the network and only
+   falls back to the saved shell when the network is gone. Serving the
+   cached shell first is what kept showing an old build after a deploy.
+
+   Scope is /center/, so nothing else on the site is touched.
    ============================================================ */
-var VERSION = 'madar-v10';
+var VERSION = 'madar-v11';
+var PREVIOUS = 'madar-v10';   /* الكاش اللي قبله بيفضل لحد الدورة الجاية */
 var SHELL = [
   '/center/',
   '/center/index.html',
   '/center/center.css',
+  '/center/demo.js',
+  '/center/license.js',
   '/center/core.js',
   '/center/ui.js',
   '/center/views-main.js',
@@ -29,7 +35,7 @@ self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(VERSION).then(function (cache) {
       return cache.addAll(SHELL).catch(function () {
-        // one missing file must not stop the install
+        /* ملف ناقص مش لازم يوقف التنصيب */
         return Promise.all(SHELL.map(function (u) {
           return cache.add(u).catch(function () { });
         }));
@@ -42,14 +48,15 @@ self.addEventListener('activate', function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.map(function (k) {
-        if (k !== VERSION) return caches.delete(k);
+        /* الكاش القديم بيتشال بعد دورة إصدار كاملة، مش وفي إيد عميل
+           لسه شغال عليه — عشان مايتكسرش تاب مفتوح */
+        if (k === VERSION || k === PREVIOUS) return;
+        return caches.delete(k);
       }));
     }).then(function () { return self.clients.claim(); })
   );
 });
 
-// The last resort: a plain page in the owner's language instead of the
-// browser's error page, so a bad line never looks like a broken program.
 var OFFLINE_HTML = '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">' +
   '<meta name="viewport" content="width=device-width,initial-scale=1">' +
   '<title>مدار</title><body style="margin:0;padding:28px;' +
@@ -63,13 +70,11 @@ function offlinePage() {
   return new Response(OFFLINE_HTML, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }
 
-// The shell, then any cached page of the program, then the plain message.
-// Never nothing: an empty answer is what the browser turns into an error page.
+/* الشبكة الأول، وبعدين الهيكل المحفوظ، وبعدين صفحة الأوفلاين —
+   عمرو ما بيرجع رد فاضي */
 function anyShell() {
   return caches.match('/center/index.html').then(function (hit) {
     return hit || caches.match('/center/');
-  }).then(function (hit) {
-    return hit || caches.match('/');
   }).then(function (hit) {
     return hit || offlinePage();
   });
@@ -81,17 +86,15 @@ self.addEventListener('fetch', function (event) {
   var url = new URL(req.url);
   if (url.origin !== location.origin) return;
 
-  // a page load inside the program gets the shell; if the cache has no shell,
-  // the network gets the chance to answer before anything else does
   if (req.mode === 'navigate') {
     event.respondWith(
-      caches.match('/center/index.html').then(function (hit) {
-        return hit || fetch(req);
-      }).catch(function () {
-        return anyShell();
-      }).then(function (res) {
-        return res || anyShell();
-      })
+      fetch(req).then(function (res) {
+        if (res && res.ok) {
+          var copy = res.clone();
+          caches.open(VERSION).then(function (c) { c.put('/center/index.html', copy); }).catch(function () { });
+        }
+        return res;
+      }).catch(function () { return anyShell(); })
     );
     return;
   }
@@ -102,11 +105,9 @@ self.addEventListener('fetch', function (event) {
       return fetch(req).then(function (res) {
         if (res && res.ok) {
           var copy = res.clone();
-          caches.open(VERSION).then(function (c) { c.put(req, copy); });
+          caches.open(VERSION).then(function (c) { c.put(req, copy); }).catch(function () { });
         }
         return res;
-      }).catch(function () {
-        return new Response('', { status: 504, statusText: 'Offline' });
       });
     })
   );
