@@ -561,3 +561,18 @@ body.has-demo-bar{ padding-bottom:96px; }
   body.has-demo-bar{ padding-bottom:150px; }
   .demo-bar{ font-size:var(--t-xs); padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px)); }
 }
+
+/* ---------- الترخيص ---------- */
+.lic-strip{
+  display:flex; align-items:center; gap:10px; justify-content:space-between; flex-wrap:wrap;
+  margin:0 0 14px; padding:10px 14px; border-radius:var(--r);
+  border:1px solid var(--line-2); background:var(--warn-wash); color:var(--warn);
+  font-size:var(--t-sm); line-height:1.5;
+}
+.lic-strip--off{ background:var(--bad-wash); color:var(--bad); }
+.lic-strip .lic-strip-tx{ flex:1 1 280px; }
+.lic-box{ display:grid; gap:2px; }
+.lic-line{ display:flex; justify-content:space-between; gap:12px; padding:8px 2px; border-bottom:1px dashed var(--line); font-size:var(--t-sm); }
+.lic-line b{ font-family:var(--display); }
+.lic-dev{ letter-spacing:.12em; font-variant-numeric:tabular-nums; }
+.lic-note{ margin-top:10px; font-size:var(--t-xs); color:var(--muted); line-height:1.6; }
