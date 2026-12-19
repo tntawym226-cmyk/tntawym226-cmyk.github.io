@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>إصدار أكواد الترخيص — طنطاوي</title>
+<style>
+  :root{ --ink:#171a1f; --muted:#6b7280; --line:#e3ddd1; --bg:#f6f3ec; --card:#fffdf9; --brand:#5b3df5; --ok:#0d7a55; --bad:#c23a2d; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif;padding:22px}
+  .wrap{max-width:760px;margin:0 auto}
+  h1{font-size:1.25rem;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:.9rem;margin:0 0 18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
+  label{display:block;font-size:.85rem;color:var(--muted);margin:10px 0 4px}
+  input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:inherit}
+  textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:.8rem;direction:ltr}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  button{font:inherit;border-radius:10px;padding:10px 16px;border:1px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer}
+  button.ghost{background:#fff;color:var(--brand)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .out{margin-top:12px;display:none}
+  .code{width:100%;padding:12px;border:1px dashed var(--brand);border-radius:10px;background:#f7f5ff;font-family:ui-monospace,monospace;font-size:.78rem;word-break:break-all;direction:ltr;text-align:left}
+  .ok{color:var(--ok)} .bad{color:var(--bad)}
+  .hint{font-size:.8rem;color:var(--muted);margin:6px 0 0}
+  .hist{font-size:.8rem}
+  .hist li{margin:6px 0;display:flex;gap:8px;align-items:flex-start}
+  .hist code{font-family:ui-monospace,monospace;font-size:.7rem;word-break:break-all;direction:ltr;display:block;color:var(--muted)}
+  .warn{background:#fff4e5;border-color:#f0cfa3}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>إصدار أكواد الترخيص</h1>
+  <p class="sub">الصفحة دي بتشتغل على جهازك بس. المفتاح الخاص مايطلعش منها لأي مكان — مفيش أي نداء سيرفر.</p>
+
+  <div class="card" id="keyCard">
+    <b>١) المفتاح الخاص</b>
+    <p class="hint">مرة واحدة بس. حطّ ملف <code>tantawe-license-key.json</code> أو الصق محتواه. بيتحفظ في المتصفح ده لوحده.</p>
+    <label>ملف المفتاح</label>
+    <input type="file" id="keyFile" accept=".json,application/json">
+    <label>أو الصق المحتوى</label>
+    <textarea id="keyText" placeholder='{"kty":"EC","crv":"P-256","x":"...","y":"...","d":"..."}'></textarea>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+      <button id="saveKey">احفظ المفتاح</button>
+      <button class="ghost" id="clearKey">امسح المفتاح من الجهاز</button>
+    </div>
+    <p class="hint" id="keyState"></p>
+  </div>
+
+  <div class="card">
+    <b>٢) بيانات العميل</b>
+    <div class="row">
+      <div>
+        <label>البرنامج</label>
+        <select id="product">
+          <option value="CENTER">مدار — السنتر (CENTER)</option>
+          <option value="BROILER">عنبر — الدواجن (BROILER)</option>
+          <option value="ERP">TANTAWE ERP (ERP)</option>
+        </select>
+      </div>
+      <div>
+        <label>نوع الترخيص</label>
+        <select id="type">
+          <option value="m">شهري (٣٠ يوم)</option>
+          <option value="y">سنوي (٣٦٥ يوم)</option>
+          <option value="l">دائم</option>
+        </select>
+      </div>
+    </div>
+    <label>اسم العميل</label>
+    <input id="customer" placeholder="سنتر النور — شبين الكوم">
+    <label>كود الجهاز (٨ حروف من شاشة الترخيص) — أو سيب فاضي/اكتب * لأي جهاز</label>
+    <input id="device" dir="ltr" placeholder="ABCD-1234 أو *" style="text-align:left">
+    <label>عدد الأيام (للشهري/السنوي)</label>
+    <input id="days" type="number" min="1" max="3650" value="30">
+    <div style="margin-top:14px">
+      <button id="issue">اطلع الكود</button>
+    </div>
+    <div class="out" id="out">
+      <div class="code" id="codeOut"></div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="ghost" id="copy">انسخ الكود</button>
+        <span id="copyMsg" class="ok"></span>
+      </div>
+      <p class="hint" id="meta"></p>
+    </div>
+    <p class="hint bad" id="err"></p>
+  </div>
+
+  <div class="card warn">
+    <b>٣) آخر الأكواد اللي طلعت من الجهاز ده</b>
+    <ul class="hist" id="hist"></ul>
+    <p class="hint">الكود بيتبعت للعميل زي ما هو. لو ضاع، انسخه من هنا تاني — مش محتاج تطلعه من الأول.</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var KEYNAME = 'tantawe-issuer-key';
+  var HIST = 'tantawe-issuer-history';
+  var $ = function (id) { return document.getElementById(id); };
+  var key = null;
+
+  function b64u(bytes) {
+    var b = new Uint8Array(bytes), s = '';
+    for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+
+  function setKeyState(txt, cls) {
+    var el = $('keyState');
+    el.textContent = txt;
+    el.className = 'hint ' + (cls || '');
+  }
+
+  async function loadKey(jwk) {
+    if (!jwk || jwk.kty !== 'EC' || !jwk.d) throw new Error('المفتاح مش ECDSA');
+    key = await crypto.subtle.importKey('jwk', jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+    return key;
+  }
+
+  async function boot() {
+    if (!crypto.subtle) {
+      setKeyState('المتصفح ده مش بيدعم التوقيع هنا. لازم الصفحة تتفتح على https أو localhost — مش file://', 'bad');
+      $('saveKey').disabled = true; $('issue').disabled = true;
+      return;
+    }
+    var saved = localStorage.getItem(KEYNAME);
+    if (saved) {
+      try { await loadKey(JSON.parse(saved)); setKeyState('المفتاح متسجل على الجهاز ده وجاهز.', 'ok'); }
+      catch (e) { setKeyState('المفتاح المحفوظ مش مقروء — حطّه تاني.', 'bad'); }
+    } else {
+      setKeyState('لسه مفيش مفتاح محفوظ على الجهاز ده.', '');
+    }
+    renderHist();
+  }
+
+  $('keyFile').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () { $('keyText').value = String(r.result); $('saveKey').click(); };
+    r.readAsText(f);
+  });
+
+  $('saveKey').addEventListener('click', async function () {
+    var raw = ($('keyText').value || '').trim();
+    if (!raw) { setKeyState('الصق المفتاح أو اختار الملف الأول.', 'bad'); return; }
+    try {
+      var jwk = JSON.parse(raw);
+      await loadKey(jwk);
+      localStorage.setItem(KEYNAME, JSON.stringify(jwk));
+      $('keyText').value = '';
+      setKeyState('المفتاح اتحفظ على الجهاز ده. جاهز تطلع أكواد.', 'ok');
+    } catch (e) {
+      setKeyState('المفتاح مش مقروء: ' + e.message, 'bad');
+    }
+  });
+
+  $('clearKey').addEventListener('click', function () {
+    localStorage.removeItem(KEYNAME);
+    key = null;
+    setKeyState('المفتاح اتمسح من الجهاز ده.', '');
+  });
+
+  $('type').addEventListener('change', function () {
+    var t = $('type').value;
+    $('days').value = t === 'm' ? 30 : (t === 'y' ? 365 : 0);
+    $('days').disabled = (t === 'l');
+  });
+
+  function renderHist() {
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem(HIST) || '[]'); } catch (e) { list = []; }
+    $('hist').innerHTML = list.length ? list.map(function (h) {
+      return '<li><span style="min-width:130px"><b>' + h.product + '</b><br><small>' + h.customer + '</small><br><small>' + h.expiry + '</small></span>' +
+        '<code>' + h.code + '</code></li>';
+    }).join('') : '<li>لسه مفيش أكواد.</li>';
+  }
+
+  $('issue').addEventListener('click', async function () {
+    var err = $('err'); err.textContent = '';
+    if (!key) { err.textContent = 'حط المفتاح الخاص الأول.'; return; }
+    var product = $('product').value;
+    var customer = ($('customer').value || '').trim();
+    var type = $('type').value;
+    var devRaw = ($('device').value || '').trim().toUpperCase().replace(/[^A-Z0-9*]/g, '');
+    var device = devRaw || '*';
+    var days = parseInt($('days').value, 10) || 0;
+    if (!customer) { err.textContent = 'اكتب اسم العميل.'; return; }
+    if (type !== 'l' && days < 1) { err.textContent = 'عدد الأيام لازم يكون ١ على الأقل.'; return; }
+    if (device !== '*' && device.length !== 8) { err.textContent = 'كود الجهاز ٨ حروف (زي ABCD-1234 بدون الشرطة).'; return; }
+
+    var today = new Date();
+    var expiry = type === 'l' ? '' : iso(new Date(today.getTime() + days * 86400000));
+    var serial = Math.random().toString(36).slice(2, 8).toUpperCase();
+    var payload = ['1', product, customer, type, expiry, device, iso(today), serial].join('|');
+    var data = new TextEncoder().encode(payload);
+    try {
+      var sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, data);
+      var code = 'TW1.' + b64u(data) + '.' + b64u(sig);
+      $('codeOut').textContent = code;
+      $('out').style.display = 'block';
+      $('meta').textContent = product + ' · ' + customer + ' · ' +
+        ({ m: 'شهري', y: 'سنوي', l: 'دائم' })[type] +
+        (expiry ? ' لحد ' + expiry : ' — مفيش انتهاء') +
+        ' · ' + (device === '*' ? 'أي جهاز' : 'جهاز ' + device);
+      var list = [];
+      try { list = JSON.parse(localStorage.getItem(HIST) || '[]'); } catch (e) { list = []; }
+      list.unshift({ product: product, customer: customer, expiry: expiry || 'دائم', code: code, at: iso(today) });
+      localStorage.setItem(HIST, JSON.stringify(list.slice(0, 30)));
+      renderHist();
+    } catch (e) {
+      err.textContent = 'التوقيع فشل: ' + e.message;
+    }
+  });
+
+  $('copy').addEventListener('click', function () {
+    var t = $('codeOut').textContent || '';
+    var done = function () { $('copyMsg').textContent = 'اتنسخ'; setTimeout(function () { $('copyMsg').textContent = ''; }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { window.prompt('انسخ الكود:', t); });
+    else window.prompt('انسخ الكود:', t);
+  });
+
+  boot();
+})();
+</script>
+</body>
+</html>
