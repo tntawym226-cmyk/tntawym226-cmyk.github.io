@@ -487,6 +487,11 @@ html[dir="ltr"] .art:hover .art-read i { transform: scaleX(-1) translateX(-3px);
 .art-tool-go { display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; font-size: var(--fs-xs); font-weight: 800; color: var(--accent-ink); }
 .art-tool-card:hover .art-tool-go { text-decoration: underline; text-underline-offset: 3px; }
 html[dir="ltr"] .art-tool-go .arrow { transform: scaleX(-1); }
+.art-more { margin: var(--s-2) 0 0; }
+.art-more a { display: inline-flex; align-items: center; gap: 7px; font-weight: 800;
+  color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; }
+.art-more a:hover { color: var(--accent); }
+html[dir="ltr"] .art-more .arrow { transform: scaleX(-1); }
 
 /* ============================================================
    tools

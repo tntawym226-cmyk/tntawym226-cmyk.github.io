@@ -298,7 +298,7 @@ def nav_for(page, counts=None, titles=None):
 
     cats = "".join('<a href="/tools.html#%s">%s</a>' % (cid, _bi(ar, en))
                    for cid, ar, en in CATS)
-    labels = [("news", "أخبار", "News"), ("sport", "رياضة", "Sport"), ("world", "عالمي", "World")]
+    labels = [("news", "أخبار", "News"), ("sport", "رياضة", "Sport"), ("world", "عالمي", "World"), ("tools", "أدوات", "Tools")]
     art_links = "".join('<a href="/articles.html?cat=%s">%s <span class="cnt">%d</span></a>'
                         % (c, _bi(ar, en), counts.get(c, 0)) for c, ar, en in labels)
     total_articles = sum(counts.values()) if counts else 0
@@ -1581,6 +1581,7 @@ def site_counts(articles):
         "software": len([p for p in PRODUCTS if p["kind"] == "software"]),
         "articles": sum(art.values()),
         "news": art.get("news", 0), "sport": art.get("sport", 0), "world": art.get("world", 0),
+        "tools": art.get("tools", 0),
     }
 
 

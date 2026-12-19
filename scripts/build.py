@@ -49,6 +49,7 @@ CATS = {
     "news": {"ar": "أخبار", "en": "News"},
     "sport": {"ar": "رياضة", "en": "Sport"},
     "world": {"ar": "عالمي", "en": "World"},
+    "tools": {"ar": "أدوات", "en": "Tools"},
 }
 # --------------------------------------------------------------------------- #
 # the one program a story points at
@@ -130,6 +131,23 @@ def _programs():
 
 
 PROGRAMS = _programs()
+
+# The page a how-to story is about, linked in the last line of the text itself.
+# Only for stories that walk through one of our own tools, hand-kept by id.
+ARTICLE_TOOL_LINK = {
+    "paint-quantity": ("/room/", "صمّم أوضتك واحسب الدهان في المتصفح",
+                       "Design your room and work out the paint"),
+    "tile-quantity": ("/room/", "صمّم أوضتك واحسب السيراميك في المتصفح",
+                      "Design your room and work out the tiles"),
+    "learning-centre-software": ("/center/", "مدار — إدارة سنتر تعليمي",
+                                 "Madar: running a tutoring centre"),
+    "broiler-cycle-cost": ("/broiler/", "عنبر — إدارة دورة التسمين",
+                           "Anbar: running a broiler cycle"),
+    "passport-photo-size": ("/tools/photo/", "قص صورة الباسبور على المقاس",
+                            "Crop a passport photo to size"),
+    "free-pos-system": ("/software-cashier", "الكاشير — نقطة بيع",
+                        "The cashier: point of sale"),
+}
 
 
 def program_block(article_id):
@@ -474,12 +492,12 @@ def rfc822(iso_date):
 
 
 NAV_COUNT = re.compile(
-    r'(<a href="/articles\.html\?cat=(news|sport|world)"[^>]*>'
+    r'(<a href="/articles\.html\?cat=(news|sport|world|tools)"[^>]*>'
     r'<span data-l="ar">)([^<]*)(</span><span data-l="en">)([^<]*)(</span></a>)')
 
 
 CARD_COUNT = re.compile(
-    r'(<a class="card[^"]*" href="/articles\.html\?cat=(news|sport|world)">'
+    r'(<a class="card[^"]*" href="/articles\.html\?cat=(news|sport|world|tools)">'
     r'.*?<p class="card-meta"><span data-l="ar">)([^<]*)(</span><span data-l="en">)([^<]*)(</span>)',
     re.S)
 
@@ -524,7 +542,7 @@ def sync_nav_counts(articles):
         if new != src:
             write(name, new)
             changed += 1
-    print("nav counts:", ", ".join("%s %d" % (c, counts.get(c, 0)) for c in ("news", "sport", "world")),
+    print("nav counts:", ", ".join("%s %d" % (c, counts.get(c, 0)) for c in ("news", "sport", "world", "tools")),
           "| pages updated:", changed)
 
 def build_feed(articles):
@@ -699,6 +717,14 @@ def article_page(template, a, cards, articles):
                             + "\n<!-- seo:end -->"), src, count=1, flags=re.S)
     body_ar = "".join("<p>" + e(p) + "</p>" for p in body_ar_list)
     body_en = "".join("<p>" + e(p) + "</p>" for p in body_en_list)
+    tl = ARTICLE_TOOL_LINK.get(a["id"])
+    if tl:
+        more = ('<p class="art-more"><a href="' + tl[0] + '">'
+                '<span data-l="ar">' + e(tl[1]) + '</span>'
+                '<span data-l="en">' + e(tl[2]) + '</span>'
+                '<span class="arrow" aria-hidden="true">←</span></a></p>')
+        body_ar += more
+        body_en += more
     main = (
         '<main id="main">\n'
         '  <div class="article-head">\n    <div class="wrap">\n'
@@ -980,7 +1006,8 @@ def main():
         cats[a.get("category")] = cats.get(a.get("category"), 0) + 1
     patch_counts("index.html", {"games": len(games), "tools": tools_count(), "articles": len(articles)})
     patch_counts("articles.html", {"articles": len(articles), "news": cats.get("news", 0),
-                                   "sport": cats.get("sport", 0), "world": cats.get("world", 0)})
+                                   "sport": cats.get("sport", 0), "world": cats.get("world", 0),
+                                   "tools": cats.get("tools", 0)})
 
     patch_head("404.html", "مش لاقي الصفحة — TANTAWE",
                "الصفحة المطلوبة مش موجودة على موقع TANTAWE. دي روابط لأحسن حتت تبدأ منها.",
