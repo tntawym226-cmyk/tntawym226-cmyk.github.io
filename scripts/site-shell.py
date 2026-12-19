@@ -774,7 +774,6 @@ TOOL_ICON = {
 }
 
 PRODUCT_ICON = {
-    "software-erp": '<rect x="3.6" y="4" width="7" height="7" rx="1.7"/><rect x="13.4" y="4" width="7" height="7" rx="1.7"/><rect x="3.6" y="14" width="7" height="6.4" rx="1.7"/><rect x="13.4" y="14" width="7" height="6.4" rx="1.7"/>',
     "software-cashier": '<path d="M4 9.6h16v4.6H4z"/><path d="M6.4 9.6V6h11.2v3.6M8.2 14.2v6.3M15.8 14.2v6.3M4 20.5h16"/><path d="M9.8 12h4.4"/>',
     "software-center": '<rect x="3.4" y="5" width="17.2" height="11" rx="2.5"/><path d="M9 20h6M12 16v4"/><path d="M7.4 9.2h5M7.4 12.2h3"/>',
 }
