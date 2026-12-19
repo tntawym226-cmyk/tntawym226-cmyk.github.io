@@ -31,35 +31,6 @@
       }
     },
     {
-      "id": "tantawe-erp",
-      "url": "https://tntawym226-cmyk.github.io/tantawe-erp/?demo=1&v=20261207",
-      "kind": {
-        "ar": "نظام إدارة أعمال",
-        "en": "Business system"
-      },
-      "title": {
-        "ar": "TANTAWE ERP",
-        "en": "TANTAWE ERP"
-      },
-      "summary": {
-        "ar": "نظام إدارة أعمال كامل بالعربي: حسابات، مبيعات، مشتريات، مخازن، وموارد بشرية. كل عملية تتسجل مرة واحدة وتظهر في كل مكان.",
-        "en": "A full business system in Arabic: accounting, sales, purchases, inventory and HR. Every entry is recorded once and shows up everywhere."
-      },
-      "tags": {
-        "ar": [
-          "حسابات",
-          "مخازن",
-          "موارد بشرية"
-        ],
-        "en": [
-          "Accounting",
-          "Inventory",
-          "HR"
-        ]
-      },
-      "image": "images/erp-demo.jpg"
-    },
-    {
       "id": "comedy-toons",
       "url": "https://www.youtube.com/@ComedyToonsEG",
       "kind": {

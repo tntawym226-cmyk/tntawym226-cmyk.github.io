@@ -172,7 +172,6 @@ def _bi(ar, en):
 
 
 
-ERP_URL = "https://tntawym226-cmyk.github.io/tantawe-erp/?demo=1&v=20261211"
 SHEBIN_URL = "https://tntawym226-cmyk.github.io/shebin-game/"
 
 IC = {
@@ -379,7 +378,6 @@ def footer_html(articles=None):
              ("/tools.html", "الأدوات", "Tools"), ("/articles.html", "المقالات", "Articles"),
              ("/felfel.html", "فلفل", "Felfel"),
              ("/software.html", "البرامج", "Software"),
-             (ERP_URL, "TANTAWE ERP", "TANTAWE ERP"),
              ("/room/", "صمّم أوضتك", "Design your room"),
              ("/invoice/", "الفاتورة", "Invoice"), ("/cv/", "السيرة الذاتية", "CV")]
     return ('<footer class="foot"><div class="wrap foot-inner">'
@@ -1254,7 +1252,6 @@ def build_sitemap(articles):
             urls.append((path, path.strip("/") + "/index.html", "0.7"))
     # served from this domain but not from this repo: real URLs, unknown dates,
     # so they go in without a lastmod rather than with an invented one
-    urls.append(("/tantawe-erp/", None, "0.7"))
     urls.append(("/room/", "room/index.html", "0.8"))
     # the four apps are open to visitors now: no noindex on their pages
     for app in ("/pos/", "/center/", "/clinic/", "/broiler/"):
@@ -1343,24 +1340,6 @@ PRODUCTS = [
                     ("التحكم", "Controls", "لمس · كيبورد", "Touch, keyboard")],
         "app": "https://tntawym226-cmyk.github.io/shebin-game/", "app_ar": "العب دلوقتي", "app_en": "Play now",
         "ext": True,
-    },
-    {
-        "slug": "software-erp", "kind": "software", "cover": "images/erp-demo.jpg",
-        "title_ar": "TANTAWE ERP", "title_en": "TANTAWE ERP",
-        "kick_ar": "نظام إدارة أعمال", "kick_en": "Business system",
-        "tag_ar": "حسابات، مبيعات، مشتريات، مخازن وموارد بشرية في نظام واحد مترابط. كل عملية تتسجل مرة واحدة وتظهر في كل مكان.",
-        "tag_en": "Accounting, sales, purchases, inventory and HR in one connected system. Every entry is recorded once and shows up everywhere.",
-        "shots": [],
-        "features": [("الفاتورة بتخصم من المخزن", "An invoice draws down stock"),
-                     ("القيد بيمشي على دفتر الأستاذ", "Every entry posts to the ledger"),
-                     ("التقرير بيتقرأ من نفس الدفتر", "Reports read from that same ledger"),
-                     ("نسخة تجريبية تفتح على طول", "A demo that opens straight away")],
-        "details": [("المنصة", "Platform", "ويب · أي متصفح", "Web, any browser"),
-                    ("اللغة", "Language", "عربي", "Arabic"),
-                    ("النسخة", "Build", "تجريبية", "Demo"),
-                    ("التثبيت", "Install", "من غير تثبيت", "Nothing to install")],
-        "app": "https://tntawym226-cmyk.github.io/tantawe-erp/?demo=1&v=20261211",
-        "app_ar": "افتح النسخة التجريبية", "app_en": "Open the demo", "ext": True,
     },
     {
         "slug": "software-cashier", "kind": "software", "cover": "images/shot-pos.jpg",
