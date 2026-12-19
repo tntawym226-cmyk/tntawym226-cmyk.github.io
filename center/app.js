@@ -44,6 +44,11 @@
   }
 
   function save() {
+    /* الترخيص: بعد التجربة البرنامج بيفتح وبيتصدّر، بس الحفظ الجديد بيقف */
+    if (window.MADAR_LIC && !window.MADAR_LIC.canWrite()) {
+      if (window.MADAR_LIC.sheet) window.MADAR_LIC.sheet();
+      return false;
+    }
     try {
       localStorage.setItem(KEY, JSON.stringify(App.S));
       return true;
@@ -230,15 +235,10 @@
      the gate and the first run
      ============================================================ */
   function showGate() {
-    var gate = document.getElementById('gate');
-    document.getElementById('boot').hidden = true;
-    gate.hidden = false;
-    document.getElementById('gateTitle').textContent = App.S.settings.centerName || 'مدار';
-    document.getElementById('gateSub').textContent = 'أدخل كود الدخول';
-    document.getElementById('gateFoot').textContent = 'البيانات على الجهاز ده بس. الكود بيمنع أي حد يفتح البرنامج من غير إذنك.';
-    document.getElementById('gateBtn').textContent = 'دخول';
-    document.getElementById('gateForm').dataset.mode = 'gate';
-    document.getElementById('gateForm').innerHTML = gateInner();
+    var boot = document.getElementById('boot');
+    if (boot) boot.hidden = true;
+    var form = gateCard(gateInner());
+    form.dataset.mode = 'gate';
     var inp = document.getElementById('gateCode');
     if (inp) setTimeout(function () { inp.focus(); }, 80);
   }
@@ -257,10 +257,13 @@
 
   var pending = { words: null, ask: [] };
 
+  /* كل شاشة في البوابة بتتبني من الأول جوه #gate، فمفيش أي عنصر قديم
+     بيفضل متشاور عليه بعد ما المحتوى يتغيّر (ده اللي كان بيكسر زرار «قفل»). */
   function gateCard(inner) {
-    var form = document.getElementById('gateForm');
-    form.innerHTML = inner;
-    return form;
+    var gate = document.getElementById('gate');
+    gate.hidden = false;
+    gate.innerHTML = '<form class="gate-card" id="gateForm" data-form="gate" autocomplete="off">' + inner + '</form>';
+    return document.getElementById('gateForm');
   }
 
   function showSetup() {
@@ -292,8 +295,7 @@
   }
 
   function showPhraseStep() {
-    var gate = document.getElementById('gate');
-    gate.hidden = false;
+    if (!pending || !pending.words) { showGate(); return; }
     var words = pending.words;
     var form = gateCard(
       '<div class="gate-mark"><svg><use href="#i-lock"/></svg></div>' +
@@ -311,6 +313,7 @@
   }
 
   function showPhraseCheck() {
+    if (!pending || !pending.words) { showGate(); return; }
     var words = pending.words;
     var form = gateCard(
       '<div class="gate-mark"><svg><use href="#i-check2"/></svg></div>' +
@@ -377,6 +380,7 @@
     var err = document.getElementById('gateErr');
     var mode = form.dataset.mode || 'gate';
     if (err) err.textContent = '';
+    if ((mode === 'phrase' || mode === 'phrase-check') && (!pending || !pending.words)) { showGate(); return; }
 
     if (mode === 'setup') {
       var name = (document.getElementById('suName').value || '').trim();
@@ -643,7 +647,9 @@
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('/center/sw.js', { scope: '/center/' }).catch(function () { });
+      /* بعنوان متغير: نفس الـsw بيفضل يتسجل تاني بنفس النطاق كل بناء،
+         والنسخة بتتحكم من madar-v* جوه الملف نفسه */
+      navigator.serviceWorker.register('/center/sw.js?v=madar-v11', { scope: '/center/' }).catch(function () { });
     });
   }
 })();
