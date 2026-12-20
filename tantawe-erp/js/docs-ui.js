@@ -229,6 +229,14 @@ function dueSync(){
   const el=document.getElementById('d_due'); if(!el)return;
   DOC.due=dueFrom(DOC.date,DOC.terms); el.value=DOC.due;
 }
+/* اختيار المخزن في المستند بيحرّك سطوره معاه — قبل كده السطر كان بيفضل
+   على مخزن الصنف، فالخصم كان بيروح لمخزن غير اللي المستخدم اختاره */
+function docWhSet(v){
+  if(!DOC)return;
+  DOC.warehouse=v;
+  (DOC.lines||[]).forEach(l=>{l.wh=v});
+  docPaint();
+}
 function docNew(type,fromDoc){
   if(!guardWrite('create'))return;
   const cfg=DOCS[type];
@@ -348,7 +356,7 @@ function docPaint(){
       <div class="field"><label>${T('التاريخ','Date')}</label><input id="d_date" class="inp date-mask" type="text" value="${esc2(d.date)}" onchange="DOC.date=this.value;dueSync();docTotalsRefresh()"></div>
       ${cfg.due?`<div class="field"><label>${T('تاريخ الاستحقاق','Due date')}</label><input id="d_due" class="inp date-mask" type="text" value="${esc2(d.due)}" onchange="DOC.due=this.value"></div>`:''}
       ${cfg.stock?`<div class="field"><label>${T('المخزن','Warehouse')}</label>
-        <select class="select" onchange="DOC.warehouse=this.value">${(db.warehouses||[]).map(w=>`<option ${w.name===d.warehouse?'selected':''}>${esc2(w.name)}</option>`).join('')}</select></div>`:''}
+        <select class="select" onchange="docWhSet(this.value)">${(db.warehouses||[]).map(w=>`<option ${w.name===d.warehouse?'selected':''}>${esc2(w.name)}</option>`).join('')}</select></div>`:''}
       ${(function(){
         const opts=(typeof docPullOptions==='function')?docPullOptions(d.type):[];
         if(!opts.length)return '';

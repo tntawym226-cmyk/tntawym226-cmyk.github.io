@@ -154,7 +154,8 @@ function postStock(d,sign){
     if(it&&buying&&typeof itemCostIn==='function')itemCostIn(it.name,Math.abs(qty),lineUnitPrice(l));
     if(it)it.qty=(+it.qty||0)+qty;
     const mv={id:'MV-'+(db.invMoves.length+1),dt:d.date,type:sign<0?'إذن صرف':'إذن إضافة',item:l.item,
-      wh:l.wh||d.warehouse||((db.warehouses[0]||{}).name||''),qty:Math.abs(qty),ref:d.no,doc:d.id,
+      /* مخزن المستند هو اللي بيتخصم/بيتضاف منه؛ مخزن السطر مجرد افتراضي */
+      wh:d.warehouse||l.wh||((db.warehouses[0]||{}).name||''),qty:Math.abs(qty),ref:d.no,doc:d.id,
       unitCost:it?((typeof itemCost==='function')?itemCost(it.name):(+it.cost||+it.price||0)):0};
     db.invMoves.push(mv); moves.push(mv);
   });
@@ -259,7 +260,7 @@ function confirmDoc(id){
      ممنوع بيع أو صرف يخلّي رصيد مخزن سالب إلا لو الإعداد سامح بالسالب */
   if(cfg.stock<0&&!S().allowNeg){
     const needWh={};
-    (d.lines||[]).forEach(l=>{if(l.item){const w=l.wh||d.warehouse||'';
+    (d.lines||[]).forEach(l=>{if(l.item){const w=d.warehouse||l.wh||'';
       if(w)needWh[l.item+'|'+w]=(needWh[l.item+'|'+w]||0)+(+l.qty||0)}});
     for(const k in needWh){
       const i=k.indexOf('|'), nm=k.slice(0,i), w=k.slice(i+1);

@@ -540,7 +540,7 @@ const MODS=[
  X('wh','المخازن','🏚️','warehouses',[t('name','اسم المخزن'),t('loc','الموقع'),t('keeper','أمين المخزن'),r('br','الفرع','branches.name')]),
  {id:'kart',title:'كارت الصنف',icon:'box2',custom:(B)=>{ if(typeof kartView==='function')kartView(B) }},
  {id:'igbal',title:'أرصدة المجموعات',icon:'box2',custom:(B)=>{ if(typeof igView==='function')igView(B) }},
- {id:'bal',title:'أرصدة المخزون',icon:'📊',filters:['item','wh'],rep:()=>{const out=[];(db.items||[]).forEach(i=>{const cost=typeof itemCost==='function'?itemCost(i.name):(+i.cost||0);const parts=(typeof whStock==='function'?whStock(i.name):[]);const rows=parts.length?parts:[{wh:i.wh||'-',qty:+i.qty||0}];rows.forEach(p=>out.push([i.code,i.name,p.wh,p.qty,money(cost),money((+p.qty||0)*cost),(+p.qty||0)<0?'⛔ رصيد سالب':(((+i.min||+S().lowStock||0)>0&&(+i.qty||0)<=(+i.min||+S().lowStock||0))?'⚠ تحت حد الطلب':'متوفر')]))});return {cols:['الكود','الصنف','المخزن','الرصيد','سعر التكلفة','القيمة','الحالة'],rows:out}}},
+ {id:'bal',title:'أرصدة المخزون',icon:'📊',filters:['item','wh'],rep:()=>{const out=[];(db.items||[]).forEach(i=>{const cost=typeof itemCost==='function'?itemCost(i.name):(+i.cost||0);const parts=(typeof whStock==='function'?whStock(i.name):[]);const rows=parts.length?parts:[{wh:i.wh||'-',qty:+i.qty||0}];rows.forEach(p=>out.push([i.code,i.name,p.wh,p.qty,money(cost),money((+p.qty||0)*cost),(+p.qty||0)<0?'⛔ رصيد سالب':(((+i.min||0)>0&&(+p.qty||0)<=(+i.min||0))?'⚠ تحت حد الطلب':'متوفر')]))});return {cols:['الكود','الصنف','المخزن','الرصيد','سعر التكلفة','القيمة','الحالة'],rows:out}}},
  {id:'val',title:'تقييم المخزون',icon:'scale',filters:['item','wh'],rep:()=>{
    const cost=i=>(typeof itemCost==='function'?itemCost(i.name):(+i.cost||0));
    const rows=(db.items||[]).map(i=>{
@@ -589,7 +589,7 @@ const MODS=[
  {id:'r4',title:'تقييم المخزون',icon:'📦',rep:()=>findTab('bal').rep()},
  {id:'r5',title:'المبيعات والمشتريات',icon:'📊',rep:()=>{const p=lfPnl('','');return{cols:['البند','المبلغ'],rows:[['إجمالي المبيعات',money(p.totalRevenue)],['إجمالي المشتريات',money(lfPurchasesPosted('',''))],['تكلفة المبيعات',money(p.totalCost)],['إجمالي الربح',money(p.gross)]]}}},
  {id:'r6',title:'الأرباح وتكلفة الرواتب والمصاريف',icon:'💹',rep:()=>findTab('is').rep()},
- {id:'r7',title:'الأصناف تحت حد الطلب',icon:'⚠️',filters:['item','wh'],rep:()=>({cols:['الصنف','الرصيد','حد الطلب'],rows:db.items.filter(i=>(+i.min||+S().lowStock||0)>0&&(+i.qty||0)<=(+i.min||+S().lowStock||0)).map(i=>[i.name,i.qty,i.min||S().lowStock])})},
+ {id:'r7',title:'الأصناف تحت حد الطلب',icon:'⚠️',filters:['item','wh'],rep:()=>({cols:['الصنف','الرصيد','حد الطلب'],rows:db.items.filter(i=>(+i.min||0)>0&&(+i.qty||0)<=(+i.min||0)).map(i=>[i.name,i.qty,+i.min||0])})},
 ]},
 {id:'sys',name:'الإعدادات',icon:'⚙️',color:'#0f172a',sub:'تحكم في كل جزء من النظام',tabs:[]}];
 
