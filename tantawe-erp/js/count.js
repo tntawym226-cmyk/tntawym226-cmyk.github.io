@@ -42,6 +42,13 @@ function scTotals(){
 function scSet(i,v){
   const it=(db.items||[])[i]; if(!it)return;
   const s=scSheet();
+  /* الكمية المعدودة هي اللي في الرف: مالهاش قيمة سالبة. السالب كان بيتحسب
+     «عجز» كبير ويترحّل، فالمخزن يبقى سالب بمستند جرد */
+  if(v!==''&&(isNaN(+v)||+v<0)){
+    toast(T('الكمية المعدودة مينفعش تكون أقل من صفر','A counted quantity cannot be below zero'),'bad');
+    render();
+    return;
+  }
   if(v==='')delete s.counted[it.name]; else s.counted[it.name]=v;
   render();
 }
@@ -109,6 +116,14 @@ function scFillAll(){
 /* post the whole sheet: stock, movement trail, one variance entry */
 function scPost(){
   const s=scSheet();
+  /* الحارس على مستوى الترحيل كمان، مش الشاشة بس: أي كمية سالبة أو مش رقم
+     توقف الترحيل كله باسم الصنف */
+  const badRow=scRows().find(r=>r.has&&(!isFinite(+r.counted)||+r.counted<0));
+  if(badRow){
+    toast(T('مرفوض: كمية العدّ للصنف '+badRow.it.name+' = '+badRow.counted+' — لازم صفر أو أكتر. صحّحها قبل الترحيل.',
+            'Rejected: counted quantity for '+badRow.it.name+' is '+badRow.counted+' - it must be zero or more.'),'bad');
+    return 0;
+  }
   const rows=scRows().filter(r=>r.has&&Math.abs(r.diff)>0.0001);
   if(!rows.length){toast(T('مفيش فروق في الجرد ده','This count shows no differences'),'warn');return 0}
   if(typeof canDo==='function'&&!canDo('inv','edit')&&!canDo('acc','edit')){

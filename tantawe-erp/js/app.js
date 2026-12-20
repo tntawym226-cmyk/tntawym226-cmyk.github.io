@@ -1049,7 +1049,12 @@ const H={
  payments:r=>settleDoc('purchase',r),
  transfers:r=>{chan(r.from,-r.amt);chan(r.to,r.amt);jr('تحويل مالي',r.to,r.from,r.amt,r.id||r.no,r.dt)},
  invMoves:r=>stock(r.item,r.type=='إذن صرف'?-r.qty:r.qty),
- adjustments:r=>{const i=db.items.find(x=>x.name==r.item);if(i)i.qty=r.qty},
+ adjustments:r=>{const i=db.items.find(x=>x.name==r.item);if(i){const q=+r.qty||0;
+   if(q<0){toast(T('تسوية المخزون مينفعش تكون أقل من صفر','A stock adjustment cannot be below zero'),'bad');return}
+   const w=(r.wh||i.wh||''); const d=q-(+i.qty||0);
+   if(d<0&&typeof stockOutRefuse==='function'&&!stockOutRefuse(i.name,w,Math.abs(d)))return;
+   if(d!==0&&typeof stockPostMove==='function')stockPostMove({dt:r.dt||today(),type:'تسوية يدوية',item:i.name,wh:w,qty:Math.abs(d),dir:d>0?1:-1,ref:r.id||'',unitCost:+i.cost||0});
+   i.qty=q}},
  fixedAssets:r=>{
    const life=+r.lifeYears||0;
    if(life>0&&!r.rate)r.rate=+(((100/life)).toFixed(2));

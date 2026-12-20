@@ -318,6 +318,20 @@ function openRecordForm(tbId,index){
             <button class="btn" id="recSave">${T('حفظ','Save')}</button>`,
     after:m=>{
       dfBindForm();   /* حقول التاريخ بالقناع من أول لحظة */
+      /* رصيد الصنف مش بيتغيّر من فورم التعديل (الكود بيرجّعه لقيمته القديمة
+         عند الحفظ). الحقل يبقى ظاهر للقراءة فقط ومكتوب جنبه من فين يتغيّر،
+         بدل ما المستخدم يكتب رقم ويشوف القديم بعد الحفظ */
+      if(tb.coll==='items'&&isEdit){
+        const q=document.getElementById('rf_qty');
+        if(q){
+          q.readOnly=true; q.style.opacity=.75; q.style.cursor='not-allowed';
+          const hint=document.createElement('div');
+          hint.style.cssText='font-size:11.5px;color:var(--muted);margin-top:4px';
+          hint.textContent=T('الرصيد بيتغيّر بالمستندات أو بـ«الجرد وتسوية المخزون» — مش من هنا',
+                             'Stock changes through documents or Stock adjustment - not here');
+          (q.parentElement||q).appendChild(hint);
+        }
+      }
       m.querySelector('#recSave').onclick=()=>saveRecordForm(tbId,isEdit?index:null);
       const it=document.getElementById('rf_item');
       if(it&&tb.calc)it.addEventListener('change',()=>{
