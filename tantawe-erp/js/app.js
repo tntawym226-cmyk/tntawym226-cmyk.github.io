@@ -244,7 +244,7 @@ function ownerName(){
 /* doImport: استرجاع نسخة على دفتره هو، بعد مودال معاينة وتأكيد صريح — زي snapRestore
    بالظبط. النسخة المصدّرة مفيهاش passHash (بالتصميم)، فبدون السطر ده كل استيراد
    على دفتر حقيقي بيترفض والعميل مش قادر يرجّع نسخته. */
-const SYS_WRITERS=['localSignIn','logout','boot','resetAll','snapRestore','doImport','cloudApply','cloudPush',
+const SYS_WRITERS=['localSignIn','logout','accSignOut','boot','resetAll','snapRestore','doImport','cloudApply','cloudPush',
   'enforceSingleSession','migrateDocs','migratePasswords','reconcileSettlements','relinkJournalRefs',
   'ensureDefaultChannel','linkOrphanAccounts','accAfterSave','applyRemoteBook','loadBook'];
 function sysCaller(){
@@ -1348,6 +1348,8 @@ function boot(){
           المحلية كانت بتمنع شاشة الدخول، فالضغطة ماتعملش أي حاجة. */
        showAuth=!showOb&&AUTH.view!='newpass'&&(((cloudReady()&&!sessGet())&&!localOK&&!db.session)||AUTH.open);
  let needAuth=showAuth;
+ /* الدفتر المقفول بيفتح على شاشة الدخول مهما كان على الجهاز */
+ if(db.lock&&!db.session)needAuth=true;
  if(!showOb&&!db.session&&deviceHasAccount)needAuth=true;
  AUTH.needsSignIn=!db.session&&deviceHasAccount;
  const ob=document.querySelector('#onboard'),au=document.querySelector('#auth');
@@ -3620,7 +3622,7 @@ async function localSignIn(){
   }
   rec.failCount=0; rec.lockedUntil=0;
   if(!rec.pwdAt)rec.pwdAt=Date.now();
-  AUTH.err='';AUTH.open=false;db.session=rec.username;
+  AUTH.err='';AUTH.open=false;db.session=rec.username;db.lock=false;
   /* لقطة الهوية والصلاحيات وقت الدخول: تعديل الدفتر بعد كده مش بيفتح صلاحية
      جديدة قبل ما المستخدم يسجّل دخول تاني بكلمة مروره */
   try{authBind(rec)}catch(e){}
@@ -3654,7 +3656,11 @@ async function accSignIn(email,password){
 async function accSignOut(){
   const s=sessGet();
   try{if(s&&s.access_token)await sbFetch('/auth/v1/logout',{method:'POST',token:s.access_token})}catch(e){}
-  sessSet(null);db.session=null;save();boot();
+  /* «خرجت» معناها محدش تاني يفتح دفاتري: بنمسح جلسة الدفتر المحلية كمان،
+     وبنقفل الدفتر — أول reload بيفتح شاشة دخول مش البرنامج. الكتابة دي
+     بتعدي من مسار كتابة النظام (accSignOut في SYS_WRITERS) عشان تتخزن فعلًا:
+     من غير كده الحارس بيرفض الحفظ والدفتر بيرجع مفتوح بعد الـreload. */
+  sessSet(null);db.session=null;db.lock=true;AUTH.open=true;AUTH.view='signin';AUTH.err='';save();boot();
 }
 async function accRecover(email){
   /* من غير redirect_to الإيميل بيرجع على localhost — اللينك لازم يرجع للموقع */
@@ -3814,7 +3820,7 @@ async function accAfterSignIn(isNew){
   /* مفيش جلسة سحابية خالص (نشاط محلي): منطفيش جلسة موجودة — ده كان بيطفي
      صاحب نشاط لسه مسجّل، وأول كتابة بعدها كانت بتترفض */
   if(!s||!s.user){ save(); return }
-  if(owns) db.session=db.session||((db.users&&db.users.length)?null:'admin');
+  if(owns&&!db.lock) db.session=db.session||((db.users&&db.users.length)?null:'admin');
   else if(byMail) db.session=byMail.username;
   else db.session=null;
   if(!db.license)db.license={};
@@ -3987,15 +3993,52 @@ function authRender(){
    («اسم المستخدم أو كلمة المرور غير صحيحة») — العميل يبدأ حساب جديد
    ويلاقي رسالة فشل مش بتاعته. بنفضّيها مع أول خطوة في التسجيل. */
 function obStart(){OB.step=2;OB.err='';OB.bad=[];OB.fmsg={};OB.force=true;try{AUTH.err='';AUTH.msg=''}catch(e){}obRender();boot()}
+/* مين الحساب المحلي اللي على الجهاز ده؟ بالإيميل أو باسم المستخدم، ولو فيه
+   مستخدم واحد بس على الدفتر فده هو (دفتر مستخدم واحد). */
+function localRecFor(id){
+  const s=String(id||'').trim().toLowerCase();
+  const list=(db.users||[]);
+  return list.find(u=>String(u.email||'').trim().toLowerCase()===s)
+      || list.find(u=>String(u.username||'').trim().toLowerCase()===s)
+      || (list.length===1?list[0]:null);
+}
 async function authSignIn(){
   const e=(document.querySelector('#au_email')||{}).value||'',p=(document.querySelector('#au_pass')||{}).value||'';
   AUTH.email=e.trim();
   if(!e.trim()||!p){AUTH.err='اكتب البريد وكلمة المرور';authRender();return}
   if(!cloudReady()){AUTH.err='الخدمة السحابية لسه مش مفعّلة على النسخة دي. الحساب بيشتغل محلياً على الجهاز.';authRender();return}
-  try{await accSignIn(e.trim(),p);AUTH.err='';AUTH.open=false;if(db.license)db.license.localOnly=false;boot()}
+  try{await accSignIn(e.trim(),p);AUTH.err='';AUTH.open=false;db.lock=false;if(db.license)db.license.localOnly=false;boot()}
   catch(err){
     /* say what actually happened: a silent form is what makes people give up */
     const st=+err.status||0, msg=String(err.message||'');
+    const netFail=(st===0||/fetch|network|Failed|offline/i.test(msg));
+    /* أوفلاين: بنتحقق من هاش الباسورد المحفوظ على الجهاز. العميل اللي قاطع
+       عنده النت مايتحبسش بره دفتره، والباسورد الغلط بيترفض برضه. */
+    if(netFail){
+      try{
+        const rec=localRecFor(e.trim());
+        if(rec){
+          if(userLocked(rec)){
+            AUTH.err=T('الحساب مقفول بعد محاولات فاشلة — جرب بعد شوية','Account locked after failed attempts - try again later');
+            authRender(); return;
+          }
+          if(await pwdCheck(rec,p)){
+            rec.failCount=0;rec.lockedUntil=0;if(!rec.pwdAt)rec.pwdAt=Date.now();
+            db.lock=false;db.session=rec.username;
+            try{authBind(rec)}catch(_){}
+            loginLogAdd(rec.username,true,'offline');save();
+            AUTH.err='';AUTH.open=false;boot();
+            if(typeof toast==='function')toast(T('دخلت من غير إنترنت — البيانات اللي على الجهاز.','Signed in offline - the data on this device.'),'ok');
+            return;
+          }
+          const until=noteFail(rec);
+          loginLogAdd(rec.username,false,until?'locked':'bad-password');save();
+          AUTH.err=until?T('تم قفل الحساب بعد محاولات فاشلة — جرب بعد شوية','Account locked after failed attempts - try again later')
+                        :T('البريد أو كلمة المرور غير صحيحة (ومفيش إنترنت للتحقق من السيرفر).','Wrong email or password (and there is no connection to check with the server).');
+          authRender(); return;
+        }
+      }catch(_){}
+    }
     AUTH.err = st===400 ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة. لو ماعندكش حساب، اضغط «تسجيل نشاط جديد».'
              : st===422 ? 'صيغة البريد الإلكتروني غير صحيحة.'
              : st===429 ? 'محاولات كثيرة في وقت قصير. استنى شوية وجرب تاني.'
