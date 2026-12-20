@@ -569,7 +569,7 @@
     var html = '<div class="rec-box">' +
       '<div class="rec-code" dir="ltr">' + esc(pretty) + '</div>' +
       '<button class="btn btn--ghost rec-copy" type="button" data-act="rec:copy" data-code="' + esc(pretty) + '">' + U.icon('down') + 'انسخه</button>' +
-      '<p class="rec-warn">ده آخر مرة هيظهر. اكتبه أو صوّره دلوقتي. أي كود استرجاع قديم بقى مش شغال.</p>' +
+      '<p class="rec-warn">ده آخر مرة هيظهر. اكتبه في ورقة، ومتحفظوش في صورة على التليفون ولا تبعته لحد — ده مفتاح دائم، أي حد يشوفه يقدر يفتح البرنامج. أي كود استرجاع قديم بقى مش شغال.</p>' +
       '</div>';
     U.sheet({ title: 'كود الاسترجاع', html: html, ok: 'حفظته', cancel: 'اقفل' });
   }

@@ -308,15 +308,15 @@
     var form = gateCard(
       '<div class="gate-mark"><svg><use href="#i-lock"/></svg></div>' +
       '<h1>كود الاسترجاع</h1>' +
-      '<p>دول ١٢ كلمة. اكتبهم على ورق دلوقتي، وهيبانوا لك مرة واحدة بس.</p>' +
+      '<p>دول ١٢ كلمة، وهي مفتاح دائم للبرنامج — مش كود بيتصرف. اكتبهم على ورق دلوقتي، وهيبانوا لك مرة واحدة بس.</p>' +
       '<div class="phrase">' + words.map(function (w, i) {
         return '<span><i>' + (i + 1) + '</i>' + esc(w) + '</span>';
       }).join('') + '</div>' +
       '<label class="check" style="justify-content:center;margin:14px 0 6px">' +
-        '<input type="checkbox" id="phWrote"><span>كتبتهم في مكان أمين</span></label>' +
+        '<input type="checkbox" id="phWrote"><span>كتبتهم على ورق في مكان أمين، مش صورة على التليفون</span></label>' +
       '<button class="btn primary block" type="button" data-act="phrase-next" style="height:48px">التالي</button>' +
       '<div class="gate-err" id="gateErr" role="alert"></div>' +
-      '<div class="gate-foot">لو نسيت كود الدخول، الكلمات دي هي الطريقة الوحيدة ترجع لبياناتك. مفيش حد يقدر يجيبهم لك غيرك.</div>');
+      '<div class="gate-foot">لو نسيت كود الدخول، الكلمات دي هي الطريقة الوحيدة ترجع لبياناتك. متحفظهمش في صورة ولا تبعتهم لحد — أي حد يشوفهم يقدر يفتح البرنامج. ولو حسيت إن حد شافهم، اعمل كود استرجاع جديد من الإعدادات: أي كلمات قديمة بتبطل على طول.</div>');
     form.dataset.mode = 'phrase';
   }
 

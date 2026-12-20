@@ -550,7 +550,7 @@ window.ACT = window.ACT || {};
       UI.modal({
         title: 'كود الاسترجاع',
         slim: true,
-        body: '<p class="card-sub" style="margin-bottom:10px">اكتبهم على ورق دلوقتي. هيظهروا مرة واحدة بس.</p>' +
+        body: '<p class="card-sub" style="margin-bottom:10px">اكتبهم على ورق دلوقتي. هيظهروا مرة واحدة بس، ومتحفظهمش في صورة ولا تبعتهم لحد — أي حد يشوفهم يقدر يفتح البرنامج.</p>' +
           '<div class="phrase">' + words.map(function (w, i) {
             return '<span><i>' + (i + 1) + '</i>' + esc(w) + '</span>';
           }).join('') + '</div>',

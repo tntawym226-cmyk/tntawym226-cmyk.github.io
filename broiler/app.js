@@ -82,11 +82,11 @@
       '<div class="gate-card">' +
       '<div class="gate-mark">' + U.icon('lock') + '</div>' +
       '<h1 class="gate-t">كود الاسترجاع</h1>' +
-      '<p class="gate-s">ده بيظهر مرة واحدة بس. وظيفته إنك تعمل كود دخول جديد لو نسيت القديم، وبياناتك تفضل زي ما هي.</p>' +
+      '<p class="gate-s">ده بيظهر مرة واحدة بس، بس مش كود بيتصرف — هو مفتاح دائم لبرنامجك: أي حد يعرفه يقدر يفتح البرنامج ويعمل كود دخول جديد، في أي وقت، لحد ما تعمل غيره.</p>' +
       '<div class="rec-code" dir="ltr">' + esc(pretty) + '</div>' +
       '<button class="btn btn--ghost rec-copy" type="button" data-act="rec:copy" data-code="' + esc(pretty) + '">' + U.icon('down') + 'انسخه</button>' +
-      '<p class="rec-warn">اكتبه في ورقة أو صوّره دلوقتي. لو ضاع هو والكود، البيانات مش هتفتح تاني — ولا أنا ولا أي حد يقدر يفتحها.</p>' +
-      '<label class="chk"><input type="checkbox" id="recAck"> كتبته أو صوّرته وحفظته في مكان أمين</label>' +
+      '<p class="rec-warn">اكتبه في ورقة في مكان أمين، ومتحفظوش في صورة على التليفون ولا تبعته لحد. لو حسيت إن حد شافه، اعمل كود استرجاع جديد من الإعدادات — أي كود قديم بيقف على طول. ولو ضاع هو والكود، البيانات مش هتفتح تاني.</p>' +
+      '<label class="chk"><input type="checkbox" id="recAck"> كتبته في ورقة وحفظته في مكان أمين (مش صورة على التليفون)</label>' +
       '<button class="btn btn--primary btn--lg" id="recGo" type="button" disabled>تمام، ابدأ</button>' +
       '</div></div>';
     var ack = gate.querySelector('#recAck'), goBtn = gate.querySelector('#recGo');
