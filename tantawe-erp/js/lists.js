@@ -1241,11 +1241,17 @@ function genericTableTools(B,tb){
   if(!bodyRows().length)return;
   B.__tools=1;
   const id='gt_'+String(tb&&tb.id||'x');
+  /* البحث بيفضل مكتوب بعد أي إعادة رسم: قبل كده كانت خانة البحث بتتفضّى لوحدها
+     مع أول render، فالمستخدم يكتب ويلاقي الشاشة رجعت لعرض الكل */
+  window.__gtQ=window.__gtQ||{};
+  const qKey=String(tb&&tb.id||'x');
+  const savedQ=window.__gtQ[qKey]||'';
   const bar=document.createElement('div');
   bar.className='card tight';
   bar.style.margin='0 0 10px';
   bar.innerHTML=`<div class="toolbar" style="padding:10px 12px">
-    <div class="search"><span class="sic">⌕</span><input class="inp" id="${id}" placeholder="${T('بحث في الشاشة…','Search this screen…')}"></div>
+    <div class="search"><span class="sic">⌕</span><input class="inp" id="${id}" value="${esc2(savedQ)}" placeholder="${T('بحث في الشاشة…','Search this screen…')}"></div>
+    <button class="btn sec" id="${id}_clr" type="button">${T('مسح البحث','Clear')}</button>
     <button class="btn sec" onclick="gtExport('${id}',this)">⬇ ${T('تصدير Excel','Export Excel')}</button>
     <button class="btn sec" onclick="gtPrint(this)">🖨️ ${T('طباعة','Print')}</button>
     <span class="badge" id="${id}_c">${bodyRows().length}</span>
@@ -1272,17 +1278,34 @@ function genericTableTools(B,tb){
   if(host&&host.parentElement)host.parentElement.insertBefore(bar,host);
   else B.insertBefore(bar,B.firstChild);
   const inp=bar.querySelector('#'+id);
-  inp.oninput=()=>{
+  /* «مفيش نتائج»: صف واحد بيقول إن السبب الفلتر، مش جدول فاضي ساكت */
+  let nores=null;
+  const paint=()=>{
     const q=inp.value.trim().toLowerCase();
+    const rowsAll=bodyRows();
     let n=0;
-    bodyRows().forEach(r=>{
+    rowsAll.forEach(r=>{
       const hit=!q||r.innerText.toLowerCase().includes(q);
       r.style.display=hit?'':'none';
       if(hit)n++;
     });
     const c=document.getElementById(id+'_c'); if(c)c.textContent=n;
+    if(q&&n===0){
+      if(!nores||!nores.isConnected){
+        const cols=Math.max(1,(tbl.tHead&&tbl.tHead.rows[0]?tbl.tHead.rows[0].cells.length:1));
+        nores=document.createElement('tr'); nores.id=id+'_nr';
+        nores.innerHTML='<td colspan="'+cols+'"><div style="padding:10px 4px;line-height:1.9"><b>'+T('مفيش نتائج للبحث ده','No results for this search')+'</b>'
+          +'<div class="cmuted" style="font-size:12px">'+T('الشاشة فيها ','This screen has ')+rowsAll.length+T(' صف قبل البحث.',' rows before the search.')+'</div>'
+          +'<button class="btn sec sm" type="button" style="margin-top:6px" onclick="document.getElementById(\''+id+'_clr\').click()">'+T('امسح البحث','Clear the search')+'</button></div></td>';
+        tbl.tBodies[0].appendChild(nores);
+      }
+    }else if(nores&&nores.isConnected){ nores.remove() }
   };
+  inp.oninput=()=>{ window.__gtQ[qKey]=inp.value; paint() };
+  const clr=bar.querySelector('#'+id+'_clr');
+  if(clr)clr.onclick=()=>{ inp.value=''; window.__gtQ[qKey]=''; paint() };
   B.__gtTable=tbl; B.__gtInput=inp;
+  if(savedQ)paint();
 }
 function gtRows(tblId){
   const inp=document.getElementById(tblId);
