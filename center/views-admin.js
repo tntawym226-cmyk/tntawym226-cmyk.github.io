@@ -346,19 +346,20 @@ window.ACT = window.ACT || {};
       '<div class="card"><div class="card-head"><h3>الأمان</h3></div><div class="card-body">' +
         '<form data-form="code">' +
           '<label class="field"><span>الكود الحالي</span><input class="input code-in" type="password" name="old" inputmode="numeric" placeholder="••••"></label>' +
+          '<label class="field"><span>أو كلمات الاسترجاع (١٢ كلمة)</span><input class="input" type="text" name="rec" autocomplete="off" spellcheck="false" placeholder="لو ناسي الكود الحالي"></label>' +
           '<div class="form-2">' +
             '<label class="field"><span>كود جديد</span><input class="input code-in" type="password" name="new1" inputmode="numeric" placeholder="••••"></label>' +
             '<label class="field"><span>تأكيد الكود</span><input class="input code-in" type="password" name="new2" inputmode="numeric" placeholder="••••"></label>' +
           '</div>' +
-          '<p class="hint" style="margin-bottom:12px">الكود ده بيتطلب كل ما تفتح البرنامج. وهو باب مش تشفير: البيانات على الجهاز ده زي ما هي، وأي حد يعرف يفتح أدوات المتصفح على الجهاز يقدر يقراها.</p>' +
+          '<p class="hint" style="margin-bottom:12px">الكود ده بيتطلب كل ما تفتح البرنامج. وهو باب مش تشفير: البيانات على الجهاز ده زي ما هي، وأي حد يعرف يفتح أدوات المتصفح على الجهاز يقدر يقراها. <b>تغيير الكود مش بيغيّر كلمات الاسترجاع</b> — دول بيفضلوا زي ما هم لحد ما تعمل غيرهم.</p>' +
           '<button class="btn" type="submit">تغيير الكود</button>' +
         '</form>' +
         '<div style="border-top:1px solid var(--line);margin-top:16px;padding-top:14px">' +
           '<div class="row" style="padding:0 0 12px;border:0">' +
-            '<div class="row-main"><b>كود الاسترجاع</b>' +
+            '<div class="row-main"><b>كلمات الاسترجاع</b>' +
             '<span class="row-sub">' + (set.recoveryHash ? 'متسجل ✓ — لو نسيت الكود هتحتاج الكلمات الـ١٢' : 'مش متسجل — مفيش طريقة ترجع لو نسيت الكود') + '</span></div>' +
             '<div class="row-end"><button class="btn sm ' + (set.recoveryHash ? '' : 'primary') + '" type="button" data-act="recovery-new">' +
-              (set.recoveryHash ? 'كود جديد' : 'اعمل كود') + '</button></div></div>' +
+              (set.recoveryHash ? 'كلمات استرجاع جديدة' : 'اعمل كلمات استرجاع') + '</button></div></div>' +
           '<label class="field"><span>القفل التلقائي</span>' +
             '<select class="select" data-act="lockmin">' +
               [[0, 'مقفولش'], [5, 'بعد 5 دقايق'], [15, 'بعد ربع ساعة'], [30, 'بعد نص ساعة'], [60, 'بعد ساعة']].map(function (o) {
@@ -485,14 +486,22 @@ window.ACT = window.ACT || {};
   /* code change */
   window.ACT['form:code'] = function (form) {
     var old = form.elements.old.value.trim();
+    var rec = (form.elements.rec && form.elements.rec.value || '').trim();
     var n1 = form.elements.new1.value.trim();
     var n2 = form.elements.new2.value.trim();
+    if (!old && !rec) { UI.toast('اكتب الكود الحالي أو كلمات الاسترجاع', { kind: 'bad' }); return; }
     if (!/^\d{4,12}$/.test(n1)) { UI.toast('الكود الجديد لازم يكون من 4 لـ 12 رقم', { kind: 'bad' }); return; }
     if (n1 !== n2) { UI.toast('الكود الجديد مش زي التأكيد', { kind: 'bad' }); return; }
-    window.App.verifyCode(old).then(function (okv) {
-      if (!okv) { UI.toast('الكود الحالي غلط', { kind: 'bad' }); return; }
+    /* زي الدواجن بالظبط: الكود القديم أو كلمات الاسترجاع — عشان اللي ناسي
+       الكود يقدر يغيّره من غير ما يمشي على مسار «نسيت الكود» كله */
+    (old ? window.App.verifyCode(old) : Promise.resolve(false)).then(function (okv) {
+      if (okv) return true;
+      if (!rec) return false;
+      return window.App.checkRecovery(rec);
+    }).then(function (ok) {
+      if (!ok) { UI.toast('الكود القديم أو كلمات الاسترجاع غلط', { kind: 'bad' }); return; }
       return window.App.setCode(n1).then(function () {
-        UI.toast('اتغير الكود', { kind: 'ok' });
+        UI.toast('اتغير الكود. كلمات الاسترجاع زي ما هي.', { kind: 'ok', ms: 7000 });
         form.reset();
       });
     });
@@ -524,14 +533,23 @@ window.ACT = window.ACT || {};
           return;
         }
         var counts = (data.students || []).length + ' طالب، ' + (data.payments || []).length + ' دفعة';
+        /* النسخة بترجّع معاها الكود وكلمات الاسترجاع اللي كانت وقت أخذها.
+           العميل اللي بيسترجع غالباً مش حافظ حاجة، فلازم يعرف ده قبل ما يوافق. */
+        var hasRec = !!(data.settings && data.settings.recoveryHash);
+        var warn = hasRec
+          ? ' وكمان الكود وكلمات الاسترجاع هيرجعوا زي ما كانوا في النسخة — لو مش فاكرهم، هتحتاج النسخة تاني.'
+          : ' والكود هيرجع لكود النسخة، والنسخة دي مش فيها كلمات استرجاع — لو مش فاكر كود النسخة، هتحتاج النسخة تاني.';
         UI.confirm({
           title: 'استرجاع نسخة',
-          body: 'الملف فيه ' + counts + '. الاسترجاع هيمسح البيانات الحالية ويحل محلها. متأكد؟',
+          body: 'الملف فيه ' + counts + '. الاسترجاع هيمسح البيانات الحالية ويحل محلها.' + warn,
           ok: 'استرجع', danger: true
         }).then(function (yes) {
           if (!yes) return;
           window.App.replace(data);
-          UI.toast('تم الاسترجاع', { kind: 'ok' });
+          UI.toast(hasRec
+            ? 'تم الاسترجاع — الكود وكلمات الاسترجاع بقوا بتوع النسخة. لو مش فاكرهم، هتحتاج النسخة تاني.'
+            : 'تم الاسترجاع — الكود بقى بتاع النسخة. لو مش فاكره، هتحتاج النسخة تاني.',
+            { kind: 'ok', ms: 9000 });
         });
       };
       r.readAsText(f);
@@ -541,14 +559,14 @@ window.ACT = window.ACT || {};
 
   window.ACT['recovery-new'] = function () {
     UI.confirm({
-      title: 'كود استرجاع جديد',
-      body: 'هنطلع ١٢ كلمة جديدة وتكتبهم على ورق. الكلمات القديمة هتبطل تشتغل.',
+      title: 'كلمات استرجاع جديدة',
+      body: 'هنطلع ١٢ كلمة جديدة وتكتبهم على ورق. الكلمات القديمة هتبطل تشتغل. ده مش كود الدخول — كود الدخول بيتغيّر من «تغيير الكود» فوق.',
       ok: 'اطلع الكلمات'
     }).then(function (yes) {
       if (!yes) return;
       var words = window.App.makePhrase();
       UI.modal({
-        title: 'كود الاسترجاع',
+        title: 'كلمات الاسترجاع',
         slim: true,
         body: '<p class="card-sub" style="margin-bottom:10px">اكتبهم على ورق دلوقتي. هيظهروا مرة واحدة بس، ومتحفظهمش في صورة ولا تبعتهم لحد — أي حد يشوفهم يقدر يفتح البرنامج.</p>' +
           '<div class="phrase">' + words.map(function (w, i) {

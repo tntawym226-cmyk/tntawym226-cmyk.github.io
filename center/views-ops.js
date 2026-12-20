@@ -48,7 +48,8 @@ window.ACT = window.ACT || {};
         var pct = cap ? Math.min(100, Math.round((students.length / cap) * 100)) : null;
         body += '<div class="card" style="overflow:hidden;cursor:pointer" data-act="goto" data-go="#/group/' + g.id + '">' +
           '<div style="padding:16px 16px 12px">' +
-            '<h3 style="font-size:1.05rem;line-height:1.45">' + esc(g.name) + '</h3>' +
+            '<h3 style="font-size:1.05rem;line-height:1.45">' + esc(g.name) +
+              (g.active === false ? ' <span class="badge">مقفولة</span>' : '') + '</h3>' +
             '<div class="row-sub" style="margin-top:5px">' +
               (teacher ? esc(teacher.name) : 'من غير مدرس') +
               (g.subject ? ' · ' + esc(g.subject) : '') +
@@ -127,6 +128,53 @@ window.ACT = window.ACT || {};
   window.ACT['group-new'] = function () {
     UI.modal({ title: 'مجموعة جديدة', body: groupForm(null) });
   };
+  /* قفل المجموعة = أرشفة: تختفي من قوايم الاشتراك الجديدة، وتفضل في ملفات
+     الطلاب وحساباتهم ودفعاتهم زي ما هي. الحذف النهائي للمجموعة الفاضية بس. */
+  function groupSubs(st, id) {
+    return st.enrollments.filter(function (e) { return e.groupId === id; });
+  }
+  window.ACT['group-archive'] = function (btn) {
+    var st = S();
+    var g = groupOf(btn.dataset.id);
+    if (!g) return;
+    var closed = g.active === false;
+    var subs = groupSubs(st, g.id).length;
+    UI.confirm({
+      title: closed ? 'فتح المجموعة' : 'قفل المجموعة',
+      body: closed
+        ? '«' + g.name + '» هترجع تظهر في قوايم الاشتراك الجديدة.'
+        : '«' + g.name + '» هتختفي من قوايم الاشتراك الجديدة' +
+          (subs ? '، وفيها ' + subs + ' اشتراك.' : '.') +
+          ' ملفات الطلاب وحساباتهم والدفعات اللي اتسجلت بتفضل زي ما هي.',
+      ok: closed ? 'افتح' : 'اقفل'
+    }).then(function (yes) {
+      if (!yes) return;
+      g.active = closed;
+      window.App.commit(closed ? 'اتفتحت ' + g.name : 'اتقفلت ' + g.name);
+    });
+  };
+
+  window.ACT['group-del'] = function (btn) {
+    var st = S();
+    var g = groupOf(btn.dataset.id);
+    if (!g) return;
+    var subs = groupSubs(st, g.id).length;
+    if (subs) {
+      UI.toast('فيها ' + subs + ' طالب مشتركين — اقفلها بدل ما تحذفها', { kind: 'bad', ms: 8000 });
+      return;
+    }
+    UI.confirm({
+      title: 'حذف المجموعة',
+      body: '«' + g.name + '» هتتشال خالص. فيها ٠ طالب مشترك. الدفعات المسجلة مابتتمسحش.',
+      ok: 'احذف', danger: true
+    }).then(function (yes) {
+      if (!yes) return;
+      st.groups = st.groups.filter(function (x) { return x.id !== g.id; });
+      st.attendance = st.attendance.filter(function (a) { return a.groupId !== g.id; });
+      window.App.commit('اتحذفت ' + g.name, function () { go('#/groups'); });
+    });
+  };
+
   window.ACT['group-edit'] = function (btn) {
     var g = groupOf(btn.dataset.id);
     if (!g) return;
@@ -216,6 +264,8 @@ window.ACT = window.ACT || {};
           '<button class="btn primary" type="button" data-act="goto" data-go="#/attendance?g=' + g.id + '">' + UI.icon('check') + ' تحضير</button>' +
           '<button class="btn" type="button" data-act="group-add-students" data-id="' + g.id + '">' + UI.icon('plus') + ' طلاب</button>' +
           '<button class="btn ghost icon" type="button" data-act="group-edit" data-id="' + g.id + '" aria-label="تعديل">' + UI.icon('edit') + '</button>' +
+          '<button class="btn ghost icon" type="button" data-act="group-archive" data-id="' + g.id + '" aria-label="' + (g.active === false ? 'فتح المجموعة' : 'قفل المجموعة') + '">' + UI.icon('lock') + '</button>' +
+          '<button class="btn ghost icon" type="button" data-act="group-del" data-id="' + g.id + '" aria-label="حذف المجموعة">' + UI.icon('trash') + '</button>' +
         '</div></div>' +
       '<div class="grid g-4" style="margin-top:16px">' +
         '<div><div class="stat-l">سعر الشهر</div><div class="stat-v">' + UI.money(g.priceP) + '</div></div>' +
@@ -380,7 +430,7 @@ window.ACT = window.ACT || {};
       '<button class="btn sm" type="button" data-act="att-all" data-v="present">' + UI.icon('check2') + ' الكل حاضر</button>' +
       '<button class="btn sm" type="button" data-act="att-all" data-v="absent">' + UI.icon('x') + ' الكل غايب</button>' +
       '<span class="badge ' + (meets ? 'ok' : 'warn') + '" style="margin-inline-start:auto;align-self:center">' +
-        (meets ? 'يوم حصة' : 'المجموعة مش بتجتمع اليوم ده') + '</span>' +
+        (meets ? 'يوم حصة' : 'مش يوم المجموعة') + '</span>' +
       '</div>';
 
     body += '<div id="attList">';
@@ -456,21 +506,34 @@ window.ACT = window.ACT || {};
     var rows = UI.$$('#attList .attend-row');
     var marked = rows.filter(function (r) { return !!r.dataset.status; });
     if (!marked.length) { UI.toast('حدد حضور طالب واحد على الأقل', { kind: 'bad' }); return; }
-    var before = st.attendance.filter(function (a) { return a.groupId === groupId && a.date === date; });
-    var snapshot = JSON.parse(JSON.stringify(before));
-    st.attendance = st.attendance.filter(function (a) { return !(a.groupId === groupId && a.date === date); });
-    marked.forEach(function (r) {
-      st.attendance.push({
-        id: C.uid('at'), groupId: groupId, date: date,
-        studentId: r.dataset.sid, status: r.dataset.status
-      });
-    });
-    window.App.commit('اتحفظ تحضير ' + marked.length + ' طالب', null, function () {
+
+    function saveAtt() {
+      var before = st.attendance.filter(function (a) { return a.groupId === groupId && a.date === date; });
+      var snapshot = JSON.parse(JSON.stringify(before));
       st.attendance = st.attendance.filter(function (a) { return !(a.groupId === groupId && a.date === date); });
-      snapshot.forEach(function (a) { st.attendance.push(a); });
-      window.App.save(); window.App.render();
-    });
-    updateAttSummary();
+      marked.forEach(function (r) {
+        st.attendance.push({
+          id: C.uid('at'), groupId: groupId, date: date,
+          studentId: r.dataset.sid, status: r.dataset.status
+        });
+      });
+      window.App.commit('اتحفظ تحضير ' + marked.length + ' طالب', null, function () {
+        st.attendance = st.attendance.filter(function (a) { return !(a.groupId === groupId && a.date === date); });
+        snapshot.forEach(function (a) { st.attendance.push(a); });
+        window.App.save(); window.App.render();
+      });
+      updateAttSummary();
+    }
+
+    /* يوم مش من مواعيد المجموعة: بنسأل بدل ما نمنع — السنتر بيعمل حصص تعويضية */
+    var g = st.groups.filter(function (x) { return x.id === groupId; })[0];
+    if (!g || C.groupMeetsOn(g, date)) { saveAtt(); return; }
+    UI.confirm({
+      title: 'مش يوم المجموعة',
+      body: 'المجموعة دي مش بتجتمع ' + C.DAYS_AR[C.dayOf(date)] + '. متأكد إنك عايز تسجل حضور ' +
+        C.fmtDateShort(date) + '؟ لو دي حصة تعويضية سجّلها عادي.',
+      ok: 'سجّل الحضور'
+    }).then(function (yes) { if (yes) saveAtt(); });
   };
 
   window.ACT['att-group'] = function (btn) {

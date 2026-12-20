@@ -221,9 +221,18 @@
     'مطر سحاب نجمة فجر ضهر عصر ليل صبح أسبوع شهر سنة طريق كوبري سوق دكان مصنع مزرعة حقل بستان ' +
     'قطار عربية دراجة مركب طيارة شمسية فانوس سلك حبل سلم برميل صندوق').split(' ');
 
+  /* كلمات مختلفة مضمونة: خلط فهارس وأخذ أول n، مش سحب بالتكرار
+     (التكرار كان بيطلع كلمة مرتين في نفس مجموعة الاسترجاع). */
   function randomWords(n) {
-    var out = [], buf = crypto.getRandomValues(new Uint32Array(n));
-    for (var i = 0; i < n; i++) out.push(WORDS[buf[i] % WORDS.length]);
+    var idx = [], i, j, k, t;
+    var buf = crypto.getRandomValues(new Uint32Array(WORDS.length));
+    for (i = 0; i < WORDS.length; i++) idx.push(i);
+    for (j = idx.length - 1; j > 0; j--) {
+      k = buf[j] % (j + 1);
+      t = idx[j]; idx[j] = idx[k]; idx[k] = t;
+    }
+    var out = [];
+    for (i = 0; i < n; i++) out.push(WORDS[idx[i]]);
     return out;
   }
   function normCode(str) {
@@ -746,7 +755,7 @@
     isSetup: isSetup, setup: setup, unlock: unlock, lock: lock, isUnlocked: isUnlocked,
     unlockWithRecovery: unlockWithRecovery, showRecovery: showRecovery, newRecovery: newRecovery, revealRecovery: revealRecovery,
     lockoutLeft: lockoutLeft, state: state, on: on, save: save, saveNow: function () { dirty = true; return flushNow(); },
-    changePin: changePin, wipe: wipe, exportBackup: exportBackup, importBackup: importBackup,
+    changePin: changePin, wipe: wipe, exportBackup: exportBackup, importBackup: importBackup, randomWords: randomWords,
     hasCrypto: hasCrypto,
     findProduct: findProduct, findProductByBarcode: findProductByBarcode, saveProduct: saveProduct,
     deleteProduct: deleteProduct, adjustStock: adjustStock,

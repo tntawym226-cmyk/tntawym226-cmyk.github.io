@@ -571,9 +571,13 @@ window.ACT = window.ACT || {};
   function enrollForm(studentId, enr) {
     var st = S();
     enr = enr || {};
-    var options = st.groups.map(function (g) {
+    /* المجموعات المقفولة مابتظهرش في اشتراك جديد، لكن لو بنعدّل اشتراك
+       قديم في مجموعة مقفولة بتفضل ظاهرة عشان مايتغيّرش بالغلط */
+    var options = st.groups.filter(function (g) {
+      return g.active !== false || g.id === enr.groupId;
+    }).map(function (g) {
       return '<option value="' + g.id + '"' + (enr.groupId === g.id ? ' selected' : '') + '>' +
-        esc(g.name) + ' — ' + C.fmtP(g.priceP) + ' ج.م/شهر</option>';
+        esc(g.name) + (g.active === false ? ' (مقفولة)' : '') + ' — ' + C.fmtP(g.priceP) + ' ج.م/شهر</option>';
     }).join('');
     var months = C.mRange(C.mAdd(monthNow(), -18), C.mAdd(monthNow(), 6));
     function monthOpts(sel) {

@@ -168,9 +168,18 @@
     return Math.floor(Math.random() * n);
   }
 
+  /* ١٢ كلمة مختلفة مضمونة: بنخلط الفهارس وناخد أول ١٢، مش بنسحب بالتكرار.
+     السحب بالتكرار كان بيطلع كلمة مكررة في ~٤٠٪ من المجموعات، والعميل بيتسأل
+     «الكلمة رقم ٣» و«رقم ٧» فيفتكره غلط في الورقة. نفس القايمة ونفس الشكل. */
   function makePhrase() {
+    var idx = [], i, j, k, t;
+    for (i = 0; i < WORDS.length; i++) idx.push(i);
+    for (j = idx.length - 1; j > 0; j--) {
+      k = randInt(j + 1);
+      t = idx[j]; idx[j] = idx[k]; idx[k] = t;
+    }
     var out = [];
-    for (var i = 0; i < 12; i++) out.push(WORDS[randInt(WORDS.length)]);
+    for (i = 0; i < 12; i++) out.push(WORDS[idx[i]]);
     return out;
   }
 
@@ -308,7 +317,7 @@
     var form = gateCard(
       '<div class="gate-mark"><svg><use href="#i-lock"/></svg></div>' +
       '<h1>كود الاسترجاع</h1>' +
-      '<p>دول ١٢ كلمة، وهي مفتاح دائم للبرنامج — مش كود بيتصرف. اكتبهم على ورق دلوقتي، وهيبانوا لك مرة واحدة بس.</p>' +
+      '<p>دول ١٢ كلمة، وهي مفتاح دائم للبرنامج — مش كود بيتصرف: أي حد يعرفهم يقدر يفتح البرنامج ويعمل كود دخول جديد، في أي وقت، لحد ما تعمل غيرهم. اكتبهم على ورق دلوقتي، وهيبانوا لك مرة واحدة بس.</p>' +
       '<div class="phrase">' + words.map(function (w, i) {
         return '<span><i>' + (i + 1) + '</i>' + esc(w) + '</span>';
       }).join('') + '</div>' +
