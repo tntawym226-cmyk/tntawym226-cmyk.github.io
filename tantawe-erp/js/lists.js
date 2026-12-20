@@ -1357,8 +1357,17 @@ function genericTableTools(B,tb){
   const paintTable=(t,q)=>{
     const rows=bodyRows(t);
     let n=0;
+    /* النص اللي بيتدوّر فيه لازم يشمل قيم خانات الإدخال: جدول الترقيم
+       (sys/snum) كل نصه جوه inputs، فـinnerText لوحده كان بيرجع فاضي والبحث
+       يفضل 12 صف مهما كتبت - صندوق بحث شكله شغال وهو مش بيدوّر. */
+    const hay=r=>{
+      let t=r.innerText||'';
+      const f=r.querySelectorAll('input,select,textarea');
+      for(const e of f){ t+=' '+(e.value||'')+' '+(e.tagName==='SELECT'&&e.selectedOptions&&e.selectedOptions[0]?e.selectedOptions[0].text:'') }
+      return t.toLowerCase();
+    };
     rows.forEach(r=>{
-      const hit=!q||r.innerText.toLowerCase().includes(q);
+      const hit=!q||hay(r).includes(q);
       r.style.display=hit?'':'none'; if(hit)n++;
     });
     if(t.tFoot&&t.tFoot.rows.length){
