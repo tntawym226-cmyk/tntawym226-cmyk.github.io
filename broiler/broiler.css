@@ -598,8 +598,8 @@ textarea.input{resize:vertical;min-height:60px}
   display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;
   padding:9px 14px;font-size:12.5px;border-bottom:2px solid var(--line-2);
 }
-.lic-bar .lic-tx{flex:1 1 220px;line-height:1.45}
-.lic-bar .lic-tx b{display:block;font-size:13.5px}
+.lic-bar .lic-tx{flex:1 1 260px;min-width:0;line-height:1.5}
+.lic-bar .lic-tx b{display:inline;font-size:13.5px}
 .lic-bar--ro{background:var(--bad-wash);color:var(--bad)}
 .lic-bar--soon{background:var(--warn-wash);color:var(--warn)}
 .lic-row{display:flex;justify-content:space-between;gap:12px;padding:7px 2px;border-bottom:1px dashed var(--line);font-size:13.5px}
@@ -629,4 +629,18 @@ body.has-demo-bar{ padding-bottom:96px; }
 @media (max-width:640px){
   body.has-demo-bar{ padding-bottom:150px; }
   .demo-bar{ font-size:.78rem; padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px)); }
+}
+
+/* شريط الترخيص على الموبايل: النص فوق والزرار تحت بعرض الشريط */
+@media (min-width:1000px){
+  /* الشريط كان بيمتد تحت القائمة الجانبية الثابتة على الشاشات الكبيرة،
+     فأول النص كان مستخبي وراها. نفس إزاحة .main. */
+  .lic-bar{margin-inline-start:var(--side-w);padding:10px 28px}
+}
+
+@media (max-width:520px){
+  .lic-bar{flex-direction:column;align-items:stretch;gap:8px;padding:8px 12px;font-size:12px;line-height:1.5}
+  .lic-bar .lic-tx{flex:none}
+  .lic-bar .lic-tx b{display:inline;font-size:12.5px}
+  .lic-bar .btn{width:100%;min-height:38px}
 }
