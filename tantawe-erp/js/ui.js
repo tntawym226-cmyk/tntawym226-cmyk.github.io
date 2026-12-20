@@ -464,21 +464,41 @@ function render(){
      قبل كده الطبقة كانت بتركب على شاشات tb.custom بس، فقوايم المستندات
      وشاشات تانية كانت بتسيب المستخدم يدوّر بعينه في جدول طويل. */
   try{
-    if(typeof genericTableTools==='function'&&B&&B.isConnected&&!B.__tools){
-      const rows=[...B.querySelectorAll('table')].reduce((n,t)=>n+[...t.tBodies].flatMap(b=>[...b.rows]).filter(r=>r.cells.length>1).length,0);
-      const hasSearch=[...B.querySelectorAll('.search input, .toolbar input.inp')].some(i=>i.offsetParent!==null);
-      if(rows>0&&!hasSearch)genericTableTools(B,tb);
-      /* بعض الشاشات بتبني جدولها بعد لحظة: بنحاول تاني بدل ما تسيبها برّه */
-      setTimeout(()=>{try{
-        if(!B||!B.isConnected||B.__tools)return;
-        const r2=[...B.querySelectorAll('table')].reduce((n,t)=>n+[...t.tBodies].flatMap(b=>[...b.rows]).filter(r=>r.cells.length>1).length,0);
-        const s2=[...B.querySelectorAll('.search input, .toolbar input.inp')].some(i=>i.offsetParent!==null);
-        if(r2>0&&!s2)genericTableTools(B,tb);
-      }catch(e){}},90);
+    if(typeof genericTableTools==='function'&&B&&B.isConnected){
+      /* شاشة فيها صفوف ومفيهاش خانة بحث: بتاخد الطبقة الموحدة حتى لو الشاشة
+         نفسها كانت معلّمة __tools (شاشات إعدادات كتير بتعلّم نفسها كده وهي
+         فيها جدول طويل — البحث فيه لسه أنفع من عين المستخدم).
+         استثناء واحد: جدول خلاياه خانات إدخال (شاشة تحرير) — البحث فيه
+         بيفلتر الحقول نفسها مش سجلات، فبيتلغي. */
+      const wantsBar=()=>{
+        if(!B||!B.isConnected)return false;
+        const ts=[...B.querySelectorAll('table')];
+        const rows=ts.reduce((n,t)=>n+[...t.tBodies].flatMap(b=>[...b.rows]).filter(r=>r.cells.length>1).length,0);
+        /* شاشة إعدادات فيها كام سطر مش محتاجة بحث: البحث بيدوّر في سجلات،
+           والقوايم الحقيقية هي اللي بتعدّي العتبة دي */
+        if(rows<5)return false;
+        if([...B.querySelectorAll('.search input')].some(i=>i.offsetParent!==null))return false;
+        /* جدول خلاياه خانات إدخال برضه بياخد بحث: المستخدم بيدوّر باسم
+           النوع أو البادئة في جدول الترقيم زي أي قايمة تانية. */
+        return true;
+      };
+      if(wantsBar()){ B.__tools=0; genericTableTools(B,tb) }
+      setTimeout(()=>{try{ if(wantsBar()){ B.__tools=0; genericTableTools(B,tb) } }catch(e){}},90);
+      setTimeout(()=>{try{ if(wantsBar()){ B.__tools=0; genericTableTools(B,tb) } }catch(e){}},400);
     }
   }catch(e){console.error('gt-fallback',e)}
   initCombos();
   try{ hideForbiddenWrites() }catch(e){}
+  /* جدول مالوش صفوف: سطر إجمالي بأصفار فوق جدول فاضي بيدّي انطباع إن فيه
+     حركة. بنشيل سطر الإجمالي وبنسيب الحالة الفاضية تقول الحقيقة. */
+  try{
+    B.querySelectorAll('table').forEach(t=>{
+      if(!t.tBodies.length)return;
+      const body=[...t.tBodies].flatMap(b=>[...b.rows]).filter(r=>r.cells.length>1);
+      if(!body.length&&t.tFoot&&t.tFoot.rows.length)t.tFoot.style.display='none';
+    });
+  }catch(e){}
+
   try{ labelTableCells(B) }catch(e){}
   /* أي جدول مش جوه سكرول بيلف في .tw: على ٣٩٠ الجدول الواسع كان بيسحب الصفحة */
   try{
