@@ -36,13 +36,22 @@ TARGETS = [
 ]
 
 
+def norm_key(k):
+    """Accept the key in any of the shapes people send it in: standard or
+    base64url, padded or not, with line breaks. Return standard padded base64."""
+    k = ''.join(str(k).split())
+    k = k.replace('-', '+').replace('_', '/')
+    k += '=' * (-len(k) % 4)
+    return k
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     dry = '--dry-run' in sys.argv
     if not args:
         print(__doc__)
         return 2
-    key = args[0].strip()
+    key = norm_key(args[0])
     if not key.startswith(PREFIX):
         print('REFUSED: that is not a P-256 SPKI public key (expected it to start with %s)' % PREFIX)
         return 2
@@ -67,7 +76,7 @@ def main():
         if not found:
             missing.append(rel + ' (no key found inside)')
             continue
-        old = sorted(set(found))
+        old = sorted(set(norm_key(f) for f in found))
         if old == [key]:
             print('same   %s' % rel)
             continue
