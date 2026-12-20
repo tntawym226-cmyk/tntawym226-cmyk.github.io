@@ -89,7 +89,7 @@ ol.steps li{margin:6px 0}
 <article class="screen" id="acc-openbal">
 <h3>أرصدة افتتاحية &mdash; Opening balances<span class="tag">screen</span><span class="tag">under the module&#x27;s More menu</span></h3>
 <div class="meta">screen id <code>acc/openbal</code></div>
-<p>Enter what customers owe, what suppliers are owed, stock on hand and cash once. It posts one balanced opening entry and creates the matching documents, so the statements agree with the ledger from the first day. After posting it is locked; a correction is a reversal plus a fresh entry.</p>
+<p>Enter what customers owe, what suppliers are owed, stock on hand and cash once. It posts one balanced entry, numbered JE-OPEN-1 with the reference OPEN, dated the first day of the fiscal year (2026-01-01 for the 2026 book), and creates the matching documents so the statements agree with the ledger from the first day. It refuses to post while the two sides differ. After posting it is locked; a correction is a reversal plus a fresh entry.</p>
 
 </article>
 <article class="screen" id="acc-rv">
@@ -179,7 +179,7 @@ ol.steps li{margin:6px 0}
 <article class="screen" id="acc-cl">
 <h3>إقفال السنة المالية &mdash; Year-end close<span class="tag">screen</span><span class="tag">under the module&#x27;s More menu</span></h3>
 <div class="meta">screen id <code>acc/cl</code></div>
-<p>Carry balances forward, close the year and open the next one. The carry-forward entry is named OPEN-&lt;next year&gt;.</p>
+<p>Carry balances forward, close the year and open the next one. The carry-forward entry is named OPEN-&lt;next year&gt; and dated the first day of that year, so closing 2025 posts OPEN-2026 at 2026-01-01. It posts nothing rather than an entry that does not balance.</p>
 
 </article>
 <article class="screen" id="acc-ccp">
@@ -209,7 +209,7 @@ ol.steps li{margin:6px 0}
 <article class="screen" id="acc-tb">
 <h3>ميزان المراجعة &mdash; Trial balance<span class="tag">report</span><span class="tag">under the module&#x27;s More menu</span></h3>
 <div class="meta">screen id <code>acc/tb</code></div>
-<p>Every account with its debit and credit balance, taken from posted entries. The screen checks itself: if debits and credits differ it shows a red banner naming the responsible account instead of hiding the gap.</p>
+<p>Every account with its debit and credit balance, taken from posted entries only. Opening balances come in through the carried OPEN- entry when one exists, otherwise from each account&#x27;s opening-balance figure. The screen checks itself: if debits and credits differ, a red bar names the amount missing and the account responsible instead of hiding the gap.</p>
 
 </article>
 <article class="screen" id="acc-is">

@@ -42,15 +42,27 @@ THE CHART OF ACCOUNTS (acc/coa)
   added, and every balance is computed from the entries, never typed in.
 
 THE OPENING ENTRY OPEN-2026 (acc/openbal, acc/cl)
-  A company with history starts with numbers: what customers owe, what
-  suppliers are owed, stock on the shelf, cash in the bank. The opening
-  balances screen takes them once and posts ONE balanced opening entry
-  dated at the start of the fiscal year, plus the documents that make the
-  statements agree with it. After posting it is locked: a correction is a
-  reversal plus a fresh entry, never an edit of a posted one.
-  At each year end the close screen carries the balances into the new year
-  with an entry named OPEN-<year>. For the 2026 book that entry is
-  OPEN-2026, and it is why a new year opens with real starting balances.
+  Two different entries can open a book, and which one you are looking
+  at matters.
+
+  The opening balances screen (acc/openbal) is for a company that already
+  has history: what customers owe, what suppliers are owed, stock on the
+  shelf, cash in the bank. Entered once, it posts ONE balanced entry,
+  numbered JE-OPEN-1 with the reference OPEN, dated the first day of the
+  fiscal year (2026-01-01 for the 2026 book), and creates the documents
+  behind those numbers so the statements, the ageing report and the stock
+  reports read the same figures as the ledger. It refuses to post while
+  the two sides differ, and a closed period refuses it too. After posting
+  it is locked: a correction is a reversal plus a fresh entry.
+
+  The year-end close (acc/cl) is what produces the entry actually named
+  OPEN-2026. Closing the 2025 book posts one entry with the reference
+  OPEN-2026, dated 2026-01-01, carrying every asset, liability and equity
+  balance into the new year; anything left over from earlier years goes to
+  retained earnings so the entry balances, and if it still would not
+  balance the close posts nothing rather than a wrong entry. That is why
+  2026 opens with real starting balances instead of zeros. The same screen
+  then locks the closed year.
 
 JOURNAL ENTRIES (acc/je)
   A date, a debit account, a credit account, an amount, an optional cost
@@ -62,9 +74,13 @@ JOURNAL ENTRIES (acc/je)
 
 THE TRIAL BALANCE AND EVERY REPORT (acc/tb)
   The trial balance lists every account with its total debit and credit,
-  taken from POSTED ENTRIES ONLY. It checks itself: if the two sides
-  differ, a red banner names the account responsible instead of showing
-  an unbalanced report quietly.
+  taken from POSTED ENTRIES ONLY. Opening balances reach it through the
+  carried OPEN- entry when one exists; without that entry the account's
+  own opening-balance figure is used instead, so nothing is counted twice.
+  It checks itself. If the two sides differ, a red bar above the report
+  says the trial balance does not balance, gives the posted-entry totals
+  against the report's totals, the amount missing from the report, and the
+  ACCOUNT RESPONSIBLE for the difference, by name and code.
   Every report is built the same way, from posted entries and the accounts
   behind them: general ledger, income statement, balance sheet, cash flow,
   VAT return, customer and vendor statements, cost-center profitability,
@@ -141,7 +157,7 @@ MODULE acc - الحسابات (Accounts) - 33 screens
 
   - أرصدة افتتاحية (Opening balances) [more menu]
     screen id: acc/openbal
-    Enter what customers owe, what suppliers are owed, stock on hand and cash once. It posts one balanced opening entry and creates the matching documents, so the statements agree with the ledger from the first day. After posting it is locked; a correction is a reversal plus a fresh entry.
+    Enter what customers owe, what suppliers are owed, stock on hand and cash once. It posts one balanced entry, numbered JE-OPEN-1 with the reference OPEN, dated the first day of the fiscal year (2026-01-01 for the 2026 book), and creates the matching documents so the statements agree with the ledger from the first day. It refuses to post while the two sides differ. After posting it is locked; a correction is a reversal plus a fresh entry.
 
   - سندات القبض (الإيرادات) (Receipt vouchers (revenue))
     screen id: acc/rv
@@ -208,7 +224,7 @@ MODULE acc - الحسابات (Accounts) - 33 screens
 
   - إقفال السنة المالية (Year-end close) [more menu]
     screen id: acc/cl
-    Carry balances forward, close the year and open the next one. The carry-forward entry is named OPEN-<next year>.
+    Carry balances forward, close the year and open the next one. The carry-forward entry is named OPEN-<next year> and dated the first day of that year, so closing 2025 posts OPEN-2026 at 2026-01-01. It posts nothing rather than an entry that does not balance.
 
   - ربحية مراكز التكلفة (Cost-center profitability) [more menu]
     screen id: acc/ccp
@@ -228,7 +244,7 @@ MODULE acc - الحسابات (Accounts) - 33 screens
 
   - ميزان المراجعة (Trial balance) [report, more menu]
     screen id: acc/tb
-    Every account with its debit and credit balance, taken from posted entries. The screen checks itself: if debits and credits differ it shows a red banner naming the responsible account instead of hiding the gap.
+    Every account with its debit and credit balance, taken from posted entries only. Opening balances come in through the carried OPEN- entry when one exists, otherwise from each account's opening-balance figure. The screen checks itself: if debits and credits differ, a red bar names the amount missing and the account responsible instead of hiding the gap.
 
   - قائمة الدخل (Income statement) [report, more menu]
     screen id: acc/is
