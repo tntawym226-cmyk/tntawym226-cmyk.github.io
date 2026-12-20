@@ -2137,7 +2137,13 @@ function doImport(data){
   try{ delete db.__bookReplace }catch(e){}
   /* التأكيد من التخزين نفسه: لو save() رفضت (دفتر حساب تاني) مفيش حاجة اتكتبت */
   let stored=null; try{stored=JSON.parse(localStorage.getItem(storeKey(db.tenantKey))||'null')}catch(e){}
-  const landed=stored?((stored.docs||[]).length===wanted):false;
+  /* في وضع التجربة مفيش حفظ على الديسك (بالتصميم)، فالتحقق من التخزين كان
+     بيرفض كل استرجاع ويخلي مسار الاسترجاع غير قابل للاختبار خالص.
+     في التجربة بنتحقق من الدفتر اللي في الذاكرة — نفس الكود بيمشي، والفرق
+     الوحيد إن النسخة مش بتفضل بعد إعادة تحميل الصفحة. */
+  const landed=(typeof DEMO!=='undefined'&&DEMO)
+    ? ((db.docs||[]).length===wanted)
+    : (stored?((stored.docs||[]).length===wanted):false);
   if(!landed){
     db=prev;
     const su=(typeof sessGet==='function')?sessGet():null;
@@ -2155,7 +2161,8 @@ function doImport(data){
     return false;
   }
   boot();
-  toast(T('تم الاستيراد: ','Imported: ')+wanted+' '+T('مستند','documents'),'ok');
+  toast(T('تم الاستيراد: ','Imported: ')+wanted+' '+T('مستند','documents')
+    +((typeof DEMO!=='undefined'&&DEMO)?T(' (وضع التجربة - النسخة دي في الجلسة دي بس، اتعمل حساب باش تفضل)',' (demo mode - this copy lasts for this session only; create an account to keep it)'):''),'ok');
   try{ if(pc&&pc.kept&&typeof periodCarryNote==='function')setTimeout(()=>periodCarryNote(pc),700) }catch(e){}
   /* النسخة المصدرة مفيهاش كلمات سر (عن قصد)، فاللي بيستورد لازم يعيّنها */
   const noPw=(db.users||[]).filter(u=>!u.passHash).length;

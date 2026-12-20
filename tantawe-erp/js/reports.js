@@ -189,6 +189,33 @@ function glDefaultAcc(){
   return leaf.length?leaf[0].name:'';
 }
 function glAnyMovement(){ try{ return ledgerFlat().length>0 }catch(e){ return false } }
+/* ================= حساب الأستاذ =================
+   الأستاذ بيتحسب في مكان واحد (`glData`) وشاشة المحاسبة وشاشة التقارير
+   الاثنتين بيقروا منه. قبل كده الحساب كان مكتوب جوه الرسم، وشاشة التقارير
+   كانت بتنادي دالة تقرير مش موجودة — الأرقام كانت بتتفق بالصدفة. */
+function glData(acc,from,to){
+  const lines=ledgerFlat().filter(l=>l.acc===acc&&(!from||l.dt>=from)&&(!to||l.dt<=to))
+    .sort((a,b)=>String(a.dt).localeCompare(String(b.dt)));
+  /* الرصيد الافتتاحي جزء من الأستاذ: من غيره الرصيد الجاري مايطابقش رصيد الحساب */
+  const accRec=(db.coa||[]).find(x=>x.name===acc)||{};
+  const openRaw=+accRec.openBal||0;
+  const openSign=['أصول','مصروفات'].includes(accRec.type)?1:-1;
+  const openDr=openRaw?openRaw*openSign:0;
+  let bal=openDr;
+  const rows=lines.map(l=>{bal+=l.dr-l.cr;return {...l,bal}});
+  const closing=Math.round(bal*100)/100;
+  const tie=Math.round(accTotalsRange(acc,from,to).net*100)/100;
+  return {acc,from,to,openDr,rows,closing,tie,tied:Math.abs(closing-tie)<0.01};
+}
+/* نقطة تقرير حقيقية لشاشة المحاسبة: نفس الأرقام بنفس الدالة */
+function glReport(){
+  const st=window.__gl||{};
+  const acc=st.acc||glDefaultAcc();
+  const D=glData(acc,st.from||'',st.to||'');
+  const out=[];
+  D.rows.forEach(r=>out.push([r.dt,r.ref,r.desc,+r.dr||0,+r.cr||0,r.bal]));
+  return {cols:[T('التاريخ','Date'),T('المستند','Document'),T('البيان','Description'),T('مدين','Debit'),T('دائن','Credit'),T('الرصيد','Balance')],rows:out};
+}
 function glView(B,tb){
   const st=window.__gl||(window.__gl={acc:'',from:'',to:'',manual:false});
   /* لو المستخدم ماختارش حساب بنفسه، الافتراضي بيتحسب كل مرة من الحركة الفعلية —
@@ -198,18 +225,8 @@ function glView(B,tb){
     if(want&&want!==st.acc)st.acc=want;
   }
   if(!st.acc)st.acc=glDefaultAcc();
-  const lines=ledgerFlat().filter(l=>l.acc===st.acc&&(!st.from||l.dt>=st.from)&&(!st.to||l.dt<=st.to))
-    .sort((a,b)=>String(a.dt).localeCompare(String(b.dt)));
-  /* الرصيد الافتتاحي جزء من الأستاذ: من غيره الرصيد الجاري مايطابقش رصيد الحساب */
-  const accRec=(db.coa||[]).find(x=>x.name===st.acc)||{};
-  const openRaw=+accRec.openBal||0;
-  const openSign=['أصول','مصروفات'].includes(accRec.type)?1:-1;
-  const openDr=openRaw?openRaw*openSign:0;
-  let bal=openDr;
-  const rows=lines.map(l=>{bal+=l.dr-l.cr;return {...l,bal}});
-  const closing=Math.round(bal*100)/100;
-  const tie=Math.round(accTotalsRange(st.acc,st.from,st.to).net*100)/100;
-  const tied=Math.abs(closing-tie)<0.01;
+  const __G=glData(st.acc,st.from,st.to);
+  const openDr=__G.openDr, rows=__G.rows, closing=__G.closing, tied=__G.tied, tie=__G.tie;
   B.innerHTML=`${pageHead(L(tb.title),T('حركة كل حساب بالترتيب مع الرصيد الجاري.','Account movement in order with the running balance.'),'','book')}
   <div class="card tight">
     <div style="padding:12px 14px 0"><div class="toolbar">
@@ -272,14 +289,27 @@ function bsStartFor(to){
   const open=(db.journals||[]).some(j=>String(j.ref||'')==='OPEN-'+String(use.name));
   return open?String(use.from||'').slice(0,10):'';
 }
-function bsView(B,tb){
-  const st=window.__bsR||(window.__bsR={to:''});
-  const bsFrom=bsStartFor(st.to);
-  const get=t=>accByType(t).filter(a=>a.parent).map(a=>{const r=accTotalsRange(a.name,bsFrom,st.to);return {a,v:t==='أصول'?r.net:-r.net}});
+/* المركز المالي: حساب واحد (`bsData`) للشاشتين */
+function bsData(to){
+  const from=bsStartFor(to);
+  const get=t=>accByType(t).filter(a=>a.parent).map(a=>{const r=accTotalsRange(a.name,from,to);return {a,v:t==='أصول'?r.net:-r.net}});
   const assets=get('أصول'),liab=get('التزامات'),eq=get('حقوق ملكية');
   const ta=assets.reduce((s,x)=>s+x.v,0),tl=liab.reduce((s,x)=>s+x.v,0),te=eq.reduce((s,x)=>s+x.v,0);
-  const pl=(()=>{const rev=accByType('إيرادات').filter(a=>a.parent).reduce((s,a)=>s-accTotalsRange(a.name,bsFrom,st.to).net,0);
-    const exp=accByType('مصروفات').filter(a=>a.parent).reduce((s,a)=>s+accTotalsRange(a.name,'',st.to).net,0);return rev-exp})();
+  const pl=(()=>{const rev=accByType('إيرادات').filter(a=>a.parent).reduce((s,a)=>s-accTotalsRange(a.name,from,to).net,0);
+    const exp=accByType('مصروفات').filter(a=>a.parent).reduce((s,a)=>s+accTotalsRange(a.name,'',to).net,0);return rev-exp})();
+  return {from,to,assets,liab,eq,pl,ta,tl,te};
+}
+function bsReport(){
+  const D=bsData((window.__bsR||{}).to||'');
+  const nm=x=>(typeof accLabel==='function'?accLabel(x.a):x.a.name);
+  return {cols:[T('البند','Item'),T('المبلغ','Amount')],rows:[
+    ...D.assets.map(x=>[nm(x),x.v]),...D.liab.map(x=>[nm(x),x.v]),
+    ...D.eq.map(x=>[nm(x),x.v]),[T('الربح المحتجز / أرباح الفترة','Retained / period result'),D.pl]]};
+}
+function bsView(B,tb){
+  const st=window.__bsR||(window.__bsR={to:''});
+  const __D=bsData(st.to);
+  const assets=__D.assets,liab=__D.liab,eq=__D.eq,ta=__D.ta,tl=__D.tl,te=__D.te,pl=__D.pl;
   const blk=(title,arr,total,cls)=>`<div class="card tight"><div class="card-h"><h3>${title}</h3></div>
     <table class="tbl"><tbody>${arr.filter(x=>Math.abs(x.v)>0.01).map(x=>`<tr><td>${esc2(typeof accLabel==='function'?accLabel(x.a):L(x.a.name))}</td><td class="num" style="text-align:end">${money2(x.v)}</td></tr>`).join('')||`<tr><td class="empty">—</td></tr>`}</tbody>
     <tfoot><tr><td>${T('الإجمالي','Total')}</td><td class="num" style="text-align:end">${money2(total)}</td></tr></tfoot></table></div>`;

@@ -186,5 +186,5 @@ if(typeof window!=='undefined'){window.accFor=accFor;window.accMapDefaults=accMa
   const sys=(typeof MODS!=='undefined')&&MODS.find(m=>m.id==='sys');
   if(!sys||!Array.isArray(sys.tabs))return;
   if(sys.tabs.some(t=>t.id==='accmap'))return;
-  sys.tabs.unshift({id:'accmap',title:'إعدادات الحسابات',icon:'🧾',custom:B=>accMapView(B)});
+  sys.tabs.unshift({id:'accmap',title:'ربط الحسابات بالترحيل',icon:'🧾',custom:B=>accMapView(B)});
 })();

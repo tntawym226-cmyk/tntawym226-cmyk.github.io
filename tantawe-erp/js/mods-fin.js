@@ -786,7 +786,7 @@ function installFinTabs(){
     put(acc,{id:'bank',title:'كشف البنك',icon:'building',coll:'bankStatements',fields:[
       d('dt','التاريخ'),r('bank','البنك',CH),t('desc','البيان'),n('amt','المبلغ'),
       s('dir','الاتجاه',['وارد','صادر']),s('matched','حالة المطابقة',['غير مطابق','مطابق'])]},'match');
-    put(acc,{id:'acfg',title:'إعدادات الحسابات',icon:'settings',settings:'sacc'},'cc');
+    put(acc,{id:'acfg',title:'إعدادات الترحيل الافتراضية',icon:'settings',settings:'sacc'},'cc');
     put(acc,{id:'openbal',title:'أرصدة افتتاحية',icon:'wallet',custom:openbalView},'match');
     put(acc,{id:'chq',title:'الشيكات',icon:'receipt',custom:chequesView},'openbal');
   }

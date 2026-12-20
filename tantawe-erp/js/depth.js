@@ -480,11 +480,16 @@ installReportTabs=function(){
   __installReportTabs();
   const acc=MODS.find(m=>m.id==='acc'), rep=MODS.find(m=>m.id==='rep');
   const set=(mod,id,fn)=>{const t=mod&&mod.tabs.find(x=>x.id===id);if(t)t.custom=fn};
+  /* نقطة تقرير حقيقية على تاب المحاسبة نفسه: التقارير بتنادي نفس الدالة اللي
+     الشاشة بترسم منها، مش دالة تانية بتتفق معاها النهارده وتختلف بكره */
+  const setRep=(mod,id,fn)=>{const t=mod&&mod.tabs.find(x=>x.id===id);if(t)t.rep=fn};
   if(acc){
     set(acc,'tb',withReportActions('tb',trialBalanceView));
     set(acc,'ledger',withReportActions('ledger',glView));
+    setRep(acc,'ledger',glReport);
     set(acc,'is',withReportActions('is',pnlView));
     set(acc,'bs',withReportActions('bs',bsView));
+    setRep(acc,'bs',bsReport);
     set(acc,'cf',withReportActions('cf',B=>{
       const t=acc.tabs.find(x=>x.id==='cf');
       const R=t.rep();
@@ -808,7 +813,9 @@ function installRepReports(){
     if(have[id])return;
     rep.tabs.push({
       id, title, cat, range:!!st.range, filters:st.filters, chart:st.chart,
-      rep:()=>findTab(src).rep(),
+      /* نفس دالة التقرير بتاعة شاشة المحاسبة بالحرف. لو الشاشة عندها رسم
+         مخصص بس، بنمرر الرسم — ومابنعملش دالة تقرير وهمية بتنادي undefined. */
+      rep:(typeof st.rep==='function')?(()=>findTab(src).rep()):undefined,
       custom:(B,tb)=>{ const t=findTab(src); if(t&&t.custom)return t.custom(B,t); return repListTable(B,tb) }
     });
   });
