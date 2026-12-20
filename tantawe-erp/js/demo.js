@@ -283,7 +283,38 @@ function demoPostAll(){
       postJE(dday(3),'ADJ-1','تسوية جرد عجز - '+it.name,[{acc:va,dr:-diff*cost,cr:0,desc:'فروق جرد'},{acc:ACC.inv,dr:0,cr:-diff*cost,desc:'عجز جرد'}]);
     }
   }
+  demoNormaliseStock();
   legacySync();
+}
+
+/* الديمو هو أول تقرير بيشوفه أي عميل جديد: ممنوع فيه رصيد سالب في أي مخزن.
+   الحركات اللي بتتزرع (تحويل/تسوية) بتحصل على أصناف ليها رصيد في مخزن واحد،
+   فبتسيب مخزن تاني بالسالب. هنا بنسجّل رصيد افتتاحي للمخزن اللي بالسالب،
+   وبنخلي كمية الصنف = مجموع المخازن بالظبط (فالتقرير والمجموع يتطابقوا). */
+function demoNormaliseStock(){
+  const day=n=>new Date(Date.now()-n*86400000).toISOString().slice(0,10);
+  (db.items||[]).forEach(it=>{
+    const moves=(db.invMoves||[]).filter(m=>m.item===it.name&&m.wh);
+    if(!moves.length)return;
+    const map={};
+    moves.forEach(m=>{
+      const d=(+m.dir<0)?-1:((m.dir)?1:(/صرف|صادر/.test(m.type||'')?-1:1));
+      map[m.wh]=(map[m.wh]||0)+d*Math.abs(+m.qty||0);
+    });
+    Object.keys(map).forEach(w=>{
+      if(map[w]<-0.001){
+        const need=Math.round(Math.abs(map[w])*100)/100;
+        stockPostMove({dt:day(40),type:'رصيد افتتاحي',item:it.name,wh:w,qty:need,dir:1,ref:'OPEN-'+it.name,note:'رصيد افتتاحي'});
+        map[w]=Math.round((map[w]+need)*100)/100;
+      }
+    });
+    const total=Math.round(Object.keys(map).reduce((s,w)=>s+map[w],0)*100)/100;
+    it.qty=total;
+    if(!it.wh||map[it.wh]===undefined)it.wh=Object.keys(map)[0]||it.wh;
+  });
+  /* صنف أو اتنين تحت حد الطلب بشكل واقعي — ده مظهر احترافي، مش سالب */
+  const cand=(db.items||[]).filter(i=>(+i.qty||0)>4).slice(0,2);
+  cand.forEach((i,k)=>{ i.min=Math.max(1,Math.round((+i.qty||0)*(k?0.9:0.6))) });
 }
 
 function seedDemoMatchChain(){

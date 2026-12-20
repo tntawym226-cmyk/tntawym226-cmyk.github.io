@@ -22,7 +22,13 @@
   });
   applyLang();
   try{
-    if(DEMO){db=demoData();demoPostAll()}
+    if(DEMO){
+      db=demoData();demoPostAll();
+      /* بعض حركات الديمو بتترحّل بعد التهيئة، فالتنضيف بيتنفذ كمان بعد ما
+         الشاشة تقف — عشان مفيش صنف يفضل برصيد سالب في أول تقرير */
+      try{demoNormaliseStock()}catch(e){console.error('demoStock',e)}
+      setTimeout(function(){try{demoNormaliseStock();save();render()}catch(e){console.error('demoStock2',e)}},1600);
+    }
     else{migrateDocs();legacySync()}
     /* كل installer معزول: واحد بيرمي استثناء ميكسرش اللي بعده
        (ده اللي كان بيوقّف applyTabDiet فيظهر الشريط كله بلا «المزيد») */
