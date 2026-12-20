@@ -61,6 +61,14 @@
   App.save = save;
 
   App.commit = function (msg, after, undo) {
+    /* لو الحفظ مقفول (التجربة خلصت والترخيص مش مفعّل): بنرجّع الذاكرة
+       للي متخزن فعلًا، وبنفتح شاشة الترخيص — ومفيش أي رسالة نجاح كاذبة */
+    if (window.MADAR_LIC && !window.MADAR_LIC.canWrite()) {
+      App.S = load();
+      render();
+      if (window.MADAR_LIC.sheet) window.MADAR_LIC.sheet();
+      return;
+    }
     save();
     render();
     if (msg) {
@@ -577,7 +585,16 @@
     var f = e.target.closest('form[data-form]');
     if (!f) return;
     e.preventDefault();
-    var fn = window.ACT['form:' + f.dataset.form];
+    var formName = f.dataset.form;
+    /* البوابة والترخيص بيفضلوا شغالين؛ أي فورم بيكتب بيانات بيتقفل
+       لما الحفظ يكون مقفول، وشاشة الترخيص هي اللي بتفتح */
+    if (window.MADAR_LIC && !window.MADAR_LIC.canWrite() &&
+      formName !== 'gate' && formName !== 'lic') {
+      UI.closeModal();
+      if (window.MADAR_LIC.sheet) window.MADAR_LIC.sheet();
+      return;
+    }
+    var fn = window.ACT['form:' + formName];
     if (fn) fn(f, e);
   });
 
