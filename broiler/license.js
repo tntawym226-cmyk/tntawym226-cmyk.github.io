@@ -416,6 +416,12 @@
   root.BR = BR || {};
   BR.lic = API;
 
+  /* لينك واتساب جاهز فيه كود الجهاز واسم البرنامج */
+  function waDevice() {
+    var txt = 'كود الجهاز بتاع ' + LIC.CFG.productName + ': ' + LIC.fmtDevice(view.deviceKey) + ' — عايز كود تفعيل';
+    return 'https://wa.me/' + LIC.CFG.wa + '?text=' + encodeURIComponent(txt);
+  }
+
   /* ---------- شاشة التفعيل ----------
      بتحل محل الشاشة القديمة: نفس المكان، بس رسالة واضحة لكل حالة
      (كود غلط / منتهي / لبرنامج تاني / لجهاز تاني) + السعر وزرار شراء. */
@@ -437,7 +443,8 @@
         : '<p class="sheet-p">اكتب كود التفعيل اللي وصلك. الكود ده بيخص الجهاز ده، وبيشتغل من غير إنترنت.</p>' +
           U.field({ label: 'كود التفعيل', name: 'code', type: 'text', placeholder: 'TW1....', autofocus: true }) +
           '<div class="form-err" hidden></div>' +
-          '<p class="sheet-p" style="margin-top:10px"><a href="' + LIC.buyLink('l') + '" target="_blank" rel="noopener">اشتري ترخيص — ' + esc(LIC.priceLine()) + '</a></p>') +
+          '<p class="sheet-p" style="margin-top:10px"><a href="' + LIC.buyLink('l') + '" target="_blank" rel="noopener">اشتري ترخيص — ' + esc(LIC.priceLine()) + '</a></p>' +
+          '<p class="sheet-p"><a href="' + waDevice() + '" target="_blank" rel="noopener">كلّم صاحب النظام على واتساب</a></p>') +
       '</form>';
     U.sheet({
       title: 'الترخيص والتفعيل',
