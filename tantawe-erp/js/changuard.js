@@ -130,7 +130,10 @@ function chanShareWarn(shared,boxName,accName,onOwn,onGo,onBack){
   const old=document.getElementById('chanShareWarn'); if(old)old.remove();
   const d=document.createElement('div');
   d.id='chanShareWarn';
-  d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(4,8,16,.74);display:flex;align-items:center;justify-content:center;padding:20px';
+  /* الحوار بيتحط جوه المودال المفتوح مش في body: لما كان في body كان بيطلع
+     تحت فورم الخزينة، فالمستخدم يشوف الفورم مفتوح من غير أي رسالة، ويضغط حفظ
+     تاني ومفيش حاجة بتحصل - الشكوى بالحرف. */
+  d.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(4,8,16,.74);display:flex;align-items:center;justify-content:center;padding:20px';
   d.innerHTML=`<div class="card" style="max-width:560px;width:100%;padding:20px;text-align:start">
     <h3 style="margin:0 0 10px;font-size:16px">${T('الحساب ده مربوط بخزينة تانية','This account is already used by another box')}</h3>
     <div style="font-size:13px;line-height:1.95;color:var(--ink-2)">
@@ -142,7 +145,8 @@ function chanShareWarn(shared,boxName,accName,onOwn,onGo,onBack){
       <button class="btn sec" id="csGo">${T('تكمّل على نفس الحساب','Continue on the same account')}</button>
       <button class="btn sec" id="csBack">${T('رجوع','Back')}</button>
     </div></div>`;
-  document.body.appendChild(d);
+  const host=document.getElementById('modal')||document.body;
+  host.appendChild(d);
   d.querySelector('#csOwn').onclick=()=>{d.remove();onOwn&&onOwn()};
   d.querySelector('#csGo').onclick=()=>{d.remove();onGo&&onGo()};
   d.querySelector('#csBack').onclick=()=>{d.remove();onBack&&onBack()};
