@@ -407,6 +407,7 @@
       '<div class="lic-line"><span>الحالة</span><b>' + statusText() + '</b></div>' +
       '<div class="lic-line"><span>كود الجهاز</span><b dir="ltr" class="lic-dev">' + esc(LIC.fmtDevice(s.device || '')) + '</b></div>' +
       '<div class="lic-line"><span>السعر</span><b>' + esc(LIC.priceLine()) + '</b></div>' +
+      '<div class="lic-line"><span>البناء</span><b dir="ltr">' + esc(root.BUILD || '—') + '</b></div>' +
       '</div>' +
       (s.mode === 'licensed'
         ? '<p class="lic-note">البرنامج مفعّل على الجهاز ده. لو غيّرت الجهاز، ابعتلنا كود الجهاز اللي فوق وهنبعتلك كود إعادة تفعيل.</p>'
