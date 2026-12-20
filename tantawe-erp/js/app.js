@@ -585,7 +585,19 @@ const MODS=[
 {id:'rep',name:'التقارير',icon:'📑',color:'#475569',sub:'كشوف الحسابات وتقارير الأداء',tabs:[
  {id:'r1',title:'كشف حساب عميل',icon:'👥',rep:()=>findTab('cs').rep()},
  {id:'r2',title:'كشف حساب مورد',icon:'🏭',rep:()=>findTab('vs').rep()},
- {id:'r3',title:'أرصدة الخزائن والبنوك',icon:'🏦',rep:()=>({cols:['الاسم','النوع','الرصيد'],rows:db.channels.map(x=>[x.name,x.type,money(x.balance)])})},
+ /* رصيد الخزينة من القيود مش من خانة متخزنة: الخانة كانت بتفضل 100 بعد
+    قيد عكسي صافي صفر، والشاشة اللي الكاشير بيبص عليها تقرا رقم مش في الدفاتر.
+    ولما أكتر من خزينة بتشترك في نفس الحساب بنقولها صريح — الرقم ساعتها
+    رصيد الحساب مش رصيد الصندوق لوحده. */
+ {id:'r3',title:'أرصدة الخزائن والبنوك',icon:'🏦',rep:()=>{
+   const accOf=n=>{try{return accMap(n)}catch(e){return n}};
+   const cnt={};db.channels.forEach(c=>{const a=accOf(c.name);cnt[a]=(cnt[a]||0)+1});
+   return {cols:['الاسم','النوع','الحساب','رصيد الحساب من الدفاتر','ملاحظة'],
+     rows:db.channels.map(x=>{const a=accOf(x.name);
+       return [x.name,x.type,a,money(typeof channelLedgerBal==='function'?channelLedgerBal(x.name):0),
+         cnt[a]>1?('حساب مشترك بين '+cnt[a]+' خزائن'):'']})};
+ }},
+
  {id:'r4',title:'تقييم المخزون',icon:'📦',rep:()=>findTab('bal').rep()},
  {id:'r5',title:'المبيعات والمشتريات',icon:'📊',rep:()=>{const p=lfPnl('','');return{cols:['البند','المبلغ'],rows:[['إجمالي المبيعات',money(p.totalRevenue)],['إجمالي المشتريات',money(lfPurchasesPosted('',''))],['تكلفة المبيعات',money(p.totalCost)],['إجمالي الربح',money(p.gross)]]}}},
  {id:'r6',title:'الأرباح وتكلفة الرواتب والمصاريف',icon:'💹',rep:()=>findTab('is').rep()},
@@ -715,7 +727,7 @@ function refItems(ref){
     if(a=='items')sub=`رصيد: ${x.qty||0} | بيع: ${x.price||0} | تكلفة: ${x.cost||0}`;
     else if(a=='customers')sub=x.phone||x.taxNo||'عميل';
     else if(a=='vendors')sub=x.phone||x.taxNo||'مورد';
-    else if(a=='channels')sub=`${x.type||''} · رصيد: ${money(x.balance)}`;
+    else if(a=='channels')sub=`${x.type||''} · رصيد: ${money(typeof channelLedgerBal==='function'?channelLedgerBal(x.name):0)}`;
     else if(a=='employees')sub=x.job||x.dept||'موظف';
     else if(a=='fixedAssets')sub=`كود: ${x.code||'-'} · صافي: ${money((+x.val||0)-(+x.accDep||0))}`;
     else if(a=='expenseTypes')sub=`مرتبط بحساب: ${x.acc||'عام'}`;
@@ -2385,9 +2397,9 @@ function aiDiag(){
       cols:['السجل','التفاصيل'],rows:hits.slice(0,6).map(i=>[i.name||i.id||i.item||'—',i.phone||i.cust||i.job||'—']),
       more:Math.max(0,hits.length-6),acts:[{t:'فتح الشاشة لإكمال البيانات',f:()=>go(r.open[0],r.open[1])}]});
   });
-  const negCh=db.channels.filter(c=>(+c.balance||0)<0);
+  const negCh=db.channels.filter(c=>((typeof channelLedgerBal==='function'?channelLedgerBal(c.name):0)<0));
   if(negCh.length)out.push({key:'negch',icon:'🏦',sev:'bad',title:'خزائن أو بنوك برصيد سالب',n:negCh.length,
-    cols:['الخزينة / البنك','الرصيد'],rows:negCh.map(c=>[c.name,aiFmtNum(c.balance)]),more:0,
+    cols:['الخزينة / البنك','الرصيد'],rows:negCh.map(c=>[c.name,aiFmtNum(typeof channelLedgerBal==='function'?channelLedgerBal(c.name):0)]),more:0,
     acts:[{t:'فتح شاشة الخزائن',f:()=>go('acc','ch')}]});
   const over=db.customers.map(c=>{const a=(typeof lfPartyOpen==='function')?lfPartyOpen(c.name,'sales'):sum(db.salesInvoices.filter(i=>i.cust==c.name&&i.pay=='آجل'),'total')-sum(db.collections.filter(i=>i.cust==c.name),'amt')-sum(db.creditNotes.filter(i=>i.cust==c.name),'amt');return{c,bal:a}}).filter(x=>x.c.limit>0&&x.bal>x.c.limit);
   if(over.length)out.push({key:'credit',icon:'💳',sev:'warn',title:'عملاء تجاوزوا حد الائتمان',n:over.length,

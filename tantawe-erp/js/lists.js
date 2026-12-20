@@ -723,8 +723,10 @@ function channelLedgerBal(name){
     const rows=(typeof lfRows==='function')?lfRows():[];
     rows.forEach(l=>{ if(l.acc===name||l.acc===target)n+=(+l.dr||0)-(+l.cr||0) });
     if(Math.abs(n)>0.004)return Math.round(n*100)/100;
-    return Math.round((+(db.channels||[]).find(c=>c.name===name)?.balance||0)*100)/100;
-  }catch(e){ return Math.round((+(db.channels||[]).find(c=>c.name===name)?.balance||0)*100)/100 }
+    /* مفيش رجوع للخانة المتخزنة: الرقم اللي على الشاشة لازم ييجي من القيود،
+       والخانة المتخزنة هي اللي كانت بتفضل 100 بعد قيد عكسي صافي صفر. */
+    return 0;
+  }catch(e){ return 0 }
 }
 /* رصيد افتتاحي للخزينة: قيد حقيقي بتاريخه، مش كتابة في خانة */
 function channelOpening(name){
