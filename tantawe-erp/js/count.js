@@ -74,12 +74,64 @@ function scLastPosted(){
   const done=new Set((db.journals||[]).filter(j=>j.reversalOf).map(j=>j.reversalOf));
   return js.filter(j=>!done.has(j.id)).sort((a,b)=>String(b.dt||'').localeCompare(String(a.dt||'')))[0]||null;
 }
+/* كل الجردات المرحّلة اللي لسه مااتلغتش، الأحدث الأول.
+   الترتيب قبل كده كان بالتاريخ بس — وجردين في نفس اليوم كانوا بيرجعوا
+   بترتيب المصفوفة، فالزرار كان بياخد الأقدم ويقول عليه «آخر جرد»، ويقفل
+   على جرد مرفوض إلغاؤه فباقي الجردات تبقى مستحيلة. */
+function scPostedList(){
+  const done=new Set((db.journals||[]).filter(j=>j.reversalOf).map(j=>j.reversalOf));
+  const seq=j=>{const m=String(j.ref||'').match(/(\d+)\s*$/);return m?+m[1]:0};
+  return (db.journals||[]).map((j,i)=>({j:j,i:i}))
+    .filter(x=>/^SC-/.test(String(x.j.ref||''))&&!x.j.reversalOf&&!done.has(x.j.id))
+    .sort((a,b)=>{
+      const d=String(b.j.dt||'').localeCompare(String(a.j.dt||''));
+      if(d)return d;
+      const s=seq(b.j)-seq(a.j);
+      if(s)return s;
+      return b.i-a.i;
+    })
+    .map(x=>x.j);
+}
+function scLastPosted(){return scPostedList()[0]||null}
+/* رقم الجرد وتاريخه ومخزنه — عشان اللي بيلغي يعرف بيلغي إيه بالظبط */
+function scCountInfo(j){
+  const adj=(db.adjustments||[]).filter(a=>a.countRef===j.ref&&!a.voided);
+  const whs=[...new Set(adj.map(a=>a.wh).filter(Boolean))];
+  return {ref:j.ref,dt:String(j.dt||'').slice(0,10),whs:whs,lines:adj.length,
+    val:jeLinesOf(j).reduce((s,l)=>s+(+l.dr||0),0)};
+}
+function scCountRow(j,newest){
+  const c=scCountInfo(j);
+  return `<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid rgba(255,255,255,.10);border-radius:12px;padding:9px 11px;margin-bottom:8px">
+    <div style="line-height:1.7">
+      <b class="mono" dir="ltr">${esc2(c.ref)}</b>${newest?` <span class="badge ok">${T('الأحدث','Newest')}</span>`:''}
+      <div class="cmuted" style="font-size:12px">${esc2(c.dt)} · ${T('مخزن','Warehouse')}: ${esc2(c.whs.join('، ')||'—')} · ${c.lines} ${T('سطر','line(s)')} · ${money2(c.val)}</div>
+    </div>
+    <button class="btn sec sm" type="button" onclick="scVoidCount('${esc2(c.ref)}')">${T('الغِ','Void')}</button>
+  </div>`;
+}
+/* قايمة كل الجردات المرحّلة: الزرار بيلغي الأحدث، والقايمة بتوصل للباقي
+   حتى لو الأحدث اترفض إلغاؤه */
+function scChooseCount(){
+  const list=scPostedList();
+  if(!list.length){toast(T('مفيش جرد مرحّل يتلغي','No posted count to void'),'warn');return}
+  openModal(`<div style="font-size:12.8px;line-height:1.8;color:var(--ink-2)">${T('اختار الجرد اللي عايز تلغيه. الأحدث فوق، وكل سطر بيقول رقم الجرد وتاريخه ومخزنه.','Pick the count to void - the newest is first, and every line shows its number, date and warehouse.')}</div>
+    <div style="margin-top:10px">${list.map((j,i)=>scCountRow(j,i===0)).join('')}</div>`,
+    {title:esc2(T('إلغاء جرد مرحّل','Void a posted count')),width:520,
+     footer:`<button class="btn sec" onclick="closeModal()">${T('رجوع','Back')}</button>`});
+}
 function scCancelLast(){
-  const j=scLastPosted();
-  if(!j){toast(T('مفيش جرد مرحّل يتلغي','No posted count to void'),'warn');return}
+  const list=scPostedList();
+  if(!list.length){toast(T('مفيش جرد مرحّل يتلغي','No posted count to void'),'warn');return}
+  scVoidCount(list[0].ref);
+}
+function scVoidCount(ref){
+  const j=(db.journals||[]).find(x=>String(x.ref||'')===String(ref));
+  if(!j){toast(T('الجرد ده مش موجود','That count is not here'),'warn');return}
+  const ci=scCountInfo(j);
   if(typeof guardWrite==='function'&&!guardWrite('delete'))return;
   confirmDialog(T('إلغاء جرد مرحّل','Void a posted count'),
-    `${T('هيتعمل قيد عكسي للجرد','A reversing entry will be posted for the count')} <b>${esc2(j.ref)}</b> ${T('بقيمة','for')} ${money2(jeLinesOf(j).reduce((s,l)=>s+(+l.dr||0),0))}. ${T('القيد الأصلي بيفضل في السجل، وكمية كل صنف ترجع للي كانت عليه قبل الجرد.','The original stays in the register, and every product goes back to the quantity it had before the count.')}`,
+    `${T('هيتعمل قيد عكسي للجرد','A reversing entry will be posted for the count')} <b>${esc2(j.ref)}</b> ${T('بتاريخ','dated')} <b>${esc2(ci.dt||'—')}</b> ${T('على مخزن','on warehouse')} <b>${esc2(ci.whs.join('، ')||'—')}</b> ${T('بقيمة','for')} ${money2(jeLinesOf(j).reduce((s,l)=>s+(+l.dr||0),0))}. ${T('القيد الأصلي بيفضل في السجل، وكمية كل صنف ترجع للي كانت عليه قبل الجرد.','The original stays in the register, and every product goes back to the quantity it had before the count.')}`,
     ()=>{
       /* الحارس قبل أي عكس: لو عكس الجرد هيوصّل مخزن لسالب، منلمسش القيود
          ولا الحالة، ونقول للمستخدم السبب — قبل كده كان القيد بيتعكس
@@ -98,7 +150,7 @@ function scCancelLast(){
         const b=blocked[0];
         toast(T('مينفعش ألغي الجرد: مخزن «'+b.wh+'» فيه '+b.have+' بس من '+b.item+' والجرد كان زوّده '+b.delta+'. اتصرف من المخزن بعد الجرد — اعمل تسوية مخزون بترجّع الفرق، وبعدها الإلغاء يبقى ممكن.',
                 'Cannot void: warehouse «'+b.wh+'» holds only '+b.have+' of '+b.item+' and the count added '+b.delta+'. Stock moved out after the count - post a stock adjustment for the difference and then the void will work.'),'bad',
-              {label:T('افتح الجرد والتسوية','Open stock adjustment'),fn:()=>{try{go('inv','adj')}catch(e){}}});
+              {label:T('اختار جرد تاني','Pick another count'),fn:()=>{try{scChooseCount()}catch(e){}}});
         return;
       }
       const n=reverseDocEntries(null,j.ref,j.ref);
@@ -266,7 +318,7 @@ function stockCountSheetView(B){
     <div class="field"><label>${T('ملاحظة','Note')}</label><input class="inp" value="${esc2(s.note)}" placeholder="${T('تالف، فقد، خطأ تسجيل…','Damage, loss, counting error…')}" onchange="scSetNote(this.value)"></div>
     <div class="field"><label>&nbsp;</label><button class="btn sec" onclick="scFillAll()">${T('املا الكل بالرصيد المسجّل','Fill with recorded quantities')}</button></div>
     <div class="field"><label>&nbsp;</label><button class="btn sec" onclick="scClear()">${T('شيل الجرد','Clear the sheet')}</button></div>
-    ${scLastPosted()?`<div class="field"><label>&nbsp;</label><button class="btn sec" onclick="scCancelLast()">${icon('arrow')} ${T('إلغاء آخر جرد مرحّل','Void the last posted count')}</button></div>`:''}
+    ${scLastPosted()?`<div class="field"><label>&nbsp;</label><button class="btn sec" onclick="scCancelLast()">${icon('arrow')} ${T('إلغاء آخر جرد مرحّل','Void the last posted count')}</button>${scPostedList().length>1?` <button class="btn ghost sm" onclick="scChooseCount()">${T('جرد تاني…','Another count…')}</button>`:''}</div>`:''}
     <div class="field"><label>&nbsp;</label><button class="btn" onclick="scPost()">${icon('check')} ${T('ترحيل الجرد','Post the count')}</button></div>
   </div></div>
   <div class="card">
