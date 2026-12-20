@@ -438,6 +438,7 @@
       '<div class="lic-row"><span>الحالة</span><b>' + status + '</b></div>' +
       '<div class="lic-row"><span>كود الجهاز</span><b dir="ltr" class="lic-key">' + esc(dev) + '</b></div>' +
       '<div class="lic-row"><span>السعر</span><b>' + esc(LIC.priceLine()) + '</b></div>' +
+      '<div class="lic-row"><span>البناء</span><b dir="ltr">' + esc(root.BUILD || '—') + '</b></div>' +
       (view.mode === 'licensed'
         ? '<p class="sheet-p">البرنامج مفعّل على الجهاز ده. لو غيّرت الجهاز ابعتلنا كود الجهاز اللي فوق وهنبعتلك كود إعادة تفعيل.</p>'
         : '<p class="sheet-p">اكتب كود التفعيل اللي وصلك. الكود ده بيخص الجهاز ده، وبيشتغل من غير إنترنت.</p>' +
