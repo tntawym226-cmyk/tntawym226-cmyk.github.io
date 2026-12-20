@@ -248,13 +248,22 @@ function docNew(type,fromDoc){
   const cfg=DOCS[type];
   /* المسودة مش بتاخد رقم من مسلسل المستندات: الرقم بيتحجز لحظة الترحيل الناجح،
      فمحاولة مرفوضة أو مسودة اتقفلت مش بتاكل رقم من تسلسل الفواتير */
+  /* رقم المسودة رقم بشري مقروء («مسودة ٣») — التوكن العشوائي كان بيطلع في
+     المستند اللي العميل بيقراه ويطبعه. المعرّف الداخلي بيفضل توكن ومش بيتعرض. */
   const n='DRAFT-'+Date.now().toString(36)+Math.floor(Math.random()*900+100);
+  const __seq=(()=>{
+    try{
+      const used=(db.docs||[]).filter(d=>d.type===type&&d.status==='draft')
+        .map(d=>{const m=String(d.no||'').match(/(\d+)\s*$/);return m?+m[1]:0});
+      return Math.max(0,...used)+1;
+    }catch(e){return 1}
+  })();
   /* الاستحقاق = تاريخ الفاتورة المحلي + شروط الدفع، مش Date.now() بتوقيت UTC */
   const due=dueFrom(today(),30);
   /* الإشعار الافتراضي بتاريخ أول فترة مفتوحة، مش «النهارده» اللي ممكن يكون
      جوّه فترة مقفولة فيترفض الحفظ */
   const defDate=(type==='credit'&&typeof firstOpenDate==='function')?firstOpenDate():today();
-  DOC={id:n,no:n,type,date:defDate,due:cfg.due?due:'',partner:'',partnerType:cfg.partner,
+  DOC={id:n,no:T('مسودة ','Draft ')+__seq,type,date:defDate,due:cfg.due?due:'',partner:'',partnerType:cfg.partner,
     warehouse:(S().defWh||((db.warehouses[0]||{}).name||'')),ref:'',terms:30,pay:'آجل',
     lines:[{item:'',desc:'',qty:1,price:0,disc:0,tax:true,wh:(S().defWh||((db.warehouses[0]||{}).name||''))}],
     status:'draft',notes:'',source:fromDoc?fromDoc.id:''};
