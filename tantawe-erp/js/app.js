@@ -2059,6 +2059,16 @@ function importBk(el){
     const su=(typeof sessGet==='function')?sessGet():null;
     const sessMail=String((su&&su.user&&su.user.email)||'').trim().toLowerCase();
     const otherAccount=!!(sessMail&&mail&&mail.toLowerCase()!==sessMail);
+    /* نسخة فيها رصيد سالب مابتدخلش الدفاتر: الدفتر المستورد بيتحاسب عليه
+       بعد كده في كل تقرير، وأول جرد بعده بيرمي الفرق على مخزن واحد */
+    const negFile=(typeof negStockIn==='function')?negStockIn(data):[];
+    if(negFile.length){
+      const list=negFile.slice(0,6).map(x=>x.item+' · '+x.wh+' · '+x.qty).join(' | ')+(negFile.length>6?' …':'');
+      toast(T('مرفوض: النسخة دي فيها '+negFile.length+' رصيد مخزون سالب: '+list+'. ظبّطهم في البرنامج اللي طلّع النسخة وصدّرها تاني — مش هنستورد دفتر فيه مخزون سالب.',
+              'Rejected: this copy has '+negFile.length+' negative stock balance(s): '+list+'. Fix them in the app that produced it and export again - a copy with negative stock will not be imported.'),'bad');
+      el.value='';
+      return;
+    }
     if(otherAccount){
       toast(T('الملف ده بتاع حساب تاني (','This file belongs to another account (')+mail+'). '+T('سجّل دخول بالحساب صاحبه الأول.','Sign in with the account that owns it first.'),'bad');
       el.value='';
@@ -2068,11 +2078,36 @@ function importBk(el){
       `<div style="line-height:1.9">${T('الشركة','Company')}: <b>${esc2(name)}</b><br>
        ${T('المستندات','Documents')}: <b>${docs}</b> · ${T('القيود','Entries')}: <b>${jr}</b> · ${T('العملاء','Customers')}: <b>${cust}</b>
        ${when?`<br>${T('تاريخ النسخة','Backup date')}: <b>${esc2(when)}</b>`:''}
+       ${(function(){const neg=(typeof negStockIn==='function')?negStockIn(data):[];
+         if(!neg.length)return '';
+         return `<div class="ai-warn" style="margin-top:10px;border-color:var(--bad)">
+           ⚠ ${T('النسخة دي فيها ','This copy has ')}<b>${neg.length}</b> ${T('رصيد مخزون سالب','negative stock balance(s)')}:
+           ${esc2(neg.slice(0,6).map(x=>x.item+' · '+x.wh+' · '+x.qty).join(' | '))}${neg.length>6?' …':''}
+           <br>${T('الاستيراد مش هيصلّحهم. بعد الاستيراد ظبّطهم بـ«الجرد وتسوية المخزون».','Importing will not fix them. After importing, correct them with Stock count & adjustment.')}</div>`})()}
        <div class="ai-warn" style="margin-top:10px">${T('الاستيراد بيستبدل بيانات الجهاز الحالية بالنسخة دي.','Importing replaces the current data on this device with this copy.')}</div></div>`,
       ()=>doImport(data), T('استيراد','Import'), 'danger');
   }).catch(()=>toast(T('مقدرتش أقرا الملف','Could not read the file'),'bad'));
 }
+/* أرصدة سالبة جوّه نسخة احتياطية: بنحسبها من ملف النسخة قبل ما نستورد،
+   عشان نقول للمستخدم قبل ما يستبدل دفتره — مش نكتشفها بعدين في تقرير */
+function negStockIn(data){
+  const items=(data.items||[]), moves=(data.invMoves||[]);
+  const out=[];
+  items.forEach(it=>{
+    const total=+it.qty||0;
+    const mine=moves.filter(m=>m.item===it.name&&m.wh);
+    const map={};
+    mine.forEach(m=>{const w=m.wh;const dir=(+m.dir<0)?-1:((m.dir)?1:(/صرف|صادر/.test(m.type||'')?-1:1));map[w]=(map[w]||0)+dir*Math.abs(+m.qty||0)});
+    if(!mine.length){ if(total<0)out.push({item:it.name,wh:it.wh||'-',qty:total}); return }
+    const sum=Object.keys(map).reduce((s,w)=>s+map[w],0);
+    const rest=Math.round((total-sum)*100)/100;
+    if(Math.abs(rest)>0.001){const w=it.wh||'-';map[w]=(map[w]||0)+rest}
+    Object.keys(map).forEach(w=>{ if(map[w]<-0.001)out.push({item:it.name,wh:w,qty:Math.round(map[w]*100)/100}) });
+  });
+  return out;
+}
 function doImport(data){
+  const negIn=(typeof negStockIn==='function')?negStockIn(data):[];
   const prev=db;
   const wanted=(data.docs||[]).length;
   db={...seed(),...data};

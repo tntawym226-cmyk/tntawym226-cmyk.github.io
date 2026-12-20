@@ -81,6 +81,26 @@ function scCancelLast(){
   confirmDialog(T('إلغاء جرد مرحّل','Void a posted count'),
     `${T('هيتعمل قيد عكسي للجرد','A reversing entry will be posted for the count')} <b>${esc2(j.ref)}</b> ${T('بقيمة','for')} ${money2(jeLinesOf(j).reduce((s,l)=>s+(+l.dr||0),0))}. ${T('القيد الأصلي بيفضل في السجل، وكمية كل صنف ترجع للي كانت عليه قبل الجرد.','The original stays in the register, and every product goes back to the quantity it had before the count.')}`,
     ()=>{
+      /* الحارس قبل أي عكس: لو عكس الجرد هيوصّل مخزن لسالب، منلمسش القيود
+         ولا الحالة، ونقول للمستخدم السبب — قبل كده كان القيد بيتعكس
+         والكمية لأ، فالدفاتر والمخزون يختلفوا */
+      const blocked=[];
+      (db.adjustments||[]).forEach(a=>{
+        if(a.countRef!==j.ref||a.voided)return;
+        const delta=(a.delta!==undefined&&a.delta!==null)?(+a.delta||0)
+                    :Math.round(((+a.qty||0)-(+a.before||0))*100)/100;
+        if(delta<=0)return;
+        const wh=a.wh||((db.items||[]).find(x=>x.name===a.item)||{}).wh||'';
+        const have=(typeof whQtyOf==='function')?whQtyOf(a.item,wh):0;
+        if(have<Math.abs(delta)-0.0001)blocked.push({item:a.item,wh,have,delta});
+      });
+      if(blocked.length){
+        const b=blocked[0];
+        toast(T('مينفعش ألغي الجرد: مخزن «'+b.wh+'» فيه '+b.have+' بس من '+b.item+' والجرد كان زوّده '+b.delta+'. اتصرف من المخزن بعد الجرد — اعمل تسوية مخزون بترجّع الفرق، وبعدها الإلغاء يبقى ممكن.',
+                'Cannot void: warehouse «'+b.wh+'» holds only '+b.have+' of '+b.item+' and the count added '+b.delta+'. Stock moved out after the count - post a stock adjustment for the difference and then the void will work.'),'bad',
+              {label:T('افتح الجرد والتسوية','Open stock adjustment'),fn:()=>{try{go('inv','adj')}catch(e){}}});
+        return;
+      }
       const n=reverseDocEntries(null,j.ref,j.ref);
       /* الكمية كمان: عكس الدفاتر لوحده كان بيسيب رصيد المخزون في الدفاتر صفر
          والكمية الحقيقية على الصنف — رقمين متناقضين على نفس الشاشة */
@@ -99,11 +119,6 @@ function scCancelLast(){
         const wh=a.wh||it.wh;
         /* حارس: لو الجرد زوّد مخزن وبعدها اتصرف منه، عكس الزيادة ممكن
            يوصّل المخزن لسالب — بنرفض ونقول للمستخدم يعمل تسوية */
-        if(delta>0&&typeof whQtyOf==='function'&&whQtyOf(a.item,wh)<Math.abs(delta)-0.0001){
-          missed++;
-          a.voided=false;
-          return;
-        }
         if(typeof stockPostMove==='function')
           stockPostMove({dt:today(),type:T('إلغاء جرد','Count voided'),item:a.item,wh:wh,
             qty:Math.abs(delta),dir:delta>0?-1:1,ref:j.ref,unitCost:scCost(it),
