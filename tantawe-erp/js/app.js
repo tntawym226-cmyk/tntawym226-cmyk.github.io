@@ -2207,7 +2207,8 @@ function docPrintHtml(tb,row){
   return plainDocHtml(tb.title+(row.id?' رقم '+row.id:''),docBody(tb,row));
 }
 function printDoc(tb,row,chainCall){
-  printHtml(tb.title+(row.id?' رقم '+row.id:''),`<table>${tb.fields.concat(cfAllFields(tb.coll)).map(f=>`<tr><th style="width:35%">${f.l}</th><td>${f.custom?cfCell(f,row[f.k]):(f.t=='n'||f.t=='c'?(/qty|days|rate|comm|min|disc|lifeYears/.test(f.k)?row[f.k]:money(row[f.k])):esc(row[f.k]))}</td></tr>`).join('')}</table>`,chainCall);
+  /* رقم المستند المطبوع بياخده من رقمه المعروض، مش من معرّفه الداخلي */
+  printHtml(tb.title+((row.no||row.code||row.ref)?' '+String(row.no||row.code||row.ref):''),`<table>${tb.fields.concat(cfAllFields(tb.coll)).map(f=>`<tr><th style="width:35%">${f.l}</th><td>${f.custom?cfCell(f,row[f.k]):(f.t=='n'||f.t=='c'?(/qty|days|rate|comm|min|disc|lifeYears/.test(f.k)?row[f.k]:money(row[f.k])):esc(row[f.k]))}</td></tr>`).join('')}</table>`,chainCall);
 }
 function printRow(id,i){const tb=findTab(id);printDoc(tb,db[tb.coll][i])}
 function printList(id){const tb=findTab(id),pf=tb.fields.concat(cfAllFields(tb.coll));printHtml(tb.title,`<table><tr>${pf.map(f=>`<th>${L(f.l)}</th>`).join('')}</tr>${db[tb.coll].map(r=>`<tr>${pf.map(f=>`<td>${f.custom?cfCell(f,r[f.k]):esc(r[f.k])}</td>`).join('')}</tr>`).join('')}</table>`)}
