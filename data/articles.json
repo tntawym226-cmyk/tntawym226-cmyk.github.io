@@ -1,7 +1,237 @@
 {
  "version": 1,
- "note": "أخبار ورياضة وعالمي وأدوات - محدَّث 19 ديسمبر 2026 / News, sport, world and tools, updated 19 December 2026",
+ "note": "أخبار ورياضة وعالمي وأدوات - محدَّث 20 ديسمبر 2026 / News, sport, world and tools, updated 20 December 2026",
  "articles": [
+  {
+   "id": "liverpool-tottenham-gakpo",
+   "category": "sport",
+   "date": "2026-12-20",
+   "title": {
+    "ar": "جاكبو بهدفين يقود ليفربول لفوز ٢-١ على توتنهام في أنفيلد",
+    "en": "Gakpo's two goals give Liverpool a 2-1 win over Tottenham at Anfield"
+   },
+   "summary": {
+    "ar": "جاكبو سجل الافتتاح وشارك في هدف الفوز مع باركولا، وليفربول كسب توتنهام ٢-١ في البريميرليج. الهولندي كان قريب من الرحيل لسيتي أو توتنهام الصيف اللي فات.",
+    "en": "Gakpo opened the scoring and combined with Barcola for the winner as Liverpool beat Tottenham 2-1 in the Premier League. The Dutchman had been close to leaving for City or Spurs last summer."
+   },
+   "body": {
+    "ar": [
+     "ليفربول كسب توتنهام ٢-١ في أنفيلد السبت في البريميرليج، والهولندي كودي جاكبو سجل هدفين.",
+     "المدرب أندوني إيراولا رتّب الجناحين بالعكس: جاكبو على الشمال وباركولا على اليمين، وجاكبو سجل الافتتاح بعدها اشترك مع باركولا في هدف الفوز.",
+     "الصيف اللي فات جاكبو كان قريب من الخروج. توتنهام ومانشستر سيتي اهتموا بيه، وسيتي فتح كلام مع ليفربول على صفقة بـ٨٠ مليون جنيه إسترليني، بعد ما باركولا وصل من باريس سان جيرمان مقابل ١٢٣ مليون.",
+     "ليفربول ماوافقش على البيع وقتها لأنه ماكانش قادر يجيب مهاجم تاني قبل ما يقفل السوق.",
+     "جاكبو عنده ٢٧ سنة، والموسم ده عنده ٦ أهداف و٥ تمريرات حاسمة في كل المسابقات، بمعدل مشاركة في هدف كل ١٠٠ دقيقة تقريبًا. وديون دبلن، مهاجم البريميرليج السابق، قال لبي بي سي سبورت إن جاكبو «مباشر جدًا ودايمًا عايز يتقدم ويدخل المنطقة»."
+    ],
+    "en": [
+     "Liverpool beat Tottenham 2-1 at Anfield on Saturday in the Premier League, with the Dutch winger Cody Gakpo scoring twice.",
+     "Head coach Andoni Iraola switched his wingers: Gakpo started on his preferred left and Bradley Barcola on the right, and Gakpo scored the opener before combining with Barcola for the winner.",
+     "Last summer Gakpo was close to leaving. Tottenham and Manchester City were both interested, and City opened talks over an £80m deal after Barcola arrived from Paris St-Germain for £123m.",
+     "Liverpool did not sanction the sale at the time because the club could not sign another forward before the deadline.",
+     "Gakpo is 27 and has six goals and five assists across all competitions this season, a goal involvement roughly every 100 minutes. Former Premier League striker Dion Dublin told BBC Sport that Gakpo is \"very direct, he always wants to go forward and drive into the box\"."
+    ]
+   }
+  },
+  {
+   "id": "cacace-ball-wba-title",
+   "category": "sport",
+   "date": "2026-12-20",
+   "title": {
+    "ar": "كاكاسي يحتفظ بلقب WBA بعد فوز بالإجماع على نيك بول في بلفاست",
+    "en": "Cacace retains WBA super-featherweight title with unanimous win over Ball"
+   },
+   "summary": {
+    "ar": "أنطوني كاكاسي كسب نيك بول بالإجماع في O2 في بلفاست ورفع سجله لـ٢٦ فوز وخسارة واحدة. التلات بطاقات: ١١٦-١١٤ و١١٦-١١٢ و١١٥-١١٣.",
+    "en": "Anthony Cacace beat Nick Ball by unanimous decision at the O2 in Belfast to move to 26 wins and one loss. The cards read 116-114, 116-112 and 115-113."
+   },
+   "body": {
+    "ar": [
+     "أنطوني كاكاسي عدّى اختبار صعب وحافظ على حزام WBA في الوزن الخفيف الممتاز بفوز بالإجماع على نيك بول في O2 في بلفاست.",
+     "التلات بطاقات كانت ١١٦-١١٤ و١١٦-١١٢ و١١٥-١١٣. سجل كاكاسي بقى ٢٦ فوز وخسارة واحدة، وبول خسر للمرة التانية على التوالي في أول نزال ليه في الوزن ده (٩ ستون و٤ رطل، يعني ٥٩ كيلو)، وسجله بقى ٢٣-٢-١.",
+     "بول كان خطير طول النزال وضغط بذكاء واختار أوقات هجومه، وده خلّى الـ١٢ جولة صعبة على الاتنين.",
+     "كاكاسي قال لـDAZN بعد النزال إنه «خلّص الشغل»، وإنه عايز نزال على اللقب الموحّد مع الأمريكي أوشاكي فوستر في ٢٠٢٧، ويفضّل يكون في لاس فيجاس.",
+     "كاكاسي عنده ٣٧ سنة وده كان أول نزال ليه في مدينته بلفاست بعد فترة بره الحلبة."
+    ],
+    "en": [
+     "Anthony Cacace came through a gruelling test to retain the WBA super-featherweight title with a unanimous decision over Nick Ball at the O2 in Belfast.",
+     "The three cards read 116-114, 116-112 and 115-113. Cacace's record is now 26 wins and one loss, while Ball lost for the second fight running in his first bout at 9st 4lbs (59kg), his record slipping to 23-2-1.",
+     "Ball was menacing throughout, using controlled aggression and picking his moments, which made the 12 rounds hard for both men.",
+     "Cacace told DAZN afterwards that he \"got the job done\" and said he wants an undisputed fight with the American O'Shaquie Foster in 2027, preferably in Las Vegas.",
+     "Cacace is 37 and this was his first fight in his home city of Belfast for some time."
+    ]
+   }
+  },
+  {
+   "id": "darts-kumar-asia-record",
+   "category": "sport",
+   "date": "2026-12-20",
+   "title": {
+    "ar": "كومار يقلب دي ديكر في بطولة العالم للدارتس وستة آسيويين للدور التاني",
+    "en": "Kumar's upset sends six Asian players into the second round of the darts"
+   },
+   "summary": {
+    "ar": "الهندي نيتين كومار كسب البلجيكي مايك دي ديكر ٣-٢ في أليكسندرا بالاس، ووصل عدد اللاعبين الآسيويين في الدور التاني لستة لأول مرة.",
+    "en": "India's Nitin Kumar beat Belgium's Mike De Dekker 3-2 at Alexandra Palace, taking the number of Asian players into the second round to an unprecedented six."
+   },
+   "body": {
+    "ar": [
+     "نيتين كومار عمل مفاجأة تانية في بطولة العالم للدارتس (PDC) في أليكسندرا بالاس بلندن، وكسب البلجيكي مايك دي ديكر ٣-٢.",
+     "دي ديكر، المصنف ٣٥ عالميًا، سجل ١٥٠ في محاولة عشان يفرض مجموعة فاصلة، بس كومار حسمها لصالحه.",
+     "النتيجة دي رفعت عدد اللاعبين الآسيويين اللي وصلوا للدور التاني لستة من أصل ١٠ متأهلين، وهي أول مرة يحصل رقم زي ده، بعد فوز مان لوك ليونج من هونج كونج ٣-٠ في نفس اليوم.",
+     "بيو جريفز بقت اللاعبة الوحيدة الباقية في البطولة بعد خسارة ليزا أشتون ٣-٠ من ديف تشيزنال في ديربي لانكشير.",
+     "وناثان أسبينال، المصنف تاسع، قدّم واحد من أحسن عروض البطولة في ختام الدور الأول. كومار هيلاقي في الدور التاني المصنف ٢٧ رايان سيرل."
+    ],
+    "en": [
+     "Nitin Kumar produced another upset at the PDC World Darts Championship at Alexandra Palace in London, beating Belgium's Mike De Dekker 3-2.",
+     "De Dekker, ranked 35th in the world, hit a 150 finish to force a deciding set, but Kumar took it.",
+     "The result took the number of Asian players into the second round to six out of 10 qualifiers, an unprecedented figure, after Hong Kong's Man Lok Leung won 3-0 earlier the same day.",
+     "Beau Greaves is now the only woman left in the tournament after Lisa Ashton lost 3-0 to Dave Chisnall in their Lancashire derby.",
+     "Nathan Aspinall, the ninth seed, produced one of the best performances of the tournament as the first round closed. Kumar plays the 27th seed Ryan Searle next."
+    ]
+   }
+  },
+  {
+   "id": "king-christmas-highgrove",
+   "category": "news",
+   "date": "2026-12-20",
+   "title": {
+    "ar": "خطاب الملك في الكريسماس هيتسجل من هاي جروف لأول مرة",
+    "en": "The King's Christmas message will be recorded at Highgrove for the first time"
+   },
+   "summary": {
+    "ar": "قصر باكنجهام نشر صورة جديدة للملك في هاي جروف، ومحتوى الخطاب مش هيتعلن قبل البث يوم عيد الميلاد.",
+    "en": "Buckingham Palace published a new image of the King at Highgrove; what he will say is not revealed until the Christmas Day broadcast."
+   },
+   "body": {
+    "ar": [
+     "الملك تشارلز التالت سجل خطاب الكريسماس السنوي من مقره الخاص هاي جروف السنة دي لأول مرة.",
+     "تفاصيل اللي هيقوله مش هتتعلن قبل البث يوم عيد الميلاد، بس القصر نشر صورة جديدة للملك واقف قدام البيت الرئيسي في حدائق هاي جروف، واتصورت الشهر ده وقت التسجيل.",
+     "الملك انتقل لهاي جروف في جلوسيسترشاير سنة ١٩٨٠، والمكان بقى ملجأ ليه بعيد عن ضغوط الحياة العامة.",
+     "وبينزل هناك كتير في الفترة اللي قبل الكريسماس، والخطاب بيتبث يوم ٢٥ ديسمبر."
+    ],
+    "en": [
+     "King Charles III has recorded his annual Christmas message from his private residence, Highgrove, for the first time.",
+     "What he will say is not revealed until the Christmas Day broadcast, but Buckingham Palace has published a new image of the King standing in front of the main house in the Highgrove gardens, taken earlier this month during the recording.",
+     "The King moved to Highgrove in Gloucestershire in 1980, and the estate has become a refuge away from the pressures of public life.",
+     "He often spends time there in the run-up to Christmas. The message is broadcast on 25 December."
+    ]
+   }
+  },
+  {
+   "id": "winter-solstice-2026",
+   "category": "news",
+   "date": "2026-12-20",
+   "title": {
+    "ar": "الانقلاب الشتوي يوم ٢١ ديسمبر: أقصر نهار في السنة",
+    "en": "The winter solstice on 21 December: the shortest day of the year"
+   },
+   "summary": {
+    "ar": "الانقلاب الشتوي السنة دي الساعة ٢٠:٥٠ بتوقيت جرينتش يوم ٢١ ديسمبر. لندن هتشوف ٧ ساعات و٤٩ دقيقة و٤٢ ثانية نهار.",
+    "en": "This year's winter solstice falls at 20:50 GMT on 21 December. London will see seven hours, 49 minutes and 42 seconds of daylight."
+   },
+   "body": {
+    "ar": [
+     "الانقلاب الشتوي السنة دي بيحصل الساعة ٢٠:٥٠ بتوقيت جرينتش يوم ٢١ ديسمبر.",
+     "في اللحظة دي الشمس بتبقى عمودية على مدار الجدي، وهو أقصى نقطة جنوبية بتوصلها خلال السنة.",
+     "في نصف الكرة الشمالي ده أقصر نهار وأطول ليل، وفي النص الجنوبي العكس: أطول نهار في السنة.",
+     "لندن هتشوف ٧ ساعات و٤٩ دقيقة و٤٢ ثانية نهار في أقصر يوم، حسب مرصد رويال ميوزيمز جرينتش.",
+     "السبب إن محور الأرض مايل بحوالي ٢٣.٥ درجة، وده اللي بيحدد أي جزء من الكوكب بياخد ضوء شمس مباشر أكتر. وكلمة «solstice» جاية من اللاتيني: «sol» يعني شمس و«sistere» يعني يقف ساكن، لأن الشمس بتبان واقفة في نفس المكان قبل ما النهار يبدأ يطول تاني."
+    ],
+    "en": [
+     "This year's winter solstice occurs at 20:50 GMT on 21 December.",
+     "At that moment the Sun is directly overhead at the Tropic of Capricorn, the most southerly latitude it reaches during the year.",
+     "In the northern hemisphere it is the shortest day and the longest night; in the southern hemisphere it is the longest day.",
+     "London will see seven hours, 49 minutes and 42 seconds of daylight on the shortest day, according to the Royal Museums Greenwich.",
+     "The cause is the Earth's axis, tilted about 23.5 degrees, which decides which parts of the planet get the most direct sunlight. The word solstice comes from Latin: sol for Sun and sistere, to stand still."
+    ]
+   }
+  },
+  {
+   "id": "los-bronces-copper-spill",
+   "category": "world",
+   "date": "2026-12-20",
+   "title": {
+    "ar": "تشيلي توقف منجم لوس برونسيس ١٠ أيام بعد تسرب في رافد لنهر مابوتشو",
+    "en": "Chile suspends the Los Bronces copper mine for 10 days after a spill"
+   },
+   "summary": {
+    "ar": "جهاز البيئة التشيلي أمر بإيقاف المنجم اللي أنجلو أمريكان بتملك أغلب أسهمه، بعد تسرب محاليل نحاسية حمضية. الشركة قالت إن السبب ذوبان ثلج مفاجئ حمّل الخزانات فوق طاقتها.",
+    "en": "Chile's environmental regulator ordered the suspension of the mine majority-owned by Anglo American after copper-rich acidic solutions spilled into a tributary. The company blamed sudden snow thaw overloading its reservoirs."
+   },
+   "body": {
+    "ar": [
+     "جهاز الرقابة البيئية في تشيلي (SMA) أمر بإيقاف منجم لوس برونسيس للنحاس ١٠ أيام، بعد تسرب محاليل حمضية غنية بالنحاس في رافد لنهر مابوتشو.",
+     "المنجم، اللي شركة أنجلو أمريكان البريطانية بتملك أغلب أسهمه، قال إنه هيلتزم بالقرار، وبرّر الحادثة بذوبان مفاجئ للثلج حمّل الخزانات اللي بتتخزن فيها المحاليل فوق طاقتها.",
+     "المنجم على بعد حوالي ٦٥ كيلومتر شرق سانتياجو، والتسرب أثّر على جودة المياه اللي بتوصل لبعض البيوت في المنطقة، حسب السلطات.",
+     "الشهر اللي فات حصل عطل كهرباء خلّى المضخات تبوظ، ووصلت محاليل لنفس الرافد.",
+     "الشركة قالت إن الإيقاف مش هيحل المشكلة بشكل مباشر، وإن معالجة الحادثة أولوية عندها. الحكومة وشركة المياه أجواس أنديناس قالوا إن مياه الشرب لسه آمنة لأنها بتتاخد من نهر تاني ومن مصادر جوفية، والجهاز قال مفيش خطر على الري. والمنجم بيمثل أكتر من ٢٪ من موارد النحاس المعروفة عالميًا حسب موقع الشركة."
+    ],
+    "en": [
+     "Chile's environmental superintendency (SMA) ordered the Los Bronces copper mine to suspend operations for 10 days after copper-rich acidic solutions spilled into a tributary of the Mapocho River.",
+     "The mine, majority-owned by the British mining company Anglo American, said it would comply and blamed the incident on the sudden thawing of snow, which overloaded the reservoirs used to store the solutions.",
+     "The mine is about 65km (40 miles) east of Santiago, and the spill has affected the quality of water supplied to some homes in the region, according to the authorities.",
+     "Last month a power failure caused pumps to malfunction and solutions reached the same tributary.",
+     "The company said suspending operations would not directly help resolve the incident, which it called a top priority. The government and the water utility Aguas Andinas said drinking water remained safe because it is drawn from another river and underground sources, and the SMA said there was no risk to irrigation. The mine accounts for more than 2% of globally known copper resources, according to Anglo American's website."
+    ]
+   }
+  },
+  {
+   "id": "earthshot-sydney-2027",
+   "category": "world",
+   "date": "2026-12-20",
+   "title": {
+    "ar": "جائزة إيرث شوت هتتستضاف في سيدني سنة ٢٠٢٧",
+    "en": "The Earthshot Prize will be hosted in Sydney in 2027"
+   },
+   "summary": {
+    "ar": "دي أول مرة الجائزة اللي أسسها الأمير ويليام تتستضاف في منطقة الباسيفيك، وبتمنح مليون جنيه إسترليني لخمسة مشروعات كل سنة.",
+    "en": "It is the first time the prize founded by Prince William will be hosted in the Pacific region. It gives £1m to five projects every year."
+   },
+   "body": {
+    "ar": [
+     "سيدني اتاختارت تستضيف جائزة إيرث شوت السنة الجاية، وهي جائزة الأمير ويليام للابتكار البيئي.",
+     "دي أول مرة الجائزة، اللي اتأسست سنة ٢٠٢٠، تتستضاف في منطقة الباسيفيك، وبتدي مليون جنيه إسترليني لخمسة مشروعات كل سنة.",
+     "الأمير ويليام قال إنه «مبسوط» بالاختيار، وإن المنطقة «على خط المواجهة» مع تحديات كتير الكوكب بيواجهها.",
+     "حفل السنة دي كان في مومباي في الهند في نوفمبر، ومن المشروعات الفايزة مشروع لحماية الحياة البحرية في المياه حوالين دولة نيوي الصغيرة في الباسيفيك.",
+     "الإعلان عن المدينة جاء في فيلم قصير فيه فنانين أستراليين، منهم كايلي مينوج وكيت بلانشيت."
+    ],
+    "en": [
+     "The Australian city of Sydney has been picked to host next year's Earthshot Prize, the award for environmental innovations founded by the Prince of Wales.",
+     "It is the first time the prize, founded in 2020, will be hosted in the Pacific region. It gives £1m to five projects each year.",
+     "Prince William said he was \"delighted\" by the choice, describing the region as on the frontline of many of the challenges the planet faces.",
+     "This year's ceremony was hosted by Mumbai in India in November. Among the winners was a project protecting marine wildlife in the waters around the small Pacific island nation of Niue.",
+     "The host city was announced in a short film featuring well-known Australians, including the singer Kylie Minogue and the actress Cate Blanchett."
+    ]
+   }
+  },
+  {
+   "id": "kenya-hiking-boom",
+   "category": "world",
+   "date": "2026-12-20",
+   "title": {
+    "ar": "المشي الجبلي زاد في كينيا: بيزنس جديد ومخاطر معاه",
+    "en": "Hiking booms in Kenya: a new business, and new risks with it"
+   },
+   "summary": {
+    "ar": "عدد اللي بيمشوا الجبال في كينيا زاد بشكل واضح، وناس حوّلت الهواية لشركة بتنظم رحلات. ومع الزيادة، المخاطر على المبتدئين بقت جزء من الصورة.",
+    "en": "More Kenyans are hiking, and some have turned it into a business. With the growth come risks, especially for beginners."
+   },
+   "body": {
+    "ar": [
+     "مارشا مومبي كاريوكي، ٣٢ سنة، بتطلع جبال تقريبًا كل ويك إند في أي موسم.",
+     "اكتشفت الموضوع بالصدفة في رحلة تنظيم شركة قرب نيروبي، وبعدها بقت تنشر صور وحكايات الرحلات على السوشيال ميديا، والموضوع كبر.",
+     "بعد شهور سابت شغلها في شركة تكنولوجي وبدأت شركة بتنظم رحلات مشي للي عايزين يوصلوا قمم.",
+     "هيئة السياحة الكينية بتقول إن النشاط «أخد زخم كبير» في السنين الأخيرة، بس مفيش أرقام رسمية متاحة لعدد الهايكرز في البلد.",
+     "التقرير بيقول إن الزيادة في الإقبال معاها مخاطر أكبر على اللي بيمشوا، خصوصًا المبتدئين. ورابطة السفر المغامر (ATTA) بتصنّف المشي الجبلي من أكتر أنشطة سياحة المغامرات انتشارًا في العالم."
+    ],
+    "en": [
+     "Marsha Mumbi Kariuki, 32, spends almost every weekend hiking, whatever the season.",
+     "She discovered it by accident at a corporate team-building event near the Kenyan capital, Nairobi, then began sharing pictures and stories of her hikes on social media, and the following grew.",
+     "Within months she had quit her job at a technology start-up and started a business organising hiking expeditions for Kenya's growing outdoor community.",
+     "The Kenya Tourism Board says the activity has gained \"considerable momentum\" in recent years, though there are no publicly available figures on how many people hike in the country.",
+     "The report says the growing appetite for summits is also exposing hikers to serious risks, especially beginners. Globally, hiking is among the most popular adventure travel activities, according to the Adventure Travel Trade Association."
+    ]
+   }
+  },
   {
    "id": "paint-quantity",
    "category": "tools",
