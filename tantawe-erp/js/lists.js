@@ -1297,6 +1297,36 @@ function genericTableTools(B,tb){
     }
     return el;
   };
+  /* سطر الإجمالي: وقت الفلترة بيعرض **مجموع الصفوف المعروضة** بنفس أرقام
+     الأعمدة اللي على الشاشة، ومكتوب عليه من أي مجموعة جاي. إخفاؤه كان آمن
+     بس بيضيّع الرقم اللي المستخدم عمل الفلتر عشانه. */
+  const numCell=t=>{
+    let x=String(t||'').replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+      .replace(/ج\.م|EGP|SAR|USD|ر\.س|د\.إ/g,'').replace(/[\s,]/g,'');
+    return /^-?\d+(\.\d+)?$/.test(x)?Number(x):null;
+  };
+  const paintFoot=q=>{
+    const foot=tbl.tFoot; if(!foot||!foot.rows.length)return;
+    const fr=foot.rows[0];
+    /* بنحفظ الصف كامل (مش خلايا) عشان الرجوع يرجّعه بشكله وعدد خلاياه */
+    if(foot.__origHTML===undefined)foot.__origHTML=fr.innerHTML;
+    if(!q){ if(fr.innerHTML!==foot.__origHTML)fr.innerHTML=foot.__origHTML; return }
+    const vis=bodyRows().filter(r=>r.style.display!=='none');
+    const head=tbl.tHead&&tbl.tHead.rows[0]?[...tbl.tHead.rows[0].cells].map(c=>c.innerText.trim()):[];
+    const sums=[]; let cols=0;
+    vis.forEach(r=>{cols=Math.max(cols,r.cells.length)});
+    for(let i=1;i<cols;i++){
+      let total=0,ok=vis.length>0;
+      for(const r of vis){
+        const v=numCell(r.cells[i]?r.cells[i].innerText:'');
+        if(v===null){ok=false;break}
+        total+=v;
+      }
+      if(ok&&Math.abs(total)>0.0001)sums.push({i,total,label:head[i]||''});
+    }
+    const summary=sums.map(x=>`<span style="margin-inline-start:10px">${esc2(x.label)}: <b>${money0(x.total)}</b></span>`).join('');
+    fr.innerHTML=`<td colspan="${Math.max(1,cols)}"><span class="badge">${T('إجمالي الصفوف المعروضة','Totals of the rows shown')} (${vis.length})</span>${summary}</td>`;
+  };
   const paint=()=>{
     const q=inp.value.trim().toLowerCase();
     const rowsAll=bodyRows();
@@ -1307,7 +1337,7 @@ function genericTableTools(B,tb){
       if(hit)n++;
     });
     const c=document.getElementById(id+'_c'); if(c)c.textContent=n;
-    try{ if(tbl.tFoot)tbl.tFoot.style.display=q?'none':'' }catch(e){}
+    try{ paintFoot(q) }catch(e){}
     const b=banner(); if(b)b.style.display=q?'':'none';
     if(q&&n===0){
       if(!nores||!nores.isConnected){

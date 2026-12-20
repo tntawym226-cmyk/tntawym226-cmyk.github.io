@@ -463,6 +463,18 @@ const DOC_FUTURE_OK=['quote','order','po','so','rfq'];
    مش غلطة — وكان بيقفل الإقفال في وش العميل من غير سبب */
 const DOC_NOPRICE_OK=['delivery','receipt'];
 function docValidate(){
+  /* الطرف لازم يكون سجل حقيقي: اسم مكتوب بالحرية بيعمل فاتورة على عميل
+     مالوش حساب ولا كشف ولا رصيد — الفلوس تروح مكان مش ظاهر. */
+  try{
+    const side=(DOCS[DOC.type]||{}).side||'sales';
+    const list=(side==='sales'?(db.customers||[]):(db.vendors||[]));
+    const name=String(DOC.partner||'').trim();
+    if(name&&!list.some(x=>String(x.name||'').trim()===name)){
+      return (side==='sales'?T('العميل «','The customer «'):T('المورد «','The supplier «'))+name
+        +(side==='sales'?T('» مش موجود في العملاء. اختاره من القايمة، أو ضيفه من شاشة العملاء الأول.','» is not in the customers list. Pick it from the list, or add it from the customers screen first.')
+                        :T('» مش موجود في الموردين. اختاره من القايمة، أو ضيفه من شاشة الموردين الأول.','» is not in the suppliers list. Pick it from the list, or add it from the suppliers screen first.'));
+    }
+  }catch(e){}
   const todayStr=(typeof today==='function')?today():new Date().toISOString().slice(0,10);
   const d=String((DOC&&DOC.date)||'').slice(0,10);
   if(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(d)&&d>todayStr&&DOC_FUTURE_OK.indexOf(DOC.type)<0){

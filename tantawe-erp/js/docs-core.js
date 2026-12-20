@@ -273,7 +273,10 @@ function confirmDoc(id){
      جاي جوه try — لو رمى استثناء بنرجّع الرقم للمسلسل والمستند يرجع DRAFT */
   const draftNo=String(d.no||d.id||'');
   let seqBefore=null, numbered=false;
-  if(/^DRAFT-/i.test(draftNo)||!d.no){
+  /* المستند بيتنمّر لحظة الترحيل مهما كان شكل رقمه: بعد ما المسودات بقى ليها
+     رقم بشري («مسودة ١») الشرط القديم (DRAFT- بس) بقى مايمسكش، والمستند
+     المرحّل كان بيفضل برقم المسودة. الحالة هي اللي بتحكم، مش شكل الرقم. */
+  if(d.status==='draft'||/^DRAFT-/i.test(draftNo)||!d.no||/^مسودة/.test(draftNo)){
     seqBefore=+(((db.seq||{})[d.type])||0);
     const fin=nextDocNo(d.type);
     d.no=fin; d.id=fin; numbered=true;
