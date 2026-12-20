@@ -1243,10 +1243,10 @@ def build_sitemap(articles):
     for g in (games_catalog() or []):
         path = game_path(g)
         if g.get("ext"):
-            # another deployment: its own absolute URL, never this host's path.
-            # Writing SITE + path here put https://tantawe.pages.dev/shebin-game/
-            # in the sitemap for a game that only exists on GitHub Pages.
-            urls.append((g["url"], None, "0.7"))
+            # another deployment, on another host: a sitemap may only list URLs
+            # on its own host, so this one stays out. The game has its own page
+            # here (/game-shebin), and that is what the sitemap carries.
+            pass
         else:
             urls.append((path, path.strip("/") + "/index.html", "0.7"))
     # served from this domain but not from this repo: real URLs, unknown dates,
