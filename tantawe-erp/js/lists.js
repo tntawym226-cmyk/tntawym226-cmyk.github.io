@@ -659,6 +659,28 @@ function saveRecordForm(tbId,index){
        في اليد، ومايعملش قيد افتتاحي جديد. الكمية بتتغيّر بالمستندات أو
        بتسوية مخزون — مش بفورم تعديل بيعرض رقم قديم */
     if(tb.coll==='items'&&rec)row.qty=rec.qty;
+    /* تعديل تكلفة صنف عليه رصيد بيغيّر تقييم المخزون: القيود لازم تمشي معاه.
+       قبل كده التكلفة كانت بتتغير والتقييم يتغير وحساب المخزون يفضل زي ما هو
+       — فرق 24.00 في تجربة، ومفيش أي رسالة على الشاشة. بنرحّل قيد إعادة
+       تقييم بالفرق بتاريخ النهارده عشان الميزان يفضل متوازن والتقييم يساوي
+       حساب المخزون. */
+    if(tb.coll==='items'&&rec){
+      try{
+        const oldCost=+(typeof itemCost==='function'?itemCost(rec.name):(+rec.cost||0))||0;
+        const newCost=+row.cost||0;
+        const qty=+(rec.qty||0);
+        const diff=Math.round((qty*(newCost-oldCost))*100)/100;
+        if(Math.abs(diff)>0.004&&qty>0&&typeof postJE==='function'){
+          const invAcc=(typeof ACC!=='undefined'&&ACC.inv)?ACC.inv:'المخزون';
+          const varAcc=(typeof scAcc==='function')?scAcc():'فروق جرد المخزون';
+          const lines=diff>0
+            ?[{acc:invAcc,dr:diff,cr:0,desc:T('إعادة تقييم مخزون','Stock revaluation')},{acc:varAcc,dr:0,cr:diff,desc:T('فرق تكلفة','Cost difference')}]
+            :[{acc:invAcc,dr:0,cr:-diff,desc:T('إعادة تقييم مخزون','Stock revaluation')},{acc:varAcc,dr:-diff,cr:0,desc:T('فرق تكلفة','Cost difference')}];
+          postJE(today(),'REVAL-'+String(rec.code||rec.name||''),T('إعادة تقييم ','Revaluation ')+String(rec.name||'')+' - '+money2(oldCost)+' -> '+money2(newCost),lines);
+          toast(T('اترحّل قيد إعادة تقييم بالفرق: ','A revaluation entry was posted for the difference: ')+money2(Math.abs(diff)),'ok');
+        }
+      }catch(e){console.error('reval',e)}
+    }
     const changes=[];
     Object.keys(row).forEach(k=>{if(String(rec[k]??'')!==String(row[k]??''))changes.push({k,from:rec[k],to:row[k]})});
     Object.assign(rec,row);
