@@ -107,7 +107,13 @@ function docView(B,tb){
               <button title="${T('تفاصيل','Details')}" onclick="docOpen('${d.id}')">${icon('eye')}</button>
               <button title="${T('طباعة','Print')}" onclick="docPrint('${d.id}')">${icon('print')}</button>
               ${typeof slipKind==='function'&&slipKind(d.type)?`<button title="${esc2(slipLabel(d.type))}" onclick="printSlip('${d.id}')">${icon('box')}</button>`:''}
-              ${d.status==='draft'?`<button title="${T('حذف','Delete')}" onclick="docRemove('${d.id}')">${icon('trash')}</button>`:d.status==='confirmed'?`<button title="${T('إلغاء المستند','Void document')}" onclick="voidDoc('${d.id}')">${icon('close')}</button>`:''}
+              ${d.status==='draft'
+                ?`<button title="${T('تعديل المسودة','Edit the draft')}" onclick="docEdit('${d.id}')">${icon('edit')}</button>
+                  <button title="${T('حذف','Delete')}" onclick="docRemove('${d.id}')">${icon('trash')}</button>`
+                :d.status==='confirmed'
+                  ?`<button title="${T('مستند مرحّل — مابيتعدلش في مكانه (إلغاء ثم مستند جديد)','Posted — not edited in place (void, then a new one)')}" onclick="docEdit('${d.id}')">${icon('edit')}</button>
+                    <button title="${T('إلغاء المستند','Void document')}" onclick="voidDoc('${d.id}')">${icon('close')}</button>`
+                  :''}
             </td></tr>`}).join('')||`<tr><td colspan="8">${emptyState(T('لا مستندات','No documents'),'',
               `<button class="btn" onclick="docNew('${type}')">${icon('plus')} ${T('مستند جديد','New document')}</button>`)}</td></tr>`}
         </tbody>
@@ -476,9 +482,23 @@ function docValidate(){
   return null;
 }
 function docStore(){
-  /* سطر من غير صنف بيتشال قبل التحقق: السطر الفاضي الافتراضي مش غلطة المستخدم،
-     لكن سطر بصنف وكمية أو سعر صفر غلطة وبيترفض في docValidate */
-  try{ if(DOC&&Array.isArray(DOC.lines)) DOC.lines=DOC.lines.filter(l=>String((l&&l.item)||'').trim()) }catch(e){}
+  /* السطر الفاضي الافتراضي بيتشال (مش غلطة المستخدم). لكن سطر مكتوب فيه صنف
+     بالاسم من غير ما يختاره من القايمة كان بيتشال في صمت، والفاتورة تتحفظ
+     بصفر — المستخدم يفتكر إنه حفظ فاتورة فيها سطر. بقى يترفض برسالة تقول
+     رقم السطر. */
+  try{
+    if(DOC&&Array.isArray(DOC.lines)){
+      const missing=DOC.lines.map((l,i)=>({l,i})).filter(x=>x.l&&!String(x.l.item||'').trim()
+        &&((+x.l.qty||0)!==0||(+x.l.price||0)!==0||String(x.l.desc||'').trim()));
+      if(missing.length){
+        const n=missing[0].i+1;
+        toast(T('السطر '+n+': الصنف مش متحدد — اختار الصنف من القايمة قبل الحفظ (السطر ده فيه كمية أو سعر).',
+                'Line '+n+': no item selected - pick the item from the list before saving (this line has a quantity or a price).'),'bad');
+        return false;
+      }
+      DOC.lines=DOC.lines.filter(l=>String((l&&l.item)||'').trim());
+    }
+  }catch(e){}
   const bad=docValidate();
   if(bad){toast(bad,'bad');return false}
   const t=docTotals(DOC);
@@ -486,6 +506,20 @@ function docStore(){
   const ix=db.docs.findIndex(x=>x.id===DOC.id);
   if(ix>=0)db.docs[ix]=JSON.parse(JSON.stringify(DOC)); else db.docs.push(JSON.parse(JSON.stringify(DOC)));
   legacySync();save();
+}
+/* تعديل مسودة: نفس الفورم بنفس رقم المستند. المسودة كانت طريق مسدود —
+   تتفرج عليها أو تطبعها أو تمسحها، ومش تقدر تكمّلها. */
+function docEdit(id){
+  const d=(db.docs||[]).find(x=>x.id===id);
+  if(!d){toast(T('المستند مش موجود','That document is not here'),'bad');return}
+  if(d.status==='confirmed'){
+    toast(T('المستند مرحّل — مابيتعدلش في مكانه. الغيه واعمل واحد جديد، أو اعمل مرتجع/إشعار بالفروق.','A posted document is not edited in place - void it and create a new one, or raise a return/credit note for the difference.'),'warn');
+    return;
+  }
+  if(d.status==='cancelled'){toast(T('المستند ملغي ومابيتعدلش','A cancelled document cannot be edited'),'warn');return}
+  DOC=JSON.parse(JSON.stringify(d));
+  if(!Array.isArray(DOC.lines)||!DOC.lines.length)DOC.lines=[{item:'',desc:'',qty:1,price:0,disc:0,tax:true,wh:DOC.warehouse||((db.warehouses||[])[0]||{}).name||''}];
+  docPaint();
 }
 function docSaveDraft(){
   if(!DOC.partner){toast(T('اختر الطرف أولاً','Pick the party first'),'bad');return}
