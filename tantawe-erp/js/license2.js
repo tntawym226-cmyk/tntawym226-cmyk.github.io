@@ -193,7 +193,31 @@ function licRollback(){
 }
 
 /* ---------- شاشة الترخيص ---------- */
+/* ================= السعر: مصدر واحد =================
+   إعدادات «الاشتراك والدفع» هي اللي بتغذّي كارت الترخيص. النواة (lic-core)
+   بتعرض اللي إحنا بنبعته ليها، وقيمها الافتراضية (CFG) تبقى fallback لما
+   ميكونش فيه إعداد خالص. لازم تتنادى قبل رسم الكارت وفي كل render، عشان
+   السعر الجديد يظهر من غير reload. */
+function licSyncPrice(){
+  try{
+    const b=(typeof db!=='undefined'&&db&&db.settings&&db.settings.billing)||null;
+    const plans=(b&&b.plans)||[];
+    /* مفيش plans = صاحب النظام مالمسش السعر → سيب النواة على 10/350.
+       plans موجودة = فيه إعداد، حتى لو مسح السعر — ابعت اللي فيها. */
+    if(!plans.length)return false;
+    const one=id=>{const p=plans.filter(x=>x&&x.id===id)[0]||{};return (p.price===undefined?null:p.price)};
+    let pm=one('monthly'), pl=one('lifetime');
+    if(pm==null&&b&&b.period==='month')pm=(b.price===undefined?null:b.price);
+    if(pl==null&&b&&b.period==='once')pl=(b.price===undefined?null:b.price);
+    const L=(typeof window!=='undefined')?window.TANTAWE_LIC:null;
+    if(!L||typeof L.setPrice!=='function')return false;
+    L.setPrice(pm==null?null:pm, pl==null?null:pl);
+    return true;
+  }catch(e){ return false }
+}
+
 function licPanel(){
+  try{ licSyncPrice() }catch(e){}
   if(licDemo())return '';
   const stale=licStaleInfo();
   const s=licState(),d=licDaysLeft(),core=licCore();
@@ -279,6 +303,8 @@ function licStrip(){
   if(typeof render!=='function')return;
   const __licRender=render;
   render=function(){
+    /* السعر يتزامن قبل الرسم — أي تغيير في الإعدادات بيظهر في الكارت فورًا */
+    try{ licSyncPrice() }catch(e){}
     const prev=(typeof window!=='undefined')?window.__rendering:false;
     try{ window.__rendering=true }catch(e){}
     try{ return __licRender.apply(this,arguments) }
