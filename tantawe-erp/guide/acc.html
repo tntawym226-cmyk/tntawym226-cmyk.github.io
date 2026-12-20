@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الحسابات (Accounts) — TANTAWE ERP module guide</title>
+<meta name="description" content="The 33 screens of the Accounts module in TANTAWE ERP: Chart of accounts, Cost centers, Cash boxes and banks, Journal entries, Opening balances, Receipt vouchers (revenue), Money transfers, Payment vouchers (expenses).">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://tantawe.pages.dev/tantawe-erp/guide/acc.html">
+<style>
+:root{--ink:#12202e;--mut:#5b6b7c;--line:#dbe3ec;--bg:#fbfcfe;--acc:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:28px 20px 72px}
+header.top{border-bottom:1px solid var(--line);background:#fff}
+header.top .wrap{padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between}
+header.top b{font-size:15px;letter-spacing:.02em}
+header.top a{color:var(--acc);text-decoration:none;font-size:14px}
+h1{font-size:30px;line-height:1.25;margin:26px 0 6px}
+h2{font-size:21px;margin:34px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:17px;margin:0 0 4px}
+p{margin:10px 0}
+.lead{color:var(--mut);font-size:17px;margin-top:0}
+bdi{unicode-bidi:isolate}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:15px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef3fb;font-weight:600}
+code{background:#eef1f6;padding:1px 6px;border-radius:4px;font-size:13.5px;color:#33475b}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+@media(max-width:640px){.cards{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff}
+.card a{color:var(--acc);text-decoration:none;font-weight:600}
+.card .n{color:var(--mut);font-size:13.5px;margin-top:3px}
+.screen{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0;background:#fff}
+.screen .meta{color:var(--mut);font-size:13px;margin:2px 0 8px}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:1px 9px;font-size:12px;color:var(--mut);margin-inline-start:6px;background:#f6f8fb}
+.fl{margin:10px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+ul.fields{margin:0;padding-inline-start:20px;columns:2;column-gap:26px;font-size:15px}
+@media(max-width:640px){ul.fields{columns:1}}
+.gl{color:var(--mut);font-size:13.5px}
+nav.crumb{font-size:14px;color:var(--mut);margin:18px 0 0}
+nav.crumb a{color:var(--acc);text-decoration:none}
+nav.pager{display:flex;justify-content:space-between;gap:12px;margin-top:34px;padding-top:14px;border-top:1px solid var(--line);font-size:15px}
+nav.pager a{color:var(--acc);text-decoration:none}
+.note{background:#fff;border-inline-start:4px solid var(--acc);border-radius:8px;padding:12px 16px;margin:16px 0}
+footer.foot{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:var(--mut);font-size:13.5px}
+a{color:var(--acc)}
+ol.steps{padding-inline-start:22px}
+ol.steps li{margin:6px 0}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<b>TANTAWE ERP &middot; program guide</b>
+<span><a href="./">Guide index</a> &nbsp;|&nbsp; <a href="../">Open the program</a> &nbsp;|&nbsp; <a href="../guide.txt">Plain text</a></span>
+</div></header>
+<div class="wrap">
+
+<nav class="crumb"><a href="./">Guide index</a> &rsaquo; الحسابات</nav>
+<h1>الحسابات &mdash; Accounts</h1>
+<p class="lead">Chart of accounts, journal entries, cash and banks, expenses, revenue, fixed assets and the financial statements.</p>
+<p>33 screens. <code>acc</code> is the module id inside the program, and each screen's id is written under its name, so a screen can be named exactly when talking about the program.</p>
+
+<article class="screen" id="acc-coa">
+<h3>شجرة الحسابات &mdash; Chart of accounts<span class="tag">screen</span></h3>
+<div class="meta">screen id <code>acc/coa</code></div>
+<p>The tree of every account the book posts to, with each account&#x27;s balance. Every report is built from these accounts. A new book starts with 21 accounts: assets, liabilities, equity, revenue and expenses.</p>
+
+</article>
+<article class="screen" id="acc-cc">
+<h3>مراكز التكلفة &mdash; Cost centers<span class="tag">list and form</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>acc/cc</code></div>
+<p>Split expenses across departments or branches. A document can carry one cost center, and profitability is reported per center.</p>
+<p class="fl">Main fields</p><ul class="fields"><li>المركز <span class="gl">(center)</span></li><li>الفرع <span class="gl">(branch)</span></li><li>الموازنة <span class="gl">(budget)</span></li></ul>
+</article>
+<article class="screen" id="acc-ch">
+<h3>الخزائن والبنوك &mdash; Cash boxes and banks<span class="tag">list and form</span></h3>
+<div class="meta">screen id <code>acc/ch</code></div>
+<p>Every cash box and bank account, each tied to a ledger account. The balance is never typed in; it is computed from the entries, and an opening balance has its own button that posts one.</p>
+<p class="fl">Main fields</p><ul class="fields"><li>الاسم <span class="gl">(name)</span></li><li>النوع <span class="gl">(type)</span></li><li>الحساب في الدليل <span class="gl">(ledger account)</span></li><li>رقم الحساب / IBAN <span class="gl">(account number / IBAN)</span></li></ul>
+</article>
+<article class="screen" id="acc-je">
+<h3>القيود اليومية &mdash; Journal entries<span class="tag">screen</span></h3>
+<div class="meta">screen id <code>acc/je</code></div>
+<p>Any debit/credit entry: date, debit account, credit account, cost center, amount and description. This is the base of every financial statement.</p>
+<p class="fl">Main fields</p><ul class="fields"><li>التاريخ <span class="gl">(date)</span></li><li>الحساب المدين <span class="gl">(debit account)</span></li><li>الحساب الدائن <span class="gl">(credit account)</span></li><li>مركز التكلفة <span class="gl">(cost center)</span></li><li>المبلغ <span class="gl">(amount)</span></li><li>البيان <span class="gl">(description)</span></li></ul>
+</article>
+<article class="screen" id="acc-openbal">
+<h3>أرصدة افتتاحية &mdash; Opening balances<span class="tag">screen</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>acc/openbal</code></div>
+<p>Enter what customers owe, what suppliers are owed, stock on hand and cash once. It posts one balanced opening entry and creates the matching documents, so the statements agree with the ledger from the first day. After posting it is locked; a correction is a reversal plus a fresh entry.</p>
+
+</article>
+<article class="screen" id="acc-rv">
+<h3>سندات القبض (الإيرادات) &mdash; Receipt vouchers (revenue)<span class="tag">list and form</span></h3>
+<div class="meta">screen id <code>acc/rv</code></div>
+<p>Any money received that is not tied to a sales invoice: date, revenue type, account, cash box or bank, amount, tax and description.</p>
+<p class="fl">Main fields</p><ul class="fields"><li>التاريخ <span class="gl">(date)</span></li><li>نوع الإيراد <span class="gl">(revenue type)</span></li><li>الحساب (من شجرة الحسابات) <span class="gl">(account (from the chart of accounts))</span></li><li>الخزينة / البنك المودع فيه <span class="gl">(cash box / bank deposited to)</span></li><li>المبلغ المحصل <span class="gl">(amount collected)</span></li><li>نسبة الضريبة % <span class="gl">(tax rate %)</span></li><li>قيمة الضريبة <span class="gl">(tax amount)</span></li><li>البيان / المصدر <span class="gl">(description / source)</span></li></ul>
+</article>
+<article class="screen" id="acc-tr">
+<h3>التحويلات المالية &mdash; Money transfers<span class="tag">list and form</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>acc/tr</code></div>
+<p>Move an amount between a cash box and a bank, or between two of either.</p>
+<p class="fl">Main fields</p><ul class="fields"><li>من <span class="gl">(from)</span></li><li>إلى <span class="gl">(to)</span></li><li>التاريخ <span class="gl">(date)</span></li><li>المبلغ <span class="gl">(amount)</span></li></ul>
+</article>
+<article class="screen" id="acc-ev">
+<h3>سندات الصرف (المصروفات) &mdash; Payment vouchers (expenses)<span class="tag">list and form</span></h3>
+<div class="meta">screen id <code>acc/ev</code></div>
+<p>Record an outside expense such as rent, electricity or transport: expense type, account, cash box or bank paid from, amount and reason.</p>
+<p class="fl">Main fields</p><ul class="fields"><li>التاريخ <span class="gl">(date)</span></li><li>نوع المصروف <span class="gl">(expense type)</span></li><li>الحساب (من شجرة الحسابات) <span class="gl">(account (from the chart of accounts))</span></li><li>الخزينة / البنك المصروف منه <span class="gl">(cash box / bank paid from)</span></li><li>المبلغ المصروف <span class="gl">(amount paid)</span></li><li>البيان / السبب <span class="gl">(description / reason)</span></li></ul>
+</article>
+<article class="screen" id="acc-rec">
+<h3>التسويات البنكية &mdash; Bank reconciliations<span class="tag">screen</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>acc/rec</code></div>
+<p>Match the bank statement against the movements recorded in the book and record the statement balance.</p>
+<p class="fl">Main fields</p><ul class="fields"><li>البنك <span class="gl">(bank)</span></li><li>التاريخ <span class="gl">(date)</span></li><li>رصيد كشف البنك <span class="gl">(bank statement balance)</span></li><li>ملاحظات <span class="gl">(notes)</span></li></ul>
+</article>
+<article class="screen" id="acc-expc">
+<h3>مطالبات المصروفات &mdash; Expense claims<span class="tag">screen</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>acc/expc</code></div>
+<p>An employee claims an expense, it is approved, and then it is paid.</p>
+
+</article>
+<article class="screen" id="acc-match">
+<h3>مطابقة المدفوعات &mdash; Payment matching<span class="tag">screen</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>acc/match</code></div>
+<p>Link a payment to the open invoices it settles, so the invoice stops showing as unpaid.</p>
+
+</article>
+<article class="screen" id="acc-fa">
+<h3>إضافة أصل &mdash; Add a fixed asset<span class="tag">list and form</span></h3>
+<div class="meta">screen id <code>acc/fa</code></div>
+<p>The asset register: code, name, group, asset account, accumulated depreciation account, location, purchase date, in-service date, cost, salvage value, life in years and rate. It records the asset with no purchase and no entry; buying one is a separate screen.</p>
+<p class="fl">Main fields</p><ul class="fields"><li>كود الأصل <span class="gl">(asset code)</span></li><li>اسم الأصل <span class="gl">(asset name)</span></li><li>المجموعة <span class="gl">(group)</span></li><li>حساب الأصل <span class="gl">(asset account)</span></li><li>حساب مجمع الإهلاك <span class="gl">(accumulated depreciation account)</span></li><li>الموقع / المخزن <span class="gl">(location / warehouse)</span></li><li>تاريخ الشراء <span class="gl">(purchase date)</span></li><li>تاريخ التشغيل (بداية الإهلاك) <span class="gl">(in-service date (depreciation start))</span></li><li>التكلفة التاريخية <span class="gl">(historical cost)</span></li><li>قيمة الخردة <span class="gl">(salvage value)</span></li><li>عمر الأصل (سنوات) <span class="gl">(useful life (years))</span></li><li>نسبة الإهلاك السنوية % <span class="gl">(annual depreciation rate %)</span></li><li>مجمع الإهلاك <span class="gl">(accumulated depreciation)</span></li></ul>
+</article>
+<article class="screen" id="acc-fabuy">
+<h3>شراء أصل &mdash; Buy a fixed asset<span class="tag">screen</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>acc/fabuy</code></div>
+<p>Record an asset through a posted purchase invoice, so stock, cost and the ledger entry are created properly.</p>
+
+</article>
+<article class="screen" id="acc-dep">
+<h3>الإهلاك &mdash; Depreciation<span class="tag">list and form</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>acc/dep</code></div>
+<p>Depreciation schedules per asset: asset, date and depreciation amount.</p>
+<p class="fl">Main fields</p><ul class="fields"><li>الأصل <span class="gl">(asset)</span></li><li>التاريخ <span class="gl">(date)</span></li><li>قيمة الإهلاك <span class="gl">(depreciation amount)</span></li></ul>
+</article>
+<article class="screen" id="acc-deprun">
+<h3>تشغيل الإهلاك &mdash; Run depreciation<span class="tag">screen</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>acc/deprun</code></div>
+<p>Compute the period&#x27;s depreciation and post it to the accounts in one run.</p>
+
+</article>
+<article class="screen" id="acc-disp">
+<h3>استبعاد أصل &mdash; Dispose of an asset<span class="tag">screen</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>acc/disp</code></div>
+<p>Sell or write off an asset and post the gain or loss.</p>
+
+</article>
+<article class="screen" id="acc-chq">
+<h3>الشيكات &mdash; Cheques<span class="tag">screen</span></h3>
+<div class="meta">screen id <code>acc/chq</code></div>
+<p>Cheques received and issued, with due date, status, and the entry each one posts when it clears or bounces.</p>
+
+</article>
+<article class="screen" id="acc-bank">
+<h3>كشف البنك &mdash; Bank statement<span class="tag">list and form</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>acc/bank</code></div>
+<p>Bank movements imported or entered by hand, with direction and whether each line is reconciled.</p>
+<p class="fl">Main fields</p><ul class="fields"><li>التاريخ <span class="gl">(date)</span></li><li>البنك <span class="gl">(bank)</span></li><li>البيان <span class="gl">(description)</span></li><li>المبلغ <span class="gl">(amount)</span></li><li>الاتجاه <span class="gl">(direction)</span></li><li>حالة المطابقة <span class="gl">(reconciliation status)</span></li></ul>
+</article>
+<article class="screen" id="acc-periods">
+<h3>الفترات المالية &mdash; Accounting periods<span class="tag">screen</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>acc/periods</code></div>
+<p>Open and close periods, so a closed month refuses new postings.</p>
+
+</article>
+<article class="screen" id="acc-cl">
+<h3>إقفال السنة المالية &mdash; Year-end close<span class="tag">screen</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>acc/cl</code></div>
+<p>Carry balances forward, close the year and open the next one. The carry-forward entry is named OPEN-&lt;next year&gt;.</p>
+
+</article>
+<article class="screen" id="acc-ccp">
+<h3>ربحية مراكز التكلفة &mdash; Cost-center profitability<span class="tag">screen</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>acc/ccp</code></div>
+<p>Revenue, cost and expense per cost center, compared with the budget. Documents with no cost center appear on their own line.</p>
+
+</article>
+<article class="screen" id="acc-approvals">
+<h3>الاعتمادات &mdash; Approvals<span class="tag">screen</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>acc/approvals</code></div>
+<p>Requests waiting for your approval, in one queue.</p>
+
+</article>
+<article class="screen" id="acc-acfg">
+<h3>إعدادات الحسابات &mdash; Accounting settings<span class="tag">screen</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>acc/acfg</code></div>
+<p>The default accounts the program posts to automatically. A mistake here repeats in every new entry, so set it first.</p>
+
+</article>
+<article class="screen" id="acc-ledger">
+<h3>الأستاذ العام &mdash; General ledger<span class="tag">screen</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>acc/ledger</code></div>
+<p>Every movement on any account, with a running balance.</p>
+
+</article>
+<article class="screen" id="acc-tb">
+<h3>ميزان المراجعة &mdash; Trial balance<span class="tag">report</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>acc/tb</code></div>
+<p>Every account with its debit and credit balance, taken from posted entries. The screen checks itself: if debits and credits differ it shows a red banner naming the responsible account instead of hiding the gap.</p>
+
+</article>
+<article class="screen" id="acc-is">
+<h3>قائمة الدخل &mdash; Income statement<span class="tag">report</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>acc/is</code></div>
+<p>Revenue, expenses and net profit for a period.</p>
+
+</article>
+<article class="screen" id="acc-bs">
+<h3>قائمة المركز المالي &mdash; Balance sheet<span class="tag">screen</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>acc/bs</code></div>
+<p>Assets, liabilities and equity at a date.</p>
+
+</article>
+<article class="screen" id="acc-cf">
+<h3>التدفقات النقدية &mdash; Cash flow<span class="tag">report</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>acc/cf</code></div>
+<p>Cash in and cash out over a period.</p>
+
+</article>
+<article class="screen" id="acc-farg">
+<h3>سجل الأصول &mdash; Asset register<span class="tag">report</span></h3>
+<div class="meta">screen id <code>acc/farg</code></div>
+<p>Every asset with its cost, accumulated depreciation and book value.</p>
+
+</article>
+<article class="screen" id="acc-fadep">
+<h3>الإهلاك الدوري &mdash; Depreciation for a period<span class="tag">report</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>acc/fadep</code></div>
+<p>Depreciation charged between two dates, asset by asset.</p>
+
+</article>
+<article class="screen" id="acc-fanbv">
+<h3>صافي القيمة الدفترية &mdash; Net book value<span class="tag">report</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>acc/fanbv</code></div>
+<p>Cost less accumulated depreciation for every asset.</p>
+
+</article>
+<article class="screen" id="acc-vatr">
+<h3>إقرار ضريبة القيمة المضافة &mdash; VAT return<span class="tag">report</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>acc/vatr</code></div>
+<p>Output tax, input tax and the amount due. The figures come from the VAT account in the ledger, with the document totals shown beside them for review, so a document that was never posted shows up as a difference.</p>
+
+</article>
+<article class="screen" id="acc-tax">
+<h3>الضرائب &mdash; Taxes<span class="tag">list and form</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>acc/tax</code></div>
+<p>The tax types and rates used on documents: VAT, withholding and addition.</p>
+<p class="fl">Main fields</p><ul class="fields"><li>نوع الضريبة <span class="gl">(tax type)</span></li><li>النسبة % <span class="gl">(rate %)</span></li><li>المبلغ <span class="gl">(amount)</span></li></ul>
+</article><nav class="pager"><a href="./">&larr; Guide index</a><a href="sales.html">المبيعات &rarr;</a></nav>
+<footer class="foot">TANTAWE ERP program guide. Every screen name, field and module listed here was read from the program's own code and screen registry. Static page: no JavaScript is needed to read it.</footer>
+</div>
+</body>
+</html>

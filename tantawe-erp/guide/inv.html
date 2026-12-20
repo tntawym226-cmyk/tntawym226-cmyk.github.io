@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المخازن (Inventory) — TANTAWE ERP module guide</title>
+<meta name="description" content="The 17 screens of the Inventory module in TANTAWE ERP: Items, Item groups, Group balances, Warehouses, Storage locations, Lots and serials, Stock balances, Item card.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://tantawe.pages.dev/tantawe-erp/guide/inv.html">
+<style>
+:root{--ink:#12202e;--mut:#5b6b7c;--line:#dbe3ec;--bg:#fbfcfe;--acc:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:28px 20px 72px}
+header.top{border-bottom:1px solid var(--line);background:#fff}
+header.top .wrap{padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between}
+header.top b{font-size:15px;letter-spacing:.02em}
+header.top a{color:var(--acc);text-decoration:none;font-size:14px}
+h1{font-size:30px;line-height:1.25;margin:26px 0 6px}
+h2{font-size:21px;margin:34px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:17px;margin:0 0 4px}
+p{margin:10px 0}
+.lead{color:var(--mut);font-size:17px;margin-top:0}
+bdi{unicode-bidi:isolate}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:15px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef3fb;font-weight:600}
+code{background:#eef1f6;padding:1px 6px;border-radius:4px;font-size:13.5px;color:#33475b}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+@media(max-width:640px){.cards{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff}
+.card a{color:var(--acc);text-decoration:none;font-weight:600}
+.card .n{color:var(--mut);font-size:13.5px;margin-top:3px}
+.screen{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0;background:#fff}
+.screen .meta{color:var(--mut);font-size:13px;margin:2px 0 8px}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:1px 9px;font-size:12px;color:var(--mut);margin-inline-start:6px;background:#f6f8fb}
+.fl{margin:10px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+ul.fields{margin:0;padding-inline-start:20px;columns:2;column-gap:26px;font-size:15px}
+@media(max-width:640px){ul.fields{columns:1}}
+.gl{color:var(--mut);font-size:13.5px}
+nav.crumb{font-size:14px;color:var(--mut);margin:18px 0 0}
+nav.crumb a{color:var(--acc);text-decoration:none}
+nav.pager{display:flex;justify-content:space-between;gap:12px;margin-top:34px;padding-top:14px;border-top:1px solid var(--line);font-size:15px}
+nav.pager a{color:var(--acc);text-decoration:none}
+.note{background:#fff;border-inline-start:4px solid var(--acc);border-radius:8px;padding:12px 16px;margin:16px 0}
+footer.foot{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:var(--mut);font-size:13.5px}
+a{color:var(--acc)}
+ol.steps{padding-inline-start:22px}
+ol.steps li{margin:6px 0}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<b>TANTAWE ERP &middot; program guide</b>
+<span><a href="./">Guide index</a> &nbsp;|&nbsp; <a href="../">Open the program</a> &nbsp;|&nbsp; <a href="../guide.txt">Plain text</a></span>
+</div></header>
+<div class="wrap">
+
+<nav class="crumb"><a href="./">Guide index</a> &rsaquo; المخازن</nav>
+<h1>المخازن &mdash; Inventory</h1>
+<p class="lead">Items, warehouses, locations, lots, balances, movement and valuation.</p>
+<p>17 screens. <code>inv</code> is the module id inside the program, and each screen's id is written under its name, so a screen can be named exactly when talking about the program.</p>
+
+<article class="screen" id="inv-it">
+<h3>الأصناف &mdash; Items<span class="tag">list and form</span></h3>
+<div class="meta">screen id <code>inv/it</code></div>
+<p>Every product or service with code, group, warehouse, unit, cost, selling price, current balance and reorder level.</p>
+<p class="fl">Main fields</p><ul class="fields"><li>الكود <span class="gl">(code)</span></li><li>نوع كود البوابة <span class="gl">(portal code type)</span></li><li>وحدة البوابة (ETA) <span class="gl">(portal unit (ETA))</span></li><li>اسم الصنف <span class="gl">(item name)</span></li><li>المجموعة <span class="gl">(group)</span></li><li>المخزن <span class="gl">(warehouse)</span></li><li>الوحدة <span class="gl">(unit)</span></li><li>سعر التكلفة <span class="gl">(cost price)</span></li><li>سعر البيع <span class="gl">(selling price)</span></li><li>الرصيد الحالي <span class="gl">(current balance)</span></li><li>حد الطلب <span class="gl">(reorder level)</span></li></ul>
+</article>
+<article class="screen" id="inv-ig">
+<h3>مجموعات الأصناف &mdash; Item groups<span class="tag">list and form</span></h3>
+<div class="meta">screen id <code>inv/ig</code></div>
+<p>Group the items. Each group names the inventory account it posts to.</p>
+<p class="fl">Main fields</p><ul class="fields"><li>اسم المجموعة <span class="gl">(group name)</span></li><li>حساب المخزون المرتبط <span class="gl">(linked inventory account)</span></li></ul>
+</article>
+<article class="screen" id="inv-igbal">
+<h3>أرصدة المجموعات &mdash; Group balances<span class="tag">screen</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>inv/igbal</code></div>
+<p>Quantity and value held in each item group.</p>
+
+</article>
+<article class="screen" id="inv-wh">
+<h3>المخازن &mdash; Warehouses<span class="tag">list and form</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>inv/wh</code></div>
+<p>Every warehouse or storage branch, with its location and storekeeper.</p>
+<p class="fl">Main fields</p><ul class="fields"><li>اسم المخزن <span class="gl">(warehouse name)</span></li><li>الموقع <span class="gl">(location)</span></li><li>أمين المخزن <span class="gl">(storekeeper)</span></li><li>الفرع <span class="gl">(branch)</span></li></ul>
+</article>
+<article class="screen" id="inv-loc">
+<h3>مواقع التخزين &mdash; Storage locations<span class="tag">list and form</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>inv/loc</code></div>
+<p>Where an item sits inside a warehouse.</p>
+<p class="fl">Main fields</p><ul class="fields"><li>اسم الموقع <span class="gl">(location name)</span></li><li>المخزن <span class="gl">(warehouse)</span></li><li>النوع <span class="gl">(type)</span></li><li>ملاحظات <span class="gl">(notes)</span></li></ul>
+</article>
+<article class="screen" id="inv-lots">
+<h3>الدفعات والأرقام التسلسلية &mdash; Lots and serials<span class="tag">list and form</span></h3>
+<div class="meta">screen id <code>inv/lots</code></div>
+<p>Track batches: lot or serial number, item, warehouse, quantity and expiry date.</p>
+<p class="fl">Main fields</p><ul class="fields"><li>رقم الدفعة / التسلسلي <span class="gl">(lot / serial number)</span></li><li>الصنف <span class="gl">(item)</span></li><li>المخزن <span class="gl">(warehouse)</span></li><li>الكمية <span class="gl">(quantity)</span></li><li>تاريخ الانتهاء <span class="gl">(expiry date)</span></li><li>ملاحظات <span class="gl">(notes)</span></li></ul>
+</article>
+<article class="screen" id="inv-bal">
+<h3>أرصدة المخزون &mdash; Stock balances<span class="tag">report</span></h3>
+<div class="meta">screen id <code>inv/bal</code></div>
+<p>Each item&#x27;s balance in each warehouse.</p>
+
+</article>
+<article class="screen" id="inv-kart">
+<h3>كارت الصنف &mdash; Item card<span class="tag">screen</span></h3>
+<div class="meta">screen id <code>inv/kart</code></div>
+<p>One item&#x27;s whole history: every movement in and out with a running balance and cost.</p>
+
+</article>
+<article class="screen" id="inv-mv">
+<h3>حركة الأصناف &mdash; Item movement<span class="tag">report</span></h3>
+<div class="meta">screen id <code>inv/mv</code></div>
+<p>Every movement in or out of an item, with the document behind it.</p>
+
+</article>
+<article class="screen" id="inv-wt">
+<h3>التحويل بين المخازن &mdash; Warehouse transfer<span class="tag">screen</span></h3>
+<div class="meta">screen id <code>inv/wt</code></div>
+<p>Move a quantity from one warehouse to another.</p>
+
+</article>
+<article class="screen" id="inv-adj">
+<h3>الجرد والتسوية &mdash; Stock count and adjustment<span class="tag">screen</span></h3>
+<div class="meta">screen id <code>inv/adj</code></div>
+<p>Correct an item&#x27;s balance to the quantity actually counted.</p>
+
+</article>
+<article class="screen" id="inv-ad">
+<h3>أذون الإضافة والصرف &mdash; Add / issue vouchers<span class="tag">list and form</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>inv/ad</code></div>
+<p>A stock movement with no invoice: voucher type, item, warehouse, quantity and description.</p>
+<p class="fl">Main fields</p><ul class="fields"><li>التاريخ <span class="gl">(date)</span></li><li>نوع الإذن <span class="gl">(voucher type)</span></li><li>الصنف <span class="gl">(item)</span></li><li>المخزن <span class="gl">(warehouse)</span></li><li>الكمية <span class="gl">(quantity)</span></li><li>البيان <span class="gl">(description)</span></li></ul>
+</article>
+<article class="screen" id="inv-val">
+<h3>تقييم المخزون &mdash; Inventory valuation<span class="tag">report</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>inv/val</code></div>
+<p>The value of stock at cost.</p>
+
+</article>
+<article class="screen" id="inv-ro">
+<h3>قواعد إعادة الطلب &mdash; Reorder rules<span class="tag">list and form</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>inv/ro</code></div>
+<p>Minimum and maximum level per item per warehouse, the order multiple and the supply method. This is what feeds the shortage report.</p>
+<p class="fl">Main fields</p><ul class="fields"><li>الصنف <span class="gl">(item)</span></li><li>المخزن <span class="gl">(warehouse)</span></li><li>الحد الأدنى <span class="gl">(minimum)</span></li><li>الحد الأقصى <span class="gl">(maximum)</span></li><li>مضاعف الطلب <span class="gl">(order multiple)</span></li><li>طريقة التوريد <span class="gl">(supply method)</span></li></ul>
+</article>
+<article class="screen" id="inv-irep">
+<h3>تقارير المخزون &mdash; Inventory reports<span class="tag">screen</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>inv/irep</code></div>
+<p>Movement and balance analysis across items and warehouses.</p>
+
+</article>
+<article class="screen" id="inv-stockage">
+<h3>أعمار المخزون &mdash; Stock ageing<span class="tag">screen</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>inv/stockage</code></div>
+<p>The value on the shelf, when each item last moved, and what needs ordering before it runs out.</p>
+
+</article>
+<article class="screen" id="inv-sinv">
+<h3>إعدادات المخازن &mdash; Inventory settings<span class="tag">screen</span><span class="tag">under the module&#x27;s More menu</span></h3>
+<div class="meta">screen id <code>inv/sinv</code></div>
+<p>How stock is costed, whether negative stock is allowed and whether movements are tracked.</p>
+
+</article><nav class="pager"><a href="pur.html">&larr; المشتريات</a><a href="hr.html">الموارد البشرية &rarr;</a></nav>
+<footer class="foot">TANTAWE ERP program guide. Every screen name, field and module listed here was read from the program's own code and screen registry. Static page: no JavaScript is needed to read it.</footer>
+</div>
+</body>
+</html>

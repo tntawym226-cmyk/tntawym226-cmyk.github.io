@@ -1,0 +1,829 @@
+TANTAWE ERP - THE WHOLE PROGRAM, SCREEN BY SCREEN
+============================================================
+
+A plain-text description of every module and every screen in TANTAWE ERP.
+It exists because the program is a single-page app: its data lives in the
+browser, so fetching its URL returns an empty shell. Everything below is
+readable without JavaScript, a login or a click.
+
+LINKS
+  Program:      https://tantawe.pages.dev/tantawe-erp/
+  Demo:         https://tantawe.pages.dev/tantawe-erp/?demo=1
+  HTML guide:   https://tantawe.pages.dev/tantawe-erp/guide/
+  This file:    https://tantawe.pages.dev/tantawe-erp/guide.txt
+
+THE THREE PROGRAMS AND THEIR PRICES
+  TANTAWE ERP  https://tantawe.pages.dev/tantawe-erp/
+     10 USD per month, or 350 USD for a perpetual licence.
+     Full accounting, sales, purchasing, stock, HR and reports for a
+     trading or service company.
+  Center (MADAR)  https://tantawe.pages.dev/center/
+     10 USD per month, or 250 USD perpetual.
+     Running a teaching centre: students, groups, attendance,
+     subscriptions and collection.
+  Broiler (ANBAR)  https://tantawe.pages.dev/broiler/
+     5 USD per month, or 150 USD perpetual.
+     Poultry growing cycles: batches, feed, mortality, costs, profit.
+  Each program gives a 15-day trial before payment. The price shown in the
+  program's own licence screen is the one that applies when buying.
+
+HOW THE ACCOUNTING WORKS
+------------------------------------------------------------
+Everything that touches money ends in one place: the journal. The rest of
+the program is a way of filling that journal correctly without typing
+debit and credit by hand.
+
+THE CHART OF ACCOUNTS (acc/coa)
+  The list of accounts the book keeps, as a tree of assets, liabilities,
+  equity, revenue and expenses, each with a code. A new book starts with
+  21 accounts: cash, banks, customers, stock, fixed assets, vendors, VAT,
+  capital, retained earnings, sales revenue, cost of purchases, salaries,
+  general expenses, rent and maintenance, depreciation. Accounts can be
+  added, and every balance is computed from the entries, never typed in.
+
+THE OPENING ENTRY OPEN-2026 (acc/openbal, acc/cl)
+  A company with history starts with numbers: what customers owe, what
+  suppliers are owed, stock on the shelf, cash in the bank. The opening
+  balances screen takes them once and posts ONE balanced opening entry
+  dated at the start of the fiscal year, plus the documents that make the
+  statements agree with it. After posting it is locked: a correction is a
+  reversal plus a fresh entry, never an edit of a posted one.
+  At each year end the close screen carries the balances into the new year
+  with an entry named OPEN-<year>. For the 2026 book that entry is
+  OPEN-2026, and it is why a new year opens with real starting balances.
+
+JOURNAL ENTRIES (acc/je)
+  A date, a debit account, a credit account, an amount, an optional cost
+  center and a description. Documents post entries automatically: a sales
+  invoice debits the customer and credits revenue and tax, and posts the
+  cost of goods against stock; a payment voucher debits the expense and
+  credits the cash box. Entries can also be typed by hand, which is how a
+  correction or an adjustment is recorded.
+
+THE TRIAL BALANCE AND EVERY REPORT (acc/tb)
+  The trial balance lists every account with its total debit and credit,
+  taken from POSTED ENTRIES ONLY. It checks itself: if the two sides
+  differ, a red banner names the account responsible instead of showing
+  an unbalanced report quietly.
+  Every report is built the same way, from posted entries and the accounts
+  behind them: general ledger, income statement, balance sheet, cash flow,
+  VAT return, customer and vendor statements, cost-center profitability,
+  asset register, depreciation and net book value. No report keeps its own
+  copy of a number, so a wrong figure is chased to the entry behind it.
+
+WHAT A DOCUMENT DOES TO THE BOOKS
+  Sales invoice      stock out, revenue and tax recorded, customer owes.
+  Purchase invoice   stock in at cost, input tax, you owe the vendor.
+  Collection/payment moves money in or out of a box or bank, settles a
+                     balance.
+  Stock adjustment   corrects a count; the value difference is posted.
+  Payroll run        salaries, deductions and insurance in one entry.
+  Depreciation       the period charge against accumulated depreciation.
+
+THE WORKFLOW, END TO END
+  1. Set up: company profile, branches, fiscal year 2026 and its periods,
+     users and permission groups, chart of accounts, accounting settings.
+  2. Enter what exists: customers, vendors, items, warehouses, then the
+     opening balances in one entry.
+  3. Buy: vendor quotes, compare, purchase order, receive, purchase
+     invoice (stock in at cost, vendor balance), payment voucher.
+  4. Sell: quote, sales order, delivery, sales invoice (stock out, revenue
+     and tax, customer balance), collection voucher or the POS cashier.
+  5. Run the cash: receipt and payment vouchers, transfers, cheques, the
+     monthly bank reconciliation.
+  6. Close the month: depreciation run, VAT return, payroll run, then the
+     trial balance, income statement and balance sheet.
+  7. Close the year: balances carried forward as OPEN-<year>, year locked.
+
+HOW THE DATA IS KEPT
+  Each company book lives in the browser it was created in, under its own
+  key, so two companies on one device never read each other's rows. A
+  client link of the form ?c=<slug> locks the program to one named book.
+  Nothing is kept on a server to be read, which is why a crawler sees an
+  empty page: there is no server-side copy of the data to fetch.
+
+HOW THE PROGRAM IS LAID OUT
+  Operations: Sales (sales), Purchases (pur), Inventory (inv), Point of sale (pos)
+  Customers: Leads (crm), Online store (shop), Contacts (dir)
+  Finance: Accounts (acc)
+  People: Human resources (hr), Calendar (cal)
+  Analysis: Reports (rep)
+  System: Company (cmp), Settings (sys)
+  Each module opens a strip of tabs, one per screen. Tabs marked [more]
+  sit behind the module's More menu; a few analysis screens are hidden
+  from the menu by default and opened from the report they belong to.
+
+ALL 14 MODULES AND 153 SCREENS
+============================================================
+
+MODULE acc - الحسابات (Accounts) - 33 screens
+  Chart of accounts, journal entries, cash and banks, expenses, revenue, fixed assets and the financial statements.
+  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/acc.html
+
+  - شجرة الحسابات (Chart of accounts)
+    screen id: acc/coa
+    The tree of every account the book posts to, with each account's balance. Every report is built from these accounts. A new book starts with 21 accounts: assets, liabilities, equity, revenue and expenses.
+
+  - مراكز التكلفة (Cost centers) [more menu]
+    screen id: acc/cc
+    Split expenses across departments or branches. A document can carry one cost center, and profitability is reported per center.
+    main fields: المركز (center); الفرع (branch); الموازنة (budget)
+
+  - الخزائن والبنوك (Cash boxes and banks)
+    screen id: acc/ch
+    Every cash box and bank account, each tied to a ledger account. The balance is never typed in; it is computed from the entries, and an opening balance has its own button that posts one.
+    main fields: الاسم (name); النوع (type); الحساب في الدليل (ledger account); رقم الحساب / IBAN (account number / IBAN)
+
+  - القيود اليومية (Journal entries)
+    screen id: acc/je
+    Any debit/credit entry: date, debit account, credit account, cost center, amount and description. This is the base of every financial statement.
+    main fields: التاريخ (date); الحساب المدين (debit account); الحساب الدائن (credit account); مركز التكلفة (cost center); المبلغ (amount); البيان (description)
+
+  - أرصدة افتتاحية (Opening balances) [more menu]
+    screen id: acc/openbal
+    Enter what customers owe, what suppliers are owed, stock on hand and cash once. It posts one balanced opening entry and creates the matching documents, so the statements agree with the ledger from the first day. After posting it is locked; a correction is a reversal plus a fresh entry.
+
+  - سندات القبض (الإيرادات) (Receipt vouchers (revenue))
+    screen id: acc/rv
+    Any money received that is not tied to a sales invoice: date, revenue type, account, cash box or bank, amount, tax and description.
+    main fields: التاريخ (date); نوع الإيراد (revenue type); الحساب (من شجرة الحسابات) (account (from the chart of accounts)); الخزينة / البنك المودع فيه (cash box / bank deposited to); المبلغ المحصل (amount collected); نسبة الضريبة % (tax rate %); قيمة الضريبة (tax amount); البيان / المصدر (description / source)
+
+  - التحويلات المالية (Money transfers) [more menu]
+    screen id: acc/tr
+    Move an amount between a cash box and a bank, or between two of either.
+    main fields: من (from); إلى (to); التاريخ (date); المبلغ (amount)
+
+  - سندات الصرف (المصروفات) (Payment vouchers (expenses))
+    screen id: acc/ev
+    Record an outside expense such as rent, electricity or transport: expense type, account, cash box or bank paid from, amount and reason.
+    main fields: التاريخ (date); نوع المصروف (expense type); الحساب (من شجرة الحسابات) (account (from the chart of accounts)); الخزينة / البنك المصروف منه (cash box / bank paid from); المبلغ المصروف (amount paid); البيان / السبب (description / reason)
+
+  - التسويات البنكية (Bank reconciliations) [more menu]
+    screen id: acc/rec
+    Match the bank statement against the movements recorded in the book and record the statement balance.
+    main fields: البنك (bank); التاريخ (date); رصيد كشف البنك (bank statement balance); ملاحظات (notes)
+
+  - مطالبات المصروفات (Expense claims) [more menu]
+    screen id: acc/expc
+    An employee claims an expense, it is approved, and then it is paid.
+
+  - مطابقة المدفوعات (Payment matching) [more menu]
+    screen id: acc/match
+    Link a payment to the open invoices it settles, so the invoice stops showing as unpaid.
+
+  - إضافة أصل (Add a fixed asset)
+    screen id: acc/fa
+    The asset register: code, name, group, asset account, accumulated depreciation account, location, purchase date, in-service date, cost, salvage value, life in years and rate. It records the asset with no purchase and no entry; buying one is a separate screen.
+    main fields: كود الأصل (asset code); اسم الأصل (asset name); المجموعة (group); حساب الأصل (asset account); حساب مجمع الإهلاك (accumulated depreciation account); الموقع / المخزن (location / warehouse); تاريخ الشراء (purchase date); تاريخ التشغيل (بداية الإهلاك) (in-service date (depreciation start)); التكلفة التاريخية (historical cost); قيمة الخردة (salvage value); عمر الأصل (سنوات) (useful life (years)); نسبة الإهلاك السنوية % (annual depreciation rate %); مجمع الإهلاك (accumulated depreciation)
+
+  - شراء أصل (Buy a fixed asset) [more menu]
+    screen id: acc/fabuy
+    Record an asset through a posted purchase invoice, so stock, cost and the ledger entry are created properly.
+
+  - الإهلاك (Depreciation) [more menu]
+    screen id: acc/dep
+    Depreciation schedules per asset: asset, date and depreciation amount.
+    main fields: الأصل (asset); التاريخ (date); قيمة الإهلاك (depreciation amount)
+
+  - تشغيل الإهلاك (Run depreciation) [more menu]
+    screen id: acc/deprun
+    Compute the period's depreciation and post it to the accounts in one run.
+
+  - استبعاد أصل (Dispose of an asset) [more menu]
+    screen id: acc/disp
+    Sell or write off an asset and post the gain or loss.
+
+  - الشيكات (Cheques)
+    screen id: acc/chq
+    Cheques received and issued, with due date, status, and the entry each one posts when it clears or bounces.
+
+  - كشف البنك (Bank statement) [more menu]
+    screen id: acc/bank
+    Bank movements imported or entered by hand, with direction and whether each line is reconciled.
+    main fields: التاريخ (date); البنك (bank); البيان (description); المبلغ (amount); الاتجاه (direction); حالة المطابقة (reconciliation status)
+
+  - الفترات المالية (Accounting periods) [more menu]
+    screen id: acc/periods
+    Open and close periods, so a closed month refuses new postings.
+
+  - إقفال السنة المالية (Year-end close) [more menu]
+    screen id: acc/cl
+    Carry balances forward, close the year and open the next one. The carry-forward entry is named OPEN-<next year>.
+
+  - ربحية مراكز التكلفة (Cost-center profitability) [more menu]
+    screen id: acc/ccp
+    Revenue, cost and expense per cost center, compared with the budget. Documents with no cost center appear on their own line.
+
+  - الاعتمادات (Approvals) [more menu]
+    screen id: acc/approvals
+    Requests waiting for your approval, in one queue.
+
+  - إعدادات الحسابات (Accounting settings) [more menu]
+    screen id: acc/acfg
+    The default accounts the program posts to automatically. A mistake here repeats in every new entry, so set it first.
+
+  - الأستاذ العام (General ledger) [more menu]
+    screen id: acc/ledger
+    Every movement on any account, with a running balance.
+
+  - ميزان المراجعة (Trial balance) [report, more menu]
+    screen id: acc/tb
+    Every account with its debit and credit balance, taken from posted entries. The screen checks itself: if debits and credits differ it shows a red banner naming the responsible account instead of hiding the gap.
+
+  - قائمة الدخل (Income statement) [report, more menu]
+    screen id: acc/is
+    Revenue, expenses and net profit for a period.
+
+  - قائمة المركز المالي (Balance sheet) [more menu]
+    screen id: acc/bs
+    Assets, liabilities and equity at a date.
+
+  - التدفقات النقدية (Cash flow) [report, more menu]
+    screen id: acc/cf
+    Cash in and cash out over a period.
+
+  - سجل الأصول (Asset register) [report]
+    screen id: acc/farg
+    Every asset with its cost, accumulated depreciation and book value.
+
+  - الإهلاك الدوري (Depreciation for a period) [report, more menu]
+    screen id: acc/fadep
+    Depreciation charged between two dates, asset by asset.
+
+  - صافي القيمة الدفترية (Net book value) [report, more menu]
+    screen id: acc/fanbv
+    Cost less accumulated depreciation for every asset.
+
+  - إقرار ضريبة القيمة المضافة (VAT return) [report, more menu]
+    screen id: acc/vatr
+    Output tax, input tax and the amount due. The figures come from the VAT account in the ledger, with the document totals shown beside them for review, so a document that was never posted shows up as a difference.
+
+  - الضرائب (Taxes) [more menu]
+    screen id: acc/tax
+    The tax types and rates used on documents: VAT, withholding and addition.
+    main fields: نوع الضريبة (tax type); النسبة % (rate %); المبلغ (amount)
+
+MODULE sales - المبيعات (Sales) - 16 screens
+  Customers, quotes, sales orders, delivery, invoices, returns and collection.
+  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/sales.html
+
+  - العملاء (Customers)
+    screen id: sales/cu
+    Every customer with contact data, tax number, credit limit, advance payment, rep and ledger account.
+    main fields: اسم العميل (customer name); الهاتف (phone); البريد (email); العنوان (address); الرقم الضريبي (tax number); نوع العميل (للبوابة) (customer type (for the portal)); الرقم القومي (للفرد) (national ID (for an individual)); المحافظة (governorate); المدينة/المنطقة (city / area); حد الائتمان (credit limit); دفعة مقدمة (advance payment); المندوب (sales rep); حساب العميل (customer account)
+
+  - قوائم الأسعار (Price lists)
+    screen id: sales/pl
+    Different prices for groups of customers: list name, item and price.
+    main fields: اسم القائمة (list name); الصنف (item); السعر (price)
+
+  - عرض سعر (Sales quote)
+    screen id: sales/sq
+    A preliminary offer to the customer before the sale, printed or sent.
+
+  - أمر بيع (Sales order)
+    screen id: sales/so
+    Confirm the customer's request before it becomes an invoice.
+
+  - أوامر التسليم (Delivery notes) [more menu]
+    screen id: sales/dd
+    Goods leaving to the customer, before or with the invoice.
+
+  - فاتورة مبيعات (Sales invoice)
+    screen id: sales/si
+    The actual sale, cash or on credit, with several lines, discount and tax. It moves stock out and posts revenue, tax and the customer balance.
+
+  - إشعار دائن (مرتجع) (Credit note (return)) [more menu]
+    screen id: sales/cn
+    Goods coming back from a customer: the value is reversed and the stock returns.
+
+  - الفاتورة الإلكترونية (E-invoice)
+    screen id: sales/eta
+    Build the electronic invoice for the tax authority, using the portal code type and portal unit kept on each item.
+
+  - سندات التحصيل (Collection vouchers)
+    screen id: sales/col
+    Receive a payment from a customer and reduce their balance: date, customer, cash box or bank, amount, method, cheque or receipt number and cost center.
+    main fields: التاريخ (date); العميل (customer); الخزينة / البنك (cash box / bank); المبلغ (amount); طريقة التحصيل (collection method); رقم الشيك / الإيصال (cheque / receipt number); مركز التكلفة (cost center)
+
+  - مندوبو المبيعات (Sales reps) [more menu]
+    screen id: sales/rp
+    The rep responsible for each invoice: code, area, commission %, their customers, total sales and commission due.
+    main fields: الكود (code); المندوب (sales rep); المنطقة (area); العمولة % (commission %); العملاء (customers); إجمالي المبيعات (total sales); العمولة المستحقة (commission due); الحالة (status); الهاتف (phone)
+
+  - تحليل المبيعات (Sales analysis) [more menu]
+    screen id: sales/srep
+    Sales and purchases month by month, each rep's performance and the best-selling items.
+
+  - كشف حساب عميل (Customer statement) [report, more menu]
+    screen id: sales/cs
+    Balance and movement for every customer.
+
+  - كتالوج المنتجات (Product catalogue) [more menu]
+    screen id: sales/prd
+    The items with their prices, as a printable catalogue.
+
+  - أرباح الأصناف (Item profitability) [more menu]
+    screen id: sales/prodmargin
+    Margin per item: selling price against cost.
+
+  - إعدادات المبيعات (Sales settings) [more menu]
+    screen id: sales/scfg
+    Default payment method, the maximum allowed discount and the price-edit lock. The maximum discount here is what stops any larger discount.
+
+  - دفعات مقدمة من العملاء (Customer advances) [more menu]
+    screen id: sales/adv
+    Money a customer paid before the invoice, kept as a balance and used against later invoices.
+
+MODULE pur - المشتريات (Purchases) - 14 screens
+  Vendors, quotes, purchase orders, receiving, bills, returns and payments.
+  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/pur.html
+
+  - الموردون (Vendors)
+    screen id: pur/vn
+    Vendor data, payment terms and balance.
+    main fields: اسم المورد (vendor name); الهاتف (phone); البريد (email); العنوان (address); الرقم الضريبي (tax number); شروط السداد (payment terms); حساب المورد (vendor account)
+
+  - عروض أسعار الموردين (Vendor quotations)
+    screen id: pur/pq
+    Ask several vendors for a price on the same items.
+
+  - مقارنة عروض الشراء (Purchase quote comparison)
+    screen id: pur/pqc
+    Compare the vendor offers side by side and pick the one to order from.
+
+  - أمر شراء (Purchase order)
+    screen id: pur/po
+    Order goods from a vendor.
+
+  - أذون الاستلام (Goods received notes) [more menu]
+    screen id: pur/grn
+    Receive goods from a vendor into a warehouse.
+
+  - فاتورة مشتريات (Purchase invoice)
+    screen id: pur/pi
+    The actual purchase and its effect on stock and cost. Several lines, discount and tax; the vendor balance and the inventory cost move with it.
+
+  - إشعار مدين (مرتجع شراء) (Debit note (purchase return)) [more menu]
+    screen id: pur/pan
+    Return goods to a vendor and increase what they owe you.
+
+  - سندات الدفع (Payment vouchers)
+    screen id: pur/pay
+    Pay a vendor and reduce their balance: date, vendor, cash box or bank, amount, cheque or transfer number and cost center.
+    main fields: التاريخ (date); المورد (vendor); الخزينة / البنك (cash box / bank); المبلغ (amount); رقم الشيك / التحويل (cheque / transfer number); مركز التكلفة (cost center)
+
+  - قوائم أسعار الموردين (Vendor price lists) [more menu]
+    screen id: pur/vpl
+    Each vendor's agreed price per item: price, minimum quantity, valid-until date and notes.
+    main fields: المورد (vendor); الصنف (item); السعر المتفق عليه (agreed price); أقل كمية (minimum quantity); ساري حتى (valid until); ملاحظات (notes)
+
+  - تحليل المشتريات (Purchases analysis) [more menu]
+    screen id: pur/prep
+    What you buy, from whom, what is still owed, with a monthly purchase-versus-sales comparison.
+
+  - مطابقة الشراء (Purchase matching) [more menu]
+    screen id: pur/pmatch
+    Match the vendor bill against the purchase order and the goods received.
+
+  - إعادة الطلب (Reorder) [more menu]
+    screen id: pur/reorder
+    The items that need buying, from the reorder levels.
+
+  - إعدادات المشتريات (Purchases settings) [more menu]
+    screen id: pur/pcfg
+    The default warehouse and whether a purchase adds to stock automatically. Turn that off and a purchase invoice will not move stock.
+
+  - كشف حساب مورد (Vendor statement) [report, more menu]
+    screen id: pur/vs
+    Balance and movement for every vendor.
+
+MODULE inv - المخازن (Inventory) - 17 screens
+  Items, warehouses, locations, lots, balances, movement and valuation.
+  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/inv.html
+
+  - الأصناف (Items)
+    screen id: inv/it
+    Every product or service with code, group, warehouse, unit, cost, selling price, current balance and reorder level.
+    main fields: الكود (code); نوع كود البوابة (portal code type); وحدة البوابة (ETA) (portal unit (ETA)); اسم الصنف (item name); المجموعة (group); المخزن (warehouse); الوحدة (unit); سعر التكلفة (cost price); سعر البيع (selling price); الرصيد الحالي (current balance); حد الطلب (reorder level)
+
+  - مجموعات الأصناف (Item groups)
+    screen id: inv/ig
+    Group the items. Each group names the inventory account it posts to.
+    main fields: اسم المجموعة (group name); حساب المخزون المرتبط (linked inventory account)
+
+  - أرصدة المجموعات (Group balances) [more menu]
+    screen id: inv/igbal
+    Quantity and value held in each item group.
+
+  - المخازن (Warehouses) [more menu]
+    screen id: inv/wh
+    Every warehouse or storage branch, with its location and storekeeper.
+    main fields: اسم المخزن (warehouse name); الموقع (location); أمين المخزن (storekeeper); الفرع (branch)
+
+  - مواقع التخزين (Storage locations) [more menu]
+    screen id: inv/loc
+    Where an item sits inside a warehouse.
+    main fields: اسم الموقع (location name); المخزن (warehouse); النوع (type); ملاحظات (notes)
+
+  - الدفعات والأرقام التسلسلية (Lots and serials)
+    screen id: inv/lots
+    Track batches: lot or serial number, item, warehouse, quantity and expiry date.
+    main fields: رقم الدفعة / التسلسلي (lot / serial number); الصنف (item); المخزن (warehouse); الكمية (quantity); تاريخ الانتهاء (expiry date); ملاحظات (notes)
+
+  - أرصدة المخزون (Stock balances) [report]
+    screen id: inv/bal
+    Each item's balance in each warehouse.
+
+  - كارت الصنف (Item card)
+    screen id: inv/kart
+    One item's whole history: every movement in and out with a running balance and cost.
+
+  - حركة الأصناف (Item movement) [report]
+    screen id: inv/mv
+    Every movement in or out of an item, with the document behind it.
+
+  - التحويل بين المخازن (Warehouse transfer)
+    screen id: inv/wt
+    Move a quantity from one warehouse to another.
+
+  - الجرد والتسوية (Stock count and adjustment)
+    screen id: inv/adj
+    Correct an item's balance to the quantity actually counted.
+
+  - أذون الإضافة والصرف (Add / issue vouchers) [more menu]
+    screen id: inv/ad
+    A stock movement with no invoice: voucher type, item, warehouse, quantity and description.
+    main fields: التاريخ (date); نوع الإذن (voucher type); الصنف (item); المخزن (warehouse); الكمية (quantity); البيان (description)
+
+  - تقييم المخزون (Inventory valuation) [report, more menu]
+    screen id: inv/val
+    The value of stock at cost.
+
+  - قواعد إعادة الطلب (Reorder rules) [more menu]
+    screen id: inv/ro
+    Minimum and maximum level per item per warehouse, the order multiple and the supply method. This is what feeds the shortage report.
+    main fields: الصنف (item); المخزن (warehouse); الحد الأدنى (minimum); الحد الأقصى (maximum); مضاعف الطلب (order multiple); طريقة التوريد (supply method)
+
+  - تقارير المخزون (Inventory reports) [more menu]
+    screen id: inv/irep
+    Movement and balance analysis across items and warehouses.
+
+  - أعمار المخزون (Stock ageing) [more menu]
+    screen id: inv/stockage
+    The value on the shelf, when each item last moved, and what needs ordering before it runs out.
+
+  - إعدادات المخازن (Inventory settings) [more menu]
+    screen id: inv/sinv
+    How stock is costed, whether negative stock is allowed and whether movements are tracked.
+
+MODULE hr - الموارد البشرية (Human resources) - 14 screens
+  Employees, attendance, leaves, advances and payroll.
+  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/hr.html
+
+  - الأقسام والوظائف (Departments and jobs) [more menu]
+    screen id: hr/dp
+    The work structure: department and its manager.
+    main fields: القسم (department); مدير القسم (department manager)
+
+  - بيانات الموظفين (Employees)
+    screen id: hr/em
+    Every employee with national ID, phone, job, department, shift, hire date and basic salary.
+    main fields: اسم الموظف (employee name); الرقم القومي (national ID); الهاتف (phone); الوظيفة (job title); القسم (department); الوردية (shift); تاريخ التعيين (hire date); الراتب الأساسي (basic salary)
+
+  - العقود (Contracts) [more menu]
+    screen id: hr/co
+    Employee contracts: type, start date and duration.
+    main fields: الموظف (employee); نوع العقد (contract type); تاريخ البداية (start date); المدة (duration)
+
+  - الحضور والانصراف (Attendance)
+    screen id: hr/at
+    Daily attendance per employee: status, check-in time and check-out time.
+    main fields: الموظف (employee); التاريخ (date); الحالة (status); وقت الحضور (check-in time); وقت الانصراف (check-out time)
+
+  - الورديات (Shifts) [more menu]
+    screen id: hr/sh
+    Working hours: shift name, from and to.
+    main fields: اسم الوردية (shift name); من (from); إلى (to)
+
+  - سجل الحضور (Attendance register) [more menu]
+    screen id: hr/reg
+    Each employee's attendance for the month. Absence deductions in payroll are computed from it.
+
+  - الإجازات (Leaves)
+    screen id: hr/lv
+    Leave requests and balances: employee, type, from and number of days.
+    main fields: الموظف (employee); النوع (type); من (from); عدد الأيام (number of days)
+
+  - اعتماد الإجازات (Leave approval) [more menu]
+    screen id: hr/lvapp
+    Requests arrive here; approving one updates the balance, and the days are deducted in payroll.
+
+  - السلف (Advances) [more menu]
+    screen id: hr/av
+    Employee advances and the deduction that repays them.
+    main fields: الموظف (employee); التاريخ (date); قيمة السلفة (advance amount)
+
+  - الخصومات والمكافآت (Deductions and bonuses) [more menu]
+    screen id: hr/pb
+    Adjustments to the month's salary: employee, type, amount and reason.
+    main fields: الموظف (employee); النوع (type); المبلغ (amount); السبب (reason)
+
+  - مسير الرواتب (Payroll run)
+    screen id: hr/run
+    Run the month's payroll and post it to the accounts.
+
+  - قسائم الرواتب (Payslips) [more menu]
+    screen id: hr/slip
+    One payslip per employee, printable.
+
+  - التأمينات الاجتماعية (Social insurance) [more menu]
+    screen id: hr/in
+    The insured wage per employee, used in the payroll calculation.
+    main fields: الموظف (employee); الرقم التأميني (insurance number); الأجر التأميني (insured wage)
+
+  - إعدادات الموارد البشرية (HR settings)
+    screen id: hr/shr
+    Working days per month, the insurance rate and how payroll is computed.
+
+MODULE cmp - بيانات الشركة (Company) - 7 screens
+  Company profile, branches, fiscal years, periods, currencies and users.
+  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/cmp.html
+
+  - بيانات الشركة (Company profile)
+    screen id: cmp/prof
+    Company name, legal name, tax number, commercial register, address, phone and the footer printed on documents.
+
+  - الفروع (Branches)
+    screen id: cmp/br
+    Company branches: name, address and phone.
+    main fields: اسم الفرع (branch name); العنوان (address); الهاتف (phone)
+
+  - السنوات المالية (Fiscal years)
+    screen id: cmp/fy
+    Start and end of each fiscal year, and whether it is open or closed.
+    main fields: السنة (year); من (from); إلى (to); الحالة (status)
+
+  - الفترات المحاسبية (Accounting periods)
+    screen id: cmp/pd
+    Open and close periods inside a fiscal year.
+    main fields: الفترة (period); من (from); إلى (to); الحالة (status)
+
+  - العملات وأسعار الصرف (Currencies and rates)
+    screen id: cmp/cur
+    The currencies you use and each rate against the base currency.
+
+  - مجموعات المستخدمين (User groups) [more menu]
+    screen id: cmp/ug
+    Permission groups: the group name and the modules it may open.
+    main fields: اسم المجموعة (group name); الصلاحيات (all أو acc,sales,pur,inv,hr,cmp,rep,sys) (permissions (all, or a list such as acc,sales,pur,inv,hr,cmp,rep,sys))
+
+  - المستخدمون (Users)
+    screen id: cmp/us
+    Who signs in, with which group and therefore which permissions.
+    main fields: اسم المستخدم (username); كلمة المرور (password); المجموعة (group)
+
+MODULE own - لوحة المالك (Owner console) - 3 screens
+  Every tenant on the system, their data and an audit trail of corrections. Visible only to the owner account.
+  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/own.html
+
+  - عملاء النظام (System tenants)
+    screen id: own/tenants
+    Every book on the system: its owner, activity, plan, state and how much data it holds.
+
+  - المدفوعات (Payments)
+    screen id: own/pays
+    Payments recorded against tenants, with the plan each one paid for.
+
+  - سجل التعديلات (Audit trail)
+    screen id: own/audit
+    Every correction made anywhere in the system: what changed, by whom and when.
+
+MODULE pos - نقطة البيع (Point of sale) - 4 screens
+  A fast cashier, cashier sessions and the daily Z close.
+  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/pos.html
+
+  - الكاشير (Cashier)
+    screen id: pos/till
+    Fast selling from the point of sale: pick items, take payment and print the receipt.
+
+  - جلسات الكاشير (Cashier sessions)
+    screen id: pos/sessions
+    Each session opens with a float and closes with a counted amount. The difference posts its own entry instead of being lost.
+
+  - تقفيل اليوم (Day close)
+    screen id: pos/closing
+    The day on one sheet: how much you sold, by which payment method, and the most moved items (the Z report).
+
+  - إعدادات الكاشير (POS settings)
+    screen id: pos/poscfg
+    Till defaults, receipt printing and the payment methods the cashier offers.
+
+MODULE shop - المتجر (Online store) - 4 screens
+  A public selling page and the orders it brings into the books.
+  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/shop.html
+
+  - المتجر (Store)
+    screen id: shop/store
+    The public selling page customers see.
+
+  - طلبات المتجر (Store orders)
+    screen id: shop/sorders
+    Orders coming from the page, ready to become invoices.
+
+  - منتجات المتجر (Store products)
+    screen id: shop/sprod
+    Which items appear in the store. Anything unticked does not show. Changing the offer price or short description here does not touch the selling price in the system.
+
+  - إعدادات المتجر (Store settings)
+    screen id: shop/sset
+    Store name, the header text, shipping, payment methods and whether a customer order becomes an invoice on its own.
+
+MODULE crm - العملاء المحتملون (Leads) - 5 screens
+  The opportunity pipeline, follow-up activities and win/loss analysis.
+  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/crm.html
+
+  - خط المبيعات (Pipeline)
+    screen id: crm/pipe
+    The stages of every opportunity, with its value, owner and expected close.
+
+  - العملاء المحتملون (Leads)
+    screen id: crm/leads
+    Follow up customers before the sale: contact, source, stage and next step.
+
+  - الأنشطة (Activities) [hidden by default]
+    screen id: crm/act
+    Every call, meeting or task tied to a customer or an opportunity, so no follow-up is lost. Hidden from the menu by default.
+
+  - أسباب الخسارة (Lost reasons) [more menu, hidden by default]
+    screen id: crm/lost
+    The list you pick from when closing an opportunity, so you know why you lose. Hidden from the menu by default.
+    main fields: سبب الخسارة (lost reason); ملاحظات (notes)
+
+  - تحليل الفرص (Opportunity analysis) [hidden by default]
+    screen id: crm/crep
+    Value per stage, win rate, where opportunities come from and why you lose. Hidden from the menu by default.
+
+MODULE cal - التقويم (Calendar) - 1 screens
+  Every dated item in one month view: due dates, activities, leaves, payroll runs.
+  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/cal.html
+
+  - التقويم الشهري (Monthly calendar)
+    screen id: cal/cal
+    Everything with a date in one month: invoice due dates, activities, leaves and payroll runs.
+
+MODULE dir - جهات الاتصال (Contacts) - 1 screens
+  One directory of everyone you deal with, with each one's balance.
+  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/dir.html
+
+  - دليل جهات الاتصال (Contacts directory)
+    screen id: dir/book
+    Everyone you deal with in one place: customers, vendors, employees and reps, with each one's balance.
+
+MODULE rep - التقارير (Reports) - 16 screens
+  Statements, ageing, tax, stock and the financial statements.
+  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/rep.html
+
+  - إدارة التقارير (Report manager)
+    screen id: rep/rb
+    The saved reports built on the account's own data. Every table and field a report may use is on a fixed list, no free SQL, and a report is saved with the account.
+
+  - كشف حساب عميل (Customer statement) [more menu]
+    screen id: rep/stmtC
+    A customer's balance and every movement behind it.
+
+  - كشف حساب مورد (Vendor statement) [more menu]
+    screen id: rep/stmtV
+    A vendor's balance and every movement behind it.
+
+  - أعمار المدينين (أعمار الديون) (Receivables ageing)
+    screen id: rep/age
+    What is due and for how long, by age band.
+
+  - تقرير الضريبة (Tax report)
+    screen id: rep/vat
+    Output tax, input tax and the net for a period.
+
+  - الأصناف تحت حد الطلب (Items below reorder level) [report, more menu]
+    screen id: rep/r7
+    The items that need buying now.
+
+  - ميزان المراجعة (Trial balance) [report]
+    screen id: rep/r_tb
+    Every account with its debit and credit, from posted entries.
+
+  - قائمة الدخل (Income statement) [report]
+    screen id: rep/r_is
+    Revenue, expenses and net profit.
+
+  - قائمة المركز المالي (Balance sheet) [report]
+    screen id: rep/r_bs
+    Assets, liabilities and equity.
+
+  - التدفقات النقدية (Cash flow) [report, more menu]
+    screen id: rep/r_cf
+    Cash in and cash out.
+
+  - الأستاذ العام (General ledger) [report, more menu]
+    screen id: rep/r_ledger
+    Every movement on any account.
+
+  - إقرار ضريبة القيمة المضافة (VAT return) [report, more menu]
+    screen id: rep/r_vatr
+    Output tax, input tax and what is due.
+
+  - سجل الأصول (Asset register) [report, more menu]
+    screen id: rep/r_farg
+    Every asset with its cost and book value.
+
+  - الإهلاك الدوري (Depreciation for a period) [report, more menu]
+    screen id: rep/r_fadep
+    Depreciation charged between two dates.
+
+  - صافي القيمة الدفترية (Net book value) [report, more menu]
+    screen id: rep/r_fanbv
+    Cost less accumulated depreciation, per asset.
+
+  - باني التقارير (Report builder) [hidden by default]
+    screen id: rep/rpb
+    Build a report over any of the account's collections: columns, filters, grouping and totals, then save it as a screen. Hidden from the menu by default.
+
+MODULE sys - الإعدادات (Settings) - 18 screens
+  Everything that controls how the program behaves: taxes, printing, permissions, backup, numbering.
+  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/sys.html
+
+  - أنواع المصروفات والإيرادات (Expense and revenue types)
+    screen id: sys/stypes
+    The list you pick from in a voucher. Each type is tied to an account in the chart, so the entry posts to the right place.
+
+  - التحكم في العرض والأعمدة (Display and columns) [more menu]
+    screen id: sys/sui
+    Show or hide the discount and tax columns in tables and printouts.
+
+  - إعدادات الضرائب (Tax settings)
+    screen id: sys/stax
+    The VAT rate, the discount and the addition.
+
+  - إعدادات الطباعة (Print settings) [more menu]
+    screen id: sys/sprint
+    Paper size, copies and the letterhead.
+
+  - الأمان (Security)
+    screen id: sys/ssec
+    Session length and the minimum password length.
+
+  - اللغة والتوقيت (Language and timezone)
+    screen id: sys/sloc
+    Interface language, timezone and date format. A wrong timezone makes invoice dates differ from the real day.
+
+  - سجل العمليات (Activity log) [report, more menu]
+    screen id: sys/logs
+    Every action taken in the system, with the user and the time.
+
+  - النسخ الاحتياطي (Backup) [more menu]
+    screen id: sys/bk
+    Back up now, list the backups, and restore one.
+
+  - الحقول المخصصة (Custom fields) [more menu]
+    screen id: sys/cfields
+    Add a field to any screen without code.
+
+  - الاشتراك والدفع (Subscription and payment) [more menu]
+    screen id: sys/billing
+    Your plan, the trial and paying for a licence.
+
+  - الحساب والمزامنة (Account and sync) [more menu]
+    screen id: sys/lic
+    Your account, the trial and syncing the book.
+
+  - الهوية والطباعة (Branding and print)
+    screen id: sys/brand
+    The logo and the colours used on screen and on printed documents.
+
+  - إعدادات الحسابات (Account settings) [more menu]
+    screen id: sys/accmap
+    The default accounts the program posts to automatically.
+
+  - الإعدادات العامة (General settings)
+    screen id: sys/general
+    The working currency and the note printed at the foot of invoices.
+
+  - ترقيم المستندات (Document numbering)
+    screen id: sys/snum
+    The prefixes for invoice and document numbers.
+
+  - شجرة الصلاحيات (Permission tree)
+    screen id: sys/ptree
+    Module, then screen, then operation (view, create, edit, delete), per group. Ticking a module ticks all its screens.
+
+  - الصلاحيات الفعلية (Effective permissions) [more menu]
+    screen id: sys/effperm
+    What a user can actually do once every rule is applied; a user exception beats the group.
+
+  - مصمم الطباعة (Print designer) [more menu]
+    screen id: sys/prdes
+    A template per document type, with a live preview on a real document: which fields appear and where.
+
+------------------------------------------------------------
+Every screen name, field and module above was read from the program's own
+code and screen registry, not from memory.

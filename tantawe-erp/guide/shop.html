@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المتجر (Online store) — TANTAWE ERP module guide</title>
+<meta name="description" content="The 4 screens of the Online store module in TANTAWE ERP: Store, Store orders, Store products, Store settings.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://tantawe.pages.dev/tantawe-erp/guide/shop.html">
+<style>
+:root{--ink:#12202e;--mut:#5b6b7c;--line:#dbe3ec;--bg:#fbfcfe;--acc:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:28px 20px 72px}
+header.top{border-bottom:1px solid var(--line);background:#fff}
+header.top .wrap{padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between}
+header.top b{font-size:15px;letter-spacing:.02em}
+header.top a{color:var(--acc);text-decoration:none;font-size:14px}
+h1{font-size:30px;line-height:1.25;margin:26px 0 6px}
+h2{font-size:21px;margin:34px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:17px;margin:0 0 4px}
+p{margin:10px 0}
+.lead{color:var(--mut);font-size:17px;margin-top:0}
+bdi{unicode-bidi:isolate}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:15px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef3fb;font-weight:600}
+code{background:#eef1f6;padding:1px 6px;border-radius:4px;font-size:13.5px;color:#33475b}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+@media(max-width:640px){.cards{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff}
+.card a{color:var(--acc);text-decoration:none;font-weight:600}
+.card .n{color:var(--mut);font-size:13.5px;margin-top:3px}
+.screen{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0;background:#fff}
+.screen .meta{color:var(--mut);font-size:13px;margin:2px 0 8px}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:1px 9px;font-size:12px;color:var(--mut);margin-inline-start:6px;background:#f6f8fb}
+.fl{margin:10px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+ul.fields{margin:0;padding-inline-start:20px;columns:2;column-gap:26px;font-size:15px}
+@media(max-width:640px){ul.fields{columns:1}}
+.gl{color:var(--mut);font-size:13.5px}
+nav.crumb{font-size:14px;color:var(--mut);margin:18px 0 0}
+nav.crumb a{color:var(--acc);text-decoration:none}
+nav.pager{display:flex;justify-content:space-between;gap:12px;margin-top:34px;padding-top:14px;border-top:1px solid var(--line);font-size:15px}
+nav.pager a{color:var(--acc);text-decoration:none}
+.note{background:#fff;border-inline-start:4px solid var(--acc);border-radius:8px;padding:12px 16px;margin:16px 0}
+footer.foot{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:var(--mut);font-size:13.5px}
+a{color:var(--acc)}
+ol.steps{padding-inline-start:22px}
+ol.steps li{margin:6px 0}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<b>TANTAWE ERP &middot; program guide</b>
+<span><a href="./">Guide index</a> &nbsp;|&nbsp; <a href="../">Open the program</a> &nbsp;|&nbsp; <a href="../guide.txt">Plain text</a></span>
+</div></header>
+<div class="wrap">
+
+<nav class="crumb"><a href="./">Guide index</a> &rsaquo; المتجر</nav>
+<h1>المتجر &mdash; Online store</h1>
+<p class="lead">A public selling page and the orders it brings into the books.</p>
+<p>4 screens. <code>shop</code> is the module id inside the program, and each screen's id is written under its name, so a screen can be named exactly when talking about the program.</p>
+
+<article class="screen" id="shop-store">
+<h3>المتجر &mdash; Store<span class="tag">screen</span></h3>
+<div class="meta">screen id <code>shop/store</code></div>
+<p>The public selling page customers see.</p>
+
+</article>
+<article class="screen" id="shop-sorders">
+<h3>طلبات المتجر &mdash; Store orders<span class="tag">screen</span></h3>
+<div class="meta">screen id <code>shop/sorders</code></div>
+<p>Orders coming from the page, ready to become invoices.</p>
+
+</article>
+<article class="screen" id="shop-sprod">
+<h3>منتجات المتجر &mdash; Store products<span class="tag">screen</span></h3>
+<div class="meta">screen id <code>shop/sprod</code></div>
+<p>Which items appear in the store. Anything unticked does not show. Changing the offer price or short description here does not touch the selling price in the system.</p>
+
+</article>
+<article class="screen" id="shop-sset">
+<h3>إعدادات المتجر &mdash; Store settings<span class="tag">screen</span></h3>
+<div class="meta">screen id <code>shop/sset</code></div>
+<p>Store name, the header text, shipping, payment methods and whether a customer order becomes an invoice on its own.</p>
+
+</article><nav class="pager"><a href="pos.html">&larr; نقطة البيع</a><a href="crm.html">العملاء المحتملون &rarr;</a></nav>
+<footer class="foot">TANTAWE ERP program guide. Every screen name, field and module listed here was read from the program's own code and screen registry. Static page: no JavaScript is needed to read it.</footer>
+</div>
+</body>
+</html>
