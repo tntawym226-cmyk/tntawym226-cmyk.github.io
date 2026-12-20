@@ -291,6 +291,88 @@ function demoPostAll(){
    الحركات اللي بتتزرع (تحويل/تسوية) بتحصل على أصناف ليها رصيد في مخزن واحد،
    فبتسيب مخزن تاني بالسالب. هنا بنسجّل رصيد افتتاحي للمخزن اللي بالسالب،
    وبنخلي كمية الصنف = مجموع المخازن بالظبط (فالتقرير والمجموع يتطابقوا). */
+/* ---------- تسوية الديمو ----------
+   الديمو أول حاجة العميل بيشوفها وأول حاجة أي اختبار بيقيس عليها. كان فيه
+   فرق 106,284.00 بين قيمة المخزون وحساب المخزون 1104 من أول لحظة، وده بيعلّم
+   العميل إن الأرقام مش موثوقة، وبيخلّي كل مقارنة بعد كده حمرا لسبب مش غلطته.
+   الدالة دي بتخلي الأرصدة الافتتاحية في الدليل تساوي اللي في الشاشات بالظبط:
+   المخزون = قيمة الأصناف، 1101 = مجموع الخزائن، 1102 = مجموع البنوك،
+   حساب العملاء = مجموع أرصدة العملاء، والموردون كذلك — والفرق كله بيتعاد
+   على رأس المال عشان الميزان يفضل متوازن. */
+function demoTieUp(){
+  const coa=db.coa||[];
+  const byCode=c=>coa.find(a=>String(a.code)===String(c));
+  const byName=n=>coa.find(a=>a.name===n);
+  const cap=byName('رأس المال');
+  const setOpen=(a,val)=>{
+    if(!a)return null;
+    const cur=Math.round((+a.openBal||0)*100)/100;
+    const target=Math.round((+val||0)*100)/100;
+    const d=Math.round((target-cur)*100)/100;
+    if(Math.abs(d)<0.005)return 0;
+    a.openBal=target;
+    if(cap)cap.openBal=Math.round(((+cap.openBal||0)-d)*100)/100;
+    return d;
+  };
+  const out={};
+  /* المخزون: قيمة الأصناف على التكلفة */
+  const stockVal=Math.round((db.items||[]).reduce((n,i)=>n+(+i.qty||0)*((typeof itemCost==='function')?itemCost(i.name):(+i.cost||0)),0)*100)/100;
+  const invAcc=byCode('1104')||byName('المخزون');
+  if(invAcc){
+    const led=Math.round(((typeof accTotalsRange==='function')?accTotalsRange(invAcc.name,'','').net:(+invAcc.openBal||0))*100)/100;
+    out.inv={was:led,target:stockVal,adj:setOpen(invAcc,(+invAcc.openBal||0)+(stockVal-led))};
+  }
+  /* الخزائن والبنوك: كل نوع على حسابه */
+  const sumBy=t=>Math.round((db.channels||[]).filter(c=>String(c.type||'')===t).reduce((n,c)=>n+(+c.balance||0),0)*100)/100;
+  [['1101','خزينة'],['1102','بنك']].forEach(([code,type])=>{
+    const a=byCode(code); if(!a)return;
+    const target=sumBy(type);
+    const led=Math.round(((typeof accTotalsRange==='function')?accTotalsRange(a.name,'','').net:(+a.openBal||0))*100)/100;
+    out[code]={was:led,target,adj:setOpen(a,(+a.openBal||0)+(target-led))};
+  });
+  /* العملاء والموردون: حساب المراقبة = مجموع أرصدة الطرف */
+  try{
+    const cust=Math.round((db.customers||[]).reduce((n,c)=>n+((typeof lfPartyOpen==='function')?(lfPartyOpen(c.name,'sales')||0):0),0)*100)/100;
+    const vend=Math.round((db.vendors||[]).reduce((n,v)=>n+((typeof lfPartyOpen==='function')?(lfPartyOpen(v.name,'purchase')||0):0),0)*100)/100;
+    [['العملاء',cust],['الموردون',vend]].forEach(([nm,target])=>{
+      const a=byName(nm); if(!a)return;
+      const led=Math.round(((typeof accTotalsRange==='function')?accTotalsRange(a.name,'','').net:(+a.openBal||0))*100)/100;
+      out[nm]={was:led,target,adj:setOpen(a,(+a.openBal||0)+(target-led))};
+    });
+  }catch(e){out.partyErr=String(e)}
+  return out;
+}
+/* فحص ذاتي: الديمو مايتنشرش وهو مش متوازن */
+function demoSelfCheck(){
+  const rows=[];
+  const push=(what,val,target)=>{const d=Math.round(((val||0)-(target||0))*100)/100; rows.push({what,val:Math.round((val||0)*100)/100,target:Math.round((target||0)*100)/100,diff:d,ok:Math.abs(d)<0.005})};
+  const stockVal=(db.items||[]).reduce((n,i)=>n+(+i.qty||0)*((typeof itemCost==='function')?itemCost(i.name):(+i.cost||0)),0);
+  const inv=(db.coa||[]).find(a=>String(a.code)==='1104')||(db.coa||[]).find(a=>a.name==='المخزون');
+  push('stock vs 1104',(typeof accTotalsRange==='function'&&inv)?accTotalsRange(inv.name,'','').net:0,stockVal);
+  const cashBoxes=(db.channels||[]).filter(c=>String(c.type||'')==='خزينة').reduce((n,c)=>n+(+c.balance||0),0);
+  const cashAcc=(db.coa||[]).find(a=>String(a.code)==='1101');
+  push('cash boxes vs 1101',(typeof accTotalsRange==='function'&&cashAcc)?accTotalsRange(cashAcc.name,'','').net:0,cashBoxes);
+  const banks=(db.channels||[]).filter(c=>String(c.type||'')==='بنك').reduce((n,c)=>n+(+c.balance||0),0);
+  const bankAcc=(db.coa||[]).find(a=>String(a.code)==='1102');
+  push('bank boxes vs 1102',(typeof accTotalsRange==='function'&&bankAcc)?accTotalsRange(bankAcc.name,'','').net:0,banks);
+  try{
+    const tb=(typeof tbRows==='function')?tbRows('',''):[];
+    const dr=tb.reduce((n,r)=>n+(+r.dr||0),0), cr=tb.reduce((n,r)=>n+(+r.cr||0),0);
+    push('trial balance dr vs cr',dr,cr);
+  }catch(e){}
+  const bad=rows.filter(r=>!r.ok);
+  if(bad.length){
+    console.error('DEMO NOT BALANCED',JSON.stringify(bad));
+    try{
+      let el=document.getElementById('demo-tie-warn');
+      if(!el){el=document.createElement('div');el.id='demo-tie-warn';
+        el.style.cssText='position:fixed;inset-inline:0;top:0;z-index:99999;background:#7f1d1d;color:#fff;padding:8px 14px;font:700 12px/1.7 system-ui;text-align:center';
+        document.body.appendChild(el);}
+      el.textContent='الديمو مش متوازن: '+bad.map(b=>b.what+' فرق '+b.diff).join(' · ')+' — الأرقام دي للعرض بس ومش موثوقة';
+    }catch(e){}
+  }
+  return {rows,bad};
+}
 function demoNormaliseStock(){
   const day=n=>new Date(Date.now()-n*86400000).toISOString().slice(0,10);
   (db.items||[]).forEach(it=>{
