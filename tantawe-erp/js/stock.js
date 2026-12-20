@@ -26,6 +26,24 @@ function whStock(itemName){
   if(Math.abs(rest)>0.001){const w=it.wh||'-';map[w]=(map[w]||0)+rest}
   return Object.keys(map).filter(w=>Math.abs(map[w])>0.001).map(w=>({wh:w,qty:Math.round(map[w]*100)/100}));
 }
+/* الحارس الوحيد لخروج المخزون: كل مسار (فاتورة، إذن صرف، تحويل، أي تعديل)
+   بيسأل هنا، عشان مايبقاش كل مستند بنسخة حارسه الخاص */
+function stockOutCheck(itemName,wh,qty){
+  const need=Math.abs(+qty||0);
+  const have=(typeof whQtyOf==='function')?whQtyOf(itemName,wh):0;
+  if(need>have+0.0001){
+    return {ok:false,have,need,
+      msg:T('رصيد المخزن «'+wh+'» من '+itemName+' فيه '+have+' بس، ومطلوب '+need+'. حوّل من مخزن تاني أو زوّد الرصيد.',
+            'Warehouse «'+wh+'» holds only '+have+' of '+itemName+', '+need+' needed. Transfer in or buy more.')};
+  }
+  return {ok:true,have,need};
+}
+function stockOutRefuse(itemName,wh,qty){
+  const r=stockOutCheck(itemName,wh,qty);
+  if(r.ok)return true;
+  toast(r.msg,'bad',{label:T('افتح الأصناف','Open products'),fn:()=>{try{go('inv','it')}catch(e){}}});
+  return false;
+}
 function whQtyOf(itemName,wh){
   const r=whStock(itemName).find(x=>x.wh===wh);
   return r?r.qty:0;
@@ -233,12 +251,7 @@ function stockDoTransfer(){
   if(!it){toast(T('الصنف غير موجود','Product not found'),'bad');return}
   /* الحارس على رصيد المخزن اللي بنحوّل منه، مش على إجمالي الصنف:
      إجمالي 10 موزّع 7/3 مايسمحش بتحويل 9 من اللي فيه 7 */
-  const have=(typeof whQtyOf==='function')?whQtyOf(item,from):(+it.qty||0);
-  if(have<qty){
-    toast(T('رصيد المخزن «'+from+'» فيه '+have+' بس من '+item+'، مينفعش تحوّل '+qty+'. قلّل الكمية أو حوّل من مخزن تاني.',
-            'Warehouse «'+from+'» holds only '+have+' of '+item+', cannot transfer '+qty+'.'),'bad');
-    return;
-  }
+  if(typeof stockOutRefuse==='function'&&!stockOutRefuse(item,from,qty))return;
   /* الصنف اللي جاي من غير حركات: بنسجّل رصيده الحالي حركة افتتاحية في مخزنه
      قبل التحويل، وإلا التحويل يبقى له طرف واحد والرصيد بالمخزن يطلع غلط */
   if(!(db.invMoves||[]).some(m=>m.item===item&&m.wh)){

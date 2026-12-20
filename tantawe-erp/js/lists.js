@@ -454,6 +454,13 @@ function saveRecordForm(tbId,index){
   if(row.dt&&POSTING.indexOf(tb.coll)>=0&&typeof periodGuard==='function'){
     if(periodGuard(row.dt,T('حفظ سند','save a voucher')))return;
   }
+  /* إذن صرف أكبر من رصيد المخزن ميتسجلش — نفس حارس الفاتورة، مش نسخة تانية */
+  if(tb.coll==='invMoves'&&String(row.type||'')==='إذن صرف'&&typeof stockOutRefuse==='function'){
+    const prev=(db.invMoves||[]).find(x=>row.id&&x.id===row.id);
+    const already=(prev&&prev.item===row.item&&prev.wh===row.wh&&String(prev.type||'')==='إذن صرف')?Math.abs(+prev.qty||0):0;
+    const need=Math.abs(+row.qty||0)-already;
+    if(need>0&&!stockOutRefuse(row.item,row.wh,need))return;
+  }
   const vbad=validateRecordRow(tb,fs,row);
   if(vbad){
     fieldError(document.getElementById('rf_'+vbad.k), vbad.msg);

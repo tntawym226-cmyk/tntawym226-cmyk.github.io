@@ -266,13 +266,7 @@ function confirmDoc(id){
       const i=k.indexOf('|'), nm=k.slice(0,i), w=k.slice(i+1);
       const it=(db.items||[]).find(x=>x.name===nm);
       if(!it||it.service)continue;
-      const have=(typeof whQtyOf==='function')?whQtyOf(nm,w):(+it.qty||0);
-      if(have<needWh[k]){
-        toast(T('رصيد المخزن «'+w+'» من '+nm+' فيه '+have+' بس، ومطلوب '+needWh[k]+'. حوّل من مخزن تاني أو زوّد الرصيد.',
-                'Warehouse «'+w+'» holds only '+have+' of '+nm+', '+needWh[k]+' needed. Transfer in or buy more.'),'bad',
-              {label:T('افتح الأصناف','Open products'),fn:()=>go('inv','it')});
-        return;
-      }
+      if(typeof stockOutRefuse==='function'&&!stockOutRefuse(nm,w,needWh[k]))return;
     }
   }
   /* الترقيم آخر خطوة قبل الترحيل الفعلي: كل الفحوصات اللي بترفض خلصت، واللي
