@@ -468,6 +468,13 @@ function render(){
       const rows=[...B.querySelectorAll('table')].reduce((n,t)=>n+[...t.tBodies].flatMap(b=>[...b.rows]).filter(r=>r.cells.length>1).length,0);
       const hasSearch=[...B.querySelectorAll('.search input, .toolbar input.inp')].some(i=>i.offsetParent!==null);
       if(rows>0&&!hasSearch)genericTableTools(B,tb);
+      /* بعض الشاشات بتبني جدولها بعد لحظة: بنحاول تاني بدل ما تسيبها برّه */
+      setTimeout(()=>{try{
+        if(!B||!B.isConnected||B.__tools)return;
+        const r2=[...B.querySelectorAll('table')].reduce((n,t)=>n+[...t.tBodies].flatMap(b=>[...b.rows]).filter(r=>r.cells.length>1).length,0);
+        const s2=[...B.querySelectorAll('.search input, .toolbar input.inp')].some(i=>i.offsetParent!==null);
+        if(r2>0&&!s2)genericTableTools(B,tb);
+      }catch(e){}},90);
     }
   }catch(e){console.error('gt-fallback',e)}
   initCombos();

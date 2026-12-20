@@ -241,6 +241,27 @@ function filteredRows(tb){
   }
   return out;
 }
+/* القايمة الفاضية: لو فيه بحث أو فلتر شغّال بنقول إن السبب هو الفلتر وبنعدّ
+   اللي كان في القايمة قبله، ونعرض زرار يمسحه. «لا توجد بيانات بعد» وقت بحث
+   مش نتيجته صفر كانت بتخلّي المستخدم يفتكر إن السجلات اتمسحت. */
+function listEmptyCell(tb,shown){
+  const st=lstate(tb.id)||{};
+  const q=String(st.q||'').trim(), other=(st.status||st.party||st.from||st.to);
+  const allRows=(db[tb.coll]||[]).length;
+  if(q||other){
+    const why=q?T('مفيش نتائج مطابقة للبحث «','No records match the search "')+q+'»':T('مفيش نتائج مطابقة للفلتر ده','No records match this filter');
+    return `<div class="empty" style="padding:16px 6px"><span class="e-ic">${icon('inbox')}</span><b>${esc2(why)}</b>`
+      +`<div class="cmuted" style="font-size:12px">${T('القايمة فيها ','This list has ')}${allRows}${T(' سجل قبل البحث.',' records before the search.')}</div>`
+      +`<div style="margin-top:10px"><button class="btn sec sm" type="button" onclick="listClearSearch('${esc2(tb.id)}')">${T('امسح البحث والفلتر','Clear the search and filter')}</button></div></div>`;
+  }
+  return emptyState(T('لا توجد بيانات بعد','No records yet'),T('ابدأ بإضافة أول سجل من زر الإضافة فوق.','Add your first record with the button above.'),`<button class="btn" onclick="openRecordForm('${tb.id}')">＋ ${T('إضافة سجل','Add record')}</button>`);
+}
+function listClearSearch(id){
+  const st=lstate(id); if(!st)return;
+  st.q=''; st.status=''; st.party=''; st.from=''; st.to=''; st.page=1;
+  try{drawList(findTab(id))}catch(e){}
+  const inp=document.getElementById('lq_'+id); if(inp)inp.value='';
+}
 function drawList(tb){
   const fs=tb.fields||[], cols=fs.slice(0,8), st=lstate(tb.id);
   const all=filteredRows(tb);
@@ -284,7 +305,7 @@ function drawList(tb){
           :`<button title="${T('حذف','Delete')}" onclick="deleteRecord('${tb.id}',${i})">${icon('trash')}</button>`}
       </td>
     </tr>`).join('')||`<tr><td colspan="${cols.length+3}">
-      ${emptyState(T('لا توجد بيانات بعد','No records yet'),T('ابدأ بإضافة أول سجل من زر الإضافة فوق.','Add your first record with the button above.'),`<button class="btn" onclick="openRecordForm('${tb.id}')">＋ ${T('إضافة سجل','Add record')}</button>`)}
+      ${listEmptyCell(tb,all.length)}
       </td></tr>`;
   const cnt=$1('#lc_'+tb.id); if(cnt)cnt.textContent=all.length+' '+T('سجل','records');
   const pg=$1('#lp_'+tb.id);
@@ -1369,6 +1390,56 @@ function genericTableTools(B,tb){
   if(clr)clr.onclick=()=>{ inp.value=''; window.__gtQ[qKey]=''; paint() };
   B.__gtTable=tbl; B.__gtTables=tables; B.__gtInput=inp; window.__gtHost=B;
   if(savedQ)paint();
+}
+/* ---------- «مفيش نتائج» على مستوى الشاشة ----------
+   شاشات كتير بتفلتر صفوفها بنفسها (بتبحث وتشيل الصفوف) وبتسيب الجدول فاضي
+   من غير أي كلمة — المستخدم بيشوف جدول فاضي ويفتكر إن البيانات ضاعت. بدل ما
+   نصلّح كل شاشة لوحدها، مراقب واحد بيشتغل بعد أي كتابة في خانة بحث أو أي
+   ضغطة على فلتر، وبيحط سطر «مفيش» في أي جدول اتقفل على صفر صف. */
+function screenNoResults(){
+  const M=document.getElementById('main')||document.body;
+  if(!M)return;
+  [...M.querySelectorAll('table')].forEach(t=>{
+    if(!t.tBodies||!t.tBodies[0])return;
+    const body=[...t.tBodies].flatMap(b=>[...b.rows]).filter(r=>r.cells.length>1&&!r.classList.contains('nores-row'));
+    if(!body.length)return;
+    if(t.__nrRow&&!t.__nrRow.isConnected)t.__nrRow=null;
+    const vis=body.filter(r=>r.style.display!=='none'&&r.offsetParent!==null);
+    if(vis.length===0){
+      if(t.__nrRow||/مفيش/.test(t.innerText||''))return;
+      const cols=Math.max(1,(t.tHead&&t.tHead.rows[0]?t.tHead.rows[0].cells.length:1));
+      const tr=document.createElement('tr');
+      tr.className='nores-row';
+      tr.innerHTML='<td colspan="'+cols+'"><div style="padding:10px 4px;line-height:1.9"><b>'
+        +T('مفيش نتائج مطابقة','No matching results')+'</b>'
+        +'<div class="cmuted" style="font-size:12px">'+T('الجدول ده فيه ','This table has ')+body.length+T(' صف قبل البحث.',' rows before the search.')+'</div>'
+        +'<button class="btn sec sm" type="button" style="margin-top:6px" onclick="clearScreenSearch(this)">'+T('امسح البحث','Clear the search')+'</button></div></td>';
+      t.tBodies[0].appendChild(tr); t.__nrRow=tr;
+    }else if(t.__nrRow){ t.__nrRow.remove(); t.__nrRow=null }
+  });
+}
+function clearScreenSearch(el){
+  const M=document.getElementById('main')||document.body;
+  let n=0;
+  [...M.querySelectorAll('input')].forEach(i=>{
+    if(i.offsetParent===null)return;
+    if(!/بحث|ابحث/.test(i.placeholder||''))return;
+    if(!i.value)return;
+    i.value=''; i.dispatchEvent(new Event('input',{bubbles:true})); n++;
+  });
+  setTimeout(()=>{try{screenNoResults()}catch(e){}},180);
+}
+if(!window.__noResWatch){
+  window.__noResWatch=1;
+  const kick=()=>setTimeout(()=>{try{screenNoResults()}catch(e){}},150);
+  document.addEventListener('input',e=>{
+    const t=e.target;
+    if(t&&t.tagName==='INPUT'&&/بحث|ابحث/.test(t.placeholder||''))kick();
+  },true);
+  document.addEventListener('click',e=>{
+    const t=e.target;
+    if(t&&t.closest&&(t.closest('.chipset .chip')||t.closest('.toolbar')||t.closest('.search')))kick();
+  },true);
 }
 function gtRows(tblId){
   const inp=document.getElementById(tblId);
