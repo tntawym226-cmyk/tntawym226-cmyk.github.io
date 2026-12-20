@@ -31,6 +31,9 @@
 </style>
 </head>
 <body>
+<div id="netWarn" style="display:none;background:#b91c1c;color:#fff;padding:12px 16px;border-radius:10px;margin:0 0 16px;font-weight:700;line-height:1.8">
+  إنت فاتح الصفحة دي من النت — والتوليد مقفول هنا عن قصد. نزّل الملف (Ctrl+S) واحفظه على جهازك، وبعدين افتحه بالدبل كليك وولّد المفتاح هناك. المفتاح الخاص مايدخلش صفحة على النت.
+</div>
 <div class="wrap">
   <h1>إصدار أكواد الترخيص <span class="tag">نسخة جهازك</span></h1>
   <p class="sub">الملف ده على جهازك، وبيشتغل من غير إنترنت ومن غير أي سيرفر. المفتاح الخاص بيدخل هنا وبيتحفظ في المتصفح ده بس — عمره ما بيطلع من الجهاز.</p>
@@ -120,6 +123,20 @@
 
 <script>
 (function () {
+  var hosted = location.protocol === 'http:' || location.protocol === 'https:';
+  if (!hosted) return;
+  var w = document.getElementById('netWarn');
+  if (w) w.style.display = 'block';
+  ['genKey', 'keyFile', 'keyText', 'saveKey'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.disabled = true;
+    el.style.opacity = '.45';
+    el.style.pointerEvents = 'none';
+  });
+  var b = document.querySelector('#genBox button');
+  if (b) b.textContent = 'نزّل الملف وافتحه من جهازك';
+})();(function () {
   'use strict';
 
   /* ============================================================
@@ -280,6 +297,11 @@
     for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
     return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
+  function b64pad(bytes) {
+    var b = new Uint8Array(bytes), s = '';
+    for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+    return btoa(s);
+  }
   function b64uDec(s) {
     s = String(s).replace(/-/g, '+').replace(/_/g, '/');
     while (s.length % 4) s += '=';
@@ -332,7 +354,7 @@
     var pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
     var jwk = await crypto.subtle.exportKey('jwk', pair.privateKey);
     var spki = await crypto.subtle.exportKey('spki', pair.publicKey);
-    var pub = b64u(new Uint8Array(spki));
+    var pub = b64pad(new Uint8Array(spki));
     await useKey(jwk);
     $('pubText').value = pub;
     $('pubBox').style.display = 'block';
@@ -415,7 +437,7 @@
       if (jj) {
         window.__generatedJwk = jj;
         crypto.subtle.exportKey('spki', await crypto.subtle.importKey('jwk', Object.assign({}, jj, { d: undefined, key_ops: [] }), { name: 'ECDSA', namedCurve: 'P-256' }, true, ['verify'])).then(function (spki) {
-          window.__generatedPub = b64u(new Uint8Array(spki));
+          window.__generatedPub = b64pad(new Uint8Array(spki));
           $('pubText').value = window.__generatedPub;
         }).catch(function () { });
       }
