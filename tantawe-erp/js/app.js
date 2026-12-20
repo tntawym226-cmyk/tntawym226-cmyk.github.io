@@ -1269,6 +1269,8 @@ function boot(){
  try{if(typeof applyModuleOrder==='function')applyModuleOrder()}catch(e){}
  applyTabDiet();
  try{relinkJournalRefs()}catch(e){}
+ /* الأرصدة الافتتاحية تبقى قيد مرحّل: الميزان والأستاذ بيتجمّعوا من القيود بس */
+ try{ if(typeof ensureOpeningEntry==='function'&&ensureOpeningEntry())save() }catch(e){}
  ensureDefaultChannel();
  linkOrphanAccounts();
  /* كلمات السر القديمة المكتوبة نص بتتحول هاش أول ما الجهاز يفتح */

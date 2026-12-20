@@ -55,19 +55,23 @@ function tbRows(from,to){
     const b=byName[nm]||(byName[nm]={dr:0,cr:0});
     b.dr+=+l.dr||0; b.cr+=+l.cr||0;
   });
+  /* الرصيد الافتتاحي بيدخل **دايما**، حتى لو الحساب عليه حركة.
+     قبل كده كان بيتضاف للحسابات اللي مالهاش أي حركة بس — فأي حساب ليه رصيد
+     افتتاحي وحركة كان بيفقد افتتاحيه في الميزان: الخزينة والبنوك والمخزون
+     (٤٣٣٬٠٧٥ مدين) كانوا بيختفوا ورأس المال (٤٣٣٬٠٧٥ داين) بيفضل،
+     فالميزان يطلع غير متوازن بفرق رأس المال بالحرف. */
+  const carried=(db.journals||[]).some(j=>/^OPEN-/.test(String(j.ref||'')));
+  if(!carried)chart.forEach(a=>{
+    const v=+a.openBal||0;
+    if(!v)return;
+    const sign=['أصول','مصروفات'].includes(a.type)?1:-1;
+    const b=byName[a.name]||(byName[a.name]={dr:0,cr:0});
+    if(sign>0)b.dr+=v; else b.cr+=v;
+  });
   const rows=Object.keys(byName).map(nm=>{
     const a=chart.find(x=>String(x.name)===nm)||{code:'—',name:nm,type:'—',unmapped:1};
     const b=byName[nm];
     return {a,dr:b.dr,cr:b.cr,net:b.dr-b.cr};
-  });
-  /* أرصدة افتتاحية على حسابات الدليل من غير حركة: بتظهر برصيدها */
-  const carried=(db.journals||[]).some(j=>/^OPEN-/.test(String(j.ref||'')));
-  if(!carried)chart.forEach(a=>{
-    if(!a.parent||!(+a.openBal))return;
-    if(byName[a.name])return;
-    const sign=['أصول','مصروفات'].includes(a.type)?1:-1;
-    const v=+a.openBal||0;
-    rows.push({a,dr:sign>0?v:0,cr:sign>0?0:v,net:sign*v});
   });
   return rows.filter(r=>Math.abs(r.dr)>0.001||Math.abs(r.cr)>0.001);
 }
@@ -76,6 +80,39 @@ function rangeBar(id,from,to,onChange){
     <div class="field" style="max-width:170px"><label>${T('من تاريخ','From')}</label><input class="inp date-mask" type="text" value="${from||''}" onchange="${onChange}('from',this.value)"></div>
     <div class="field" style="max-width:170px"><label>${T('إلى تاريخ','To')}</label><input class="inp date-mask" type="text" value="${to||''}" onchange="${onChange}('to',this.value)"></div>
     <span class="sp"></span><div id="${id}"></div></div>`;
+}
+
+/* ================= الأرصدة الافتتاحية =================
+   الرصيد الافتتاحي كان رقم جانبي على الحساب (openBal) والتقارير بتضيفه لوحدها،
+   فالميزان بيجمع من مصدرين: القيود + الأرقام الجانبية. أي اختلاف بينهم بيطلع
+   «ميزان غير متوازن» أو رقم مختلف عن الأستاذ.
+   الحل: الرصيد الافتتاحي يتحوّل مرة واحدة لقيد مرحّل حقيقي (OPEN-)، والحسابات
+   تتصفّر — من ساعتها الميزان والأستاذ والميزانية كلهم بيتجمعوا من القيود بس. */
+function ensureOpeningEntry(){
+  try{
+    if((db.journals||[]).some(j=>/^OPEN-/.test(String(j.ref||''))))return false;
+    const lines=[];
+    (db.coa||[]).forEach(a=>{
+      const v=+a.openBal||0; if(!v)return;
+      const dr=['أصول','مصروفات'].includes(a.type);
+      lines.push({acc:a.name,dr:dr?v:0,cr:dr?0:v,desc:T('رصيد افتتاحي','Opening balance')});
+    });
+    if(!lines.length)return false;
+    const dr=Math.round(lines.reduce((s,l)=>s+(+l.dr||0),0)*100)/100;
+    const cr=Math.round(lines.reduce((s,l)=>s+(+l.cr||0),0)*100)/100;
+    /* قيد مش متوازن مابيتكتبش: بنسيب الأرقام زي ما هي وبنقولها بالعربي */
+    if(Math.abs(dr-cr)>0.01)return false;
+    const dt=(typeof lfFiscalYear==='function'?((lfFiscalYear()||{}).from||''):'')||today();
+    const je=(typeof postJE==='function')
+      ? postJE(dt,'OPEN-'+String(dt).slice(0,4),T('قيد افتتاحي — أرصدة بداية المدة','Opening entry - balances at the start'),lines,null,{system:true})
+      : null;
+    if(!je)return false;
+    /* الحسابات تتصفّر: القيد بقى هو المصدر، ولو سبنا الرقم الجانبي بيتحسب مرتين */
+    (db.coa||[]).forEach(a=>{ if(+a.openBal){a.openBal=0} });
+    try{save()}catch(e){}
+    try{audit('create','journal',je.ref,[{k:'open',from:'',to:String(dr)}])}catch(e){}
+    return true;
+  }catch(e){ return false }
 }
 
 /* ---------------- trial balance ---------------- */
@@ -90,13 +127,23 @@ function trialBalanceView(B,tb){
   const tbDr=Math.round(totDr*100)/100, tbCr=Math.round(totCr*100)/100;
   const gap=Math.round((tbDr-tbCr)*100)/100;
   const offJournals=Math.round((allDr-tbDr)*100)/100;
+  /* الحساب المسؤول عن الفرق: اللي صافي حركته أو رصيده الافتتاحي يساوي الفرق
+     بالحرف — ده اللي بيساعد المحاسب يلاقي السبب بدل ما يدوّر في ٥٤ قيد */
+  const gapAbs=Math.abs(gap)>0.5?Math.abs(gap):Math.abs(offJournals);
+  const suspect=(()=>{
+    if(gapAbs<0.5)return null;
+    const hit=rows.find(r=>Math.abs(Math.abs(r.net)-gapAbs)<0.01);
+    if(hit)return hit.a;
+    return (db.coa||[]).find(a=>Math.abs((+a.openBal||0)-gapAbs)<0.01)||null;
+  })();
   const selfCheck=(Math.abs(gap)>0.5||Math.abs(offJournals)>0.5)?`<div class="card" style="border-inline-start:4px solid var(--bad,#c33);margin-bottom:10px">
       <div style="font-size:13.2px;line-height:1.9;color:var(--bad,#f87171);font-weight:800">
         ⚠️ ${T('الميزان مش متوازن — فيه قيود مش داخلة التقرير','The trial balance does not balance - entries are missing from it')}<br>
         <span style="color:var(--ink-2);font-weight:700">${T('القيود المرحّلة','Posted entries')}: ${money2(allDr)} / ${money2(allCr)} ·
         ${T('الميزان','Trial balance')}: ${money2(tbDr)} / ${money2(tbCr)} ·
         ${Math.abs(gap)>0.5?`${T('الميزان مش متوازن بفرق','The trial balance is off by')} <b>${money2(gap)}</b> · `:''}
-        ${Math.abs(offJournals)>0.5?`${T('ناقص من الميزان','missing from the trial balance')}: <b>${money2(offJournals)}</b>`:''}</span>
+        ${Math.abs(offJournals)>0.5?`${T('ناقص من الميزان','missing from the trial balance')}: <b>${money2(offJournals)}</b>`:''}
+        ${suspect?` · ${T('الحساب المسؤول','Responsible account')}: <b>${esc2(suspect.code||'')} ${esc2(suspect.name||'')}</b>`:''}</span>
       </div></div>`:'';
   B.innerHTML=`${pageHead(L(tb.title),T('كل حساب برصيده المدين والدائن من القيود المرحّلة.','Every account with its debit and credit from posted entries.'),
     (typeof reportActions==='function'?reportActions('tb')
