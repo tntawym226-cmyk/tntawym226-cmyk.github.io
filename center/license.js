@@ -392,6 +392,13 @@
     return 'التجربة خلصت';
   }
 
+  /* لينك واتساب جاهز فيه كود الجهاز واسم البرنامج — العميل بيدوس وبس */
+  function waDevice(s) {
+    var dev = LIC.fmtDevice((s && s.device) || (LIC.last() || {}).device || '');
+    var txt = 'كود الجهاز بتاع ' + LIC.CFG.productName + ': ' + dev + ' — عايز كود تفعيل';
+    return 'https://wa.me/' + LIC.CFG.wa + '?text=' + encodeURIComponent(txt);
+  }
+
   /* ---------- الشاشة ---------- */
   function sheet() {
     var s = LIC.last() || {};
@@ -407,9 +414,12 @@
           '<label class="field" style="text-align:right"><span>كود التفعيل</span>' +
           '<input class="input" id="licCode" dir="ltr" placeholder="TW1...." autocomplete="off" spellcheck="false"></label>' +
           '<div class="gate-err" id="licErr" role="alert"></div>' +
-          '<div class="btn-row" style="margin-top:10px">' +
+          '<div class="btn-row" style="margin-top:10px;flex-wrap:wrap">' +
           '<button class="btn primary" type="submit">فعّل</button>' +
           '<a class="btn" href="' + LIC.buyLink('l') + '" target="_blank" rel="noopener">اشتري ترخيص</a>' +
+          '</div>' +
+          '<div class="btn-row" style="margin-top:8px">' +
+          '<a class="btn ghost" href="' + waDevice(s) + '" target="_blank" rel="noopener">كلّم صاحب النظام على واتساب</a>' +
           '</div></form>' +
           '<p class="lic-note">التفعيل بيشتغل من غير إنترنت. الكود مربوط بالجهاز ده، وبياناتك مابتطلعش من الجهاز أبدًا.</p>');
     if (root.UI && UI.modal) UI.modal({ title: 'الترخيص والتفعيل', body: body });
@@ -445,11 +455,11 @@
     if (!host || DEMO) return;
     var s = LIC.last() || {};
     var old = document.getElementById('licStrip');
-    var need = s.mode === 'readonly' || s.mode === 'expired' || s.mode === 'device' ||
-      (s.mode === 'trial' && s.daysLeft <= 5);
+    /* من أول يوم: العميل لازم يعرف إنه على تجربة وكم فاضل، مش يتفاجئ في الآخر */
+    var need = s.mode !== 'licensed';
     if (!need) { if (old) old.remove(); return; }
     var text = s.mode === 'trial'
-      ? 'فاضل <b>' + s.daysLeft + ' يوم</b> في التجربة — بعدهم البرنامج بيفضل يفتح وكل حاجة تتقرا وتتصدّر، بس التسجيل الجديد بيقف.'
+      ? '<b>تجربة</b> — فاضل <b>' + s.daysLeft + ' يوم</b> من ' + LIC.CFG.trialDays + '. بعدهم البرنامج بيفضل يفتح وكل حاجة تتقرا وتتصدّر، بس التسجيل الجديد بيقف.'
       : (s.mode === 'device' ? 'الكود ده متسجل لجهاز تاني — ابعتلنا كود الجهاز وهنبعتلك كود إعادة تفعيل.'
         : (s.mode === 'expired' ? 'الترخيص انتهى — جدد وهنبعتلك كود جديد.'
           : 'التجربة خلصت — البرنامج بيفتح وبيتصدّر، والتسجيل الجديد واقف لحد التفعيل.'));
