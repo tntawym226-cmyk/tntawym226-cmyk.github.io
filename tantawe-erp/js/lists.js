@@ -1234,11 +1234,19 @@ function printReport(tbId){
    أي شاشة مخصصة فيها جدول بتاخد بحث + تصدير + طباعة، والتصدير
    بيصدّر كل الصفوف المفلترة مش اللي على الشاشة. */
 function genericTableTools(B,tb){
-  if(!B||B.__tools)return; 
-  const tbl=B.querySelector('table');
-  if(!tbl||!tbl.tBodies||!tbl.tBodies[0])return;
-  const bodyRows=()=>[...tbl.tBodies[0].rows].filter(r=>r.cells.length>1);
-  if(!bodyRows().length)return;
+  if(!B||B.__tools)return;
+  /* كل جدول على الشاشة، مش أول جدول بس: شاشات كتير فيها جدولين أو تلاتة
+     (مركز مالي: أصول/التزامات، قائمة دخل: إيراد/مصروف/ملخص، تحليل مبيعات:
+     مناديب/أصناف، مطابقة: أكتر من جدول). قبل كده البحث كان بيشتغل على أول
+     جدول بس، فباقي الشاشة تفضل مليانة — نص الشاشة مفلتر ونصها لأ. */
+  /* كل جدول، حتى اللي مالوش tbody وجسمه كله سطر إجمالي في tfoot: الجدول ده
+     كان بيتخطى فسطر الإجمالي بتاعه يفضل ظاهر بعد الفلتر (شاشة مطابقة) */
+  const allTables=()=>[...B.querySelectorAll('table')].filter(t=>t.tHead||t.tBodies.length||t.tFoot);
+  const bodyRows=t=>[...t.tBodies].flatMap(b=>[...b.rows]).filter(r=>r.cells.length>1);
+  const tables=allTables();
+  if(!tables.length)return;
+  const totalRows=()=>tables.reduce((n,t)=>n+bodyRows(t).length,0);
+  if(!totalRows())return;
   B.__tools=1;
   const id='gt_'+String(tb&&tb.id||'x');
   /* البحث بيفضل مكتوب بعد أي إعادة رسم: قبل كده كانت خانة البحث بتتفضّى لوحدها
@@ -1254,15 +1262,15 @@ function genericTableTools(B,tb){
     <button class="btn sec" id="${id}_clr" type="button">${T('مسح البحث','Clear')}</button>
     <button class="btn sec" onclick="gtExport('${id}',this)">⬇ ${T('تصدير Excel','Export Excel')}</button>
     <button class="btn sec" onclick="gtPrint(this)">🖨️ ${T('طباعة','Print')}</button>
-    <span class="badge" id="${id}_c">${bodyRows().length}</span>
+    <span class="badge" id="${id}_c">${totalRows()}</span>
   </div>`;
   /* رسم بياني بسيط من أعمدة الجدول نفسه — بس للشاشة اللي بتعلن إنه مفيد (tb.chart===true).
-     الشاشات اللي جدولها هو القايمة نفسها (شيكات، أرصدة، مستخدمين…) مابترسمش: المخطط
-     بيعيد نفس الصفوف كأعمدة فمش بيضيف معلومة وبياخد نص الشاشة. */
+     الشاشات اللي جدولها هو القايمة نفسها (شيكات، أرصدة، مستخدمين…) مابترسمش. */
+  const tbl=tables[0];
   try{
     if(!(tb&&tb.chart===true))throw 0;
     const head=[...tbl.tHead.rows[0].cells].map(c=>c.innerText.trim());
-    const data=bodyRows().slice(0,60).map(r=>{
+    const data=bodyRows(tbl).slice(0,60).map(r=>{
       const cells=[...r.cells].map(c=>c.innerText.trim());
       let val='',ci=-1;
       for(let i=cells.length-1;i>=1;i--){ if(/[\d]/.test(cells[i])){val=cells[i];ci=i;break} }
@@ -1278,101 +1286,134 @@ function genericTableTools(B,tb){
   if(host&&host.parentElement)host.parentElement.insertBefore(bar,host);
   else B.insertBefore(bar,B.firstChild);
   const inp=bar.querySelector('#'+id);
-  /* «مفيش نتائج»: صف واحد بيقول إن السبب الفلتر، مش جدول فاضي ساكت */
-  let nores=null;
   /* الفلتر لازم يغيّر **كل** رقم على الشاشة، مش صفوف الجدول بس.
-     الأرقام اللي بتتحسب في الرسم (كروت، رسوم، سطر إجمالي) مش مربوطة بالجدول،
-     فكانت بتفضل بقيم الدفتر كله جنب جدول مفلتر — رقمين مختلفين على شاشة واحدة.
-     القاعدة: سطر الإجمالي جوه الجدول بيتشال وقت الفلترة (مش بيفضل غلط)،
-     وأي رقم بره الجدول بيتقال صريح إنه للدفتر كله. */
+     الأرقام اللي بتتحسب في الرسم (كروت، رسوم) مش مربوطة بالجدول، فكانت بتفضل
+     بقيم الدفتر كله جنب جدول مفلتر — رقمين مختلفين على شاشة واحدة. القاعدة:
+     سطر الإجمالي جوه الجدول بيتحسب من الصفوف المعروضة ومكتوب عليه كده، وأي
+     رقم بره الجدول بيتقال صريح إنه للدفتر كله. */
   const banner=()=>{
     let el=document.getElementById(id+'_fb');
     const host=tbl.closest('.card')||tbl.parentElement;
     if(!el&&host&&host.parentElement){
       el=document.createElement('div'); el.id=id+'_fb';
       el.style.cssText='margin:0 0 8px;padding:8px 12px;border-radius:10px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4);font-size:12px;font-weight:700;line-height:1.7';
-      el.textContent=T('الفلتر شغال على صفوف الجدول اللي تحت. أي رقم أو رسم فوق الجدول معمول على الدفتر كله مش على الفلتر.',
-        'The filter applies to the rows below. Any figure or chart above the table is for the whole book, not for the filter.');
+      el.textContent=T('الفلتر شغال على صفوف الجداول اللي تحت، وسطر الإجمالي جوه كل جدول بقى مجموع الصفوف المعروضة. أي رقم أو رسم فوق الجداول معمول على الدفتر كله مش على الفلتر.',
+        'The filter applies to the rows below, and each table totals line now sums the rows shown. Any figure or chart above the tables is for the whole book, not for the filter.');
       host.parentElement.insertBefore(el,host);
     }
     return el;
   };
-  /* سطر الإجمالي: وقت الفلترة بيعرض **مجموع الصفوف المعروضة** بنفس أرقام
-     الأعمدة اللي على الشاشة، ومكتوب عليه من أي مجموعة جاي. إخفاؤه كان آمن
-     بس بيضيّع الرقم اللي المستخدم عمل الفلتر عشانه. */
   const numCell=t=>{
     let x=String(t||'').replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
       .replace(/ج\.م|EGP|SAR|USD|ر\.س|د\.إ/g,'').replace(/[\s,]/g,'');
     return /^-?\d+(\.\d+)?$/.test(x)?Number(x):null;
   };
-  const paintFoot=q=>{
-    const foot=tbl.tFoot; if(!foot||!foot.rows.length)return;
-    const fr=foot.rows[0];
-    /* بنحفظ الصف كامل (مش خلايا) عشان الرجوع يرجّعه بشكله وعدد خلاياه */
-    if(foot.__origHTML===undefined)foot.__origHTML=fr.innerHTML;
-    if(!q){ if(fr.innerHTML!==foot.__origHTML)fr.innerHTML=foot.__origHTML; return }
-    const vis=bodyRows().filter(r=>r.style.display!=='none');
-    const head=tbl.tHead&&tbl.tHead.rows[0]?[...tbl.tHead.rows[0].cells].map(c=>c.innerText.trim()):[];
-    const sums=[]; let cols=0;
-    vis.forEach(r=>{cols=Math.max(cols,r.cells.length)});
-    for(let i=1;i<cols;i++){
-      let total=0,ok=vis.length>0;
-      for(const r of vis){
-        const v=numCell(r.cells[i]?r.cells[i].innerText:'');
-        if(v===null){ok=false;break}
-        total+=v;
+  /* جدول واحد: يخفي الصفوف اللي مش مطابقة، ويحسب سطر الإجمالي من المعروض */
+  const paintTable=(t,q)=>{
+    const rows=bodyRows(t);
+    let n=0;
+    rows.forEach(r=>{
+      const hit=!q||r.innerText.toLowerCase().includes(q);
+      r.style.display=hit?'':'none'; if(hit)n++;
+    });
+    if(t.tFoot&&t.tFoot.rows.length){
+      /* أي سطر إجمالي زيادة في tfoot بيتشال وقت الفلترة: سطر إجمالي قديم
+         جنب صفوف مفلترة هو الرقم الغلط اللي المستخدم مش بيثق فيه */
+      [...t.tFoot.rows].forEach((r,ix)=>{ if(ix>0) r.style.display=q?'none':'' });
+      const fr=t.tFoot.rows[0];
+      if(t.__footHTML===undefined)t.__footHTML=fr.innerHTML;
+      if(!q){ if(fr.innerHTML!==t.__footHTML)fr.innerHTML=t.__footHTML }
+      else{
+        const vis=rows.filter(r=>r.style.display!=='none');
+        const head=t.tHead&&t.tHead.rows[0]?[...t.tHead.rows[0].cells].map(c=>c.innerText.trim()):[];
+        let cols=1; vis.forEach(r=>{cols=Math.max(cols,r.cells.length)});
+        const sums=[];
+        for(let i=1;i<cols;i++){
+          let total=0,ok=vis.length>0;
+          for(const r of vis){
+            const v=numCell(r.cells[i]?r.cells[i].innerText:'');
+            if(v===null){ok=false;break}
+            total+=v;
+          }
+          if(ok&&Math.abs(total)>0.0001)sums.push({i,total,label:head[i]||''});
+        }
+        fr.innerHTML=`<td colspan="${cols}"><span class="badge">${T('إجمالي الصفوف المعروضة','Totals of the rows shown')} (${vis.length})</span>`
+          +sums.map(x=>`<span style="margin-inline-start:10px">${esc2(x.label)}: <b>${money0(x.total)}</b></span>`).join('')+'</td>';
       }
-      if(ok&&Math.abs(total)>0.0001)sums.push({i,total,label:head[i]||''});
     }
-    const summary=sums.map(x=>`<span style="margin-inline-start:10px">${esc2(x.label)}: <b>${money0(x.total)}</b></span>`).join('');
-    fr.innerHTML=`<td colspan="${Math.max(1,cols)}"><span class="badge">${T('إجمالي الصفوف المعروضة','Totals of the rows shown')} (${vis.length})</span>${summary}</td>`;
+    /* «مفيش نتائج» جوه كل جدول، مش على الشاشة كلها: شاشة فيها جدولين واحد
+       مفلتر لوحده لازم تقول إن الجدول ده مفيش فيه نتايج */
+    let nr=t.__nr;
+    if(q&&n===0){
+      if(!nr||!nr.isConnected){
+        const cols=Math.max(1,(t.tHead&&t.tHead.rows[0]?t.tHead.rows[0].cells.length:1));
+        nr=document.createElement('tr');
+        nr.innerHTML='<td colspan="'+cols+'"><div style="padding:10px 4px;line-height:1.9"><b>'+T('مفيش نتائج للبحث ده','No results for this search')+'</b>'
+          +'<div class="cmuted" style="font-size:12px">'+T('الجدول ده فيه ','This table has ')+rows.length+T(' صف قبل البحث.',' rows before the search.')+'</div>'
+          +'<button class="btn sec sm" type="button" style="margin-top:6px" onclick="document.getElementById(\''+id+'_clr\').click()">'+T('امسح البحث','Clear the search')+'</button></div></td>';
+        (t.tBodies[0]||t).appendChild(nr);
+      }
+      t.__nr=nr;
+    }else if(nr&&nr.isConnected){ nr.remove() }
+    return n;
   };
   const paint=()=>{
     const q=inp.value.trim().toLowerCase();
-    const rowsAll=bodyRows();
     let n=0;
-    rowsAll.forEach(r=>{
-      const hit=!q||r.innerText.toLowerCase().includes(q);
-      r.style.display=hit?'':'none';
-      if(hit)n++;
-    });
+    tables.forEach(t=>{ try{ n+=paintTable(t,q) }catch(e){} });
     const c=document.getElementById(id+'_c'); if(c)c.textContent=n;
-    try{ paintFoot(q) }catch(e){}
     const b=banner(); if(b)b.style.display=q?'':'none';
-    if(q&&n===0){
-      if(!nores||!nores.isConnected){
-        const cols=Math.max(1,(tbl.tHead&&tbl.tHead.rows[0]?tbl.tHead.rows[0].cells.length:1));
-        nores=document.createElement('tr'); nores.id=id+'_nr';
-        nores.innerHTML='<td colspan="'+cols+'"><div style="padding:10px 4px;line-height:1.9"><b>'+T('مفيش نتائج للبحث ده','No results for this search')+'</b>'
-          +'<div class="cmuted" style="font-size:12px">'+T('الشاشة فيها ','This screen has ')+rowsAll.length+T(' صف قبل البحث.',' rows before the search.')+'</div>'
-          +'<button class="btn sec sm" type="button" style="margin-top:6px" onclick="document.getElementById(\''+id+'_clr\').click()">'+T('امسح البحث','Clear the search')+'</button></div></td>';
-        tbl.tBodies[0].appendChild(nores);
-      }
-    }else if(nores&&nores.isConnected){ nores.remove() }
   };
   inp.oninput=()=>{ window.__gtQ[qKey]=inp.value; paint() };
   const clr=bar.querySelector('#'+id+'_clr');
   if(clr)clr.onclick=()=>{ inp.value=''; window.__gtQ[qKey]=''; paint() };
-  B.__gtTable=tbl; B.__gtInput=inp;
+  B.__gtTable=tbl; B.__gtTables=tables; B.__gtInput=inp; window.__gtHost=B;
   if(savedQ)paint();
 }
 function gtRows(tblId){
   const inp=document.getElementById(tblId);
-  const B=inp&&inp.closest('#body');
-  const tbl=B&&B.__gtTable;
-  if(!tbl)return null;
+  if(!inp)return null;
+  const B=inp.closest('#body')||inp.closest('main')||window.__gtHost;
+  const ts=(B&&B.__gtTables)||(B&&B.__gtTable?[B.__gtTable]:[]);
+  if(!ts.length)return null;
   const q=(inp.value||'').trim().toLowerCase();
-  return [...tbl.tBodies[0].rows].filter(r=>r.cells.length>1)
-    .filter(r=>!q||r.innerText.toLowerCase().includes(q));
+  const out=[];
+  ts.forEach(t=>[...t.tBodies].flatMap(b=>[...b.rows]).filter(r=>r.cells.length>1)
+    .filter(r=>r.style.display!=='none')
+    .filter(r=>!q||r.innerText.toLowerCase().includes(q))
+    .forEach(r=>out.push(r)));
+  return out;
 }
 function gtExport(tblId){
-  const rows=gtRows(tblId); if(!rows||!rows.length){toast(T('مفيش صفوف','No rows'),'bad');return}
-  const head=[...rows[0].closest('table').tHead.rows[0].cells].map(c=>c.innerText.trim());
-  const data=rows.map(r=>[...r.cells].map(c=>c.innerText.trim()));
-  if(typeof exportCSV==='function')exportCSV('screen-'+today(),head,data);
+  const inp=document.getElementById(tblId); if(!inp)return;
+  const B=inp.closest('#body')||inp.closest('main')||window.__gtHost;
+  const ts=(B&&B.__gtTables)||[];
+  if(!ts.length){toast(T('مفيش صفوف','No rows'),'bad');return}
+  /* التصدير بيصدّر **المعروض** من كل جدول على الشاشة، وكل جدول بعنوان أعمدته،
+     عشان الملف يبقى نفس اللي المستخدم شايفه مش الدفتر كله */
+  let cols=0; const rows=[];
+  ts.forEach((t,ix)=>{
+    const head=t.tHead&&t.tHead.rows[0]?[...t.tHead.rows[0].cells].map(c=>c.innerText.trim()):[];
+    const vis=[...t.tBodies].flatMap(b=>[...b.rows]).filter(r=>r.cells.length>1&&r.style.display!=='none');
+    if(!vis.length)return;
+    if(rows.length)rows.push([]);
+    rows.push(head.map(h=>String(h)));
+    vis.forEach(r=>rows.push([...r.cells].map(c=>c.innerText.trim())));
+    cols=Math.max(cols,head.length);
+  });
+  if(!rows.length){toast(T('مفيش صفوف','No rows'),'bad');return}
+  if(typeof exportCSV==='function')exportCSV('screen-'+today(),new Array(cols).fill(''),rows);
 }
 function gtPrint(btn){
-  const B=btn.closest('#body'); const tbl=B&&B.__gtTable; if(!tbl)return;
-  printHtml(document.querySelector('.page-head h1')?document.querySelector('.page-head h1').innerText.trim():T('شاشة','Screen'),
-    `<table><tr>${[...tbl.tHead.rows[0].cells].map(c=>`<th>${esc2(c.innerText.trim())}</th>`).join('')}</tr>${[...tbl.tBodies[0].rows].filter(r=>r.style.display!=='none'&&r.cells.length>1).map(r=>`<tr>${[...r.cells].map(c=>`<td>${esc2(c.innerText.trim())}</td>`).join('')}</tr>`).join('')}</table>`);
+  const B=btn.closest('#body')||btn.closest('main')||window.__gtHost;
+  const ts=(B&&B.__gtTables)||[]; if(!ts.length)return;
+  const title=document.querySelector('.page-head h1')?document.querySelector('.page-head h1').innerText.trim():T('شاشة','Screen');
+  const html=ts.map(t=>{
+    const head=t.tHead&&t.tHead.rows[0]?[...t.tHead.rows[0].cells].map(c=>esc2(c.innerText.trim())):[];
+    const body=[...t.tBodies].flatMap(b=>[...b.rows]).filter(r=>r.cells.length>1&&r.style.display!=='none');
+    if(!head.length&&!body.length)return '';
+    return `<table style="margin-bottom:14px">${head.length?`<tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>`:''}`
+      +body.map(r=>`<tr>${[...r.cells].map(c=>`<td>${esc2(c.innerText.trim())}</td>`).join('')}</tr>`).join('')+'</table>';
+  }).join('');
+  printHtml(title,html);
 }

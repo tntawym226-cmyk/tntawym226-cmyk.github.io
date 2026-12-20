@@ -460,6 +460,16 @@ function render(){
   const ph=B.querySelector('.page-head');
   if(ph)ph.insertAdjacentHTML('afterend',strip); else B.insertAdjacentHTML('afterbegin',strip);
   try{screenTools(B,tb)}catch(e){console.error('tools',e)}
+  /* أي شاشة فيها جدول وصفوف ومفيهاش خانة بحث بتاخد الطبقة الموحدة.
+     قبل كده الطبقة كانت بتركب على شاشات tb.custom بس، فقوايم المستندات
+     وشاشات تانية كانت بتسيب المستخدم يدوّر بعينه في جدول طويل. */
+  try{
+    if(typeof genericTableTools==='function'&&B&&B.isConnected&&!B.__tools){
+      const rows=[...B.querySelectorAll('table')].reduce((n,t)=>n+[...t.tBodies].flatMap(b=>[...b.rows]).filter(r=>r.cells.length>1).length,0);
+      const hasSearch=[...B.querySelectorAll('.search input, .toolbar input.inp')].some(i=>i.offsetParent!==null);
+      if(rows>0&&!hasSearch)genericTableTools(B,tb);
+    }
+  }catch(e){console.error('gt-fallback',e)}
   initCombos();
   try{ hideForbiddenWrites() }catch(e){}
   try{ labelTableCells(B) }catch(e){}

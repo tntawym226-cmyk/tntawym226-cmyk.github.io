@@ -46,6 +46,25 @@ function docChainButtons(d,big){
     : `<button title="${T('تحويل إلى','Convert to')} ${n.label}" onclick="docFrom('${d.id}','${n.type}')">${icon(ic[n.type]||'arrow')}</button>`
   ).join('');
 }
+/* مستندات فاضية: لو فيه بحث أو فلتر شغّال بنقول إن السبب هو الفلتر وبنعدّ
+   اللي كان موجود قبلها، بدل «لا مستندات» اللي بتخلّي المستخدم يفتكر إن
+   المستندات ضاعت. وبنعرض زرار يمسح البحث. */
+function docEmptyCell(type,st){
+  const all=docsOf(type).length;
+  const q=String(st.q||'').trim(), stt=String(st.status||'all');
+  if(q||stt!=='all'){
+    const why=q?T('مفيش مستندات مطابقة للبحث «','No documents match the search "')+q+'»':T('مفيش مستندات بالحالة دي','No documents with this status');
+    return `<div style="padding:12px 6px;line-height:1.9"><b>${esc2(why)}</b>`
+      +`<div class="cmuted" style="font-size:12px">${T('الشاشة فيها ','This screen has ')}${all}${T(' مستند قبل الفلتر.',' documents before the filter.')}</div>`
+      +`<button class="btn sec sm" type="button" style="margin-top:6px" onclick="docClearFilter('${type}')">${T('امسح البحث والفلتر','Clear the search and filter')}</button></div>`;
+  }
+  return emptyState(T('لا مستندات','No documents'),'',
+    `<button class="btn" onclick="docNew('${type}')">${icon('plus')} ${T('مستند جديد','New document')}</button>`);
+}
+function docClearFilter(type){
+  const st=docFilterState()[type]||(docFilterState()[type]={q:'',status:'all',from:'',to:''});
+  st.q=''; st.status='all'; st.from=''; st.to=''; render();
+}
 function docView(B,tb){
   const type=tb.docType, cfg=DOCS[type];
   const st=docFilterState()[type]||(docFilterState()[type]={q:'',status:'all',from:'',to:''});
@@ -81,7 +100,7 @@ function docView(B,tb){
         </div>
         <span class="sp"></span>
         <div class="search" style="max-width:230px"><span class="sic">${icon('search')}</span>
-          <input class="inp" value="${esc2(st.q)}" placeholder="${T('رقم أو طرف…','Number or party…')}" oninput="docSetFilter('${type}','q',this.value,1)"></div>
+          <input class="inp" value="${esc2(st.q)}" placeholder="${T('بحث: رقم أو طرف…','Search: number or party…')}" oninput="docSetFilter('${type}','q',this.value,1)"></div>
       </div>
     </div>
     <div class="table-wrap" style="border:0;border-radius:0">
@@ -114,8 +133,7 @@ function docView(B,tb){
                   ?`<button title="${T('مستند مرحّل — مابيتعدلش في مكانه (إلغاء ثم مستند جديد)','Posted — not edited in place (void, then a new one)')}" onclick="docEdit('${d.id}')">${icon('edit')}</button>
                     <button title="${T('إلغاء المستند','Void document')}" onclick="voidDoc('${d.id}')">${icon('close')}</button>`
                   :''}
-            </td></tr>`}).join('')||`<tr><td colspan="8">${emptyState(T('لا مستندات','No documents'),'',
-              `<button class="btn" onclick="docNew('${type}')">${icon('plus')} ${T('مستند جديد','New document')}</button>`)}</td></tr>`}
+            </td></tr>`}).join('')||`<tr><td colspan="8">${docEmptyCell(type,st)}</td></tr>`}
         </tbody>
         ${rows.length?`<tfoot><tr><td colspan="4">${rows.length} ${T('مستند','documents')}</td>
           <td class="num" style="text-align:end">${money2(totalAll)}</td>
