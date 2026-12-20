@@ -578,8 +578,9 @@ window.ACT = window.ACT || {};
       }
       body += '<div class="card"><div class="card-head"><h3>اختار الطالب</h3>' +
         '<span class="card-act card-sub">' + st.students.length + ' طالب</span></div>' +
-        '<div style="padding:12px 16px;border-bottom:1px solid var(--line)">' +
-          '<input class="input" id="paySearch" placeholder="اكتب اسم الطالب أو رقمه" value="' + esc(term) + '" autocomplete="off"></div>';
+        '<div style="padding:12px 16px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center">' +
+          '<input class="input" id="paySearch" placeholder="اكتب اسم الطالب أو رقمه" value="' + esc(term) + '" autocomplete="off">' +
+          (term ? '<button class="btn sm ghost" type="button" data-act="pay-clear">امسح البحث</button>' : '') + '</div>';
       if (!list.length) {
         body += '<div class="empty" style="padding:24px"><p>مفيش نتايج.</p></div>';
       } else {
@@ -606,6 +607,8 @@ window.ACT = window.ACT || {};
     }
 
     /* chosen student: the payment card */
+    /* وقت فتح الشاشة: الضغطة التانية بسرعة على «غيّر» بتتجاهل (دبل تاب) */
+    window.App.ui.payAt = Date.now();
     var acc = C.studentAccount(st, chosen.id);
     var due = acc.rows.filter(function (r) { return r.dueP > 0 && !r.future; });
     var dueTotal = due.reduce(function (a, r) { return a + r.dueP; }, 0);
@@ -617,7 +620,7 @@ window.ACT = window.ACT || {};
       '<div class="card">' +
         '<div class="card-head">' + UI.avatar(chosen.name, 'sm') +
           '<h3>' + esc(chosen.name) + '</h3>' +
-          '<button class="btn ghost sm card-act" type="button" data-act="goto" data-go="#/pay">غيّر</button></div>' +
+          '<button class="btn ghost sm card-act" type="button" data-act="pay-change">غيّر</button></div>' +
         '<div class="card-body">' +
           (acc.creditP > 0 ? '<div class="badge ok" style="margin-bottom:10px">رصيد له ' + C.fmtP(acc.creditP) + ' ج.م</div>' : '') +
           (due.length
@@ -690,6 +693,18 @@ window.ACT = window.ACT || {};
     }
     return html + '</div>';
   }
+
+  window.ACT['pay-clear'] = function () {
+    window.App.ui.payTerm = '';
+    window.App.render();
+  };
+
+  /* دبل تاب على صف الطالب: الضغطة التانية بتقع على «غيّر» اللي في نفس المكان،
+     فكانت بترجّع العميل للقايمة وكإن الشاشة باظت. بنتجاهل الضغط لو قريب جداً. */
+  window.ACT['pay-change'] = function () {
+    if (Date.now() - (window.App.ui.payAt || 0) < 700) return;
+    window.App.go('#/pay');
+  };
 
   window.ACT['pay-fill'] = function (btn) {
     var input = document.querySelector('form[data-form="payment"] input[name=amount]');

@@ -608,7 +608,12 @@
   });
 
   /* route change */
-  window.addEventListener('hashchange', function () { if (App.S && !document.getElementById('app').hidden) render(); });
+  window.addEventListener('hashchange', function () {
+    /* رجوع لشاشة «دفعة جديدة» = قايمة كاملة من الأول، مش مفلترة ببحث قديم */
+    var r = parseHash();
+    if (r.name === 'pay' && !r.q.id) App.ui.payTerm = '';
+    if (App.S && !document.getElementById('app').hidden) render();
+  });
 
   /* live search on the students page */
   document.addEventListener('input', function (e) {
