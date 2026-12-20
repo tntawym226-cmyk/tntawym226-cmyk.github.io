@@ -241,13 +241,36 @@ function confirmDoc(id){
   /* فحص المخزون قبل الترقيم: الرفض هنا كان بيحجز رقم على مستند فضل مسودة */
   if(cfg.stock){
     const need={};
-    if(cfg.stock<0)(d.lines||[]).forEach(l=>{if(l.item)need[l.item]=(need[l.item]||0)+(+l.qty||0)});
+    const needWh={};
+    if(cfg.stock<0)(d.lines||[]).forEach(l=>{if(l.item){
+      need[l.item]=(need[l.item]||0)+(+l.qty||0);
+      const w=l.wh||d.warehouse||''; if(w)needWh[l.item+'|'+w]=(needWh[l.item+'|'+w]||0)+(+l.qty||0);
+    }});
     for(const nm in need){
       const it=(db.items||[]).find(x=>x.name===nm);
       if(it&&!it.service&&(+it.qty||0)<need[nm]&&!S().allowNeg){
         toast(T('الرصيد غير كافٍ للصنف '+nm+': متاح '+(+it.qty||0)+' ومطلوب '+need[nm]+'. زوّد الرصيد بفاتورة شرا أو قلّل الكمية.',
                 'Not enough stock for '+nm+': '+((+it.qty||0))+' available, '+need[nm]+' needed. Buy more or lower the quantity.'),
               'bad',{label:T('افتح الأصناف','Open products'),fn:()=>go('inv','it')});return;
+      }
+    }
+  }
+  /* حارس المخزن المصدر: إجمالي الصنف ممكن يكفي والمخزن اللي بيخرج منه فاضي.
+     ممنوع بيع أو صرف يخلّي رصيد مخزن سالب إلا لو الإعداد سامح بالسالب */
+  if(cfg.stock<0&&!S().allowNeg){
+    const needWh={};
+    (d.lines||[]).forEach(l=>{if(l.item){const w=l.wh||d.warehouse||'';
+      if(w)needWh[l.item+'|'+w]=(needWh[l.item+'|'+w]||0)+(+l.qty||0)}});
+    for(const k in needWh){
+      const i=k.indexOf('|'), nm=k.slice(0,i), w=k.slice(i+1);
+      const it=(db.items||[]).find(x=>x.name===nm);
+      if(!it||it.service)continue;
+      const have=(typeof whQtyOf==='function')?whQtyOf(nm,w):(+it.qty||0);
+      if(have<needWh[k]){
+        toast(T('رصيد المخزن «'+w+'» من '+nm+' فيه '+have+' بس، ومطلوب '+needWh[k]+'. حوّل من مخزن تاني أو زوّد الرصيد.',
+                'Warehouse «'+w+'» holds only '+have+' of '+nm+', '+needWh[k]+' needed. Transfer in or buy more.'),'bad',
+              {label:T('افتح الأصناف','Open products'),fn:()=>go('inv','it')});
+        return;
       }
     }
   }

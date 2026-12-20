@@ -63,8 +63,13 @@ function xlsxBytes(sheetName,cols,rows){
   const cell=(r,c,v)=>{
     const ref=colName(c)+(r+1);
     if(v===null||v===undefined||v==='')return '';
-    if(isNum(v))return `<c r="${ref}"><v>${numOf(v)}</v></c>`;
-    return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
+    const str=String(v);
+    /* الكود اللي بيبدأ بصفر (0012) والموبايل/الرقم القومي (11 رقم وأكتر)
+       لازم يفضلوا نص، وإلا Excel بياكل الصفر ويحوّل الرقم لـ1.00E+10 */
+    const zeroLead=/^0\d/.test(str);
+    const longNum=str.replace(/^-/,'').replace(/[.,]/g,'').length>=11;
+    if(isNum(v)&&!zeroLead&&!longNum)return `<c r="${ref}"><v>${numOf(v)}</v></c>`;
+    return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(str)}</t></is></c>`;
   };
   sheetRows.push(`<row r="1">${(cols||[]).map((h,i)=>cell(0,i,h)).join('')}</row>`);
   (rows||[]).forEach((r,ri)=>{

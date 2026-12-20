@@ -171,8 +171,8 @@ function stockLedgerView(B){
         <th style="text-align:end">${T('داخل','In')}</th><th style="text-align:end">${T('خارج','Out')}</th>
         <th style="text-align:end">${T('قيمة الحركة','Movement value')}</th><th style="text-align:end">${T('الرصيد','Balance')}</th></tr></thead>
         <tbody>
-          <tr><td class="mono">—</td><td><b>${T('رصيد افتتاحي','Opening balance')}</b></td><td><span class="badge">${T('افتتاحي','Opening')}</span></td><td>${esc2(it.wh||'—')}</td>
-            <td style="text-align:end">${fmtNum(0,0)}</td><td style="text-align:end">${fmtNum(0,0)}</td><td style="text-align:end;color:var(--muted)">${money2(opening*(+it.cost||0))}</td><td style="text-align:end"><b>${fmtNum(opening,0)}</b></td></tr>
+          ${Math.abs(opening)>0.001?`<tr><td class="mono">—</td><td><b>${T('رصيد افتتاحي','Opening balance')}</b></td><td><span class="badge">${T('افتتاحي','Opening')}</span></td><td>${esc2(it.wh||'—')}</td>
+            <td style="text-align:end">${fmtNum(0,0)}</td><td style="text-align:end">${fmtNum(0,0)}</td><td style="text-align:end;color:var(--muted)">${money2(opening*(+it.cost||0))}</td><td style="text-align:end"><b>${fmtNum(opening,0)}</b></td></tr>`:''}
           ${rows||`<tr><td colspan="8"><div class="empty"><div class="e-ic">${icon('inbox')}</div><b>${T('لا حركة على الصنف في الفترة','No movement in this period')}</b>${T('جرّب توسيع الفترة أو اختيار صنف آخر.','Try widening the dates or picking another product.')}</div></td></tr>`}
         </tbody>
         <tfoot><tr>
@@ -231,7 +231,14 @@ function stockDoTransfer(){
   if(qty<=0){toast(T('الكمية لازم تكون أكبر من صفر','Quantity must be more than zero'),'bad');return}
   const it=(db.items||[]).find(x=>x.name===item);
   if(!it){toast(T('الصنف غير موجود','Product not found'),'bad');return}
-  if((+it.qty||0)<qty){toast(T('الرصيد لا يكفي','Not enough stock'),'bad');return}
+  /* الحارس على رصيد المخزن اللي بنحوّل منه، مش على إجمالي الصنف:
+     إجمالي 10 موزّع 7/3 مايسمحش بتحويل 9 من اللي فيه 7 */
+  const have=(typeof whQtyOf==='function')?whQtyOf(item,from):(+it.qty||0);
+  if(have<qty){
+    toast(T('رصيد المخزن «'+from+'» فيه '+have+' بس من '+item+'، مينفعش تحوّل '+qty+'. قلّل الكمية أو حوّل من مخزن تاني.',
+            'Warehouse «'+from+'» holds only '+have+' of '+item+', cannot transfer '+qty+'.'),'bad');
+    return;
+  }
   /* الصنف اللي جاي من غير حركات: بنسجّل رصيده الحالي حركة افتتاحية في مخزنه
      قبل التحويل، وإلا التحويل يبقى له طرف واحد والرصيد بالمخزن يطلع غلط */
   if(!(db.invMoves||[]).some(m=>m.item===item&&m.wh)){
