@@ -471,7 +471,12 @@ function render(){
       const rowsNow=[...B.querySelectorAll('table')].reduce((n,t)=>n+[...t.tBodies].flatMap(b=>[...b.rows]).filter(r=>r.cells.length>1).length,0);
       /* قايمة أو تقرير أو مستندات = شريط دايماً. شاشة إعدادات: شريط لو جدولها
          طويل (١٢ سطر ترقيم مثلاً)، مش لو أربع سطور مثال. */
-      const listScreen=!!(tb&&((tb.coll||tb.custom||tb.rep||tb.doc)?(!tb.settings||rowsNow>=5):false));
+      /* شاشات إعدادات فيها بيانات المستخدم بيضيفها وبتكبر (أنواع المصروفات
+         والإيرادات) بتاخد بحث زي أي قايمة. المثال الحيّ وشاشات الإعدادات
+         الثابتة مابياخدوش. */
+      const SEARCH_SETTINGS=['stypes'];
+      const listScreen=!!tb&&(SEARCH_SETTINGS.indexOf(String(tb.id))>=0||
+        ((tb.coll||tb.custom||tb.rep||tb.doc)&&(!tb.settings||rowsNow>=5)));
       /* __tools بيتشال قبل النداء: شاشات إعدادات كتير بتعلّم نفسها كده في
          أول سطر رسم، وكانت بتطلع من غير شريط حتى لو جدولها طويل */
       if(listScreen&&!hasSearch){ B.__tools=0; genericTableTools(B,tb) }
