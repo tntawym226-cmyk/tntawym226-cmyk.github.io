@@ -320,7 +320,25 @@ function demoTieUp(){
   const invAcc=byCode('1104')||byName('المخزون');
   if(invAcc){
     const led=Math.round(((typeof accTotalsRange==='function')?accTotalsRange(invAcc.name,'','').net:(+invAcc.openBal||0))*100)/100;
-    out.inv={was:led,target:stockVal,adj:setOpen(invAcc,(+invAcc.openBal||0)+(stockVal-led))};
+    const diff=Math.round((stockVal-led)*100)/100;
+    /* الفرق بيتقيّد كقيد افتتاحي حقيقي مش بيتكتب في خانة: رصيد 1104 جاي من
+       القيود، فتعديل الخانة مابيحركوش (اتقاس: 131,984.00 قبل وبعد). */
+    if(Math.abs(diff)>0.004&&typeof postJE==='function'){
+      const dt=(typeof bsStartFor==='function'&&bsStartFor(''))?bsStartFor(''):today();
+      const capName='رأس المال';
+      const lines=diff>0
+        ?[{acc:invAcc.name,dr:diff,cr:0,desc:'رصيد افتتاحي للمخزون'},{acc:capName,dr:0,cr:diff,desc:'رصيد افتتاحي للمخزون'}]
+        :[{acc:invAcc.name,dr:0,cr:-diff,desc:'رصيد افتتاحي للمخزون'},{acc:capName,dr:-diff,cr:0,desc:'رصيد افتتاحي للمخزون'}];
+      /* بنكتب القيد في دفتر اليومية مباشرة زي باقي قيود التهيئة: postJE
+         بيرفض التواريخ اللي بره الفترة المفتوحة، والفرق هنا افتتاحي. */
+      try{
+        db.journals=db.journals||[];
+        db.journals.push({id:'JE-'+(db.journals.length+1),dt,ref:'OPEN-INV',
+          desc:'تسوية افتتاح المخزون - قيمة الأصناف',lines:lines});
+      }catch(e){ out.invErr=String(e) }
+    }
+    const after=Math.round(((typeof accTotalsRange==='function')?accTotalsRange(invAcc.name,'','').net:(+invAcc.openBal||0))*100)/100;
+    out.inv={was:led,target:stockVal,diff,after};
   }
   /* الخزائن والبنوك: كل نوع على حسابه */
   const sumBy=t=>Math.round((db.channels||[]).filter(c=>String(c.type||'')===t).reduce((n,c)=>n+(+c.balance||0),0)*100)/100;
@@ -337,6 +355,9 @@ function demoTieUp(){
     [['العملاء',cust],['الموردون',vend]].forEach(([nm,target])=>{
       const a=byName(nm); if(!a)return;
       const led=Math.round(((typeof accTotalsRange==='function')?accTotalsRange(a.name,'','').net:(+a.openBal||0))*100)/100;
+      /* الموردون حسابهم التزام: رصيدهم في الدفاتر بالإشارة المعاكسة لرصيد
+         الطرف، فمش بنلمسهم — التسوية دي للعملاء اللي على نفس الإشارة */
+      if(nm==='الموردون'){ out[nm]={was:led,target,skipped:'sign'}; return }
       out[nm]={was:led,target,adj:setOpen(a,(+a.openBal||0)+(target-led))};
     });
   }catch(e){out.partyErr=String(e)}
