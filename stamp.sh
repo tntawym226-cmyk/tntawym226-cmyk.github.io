@@ -3,24 +3,37 @@
 # write it into build.js so the program can show it.
 #
 #   sh stamp.sh center
-#   sh stamp.sh broiler
+#   sh stamp.sh center broiler      (same id for both — one release, one number)
+#   sh stamp.sh --id 20261220025512 center broiler
 #
-# Run it right before the commit that deploys. The id is the current time, so
-# two builds never share one: a screenshot, a URL and a report can be tied to
-# the same number. Nothing else in the files changes.
+# Run it right before the commit that deploys. By default the id is the current
+# time, so two builds never share one: a screenshot, a URL and a report can be
+# tied to the same number. Nothing else in the files changes.
 
 set -e
-APP="$1"
-[ -n "$APP" ] || { echo "usage: sh stamp.sh center|broiler"; exit 2; }
-cd "$(dirname "$0")/$APP" || exit 2
-[ -f index.html ] || { echo "no index.html in $APP"; exit 2; }
+ROOT=$(cd "$(dirname "$0")" && pwd)
+BUILD=""
+APPS=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --id) BUILD=$2; shift 2 ;;
+    --id=*) BUILD=${1#--id=}; shift ;;
+    -*) echo "unknown option: $1"; exit 2 ;;
+    *) APPS="$APPS $1"; shift ;;
+  esac
+done
+set -- $APPS
+[ -n "$1" ] || { echo "usage: sh stamp.sh [--id YYYYmmddHHMMSS] center|broiler ..."; exit 2; }
+[ -n "$BUILD" ] || BUILD=$(date +%Y%m%d%H%M%S)
 
-BUILD=$(date +%Y%m%d%H%M%S)
+for APP in "$@"; do
+  cd "$ROOT/$APP" || { echo "no $APP dir"; exit 2; }
+  [ -f index.html ] || { echo "no index.html in $APP"; exit 2; }
 
-# every local script and stylesheet gets the same id (external URLs untouched)
-python3 - "$BUILD" <<'PY'
+  # every local script and stylesheet gets the same id (external URLs untouched)
+  python3 - "$BUILD" "$APP" <<'PY'
 import re, sys
-build = sys.argv[1]
+build, app = sys.argv[1], sys.argv[2]
 p = 'index.html'
 s = open(p, encoding='utf-8').read()
 
@@ -34,13 +47,12 @@ def add_stamp(m):
 s2 = re.sub(r'(src|href)="([^"]+\.(?:js|css))(\?v=[^"]*)?"', add_stamp, s)
 
 # build.js goes first so the id is known before anything draws
-if '/build.js' not in s2:
-    for app in ('center', 'broiler'):
-        s2 = s2.replace('<script src="/%s/core.js' % app,
-                        '<script src="/%s/build.js?v=%s"></script>\n<script src="/%s/core.js' % (app, build, app), 1)
+if '/%s/build.js' % app not in s2:
+    s2 = s2.replace('<script src="/%s/core.js' % app,
+                    '<script src="/%s/build.js?v=%s"></script>\n<script src="/%s/core.js' % (app, build, app), 1)
 
 open(p, 'w', encoding='utf-8').write(s2)
-print('index.html stamped')
+print('index.html stamped: %s %s' % (app, build))
 PY
 
 cat > build.js <<JS
@@ -77,4 +89,6 @@ window.BUILD = '$BUILD';
 })();
 JS
 
-echo "stamped $APP at $BUILD"
+  echo "stamped $APP at $BUILD"
+  cd "$ROOT"
+done
