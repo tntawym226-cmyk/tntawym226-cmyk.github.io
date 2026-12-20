@@ -13,19 +13,33 @@ function scAcc(){
   return SC_ACC;
 }
 function scSheet(){
-  if(!window.__scSheet)window.__scSheet={dt:(typeof today==='function'?today():''),note:'',counted:{}};
-  return window.__scSheet;
+  if(!window.__scSheet)window.__scSheet={dt:(typeof today==='function'?today():''),note:'',
+    wh:((db.warehouses||[])[0]||{}).name||'',counted:{}};
+  const s=window.__scSheet;
+  /* الجرد بيعدّ مخزن واحد. من غير المخزن ده كان الفرق بيتحسب على إجمالي
+     الشركة ويتخصم من مخزن واحد، فالرصيد يطلع سالب والإجمالي صح */
+  if(!s.wh)s.wh=((db.warehouses||[])[0]||{}).name||'';
+  return s;
+}
+function scSetWh(v){
+  const s=scSheet();
+  if(s.wh===v)return;
+  s.wh=v; s.counted={};
+  render();
+  toast(T('الجرد بقى على مخزن «'+v+'» — ابدأ العدّ من جديد','Counting warehouse «'+v+'» - start the count again'),'warn');
 }
 function scCost(it){return +it.cost||+it.price||0}
 function scRows(){
   const s=scSheet();
+  const wh=s.wh||((db.warehouses||[])[0]||{}).name||'';
   return (db.items||[]).map(it=>{
-    const sys=+it.qty||0;
+    /* رصيد المخزن اللي بنعدّه، مش إجمالي الصنف */
+    const sys=(typeof whQtyOf==='function')?whQtyOf(it.name,wh):(+it.qty||0);
     const has=Object.prototype.hasOwnProperty.call(s.counted,it.name)&&s.counted[it.name]!=='';
     const counted=has?(+s.counted[it.name]||0):null;
     const diff=has?counted-sys:0;
     const cost=scCost(it);
-    return {it:it,sys:sys,has:has,counted:counted,diff:diff,cost:cost,val:diff*cost};
+    return {it:it,wh:wh,sys:sys,has:has,counted:counted,diff:diff,cost:cost,val:diff*cost};
   });
 }
 function scTotals(){
@@ -76,14 +90,15 @@ function scCancelLast(){
         const it=(db.items||[]).find(x=>x.name===a.item);
         a.voided=true;
         if(!it||a.before===undefined||a.before===null){missed++;return}
-        const diff=Math.round(((+it.qty||0)-(+a.before||0))*100)/100;
+        const target=(a.beforeTotal!==undefined&&a.beforeTotal!==null)?(+a.beforeTotal||0):(+it.qty||0)-(+a.before||0);
+        const diff=Math.round(((+it.qty||0)-target)*100)/100;
         /* الحركة العكسية عكس اتجاه حركة الجرد: العجز اللي اتخصم يرجع بالزيادة.
            كان الاتجاه غلط فالمخزون بيرجع صح لكن سجل الحركة بيخصم العجز تاني */
         if(Math.abs(diff)>0.0001&&typeof stockPostMove==='function')
-          stockPostMove({dt:today(),type:T('إلغاء جرد','Count voided'),item:a.item,wh:it.wh,
+          stockPostMove({dt:today(),type:T('إلغاء جرد','Count voided'),item:a.item,wh:(a.wh||it.wh),
             qty:Math.abs(diff),dir:diff>0?-1:1,ref:j.ref,unitCost:scCost(it),
             note:T('إلغاء الجرد ','Voided count ')+j.ref});
-        it.qty=+a.before||0;
+        it.qty=Math.round(((a.beforeTotal!==undefined&&a.beforeTotal!==null)?(+a.beforeTotal||0):(+it.qty||0))*100)/100;
         q++;
       });
       try{audit('reverse','stockCount',j.ref,[{k:'reverse',from:'',to:String(n)},{k:'qtyRestored',from:'',to:String(q)}])}catch(e){}
@@ -140,15 +155,17 @@ function scPost(){
     adjIds.push(adjId);
     /* before = الرصيد المسجّل قبل الجرد. من غيره إلغاء الجرد بيعرف يعكس
        القيد بس مش يعرف يرجّع الكمية، وده اللي ساب المخزون صفر والكمية ٧ */
-    const rec={id:adjId,dt:dt,item:r.it.name,qty:r.counted,before:r.sys,countRef:ref,
+    const rec={id:adjId,dt:dt,item:r.it.name,wh:r.wh,qty:r.counted,before:r.sys,
+      beforeTotal:(+r.it.qty||0),countRef:ref,
       reason:s.note||T('جرد فعلي','Physical count')};
     db.adjustments.push(rec);
     if(typeof stockPostMove==='function'){
-      const mv=stockPostMove({dt:dt,type:T('تسوية جرد','Stock count'),item:r.it.name,wh:r.it.wh,
+      const mv=stockPostMove({dt:dt,type:T('تسوية جرد','Stock count'),item:r.it.name,wh:r.wh,
         qty:Math.abs(r.diff),dir:r.diff>0?1:-1,ref:ref,unitCost:r.cost,note:s.note||''});
       if(mv)rec.moveId=mv.id;
     }
-    r.it.qty=r.counted;
+    /* الكمية المعدودة هي رصيد المخزن ده؛ إجمالي الصنف بيتحرك بالفرق بس */
+    r.it.qty=Math.round(((+r.it.qty||0)+r.diff)*100)/100;
   });
   const lines=[];
   const shortVal=Math.round(t.shortVal*100)/100, overVal=Math.round(t.overVal*100)/100;
@@ -214,6 +231,8 @@ function stockCountSheetView(B){
     <div class="kpi"><small>${T('صافي فرق الجرد','Net variance')}</small><b style="color:${Math.abs(t.net)>0.5?(t.net<0?'var(--bad)':'var(--brand)'):'var(--muted)'}">${money2(t.net)}</b></div>
   </div>
   <div class="card"><div class="form-grid">
+    <div class="field"><label>${T('المخزن اللي بيتجرد','Warehouse counted')}</label>
+      <select class="select" onchange="scSetWh(this.value)">${(db.warehouses||[]).map(w=>`<option ${w.name===s.wh?'selected':''}>${esc2(w.name)}</option>`).join('')||`<option>${T('مفيش مخازن','no warehouses')}</option>`}</select></div>
     <div class="field"><label>${T('تاريخ الجرد','Count date')}</label><input class="inp date-mask" type="text" value="${esc2(s.dt)}" onchange="scSetDate(this.value)"></div>
     <div class="field"><label>${T('ملاحظة','Note')}</label><input class="inp" value="${esc2(s.note)}" placeholder="${T('تالف، فقد، خطأ تسجيل…','Damage, loss, counting error…')}" onchange="scSetNote(this.value)"></div>
     <div class="field"><label>&nbsp;</label><button class="btn sec" onclick="scFillAll()">${T('املا الكل بالرصيد المسجّل','Fill with recorded quantities')}</button></div>
