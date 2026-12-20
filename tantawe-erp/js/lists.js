@@ -1116,10 +1116,11 @@ function repRange(tbId){
 }
 function repFilterSet(tbId,k,v){ repRange(tbId)[k]=v; render() }
 function repFilterClear(tbId){
-  const st=repRange(tbId); st.q=''; st.item=''; st.wh='';
-  let from='',to='';
-  try{const fy=(typeof lfFiscalYear==='function')?lfFiscalYear():null; if(fy){from=fy.from||'';to=fy.to||''}}catch(e){}
-  st.from=from; st.to=to; render();
+  /* «مسح» معناه الشاشة ترجع زي ما فتحت أول مرة: كل الخانات فاضية والجدول كامل.
+     قبل كده كان بيسيب الفترة على السنة المالية، فالمستخدم يشوف خانة مليانة
+     وجدول مش كامل — نفس عيب «الخانات مليانة والبادج صفر». */
+  const st=repRange(tbId); st.q=''; st.item=''; st.wh=''; st.from=''; st.to='';
+  render();
 }
 function repFiltered(R,tbId){
   const st=repRange(tbId||view.t);
@@ -1202,10 +1203,22 @@ function repListTable(B,tb){
   <div class="card tight"><div class="table-wrap" style="border:0">
     <table class="tbl" id="rpt_${tb.id}">
       <thead><tr>${R.cols.map((c,i)=>`<th style="${money1[i]?'text-align:end':''}">${esc2(c)}</th>`).join('')}</tr></thead>
-      <tbody>${R.rows.map((r,ri)=>`<tr>${r.map((x,i)=>`<td class="${money1[i]?'num':''}" style="${money1[i]?'text-align:end':''}">${esc2(x)}</td>`).join('')}</tr>`).join('')
-        ||`<tr><td colspan="${R.cols.length}">${emptyState(T('لا بيانات لعرضها','Nothing to show'))}</td></tr>`}</tbody>
+      <tbody>${FR.rows.map((r,ri)=>`<tr>${r.map((x,i)=>`<td class="${money1[i]?'num':''}" style="${money1[i]?'text-align:end':''}">${esc2(x)}</td>`).join('')}</tr>`).join('')
+        ||`<tr><td colspan="${R.cols.length}">${repEmptyCell(tb.id,R.rows.length)}</td></tr>`}</tbody>
     </table></div></div>`;
-  window.__rep={cols:R.cols,rows:R.rows};
+  window.__rep={cols:FR.cols,rows:FR.rows};
+}
+/* مفيش نتائج: بنقول إن ده بسبب الفلتر (مش «مفيش بيانات») وبندّي طريق رجوع.
+   الجدول الفاضي الساكت كان بيخلّي المستخدم يفتكر إن البيانات ضاعت. */
+function repHasFilter(tbId){
+  try{ const st=repRange(tbId); return !!(String(st.q||'').trim()||st.item||st.wh||st.from||st.to) }catch(e){ return false }
+}
+function repEmptyCell(tbId,total){
+  if(repHasFilter(tbId))
+    return `<div style="padding:10px 4px;line-height:1.9"><b>${T('مفيش نتائج للفلتر ده','No results for this filter')}</b>
+      <div class="cmuted" style="font-size:12px">${T('الجدول فيه ','The report has ')}${total}${T(' صف قبل الفلترة.',' rows before filtering.')}</div>
+      <button class="btn sec sm" type="button" style="margin-top:6px" onclick="repFilterClear('${esc2(tbId)}')">${T('امسح الفلتر','Clear the filter')}</button></div>`;
+  return emptyState(T('لا بيانات لعرضها','Nothing to show'));
 }
 function exportReport(tbId){
   const tb=findTab(tbId), R=window.__rep||{cols:[],rows:[]};
