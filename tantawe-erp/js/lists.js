@@ -1076,6 +1076,31 @@ function deleteRecord(tbId,index){
     `${T('هل تحذف','Delete')} <b>${esc2(rec.name||rec.title||rec.no||rec.code||rec.id||'#'+(index+1))}</b>؟ ${posted&&TRANSACTIONAL.has(tb.coll)?T('قيده هيتعكس بقيد عكسي ويفضل في السجل.','Its entry will be reversed and kept in the register.'):''}`,
     ()=>{
       db[tb.coll].splice(index,1);
+      /* خزينة اتحذفت وحسابها فضل في الدليل: الحساب كان بيفضل معروض في كل
+         قايمة منسدلة ومفيش وراه حاجة. لو الحساب اتعمل للخزينة دي ومالوش
+         حركة ومحدش بيشاركه، بيتشال معاها. لو عليه حركة أو حد تاني بيستخدمه،
+         بيتأرشف: يطلع من القوايم وتاريخه يفضل في الدفاتر. */
+      if(tb.coll==='channels'){
+        try{
+          /* الاسم من السجل نفسه: channelAcc بيدوّر في db.channels، والسجل
+             اتشال من القايمة قبل السطر ده فكان بيرجع فاضي */
+          const accName=String(rec.acc||'').trim();
+          const acc=(db.coa||[]).find(a=>a.name===accName);
+          const moved=(db.journals||[]).some(j=>{
+            const ls=(typeof jeLinesOf==='function')?jeLinesOf(j):(j.lines||[]);
+            return (ls||[]).some(l=>String(l.acc)===accName&&(Math.abs(+l.dr||0)>0.004||Math.abs(+l.cr||0)>0.004));
+          });
+          const shared=(db.channels||[]).some(c=>c.name!==rec.name&&((typeof channelAcc==='function')?channelAcc(c.name):String(c.acc||''))===accName);
+          const base=['الخزينة','البنوك','النقدية','البنك'].indexOf(accName)>=0;
+          if(acc&&!base&&!moved&&!shared){
+            db.coa=db.coa.filter(a=>a!==acc);
+            toast(T('اتحذف معاه الحساب اللي كان متعمل له','Its account was removed with it'),'ok');
+          }else if(acc&&!base&&(moved||shared)){
+            acc.archived=true;
+            toast(T('الحساب عليه حركة — اتأرشف وطلع من القوايم وتاريخه فضل في الدفاتر','The account has movement - it was archived, removed from the pickers, and its history stays in the books'),'ok');
+          }
+        }catch(e){console.error('chanDel',e)}
+      }
       /* حذف فترة مقفولة لازم يرفع القفل — وإلا القفل يفضل على الدفتر للأبد */
       if(tb.coll==='periods'&&typeof recomputeLock==='function'){try{recomputeLock()}catch(e){}}
       audit('delete',tb.coll,rec.id||('#'+(index+1)),[{k:'*',from:'deleted',to:''}]);

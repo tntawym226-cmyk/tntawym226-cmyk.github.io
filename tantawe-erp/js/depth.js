@@ -461,9 +461,9 @@ pnlView=function(B,tb){
     <div class="card"><div class="card-h"><h3>${T('النتيجة','The result')}</h3></div>
       <table class="tbl compact"><tbody>
         <tr><td>${T('إجمالي الإيرادات','Total revenue')}</td><td class="num" style="text-align:end">${money2(tr)}</td></tr>
-        <tr><td>${T('ناقص تكلفة المبيعات','Less cost of sales')}</td><td class="num" style="text-align:end">${money2(-tc)}</td></tr>
+        <tr><td>${T('ناقص تكلفة المبيعات','Less cost of sales')}</td><td class="num" style="text-align:end">${money2(Math.abs(tc))}</td></tr>
         <tr style="font-weight:900"><td>${T('إجمالي الربح','Gross profit')}</td><td class="num" style="text-align:end">${money2(gross)}</td></tr>
-        <tr><td>${T('ناقص المصروفات التشغيلية','Less operating expenses')}</td><td class="num" style="text-align:end">${money2(-to)}</td></tr>
+        <tr><td>${T('ناقص المصروفات التشغيلية','Less operating expenses')}</td><td class="num" style="text-align:end">${money2(Math.abs(to))}</td></tr>
       </tbody><tfoot><tr><td>${net>=0?T('صافي الربح','Net profit'):T('صافي الخسارة','Net loss')}</td>
         <td class="num" style="text-align:end;color:${net>=0?'var(--ok)':'var(--bad)'}">${money2(net)}</td></tr></tfoot></table>
       <div style="padding:0 14px 14px">${net>=0?badge(T('ربح','Profit'),'ok'):badge(T('خسارة','Loss'),'bad')}</div></div>

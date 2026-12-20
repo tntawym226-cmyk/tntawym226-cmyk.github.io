@@ -45,6 +45,9 @@ function accPostable(types){
   const want=types&&types.length?types:null;
   return (db.coa||[]).filter(a=>{
     if(!a.parent)return false;
+    /* الحساب المؤرشف بيطلع من كل القوايم المنسدلة: تاريخه يفضل في الدفاتر،
+       بس مفيش مستخدم جديد يربط بيه حاجة */
+    if(a.archived)return false;
     if(want&&want.indexOf(a.type)<0)return false;
     return accKids(a.code).length===0;
   });
