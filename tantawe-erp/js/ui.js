@@ -460,31 +460,21 @@ function render(){
   const ph=B.querySelector('.page-head');
   if(ph)ph.insertAdjacentHTML('afterend',strip); else B.insertAdjacentHTML('afterbegin',strip);
   try{screenTools(B,tb)}catch(e){console.error('tools',e)}
-  /* أي شاشة فيها جدول وصفوف ومفيهاش خانة بحث بتاخد الطبقة الموحدة.
-     قبل كده الطبقة كانت بتركب على شاشات tb.custom بس، فقوايم المستندات
-     وشاشات تانية كانت بتسيب المستخدم يدوّر بعينه في جدول طويل. */
+  /* أي شاشة فيها جدول ومفيهاش خانة بحث بتاخد الشريط الموحد، في نفس تمريرة
+     الرسم — من غير مؤقتات ولا محاولات تانية. الشريط مش مشروط بعدد الصفوف:
+     شاشة بثلاث صفوف محتاجة بحث زي شاشة بمية. */
   try{
     if(typeof genericTableTools==='function'&&B&&B.isConnected){
-      /* شاشة فيها صفوف ومفيهاش خانة بحث: بتاخد الطبقة الموحدة حتى لو الشاشة
-         نفسها كانت معلّمة __tools (شاشات إعدادات كتير بتعلّم نفسها كده وهي
-         فيها جدول طويل — البحث فيه لسه أنفع من عين المستخدم).
-         استثناء واحد: جدول خلاياه خانات إدخال (شاشة تحرير) — البحث فيه
-         بيفلتر الحقول نفسها مش سجلات، فبيتلغي. */
-      const wantsBar=()=>{
-        if(!B||!B.isConnected)return false;
-        const ts=[...B.querySelectorAll('table')];
-        const rows=ts.reduce((n,t)=>n+[...t.tBodies].flatMap(b=>[...b.rows]).filter(r=>r.cells.length>1).length,0);
-        /* شاشة إعدادات فيها كام سطر مش محتاجة بحث: البحث بيدوّر في سجلات،
-           والقوايم الحقيقية هي اللي بتعدّي العتبة دي */
-        if(rows<5)return false;
-        if([...B.querySelectorAll('.search input')].some(i=>i.offsetParent!==null))return false;
-        /* جدول خلاياه خانات إدخال برضه بياخد بحث: المستخدم بيدوّر باسم
-           النوع أو البادئة في جدول الترقيم زي أي قايمة تانية. */
-        return true;
-      };
-      if(wantsBar()){ B.__tools=0; genericTableTools(B,tb) }
-      setTimeout(()=>{try{ if(wantsBar()){ B.__tools=0; genericTableTools(B,tb) } }catch(e){}},90);
-      setTimeout(()=>{try{ if(wantsBar()){ B.__tools=0; genericTableTools(B,tb) } }catch(e){}},400);
+      const hasSearch=[...B.querySelectorAll('.search input')].some(i=>i.offsetParent!==null);
+      /* الشاشة بتعرف نفسها: قايمة سجلات أو تقرير أو مستندات = محتاجة بحث،
+         حتى لو جدولها لسه مبنى. شاشات الإعدادات بس هي اللي من غير شريط. */
+      const rowsNow=[...B.querySelectorAll('table')].reduce((n,t)=>n+[...t.tBodies].flatMap(b=>[...b.rows]).filter(r=>r.cells.length>1).length,0);
+      /* قايمة أو تقرير أو مستندات = شريط دايماً. شاشة إعدادات: شريط لو جدولها
+         طويل (١٢ سطر ترقيم مثلاً)، مش لو أربع سطور مثال. */
+      const listScreen=!!(tb&&((tb.coll||tb.custom||tb.rep||tb.doc)?(!tb.settings||rowsNow>=5):false));
+      /* __tools بيتشال قبل النداء: شاشات إعدادات كتير بتعلّم نفسها كده في
+         أول سطر رسم، وكانت بتطلع من غير شريط حتى لو جدولها طويل */
+      if(listScreen&&!hasSearch){ B.__tools=0; genericTableTools(B,tb) }
     }
   }catch(e){console.error('gt-fallback',e)}
   initCombos();

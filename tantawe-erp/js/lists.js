@@ -1288,10 +1288,11 @@ function genericTableTools(B,tb){
      كان بيتخطى فسطر الإجمالي بتاعه يفضل ظاهر بعد الفلتر (شاشة مطابقة) */
   const allTables=()=>[...B.querySelectorAll('table')].filter(t=>t.tHead||t.tBodies.length||t.tFoot);
   const bodyRows=t=>[...t.tBodies].flatMap(b=>[...b.rows]).filter(r=>r.cells.length>1);
-  const tables=allTables();
-  if(!tables.length)return;
+  /* الشريط بيترسم مع الشاشة نفسها مش بعدها: شاشة بثلاث صفوف، أو شاشة جدولها
+     لسه بيتبني، كانت بتطلع من غير خانة بحث — والمستخدم يستنتج إن مفيش بحث.
+     الشريط بيظهر على أي شاشة فيها جدول مهما كان عدد الصفوف. */
+  let tables=allTables();
   const totalRows=()=>tables.reduce((n,t)=>n+bodyRows(t).length,0);
-  if(!totalRows())return;
   B.__tools=1;
   const id='gt_'+String(tb&&tb.id||'x');
   /* البحث بيفضل مكتوب بعد أي إعادة رسم: قبل كده كانت خانة البحث بتتفضّى لوحدها
@@ -1327,9 +1328,16 @@ function genericTableTools(B,tb){
         if(el){(tbl.closest('.card')||tbl.parentElement).parentElement.insertBefore(el,(tbl.closest('.card')||tbl.parentElement));}}
     }
   }catch(e){}
-  const host=tbl.closest('.card')||tbl.parentElement;
+  /* مكان الشريط ثابت: فوق أول جدول. لو الجدول لسه مبنى، بيتحط تحت عنوان
+     الصفحة فورًا — الشريط مش مستني الجدول */
+  const anchorTbl=allTables()[0]||null;
+  const host=anchorTbl?(anchorTbl.closest('.card')||anchorTbl.parentElement):null;
   if(host&&host.parentElement)host.parentElement.insertBefore(bar,host);
-  else B.insertBefore(bar,B.firstChild);
+  else{
+    const ph=B.querySelector('.page-head')||B.querySelector('.strip')||B.firstElementChild;
+    if(ph&&ph.parentElement)ph.parentElement.insertBefore(bar,ph.nextSibling||null);
+    else B.insertBefore(bar,B.firstChild);
+  }
   const inp=bar.querySelector('#'+id);
   /* الفلتر لازم يغيّر **كل** رقم على الشاشة، مش صفوف الجدول بس.
      الأرقام اللي بتتحسب في الرسم (كروت، رسوم) مش مربوطة بالجدول، فكانت بتفضل
@@ -1414,6 +1422,9 @@ function genericTableTools(B,tb){
   const paint=()=>{
     const q=inp.value.trim().toLowerCase();
     let n=0;
+    /* الجداول بتتقرا من جديد في كل بحث: الشاشات اللي بتبني جدولها بعد الرسم
+       بتتفلتر برضه من غير أي تأخير أو محاولة تانية */
+    tables=allTables();
     tables.forEach(t=>{ try{ n+=paintTable(t,q) }catch(e){} });
     const c=document.getElementById(id+'_c'); if(c)c.textContent=n;
     const b=banner(); if(b)b.style.display=q?'':'none';
