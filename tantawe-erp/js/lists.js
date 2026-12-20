@@ -573,8 +573,17 @@ function saveRecordForm(tbId,index){
   }
   const chf=fs.find(f=>String(f.o||'').startsWith('channels'));
   if(chf&&!row[chf.k]){
-    toast(T('مفيش خزينة تتحرك عليها الحركة دي — اعمل خزينة أو بنك الأول','No cash or bank account for this movement - add one first'),
-      'bad',{label:T('الخزائن والبنوك','Cash & banks'),fn:()=>{try{go('acc','ch')}catch(e){}}});
+    /* الرسالة كانت بتقول «اعمل خزينة الأول» وفيه خزائن ظاهرة على شاشتها -
+       المشكلة إن الخانة نفسها فاضية. بنقول الخانة الناقصة والاختيارات
+       الموجودة، وبنوجّه لعمل خزينة بس لما مفيش ولا واحدة فعلاً. */
+    const boxes=(db.channels||[]).map(c=>String(c.name||'')).filter(Boolean);
+    const label=fLabel(chf);
+    const msg=boxes.length
+      ? T('اختار ','Choose ')+label+T(' - الخزائن والبنوك الموجودة: ',' - the boxes and banks you have: ')+boxes.slice(0,4).join('، ')+(boxes.length>4?' …':'')
+      : T('مفيش خزينة ولا بنك على النظام - اعمل واحد الأول','There is no cash box or bank yet - create one first');
+    const el=document.getElementById('rf_'+chf.k);
+    if(el&&typeof fieldError==='function')fieldError(el,msg);
+    toast(msg,'bad',boxes.length?null:{label:T('الخزائن والبنوك','Cash & banks'),fn:()=>{try{go('acc','ch')}catch(e){}}});
     return;
   }
   if((tb.id=='sr'||tb.id=='pr')&&!row.total){const i=db.items.find(x=>x.name==row.item);row.total=row.qty*(i?.price||0)}
