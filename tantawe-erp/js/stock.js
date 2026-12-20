@@ -12,6 +12,24 @@ function moveValue(m){
   const c=(+m.unitCost||0)||(it?(+it.cost||+it.price||0):0);
   return Math.abs(moveSigned(m))*c;
 }
+/* رصيد كل صنف في كل مخزن، مشتق من الحركات (وارد - صادر). */
+function whStock(itemName){
+  const it=(db.items||[]).find(x=>x.name===itemName);
+  if(!it)return [];
+  const total=+it.qty||0;
+  const moves=(db.invMoves||[]).filter(m=>m.item===itemName&&m.wh);
+  if(!moves.length)return total?[{wh:it.wh||'-',qty:total}]:[];
+  const map={};
+  moves.forEach(m=>{const w=m.wh;map[w]=(map[w]||0)+moveSigned(m)});
+  const sum=Object.keys(map).reduce((s,w)=>s+map[w],0);
+  const rest=Math.round((total-sum)*100)/100;
+  if(Math.abs(rest)>0.001){const w=it.wh||'-';map[w]=(map[w]||0)+rest}
+  return Object.keys(map).filter(w=>Math.abs(map[w])>0.001).map(w=>({wh:w,qty:Math.round(map[w]*100)/100}));
+}
+function whQtyOf(itemName,wh){
+  const r=whStock(itemName).find(x=>x.wh===wh);
+  return r?r.qty:0;
+}
 function stockMovesFor(item,wh,from,to){
   return (db.invMoves||[]).filter(m=>(!item||m.item===item)&&(!wh||m.wh===wh)
     &&(!from||String(m.dt||'')>=from)&&(!to||String(m.dt||'')<=to))
@@ -214,6 +232,12 @@ function stockDoTransfer(){
   const it=(db.items||[]).find(x=>x.name===item);
   if(!it){toast(T('الصنف غير موجود','Product not found'),'bad');return}
   if((+it.qty||0)<qty){toast(T('الرصيد لا يكفي','Not enough stock'),'bad');return}
+  /* الصنف اللي جاي من غير حركات: بنسجّل رصيده الحالي حركة افتتاحية في مخزنه
+     قبل التحويل، وإلا التحويل يبقى له طرف واحد والرصيد بالمخزن يطلع غلط */
+  if(!(db.invMoves||[]).some(m=>m.item===item&&m.wh)){
+    const have=+it.qty||0;
+    if(have>0)stockPostMove({dt,type:'رصيد افتتاحي',item,wh:from,qty:have,dir:1,ref:'OPEN-'+item,note:T('رصيد افتتاحي','Opening stock')});
+  }
   db.whTransfers=db.whTransfers||[];const id='TR-'+(db.whTransfers.length+1);
   db.whTransfers=db.whTransfers||[];db.whTransfers.push({id,dt,from,to,item,qty,note});
   stockPostMove({dt,type:'تحويل صادر',item,wh:from,qty,dir:-1,ref:id,note:note||from+' → '+to});
