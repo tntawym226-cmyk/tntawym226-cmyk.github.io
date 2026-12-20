@@ -1181,7 +1181,7 @@ function repListTable(B,tb){
   ${pageHead(L(tb.title),T('تقرير مبني على بياناتك الحالية.','Report built from your current data.'),`
     ${(typeof reportActions==='function')?reportActions(tb.id):`<button class="btn sec" onclick="exportReport('${tb.id}')">${icon('download')} ${T('تصدير Excel','Export Excel')}</button>
     <button class="btn sec" onclick="printReport('${tb.id}')">${icon('print')} ${T('طباعة','Print')}</button>`}`,tb.icon)}
-  ${R.tie?`<div style="margin-bottom:8px">${tieBadge(R.tie.ok,R.tie.diff,R.tie.what)}</div>`:''}
+  ${(R.tie&&!repHasFilter(tb.id))?`<div style="margin-bottom:8px">${tieBadge(R.tie.ok,R.tie.diff,R.tie.what)}</div>`:''}
   ${tb.chart===false?'':repChartSvg(FR)}
   <div class="card tight" style="margin-bottom:10px"><div class="toolbar" style="padding:10px 12px">
     <div class="search"><span class="sic">⌕</span><input class="inp" value="${esc2(st.q||'')}" placeholder="${T('بحث في التقرير…','Search the report…')}" oninput="repFilterSet('${tb.id}','q',this.value)"></div>
@@ -1280,6 +1280,23 @@ function genericTableTools(B,tb){
   const inp=bar.querySelector('#'+id);
   /* «مفيش نتائج»: صف واحد بيقول إن السبب الفلتر، مش جدول فاضي ساكت */
   let nores=null;
+  /* الفلتر لازم يغيّر **كل** رقم على الشاشة، مش صفوف الجدول بس.
+     الأرقام اللي بتتحسب في الرسم (كروت، رسوم، سطر إجمالي) مش مربوطة بالجدول،
+     فكانت بتفضل بقيم الدفتر كله جنب جدول مفلتر — رقمين مختلفين على شاشة واحدة.
+     القاعدة: سطر الإجمالي جوه الجدول بيتشال وقت الفلترة (مش بيفضل غلط)،
+     وأي رقم بره الجدول بيتقال صريح إنه للدفتر كله. */
+  const banner=()=>{
+    let el=document.getElementById(id+'_fb');
+    const host=tbl.closest('.card')||tbl.parentElement;
+    if(!el&&host&&host.parentElement){
+      el=document.createElement('div'); el.id=id+'_fb';
+      el.style.cssText='margin:0 0 8px;padding:8px 12px;border-radius:10px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4);font-size:12px;font-weight:700;line-height:1.7';
+      el.textContent=T('الفلتر شغال على صفوف الجدول اللي تحت. أي رقم أو رسم فوق الجدول معمول على الدفتر كله مش على الفلتر.',
+        'The filter applies to the rows below. Any figure or chart above the table is for the whole book, not for the filter.');
+      host.parentElement.insertBefore(el,host);
+    }
+    return el;
+  };
   const paint=()=>{
     const q=inp.value.trim().toLowerCase();
     const rowsAll=bodyRows();
@@ -1290,6 +1307,8 @@ function genericTableTools(B,tb){
       if(hit)n++;
     });
     const c=document.getElementById(id+'_c'); if(c)c.textContent=n;
+    try{ if(tbl.tFoot)tbl.tFoot.style.display=q?'none':'' }catch(e){}
+    const b=banner(); if(b)b.style.display=q?'':'none';
     if(q&&n===0){
       if(!nores||!nores.isConnected){
         const cols=Math.max(1,(tbl.tHead&&tbl.tHead.rows[0]?tbl.tHead.rows[0].cells.length:1));
