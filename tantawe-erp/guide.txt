@@ -118,7 +118,7 @@ ALL 14 MODULES AND 153 SCREENS
 
 MODULE acc - الحسابات (Accounts) - 33 screens
   Chart of accounts, journal entries, cash and banks, expenses, revenue, fixed assets and the financial statements.
-  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/acc.html
+  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/acc
 
   - شجرة الحسابات (Chart of accounts)
     screen id: acc/coa
@@ -265,7 +265,7 @@ MODULE acc - الحسابات (Accounts) - 33 screens
 
 MODULE sales - المبيعات (Sales) - 16 screens
   Customers, quotes, sales orders, delivery, invoices, returns and collection.
-  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/sales.html
+  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/sales
 
   - العملاء (Customers)
     screen id: sales/cu
@@ -337,7 +337,7 @@ MODULE sales - المبيعات (Sales) - 16 screens
 
 MODULE pur - المشتريات (Purchases) - 14 screens
   Vendors, quotes, purchase orders, receiving, bills, returns and payments.
-  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/pur.html
+  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/pur
 
   - الموردون (Vendors)
     screen id: pur/vn
@@ -400,7 +400,7 @@ MODULE pur - المشتريات (Purchases) - 14 screens
 
 MODULE inv - المخازن (Inventory) - 17 screens
   Items, warehouses, locations, lots, balances, movement and valuation.
-  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/inv.html
+  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/inv
 
   - الأصناف (Items)
     screen id: inv/it
@@ -479,7 +479,7 @@ MODULE inv - المخازن (Inventory) - 17 screens
 
 MODULE hr - الموارد البشرية (Human resources) - 14 screens
   Employees, attendance, leaves, advances and payroll.
-  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/hr.html
+  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/hr
 
   - الأقسام والوظائف (Departments and jobs) [more menu]
     screen id: hr/dp
@@ -548,7 +548,7 @@ MODULE hr - الموارد البشرية (Human resources) - 14 screens
 
 MODULE cmp - بيانات الشركة (Company) - 7 screens
   Company profile, branches, fiscal years, periods, currencies and users.
-  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/cmp.html
+  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/cmp
 
   - بيانات الشركة (Company profile)
     screen id: cmp/prof
@@ -585,7 +585,7 @@ MODULE cmp - بيانات الشركة (Company) - 7 screens
 
 MODULE own - لوحة المالك (Owner console) - 3 screens
   Every tenant on the system, their data and an audit trail of corrections. Visible only to the owner account.
-  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/own.html
+  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/own
 
   - عملاء النظام (System tenants)
     screen id: own/tenants
@@ -601,7 +601,7 @@ MODULE own - لوحة المالك (Owner console) - 3 screens
 
 MODULE pos - نقطة البيع (Point of sale) - 4 screens
   A fast cashier, cashier sessions and the daily Z close.
-  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/pos.html
+  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/pos
 
   - الكاشير (Cashier)
     screen id: pos/till
@@ -621,7 +621,7 @@ MODULE pos - نقطة البيع (Point of sale) - 4 screens
 
 MODULE shop - المتجر (Online store) - 4 screens
   A public selling page and the orders it brings into the books.
-  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/shop.html
+  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/shop
 
   - المتجر (Store)
     screen id: shop/store
@@ -641,7 +641,7 @@ MODULE shop - المتجر (Online store) - 4 screens
 
 MODULE crm - العملاء المحتملون (Leads) - 5 screens
   The opportunity pipeline, follow-up activities and win/loss analysis.
-  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/crm.html
+  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/crm
 
   - خط المبيعات (Pipeline)
     screen id: crm/pipe
@@ -666,7 +666,7 @@ MODULE crm - العملاء المحتملون (Leads) - 5 screens
 
 MODULE cal - التقويم (Calendar) - 1 screens
   Every dated item in one month view: due dates, activities, leaves, payroll runs.
-  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/cal.html
+  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/cal
 
   - التقويم الشهري (Monthly calendar)
     screen id: cal/cal
@@ -674,7 +674,7 @@ MODULE cal - التقويم (Calendar) - 1 screens
 
 MODULE dir - جهات الاتصال (Contacts) - 1 screens
   One directory of everyone you deal with, with each one's balance.
-  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/dir.html
+  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/dir
 
   - دليل جهات الاتصال (Contacts directory)
     screen id: dir/book
@@ -682,7 +682,7 @@ MODULE dir - جهات الاتصال (Contacts) - 1 screens
 
 MODULE rep - التقارير (Reports) - 16 screens
   Statements, ageing, tax, stock and the financial statements.
-  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/rep.html
+  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/rep
 
   - إدارة التقارير (Report manager)
     screen id: rep/rb
@@ -750,7 +750,7 @@ MODULE rep - التقارير (Reports) - 16 screens
 
 MODULE sys - الإعدادات (Settings) - 18 screens
   Everything that controls how the program behaves: taxes, printing, permissions, backup, numbering.
-  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/sys.html
+  HTML page: https://tantawe.pages.dev/tantawe-erp/guide/sys
 
   - أنواع المصروفات والإيرادات (Expense and revenue types)
     screen id: sys/stypes
