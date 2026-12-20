@@ -140,7 +140,7 @@
         '<button class="btn btn--sm btn--primary" data-act="lic:enter">عندي كود تفعيل</button>' +
         '</div>';
     }
-    if (L.mode === 'trial' && L.trial && L.trial.left <= 3) {
+    if (L.mode === 'trial' && L.trial) {
       return '<div class="lic-bar lic-bar--soon">' +
         '<span class="lic-tx"><b>فاضل ' + L.trial.left + ' يوم في التجربة</b> بعد كده البرنامج بيمشي بوضع القراءة.</span>' +
         '<button class="btn btn--sm btn--ghost" data-act="lic:enter">تفعيل</button>' +
