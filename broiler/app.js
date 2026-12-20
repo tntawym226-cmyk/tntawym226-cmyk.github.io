@@ -141,9 +141,11 @@
         '</div>';
     }
     if (L.mode === 'trial' && L.trial) {
+      /* نفس نص السنتر بالحرف: العميل اللي بيشتري الاتنين لازم يشوف نفس الحاجة */
       return '<div class="lic-bar lic-bar--soon">' +
-        '<span class="lic-tx"><b>فاضل ' + L.trial.left + ' يوم في التجربة</b> بعد كده البرنامج بيمشي بوضع القراءة.</span>' +
-        '<button class="btn btn--sm btn--ghost" data-act="lic:enter">تفعيل</button>' +
+        '<span class="lic-tx"><b>تجربة</b> — فاضل <b>' + L.trial.left + ' يوم</b> من ' + BR.lic.TRIAL_DAYS +
+        '. بعدهم البرنامج بيفضل يفتح وكل حاجة تتقرا وتتصدّر، بس التسجيل الجديد بيقف.</span>' +
+        '<button class="btn btn--sm btn--ghost" data-act="lic:enter">تفعيل بكود</button>' +
         '</div>';
     }
     return '';
