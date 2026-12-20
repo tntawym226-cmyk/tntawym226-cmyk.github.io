@@ -345,7 +345,12 @@ function screenTable(el){
 function screenExport(el){
   const t=screenTable(el); if(!t)return;
   const rows=[...t.querySelectorAll('tr')].map(tr=>[...tr.querySelectorAll('th,td')]
-    .map(c=>'"'+String(c.innerText||'').replace(/\s+/g,' ').trim().replace(/"/g,'""')+'"').join(','));
+    .map(c=>{
+      const v=String(c.innerText||'').replace(/\s+/g,' ').trim();
+      /* نفس حكاية الكود اللي بيبدأ بصفر: Excel بياكل الصفر لو كتبناه رقم */
+      if(/^0\d+$/.test(v))return '="'+v+'"';
+      return '"'+v.replace(/"/g,'""')+'"';
+    }).join(','));
   const blob=new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);

@@ -1047,6 +1047,9 @@ function exportCell(v){
   if(m)s=m[3]+'/'+m[2]+'/'+m[1];
   const k=s.toLowerCase();
   if(EXP_STATUS[k])s=EXP_STATUS[k];
+  /* كود بيبدأ بصفر (0012) Excel بيحوله رقم وياكل الصفر. بنكتبه ="0012"
+     عشان يفضل نص زي ما هو. أي رقم عادي مابيتأثرش. */
+  if(/^0\d+$/.test(s))return '="'+s+'"';
   return csvCell(s);
 }
 /* أي ملف بيتفتح في Excel لازم يقول مجموعه: بنجمع أي عمود (غير الأول) كله أرقام */
