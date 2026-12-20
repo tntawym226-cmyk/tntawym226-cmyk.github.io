@@ -609,9 +609,10 @@
 
   /* route change */
   window.addEventListener('hashchange', function () {
-    /* رجوع لشاشة «دفعة جديدة» = قايمة كاملة من الأول، مش مفلترة ببحث قديم */
+    /* أي بحث بيتمسح لما تسيب شاشته: الرجوع بيبدأ من قايمة كاملة */
     var r = parseHash();
-    if (r.name === 'pay' && !r.q.id) App.ui.payTerm = '';
+    if (r.name !== 'students') App.ui.term = '';
+    if (!(r.name === 'pay' && !r.q.id)) App.ui.payTerm = '';
     if (App.S && !document.getElementById('app').hidden) render();
   });
 

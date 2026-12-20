@@ -266,6 +266,7 @@ window.ACT = window.ACT || {};
       title: 'الطلاب',
       sub: st.students.length + ' طالب مسجل',
       actions: '<input class="input" id="stuSearch" type="search" placeholder="ابحث باسم أو رقم" value="' + esc(term) + '" autocomplete="off" style="height:38px;max-width:210px">' +
+        (term ? '<button class="btn sm ghost" type="button" data-act="stu-clear">امسح البحث</button>' : '') +
         '<button class="btn primary" type="button" data-act="student-new">' + UI.icon('plus') + '<span class="lbl">طالب جديد</span></button>',
       body: body
     };
@@ -470,6 +471,11 @@ window.ACT = window.ACT || {};
         '<button class="btn primary" type="submit">حفظ</button>' +
       '</div></form>';
   }
+
+  window.ACT['stu-clear'] = function () {
+    window.App.ui.term = '';
+    window.App.render();
+  };
 
   window.ACT['student-new'] = function () {
     UI.modal({ title: 'طالب جديد', body: studentForm(null) });
