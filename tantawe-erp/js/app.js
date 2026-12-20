@@ -2161,7 +2161,12 @@ function doImport(data){
     return false;
   }
   boot();
-  toast(T('تم الاستيراد: ','Imported: ')+wanted+' '+T('مستند','documents')
+  /* الرسالة بتقول اللي رجع فعلًا: نسخة فيها صنف وقيود ومفيش مستندات كانت
+     بتقول «تم الاستيراد: ٠ مستند» — اللي استرجع نسخته يفتكر إنها فشلت. */
+  const back=[['docs',T('مستند','documents')],['items',T('صنف','items')],['customers',T('عميل','customers')],
+              ['vendors',T('مورد','suppliers')],['journals',T('قيد','entries')],['invMoves',T('حركة مخزون','stock moves')]]
+    .map(([k,lab])=>{const n=(db[k]||[]).length;return n?n+' '+lab:''}).filter(Boolean).join(' · ');
+  toast(T('تم استرجاع النسخة','The backup was restored')+(back?' — '+back:'')
     +((typeof DEMO!=='undefined'&&DEMO)?T(' (وضع التجربة - النسخة دي في الجلسة دي بس، اتعمل حساب باش تفضل)',' (demo mode - this copy lasts for this session only; create an account to keep it)'):''),'ok');
   try{ if(pc&&pc.kept&&typeof periodCarryNote==='function')setTimeout(()=>periodCarryNote(pc),700) }catch(e){}
   /* النسخة المصدرة مفيهاش كلمات سر (عن قصد)، فاللي بيستورد لازم يعيّنها */
