@@ -111,7 +111,14 @@ const BILL={
     const s=n.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2});
     return s+' '+(c.currency||'USD')+' '+this.periodWord(c.period);
   },
-  canPay(){const c=this.eff();return this.hasPrice()&&!!String(c.payUrl||'').trim()},
+  /* اللينك اللي زرار الدفع بيفتحه — شرط واحد بيتقرا منه كل حاجة:
+     الشاشة اللي العميل بيشوفها، والبانر، وشاشة صاحب النظام. لازم http(s)
+     عشان ما ينفعش يتحط لينك بيشتغل كود جوه الصفحة. */
+  payHref(){
+    const u=String((this.eff()||{}).payUrl||'').trim();
+    return /^https?:\/\//i.test(u)?u:'';
+  },
+  canPay(){return !!this.payHref()},
   statusLine(){
     const st=this.state(),t=SUB.data&&SUB.data.tenant;
     if(st==='expired')return {tone:'bad',text:T('الاشتراك انتهى في '+esc(t.paid_until)+' — البيانات كلها موجودة وتقدر تقراها وتصدّرها.','Ended on '+esc(t.paid_until)+' — everything is still here and readable.')};
@@ -276,7 +283,9 @@ const BILL={
       </div>
       <div style="margin-top:10px"><label>${T('لينك الدفع (اختياري)','Payment link (optional)')}</label>
         <input id="bl_url" class="inp" dir="ltr" value="${esc(c.payUrl)}" placeholder="https://...">
-        <div class="cmuted" style="font-size:11.5px;margin-top:4px">${T('لو سيبته فاضي، زرار الدفع عند العميل مش هيظهر وهيقول إن اللينك هيوصله.','Left empty, the customer sees no pay button and is told the link will reach them.')}</div></div>
+        <div class="cmuted" style="font-size:11.5px;margin-top:4px">${this.payHref()
+          ?T('دلوقتي: زرار «افتح صفحة الدفع» ظاهر للعميل في شاشة «الحساب والمزامنة» وبيوصل على اللينك ده.','Now: the customer sees an "Open the payment page" button on the account screen, and it opens this link.')
+          :T('لو سيبته فاضي، زرار الدفع عند العميل مش هيظهر وهيقول إن اللينك هيوصله.','Left empty, the customer sees no pay button and is told the link will reach them.')}</div></div>
       <div style="margin-top:10px"><label>${T('ملاحظة تظهر للعميل','A note for the customer')}</label>
         <input id="bl_note" class="inp" value="${esc(c.note)}"></div>
       <div class="table-wrap" style="margin-top:12px"><table class="tbl"><thead><tr>
