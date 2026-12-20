@@ -90,15 +90,25 @@ function scCancelLast(){
         const it=(db.items||[]).find(x=>x.name===a.item);
         a.voided=true;
         if(!it||a.before===undefined||a.before===null){missed++;return}
-        const target=(a.beforeTotal!==undefined&&a.beforeTotal!==null)?(+a.beforeTotal||0):(+it.qty||0)-(+a.before||0);
-        const diff=Math.round(((+it.qty||0)-target)*100)/100;
-        /* الحركة العكسية عكس اتجاه حركة الجرد: العجز اللي اتخصم يرجع بالزيادة.
-           كان الاتجاه غلط فالمخزون بيرجع صح لكن سجل الحركة بيخصم العجز تاني */
-        if(Math.abs(diff)>0.0001&&typeof stockPostMove==='function')
-          stockPostMove({dt:today(),type:T('إلغاء جرد','Count voided'),item:a.item,wh:(a.wh||it.wh),
-            qty:Math.abs(diff),dir:diff>0?-1:1,ref:j.ref,unitCost:scCost(it),
+        /* الإلغاء بيعكس **الفرق الأصلي اللي اتسجل وقت الترحيل** (a.delta)،
+           مش فرق جديد محسوب من الرصيد الحالي. الحساب من جديد كان بيعكس
+           ضعف الفرق لما يكون فيه حركة على المخزن بعد الجرد. */
+        const delta=(a.delta!==undefined&&a.delta!==null)?(+a.delta||0)
+                    :Math.round(((+a.qty||0)-(+a.before||0))*100)/100;
+        if(Math.abs(delta)<0.0001){q++;return}
+        const wh=a.wh||it.wh;
+        /* حارس: لو الجرد زوّد مخزن وبعدها اتصرف منه، عكس الزيادة ممكن
+           يوصّل المخزن لسالب — بنرفض ونقول للمستخدم يعمل تسوية */
+        if(delta>0&&typeof whQtyOf==='function'&&whQtyOf(a.item,wh)<Math.abs(delta)-0.0001){
+          missed++;
+          a.voided=false;
+          return;
+        }
+        if(typeof stockPostMove==='function')
+          stockPostMove({dt:today(),type:T('إلغاء جرد','Count voided'),item:a.item,wh:wh,
+            qty:Math.abs(delta),dir:delta>0?-1:1,ref:j.ref,unitCost:scCost(it),
             note:T('إلغاء الجرد ','Voided count ')+j.ref});
-        it.qty=Math.round(((a.beforeTotal!==undefined&&a.beforeTotal!==null)?(+a.beforeTotal||0):(+it.qty||0))*100)/100;
+        it.qty=Math.round(((+it.qty||0)-delta)*100)/100;
         q++;
       });
       try{audit('reverse','stockCount',j.ref,[{k:'reverse',from:'',to:String(n)},{k:'qtyRestored',from:'',to:String(q)}])}catch(e){}
@@ -123,7 +133,11 @@ function scFillAll(){
     toast(T('كل السطور متسجلة بالفعل — مفيش حاجة تتغيّر. عدّل السطر اللي عايزه بإيدك.','Every line already has a count - nothing to fill. Edit the line you need by hand.'),'warn');
     return 0
   }
-  empty.forEach(it=>{s.counted[it.name]=String(+it.qty||0)});
+  /* «املا الكل» بيكتب رصيد **المخزن اللي بيتجرد**، مش إجمالي الصنف —
+     الإجمالي كان بيحطّ فرق وهمي في المخزن بمجرد الضغط */
+  const sysOf={};
+  scRows().forEach(r=>{sysOf[r.it.name]=r.sys});
+  empty.forEach(it=>{s.counted[it.name]=String(sysOf[it.name]!==undefined?sysOf[it.name]:(+it.qty||0))});
   render();
   toast(T('امتلا ','Filled ')+empty.length+T(' سطر فاضي. ',' empty line(s). ')+filled.length+T(' سطر كان متسجل وفضل زي ما هو.',' recorded line(s) left untouched.'),'ok');
   return empty.length
@@ -155,7 +169,7 @@ function scPost(){
     adjIds.push(adjId);
     /* before = الرصيد المسجّل قبل الجرد. من غيره إلغاء الجرد بيعرف يعكس
        القيد بس مش يعرف يرجّع الكمية، وده اللي ساب المخزون صفر والكمية ٧ */
-    const rec={id:adjId,dt:dt,item:r.it.name,wh:r.wh,qty:r.counted,before:r.sys,
+    const rec={id:adjId,dt:dt,item:r.it.name,wh:r.wh,qty:r.counted,before:r.sys,delta:r.diff,
       beforeTotal:(+r.it.qty||0),countRef:ref,
       reason:s.note||T('جرد فعلي','Physical count')};
     db.adjustments.push(rec);
