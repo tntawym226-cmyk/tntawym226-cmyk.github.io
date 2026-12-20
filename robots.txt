@@ -1,5 +1,21 @@
+# The ERP app itself is a client-side shell: its data lives in the visitor's
+# browser, so a crawler that fetches /tantawe-erp/ reads an empty page and has
+# nothing to index. The static guide under /tantawe-erp/guide/ is the readable
+# copy of the same program and is meant to be fetched, so it is allowed while
+# the rest of /tantawe-erp/ stays out of search. Longest match wins, so the
+# guide rule beats the directory rule.
 User-agent: *
-Allow: /
+Allow: /tantawe-erp/guide
 Disallow: /tantawe-erp/
+Disallow: /pos/
+Allow: /
+
+# Google-Extended is the signal a Gemini / Vertex fetcher checks. Disallowing
+# the whole site here made the guide come back as
+# URL_FETCH_STATUS_GOOGLE_EXTENDED_OPT_OUT, so the guide is allowed for it and
+# everything else stays out.
+User-agent: Google-Extended
+Allow: /tantawe-erp/guide
+Disallow: /
 
 Sitemap: https://tantawe.pages.dev/sitemap.xml
