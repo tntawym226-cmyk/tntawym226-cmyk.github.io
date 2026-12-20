@@ -1343,7 +1343,10 @@ function boot(){
        /* one screen only: if the landing is showing, the auth screen stays hidden
           (it used to be left visible and empty, so a click looked like it did nothing) */
        /* جلسة محلية شغالة = مفيش شاشة دخول، حتى لو مفيش جلسة سحابية */
-       showAuth=!showOb&&!db.session&&AUTH.view!='newpass'&&(((cloudReady()&&!sessGet())&&!localOK)||AUTH.open);
+       /* AUTH.open معناه المستخدم داس «تسجيل الدخول» بنفسه — لازم الشاشة تفتح
+          حتى لو فيه جلسة محلية شغالة. قبل كده الزرار ده كان بيتبلع: الجلسة
+          المحلية كانت بتمنع شاشة الدخول، فالضغطة ماتعملش أي حاجة. */
+       showAuth=!showOb&&AUTH.view!='newpass'&&(((cloudReady()&&!sessGet())&&!localOK&&!db.session)||AUTH.open);
  let needAuth=showAuth;
  if(!showOb&&!db.session&&deviceHasAccount)needAuth=true;
  AUTH.needsSignIn=!db.session&&deviceHasAccount;
