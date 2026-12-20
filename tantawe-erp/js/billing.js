@@ -45,7 +45,7 @@ const BILL={
     if(!s||!s.access_token){SUB.loaded=true;SUB.data=null;return null}
     if(SUB.loaded&&!force)return SUB.data;
     try{SUB.data=await rpc('my_subscription',{},s.access_token);SUB.err=''}
-    catch(e){SUB.err=String(e&&e.message||e)}
+    catch(e){SUB.err=errHuman(e,T('مش قادر أقرا حالة الاشتراك دلوقتي.','Could not read the subscription state right now.'))}
     SUB.loaded=true;
     try{if(typeof BILL.banner==='function')BILL.banner()}catch(e){}
     return SUB.data;
@@ -249,7 +249,7 @@ const BILL={
       await this.loadPayments();
     }catch(e){
       PAY.busy=false;
-      PAY.err=String(e&&e.message||e);
+      PAY.err=errHuman(e,T('مش قادر أرفع الإثبات دلوقتي — جرّب تاني.','Could not upload the proof right now - try again.'));
     }
     this.refreshCard();
   },
@@ -322,7 +322,7 @@ async function billSave(){
         p_plan:patch.plan,p_pay_url:patch.payUrl,p_note:patch.note},s.access_token);
       await BILL.loadSub(true);
     }catch(e){
-      if(typeof toast==='function')toast(T('اتحفظ على الجهاز، والسيرفر رفض: ','Saved on this device; the server refused: ')+String(e&&e.message||e),'err');
+      if(typeof toast==='function')toast(errHuman(e,T('اتحفظ على الجهاز، ومش قادر أحفظ على السيرفر دلوقتي — جرّب تاني.','Saved on this device; could not save to the server right now - try again.')),'err');
     }
   }
   if(typeof log==='function')log('تحديث إعداد الاشتراك');

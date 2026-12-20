@@ -738,7 +738,7 @@ function channelOpeningSave(name){
     audit('create','channels',name,[{k:'opening',from:'',to:String(amt)}]);
     save();closeModal();render();
     toast(T('اترحّل الرصيد الافتتاحي ','Opening balance posted ')+money2(amt),'ok');
-  }catch(e){toast(String(e&&e.message||e),'bad')}
+  }catch(e){toast(errHuman(e),'bad')}
 }
 /* حركة حساب في الدفاتر: عدد السطور والمبلغ الصافي — بيُستخدم قبل أي حذف
    لسجل اسمه مستخدم كحساب، عشان الحذف مايشيلش حساب من التقارير وقيوده تفضل

@@ -934,7 +934,7 @@ function settleDoc(side,r){
           save(); render();
           toast(T('اتسجل السند ','Voucher recorded ')+(row.id||'')+' — '+money2(extra)+T(' دفعة مقدمة',' as an advance'),'ok');
         }
-      }catch(e){ toast(String(e&&e.message||e),'bad') }
+      }catch(e){ toast(errHuman(e),'bad') }
     });
     return false;
   }
@@ -2294,7 +2294,7 @@ function cfAdminView(B){
       cfAdd({coll:cur,label:nm,type:$('#cf_type').value,options:$('#cf_opts').value,showInForm:$('#cf_form').checked,showInList:$('#cf_list').checked});
       log('إضافة حقل مخصص في '+((ents.find(x=>x.coll==cur)||{}).label||cur)+': '+nm);
       render();
-    }catch(err){alert(err.message)}
+    }catch(err){alert(errHuman(err))}
   };
 }
 function cfRename(coll,id){const f=cfReg().find(x=>x.coll==coll&&x.id==id);if(!f)return;const v=prompt('اسم الحقل الجديد:',f.label);if(v&&v.trim()&&v.trim()!=f.label){f.label=v.trim();save();log('تعديل اسم حقل مخصص إلى '+f.label);render()}}
@@ -2703,7 +2703,7 @@ function aiUndo(){
     try{localStorage.removeItem(AI_UNDO_STORE)}catch(e){}
     aiSay('↩️ رجعت الحالة قبل: '+esc(u.label),'ok');
     aiChatPush('model','↩️ تراجع عن: '+u.label);
-  }catch(e){aiSay('تعذر التراجع: '+esc(e.message||e),'err')}
+  }catch(e){aiSay(errHuman(e,T('تعذر التراجع — جرّب تاني','Could not undo - try again')),'err')}
 }
 /* ---------- المحادثة المحفوظة ---------- */
 function aiChatPush(role,text){
@@ -2734,7 +2734,7 @@ function aiPropose(title,note,changes,apply){
 }
 function aiApply(id){
   const p=AI.props[id];if(!p){aiSay('انتهت صلاحية هذا المقترح.','err');return}
-  try{aiMutate(p.title,p.apply)}catch(e){aiSay('تعذر التنفيذ: '+esc(e.message||e),'err');return}
+  try{aiMutate(p.title,p.apply)}catch(e){aiSay(errHuman(e,T('تعذر التنفيذ — جرّب تاني','Could not run it - try again')),'err');return}
   delete AI.props[id];
   const el=document.getElementById('prop_'+id);
   if(el){el.className='ai-msg ok';el.innerHTML='✅ تم التنفيذ: '+esc(p.title)+'<div class="ai-lim">'+new Date().toLocaleString('ar-EG')+' — مسجّل في سجل التغييرات</div><div class="ai-actions"><button class="ai-btn" onclick="aiUndo()">↩️ تراجع</button></div>'}
@@ -2765,7 +2765,7 @@ function aiRunDiag(quiet){
 function aiAct(i,j){
   const d=AI.diag&&AI.diag[i];if(!d)return;
   const a=(d.acts||[])[j];if(!a)return;
-  try{a.f()}catch(e){aiSay('تعذر: '+esc(e.message||e),'err')}
+  try{a.f()}catch(e){aiSay(errHuman(e),'err')}
 }
 /* ---------- الشرائح السريعة ---------- */
 const AI_CHIPS=[
@@ -2779,7 +2779,7 @@ const AI_CHIPS=[
  {t:'⚙️ الإعدادات',f:()=>aiSettings()}
 ];
 function aiChipsRender(){$('#aiChips').innerHTML=AI_CHIPS.map((c,i)=>'<button class="ai-chip" onclick="aiChip('+i+')">'+c.t+'</button>').join('')}
-function aiChip(i){try{AI_CHIPS[i].f()}catch(e){aiSay('تعذر: '+esc(e.message||e),'err')}}
+function aiChip(i){try{AI_CHIPS[i].f()}catch(e){aiSay(errHuman(e),'err')}}
 function aiChipLow(){
   const lim=i=>(+i.min||+S().lowStock||0),low=db.items.filter(i=>(+i.qty||0)<=lim(i));
   if(!low.length){aiSay('✅ كل الأصناف فوق حد الطلب.','ok');return}
@@ -2833,7 +2833,7 @@ function aiFieldSave(){
     aiLogAdd('حقل مخصص','إضافة حقل "'+f.label+'" في '+(E?E.label:ent),'النوع: '+f.type);
     aiSay('✅ تمت إضافة الحقل <b>'+esc(f.label)+'</b> في شاشة <b>'+esc(E?E.label:ent)+'</b> وظهر فوراً في النموذج والجدول.','ok');
     render();
-  }catch(e){aiSay('تعذر: '+esc(e.message||e),'err')}
+  }catch(e){aiSay(errHuman(e),'err')}
 }
 /* ---------- الإعدادات ---------- */
 function aiSettings(){
@@ -3054,7 +3054,7 @@ INVITES.accept=async function(id){
     try{if(typeof BILL!=='undefined')BILL.loadSub(true)}catch(e){}
   }catch(e){
     this.busy=false;
-    if(typeof toast==='function')toast(String(e&&e.message||e),'bad');
+    if(typeof toast==='function')toast(errHuman(e),'bad');
   }
 };
 
@@ -3430,7 +3430,7 @@ async function ownerRefresh(){
       const rows=await sbFetch('/rest/v1/clients?select=id,name,slug,status,invite_code,created_at,workspaces(updated_at)&order=created_at.desc',{token:s.access_token});
       OWN.list=rows||[];
     }
-  }catch(e){OWN.err=e.message}
+  }catch(e){OWN.err=errHuman(e,T('مش قادر أقرا بيانات الحساب دلوقتي.','Could not read the account data right now.'))}
   ownerTab();
 }
 function ownerTab(){
@@ -3481,13 +3481,13 @@ async function cNew(){
       body:{owner_id:s.user.id,name,slug,invite_code:code}});
     OWN.msg='اتعمل العميل: '+name;OWN.err='';
     await ownerRefresh();clientsView(document.querySelector('#body'));
-  }catch(e){err(/duplicate|unique/i.test(e.message)?'اللينك مستخدم قبل كده — جرّب لينك تاني':'تعذر الإنشاء: '+e.message)}
+  }catch(e){err(/duplicate|unique/i.test(e.message)?'اللينك مستخدم قبل كده — جرّب لينك تاني':errHuman(e,T('تعذر الإنشاء — جرّب تاني','Could not create - try again')))}
 }
 async function cStatus(id,status){
   const s=await accEnsure();if(!s)return;
   try{await sbFetch('/rest/v1/clients?id=eq.'+encodeURIComponent(id),{method:'PATCH',token:s.access_token,prefer:'return=minimal',body:{status}});
     OWN.msg=status=='active'?'اللينك اتفعّل':'اللينك اتوقف';OWN.err='';await ownerRefresh();clientsView(document.querySelector('#body'))}
-  catch(e){OWN.err='تعذر التغيير: '+e.message;clientsView(document.querySelector('#body'))}
+  catch(e){OWN.err=errHuman(e,T('تعذر التغيير — جرّب تاني','Could not change it - try again'));clientsView(document.querySelector('#body'))}
 }
 async function cOpen(id){
   const s=await accEnsure();if(!s)return;
@@ -3506,14 +3506,14 @@ async function cOpen(id){
     OWN.before=JSON.stringify(db);OWN.err='';OWN.msg='';
     document.body.classList.add('support');supportBar();
     go('sys','clients');
-  }catch(e){err('تعذر فتح بيانات العميل: '+e.message)}
+  }catch(e){err(errHuman(e,T('تعذر فتح بيانات العميل — جرّب تاني','Could not open the client data - try again')))}
 }
 async function claimInvite(){
   const code=((document.querySelector('#au_code')||{}).value||'').trim().toUpperCase();
   if(!code){AUTH.err='اكتب كود الدعوة';authRender();return}
   const s=await accEnsure();if(!s){AUTH.err='سجّل الدخول الأول وبعدها اكتب الكود';authRender();return}
   try{const r=await rpc('claim_client',{code},s.access_token);OWN.my=r||null;AUTH.err='';AUTH.msg='تم ربط حسابك بـ '+((r&&r.name)||'الشركة')+' ✅';AUTH.view='signin';AUTH.open=false;await accAfterSignIn(false);boot()}
-  catch(e){AUTH.err=/not found/i.test(e.message)?'الكود مش صحيح — اتأكد منه وجرب تاني':'تعذر الربط: '+e.message;authRender()}
+  catch(e){AUTH.err=/not found/i.test(e.message)?'الكود مش صحيح — اتأكد منه وجرب تاني':errHuman(e,T('تعذر الربط — جرّب تاني','Could not link - try again'));authRender()}
 }
 async function obClaim(){
   const code=((document.querySelector('#ob_code')||{}).value||'').trim().toUpperCase();
@@ -3521,7 +3521,7 @@ async function obClaim(){
   if(!s){OB.msg='سجّل الدخول الأول عشان نربط حسابك بالشركة.';obRender();return}
   if(!code){OB.msg='اكتب الكود اللي وصلك من الشركة.';obRender();return}
   try{const r=await rpc('claim_client',{code},s.access_token);OWN.my=r;OB.msg='تم ربط حسابك بـ '+((r&&r.name)||'الشركة')+' ✅';obRender()}
-  catch(e){OB.msg=/not found/i.test(e.message)?'الكود مش صح — اتأكد منه وجرب تاني.':'تعذر الربط: '+e.message;obRender()}
+  catch(e){OB.msg=/not found/i.test(e.message)?'الكود مش صح — اتأكد منه وجرب تاني.':errHuman(e,T('تعذر الربط — جرّب تاني','Could not link - try again'));obRender()}
 }
 async function accEnsure(){
   const s=sessGet();if(!s)return null;
@@ -3681,7 +3681,7 @@ async function cloudBackupNow(){
     const ok=await cloudPush();
     toast(ok?T('اترفعت نسخة على حسابك','A copy was uploaded to your account'):T('مقدرتش أرفع النسخة','Upload failed'),ok?'ok':'bad');
     if(ok&&typeof render==='function')render();
-  }catch(e){toast(T('تعذر الرفع: ','Upload failed: ')+e.message,'bad')}
+  }catch(e){toast(errHuman(e,T('تعذر الرفع — جرّب تاني','Upload failed - try again')),'bad')}
 }
 async function cloudRestoreNow(){
   try{
@@ -3702,7 +3702,7 @@ async function cloudRestoreNow(){
         try{ if(pc&&pc.kept&&typeof periodCarryNote==='function')setTimeout(()=>periodCarryNote(pc),700) }catch(e){}
         toast(T('رجعت النسخة السحابية','Restored from the cloud'),'ok');
       },T('استعادة','Restore'),'danger');
-  }catch(e){toast(T('تعذر الاستعادة: ','Restore failed: ')+e.message,'bad')}
+  }catch(e){toast(errHuman(e,T('تعذر الاستعادة — جرّب تاني','Restore failed - try again')),'bad')}
 }
 /* المستأجر بتاع الحساب: بنجيبه مرة واحدة من السيرفر (ensure_my_tenant) وبنبعته
    مع كل رفع. الاعتماد على التريجر وحده كان بيخلي أي حساب من غير عضوية يفشل بـ42501. */
@@ -4035,7 +4035,7 @@ async function authNewPass(){
   const s=sessGet();
   if(!s||!s.access_token){AUTH.err='لينك الاستعادة انتهت صلاحيته — اطلب لينك جديد.';authRender();return}
   try{await accSetPassword(s.access_token,p);db.session='admin';AUTH.open=false;save();alert('تم تعيين كلمة المرور ✅');boot()}
-  catch(err){AUTH.err='تعذر الحفظ: '+err.message;authRender()}
+  catch(err){AUTH.err=errHuman(err,T('تعذر الحفظ — جرّب تاني','Could not save - try again'));authRender()}
 }
 function accHashCheck(){
   const h=String(location.hash||'');

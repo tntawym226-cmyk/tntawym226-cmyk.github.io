@@ -429,7 +429,7 @@ function ycDraftOpen(id){ try{closeModal()}catch(e){} docOpen(id) }
 /* التأكيد من جوّه المودال: لو المستند اترفض (سطر فاضي/مخزون) الرسالة بتظهر،
    وبنعرض القايمة تاني — مش بنقفل المودال ونسيب المستخدم يدوّر */
 function ycDraftPost(id){
-  try{ confirmDoc(id) }catch(e){ toast(String((e&&e.message)||e),'bad') }
+  try{ confirmDoc(id) }catch(e){ toast(errHuman(e),'bad') }
   const d=(db.docs||[]).find(x=>x.id===id);
   /* المستند اللي محتاج اعتماد بيتحول لقايمة الاعتمادات — الرسالة طلعت خلاص،
      فبنقفل المودال بدل ما نعيد نفس القايمة اللي فيها المستند لسه */

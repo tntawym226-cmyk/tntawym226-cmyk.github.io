@@ -108,7 +108,7 @@ function exportSheet(filename,cols,rows){
     setTimeout(()=>URL.revokeObjectURL(a.href),4000);
     toast(T('تم تنزيل ملف Excel','Excel file downloaded'),'ok');
   }catch(e){
-    toast(T('تعذر إنشاء الملف: ','Could not build the file: ')+e.message,'bad');
+    toast(errHuman(e,T('تعذر إنشاء الملف — جرّب تاني','Could not build the file - try again')),'bad');
   }
 }
 

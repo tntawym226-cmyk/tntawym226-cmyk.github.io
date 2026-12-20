@@ -173,6 +173,31 @@ function modalErr(msg){
     return true;
   }catch(e){return false}
 }
+/* ================= رسائل الخطأ =================
+   العميل ميشوفش كود ولا اسم خطأ إنجليزي. الكود الأصلي بيتسجل في سجل
+   العمليات (log) للمطور، واللي بيظهر على الشاشة جملة عربية مفهومة.
+   كل مكان بيعرض خطأ من السيرفر لازم يعدّي من هنا. */
+const ERR_TXT=[
+  [/not_owner/i,'السيرفر بيقبل الحفظ من صاحب النظام بس — التعديل اتحفظ على الجهاز ده.'],
+  [/invalid login credentials|invalid_grant|invalid_credentials|invalid password/i,'البريد أو كلمة السر مش صح.'],
+  [/email not confirmed/i,'لازم تأكد الإيميل الأول من الرسالة اللي وصلتك.'],
+  [/already registered|already exists|user_already_exists|duplicate key|duplicate/i,'البيانات دي متسجلة قبل كده.'],
+  [/password should be at least|weak.?password/i,'كلمة السر قصيرة — خليها 8 حروف على الأقل.'],
+  [/jwt expired|invalid jwt|token has expired|refresh.?token/i,'الجلسة خلصت — ادخل تاني.'],
+  [/row-level security|permission denied|42501|unauthorized|not authorized|forbidden/i,'مالكش صلاحية للحركة دي.'],
+  [/does not exist|pgrst\d+|schema cache/i,'الخدمة دي لسه مش متظبطة على السيرفر — كلّم صاحب النظام.'],
+  [/failed to fetch|networkerror|network error|load failed|timeout|timed out/i,'مش قادر أوصل للسيرفر — اتأكد من الاتصال وجرّب تاني.'],
+  [/too many requests|rate limit/i,'محاولات كتير في وقت قصير — استنى شوية وجرّب تاني.']
+];
+function errHuman(e,fallback){
+  const raw=String((e&&(e.message||e.error_description||e.code))||e||'').trim();
+  try{ if(typeof log==='function'&&raw)log('خطأ: '+raw) }catch(_){}
+  if(!raw)return fallback||T('حصل خطأ — جرّب تاني','Something went wrong - try again');
+  for(let i=0;i<ERR_TXT.length;i++){ if(ERR_TXT[i][0].test(raw))return ERR_TXT[i][1] }
+  /* رسالة عربية من عندنا بتعدي زي ما هي */
+  if(/[\u0600-\u06FF]/.test(raw))return raw;
+  return fallback||T('حصل خطأ — جرّب تاني','Something went wrong - try again');
+}
 function toast(msg,type,action){
   try{ if(/^(bad|warn)$/.test(String(type||'')))modalErr(msg) }catch(e){}
   /* مفيش رسالة نجاح بعد حفظ اترفض: الرفض نفسه بيقول للمستخدم إيه اللي حصل،

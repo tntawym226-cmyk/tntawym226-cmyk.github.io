@@ -55,6 +55,12 @@
   try{boot()}catch(e){
     console.error(e);
     var m=document.getElementById('main');
-    if(m)m.innerHTML='<div class="card"><h3>خطأ في التشغيل</h3><pre style="direction:ltr;text-align:left;white-space:pre-wrap">'+String(e&&e.stack||e)+'</pre></div>';
+    /* العميل بيشوف جملة مفهومة وزرار تحديث. التفاصيل التقنية مطويّة تحتها
+       لحد ما صاحب النظام يطلبها، مش أول حاجة على الشاشة. */
+    if(m)m.innerHTML='<div class="card"><h3>البرنامج مش قادر يفتح</h3>'
+      +'<div style="line-height:1.9">الصفحة وقفت عند التشغيل. حدّث الصفحة (Ctrl+F5) — لو رجعت تاني، ابعت الرسالة دي لصاحب النظام.</div>'
+      +'<div style="margin-top:10px"><button class="btn sec" type="button" onclick="location.reload()">حدّث الصفحة</button></div>'
+      +'<details style="margin-top:10px"><summary style="cursor:pointer;opacity:.7;font-size:12px">تفاصيل تقنية</summary>'
+      +'<pre style="direction:ltr;text-align:left;white-space:pre-wrap;font-size:11px;opacity:.8">'+String(e&&e.stack||e)+'</pre></details></div>';
   }
 })();
