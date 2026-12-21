@@ -3587,7 +3587,13 @@ async function ownerRefresh(){
   const s=await accEnsure();if(!s||!s.user){OWN.isOwner=false;OWN.list=null;return}
   try{
     OWN.my=await rpc('my_client',{},s.access_token).catch(()=>null);
-    const am=await rpc('am_owner',{},s.access_token).catch(()=>false);
+    /* صاحب النظام بيتقرا من is_owner() — نفس الدالة اللي ٢١ سياسة في القاعدة
+       بتستخدمها، وبتقرا platform_owners. am_owner() بيسأل جدول public.owners
+       بالإيميل، والجدول ده كان فاضي، فلوحة العملاء كانت بتختفي عن صاحب النظام
+       الحقيقي وهو موجود. لو is_owner مش متثبتة على قاعدة أقدم بنرجع لـ am_owner. */
+    let am=false;
+    try{ am=await rpc('is_owner',{},s.access_token) }
+    catch(e){ am=await rpc('am_owner',{},s.access_token).catch(()=>false) }
     OWN.isOwner=!!am;
     if(OWN.isOwner){
       const rows=await sbFetch('/rest/v1/clients?select=id,name,slug,status,invite_code,created_at,workspaces(updated_at)&order=created_at.desc',{token:s.access_token});
