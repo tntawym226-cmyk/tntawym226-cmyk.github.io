@@ -204,6 +204,10 @@ function toast(msg,type,action){
      ورسالة «اتحفظ» بعدها بتكذّب عليه. كل رسائل النجاح في البرنامج بتعدي من
      هنا، فالقاعدة واحدة — مش إصلاح لكل زرار لوحده. */
   try{ const w=window.__write; if(String(type||'')==='ok'&&w&&w.ok===false)return }catch(e){}
+  /* الديمو مايحفظش (save بيرجع من غير كتابة)، فرسالة «تمت الإضافة» لوحدها
+     كذبة: المستخدم بيعمل شغل ويرجع بعد إعادة التحميل ما يلاقيهوش. كل رسائل
+     النجاح بتعدي من هنا، فالتنبيه واحد لكل الشاشات. */
+  try{ if(typeof DEMO!=='undefined'&&DEMO&&String(type||'')==='ok'&&!/ديمو|demo/i.test(String(msg)))msg=msg+T(' — ديمو، التغيير مش محفوظ',' — demo, not saved') }catch(e){}
   const host=$1('#toasts'); if(!host)return;
   // the same message twice is one message: bump a counter instead of stacking
   /* نفس الرسالة بزرار: واحدة بس (الأحدث) — التكرار مايزحمش الشاشة */

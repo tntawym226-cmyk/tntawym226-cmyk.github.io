@@ -537,13 +537,59 @@ function dirBalance(kind,name){
   }
   return 0;
 }
+function dirContacts(){ if(!Array.isArray(db.contacts))db.contacts=[]; return db.contacts }
 function dirRows(){
   const out=[];
+  /* جهات الاتصال اللي مش عميل ولا مورد ولا موظف: تليفونات بتتعامل معاها
+     (سمكري، كهربائي، مالك العقار…) كان مفيش مكان تضيفها فيه أصلاً، والدليل
+     كان بيوري اللي جاي من الشاشات التانية بس. */
+  dirContacts().forEach(k=>out.push({kind:'contact',id:k.id,label:T('جهة اتصال','Contact'),name:k.name,phone:k.phone,email:k.email,note:k.note||'',bal:0}));
   (db.customers||[]).forEach(c=>out.push({kind:'customer',label:T('عميل','Customer'),name:c.name,phone:c.phone,email:c.email,note:c.rep||'',bal:dirBalance('customer',c.name)}));
   (db.vendors||[]).forEach(v=>out.push({kind:'vendor',label:T('مورد','Vendor'),name:v.name,phone:v.phone,email:v.email,note:v.terms||'',bal:dirBalance('vendor',v.name)}));
   (db.employees||[]).forEach(e=>out.push({kind:'employee',label:T('موظف','Employee'),name:e.name,phone:e.phone,email:e.email||'',note:e.job||'',bal:0}));
   (db.reps||[]).forEach(r=>out.push({kind:'rep',label:T('مندوب','Salesperson'),name:r.name,phone:r.phone,email:'',note:(r.comm||0)+'%',bal:0}));
   return out;
+}
+function dirContactForm(id){
+  if(typeof guardWrite==='function'&&!guardWrite(id?'edit':'create'))return;
+  const k=id?dirContacts().find(x=>x.id===id):null;
+  const v=f=>(k?esc2(k[f]==null?'':k[f]):'');
+  const body=`
+  <div class="form-grid">
+    <div class="field"><label>${T('الاسم','Name')} <span class="req">*</span></label><input id="dc_name" class="inp" value="${v('name')}"></div>
+    <div class="field"><label>${T('الهاتف','Phone')}</label><input id="dc_phone" class="inp" value="${v('phone')}" inputmode="tel"></div>
+    <div class="field"><label>${T('البريد','Email')}</label><input id="dc_email" class="inp" value="${v('email')}" inputmode="email"></div>
+    <div class="field"><label>${T('ملاحظات','Notes')}</label><input id="dc_note" class="inp" value="${v('note')}" placeholder="${T('بتتعامل معاه في إيه؟','What do you deal with them for?')}"></div>
+  </div>`;
+  openModal(body,{title:(id?T('تعديل جهة اتصال','Edit contact'):T('جهة اتصال جديدة','New contact')),width:560,
+    footer:`<button class="btn sec" onclick="closeModal()">${T('إلغاء','Cancel')}</button>
+      <button class="btn" onclick="dirContactSave('${id||''}')">${icon('check')} ${T('حفظ','Save')}</button>`});
+}
+function dirContactSave(id){
+  const g=f=>{const e=$1('#dc_'+f);return e?(e.value||'').trim():''};
+  const name=g('name');
+  if(!name){toast(T('الاسم مطلوب','Name is required'),'bad');return}
+  const patch={name,phone:g('phone'),email:g('email'),note:g('note')};
+  const list=dirContacts();
+  if(id){ const k=list.find(x=>x.id===id); if(k)Object.assign(k,patch); }
+  else{
+    let n=1; list.forEach(x=>{const m=String(x.id||'').match(/^CT-(\d+)$/); if(m)n=Math.max(n,+m[1]+1)});
+    list.push(Object.assign({id:'CT-'+n,createdAt:new Date().toISOString()},patch));
+  }
+  log((id?'تعديل جهة اتصال ':'إضافة جهة اتصال ')+name);
+  const ok=save();
+  if(ok===false)return;                    /* الرفض بيقول سببه، والشاشة تفضل زي ما هي */
+  closeModal();render();
+  toast(id?T('تم التحديث','Updated'):T('تمت الإضافة','Added'),'ok');
+}
+function dirContactDelete(id){
+  if(typeof guardWrite==='function'&&!guardWrite('delete'))return;
+  const k=dirContacts().find(x=>x.id===id); if(!k)return;
+  confirmDialog(T('حذف جهة اتصال','Delete contact'),`${T('حذف','Delete')} <b>${esc2(k.name)}</b>؟`,()=>{
+    db.contacts=dirContacts().filter(x=>x.id!==id);
+    if(save()===false)return;
+    render();toast(T('تم الحذف','Deleted'),'ok');
+  },T('حذف','Delete'),'danger');
 }
 function contactsView(B){
   const all=dirRows();
@@ -557,6 +603,7 @@ function contactsView(B){
     <h1><span class="em">${icon('users')}</span> ${T('دليل جهات الاتصال','Contacts')}</h1>
     <p>${T('كل من تتعامل معه في مكان واحد: العملاء، الموردون، الموظفون والمندوبون، ورصيد كل واحد.','Everyone you deal with in one book: customers, vendors, employees and salespeople, with each balance.')}</p>
   </div><div class="ph-a">
+    <button class="btn" onclick="dirContactForm()">${icon('plus')} ${T('جهة اتصال','Contact')}</button>
     <button class="btn sec" onclick="go('sales','cu')">${T('العملاء','Customers')}</button>
     <button class="btn sec" onclick="go('pur','vn')">${T('الموردون','Vendors')}</button>
   </div></div>
@@ -576,6 +623,7 @@ function contactsView(B){
           <option value="vendor" ${DIR.type==='vendor'?'selected':''}>${T('موردون','Vendors')}</option>
           <option value="employee" ${DIR.type==='employee'?'selected':''}>${T('موظفون','Employees')}</option>
           <option value="rep" ${DIR.type==='rep'?'selected':''}>${T('مندوبون','Salespeople')}</option>
+          <option value="contact" ${DIR.type==='contact'?'selected':''}>${T('جهات اتصال','Contacts')}</option>
         </select></div>
     </div>
     <div class="tw"><table class="tbl"><thead><tr><th>${T('الاسم','Name')}</th><th>${T('النوع','Type')}</th><th>${T('الهاتف','Phone')}</th>
@@ -587,7 +635,10 @@ function contactsView(B){
         <td dir="ltr" style="text-align:start">${esc2(x.email||'—')}</td>
         <td style="color:var(--muted)">${esc2(x.note||'')}</td>
         <td class="num ${x.bal>0?'pos':x.bal<0?'neg':''}" style="text-align:end">${x.bal?money2(Math.abs(x.bal)):'—'}</td>
-        <td class="act"><button title="${T('تفاصيل','Details')}" onclick="go('${x.kind==='vendor'?'pur':x.kind==='employee'?'hr':'sales'}','${x.kind==='vendor'?'vn':x.kind==='employee'?'em':x.kind==='rep'?'rp':'cu'}')">${icon('arrow')}</button></td>
+        <td class="act">${x.kind==='contact'
+          ?`<button title="${T('تعديل','Edit')}" onclick="dirContactForm('${esc2(x.id)}')">${icon('edit')}</button>
+            <button title="${T('حذف','Delete')}" onclick="dirContactDelete('${esc2(x.id)}')">${icon('trash')}</button>`
+          :`<button title="${T('تفاصيل','Details')}" onclick="go('${x.kind==='vendor'?'pur':x.kind==='employee'?'hr':'sales'}','${x.kind==='vendor'?'vn':x.kind==='employee'?'em':x.kind==='rep'?'rp':'cu'}')">${icon('arrow')}</button>`}</td>
       </tr>`).join('')||`<tr><td colspan="7" class="empty">${T('لا نتائج','Nothing found')}</td></tr>`}</tbody></table></div>
   </div>`;
 }
