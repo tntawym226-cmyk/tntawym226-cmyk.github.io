@@ -3782,7 +3782,12 @@ function cloudStateText(){
 async function cloudBackupNow(){
   try{
     if(typeof cloudReady!=='function'||!cloudReady()||!sessGet()){toast(T('سجّل دخول الأول عشان ترفع نسخة على حسابك','Sign in first to upload a backup to your account'),'warn');return}
-    const ok=await cloudPush();
+    let ok=false;
+    try{ ok=await cloudPush(); }
+    catch(e){
+      if(String(e&&e.message)=='conflict'){cloudConflictAsk();return}
+      throw e;
+    }
     toast(ok?T('اترفعت نسخة على حسابك','A copy was uploaded to your account'):T('مقدرتش أرفع النسخة','Upload failed'),ok?'ok':'bad');
     if(ok&&typeof render==='function')render();
   }catch(e){toast(errHuman(e,T('تعذر الرفع — جرّب تاني','Upload failed - try again')),'bad')}
@@ -3801,6 +3806,12 @@ async function cloudRestoreNow(){
         db={...base,...row.data,settings:{...base.settings,...(row.data.settings||{})}};
         db.schema=Math.max(+db.schema||0,3);
         let pc=null; try{ if(typeof periodCarryOver==='function')pc=periodCarryOver(prev) }catch(e){}
+        /* النسخة اللي لسه اتسحبت هي المرجع الجديد: من غير السطر ده أول حفظ
+           بعد الاستعادة كان بيتبعت بالرقم القديم فيتعارض مع نفسه ويفتح
+           نافذة تعارض على شغل المستخدم اللي لسه استعاده */
+        if(!db.license)db.license={};
+        db.license.rev=row.updated_at||'';
+        db.license.syncAt=new Date(row.updated_at||Date.now()).getTime();
         db.__bookReplace=true;
         save();boot(); try{ delete db.__bookReplace }catch(e){}
         try{ if(pc&&pc.kept&&typeof periodCarryNote==='function')setTimeout(()=>periodCarryNote(pc),700) }catch(e){}
@@ -3823,20 +3834,86 @@ async function myTenant(s){
   return null;
 }
 function forgetTenant(){TENANT_CACHE=null;TENANT_UID=''}
-async function cloudPush(){
+/* الرفع بقى «قارن واكتب»: بنبعت رقم النسخة اللي بدأنا منه (updated_at)، ولو
+   الصف اتحرك من ساعتها السيرفر بيرجع صفر صفوف — يعني جهاز تاني حفظ بعدنا.
+   ساعتها بنرفض الرفع ونقول للمستخدم بالعربي، بدل ما نكتب فوق شغله أو يكتب
+   فوق شغلنا من غير ما حد يعرف. نفس اللي وضع الدعم بيعمله، بس لكل جهاز. */
+async function cloudPush(opts){
   const s=await accEnsure();if(!s||!s.user)return false;
   if(OWN.support)return await pushSupport(s);
-  const body={user_id:s.user.id,data:db,updated_at:new Date().toISOString()};
-  const tid=await myTenant(s); if(tid)body.tenant_id=tid;
-  await sbFetch('/rest/v1/'+CLOUD.table+'?on_conflict=user_id',{method:'POST',token:s.access_token,prefer:'resolution=merge-duplicates,return=minimal',
-    body:body});
-  if(db.license){db.license.syncAt=Date.now();try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}}
+  const force=!!(opts&&opts.force);
+  const uid=s.user.id;
+  const tid=await myTenant(s);
+  const rev=(db.license&&db.license.rev)||'';
+  const stamp=new Date().toISOString();
+  const payload={data:db,updated_at:stamp};
+  if(tid)payload.tenant_id=tid;
+  const enc=encodeURIComponent;
+  let rows=null;
+  if(rev){
+    const q=force?('/rest/v1/'+CLOUD.table+'?user_id=eq.'+enc(uid))
+                 :('/rest/v1/'+CLOUD.table+'?user_id=eq.'+enc(uid)+'&updated_at=eq.'+enc(rev));
+    rows=await sbFetch(q,{method:'PATCH',token:s.access_token,prefer:'return=representation',body:payload});
+    if(!rows||!rows.length){
+      if(!force)throw new Error('conflict');
+      /* الصف نفسه اتمسح من جهاز تاني (حذف النسخة السحابية): الاختيار «اكتب
+         فوق» معناها نرجّعه، مش نقف على تعارض مفيش منه مخرج */
+      rows=await sbFetch('/rest/v1/'+CLOUD.table+'?on_conflict=user_id',{method:'POST',token:s.access_token,
+        prefer:'resolution=merge-duplicates,return=representation',body:Object.assign({user_id:uid},payload)});
+      if(!rows||!rows.length)throw new Error('conflict');
+    }
+  }else{
+    /* أول رفع من الجهاز ده: لو فيه صف فيه شغل بالفعل يبقى جهاز تاني سبقنا،
+       ومش من حقنا نكتب فوقه من غير ما نسأل */
+    const cur=await cloudPull().catch(()=>null);
+    const hasWork=!!(cur&&cur.data&&typeof dbHasData==='function'&&dbHasData(cur.data));
+    if(hasWork&&!force)throw new Error('conflict');
+    rows=await sbFetch('/rest/v1/'+CLOUD.table+'?on_conflict=user_id',{method:'POST',token:s.access_token,
+      prefer:'resolution=merge-duplicates,return=representation',body:Object.assign({user_id:uid},payload)});
+    if(!rows||!rows.length)throw new Error('conflict');
+  }
+  if(db.license){db.license.syncAt=Date.now();db.license.rev=rows[0].updated_at||stamp;try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}}
   return true;
+}
+/* ---------- تعارض المزامنة: قرار للمستخدم، مش رسالة عابرة ---------- */
+function cloudConflictPending(){const m=$1('#modal');return !!(m&&!m.classList.contains('hidden')&&m.getAttribute('data-cloud')==='conflict')}
+function cloudConflictAsk(){
+  if(cloudConflictPending())return;
+  const body=`<div style="font-size:13.2px;line-height:1.9;color:var(--ink-2)">
+    <b>${T('فيه نسخة أحدث من حسابك اتحفظت من جهاز تاني.','A newer copy of your account was saved from another device.')}</b>
+    <div style="margin-top:6px">${T('تعديلاتك على الجهاز ده لسه ماترفعتش، وعشان كده محتاج تختار واحدة:','Your changes on this device have not been uploaded, so you need to pick one:')}</div>
+    <div style="margin-top:8px"><b>1.</b> ${T('تاخد النسخة الأحدث من السحابة — تعديلاتك هنا هتتستبدل، وبنحفظ نسخة منها الأول وتلاقيها في شاشة النسخ الاحتياطي.','Take the newer cloud copy - your changes here are replaced, and a copy of them is saved first and appears on the backups screen.')}</div>
+    <div style="margin-top:6px"><b>2.</b> ${T('تخلي نسختك وتكتب فوق السحابة — شغل الجهاز التاني هو اللي هيتستبدل.','Keep your copy and overwrite the cloud - the other device work is what gets replaced.')}</div>
+  </div>`;
+  const m=openModal(body,{title:T('تعارض في المزامنة','Sync conflict'),width:600,
+    footer:`<button class="btn sec" onclick="cloudConflictKeepMine()">${T('خلي نسختي واكتب فوق','Keep mine and overwrite')}</button>
+            <button class="btn" onclick="cloudConflictTakeTheirs()">${T('خد النسخة الأحدث','Take the newer copy')}</button>`});
+  try{m.setAttribute('data-cloud','conflict')}catch(e){}
+  try{accPaint('error')}catch(e){}
+}
+function cloudConflictTakeTheirs(){
+  try{$1('#modal').classList.add('hidden')}catch(e){}
+  cloudRestoreNow();
+}
+async function cloudConflictKeepMine(){
+  try{$1('#modal').classList.add('hidden')}catch(e){}
+  try{
+    await cloudPush({force:true});
+    toast(T('اترفعت نسختك، وهي دلوقتي اللي على حسابك','Your copy was uploaded and is now the one on your account'),'ok');
+    if(typeof accPaint==='function')accPaint('synced');
+  }catch(e){
+    toast(errHuman(e,T('مقدرتش أرفع نسختك — جرّب تاني','Could not upload your copy - try again')),'bad');
+  }
 }
 function accAfterSave(){
   if(!cloudReady()||!sessGet())return;
   clearTimeout(accTimer);
-  accTimer=setTimeout(()=>{cloudPush().then(()=>accPaint('synced')).catch(e=>{accPaint('error');if(String(e&&e.message)=='conflict')supNote('البيانات اتغيرت من جهاز تاني — محدش اتحفظ. اعمل تحديث وكرر التعديل.')})},2500);
+  accTimer=setTimeout(()=>{cloudPush().then(()=>accPaint('synced')).catch(e=>{
+    accPaint('error');
+    /* التعارض مابيتحلش برسالة بتعدي: لازم يفضل على الشاشة لحد ما المستخدم
+       يختار، وإلا تعديلاته تفضل مرفوعة لأ ويقفل البرنامج وهو مش عارف */
+    if(String(e&&e.message)=='conflict')cloudConflictAsk();
+  })},2500);
 }
 /* الجلسة اللي بتتفتح بعد سحب دفتر السحابة: صاحب الدفتر بس هو اللي بيبقى مدير
    عام، ومستخدم بنفس الإيميل بيدخل باسمه، وأي حد تاني مفيش له جلسة.
@@ -3937,6 +4014,10 @@ async function accAfterSignIn(isNew){
       try{ db.session=sessionForPulledBook(keepSession) }catch(e){ db.session=null }
       db.schema=Math.max(+db.schema||0,+base.schema||0,3);
       if(!db.license)db.license={};db.license.syncAt=new Date(row.updated_at||Date.now()).getTime();
+      /* المرجع اللي الرفع بيعتمد عليه: رقم النسخة اللي السيرفر كان عليها لما
+         سحبنا. من غيره كل رفع كان بيكتب فوق أي حاجة من غير ما يعرف إن في
+         جهاز تاني عدّل — وده اللي كان بيضيع شغل اليوم كله في صمت */
+      db.license.rev=row.updated_at||'';
       /* الدفتر اللي لسه اتسجل: السحابة بترجّع صف فاضي فبيستبدل الدفتر المحلي
          ويمسح الجلسة — فالعميل بيسجّل ومابيدخلش. بعد السحب بنثبّت صاحب
          الدفتر الجديد والجلسة، وإلا «ادخل النظام» بيفضل على «بنجهّز نظامك…». */
@@ -3968,7 +4049,7 @@ async function cloudSyncOnBoot(){
     const pulled={...base,...row.data,settings:{...base.settings,...(row.data.settings||{})}};
     db={...pulled,session:keepSession||((pulled.users||[]).find(x=>x&&x.owner===true)||{}).username||''};
     db.schema=Math.max(+db.schema||0,+base.schema||0,3);
-    if(!db.license)db.license={};db.license.syncAt=remote;
+    if(!db.license)db.license={};db.license.syncAt=remote;db.license.rev=row.updated_at||'';
     db.__bookReplace=true;
     try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}
     try{ delete db.__bookReplace }catch(e){}
