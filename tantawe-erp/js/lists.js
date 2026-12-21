@@ -899,6 +899,32 @@ function deleteBlocked(tb,rec){
       footer:`<button class="btn sec" onclick="closeModal()">${T('رجوع','Back')}</button>`});
     return true;
   }
+  /* المخزن والفرع: مسحهم بيسيب حركة مخزون أو مستند أو موظف بيشاور على اسم
+     مش موجود. القاعدة واحدة: صاحب السجل يمشي، واللي بيملكه يمشي معاه أو
+     يتأرشف — ومش بنسمح بمستند بيشاور على مخزن مش موجود. */
+  if((tb.coll==='warehouses'||tb.coll==='branches')&&rec&&rec.name){
+    const nm=String(rec.name);
+    let used=0;
+    if(tb.coll==='warehouses'){
+      used+=(db.invMoves||[]).filter(m=>String(m.wh||'')===nm).length;
+      used+=(db.docs||[]).filter(d=>String(d.warehouse||d.wh||'')===nm).length;
+      used+=(db.items||[]).filter(i=>String(i.wh||'')===nm&&(Math.abs(+i.qty||0)>0.0001||(Array.isArray(i.whs)&&Object.keys(i.whs||{}).length))).length;
+    }else{
+      used+=(db.employees||[]).filter(e=>String(e.branch||'')===nm).length;
+      used+=(db.docs||[]).filter(d=>String(d.branch||'')===nm).length;
+      used+=(db.users||[]).filter(u=>String(u.branch||'')===nm).length;
+    }
+    if(used>0){
+      const what=tb.coll==='warehouses'?T('المخزن','The warehouse'):T('الفرع','The branch');
+      openModal(`<div style="font-size:13.2px;line-height:1.9;color:var(--ink-2)">
+        ${what} <b>${esc2(nm)}</b> ${T('مستخدم في','is used in')} <b>${used}</b> ${T('سجل','record(s)')}.<br>
+        ${T('لو اتحذف، الحركة والمستندات تفضل بتشاور على اسم مش موجود. اقفله بدل ما تحذفه.',
+            'Deleting it leaves movements and documents pointing at a name that no longer exists. Close it instead of deleting it.')}
+        </div>`,{title:T('مينفعش يتحذف','Cannot be deleted'),width:580,
+        footer:`<button class="btn sec" onclick="closeModal()">${T('رجوع','Back')}</button>`});
+      return true;
+    }
+  }
   /* مورد/عميل/مركز تكلفة اسمه مستخدم في مستند أو قيد: الحذف بيسيب مستندات
      وقيد يومية بيشاوروا على اسم مش موجود — نفس مشكلة الصفوف الشبح */
   if(tb.coll==='customers'||tb.coll==='vendors'||tb.coll==='costCenters'){
@@ -915,14 +941,17 @@ function deleteBlocked(tb,rec){
            فمسودة أو مستند من غير قيد لسه بيشاور على الاسم */
         [db.docs||[],db.vouchers||[],db.collections||[],db.payments||[],
          db.expVouchers||[],db.revVouchers||[],db.transfers||[],db.cheques||[]].forEach(arr=>arr.forEach(d=>{
-          if(!d||d.void||d.cancelled||d.status==='void'||d.status==='cancelled')return;
+          if(!d)return;
           if(String(d.cc||'')===nm)used++;
         }));
       }else{
         const KEYS=['party','partner','customer','vendor','supplier','name'];
         const lists=[db.docs||[],db.vouchers||[],db.transfers||[],db.cheques||[],db.advances||[],db.expenseClaims||[]];
+        /* المستند الملغي بيفضل بيحمل اسم الطرف وبيتعرض في السجل — فمسح الطرف
+           بيخلّي سطر في الدفتر بيشاور على اسم مش موجود. الملغي بيتحسب هنا زي
+           الشغال، لأن القاعدة «مفيش مستند بيشاور على سجل اتمسح». */
         lists.forEach(arr=>arr.forEach(d=>{
-          if(!d||d.void||d.cancelled||d.status==='void'||d.status==='cancelled')return;
+          if(!d)return;
           if(KEYS.some(k=>String(d[k]||'')===nm))used++;
         }));
       }
