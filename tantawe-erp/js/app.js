@@ -1483,6 +1483,12 @@ async function pwdIsDefault(u){
 }
 async function pwdGate(){
   if(typeof DEMO!=='undefined'&&DEMO)return false;
+  /* كتاب جاي من السحابة: الجلسة هي اللي أثبتت مين صاحبه، والكلمة المحلية
+     بتاعة الكتاب ده اتعملت على الجهاز التاني. الطلب هنا كان بيخلي العميل
+     يخترع كلمة سر جديدة لكتاب عنده كلمة سر بالفعل، على جهاز لسه مثبت
+     هويته فيه — وده مطلبش حد ولا بيحمي حاجة. البوابة بتشتغل على كتاب
+     اتعمل هنا بكلمة سر افتراضية، مش على كتاب اترجع من الحساب. */
+  try{ if(db&&db.license&&db.license.fromCloud)return false }catch(e){}
   try{
     const name=(db&&db.session)||'';
     if(!name)return false;
@@ -3869,6 +3875,7 @@ async function cloudRestoreNow(){
         if(!db.license)db.license={};
         db.license.rev=row.updated_at||'';
         db.license.syncAt=new Date(row.updated_at||Date.now()).getTime();
+        db.license.fromCloud=true;
         db.__bookReplace=true;
         save();boot(); try{ delete db.__bookReplace }catch(e){}
         try{ if(pc&&pc.kept&&typeof periodCarryNote==='function')setTimeout(()=>periodCarryNote(pc),700) }catch(e){}
@@ -4079,6 +4086,7 @@ async function accAfterSignIn(isNew){
          ويمسح الجلسة — فالعميل بيسجّل ومابيدخلش. بعد السحب بنثبّت صاحب
          الدفتر الجديد والجلسة، وإلا «ادخل النظام» بيفضل على «بنجهّز نظامك…». */
       if(isNew&&uid){ db.ownerUserId=uid; db.session=db.session||'admin'; db.setupDone=true; }
+      db.license.fromCloud=true;   /* الكتاب ده جه من الحساب — مش كتاب جديد على الجهاز */
       db.__bookReplace=true; save(); try{ delete db.__bookReplace }catch(e){}
       log('تم تحميل بيانات الحساب من السحابة');
     }else if(dbHasData(db)){
@@ -4106,7 +4114,7 @@ async function cloudSyncOnBoot(){
     const pulled={...base,...row.data,settings:{...base.settings,...(row.data.settings||{})}};
     db={...pulled,session:keepSession||((pulled.users||[]).find(x=>x&&x.owner===true)||{}).username||''};
     db.schema=Math.max(+db.schema||0,+base.schema||0,3);
-    if(!db.license)db.license={};db.license.syncAt=remote;db.license.rev=row.updated_at||'';
+    if(!db.license)db.license={};db.license.syncAt=remote;db.license.rev=row.updated_at||'';db.license.fromCloud=true;
     db.__bookReplace=true;
     try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}
     try{ delete db.__bookReplace }catch(e){}
