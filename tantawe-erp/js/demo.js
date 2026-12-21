@@ -68,16 +68,27 @@ function demoData(){
   if(capAcc)capAcc.openBal=openStock;
   /* each box names the ledger account it posts to, so the demo shows the link
      instead of a blank column — a blank there reads as "not wired up" */
-  d.channels=[{name:'الخزينة الرئيسية',type:'خزينة',accNo:'',acc:'الخزينة',balance:62500},
-              {name:'بنك CIB - حساب جاري',type:'بنك',accNo:'EG38 0019 0005 0000 0002 6317',acc:'البنوك',balance:184000},
-              {name:'محفظة إلكترونية',type:'خزينة',accNo:'01001234567',acc:'الخزينة',balance:8600}];
-  /* the money already sitting in the boxes and the bank is opening too, so the
-     cash and bank accounts in the ledger are not born in the red */
+  d.channels=[{name:'الخزينة الرئيسية',type:'خزينة',accNo:'',acc:'',balance:62500},
+              {name:'بنك CIB - حساب جاري',type:'بنك',accNo:'EG38 0019 0005 0000 0002 6317',acc:'',balance:184000},
+              {name:'محفظة إلكترونية',type:'خزينة',accNo:'01001234567',acc:'',balance:8600}];
+  /* كل خزينة بتتولد بحسابها تحت 1101 أو 1102، ورصيدها الافتتاحي على حسابها هي.
+     قبل كده كانوا كلهم على الحساب الأب، والقيود بترحّل بأسماء الخزائن — فالحساب
+     الأب يحمل مجموع الفلوس وفي نفس الوقت القيود على أسماء تانية، والنتيجة إما
+     فلوس متحسبة مرتين أو رصيد بيتوزّع بالتخمين بعدين. الدفتر بيتولد صح. */
+  const mkBox=(box)=>{
+    const isBank=String(box.type||'')==='بنك';
+    const parent=d.coa.find(a=>String(a.code)===(isBank?'1102':'1101'));
+    if(!parent)return;
+    const used=new Set(d.coa.map(a=>String(a.code)));
+    let n=1,code;
+    do{ code=String(parent.code)+'-'+String(n).padStart(2,'0'); n++ }while(used.has(code)&&n<100);
+    d.coa.push({code:code,name:box.name,type:parent.type||'أصول',parent:String(parent.code),openBal:Math.round((+box.balance||0)*100)/100});
+    box.acc=box.name;                     /* القيود بترحّل باسم الخزينة = حسابها */
+  };
+  d.channels.forEach(mkBox);
   const cashOpen=d.channels.filter(c=>c.type==='خزينة').reduce((x,c)=>x+(+c.balance||0),0);
   const bankOpen=d.channels.filter(c=>c.type==='بنك').reduce((x,c)=>x+(+c.balance||0),0);
-  const cashAcc=d.coa.find(a=>a.code==='1101'),bankAcc=d.coa.find(a=>a.code==='1102');
-  if(cashAcc)cashAcc.openBal=(+cashAcc.openBal||0)+cashOpen;
-  if(bankAcc)bankAcc.openBal=(+bankAcc.openBal||0)+bankOpen;
+  /* الحساب الأب مابياخدش رصيد: الفلوس على حسابات الخزائن نفسها */
   if(capAcc)capAcc.openBal=(+capAcc.openBal||0)+cashOpen+bankOpen;
   d.reps=[{code:'REP-01',name:'منى عبد الله',region:'القاهرة الكبرى',phone:'01233334444',comm:2,status:'نشط'},{code:'REP-02',name:'أحمد سامي',region:'الجيزة والإسكندرية',phone:'01011112222',comm:1.5,status:'نشط'},{code:'REP-03',name:'كريم حسن',region:'الدلتا',phone:'01155556666',comm:1.75,status:'نشط'},{code:'REP-04',name:'هبة مصطفى',region:'الصعيد',phone:'01277778888',comm:2.5,status:'موقوف'}];
   d.employees=[
@@ -342,12 +353,8 @@ function demoTieUp(){
   }
   /* الخزائن والبنوك: كل نوع على حسابه */
   const sumBy=t=>Math.round((db.channels||[]).filter(c=>String(c.type||'')===t).reduce((n,c)=>n+(+c.balance||0),0)*100)/100;
-  [['1101','خزينة'],['1102','بنك']].forEach(([code,type])=>{
-    const a=byCode(code); if(!a)return;
-    const target=sumBy(type);
-    const led=Math.round(((typeof accTotalsRange==='function')?accTotalsRange(a.name,'','').net:(+a.openBal||0))*100)/100;
-    out[code]={was:led,target,adj:setOpen(a,(+a.openBal||0)+(target-led))};
-  });
+  /* الخزائن بقت على حساباتها من أول سطر في التهيئة: مفيش رصيد بيتحط على
+     الحساب الأب، ولو حطينا هنا الفلوس تتحسب مرتين (فرع + أب). */
   /* العملاء والموردون: حساب المراقبة = مجموع أرصدة الطرف */
   try{
     const cust=Math.round((db.customers||[]).reduce((n,c)=>n+((typeof lfPartyOpen==='function')?(lfPartyOpen(c.name,'sales')||0):0),0)*100)/100;
@@ -370,12 +377,30 @@ function demoSelfCheck(){
   const stockVal=(db.items||[]).reduce((n,i)=>n+(+i.qty||0)*((typeof itemCost==='function')?itemCost(i.name):(+i.cost||0)),0);
   const inv=(db.coa||[]).find(a=>String(a.code)==='1104')||(db.coa||[]).find(a=>a.name==='المخزون');
   push('stock vs 1104',(typeof accTotalsRange==='function'&&inv)?accTotalsRange(inv.name,'','').net:0,stockVal);
-  const cashBoxes=(db.channels||[]).filter(c=>String(c.type||'')==='خزينة').reduce((n,c)=>n+(+c.balance||0),0);
-  const cashAcc=(db.coa||[]).find(a=>String(a.code)==='1101');
-  push('cash boxes vs 1101',(typeof accTotalsRange==='function'&&cashAcc)?accTotalsRange(cashAcc.name,'','').net:0,cashBoxes);
-  const banks=(db.channels||[]).filter(c=>String(c.type||'')==='بنك').reduce((n,c)=>n+(+c.balance||0),0);
-  const bankAcc=(db.coa||[]).find(a=>String(a.code)==='1102');
-  push('bank boxes vs 1102',(typeof accTotalsRange==='function'&&bankAcc)?accTotalsRange(bankAcc.name,'','').net:0,banks);
+  /* الهوية: مجموع كل حسابات الخزائن والبنوك في الدليل = النقدية في المركز
+     المالي. لو خزينة اتعدت مرتين (فرع + أب) المجموع يزيد ويبان فورًا. */
+  try{
+    let sumAcc=0;
+    (db.coa||[]).forEach(function(a){
+      if(/^1101|^1102/.test(String(a.code)))sumAcc+=((typeof accBalExact==='function')?accBalExact(a.name):0);
+    });
+    const bs=(typeof bsData==='function')?bsData():null;
+    let bsCash=0;
+    /* المقارنة بالكود مش بالاسم: المحفظة الإلكترونية حساب نقدية بكود 1101-03
+       واسمها مافيهوش «خزينة» ولا «بنك» - المقارنة بالاسم كانت بتستثنيها من
+       الطرفين فتبان الهوية صح وهي مش شايفة فلوس المحفظة */
+    if(bs)(bs.assets||[]).forEach(function(r){
+      const code=String((r.a&&r.a.code)||'');
+      if(/^1101|^1102/.test(code))bsCash+=(+r.v||+r.bal||0);
+    });
+    push('cash accounts vs balance sheet',Math.round(sumAcc*100)/100,Math.round(bsCash*100)/100);
+  }catch(e){}
+  /* كل خزينة على حسابها هي: الرصيد اللي على حسابها = رصيدها المسجل */
+  (db.channels||[]).forEach(function(c){
+    const nm=String(c.acc||'');
+    if(!nm)return;
+    push('box '+c.name,((typeof accBalExact==='function')?accBalExact(nm):0),(+c.balance||0));
+  });
   try{
     const tb=(typeof tbRows==='function')?tbRows('',''):[];
     const dr=tb.reduce((n,r)=>n+(+r.dr||0),0), cr=tb.reduce((n,r)=>n+(+r.cr||0),0);

@@ -169,13 +169,29 @@ function chanShareWarn(shared,boxName,accName,onOwn,onGo,onBack){
         }
         /* الحساب اللي المستخدم اختاره من الدليل هو اللي بيتحفظ — مش اسم الخزينة */
         const el2=document.getElementById('rf_acc');
-        const chosen=el2?String(el2.value||'').trim():'';
-        /* مفيش رفض صامت: لو مفيش حساب مختار بنقولها في وشه وفي جنب الخانة */
+        const raw=el2?String(el2.value||'').trim():'';
+        /* الحساب الأب مش مقصد: لو المستخدم ساب الخانة أو اختار الأب، الخزينة
+           بتاخد حسابها الفرعي بنفسها بدل ما تتشارك حساب مع خزينة تانية
+           (وده اللي كان بيخلي فلوس الخزينة تتحسب مرتين). */
+        const chosenAcc=(db.coa||[]).find(a=>a.name===raw&&a.parent);
+        const chosen=chosenAcc?raw:'';
         if(!chosen){
-          const why=T('اختار الحساب اللي الخزينة هتتربط بيه','Choose the account this box will be linked to');
-          if(typeof fieldError==='function')fieldError(el2,why);
-          toast(why,'bad');
-          return false;
+          const isBank=(document.getElementById('rf_type')||{}).value==='بنك';
+          const parentName=isBank?'البنوك':'الخزينة';
+          const own=(typeof chanOwnAccount==='function')?chanOwnAccount(name,parentName):'';
+          if(!own){
+            const why=T('مش قادر أعمل حساب للخزينة دي','Could not create an account for this box');
+            if(typeof fieldError==='function')fieldError(el2,why);
+            toast(why,'bad');
+            return false;
+          }
+          if(el2){
+            if(el2.tagName==='SELECT'&&![...el2.options].some(o=>o.value===own)){
+              const op=document.createElement('option');op.value=own;op.textContent=own;el2.appendChild(op);
+            }
+            el2.value=own; try{el2.dispatchEvent(new Event('change',{bubbles:true}))}catch(e){}
+          }
+          return saveRecordForm(tbId,index);
         }
         let acc=null;
         if(chosen){
@@ -237,6 +253,7 @@ function chanShareWarn(shared,boxName,accName,onOwn,onGo,onBack){
   const __orf=window.openRecordForm;
   if(typeof __orf!=='function')return;
   window.openRecordForm=function(tbId,index){
+    const isEditBox=(index!==undefined&&index!==null);
     const out=__orf.apply(this,arguments);
     try{
       const tb=(typeof findTab==='function')?findTab(tbId):null;
@@ -252,10 +269,20 @@ function chanShareWarn(shared,boxName,accName,onOwn,onGo,onBack){
           const accOf=a=>(db.coa||[]).find(x=>x.name===a)||{};
           const cashish=a=>/^11(01|02)/.test(String(accOf(a).code||''));
           const keep=sel.value;
+          /* الحساب اللي عليه خزينة تانية مايتعرضش كخيار: كل خزينة على حسابها،
+             والحساب الأب مش مقصد (ده اللي كان بيخلي الفلوس تتحسب مرتين).
+             بنستثني حساب الخزينة الحالية نفسها عشان التعديل مايكسرش ربطها. */
+          const claimed={};
+          (db.channels||[]).forEach(c=>{ const a=String(c.acc||''); if(a)claimed[a]=1 });
+          const isParentAcc=v=>{const a=accOf(v);return !a.parent};
+          /* في الإضافة مفيش «حساب حالي» نحميه: الحساب الأب مش مقصد */
+          const keepSafe=isEditBox?keep:'';
           [...sel.options].forEach(o=>{
             const v=o.value; if(!v)return;
-            if(v===keep)return;
-            if(!cashish(v))o.remove();
+            if(v===keepSafe)return;
+            if(!cashish(v)){o.remove();return}
+            if(claimed[v]){o.remove();return}
+            if(isParentAcc(v))o.remove();
           });
           const want=sel.value||((typ&&typ.value==='بنك')?'البنوك':'الخزينة');
           /* الحساب اللي الخزينة مربوطة بيه لازم يفضل في القايمة، حتى لو بقى

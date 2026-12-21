@@ -737,6 +737,20 @@ function itemStockWhere(rec){
    honest alternative: archive it. */
 /* رصيد الخزينة من الدفاتر مش من خانة: أي رقم مكتوب في الخانة كان بيحرّك
    الخزينة من غير قيد، فالخزينة في الشاشة تختلف عن الأستاذ */
+/* رصيد حساب بالمطابقة التامة للاسم - مش بالبادئة. أي حساب اسمه بيحتوي اسم
+   حساب تاني كان بياخد جزء من رصيده، وأي إثبات مبني على كده بيوري رقم لكل
+   حساب ومابيثبتش حاجة. */
+function accBalExact(name){
+  const nm=String(name||''); if(!nm)return 0;
+  let n=0;
+  try{
+    const rows=(typeof ledgerFlat==='function')?ledgerFlat():[];
+    rows.forEach(function(l){ if(String(l.acc)===nm)n+=(+l.dr||0)-(+l.cr||0) });
+  }catch(e){}
+  const a=(db.coa||[]).find(function(x){return String(x.name)===nm});
+  if(a)n+=(+a.openBal||0);
+  return Math.round(n*100)/100;
+}
 function channelLedgerBal(name){
   try{
     /* الأستاذ بيرسم أسماء الحسابات على الحسابات الفرعية (accMap في depth.js)،
