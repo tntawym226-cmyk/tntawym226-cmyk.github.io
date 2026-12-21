@@ -1,7 +1,141 @@
 {
  "version": 1,
- "note": "أخبار ورياضة وعالمي وأدوات - محدَّث 20 ديسمبر 2026 / News, sport, world and tools, updated 20 December 2026",
+ "note": "أخبار ورياضة وعالمي وأدوات - محدَّث 21 ديسمبر 2026 / News, sport, world and tools, updated 21 December 2026",
  "articles": [
+  {
+   "id": "gold-egypt-5800",
+   "category": "news",
+   "date": "2026-12-21",
+   "title": {
+    "ar": "الدهب ينزل أول مرة بعد ٣ أسابيع: عيار ٢١ يقفل عند ٥٨٠٠ جنيه",
+    "en": "Gold falls for the first time in three weeks: 21-carat closes at 5,800 Egyptian pounds"
+   },
+   "summary": {
+    "ar": "شعبة الذهب قالت إن عيار ٢١ فقد ١٤٥ جنيه في الأسبوع (٢.٤٤٪) مع نزول الأونصة ٢٪، والطلب على المشغولات زاد على غير المتوقع.",
+    "en": "Egypt's gold division said 21-carat lost 145 pounds in a week (2.44%) as the global ounce fell 2%, and demand for jewellery rose unexpectedly."
+   },
+   "body": {
+    "ar": [
+     "قفل جرام الدهب عيار ٢١ الأسبوع عند ٥٨٠٠ جنيه، نازل ١٤٥ جنيه يعني ٢.٤٤٪، بعد ثلاث أسابيع مكسب على التوالي. الأرقام دي من تقرير شعبة الذهب والمعادن الثمينة باتحاد الصناعات المصرية اللي اتنشر الأحد ٢٠ ديسمبر.",
+     "الأسبوع بدأ عند ٥٩٤٥ جنيه للجرام، وأعلى سعر وصله ٥٩٥٠ جنيه، وأقل سعر ٥٧٨٠ جنيه. وقال إيهاب واصف، رئيس الشعبة، إن أونصة الدهب العالمية نزلت ٢٪ خلال الأسبوع وسجلت أدنى مستوى في أسبوعين عند ٣٦١٣ دولار، بعد ما افتتحت التعاملات على ٣٧٢٨ دولار، وكانت حوالي ٣٦٥٧ دولار في آخر تعاملات.",
+     "الضغط جه من الدولار. مؤشر الدولار ارتفع للأسبوع الثامن على التوالي ووصل لأعلى مستوى في ٢١ شهر أمام سلة العملات، وده بيقلل جاذبية الدهب للمستثمرين. والشعبة قالت إن السوق بيتعامل مع توقعات استمرار التشديد النقدي الأمريكي، بعد ما رفع الاحتياطي الفيدرالي الفائدة ٢٥ نقطة أساس في آخر اجتماع في السنة.",
+     "في السوق المصري، الشعبة قالت إن ده أول تراجع أسبوعي بعد ثلاث أسابيع مكسب، وإن الطلب على المشغولات زاد على غير المتوقع مع نزول السعر، وده بيعكس استمرار اهتمام المستهلكين بالشراء.",
+     "وعيار ٢١ هو العيار الأكثر تداول في مصر. وبحساب أرقام الشعبة، الجرام اتحرك ١٤٥ جنيه في أسبوع، والجنيه الدهب (٨ جرام) بيتحرك معاه بحوالي ١١٦٠ جنيه.",
+     "واصف قال إن اتجاه الدهب الفترة الجاية هيفضل مرتبط بحركة الدولار وبيانات التضخم الأمريكي وقرارات الفيدرالي، والتقرير مافيهوش توقع بسعر محدد."
+    ],
+    "en": [
+     "A gram of 21-carat gold closed the week at 5,800 Egyptian pounds, down 145 pounds or 2.44%, after three straight weeks of gains. The figures come from the gold and precious metals division of the Egyptian Federation of Industries, in a report published on Sunday 20 December.",
+     "The week opened at 5,945 pounds a gram. The highest price was 5,950 and the lowest 5,780. Ehab Wassef, head of the division, said the global gold ounce fell 2% during the week and hit a two-week low of $3,613, after opening at $3,728, and was around $3,657 in late trade.",
+     "The pressure came from the dollar. The dollar index rose for an eighth consecutive week to its highest level in 21 months against a basket of currencies, which reduces gold's appeal to investors. The division said the market is pricing in continued US tightening, after the Federal Reserve raised rates by 25 basis points at its last meeting of the year.",
+     "In the Egyptian market, the division said this was the first weekly decline after three weeks of gains, and that demand for jewellery rose unexpectedly as prices fell, which it said reflects continued consumer interest in buying.",
+     "The 21-carat is the most traded grade in Egypt. On the division's numbers, a gram moved 145 pounds in a week, and a gold pound, which weighs 8 grams, moves with it by about 1,160 pounds.",
+     "Wassef said gold's direction in the coming period will stay tied to the dollar, US inflation data and Fed decisions. The report gives no specific price forecast."
+    ]
+   }
+  },
+  {
+   "id": "man-utd-bottom-1936",
+   "category": "sport",
+   "date": "2026-12-21",
+   "title": {
+    "ar": "أرسنال يهزم يونايتد ٣-٢ ويخليه في القاع يوم الكريسماس لأول مرة من ١٩٣٦",
+    "en": "Arsenal beat United 3-2 to leave them bottom at Christmas for the first time since 1936"
+   },
+   "summary": {
+    "ar": "يونايتد عنده فوزين بس في ١٦ مباراة، وهيكمل يوم الكريسماس في آخر جدول البريميرليج، وأرسنال في القمة. الفرق بينه وبين الأمان نقطتين.",
+    "en": "United have only two wins in 16 games and will spend Christmas Day bottom of the Premier League, with Arsenal top. They are two points from safety."
+   },
+   "body": {
+    "ar": [
+     "أرسنال كسب مانشستر يونايتد ٣-٢ في الجولة اللي قبل الكريسماس، وفضل في قمة البريميرليج، ويونايتد بقى في آخر الجدول وهيكمل يوم الكريسماس في القاع لأول مرة من سنة ١٩٣٦، السنة اللي هبط فيها للدرجة التانية، بحسب تقرير BBC Sport.",
+     "الأرقام: فوزين في أول ١٦ مباراة، وتسع هزايم، وخمس هزايم في ست مباريات من ما بوتشيتينو استلم بدل مايكل كاريك.",
+     "وفي تاريخ البريميرليج، من ٣٤ موسم، أربع مرات بس الفريق اللي قعد في القاع يوم الكريسماس نجا، وآخرهم وولفرهامبتون في موسم ٢٠٢٢-٢٠٢٣. وفي ٢١ موسم مع أليكس فيرجسون، يونايتد ماقضاش يوم كريسماس بره أول خمس مراكز، ومرة واحدة بس كان بره أول تمانية قبل الموسم ده.",
+     "الفريق ده أقرب للنجاة من أي فريق قعد في القاع قبل كده: نقطتين بس بينه وبين الأمان، والأربع فرق اللي نجت كانت بعيدة ٤ أو ٥ نقط. والقاع كله دلوقتي كريستال بالاس وإبسويتش ويونايتد.",
+     "بوتشيتينو قال بعد الماتش: «مش مهم انت فين. لما تكون في التلاتة الأواخر، ده كارثة لمانشستر يونايتد. الهدف نخلص الموسم بره التلاتة، وأنا متأكد إننا مش هنكون هناك». وبرونو فيرنانديز قال لسكاي سبورتس: «ده مش هيحصل لمانشستر يونايتد».",
+     "ولو بتتابع البريميرليج من مصر، الرقم اللي يهمك في الجدول: نقطتين بس بين يونايتد وبين الخروج من التلاتة الأواخر."
+    ],
+    "en": [
+     "Arsenal beat Manchester United 3-2 in the round before Christmas and stayed top of the Premier League, while United will spend Christmas Day bottom of the table for the first time since 1936, the year they were relegated to the second tier, according to BBC Sport.",
+     "The numbers: two wins in their first 16 games, nine defeats, and five defeats in six games since Mauricio Pochettino replaced Michael Carrick.",
+     "In Premier League history, only four teams out of 34 seasons have survived after being bottom at Christmas, most recently Wolves in 2022-23. Across 21 seasons under Alex Ferguson, United never spent Christmas Day outside the top five, and had been outside the top eight at Christmas only once before this season.",
+     "This United side is closer to safety than any team previously bottom at Christmas: just two points, where the four who survived were four or five points adrift. The bottom three are now Crystal Palace, Ipswich and United.",
+     "Pochettino said after the match: \"It doesn't matter where you are. When you are in the bottom three, it is a disaster for Manchester United. The aim is to finish the season out of the bottom three. I am sure we won't be there.\" Bruno Fernandes told Sky Sports: \"It won't happen to Manchester United.\"",
+     "For a Premier League follower in Egypt, the number that matters in the table is two: the gap between United and the way out of the bottom three."
+    ]
+   }
+  },
+  {
+   "id": "cashier-shift-close",
+   "category": "tools",
+   "date": "2026-12-21",
+   "title": {
+    "ar": "تقفيل اليوم على الكاشير: الخطوات الخمس بالترتيب",
+    "en": "Closing the day on the cashier: the five steps in order"
+   },
+   "summary": {
+    "ar": "من فتح الوردية بعدّ النقدية، لتسجيل البيوع، لتقفيل الوردية ومقارنة الدرج بالحساب. الخطوات بالأرقام من برنامج الكاشير على الموقع.",
+    "en": "From opening a shift by counting the drawer, to recording sales, to closing it and comparing the drawer against the books. The steps, with numbers, from the cashier program on the site."
+   },
+   "body": {
+    "ar": [
+     "المشكلة في آخر اليوم مش البيع، المشكلة إنك تعرف الدرج فيه كام والمفروض يكون فيه كام. برنامج الكاشير على الموقع مبني على فكرة واحدة: كل بيع بيتسجل على وردية، والتقفيل بيقارن اللي في الدرج باللي اتحسب.",
+     "الخطوة ١: افتح الوردية قبل أول عميل. البرنامج بيطلب منك «النقدية في الدرج أول الوردية»، يعني الفكة اللي بدأت بيها. لو بدأت بـ٥٠٠ جنيه فكة، اكتب ٥٠٠. الرقم ده هو نقطة الصفر بتاعتك، ولو مكاتبتهوش صح كل حسابات اليوم هتطلع غلط.",
+     "الخطوة ٢: سجّل كل بيع على الوردية زي ما هو. تضيف الصنف، الكمية، الخصم لو فيه، وتختار دفع نقدي أو كارت، والبرنامج بيطبع إيصال. المهم إنك متسيبش بيع بره البرنامج، عشان التقفيل يطلع مضبوط.",
+     "الخطوة ٣: سجّل المرتجعات في نفس الوردية. المرتجع النقدي بينقص من النقدية المتوقعة، والمرتجع على الكارت بيتخصم من حساب الكارت، وده الفرق اللي بيوقّع كتير من المحلات في الحساب.",
+     "الخطوة ٤: اضغط «تقفيل الوردية». البرنامج بيحسب النقدية المتوقعة بمعادلة واحدة: نقدية أول الوردية + المبيعات النقدية ناقص المرتجعات النقدية. مثال: بدأت بـ٥٠٠، بعت ٤٨٠٠ نقدي، ورجّعت ١٥٠ نقدي، يبقى المتوقع في الدرج ٥١٥٠ جنيه. المبيعات بالكارت مش بتدخل في الرقم ده لأنها مش في الدرج.",
+     "الخطوة ٥: عدّ الدرج واكتب الرقم. البرنامج بيطلع الفرق لوحده. لو عدّيت ٥١٢٠ والمتوقع ٥١٥٠، الفرق ٣٠ جنيه ناقصة، وبتكتب ملاحظة في نفس الشاشة (مثلاً: فكة اتصرفت في حاجة للمحل). بعد ما تأكد، الوردية بتتقفل والسجل بيتحفظ بالفرق والملاحظة.",
+     "بعد التقفيل، عندك جدول الورديات: رقم الوردية، الكاشير، عدد الفواتير، المبيعات، المتوقع، والفعلي. وفيه كمان ملخص اليوم: المبيعات، الخصومات، الضريبة، صافي البيع، النقدي والكارت، المرتجعات، وعدد القطع، والأصناف الأكثر بيعًا. ده اللي بيخليك تعرف مين الأحسن في الوردية وإيه اللي بيتحرك فعلًا.",
+     "حاجات عملية في البرنامج: البيانات بتتخزن على جهازك ومشفّرة بكود المالك، فالملف على الجهاز مش مقروء من غير الكود. البرنامج بيقفل لوحده بعد ١٠ دقايق سكون وتقدر تغيّر المدة من الإعدادات، وضريبة القيمة المضافة الافتراضية ١٤٪ وتقدر تعدّلها لو نسبة شغلك مختلفة. ومفيش تثبيت: بتفتحه من المتصفح على الموبايل أو الكمبيوتر.",
+     "البرنامج هنا: https://tantawe.pages.dev/pos/"
+    ],
+    "en": [
+     "The hard part at the end of the day is not selling, it is knowing how much is in the drawer and how much should be there. The cashier program on the site is built on one idea: every sale is recorded on a shift, and closing the shift compares the drawer with the books.",
+     "Step 1: open the shift before your first customer. The program asks for \"the cash in the drawer at the start of the shift\", meaning your opening float. If you start with 500 pounds in change, enter 500. That number is your zero point, and if it is wrong every figure for the day will be wrong.",
+     "Step 2: record every sale on the shift as it happens. Add the item and quantity, any discount, choose cash or card, and the program prints a receipt. What matters is that no sale happens outside the program, so the close is accurate.",
+     "Step 3: record returns on the same shift. A cash refund reduces the expected cash, while a card refund reduces the card side, and that difference is what throws off a lot of shops.",
+     "Step 4: press close shift. The program works out expected cash with one equation: opening cash plus cash sales minus cash refunds. Example: you opened with 500, took 4,800 in cash and refunded 150 in cash, so the drawer should hold 5,150 pounds. Card sales are not part of that figure because they never entered the drawer.",
+     "Step 5: count the drawer and enter the number. The program shows the difference by itself. If you count 5,120 and the expected figure is 5,150, the difference is 30 pounds short, and you write a note on the same screen, for example change spent on something for the shop. Once you confirm, the shift closes and the record is saved with the difference and the note.",
+     "After closing you have a shifts table: shift number, cashier, number of invoices, sales, expected and actual. There is also a day summary: sales, discounts, tax, net sales, cash and card, returns, item count and the best-selling items. That is what tells you which shift did better and what actually moved.",
+     "Practical points: the data is stored on your device and encrypted with the owner's code, so the file on the device cannot be read without it. The program locks itself after 10 minutes idle, and you can change that in settings. VAT defaults to 14% and you can change it if your rate differs. Nothing is installed: you open it in a browser on a phone or a computer.",
+     "The program is here: https://tantawe.pages.dev/pos/"
+    ]
+   }
+  },
+  {
+   "id": "pricing-product-egypt",
+   "category": "tools",
+   "date": "2026-12-21",
+   "title": {
+    "ar": "تسعير منتج في مصر: من التكلفة لسعر البيع بالأرقام",
+    "en": "Pricing a product in Egypt: from cost to selling price, with numbers"
+   },
+   "summary": {
+    "ar": "إزاي تحسب تكلفة القطعة الحقيقية بعد الشحن والتالف، وتحط هامش، وتحسب الضريبة والخصم، بثلاث حاسبات على الموقع.",
+    "en": "How to work out the real cost of a unit after shipping and damage, set a margin, and handle VAT and discounts, with three calculators on the site."
+   },
+   "body": {
+    "ar": [
+     "أغلب المشاريع الصغيرة في مصر بتسعّر على أساس «سعر الجملة زائد شوية». الطريقة دي بتخلي الربح يبان أكبر مما هو، ولما يجي وقت الحساب تلاقي الفلوس مش موجودة. الحل مش معادلة معقدة، الحل إنك تحسب التكلفة الحقيقية للقطعة اللي بتتبيع فعلًا، وبعدين تحط السعر.",
+     "أول حاجة: تكلفة القطعة مش سعر الشراء بس. مثال: اشتريت ١٠٠ قطعة بـ٦٠ جنيه للقطعة، يعني ٦٠٠٠ جنيه. دفعت ٣٠٠ جنيه شحن و٢٠٠ جنيه تغليف. و٣ قطع اتكسروا أو مش هتتبيع. يبقى عندك ٩٧ قطعة قابلة للبيع، والتكلفة الحقيقية للقطعة = (٦٠٠٠ + ٣٠٠ + ٢٠٠) ÷ ٩٧ = حوالي ٦٧ جنيه. لو حسبتها على ٦٠ جنيه، كل قطعة بتاكل ٧ جنيه من ربحك من غير ما تحس.",
+     "تاني حاجة: الهامش. لو عايز ٣٠٪ على التكلفة، اضرب ٦٧ × ١.٣ = ٨٧ جنيه، وتقرّب لـ٩٠. خد بالك من الفرق بين «هامش على التكلفة» و«هامش من سعر البيع»: لو بعت بـ٩٠ والتكلفة ٦٧، ربحك ٢٣ جنيه، وده ٢٥.٦٪ من سعر البيع مش ٣٠٪. الفرق ده بيلخبط ناس كتير لما بيقارنوا أسعارهم بأسعار السوق.",
+     "تالت حاجة: الضريبة. لو شغلك مسجل في ضريبة القيمة المضافة بنسبة ١٤٪، الضريبة بتتضاف على السعر اللي من غير ضريبة: ٩٠ جنيه تبقى ١٠٢.٦ جنيه. ولو حد قالك سعر شامل الضريبة وعايز تعرف أصل السعر، لازم ترجع بالحساب لورا. الحاسبة على الموقع بتعمل الاتجاهين: من غير ضريبة لشامل الضريبة، ومن شامل الضريبة للسعر الأصلي.",
+     "رابع حاجة: الخصم. خصم ٢٠٪ على ٩٠ جنيه بينزّل السعر لـ٧٢، وربحك ينزل من ٢٣ جنيه لـ٥ جنيه بس. وعشان تعوّض الخصم في الإيراد، محتاج تبيع ٢٥٪ كمية أكتر (١ ÷ ٠.٨)، وعشان تعوّضه في الربح محتاج أكتر من كده بكتير. عشان كده الخصم بيتحسب على الورق قبل ما يتعلن، مش بعده.",
+     "الحاسبات التلاتة موجودة في صفحة واحدة على الموقع: نسبة من رقم، سعر بعد الخصم، وسعر مع الضريبة أو من غيرها. تقدر تجرب سيناريو كامل في دقيقة قبل ما تحدد السعر: https://tantawe.pages.dev/tools-percent",
+     "أخطاء بتتكرر: نسيان الشحن والتغليف والتالف في التكلفة، حساب الهامش على سعر البيع واعتباره على التكلفة، وتسعير على أساس سعر المنافس من غير ما تعرف تكلفتك إنت. الحاجات دي بتخلي الشغل يمشي كتير والربح قليل.",
+     "الخلاصة العملية: احسب التكلفة على عدد القطع اللي هتتبيع فعلًا، حدد الهامش بالنسبة اللي تناسبك، ضيف الضريبة لو شغلك مسجل، وجرب الخصم على الورق قبل ما تنزله. الأربع خطوات دول بياخدوا عشر دقايق وبيوفروا شهور من اللف."
+    ],
+    "en": [
+     "Most small businesses in Egypt price on the basis of \"wholesale price plus a bit\". That makes profit look bigger than it is, and when the bills arrive the money is not there. The fix is not a complicated formula: work out the real cost of the unit you actually sell, then set the price.",
+     "First, the cost of a unit is not just what you paid for it. Example: you buy 100 units at 60 pounds each, so 6,000 pounds. You pay 300 pounds shipping and 200 pounds for packaging. Three units break or will not sell. That leaves 97 sellable units, and the real cost per unit is (6,000 + 300 + 200) divided by 97, about 67 pounds. If you price on 60 pounds, every unit quietly eats 7 pounds of your profit.",
+     "Second, the margin. If you want 30% on cost, multiply 67 by 1.3, which is 87 pounds, and round to 90. Watch the difference between a margin on cost and a margin on the selling price: sell at 90 with a cost of 67 and the profit is 23 pounds, which is 25.6% of the selling price, not 30%. That gap confuses a lot of people when they compare their prices with the market.",
+     "Third, VAT. If your business is registered for VAT at 14%, the tax is added to the price before tax: 90 pounds becomes 102.6. If someone gives you a price that includes VAT and you want the original figure, you have to work backwards. The calculator on the site does both directions, from before tax to with tax and from with tax back to the original.",
+     "Fourth, discounts. A 20% discount on 90 pounds takes the price to 72 and cuts your profit from 23 pounds to 5. To recover the discount in revenue you need to sell 25% more units (1 divided by 0.8), and to recover it in profit you need far more than that. That is why a discount is calculated on paper before it is announced.",
+     "The three calculators sit on one page of the site: a percentage of a number, a price after a discount, and a price with or without VAT. You can run a full scenario in a minute before you set a price: https://tantawe.pages.dev/tools-percent",
+     "The mistakes repeat: leaving shipping, packaging and damage out of the cost, treating a margin on the selling price as if it were on cost, and pricing off a competitor without knowing your own cost. Those three keep a business busy with very little profit.",
+     "The practical summary: work out cost on the units you will really sell, choose the margin that suits you, add VAT if you are registered, and test any discount on paper first. These four steps take ten minutes and save months of going round in circles."
+    ]
+   }
+  },
   {
    "id": "liverpool-tottenham-gakpo",
    "category": "sport",
