@@ -364,7 +364,15 @@ function demoTieUp(){
       const led=Math.round(((typeof accTotalsRange==='function')?accTotalsRange(a.name,'','').net:(+a.openBal||0))*100)/100;
       /* الموردون حسابهم التزام: رصيدهم في الدفاتر بالإشارة المعاكسة لرصيد
          الطرف، فمش بنلمسهم — التسوية دي للعملاء اللي على نفس الإشارة */
-      if(nm==='الموردون'){ out[nm]={was:led,target,skipped:'sign'}; return }
+      /* الموردون التزام: رصيد الطرف «علينا» بيطلع في الدفاتر بالسالب لأن
+         القيد مدين/دائن وبنقرا الصافي. الإشارة مختلفة والقيمة هي هي، فالفحص
+         بقى بالإشارة المعاكسة. التخطي (skipped:'sign') كان بيخلي الربط ده
+         الفحص الوحيد اللي مايقدرش يفشل أبدًا. */
+      if(nm==='الموردون'){
+        const want=Math.round((-target)*100)/100;
+        out[nm]={was:led,target:want,side:'credit',ok:Math.abs(Math.round((led-want)*100)/100)<0.005};
+        return;
+      }
       out[nm]={was:led,target,adj:setOpen(a,(+a.openBal||0)+(target-led))};
     });
   }catch(e){out.partyErr=String(e)}
@@ -401,6 +409,16 @@ function demoSelfCheck(){
     if(!nm)return;
     push('box '+c.name,((typeof accBalExact==='function')?accBalExact(nm):0),(+c.balance||0));
   });
+  /* حساب مراقبة الموردين = سالب مجموع أرصدة الموردين. كان متخطّى في التسوية
+     بحجة اختلاف الإشارة، فمفيش أي حاجة كانت بتقيس إن الاتنين لسه متساويين. */
+  try{
+    const va=(db.coa||[]).find(a=>a.name==='الموردون');
+    if(va){
+      const led=Math.round(((typeof accTotalsRange==='function')?accTotalsRange(va.name,'','').net:0)*100)/100;
+      const party=Math.round((db.vendors||[]).reduce((n,v)=>n+((typeof lfPartyOpen==='function')?(lfPartyOpen(v.name,'purchase')||0):0),0)*100)/100;
+      push('vendors control = -party balance',led,-party);
+    }
+  }catch(e){}
   try{
     const tb=(typeof tbRows==='function')?tbRows('',''):[];
     const dr=tb.reduce((n,r)=>n+(+r.dr||0),0), cr=tb.reduce((n,r)=>n+(+r.cr||0),0);

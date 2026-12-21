@@ -1443,6 +1443,7 @@ function boot(){
  who.textContent='👤 '+((((db.license||{}).profile||{}).person)||db.session);
  view={m:null,t:null};clearTimeout(sessTimer);sessTimer=setTimeout(logout,numOr(S().sessionMin,60)*60000);
  render();licPaint();cloudSyncOnBoot();
+ try{pwdGate()}catch(e){}
  try{defPwdBanner()}catch(e){}
 }
 /* بانر أحمر ثابت: كلمة سر افتراضية معروفة = أي حد يدخل. مش بنجبر التغيير،
@@ -1465,6 +1466,62 @@ async function defPwdBanner(){
       '<button class="btn sm" onclick="go(\'cmp\',\'us\')">'+T('غيّرها','Change it')+'</button>';
     document.body.appendChild(d);
   }catch(e){}
+}
+/* ---------- بوّابة أول دخول: كلمة سر افتراضية = مفيش حماية ----------
+   الكتاب الجديد بيتعمل بحساب admin بكلمة 1234، والباب بيفتح على طول، وشريط
+   أحمر بيقول «غيّرها». الشريط مش حماية: أي حد قري الكود بيدخل قبل ما حد
+   يغيّرها. هنا أول دخول بحساب كلمة سره من القايمة الافتراضية بيقف على شاشة
+   تغيير مالهاش مخرج غير الحفظ، والكتاب مابيتفتحش قبلها. */
+const DEF_PWDS=['1234','0000','1111','1234 ','admin','password','12345678','123456','qwerty123'];
+async function pwdIsDefault(u){
+  if(!u)return false;
+  for(const p of DEF_PWDS){
+    if(u.passHash){ try{ if(await pwdHash(p,u.salt)===u.passHash)return true }catch(e){} }
+    else if(u.password!=null&&String(u.password)===p)return true;
+  }
+  return false;
+}
+async function pwdGate(){
+  if(typeof DEMO!=='undefined'&&DEMO)return false;
+  try{
+    const name=(db&&db.session)||'';
+    if(!name)return false;
+    const u=(db.users||[]).find(x=>x&&x.username===name);
+    if(!u)return false;
+    if(!(await pwdIsDefault(u)))return false;
+    pwdGateShow(u);
+    return true;
+  }catch(e){ return false }
+}
+function pwdGateShow(u){
+  if(document.getElementById('pwdGate'))return;
+  const body=`<div style="font-size:13.2px;line-height:1.9;color:var(--ink-2)">
+    <b>${T('الكتاب ده لسه بكلمة سر افتراضية، وأي حد يعرفها يقدر يفتحه.','This book still uses a default password that anyone knows.')}</b>
+    <div style="margin-top:6px">${T('عيّن كلمة سر جديدة قبل ما تبدأ الشغل — الكتاب مش هيتفتح قبل كده.','Set a new password before you start. The book does not open until you do.')}</div>
+    <div class="field" style="margin-top:10px"><label>${T('كلمة السر الجديدة','New password')}</label><input id="pg1" class="inp" type="password" autocomplete="new-password"></div>
+    <div class="field"><label>${T('تأكيدها','Confirm it')}</label><input id="pg2" class="inp" type="password" autocomplete="new-password"></div>
+    <div id="pgErr" class="ob-err" style="display:none"></div>
+    <div class="cmuted" style="margin-top:6px">${T('8 حروف على الأقل، ومتكونش أرقام بس.','At least 8 characters, and not digits only.')}</div>
+  </div>`;
+  const m=openModal(body,{title:T('غيّر كلمة السر','Change the password'),width:520,
+    footer:`<button class="btn" onclick="pwdGateSave()">${T('احفظ وافتح الكتاب','Save and open the book')}</button>`});
+  /* مفيش إغلاق: لا ✕ ولا ضغطة بره ولا Esc — الشاشة دي بتتحل بالحفظ بس */
+  try{ const x=m.querySelector('.x'); if(x)x.remove(); m.onclick=null; }catch(e){}
+  try{ m.id='pwdGate' }catch(e){}
+}
+async function pwdGateSave(){
+  const a=((document.getElementById('pg1')||{}).value||'');
+  const b=((document.getElementById('pg2')||{}).value||'');
+  const err=m=>{const e=document.getElementById('pgErr'); if(e){e.style.display='';e.textContent=m}};
+  if(a.length<8||!/[^\d]/.test(a))return err(T('كلمة السر 8 حروف على الأقل، ومش أرقام بس.','At least 8 characters, and not digits only.'));
+  if(a!==b)return err(T('كلمتا السر مش متطابقتين.','The two passwords do not match.'));
+  const u=(db.users||[]).find(x=>x&&x.username===db.session);
+  if(!u)return;
+  await pwdSet(u,a);
+  try{save()}catch(e){}
+  const g=document.getElementById('pwdGate'); if(g){g.classList.remove('hidden');g.innerHTML='';g.classList.add('hidden')}
+  try{ const bar=document.getElementById('defPwdBar'); if(bar)bar.remove() }catch(e){}
+  toast(T('اتغيرت، والكتاب اتفتح','Changed, the book is open'),'ok');
 }
 function go(m,t){view={m:m||null,t:t||null};render();scrollTo(0,0)}
 /* جذر مشكلة «١٥ تاب بلا المزيد»: الرسم القديم ده كان بيشتغل وقت تحميل الصفحة
