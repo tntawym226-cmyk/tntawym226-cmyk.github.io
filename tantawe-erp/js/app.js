@@ -1727,17 +1727,64 @@ function delCur(idx){if(confirm('حذف هذه العملة؟')){db.currencies.s
 
 function coaView(B){
   const kids=p=>db.coa.filter(a=>a.parent==p);
+  /* الشجرة بتفتح مقفولة: كل مستوى بيتفتح لما المستخدم يطلبه. شجرة من ٤٠
+     حساب مفتوحة كلها في مرة واحدة مش شجرة، دي قايمة. */
+  const open=window.__coaOpen||(window.__coaOpen={});
   const node=(a,l)=>{
     const t=accTotals(a),bal=t.dr-t.cr;
-    return`<div class="nd" style="padding-right:${10+l*26}px">${kids(a.code).length?'📂':'📄'} <b>${esc(a.code)}</b> ${esc(typeof accLabel==='function'?accLabel(a):a.name)} <button class="link-btn" style="opacity:.6" onclick="accSetEn('${esc(a.code)}')" title="${T('الاسم بالإنجليزية','English name')}">EN</button> <em>${esc(a.type)} · مدين: ${money(t.dr)} · دائن: ${money(t.cr)} · صافي: ${money(bal)}</em>${kids(a.code).length?'':`<button style="background:none;border:0" onclick="delCoa('${esc(a.code)}')">🗑️</button>`}</div>`+kids(a.code).map(k=>node(k,l+1)).join('');
+    const ch=kids(a.code);
+    const isOpen=!!open[a.code];
+    const arrow=ch.length
+      ?`<button class="link-btn" style="width:20px" onclick="coaToggle('${esc(a.code)}')" title="${isOpen?T('اقفل','Collapse'):T('افتح','Expand')}">${isOpen?'▾':'▸'}</button>`
+      :`<span style="display:inline-block;width:20px"></span>`;
+    const balTxt=`${T('مدين','Dr')}: ${money(t.dr)} · ${T('دائن','Cr')}: ${money(t.cr)} · ${T('صافي','Net')}: ${money(bal)}`;
+    return `<div class="nd" style="padding-right:${10+l*26}px">${arrow}${ch.length?'📂':'📄'} <b>${esc(a.code)}</b> ${esc(typeof accLabel==='function'?accLabel(a):a.name)}
+      <button class="link-btn" style="opacity:.6" onclick="accSetEn('${esc(a.code)}')" title="${T('الاسم بالإنجليزية','English name')}">EN</button>
+      <button class="link-btn" title="${T('أضف حساب فرعي تحت الحساب ده','Add a child account under this one')}" onclick="coaAddChild('${esc(a.code)}')">＋</button>
+      <button class="link-btn" title="${T('أضف حساب شقيق جنبه','Add a sibling account next to this one')}" onclick="coaAddSibling('${esc(a.code)}')">＋↔</button>
+      <button class="link-btn" title="${T('حذف الحساب','Delete the account')}" onclick="delCoa('${esc(a.code)}')">🗑️</button>
+      <em>${esc(a.type)} · ${balTxt}</em></div>`
+      +(isOpen?ch.map(k=>node(k,l+1)).join(''):'');
   };
   const roots=db.coa.filter(a=>!a.parent||!db.coa.some(p=>p.code==a.parent));
+  const parents=db.coa.filter(a=>kids(a.code).length).length;
   B.innerHTML=`<div class="card" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
     <h3 style="margin:0">🌳 ${T('شجرة الحسابات','Chart of accounts')}</h3>
+    <span class="badge">${db.coa.length}</span>
     <span class="sp" style="flex:1"></span>
+    <button class="btn sec" onclick="coaExpandAll(true)">${T('افتح الكل','Expand all')}</button>
+    <button class="btn sec" onclick="coaExpandAll(false)">${T('اقفل الكل','Collapse all')}</button>
     <button class="btn sec" onclick="repairPreview()">🔍 ${T('فحص الحسابات المخترعة','Check invented accounts')}</button>
     <button class="btn" onclick="coaAdd()">＋ ${T('إضافة حساب','Add an account')}</button>
-  </div><div class="card tree"><h3>${T('الحسابات (مربوطة بالقيود وميزان المراجعة)','Accounts (linked to entries and the trial balance)')}</h3>${roots.map(a=>node(a,0)).join('')}</div>`;
+  </div><div class="card tree"><h3>${T('الحسابات (مربوطة بالقيود وميزان المراجعة)','Accounts (linked to entries and the trial balance)')}</h3>
+    <div class="cmuted" style="font-size:12px;margin-bottom:6px">${parents} ${T('حساب رئيسي - دوس ▸ عشان تفتح فرعه','parent account(s) - press the arrow to open one')}</div>
+    ${roots.map(a=>node(a,0)).join('')}</div>`;
+}
+function coaToggle(code){
+  const o=window.__coaOpen||(window.__coaOpen={});
+  o[code]=!o[code]; render();
+}
+function coaExpandAll(on){
+  const o=window.__coaOpen||(window.__coaOpen={});
+  (db.coa||[]).forEach(function(a){
+    const has=(db.coa||[]).some(function(x){return String(x.parent||'')===String(a.code)});
+    if(has)o[a.code]=!!on;
+  });
+  render();
+}
+/* إضافة من جوه الشجرة: الحساب الأب بيتحدد مقدمًا، والباقي على نفس قواعد
+   الإضافة العامة (كود واسم مش متكررين) */
+function coaAddChild(code){
+  const a=(db.coa||[]).find(x=>String(x.code)===String(code));
+  if(!a)return;
+  window.__coaPrefill={parent:String(a.code),type:a.type};
+  coaAdd();
+}
+function coaAddSibling(code){
+  const a=(db.coa||[]).find(x=>String(x.code)===String(code));
+  if(!a)return;
+  window.__coaPrefill={parent:String(a.parent||''),type:a.type};
+  coaAdd();
 }
 /* إضافة حساب: كانت فورم جوّه الصفحة وزرارها مبيعملش حاجة عند ناس كتير —
    بقيت مودال بنفس الحقول ورسالة واضحة لكل رفض، والقواعد زي ما هي:
@@ -1755,7 +1802,14 @@ function coaAdd(){
       <div class="field"><label>${T('الرصيد الافتتاحي','Opening balance')}</label><input id="ca_bal" type="number" step="any" class="inp" value="0"></div>
     </div>`,{title:T('إضافة حساب','Add an account'),width:620,
     footer:`<button class="btn sec" onclick="closeModal()">${T('إلغاء','Cancel')}</button>
-            <button class="btn" onclick="coaAddSave()">${T('أضف الحساب','Add the account')}</button>`});
+            <button class="btn" onclick="coaAddSave()">${T('أضف الحساب','Add the account')}</button>`,
+    after:()=>{
+      const pf=window.__coaPrefill; window.__coaPrefill=null;
+      if(!pf)return;
+      const par=document.getElementById('ca_par'), ty=document.getElementById('ca_type');
+      if(par&&pf.parent!=null)par.value=String(pf.parent);
+      if(ty&&pf.type)ty.value=pf.type;
+    }});
   const par=document.getElementById('ca_par');
   if(par)par.onchange=()=>{const p=(db.coa||[]).find(x=>String(x.code)===String(par.value));const ty=document.getElementById('ca_type');if(p&&ty)ty.value=p.type};
 }
@@ -2038,16 +2092,30 @@ function accHasMoves(a){
 }
 function delCoa(code){
   const a=(db.coa||[]).find(x=>x.code==code); if(!a)return;
-  if((db.coa||[]).some(x=>String(x.parent||'')===String(code))){
-    toast(T('الحساب عليه حسابات فرعية — احذفها أو انقلها الأول.','This account has sub-accounts. Delete or move them first.'),'bad');
+  const kids=(db.coa||[]).filter(x=>String(x.parent||'')===String(code));
+  if(kids.length){
+    openModal(`<div style="font-size:13.2px;line-height:1.9;color:var(--ink-2)">
+      ${T('الحساب','The account')} <b>${esc2(a.code)} ${esc2(a.name)}</b> ${T('عليه','has')} <b>${kids.length}</b> ${T('حساب فرعي.','sub-account(s).')}<br>
+      ${T('لو اتحذف، فروعه تفضل معلّقة على كود مش موجود. احذف الفروع الأول أو انقلها لحساب تاني.','Deleting it would leave its children pointing at a code that no longer exists. Delete or move the children first.')}
+      </div>`,{title:T('مينفعش يتحذف','Cannot be deleted'),width:560,
+      footer:`<button class="btn sec" onclick="closeModal()">${T('رجوع','Back')}</button>`});
     return;
   }
   if(accHasMoves(a)){
-    toast(T('الحساب عليه حركة — مقدرش أحذفه. سيب الحساب، أو صفّره بقيد تسوية.','This account has movements, so it cannot be deleted. Keep it, or clear it with an adjusting entry.'),'bad');
+    openModal(`<div style="font-size:13.2px;line-height:1.9;color:var(--ink-2)">
+      ${T('الحساب','The account')} <b>${esc2(a.code)} ${esc2(a.name)}</b> ${T('عليه حركة في الدفاتر.','has movements in the ledger.')}<br>
+      ${T('لو اتحذف، قيوده تفضل من غير حساب يظهر بيه في الميزان. سيب الحساب، أو صفّره بقيد تسوية، أو اقفله.','Deleting it leaves its entries with no account to show them in the balance sheet. Keep it, clear it with an adjusting entry, or close it.')}
+      </div>`,{title:T('مينفعش يتحذف','Cannot be deleted'),width:560,
+      footer:`<button class="btn sec" onclick="closeModal()">${T('رجوع','Back')}</button>`});
     return;
   }
-  if(!confirm(T('حذف الحساب؟','Delete the account?')))return;
-  db.coa=db.coa.filter(x=>x.code!=code);save();render();
+  /* حوار التطبيق مش confirm المتصفح: الحوار الأصلي بيقفل الصفحة وبيمنع أي
+     اختبار آلي، ومابيعرضش تفاصيل الحساب */
+  confirmDialog(T('حذف الحساب','Delete the account'),
+    `${T('هيتحذف الحساب','The account')} <b>${esc2(a.code)} ${esc2(a.name)}</b> ${T('ومفيش عليه حركة ولا فروع.','and it has no movement and no children.')}`,
+    ()=>{ db.coa=db.coa.filter(x=>x.code!=code); save(); render();
+      toast(T('اتحذف الحساب','Account deleted'),'ok'); },
+    T('حذف','Delete'),'danger');
 }
 
 /* ---------- التقارير الديناميكية ---------- */
