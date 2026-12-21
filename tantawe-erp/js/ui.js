@@ -495,6 +495,9 @@ function render(){
   }catch(e){}
 
   try{ labelTableCells(B) }catch(e){}
+  /* أي جدول فيه صفوف: العنوان بيترتب بالنقر. الجداول اللي بترسم نفسها
+     (قيود، ميزان، سجل، حركة، أرصدة) كانت عناوينها شكلها زرار ومابتعملش حاجة */
+  try{ if(typeof makeSortable==='function')makeSortable(B) }catch(e){console.error('sort',e)}
   /* أي جدول مش جوه سكرول بيلف في .tw: على ٣٩٠ الجدول الواسع كان بيسحب الصفحة */
   try{
     B.querySelectorAll('table.tbl').forEach(t=>{

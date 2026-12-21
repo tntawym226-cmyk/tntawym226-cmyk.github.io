@@ -1517,6 +1517,140 @@ function genericTableTools(B,tb){
    من غير أي كلمة — المستخدم بيشوف جدول فاضي ويفتكر إن البيانات ضاعت. بدل ما
    نصلّح كل شاشة لوحدها، مراقب واحد بيشتغل بعد أي كتابة في خانة بحث أو أي
    ضغطة على فلتر، وبيحط سطر «مفيش» في أي جدول اتقفل على صفر صف. */
+/* ---------- ترتيب بالنقر على عنوان العمود ----------
+   الجداول اللي بترسم نفسها (قيود اليومية، ميزان المراجعة، سجل التغييرات،
+   حركة الصنف، أرصدة المخزون) مكانتوش بتترتب خالص، والعمود شكله زرار ومابيعملش
+   حاجة. الدالة دي بتخلي العنوان يترتب فعلاً: تصاعدي/تنازلي، وأعمدة الأزرار
+   (آخر عمود فاضي) مش بتاخد مؤشر ولا بتترتب. */
+function sortClean(v){
+  return String(v==null?'':v)
+    .replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660))
+    .replace(/[\u06f0-\u06f9]/g,d=>String(d.charCodeAt(0)-0x06f0))
+    .replace(/[\u200e\u200f\u061c\u202a-\u202e]/g,'')
+    .replace(/\u066c/g,'')
+    .replace(/\u066b/g,'.')
+    .replace(/\u00a0/g,' ')
+    .trim();
+}
+function sortNum(txt){
+  let s=sortClean(txt);
+  if(!s)return null;
+  if(/^[\u2014\u2013\-\u2212]$/.test(s))return null;   /* الشرقية معناها «فاضي» */
+  let neg=false;
+  if(/^\(.*\)$/.test(s)){neg=true;s=s.slice(1,-1)}
+  /* رقم حقيقي = الأرقام في الأول، وأي كلام بعده (ج.م / مدين / %) مسموح؛
+     لكن لو فيه حروف قبل الرقم يبقى ده كود (PL-3002) مش رقم، ومايتحولش لسالب غلط */
+  const m=s.match(/^(-?\d[\d,]*(?:\.\d+)?)/);
+  if(!m)return null;
+  const head=s.slice(0,s.search(/\d/));
+  if(/[A-Za-z\u0621-\u064a]/.test(head))return null;
+  if(/\d/.test(s.slice(m[1].length)))return null;   /* 1101-01 كود مش رقم */
+  let core=m[1].replace(/,/g,'');
+  if(neg)core='-'+core.replace(/-/g,'');
+  const n=Number(core);
+  return isFinite(n)?n:null;
+}
+function sortDate(txt){
+  const s=sortClean(txt);
+  const t=(h,mi)=>((+h||0)*60+(+mi||0));
+  let m=s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})(?:[^\d]*(\d{1,2}):(\d{2}))?(?:[^\d]*(\u0645|\u0635))?/);
+  if(m)return Date.UTC(+m[1],+m[2]-1,+m[3])+t(m[4],m[5])*60000;
+  m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})(?:[^\d]*(\d{1,2}):(\d{2}))?(?:[^\d]*(\u0645|\u0635))?/);
+  if(m){let y=+m[3];if(y<100)y+=2000;let hh=+m[4]||0;if(m[6]==='\u0645'&&hh<12)hh+=12;if(m[6]==='\u0635'&&hh===12)hh=0;
+    return Date.UTC(y,+m[2]-1,+m[1])+(hh*60+(+m[5]||0))*60000}
+  return null;
+}
+function makeSortable(root){
+  const host=root||document.getElementById('main')||document.body;
+  if(!host)return 0;
+  let n=0;
+  [...host.querySelectorAll('table')].forEach(function(t){
+    if(t.__sortable)return;
+    if(!t.tHead||!t.tHead.rows.length)return;
+    const body=t.tBodies&&t.tBodies[0];
+    if(!body)return;
+    const liveRows=function(){return [...body.rows].filter(function(r){
+      return r.cells.length>1&&!r.classList.contains('nores-row')&&!r.classList.contains('totals-row');
+    })};
+    const sample=liveRows();
+    if(sample.length<2)return;
+    const bodyCols=sample[0].cells.length;
+    let hr=null;
+    for(let i=t.tHead.rows.length-1;i>=0;i--){
+      const r=t.tHead.rows[i]; let c=0;
+      [...r.cells].forEach(function(x){c+=(x.colSpan||1)});
+      if(c===bodyCols){hr=r;break}
+    }
+    if(!hr)hr=t.tHead.rows[t.tHead.rows.length-1];
+    t.__sortable=1;
+    let col=0;
+    [...hr.cells].forEach(function(th){
+      const start=col;
+      col+=(th.colSpan||1);
+      const i=start;
+      const label=(th.textContent||'').trim();
+      if(!label)return;
+      if(th.querySelector('input,select,button'))return;
+      if((th.colSpan||1)>1)return;
+      th.style.cursor='pointer';
+      th.title=T('دوس للترتيب','Click to sort');
+      th.setAttribute('role','button');
+      th.onclick=function(){
+        const dir=(th.getAttribute('data-dir')==='asc')?'desc':'asc';
+        [...hr.cells].forEach(function(c){
+          c.removeAttribute('data-dir'); c.removeAttribute('aria-sort');
+          c.textContent=(c.textContent||'').replace(/[▲▼]\s*$/,'').trim();
+        });
+        th.setAttribute('data-dir',dir);
+        th.setAttribute('aria-sort',dir==='asc'?'ascending':'descending');
+        th.textContent=label+' '+(dir==='asc'?'▲':'▼');
+        const all=liveRows();
+        const raw=function(r){const c=r.cells[i];return c?sortClean(c.innerText||c.textContent||''):''};
+        const asDate=all.map(function(r){return sortDate(raw(r))});
+        const asNum=all.map(function(r){return sortNum(raw(r))});
+        const allDate=asDate.every(function(v){return v!==null});
+        const allNum=asNum.every(function(v){return v!==null});
+        const key=function(r,ix){
+          if(allDate)return asDate[ix];
+          if(allNum)return asNum[ix];
+          return raw(r).toLowerCase();
+        };
+        const blank=function(r){return raw(r)===''};
+        const idx=new Map(); all.forEach(function(r,k){idx.set(r,k)});
+        const cmp=function(a,b){
+          const ba=blank(a),bb=blank(b);
+          if(ba&&bb)return 0;
+          if(ba)return 1;
+          if(bb)return -1;
+          const A=key(a,idx.get(a)),B=key(b,idx.get(b));
+          let c;
+          if(allDate||allNum)c=A-B;
+          else c=String(A).localeCompare(String(B),'ar',{numeric:true,sensitivity:'base'});
+          return dir==='asc'?c:-c;
+        };
+        all.sort(cmp);
+        all.forEach(function(r){body.appendChild(r)});
+        if(t.__nrRow&&t.__nrRow.isConnected)body.appendChild(t.__nrRow);
+        n++;
+      };
+    });
+  });
+  return n;
+}
+/* جداول بترسم نفسها بعد الرسم الأساسي (زي شاشة عملاء النظام) بتفوت من غير
+   ترتيب لو نادينا الدالة مرة واحدة. مراقب واحد بيعيد النداء بعد أي تغيير في
+   الشاشة، والدالة نفسها بتتخطى الجداول اللي اتعملها ترتيب (t.__sortable). */
+if(!window.__sortWatch){
+  window.__sortWatch=1;
+  let sw=null;
+  const swKick=()=>{clearTimeout(sw);sw=setTimeout(()=>{try{makeSortable(document.getElementById('main')||document.body)}catch(e){}},260)};
+  const swBoot=()=>{
+    if(document.body&&!window.__sortObs){try{window.__sortObs=new MutationObserver(swKick);window.__sortObs.observe(document.body,{childList:true,subtree:true})}catch(e){}}
+    swKick();
+  };
+  if(document.body)swBoot(); else document.addEventListener('DOMContentLoaded',swBoot);
+  setTimeout(swBoot,1500);
+}
 function screenNoResults(){
   const M=document.getElementById('main')||document.body;
   if(!M)return;
