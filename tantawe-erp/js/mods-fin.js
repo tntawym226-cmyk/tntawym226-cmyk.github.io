@@ -538,14 +538,35 @@ function dirBalance(kind,name){
   return 0;
 }
 function dirContacts(){ if(!Array.isArray(db.contacts))db.contacts=[]; return db.contacts }
+/* الرصيد في الدليل بقى من lfPartyOpen — نفس الدالة اللي ربط حساب المراقبة
+   بيستخدمها، وهي بتحط في حسابها السندات المحصّلة اللي لسه ماتوزعتش والدفعات
+   المقدمة المطبّقة. قبل كده كان مجموع باقي الفواتير، فسند تحصيل مش موزّع كان
+   بيخلي «مستحق لنا» أعلى من حساب العملاء بـ 9,500.00 بالظبط. */
+function dirPartyBal(kind,name){
+  try{
+    if(typeof lfPartyOpen!=='function')return dirBalance(kind,name);
+    if(kind==='customer')return lfPartyOpen(name,'sales')||0;
+    if(kind==='vendor')return -(lfPartyOpen(name,'purchase')||0);
+  }catch(e){}
+  return dirBalance(kind,name);
+}
+/* السندات اللي اتحصّلت/اتدفعت ولسه ماتوزعتش على مستندات — رقم حقيقي لازم
+   يبان، مش يتخفي عشان شاشتين يتفقوا */
+function dirUnallocated(){
+  const out=[];
+  const free=s=>Math.round(((+s.amt||0)-(s.alloc||[]).reduce((n,a)=>n+(+a.amt||0),0))*100)/100;
+  ((db.collections)||[]).forEach(c=>{const f=free(c); if(f>0.004)out.push({side:'sales',no:c.no||c.id,party:c.cust||'',amt:f})});
+  ((db.payments)||[]).forEach(p=>{const f=free(p); if(f>0.004)out.push({side:'purchase',no:p.no||p.id,party:p.vnd||'',amt:f})});
+  return out;
+}
 function dirRows(){
   const out=[];
   /* جهات الاتصال اللي مش عميل ولا مورد ولا موظف: تليفونات بتتعامل معاها
      (سمكري، كهربائي، مالك العقار…) كان مفيش مكان تضيفها فيه أصلاً، والدليل
      كان بيوري اللي جاي من الشاشات التانية بس. */
   dirContacts().forEach(k=>out.push({kind:'contact',id:k.id,label:T('جهة اتصال','Contact'),name:k.name,phone:k.phone,email:k.email,note:k.note||'',bal:0}));
-  (db.customers||[]).forEach(c=>out.push({kind:'customer',label:T('عميل','Customer'),name:c.name,phone:c.phone,email:c.email,note:c.rep||'',bal:dirBalance('customer',c.name)}));
-  (db.vendors||[]).forEach(v=>out.push({kind:'vendor',label:T('مورد','Vendor'),name:v.name,phone:v.phone,email:v.email,note:v.terms||'',bal:dirBalance('vendor',v.name)}));
+  (db.customers||[]).forEach(c=>out.push({kind:'customer',label:T('عميل','Customer'),name:c.name,phone:c.phone,email:c.email,note:c.rep||'',bal:dirPartyBal('customer',c.name)}));
+  (db.vendors||[]).forEach(v=>out.push({kind:'vendor',label:T('مورد','Vendor'),name:v.name,phone:v.phone,email:v.email,note:v.terms||'',bal:dirPartyBal('vendor',v.name)}));
   (db.employees||[]).forEach(e=>out.push({kind:'employee',label:T('موظف','Employee'),name:e.name,phone:e.phone,email:e.email||'',note:e.job||'',bal:0}));
   (db.reps||[]).forEach(r=>out.push({kind:'rep',label:T('مندوب','Salesperson'),name:r.name,phone:r.phone,email:'',note:(r.comm||0)+'%',bal:0}));
   return out;
@@ -597,7 +618,12 @@ function contactsView(B){
   let list=all.filter(x=>!DIR.type||x.kind===DIR.type);
   if(q)list=list.filter(x=>JSON.stringify(x).toLowerCase().includes(q));
   const count=k=>all.filter(x=>x.kind===k).length;
-  const netRecv=all.reduce((s,x)=>s+(x.bal>0?x.bal:0),0), netPay=all.reduce((s,x)=>s+(x.bal<0?-x.bal:0),0);
+  /* البطاقتين دول بيسألوا نفس سؤال حساب المراقبة، فبيتحسبوا من نفس الطرف:
+     مجموع أرصدة العملاء ومجموع أرصدة الموردين من lfPartyOpen. الحساب القديم
+     كان بيجمع الموجب من كل الصفوف، فمورد رصيده دائن (دفع زيادة) كان بيتحسب
+     «مستحق لنا» وبيزوّد الطرفين بنفس الرقم (429.00 في الديمو). */
+  const netRecv=(db.customers||[]).reduce((n,c)=>n+(typeof lfPartyOpen==='function'?(lfPartyOpen(c.name,'sales')||0):0),0);
+  const netPay=(db.vendors||[]).reduce((n,v)=>n+(typeof lfPartyOpen==='function'?(lfPartyOpen(v.name,'purchase')||0):0),0);
   B.innerHTML=`
   <div class="page-head"><div class="ph-t">
     <h1><span class="em">${icon('users')}</span> ${T('دليل جهات الاتصال','Contacts')}</h1>
@@ -613,6 +639,20 @@ function contactsView(B){
     <div class="kpi"><span class="k-ic" style="background:var(--ok-soft)">${icon('wallet')}</span><small>${T('مستحق لنا','Owed to us')}</small><b>${money2(netRecv)}</b><span class="delta">${T('على العملاء','from customers')}</span></div>
     <div class="kpi warn"><span class="k-ic">${icon('alert')}</span><small>${T('مستحق علينا','We owe')}</small><b>${money2(netPay)}</b><span class="delta">${T('للموردين','to vendors')}</span></div>
   </div>
+  ${(()=>{const u=dirUnallocated(); if(!u.length)return '';
+    const amt=u.reduce((n,x)=>n+x.amt,0);
+    const side=u.every(x=>x.side==='sales')?'sales':(u.every(x=>x.side==='purchase')?'purchase':'mixed');
+    const btns=side==='purchase'
+      ? `<button class="btn sec sm" onclick="go('pur','pay')">${T('سندات الدفع','Payment vouchers')}</button>`
+      : side==='sales'
+      ? `<button class="btn sec sm" onclick="go('sales','col')">${T('سندات التحصيل','Collection vouchers')}</button>`
+      : `<button class="btn sec sm" onclick="go('sales','col')">${T('سندات التحصيل','Collection vouchers')}</button>
+         <button class="btn sec sm" onclick="go('pur','pay')">${T('سندات الدفع','Payment vouchers')}</button>`;
+    return `<div class="card" style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-color:var(--warn,#d08a00)">
+      <span style="font-weight:800;font-size:13px">${T('محصّل وغير موزّع:','Received and unallocated:')} <b>${money2(amt)}</b> · ${fmtNum(u.length,0)} ${u.length===1?T('سند','voucher'):T('سندات','vouchers')}</span>
+      <span style="flex:1"></span>
+      ${btns}
+    </div>`})()}
   <div class="card">
     <div class="form-grid" style="margin-bottom:12px">
       <div class="field"><label>${T('بحث','Search')}</label><input class="inp" value="${esc2(DIR.q)}" placeholder="${T('اسم، هاتف، بريد','name, phone, email')}" oninput="DIR.q=this.value;render()"></div>
