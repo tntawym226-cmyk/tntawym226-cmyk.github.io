@@ -1,7 +1,143 @@
 {
  "version": 1,
- "note": "أخبار ورياضة وعالمي وأدوات - محدَّث 21 ديسمبر 2026 / News, sport, world and tools, updated 21 December 2026",
+ "note": "أخبار ورياضة وعالمي وأدوات - محدَّث 22 ديسمبر 2026 / News, sport, world and tools, updated 22 December 2026",
  "articles": [
+  {
+   "id": "dollar-egypt-22-dec",
+   "category": "news",
+   "date": "2026-12-22",
+   "title": {
+    "ar": "الدولار مستقر تحت ٥٤ جنيه: ٥٣٫٨٧ للشراء و٥٣٫٩٧ للبيع في البنوك",
+    "en": "The dollar holds below 54 pounds: 53.87 to buy and 53.97 to sell at Egyptian banks"
+   },
+   "summary": {
+    "ar": "الأهلي ومصر وCIB على ٥٣٫٨٧ شراء و٥٣٫٩٧ بيع، والبنك المركزي ٥٣٫٨٦ و٥٤٫٠٠، وسعر الدولار بيفضل تحت سقف ٥٤ جنيه.",
+    "en": "NBE, Banque Misr and CIB are at 53.87 to buy and 53.97 to sell, the central bank at 53.86 and 54.00, with the dollar staying below the 54-pound mark."
+   },
+   "body": {
+    "ar": [
+     "استقر سعر الدولار في البنوك المصرية اليوم الثلاثاء ٢٢ ديسمبر عند ٥٣٫٨٧ جنيه للشراء و٥٣٫٩٧ جنيه للبيع في البنك الأهلي المصري وبنك مصر والبنك التجاري الدولي، بحسب اليوم السابع والقاهرة مباشر.",
+     "وفي البنك المركزي المصري سجل ٥٣٫٨٦ جنيه للشراء و٥٤٫٠٠ جنيه للبيع، وهو أعلى سعر بيع بين البنوك المعلنة. وبنك البركة سجل ٥٣٫٨٧ جنيه للشراء.",
+     "والفرق بين الشراء والبيع هو الفرق اللي بتدفعه البنوك على العملة نفسها. بحساب أسعار اليوم، لو حولت ١٠٠ دولار هتدفع للبنك ٥٬٣٩٧ جنيه، ولو بعتله ١٠٠ دولار هيديك ٥٬٣٨٧ جنيه، يعني الفرق ١٠ جنيه في المية دولار.",
+     "والسعر ده بيدخل في أي حاجة مستوردة، وفي سعر الدهب كمان، لأن جرام الدهب في مصر بيتحسب من الأونصة العالمية بالدولار مضروبة في سعر الدولار بالجنيه. لما سعر الصرف يثبت يوم، الحركة في الدهب بتيجي من الأونصة لوحدها.",
+     "والأرقام دي بتتحدث كل يوم، والسعر بيختلف من بنك لبنك بالقروش، وأعلى سعر بيع مش شرط يكون في أكبر بنك."
+    ],
+    "en": [
+     "The dollar held steady at Egyptian banks on Tuesday 22 December at 53.87 pounds to buy and 53.97 to sell at the National Bank of Egypt, Banque Misr and CIB, according to Youm7 and Cairo Mubasher.",
+     "At the Central Bank of Egypt it stood at 53.86 to buy and 54.00 to sell, the highest selling price among the banks listed. Banque du Caire's Baraka recorded 53.87 to buy.",
+     "The gap between the buying and selling price is what the bank charges on the same currency. At today's rates, converting 100 dollars costs you 5,397 pounds, while selling 100 dollars gets you 5,387, a difference of 10 pounds per hundred.",
+     "That rate feeds into anything imported, and into gold as well, because a gram of gold in Egypt is calculated from the global ounce price in dollars multiplied by the pound rate. When the exchange rate is flat for a day, movement in gold comes from the ounce alone.",
+     "These figures update daily and differ between banks by piastres, and the highest selling price is not necessarily at the biggest bank."
+    ]
+   }
+  },
+  {
+   "id": "man-city-appeal-january",
+   "category": "sport",
+   "date": "2026-12-22",
+   "title": {
+    "ar": "استئناف مانشستر سيتي خلص: القرار متوقع آخر يناير",
+    "en": "Manchester City's appeal hearing is over: the verdict is expected by the end of January"
+   },
+   "summary": {
+    "ar": "لجنة مستقلة كانت لقت سيتي مذنب في كل التهم ما عدا واحدة من ١١٥، والنادي بينكر. جلسة الاستئناف استمرت ستة أيام، ولجنة الاستئناف عندها ٣٠ يوم.",
+    "en": "An independent commission found City guilty of all but one of 115 charges and the club denies wrongdoing. The appeal ran six days, and the panel has 30 days to rule."
+   },
+   "body": {
+    "ar": [
+     "جلسة استئناف مانشستر سيتي على قرار اللجنة المستقلة اللي لقت النادي مخالف لقواعد البريميرليج المالية خلصت، والقرار متوقع آخر يناير، بحسب BBC Sport.",
+     "الخلفية: البريميرليج وجّه للنادي ١١٥ تهمة في فبراير ٢٠٢٣، واللجنة لقت النادي مذنب في كل التهم ما عدا واحدة، ومنها تهم بتتعلق بتعاون النادي مع التحقيق.",
+     "واللجنة قالت إن بعض أقوى الشخصيات في النادي كان عندها «علم وموافقة» على عقود وصفتها بأنها «صورية» ضخّمت مالية النادي بـ٩٢٠ مليون جنيه إسترليني.",
+     "النادي أنكر المخالفات على طول، وقال إن عنده «أدلة دامغة» على براءته، وإن قرار اللجنة «غير آمن قانونًا».",
+     "الاستئناف اتسمع في وسط لندن أمام لجنة من تلاتة أعضاء عيّنهم رئيس اللجنة القضائية المستقلة، واستمر ستة أيام. وقواعد البريميرليج بتدي لجنة الاستئناف ٣٠ يوم تسلّم حكمها بعد نهاية الجلسة.",
+     "ولو الحكم اتأيد، اللجنة المستقلة الأصلية هتتجمع تاني لتحديد العقوبات.",
+     "لمتابعي البريميرليج في مصر، الخلاصة إن القرار هيتحدد آخر يناير، يعني في نص الموسم، وأي كلام عن العقوبة قبل كده مش معلوم لحد."
+    ],
+    "en": [
+     "Manchester City's appeal against an independent commission's verdict that they breached Premier League financial rules has concluded, with the outcome expected by the end of January, according to BBC Sport.",
+     "Background: the Premier League brought 115 charges against the club in February 2023, and the commission found the club guilty of all but one, including charges relating to its cooperation with the investigation.",
+     "The commission said some of the most powerful figures at City had \"knowledge and approval\" of contracts it described as \"sham\", inflating the club's finances by 920 million pounds.",
+     "The club has always denied wrongdoing, saying it had \"irrefutable evidence\" of its innocence and that the commission's decision was \"unsafe in law\".",
+     "The appeal was heard in central London by a three-member board appointed by the chair of the independent judicial panel, and lasted six days. Premier League rules give the appeal panel 30 days to deliver its judgement after the hearing ends.",
+     "If the verdict is upheld, the original independent commission would reconvene to determine any sanctions.",
+     "For Premier League followers in Egypt, the practical point is timing: the decision lands at the end of January, mid-season, and nothing about sanctions is known before then."
+    ]
+   }
+  },
+  {
+   "id": "cv-ats-ready",
+   "category": "tools",
+   "date": "2026-12-22",
+   "title": {
+    "ar": "السيرة الذاتية: إزاي تطلع CV يتقرا في أنظمة التقديم",
+    "en": "Your CV: how to produce one that application systems can actually read"
+   },
+   "summary": {
+    "ar": "الفرق بين سيرة مزخرفة وواحدة بتتقرا، والأقسام اللي لازم تملأها، وإزاي تنزّل Word أو PDF من أداة السيرة على الموقع.",
+    "en": "The difference between a decorated CV and one that gets read, the sections to fill, and how to download Word or PDF from the CV tool on the site."
+   },
+   "body": {
+    "ar": [
+     "أغلب السير الذاتية اللي بتترمي مش بتترمي لأن صاحبها مش كفء، بتترمي لأن النظام اللي بيقرا السيرة ماقراهاش. التصميم بأعمدة كتير وصور وأيقونات بيتحول في أنظمة التقديم لنص مبعتر أو لملف فاضي.",
+     "أداة السيرة الذاتية على الموقع بتطلع نسختين: PDF من نافذة الطباعة، وملف Word بعمود واحد ونص حقيقي. والـWord هو النسخة اللي بتتقرا صح في أنظمة التقديم، عشان النص فيه نص فعلًا مش صورة.",
+     "الأقسام في الأداة: البيانات الشخصية، نبذة، خبرة، تعليم، مهارات، لغات، دورات وشهادات، مشاريع. مش لازم تملأ كلهم، بس الخبرة والتعليم والمهارات هما اللي بيتقروا الأول.",
+     "الخطوات: افتح الأداة، اكتب بياناتك، املأ الأقسام واحدة واحدة، بص على المعاينة، بدّل التصميم لو حابب، وبعدين نزّل Word أو اطبع PDF. البيانات بتتحفظ في المتصفح بتاعك من غير حساب، يعني لو قفلت الصفحة ورجعت هتلاقيها.",
+     "الصورة: تقدر تضيف صورة أو تشيلها بزرار. في مصر الصورة عادة مقبولة، لكن لو بتقدم على نظام أو شركة بره، النسخة من غير صورة أسلم.",
+     "الطول: الأداة بتحذرك لو السيرة زادت صفحات، والرسالة بتقول صفحتين أقوى من تلاتة. لو زادت، جرّب التصميم المضغوط أو اختصر النبذة بدل ما تشيل خبرة.",
+     "فيه بيانات نموذج جاهزة عشان تشوف الشكل قبل ما تكتب. امسحها قبل التنزيل، لأن الأداة بتحذرك لو فيه بيانات نموذج لسه في الأقسام.",
+     "والحاجات اللي بتفرق في القراءة: أرقام في الخبرة (عدد العملاء، حجم المبيعات، مدة المشروع)، وأفعال بتقول عملت إيه، ومهارات بنفس كلمات الإعلان اللي بتقدم عليه.",
+     "الأداة هنا: https://tantawe.pages.dev/cv/"
+    ],
+    "en": [
+     "Most CVs are rejected not because the person cannot do the job, but because the system reading the CV could not read it. Heavy multi-column design, photos and icons turn into scrambled or empty text inside application systems.",
+     "The CV tool on the site produces two versions: a PDF through the print dialog, and a Word file in a single column with real text. The Word file is the one application systems read properly, because the text is text and not an image.",
+     "The sections in the tool: personal details, summary, experience, education, skills, languages, courses and certificates, projects. You do not need all of them, but experience, education and skills are read first.",
+     "The steps: open the tool, enter your details, fill the sections one by one, check the preview, change the design if you want, then download Word or print to PDF. The data is saved in your browser without an account, so closing the page and coming back keeps it.",
+     "Photo: you can add one or remove it with a button. In Egypt a photo is usually accepted, but for a system or a company abroad the version without a photo is safer.",
+     "Length: the tool warns you if the CV grows past a page count, and its message is that two pages beat three. If it grows, try the compact design or shorten the summary instead of cutting experience.",
+     "There is sample data so you can see the shape before writing. Clear it before downloading, since the tool warns when sample data is still sitting in the sections.",
+     "What makes the difference when it is read: numbers in your experience (clients, sales, project length), verbs that say what you did, and skills phrased in the same words as the job advert.",
+     "The tool is here: https://tantawe.pages.dev/cv/"
+    ]
+   }
+  },
+  {
+   "id": "clinic-visit-payment",
+   "category": "tools",
+   "date": "2026-12-22",
+   "title": {
+    "ar": "العيادة: من الكشف للإيصال، إزاي تسجل الزيارة والمدفوع والباقي",
+    "en": "The clinic: from the consultation to the receipt, recording the visit, the payment and what is left"
+   },
+   "summary": {
+    "ar": "زيارة، كشف، مدفوع، باقي، إيصال: إزاي تسجلهم بالترتيب في برنامج العيادة، وإزاي ترجع دفعة اتسجلت بالغلط.",
+    "en": "Visit, fee, paid, remaining, receipt: how to record them in order in the clinic program, and how to reverse a payment entered by mistake."
+   },
+   "body": {
+    "ar": [
+     "في العيادة، الفلوس مش بتتسجل في دفتر في آخر اليوم، بتتسجل مع الزيارة نفسها. برنامج العيادة على الموقع مبني على كده: كل زيارة ليها كشف ومدفوع وباقي وحالة، والإيصال بيطلع من نفس الشاشة.",
+     "تسجيل زيارة: التاريخ، نوع الزيارة، التشخيص، وقيمة الكشف. الحقول دي بتخليك ترجع بعد شهر وتعرف المريض جه ليه ودفع كام.",
+     "الدفع: بتسجل المبلغ والطريقة، والبرنامج بيحسب الباقي لوحده من فرق الكشف والمدفوع. مش محتاج تحسب بإيدك ولا تكتب الرقم في مكانين.",
+     "لو المريض دفع على مرتين: بتسجل كل دفعة لوحدها، والبرنامج بيجمع المدفوع ويحدّث الباقي والحالة مع كل دفعة.",
+     "الإيصال: بيطلع من نفس الصفحة بعد تسجيل الدفعة، فيه المبلغ والطريقة، وتقدر تطبعه للمريض على طول.",
+     "التذكير: فيه زرار لتذكير المريض على واتساب، مفيد للمواعيد اللي بعدها بدل مكالمة كل مرة.",
+     "الغلط بيحصل: لو دفعة اتسجلت بالرقم الغلط، البرنامج بيلغي الدفعة من غير ما تمسح الزيارة كلها، والزيارة والكشف بيفضلوا زي ما هما.",
+     "النسخة الاحتياطية: البرنامج بيصدّر ملف بكل البيانات وتقدر ترجّعه، وبيتقفل بكود، فالأجهزة اللي بتتفتح في العيادة مش بتوصل للبيانات من غير الكود.",
+     "البرنامج هنا: https://tantawe.pages.dev/clinic/"
+    ],
+    "en": [
+     "In a clinic the money is not recorded in a notebook at the end of the day, it is recorded with the visit itself. The clinic program on the site is built that way: each visit has a fee, an amount paid, a remaining balance and a status, and the receipt comes from the same screen.",
+     "Recording a visit: the date, the type of visit, the diagnosis and the consultation fee. Those fields let you come back a month later and know why the patient came and what they paid.",
+     "Payment: you record the amount and the method, and the program works out the remaining balance from the difference between the fee and what was paid. No hand arithmetic and no entering the same number twice.",
+     "If the patient pays in two instalments: record each payment separately, and the program adds up what was paid and updates the balance and the status with each payment.",
+     "The receipt comes from the same page after the payment is recorded, showing the amount and the method, and you can print it for the patient straight away.",
+     "Reminders: there is a button to remind the patient on WhatsApp, which is useful for upcoming appointments instead of calling each time.",
+     "Mistakes happen: if a payment was entered with the wrong amount, the program voids that payment without deleting the whole visit, and the visit and its fee stay as they were.",
+     "Backup: the program exports a file with all the data that you can restore, and it locks with a code, so a device left open in the clinic does not reach the data without it.",
+     "The program is here: https://tantawe.pages.dev/clinic/"
+    ]
+   }
+  },
   {
    "id": "gold-egypt-5800",
    "category": "news",
