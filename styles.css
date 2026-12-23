@@ -1861,3 +1861,6 @@ html.js main { animation: pagein .28s var(--ease) both; }
   .rail .nav-sub { display: none !important; }
   .rail .rail-foot { width: 100%; }
 }
+/* the dashed rings read as empty space on every screen: gone */
+.s-ring { display: none !important; }
+.s-orb { opacity: .32 !important; }
