@@ -1,7 +1,110 @@
 {
  "version": 1,
- "note": "أخبار ورياضة وعالمي وأدوات - محدَّث 22 ديسمبر 2026 / News, sport, world and tools, updated 22 December 2026",
+ "note": "أخبار ورياضة وعالمي وأدوات - محدَّث 23 ديسمبر 2026 / News, sport, world and tools, updated 23 December 2026",
  "articles": [
+  {
+   "id": "egypt-afcon2027-march",
+   "category": "sport",
+   "date": "2026-12-23",
+   "title": {
+    "ar": "منتخب مصر في مارس: فوز واحد يكفي للتأهل لأمم أفريقيا 2027",
+    "en": "Egypt in March: one win is enough to qualify for AFCON 2027"
+   },
+   "summary": {
+    "ar": "مصر تانية المجموعة بـ٨ نقاط وأنجولا الأولى بـ١٠، ومباراتين في مارس أمام أنجولا خارج الأرض وجنوب السودان في القاهرة.",
+    "en": "Egypt sit second in the group on 8 points behind Angola's 10, with two March matches: Angola away and South Sudan in Cairo."
+   },
+   "body": {
+    "ar": [
+     "منتخب مصر بيلعب مباراتين حاسمتين في ختام المجموعة التانية في تصفيات أمم أفريقيا 2027، خلال التوقف الدولي من ٢٢ لـ٣٠ مارس، بحسب تقرير اليوم السابع يوم ٢٢ ديسمبر.",
+     "الترتيب: أنجولا في الصدارة بـ١٠ نقاط، ومصر التانية بـ٨ نقاط، ومالاوي التالتة بـ٤، وجنوب السودان في الآخر بدون نقاط.",
+     "نتايج مصر في المجموعة: تعادل سلبي مع أنجولا في القاهرة، وفوز ٥-٠ على جنوب السودان في جوبا، وفوز ٥-٠ على مالاوي في القاهرة، وتعادل سلبي مع مالاوي في الجولة الرابعة.",
+     "المباراتين: أنجولا خارج الأرض على ملعب ١١ نوفمبر في لواندا في الجولة الخامسة، وجنوب السودان في القاهرة في الجولة السادسة والأخيرة. والتقرير بيقول إن المباراتين يوم ٢٦ و٣٠ مارس، وفيه تقارير تانية ذكرت ٢٤ و٢٨ مارس، فالتواريخ النهائية بتتأكد من إعلان الاتحاد.",
+     "الحساب: فوز واحد من المباراتين بيوصل مصر لـ١١ نقطة، وده رقم مالاوي مش قادرة توصله حتى لو كسبت مباراتيها الجايين، يعني فوز واحد يكفي للتأهل رسميًا. والفوز في الاتنين بيدي مصر صدارة المجموعة بفارق نقطة على الأقل عن أنجولا.",
+     "والنهائيات بتستضيفها كينيا وتنزانيا وأوغندا، والجهاز الفني بقيادة علي ماهر بيكمل اجتماعاته وبيتابع اللاعبين المرشحين للمعسكر."
+    ],
+    "en": [
+     "Egypt play two decisive matches to close their group in the 2027 Africa Cup of Nations qualifiers, during the international break from 22 to 30 March, according to a Youm7 report on 22 December.",
+     "The table: Angola lead on 10 points, Egypt are second on 8, Malawi third on 4 and South Sudan bottom without a point.",
+     "Egypt's results in the group: a goalless draw with Angola in Cairo, a 5-0 win over South Sudan in Juba, a 5-0 win over Malawi in Cairo, and a goalless draw with Malawi in the fourth round.",
+     "The two matches: Angola away at the 11 November Stadium in Luanda in round five, and South Sudan in Cairo in the sixth and final round. The report gives 26 and 30 March, while other reports gave 24 and 28 March, so the final dates are confirmed by the federation's announcement.",
+     "The arithmetic: one win takes Egypt to 11 points, a total Malawi cannot reach even by winning both of their remaining games, so a single win is enough to qualify. Winning both gives Egypt top spot by at least a point over Angola.",
+     "The finals are hosted by Kenya, Tanzania and Uganda, and the coaching staff under Ali Maher are continuing their meetings and following the players in line for the camp."
+    ]
+   }
+  },
+  {
+   "id": "invoice-quote-fields",
+   "category": "tools",
+   "date": "2026-12-23",
+   "title": {
+    "ar": "عرض سعر قبل الشغل: الحقول اللي بتحمي حقك",
+    "en": "A price quote before the work: the fields that protect you"
+   },
+   "summary": {
+    "ar": "من نوع المستند لصلاحية العرض للشروط والأحكام: إزاي تطلع عرض سعر واضح للعميل من أداة الفاتورة على الموقع، بالأرقام.",
+    "en": "From the document type to the quote validity and the terms: how to produce a clear quote for a customer with the invoice tool on the site, with numbers."
+   },
+   "body": {
+    "ar": [
+     "عرض السعر هو الورقة اللي بتتفق عليها قبل الشغل، ومعظم الخلافات بتيجي من حاجة ناقصة فيه: مدة صلاحية، أو ضريبة مش مكتوبة، أو خصم مش واضح. أداة الفاتورة على الموقع بتطلع فاتورة أو عرض سعر من نفس الشاشة.",
+     "أول حقل مهم: نوع المستند. فيه اختيار «فاتورة» واختيار «عرض سعر»، والفرق مش شكلي، لأن عرض السعر مش بيحصّل فلوس، بيحدد سعر ومدة.",
+     "تاني حقل: صلاحية العرض. لما تختار عرض سعر، الأداة بتطلع خانة «صلاحية العرض حتى»، ودي اللي بتمنع إن عميل يرجعلك بعد شهرين بسعر قديم اتغيرت تكلفته.",
+     "بيانات شركتك: الاسم، النشاط، العنوان، الهاتف، البريد، الرقم الضريبي، والشعار. بتتحفظ على جهازك، وبتتكتب مرة واحدة وبتفضل في المتصفح.",
+     "العميل: تقدر تحفظ عميل وتستخدمه تاني، أو تكتب عميل جديد. لو نفس العميل بيرجعلك كل شهر، الحفظ بيوفر وقت ومش بيكرر الغلط في الاسم أو الرقم الضريبي.",
+     "السطور: وصف، كمية، سعر الوحدة، خصم ٪، ضريبة ٪. مثال: ٢٠ وحدة بـ١٥٠ جنيه و٥ وحدات بـ٤٠٠ جنيه، الإجمالي قبل الخصم ٥٬٠٠٠ جنيه. خصم ١٠٪ بيبقى ٥٠٠ جنيه، فيبقى ٤٬٥٠٠. ضريبة ١٤٪ على الـ٤٬٥٠٠ بتطلع ٦٣٠ جنيه، والإجمالي ٥٬١٣٠ جنيه.",
+     "الإجماليات والشروط: الأداة بتحسب الإجمالي قبل الضريبة، والخصم، والضريبة، والإجمالي. وفيه خانة ملاحظات وخانة شروط وأحكام، ودي مكان الدفع ومدة التسليم وأي شرط متفق عليه.",
+     "وبعد كده القالب واللون، وبعدها «طباعة / حفظ PDF»: بتفتح نافذة الطباعة وتختار منها «حفظ كـ PDF». والبيانات كلها على جهازك، مفيش حساب ولا رفع لسيرفر.",
+     "الأداة هنا: https://tantawe.pages.dev/invoice/"
+    ],
+    "en": [
+     "A price quote is the paper you agree on before the work, and most disputes come from something missing in it: a validity period, an unwritten tax, an unclear discount. The invoice tool on the site produces an invoice or a quote from the same screen.",
+     "The first field that matters: document type. There is an option for invoice and one for price quote, and the difference is not cosmetic, because a quote does not collect money, it fixes a price and a period.",
+     "The second: the validity of the quote. When you pick price quote, the tool shows a field for how long the quote is valid, and that is what stops a customer coming back two months later at a price whose cost has moved.",
+     "Your company details: name, activity, address, phone, email, tax number and logo. They are stored on your device, so you type them once and they stay in the browser.",
+     "The customer: you can save a customer and reuse it, or enter a new one. If the same customer comes back every month, saving them saves time and avoids repeating a mistake in the name or tax number.",
+     "The lines: description, quantity, unit price, discount percent, tax percent. Example: 20 units at 150 pounds and 5 units at 400 pounds come to 5,000 before discount. A 10% discount is 500, leaving 4,500. VAT at 14% on 4,500 is 630, for a total of 5,130 pounds.",
+     "Totals and terms: the tool calculates the subtotal, the discount, the tax and the total. There is a notes field and a terms field, which is where payment, delivery time and any agreed condition go.",
+     "Then the template and colour, and then print or save as PDF: it opens the print dialog and you choose save as PDF. All the data stays on your device, with no account and no upload to a server.",
+     "The tool is here: https://tantawe.pages.dev/invoice/"
+    ]
+   }
+  },
+  {
+   "id": "fuel-cost-per-km",
+   "category": "tools",
+   "date": "2026-12-23",
+   "title": {
+    "ar": "تكلفة المشوار بالبنزين: احسبها بالكيلومتر مش بالتفويلة",
+    "en": "What a trip costs in fuel: count it per kilometre, not per tank"
+   },
+   "summary": {
+    "ar": "المسافة والاستهلاك وسعر اللتر: إزاي تطلع تكلفة المشوار والشهر والكيلومتر الواحد، بمثال محسوب.",
+    "en": "Distance, consumption and the price per litre: how to work out the cost of a trip, a month and a kilometre, with a worked example."
+   },
+   "body": {
+    "ar": [
+     "التفويلة بتقولك دفعت كام، مش بتقولك المشوار بيكلف كام. الفرق بين الاتنين هو اللي بيخلي واحد يقول «البنزين بقى غالي» وهو مش عارف مشواره اليومي بياكل كام من مرتبه.",
+     "حاسبة البنزين على الموقع بتاخد أربع أرقام: المسافة في الاتجاه الواحد، عدد المشاوير في الشهر، استهلاك العربية لكل ١٠٠ كم، وسعر اللتر. وبتطلع تكلفة الشهر، وتكلفة المشوار رايح جاي، وتكلفة الكيلومتر.",
+     "مثال محسوب: مشوارك ٢٠ كم في الاتجاه الواحد، يعني ٤٠ كم رايح جاي. استهلاك العربية ٨ لتر لكل ١٠٠ كم، يعني ٣.٢ لتر للمشوار. لو اللتر بـ١٥ جنيه (سعر افتراضي للمثال بس)، المشوار بيكلف ٤٨ جنيه.",
+     "وفي الشهر: ٢٢ مشوار × ٤٨ جنيه = ١٬٠٥٦ جنيه. وتكلفة الكيلومتر = ٤٨ ÷ ٤٠ = ١.٢ جنيه للكيلومتر.",
+     "الفايدة الحقيقية في رقم الكيلومتر: بيه تخليك تقارن. نفس المشوار بعربية استهلاكها ٦ لتر لكل ١٠٠ كم بيكلف ٣٦ جنيه بدل ٤٨، والفرق في الشهر ٢٦٤ جنيه. وبيه تعرف لو المشوار اليومي يستاهل ولا مواصلة أرخص.",
+     "ملاحظة مهمة في الحاسبة: مفيش فيها سعر بنزين جاهز، انت اللي بتكتب سعر اللتر، والسعر اللي بتكتبه هو اللي بيمشي في الحساب.",
+     "الحاسبة كمان بتفترض إن المشوار رايح جاي بنفس المسافة، وإن الاستهلاك ثابت في الزحمة والطريق المفتوح. لو عربيتك بتاكل بنزين أكتر في الزحمة، اكتب رقم استهلاك أعلى شوية من الرقم الرسمي.",
+     "الحاسبة هنا: https://tantawe.pages.dev/tools-fuel"
+    ],
+    "en": [
+     "A full tank tells you what you paid, not what a trip costs. The gap between the two is why someone says fuel has become expensive without knowing what their daily commute takes out of their pay.",
+     "The fuel calculator on the site takes four numbers: the distance one way, the number of trips a month, the car's consumption per 100 km, and the price per litre. It returns the monthly cost, the cost of a round trip, and the cost per kilometre.",
+     "A worked example: your trip is 20 km each way, so 40 km round trip. The car uses 8 litres per 100 km, which is 3.2 litres for the trip. At 15 pounds a litre, a hypothetical price used only for the example, the trip costs 48 pounds.",
+     "Over a month: 22 trips at 48 pounds is 1,056 pounds. Cost per kilometre is 48 divided by 40, or 1.2 pounds.",
+     "The real value is in the per-kilometre figure, because it lets you compare. The same trip in a car using 6 litres per 100 km costs 36 pounds instead of 48, a difference of 264 pounds a month. It also tells you whether the daily drive is worth it against cheaper transport.",
+     "One thing to know about the calculator: it carries no fuel price of its own. You type the price per litre, and that is the number used in the calculation.",
+     "It also assumes the trip is the same distance both ways and that consumption is the same in traffic and on the open road. If your car drinks more in traffic, enter a consumption figure a little above the official one.",
+     "The calculator is here: https://tantawe.pages.dev/tools-fuel"
+    ]
+   }
+  },
   {
    "id": "dollar-egypt-22-dec",
    "category": "news",

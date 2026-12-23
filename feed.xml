@@ -6,7 +6,31 @@
     <atom:link href="https://tantawe.pages.dev/feed.xml" rel="self" type="application/rss+xml"/>
     <description>أخبار ورياضة وعالمي — مقالات قصيرة ومباشرة.</description>
     <language>ar</language>
-    <lastBuildDate>Tue, 22 Dec 2026 09:00:00 +0200</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 09:00:00 +0200</lastBuildDate>
+    <item>
+      <title>منتخب مصر في مارس: فوز واحد يكفي للتأهل لأمم أفريقيا 2027</title>
+      <link>https://tantawe.pages.dev/article-egypt-afcon2027-march</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/article-egypt-afcon2027-march</guid>
+      <pubDate>Wed, 23 Dec 2026 09:00:00 +0200</pubDate>
+      <category>رياضة</category>
+      <description>مصر تانية المجموعة بـ٨ نقاط وأنجولا الأولى بـ١٠، ومباراتين في مارس أمام أنجولا خارج الأرض وجنوب السودان في القاهرة.</description>
+    </item>
+    <item>
+      <title>عرض سعر قبل الشغل: الحقول اللي بتحمي حقك</title>
+      <link>https://tantawe.pages.dev/article-invoice-quote-fields</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/article-invoice-quote-fields</guid>
+      <pubDate>Wed, 23 Dec 2026 09:00:00 +0200</pubDate>
+      <category>أدوات</category>
+      <description>من نوع المستند لصلاحية العرض للشروط والأحكام: إزاي تطلع عرض سعر واضح للعميل من أداة الفاتورة على الموقع، بالأرقام.</description>
+    </item>
+    <item>
+      <title>تكلفة المشوار بالبنزين: احسبها بالكيلومتر مش بالتفويلة</title>
+      <link>https://tantawe.pages.dev/article-fuel-cost-per-km</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/article-fuel-cost-per-km</guid>
+      <pubDate>Wed, 23 Dec 2026 09:00:00 +0200</pubDate>
+      <category>أدوات</category>
+      <description>المسافة والاستهلاك وسعر اللتر: إزاي تطلع تكلفة المشوار والشهر والكيلومتر الواحد، بمثال محسوب.</description>
+    </item>
     <item>
       <title>الدولار مستقر تحت ٥٤ جنيه: ٥٣٫٨٧ للشراء و٥٣٫٩٧ للبيع في البنوك</title>
       <link>https://tantawe.pages.dev/article-dollar-egypt-22-dec</link>
@@ -222,30 +246,6 @@
       <pubDate>Sat, 19 Dec 2026 09:00:00 +0200</pubDate>
       <category>عالمي</category>
       <description>استوديو IO Interactive أكد إنه بيشتغل على جزء تاني من لعبة «007 First Light» اللي باعت 5 مليون نسخة من مايو، وقال إنه نفسه الممثل باتريك جيبسون يرجع.</description>
-    </item>
-    <item>
-      <title>بايرن يهزم فيردر بريمن 2-0 ودياز يسجل</title>
-      <link>https://tantawe.pages.dev/article-bayern-beat-bremen</link>
-      <guid isPermaLink="true">https://tantawe.pages.dev/article-bayern-beat-bremen</guid>
-      <pubDate>Sat, 19 Dec 2026 09:00:00 +0200</pubDate>
-      <category>رياضة</category>
-      <description>بايرن ميونخ كسب فيردر بريمن 2-0 في الدوري الألماني، ولويس دياز سجل في المباراة، والفريق قرّب من المتصدر.</description>
-    </item>
-    <item>
-      <title>لاتسيو المتصدر يسجل ستة في فروزينوني ويحافظ على سجله بدون خسارة</title>
-      <link>https://tantawe.pages.dev/article-lazio-six-frosinone</link>
-      <guid isPermaLink="true">https://tantawe.pages.dev/article-lazio-six-frosinone</guid>
-      <pubDate>Sat, 19 Dec 2026 09:00:00 +0200</pubDate>
-      <category>رياضة</category>
-      <description>لاتسيو سجل ستة أهداف في مرمى فروزينوني خارج أرضه، وفضل بدون خسارة في 16 مباراة في الدوري الإيطالي الموسم ده.</description>
-    </item>
-    <item>
-      <title>فان جيرفن يعدي ماركيز 3-0 ويواجه كين باري في الدور التاني</title>
-      <link>https://tantawe.pages.dev/article-van-gerwen-second-round</link>
-      <guid isPermaLink="true">https://tantawe.pages.dev/article-van-gerwen-second-round</guid>
-      <pubDate>Sat, 19 Dec 2026 09:00:00 +0200</pubDate>
-      <category>رياضة</category>
-      <description>مايكل فان جيرفن، بطل العالم 3 مرات، عدى البرتغالي جوزيه ماركيز 3-0 في مونديال الدارتس، وهيلعب مع كين باري اللي كسب فالون شيروك.</description>
     </item>
   </channel>
 </rss>
