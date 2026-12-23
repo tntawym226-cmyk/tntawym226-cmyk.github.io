@@ -605,6 +605,70 @@ def latest_cards(articles, n=6):
     return "".join(out)
 
 
+def article_list_cards(articles, today):
+    """The /articles list, written into the HTML at build time so every article
+    has a crawlable <a href> before any script runs. The markup is the same one
+    app.js renders, so the page looks identical whether or not JS runs."""
+    def mins(a):
+        body = a.get("body") or {}
+        ps = list(body.get("ar") or []) + list(body.get("en") or [])
+        w = 0
+        for para in ps:
+            t = str(para).strip()
+            if t:
+                w += len(t.split())
+        return max(1, int(w / 180.0 + 0.5))
+
+    def label(m):
+        if m <= 1:
+            return ("قراءة دقيقة", "1 min read")
+        if m == 2:
+            return ("قراءة دقيقتين", "2 min read")
+        if m <= 10:
+            return ("قراءة " + str(m).translate(AR_DIGITS) + " دقايق", "%d min read" % m)
+        return ("قراءة " + str(m).translate(AR_DIGITS) + " دقيقة", "%d min read" % m)
+
+    vis = [a for a in articles if a.get("date") and a["date"] <= today]
+    vis = sorted(vis, key=lambda a: a["date"], reverse=True)
+    rows = []
+    for a in vis:
+        cat = CATS.get(a.get("category"), {"ar": a.get("category", ""), "en": a.get("category", "")})
+        ta = a["title"].get("ar") or a["title"].get("en") or ""
+        te = a["title"].get("en") or ta
+        sa = a["summary"].get("ar") or ""
+        se = a["summary"].get("en") or sa
+        la, le = label(mins(a))
+        rows.append('<a class="art reveal" href="' + clean_url("/" + page_name(a["id"])) + '">'
+                    '<span class="art-meta"><span class="art-cat">'
+                    '<span data-l="ar">' + e(cat["ar"]) + '</span><span data-l="en">' + e(cat["en"]) + '</span></span>'
+                    '<span class="art-sep" aria-hidden="true">·</span>'
+                    '<time datetime="' + a["date"] + '" data-l="ar">' + e(date_ar(a["date"])) + '</time>'
+                    '<time datetime="' + a["date"] + '" data-l="en">' + e(date_en(a["date"])) + '</time>'
+                    '<span class="art-sep" aria-hidden="true">·</span>'
+                    '<span class="art-mins"><span data-l="ar">' + e(la) + '</span>'
+                    '<span data-l="en">' + e(le) + '</span></span></span>'
+                    '<h3 class="art-title"><span data-l="ar">' + e(ta) + '</span><span data-l="en">' + e(te) + '</span></h3>'
+                    '<p class="art-sum"><span data-l="ar">' + e(sa) + '</span><span data-l="en">' + e(se) + '</span></p>'
+                    '<span class="art-read"><span data-l="ar">اقرا المقال</span><span data-l="en">Read the article</span><i aria-hidden="true">←</i></span>'
+                    '</a>')
+    return "".join(rows)
+
+
+def patch_article_list(articles):
+    page = read("articles.html")
+    today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2))).date().isoformat()
+    cards = article_list_cards(articles, today)
+    if "<!-- list:start -->" in page:
+        page = re.sub(r"<!-- list:start -->.*?<!-- list:end -->",
+                      lambda m: "<!-- list:start -->" + cards + "<!-- list:end -->",
+                      page, count=1, flags=re.S)
+    else:
+        page = page.replace('<div class="art-list" id="articles-list"></div>',
+                            '<div class="art-list" id="articles-list"><!-- list:start -->'
+                            + cards + '<!-- list:end --></div>', 1)
+    write("articles.html", page)
+
+
 def tools_count():
     """How many tools the site lists, read from the same list the tools index and
     the rail are built from, so the hero number cannot drift from them."""
@@ -1008,6 +1072,7 @@ def main():
     patch_counts("articles.html", {"articles": len(articles), "news": cats.get("news", 0),
                                    "sport": cats.get("sport", 0), "world": cats.get("world", 0),
                                    "tools": cats.get("tools", 0)})
+    patch_article_list(articles)
 
     patch_head("404.html", "مش لاقي الصفحة — TANTAWE",
                "الصفحة المطلوبة مش موجودة على موقع TANTAWE. دي روابط لأحسن حتت تبدأ منها.",
