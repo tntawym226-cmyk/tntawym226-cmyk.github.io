@@ -813,13 +813,24 @@ def art_toc(blocks):
     return labels if len(labels) >= 3 else []
 
 
+# A URL written inside the copy is text a phone cannot tap. Several pieces end
+# with the tool's address on its own line, so a bare http(s) address becomes a
+# link; nothing else about the sentence changes.
+BARE_URL = re.compile(r"(https?://[^\s<]+[^\s<.,;:!?)\]»\u00bb])")
+
+
+def linkify(escaped_text):
+    return BARE_URL.sub(lambda m: '<a href="' + m.group(1) + '" rel="noopener">' + m.group(1) + "</a>",
+                        escaped_text)
+
+
 def art_body(blocks, toc):
     """The copy, with an id on every block the contents list points at."""
     targets = {i: "s" + str(n + 1) for n, (i, _) in enumerate(toc)}
     out = []
     for i, (kind, text) in enumerate(blocks):
         ident = (' id="' + targets[i] + '"') if i in targets else ""
-        out.append("<" + kind + ident + ">" + e(text) + "</" + kind + ">")
+        out.append("<" + kind + ident + ">" + linkify(e(text)) + "</" + kind + ">")
     return out
 
 
