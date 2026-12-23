@@ -1864,3 +1864,4 @@ html.js main { animation: pagein .28s var(--ease) both; }
 /* the dashed rings read as empty space on every screen: gone */
 .s-ring { display: none !important; }
 .s-orb { opacity: .32 !important; }
+.art-meta .art-by { font-size: .66rem; color: var(--ink-soft); font-weight: 700; }

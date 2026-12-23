@@ -1677,6 +1677,19 @@ def main():
     # Very last: every internal link in the clean form the site serves from, so
     # no click takes the .html -> clean 308 hop. Runs after every other pass so
     # nothing can put the .html form back.
+    # The books shelf owns /books/** and appends its pages to sitemap.xml and
+    # search.json. It has to run after this build writes those two files and
+    # before links are cleaned, or the next build would drop every book page
+    # from the sitemap.
+    books_build = os.path.join(ROOT, "scripts", "build-books.py")
+    if os.path.exists(books_build) and os.path.isdir(os.path.join(ROOT, "data", "books")):
+        proc = subprocess.run([sys.executable, books_build], cwd=ROOT,
+                              capture_output=True, text=True)
+        if proc.returncode != 0:
+            sys.stdout.write((proc.stderr or "")[-1200:])
+            raise SystemExit("build stopped: the books build failed")
+        sys.stdout.write(proc.stdout)
+
     clean_links.main()
 
     print("done")

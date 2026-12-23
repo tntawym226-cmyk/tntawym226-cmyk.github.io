@@ -7,6 +7,7 @@ Rendered between the band:start / band:end markers in index.html. Idempotent:
 the same data writes the same bytes.
 """
 import datetime
+import html
 import json
 import os
 import re
@@ -34,6 +35,10 @@ TOOLS = [
     ("/center/", "مدار — سنتر تعليمي", "Tutoring centre", "MADAR"),
     ("/broiler/", "عنبر — دورة تسمين", "Broiler cycle", "ANBAR"),
 ]
+
+
+def e(s):
+    return html.escape(str(s), quote=True)
 
 
 def bi(ar, en):
@@ -115,9 +120,16 @@ def book_card(b):
         art = ('<span class="cover cover--books"><span class="cover-chip">%s</span>'
                '<span class="cover-f"><span>TANTAWE</span>%s</span></span>'
                % (bi("كتب", "Books"), bi(author, author)))
+    # the jacket already carries the title and the author, so the line under it
+    # says something new: how long the book is and what shelf it sits on
+    chapters = b.get("chapters")
+    cat = b.get("category_ar") or ""
+    meta_ar = ("%s باب" % str(chapters).translate(AR_DIGITS)) if chapters else ""
+    meta = " · ".join(x for x in (cat, meta_ar) if x)
     return ('<a class="art-card" href="/books/%s/">%s<h3 class="art-title">%s</h3>'
-            '<span class="art-meta"><span class="art-mins">%s</span></span></a>'
-            % (slug, art, bi(title_ar, title_en), bi(author, author)))
+            '<span class="art-meta"><span class="art-mins">%s</span>'
+            '<span class="art-by">%s</span></span></a>'
+            % (slug, art, bi(title_ar, title_en), e(meta), bi(author, author)))
 
 
 def load(name, key):
