@@ -16,12 +16,14 @@ Safe to re-run: every output is regenerated from data/*.json.
 import datetime
 import hashlib
 import html
+import io
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+import urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -1393,6 +1395,28 @@ def stamp_images():
     return changed
 
 
+def encode_sitemap_locs():
+    """Percent-encode any non-ASCII in <loc> so every URL in the sitemap is
+    the one the server actually answers."""
+    path = os.path.join(ROOT, "sitemap.xml")
+    if not os.path.exists(path):
+        return 0
+    src = io.open(path, encoding="utf-8").read()
+    count = [0]
+
+    def fix(m):
+        raw = m.group(1)
+        enc = urllib.parse.quote(raw, safe=":/?&=#%+,;@!$'()*~[]")
+        if enc != raw:
+            count[0] += 1
+        return "<loc>" + enc + "</loc>"
+
+    out = re.sub(r"<loc>([^<]+)</loc>", fix, src)
+    if out != src:
+        io.open(path, "w", encoding="utf-8").write(out)
+    return count[0]
+
+
 def main():
     games = load("games.json")["games"]
     software = load("software.json")["software"]
@@ -1691,6 +1715,12 @@ def main():
         sys.stdout.write(proc.stdout)
 
     clean_links.main()
+
+    # A sitemap URL must be percent-encoded. The book chapters have Arabic
+    # slugs, and a raw UTF-8 loc gets a 400 from the edge; encoded, it is 200.
+    fixed_locs = encode_sitemap_locs()
+    if fixed_locs:
+        print("sitemap: %d loc(s) percent-encoded" % fixed_locs)
 
     print("done")
 
