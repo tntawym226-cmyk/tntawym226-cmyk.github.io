@@ -432,7 +432,7 @@ function visibleArticles(list) {
        no-JS readers see them. This only filters them; it never builds them. */
     var qs = (location.search.match(/[?&]cat=([a-z]+)/) || [])[1];
     var current = qs || "all";
-    var cards = Array.prototype.slice.call(articlesEl.querySelectorAll(".art[data-cat]"));
+    var cards = Array.prototype.slice.call(articlesEl.querySelectorAll(".art-card[data-cat], .art[data-cat]"));
     var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
     var notice = null;
     function apply() {
@@ -677,3 +677,11 @@ function visibleArticles(list) {
   box.addEventListener("click", function (e) { if (e.target !== pic) close(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
 })();
+
+/* ---------- the bottom bar's menu button opens the same drawer ---------- */
+document.addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest("[data-open-menu]") : null;
+  if (!b) return;
+  var m = document.getElementById("menuBtn");
+  if (m) m.click();
+});

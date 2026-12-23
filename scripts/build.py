@@ -638,8 +638,9 @@ def latest_cards(articles, n=6):
         te = a["title"].get("en") or ta
         sa = a["summary"].get("ar") or ""
         se = a["summary"].get("en") or sa
-        out.append('<a class="art reveal" href="' + page_name(a["id"]) + '">'
-                   '<span class="art-meta"><span class="art-cat">'
+        out.append('<a class="art-card reveal" href="' + page_name(a["id"]) + '">'
+                   + cover_html(a, cat, ta, te) + art_title_html(ta, te) +
+                   '<span class="art-meta">'
                    '<span data-l="ar">' + e(cat["ar"]) + '</span><span data-l="en">' + e(cat["en"]) + '</span></span>'
                    '<span class="art-sep" aria-hidden="true">·</span>'
                    '<time datetime="' + a["date"] + '" data-l="ar">' + e(date_ar(a["date"])) + '</time>'
@@ -647,11 +648,28 @@ def latest_cards(articles, n=6):
                    '<span class="art-sep" aria-hidden="true">·</span>'
                    '<span class="art-mins"><span data-l="ar">' + ar_read(reading_minutes((a.get("body") or {}).get("ar") or [])) + '</span>'
                    '<span data-l="en">' + str(reading_minutes((a.get("body") or {}).get("ar") or [])) + ' min read</span></span></span>'
-                   '<h3 class="art-title"><span data-l="ar">' + e(ta) + '</span><span data-l="en">' + e(te) + '</span></h3>'
                    '<p class="art-sum"><span data-l="ar">' + e(sa) + '</span><span data-l="en">' + e(se) + '</span></p>'
                    '<span class="art-read"><span data-l="ar">اقرا المقال</span><span data-l="en">Read the article</span><i aria-hidden="true">←</i></span>'
                    '</a>')
     return "".join(out)
+
+
+def cover_html(a, cat, ta, te, sa=""):
+    """A cover made from the article's own data. No image, so nothing to load,
+    nothing to license and nothing to go stale; the 16:9 box is reserved by
+    aspect-ratio in CSS, so it cannot shift the page when it paints."""
+    cat_key = a.get("category") if a.get("category") in ("news", "sport", "world", "tools") else "news"
+    return ('<span class="cover cover--' + cat_key + '">'
+            '<span class="cover-chip"><span data-l="ar">' + e(cat["ar"]) + '</span>'
+            '<span data-l="en">' + e(cat["en"]) + '</span></span>'
+            '<span class="cover-f"><span>TANTAWE</span>'
+            '<span data-l="ar">' + e(date_ar(a["date"])) + '</span>'
+            '<span data-l="en">' + e(date_en(a["date"])) + '</span></span></span>')
+
+
+def art_title_html(ta, te):
+    return ('<h3 class="art-title"><span data-l="ar">' + e(ta) + '</span>'
+            '<span data-l="en">' + e(te) + '</span></h3>')
 
 
 def article_list_cards(articles, today, en_ids=()):
@@ -680,7 +698,7 @@ def article_list_cards(articles, today, en_ids=()):
     vis = [a for a in articles if a.get("date") and a["date"] <= today]
     vis = sorted(vis, key=lambda a: a["date"], reverse=True)
     rows = []
-    for a in vis:
+    for idx, a in enumerate(vis):
         cat = CATS.get(a.get("category"), {"ar": a.get("category", ""), "en": a.get("category", "")})
         ta = a["title"].get("ar") or a["title"].get("en") or ""
         te = a["title"].get("en") or ta
@@ -689,18 +707,15 @@ def article_list_cards(articles, today, en_ids=()):
         la, le = label(mins(a))
         en_chip = ('<span class="art-en-chip" title="English version" lang="en" hreflang="en">EN</span>'
                    if a["id"] in en_ids else "")
-        rows.append('<a class="art reveal" data-cat="' + e(a.get("category", "")) + '"'
+        # the first shelf is painted immediately so it can be the LCP element;
+        # only cards below the fold animate in
+        rows.append('<a class="art-card' + ('' if idx < 6 else ' reveal') + '" data-cat="' + e(a.get("category", "")) + '"'
                     ' href="' + clean_url("/" + page_name(a["id"])) + '">'
-                    '<span class="art-meta"><span class="art-cat">'
-                    '<span data-l="ar">' + e(cat["ar"]) + '</span><span data-l="en">' + e(cat["en"]) + '</span></span>'
-                    '<span class="art-sep" aria-hidden="true">·</span>'
-                    '<time datetime="' + a["date"] + '" data-l="ar">' + e(date_ar(a["date"])) + '</time>'
-                    '<time datetime="' + a["date"] + '" data-l="en">' + e(date_en(a["date"])) + '</time>'
-                    '<span class="art-sep" aria-hidden="true">·</span>'
+                    + cover_html(a, cat, ta, te) + art_title_html(ta, te) +
+                    '<span class="art-meta">'
                     '<span class="art-mins"><span data-l="ar">' + e(la) + '</span>'
                     '<span data-l="en">' + e(le) + '</span></span>'
                     + en_chip + '</span>'
-                    '<h3 class="art-title"><span data-l="ar">' + e(ta) + '</span><span data-l="en">' + e(te) + '</span></h3>'
                     '<p class="art-sum"><span data-l="ar">' + e(sa) + '</span><span data-l="en">' + e(se) + '</span></p>'
                     '<span class="art-read"><span data-l="ar">اقرا المقال</span><span data-l="en">Read the article</span><i aria-hidden="true">←</i></span>'
                     '</a>')
@@ -717,6 +732,10 @@ def patch_article_list(articles, en_ids=()):
     page = read("articles.html")
     today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2))).date().isoformat()
     cards = article_list_cards(articles, today, en_ids)
+    strip = ('<div class="strip"><h2 class="strip-h">' + "كل المقالات" + '</h2>'
+             '<a class="strip-a" href="/search">بحث في الموقع ←</a></div>')
+    if 'class="strip"' not in page:
+        page = page.replace('<div class="art-list"', strip + '\n      <div class="art-list"', 1)
     if en_ids:
         banner = EN_BANNER % len(en_ids)
         if 'class="art-en-banner"' in page:
@@ -1112,14 +1131,14 @@ def build_en_index(articles, en_ids, page_cards):
     for a in items:
         c = art_cat(a)
         mins = reading_minutes([b[1] for b in art_blocks(a, "en") if b[0] == "p"])
-        rows.append('<a class="art" href="/' + clean_url(en_page_name(a["id"])) + '">'
-                    '<span class="art-meta"><span class="art-cat">' + e(c["en"]) + '</span>'
-                    '<span class="art-sep" aria-hidden="true">·</span>'
-                    '<time datetime="' + a["date"] + '">' + e(date_en(a["date"])) + '</time>'
-                    '<span class="art-sep" aria-hidden="true">·</span>'
-                    '<span class="art-mins">' + ("1 min read" if mins <= 1 else "%d min read" % mins)
-                    + '</span></span>'
+        rows.append('<a class="art-card reveal" href="/' + clean_url(en_page_name(a["id"])) + '">'
+                    '<span class="cover cover--' + (a.get("category") or "news") + '">'
+                    '<span class="cover-chip">' + e(c["en"]) + '</span>'
+                    '<span class="cover-f"><span>TANTAWE</span><span>'
+                    + e(date_en(a["date"])) + '</span></span></span>'
                     '<h3 class="art-title">' + e(art_title(a, "en")) + '</h3>'
+                    '<span class="art-meta"><span class="art-mins">'
+                    + ("1 min read" if mins <= 1 else "%d min read" % mins) + '</span></span>'
                     '<p class="art-sum">' + e(art_summary(a, "en")) + '</p>'
                     '<span class="art-read">Read the article<i aria-hidden="true">←</i></span></a>')
     src = read("scripts/en-articles-template.html")

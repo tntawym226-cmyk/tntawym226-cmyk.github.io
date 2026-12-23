@@ -634,6 +634,20 @@ SHELL_SUBPAGES = [
 ]
 
 
+# The four places a reader goes, within thumb reach, on a phone. The drawer is
+# still there for everything else; this is the short path, not a second menu.
+TABBAR = ('<nav class="tabbar" aria-label="\u062a\u0646\u0642\u0644 \u0633\u0631\u064a\u0639 / Quick navigation">'
+          '<a class="tab-item" href="/index.html">' + ic("home") + '<span class="tab-lb">'
+          + _bi("\u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629", "Home") + '</span></a>'
+          '<a class="tab-item" href="/articles.html">' + ic("articles") + '<span class="tab-lb">'
+          + _bi("\u0627\u0644\u0645\u0642\u0627\u0644\u0627\u062a", "Articles") + '</span></a>'
+          '<a class="tab-item" href="/search.html">' + ic("search") + '<span class="tab-lb">'
+          + _bi("\u0627\u0644\u0628\u062d\u062b", "Search") + '</span></a>'
+          '<button class="tab-item" type="button" data-open-menu>' + ic("about")
+          + '<span class="tab-lb">' + _bi("\u0627\u0644\u0642\u0627\u0626\u0645\u0629", "Menu") + '</span></button>'
+          '</nav>')
+
+
 def rewrite_shell(articles):
     """Put every page inside the one shell: rail, top bar, footer."""
     counts = {}
@@ -664,7 +678,7 @@ def rewrite_shell(articles):
             # shell's closing divs) but keep the page's own scripts
             tail = re.sub(r'^\s*<footer class="foot">.*?</footer>\s*(?:</div>\s*</div>\s*)*',
                           '', tail, count=1, flags=re.S)
-            s = (head + "\n" + footer_html(articles) + "\n</div>\n</div>\n" + tail)
+            s = (head + "\n" + footer_html(articles) + "\n" + TABBAR + "\n</div>\n</div>\n" + tail)
         s = fix_head(s)
         if "/site-config.js" not in s:
             s = s.replace("</body>", ADS_SCRIPTS + "</body>", 1)
