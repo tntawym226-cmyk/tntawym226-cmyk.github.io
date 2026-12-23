@@ -419,9 +419,22 @@ def build_cards(games, software, articles):
 _CAIRO_STAMP = (lambda st: ("?v=" + st) if st else "") (font_stamp("cairo-arabic.woff2"))
 
 
-def head_block(title, desc, path, image, og_type="website", jsonld=None, alt=None):
+def head_block(title, desc, path, image, og_type="website", jsonld=None, alt=None,
+               alts=None, locale="ar_EG"):
+    """The shared <head> block.
+
+    `alts` is the hreflang set, as (hreflang, url) pairs. Left out, it is the
+    old site-wide pair pointing both languages at one address, which is what a
+    page with one address and a JavaScript switch needs. An article that has a
+    real second page passes its own set: ar, en and x-default, each naming the
+    page it belongs to.
+    """
     url = SITE + clean_url(path)
     img_type = "image/png" if image.lower().endswith(".png") else "image/jpeg"
+    if alts is None:
+        alts = [("ar", url), ("en", url + "?lang=en"), ("x-default", url)]
+    alt_html = "".join('<link rel="alternate" hreflang="' + code + '" href="' + href + '">\n'
+                       for code, href in alts)
     ld = ""
     if jsonld:
         ld = ('\n<script type="application/ld+json">'
@@ -430,9 +443,7 @@ def head_block(title, desc, path, image, og_type="website", jsonld=None, alt=Non
         '<title>' + e(title) + "</title>\n"
         '<meta name="description" content="' + e(desc) + '">\n'
         '<link rel="canonical" href="' + url + '">\n'
-        '<link rel="alternate" hreflang="ar" href="' + url + '">\n'
-        '<link rel="alternate" hreflang="en" href="' + url + '?lang=en">\n'
-        '<link rel="alternate" hreflang="x-default" href="' + url + '">\n'
+        + alt_html +
         '<link rel="alternate" type="application/rss+xml" title="TANTAWE — المقالات" href="' + SITE + '/feed.xml">\n'
         '<meta name="author" content="TANTAWE">\n'
         '<link rel="preload" href="/fonts/cairo-arabic.woff2' + _CAIRO_STAMP + '" as="font" type="font/woff2" crossorigin>\n'
@@ -448,8 +459,9 @@ def head_block(title, desc, path, image, og_type="website", jsonld=None, alt=Non
         '<meta property="og:image:width" content="1200">\n'
         '<meta property="og:image:height" content="630">\n'
         '<meta property="og:image:alt" content="' + e(alt or title) + '">\n'
-        '<meta property="og:locale" content="ar_EG">\n'
-        '<meta property="og:locale:alternate" content="en_US">\n'
+        '<meta property="og:locale" content="' + locale + '">\n'
+        '<meta property="og:locale:alternate" content="'
+        + ("ar_EG" if locale == "en_US" else "en_US") + '">\n'
         '<meta name="twitter:card" content="summary_large_image">\n'
         '<meta name="twitter:title" content="' + e(title) + '">\n'
         '<meta name="twitter:description" content="' + e(desc) + '">\n'
@@ -605,7 +617,7 @@ def latest_cards(articles, n=6):
     return "".join(out)
 
 
-def article_list_cards(articles, today):
+def article_list_cards(articles, today, en_ids=()):
     """The /articles list, written into the HTML at build time so every article
     has a crawlable <a href> before any script runs. The markup is the same one
     app.js renders, so the page looks identical whether or not JS runs."""
@@ -638,6 +650,8 @@ def article_list_cards(articles, today):
         sa = a["summary"].get("ar") or ""
         se = a["summary"].get("en") or sa
         la, le = label(mins(a))
+        en_chip = ('<span class="art-en-chip" title="English version" lang="en" hreflang="en">EN</span>'
+                   if a["id"] in en_ids else "")
         rows.append('<a class="art reveal" data-cat="' + e(a.get("category", "")) + '"'
                     ' href="' + clean_url("/" + page_name(a["id"])) + '">'
                     '<span class="art-meta"><span class="art-cat">'
@@ -647,7 +661,8 @@ def article_list_cards(articles, today):
                     '<time datetime="' + a["date"] + '" data-l="en">' + e(date_en(a["date"])) + '</time>'
                     '<span class="art-sep" aria-hidden="true">·</span>'
                     '<span class="art-mins"><span data-l="ar">' + e(la) + '</span>'
-                    '<span data-l="en">' + e(le) + '</span></span></span>'
+                    '<span data-l="en">' + e(le) + '</span></span>'
+                    + en_chip + '</span>'
                     '<h3 class="art-title"><span data-l="ar">' + e(ta) + '</span><span data-l="en">' + e(te) + '</span></h3>'
                     '<p class="art-sum"><span data-l="ar">' + e(sa) + '</span><span data-l="en">' + e(se) + '</span></p>'
                     '<span class="art-read"><span data-l="ar">اقرا المقال</span><span data-l="en">Read the article</span><i aria-hidden="true">←</i></span>'
@@ -655,10 +670,23 @@ def article_list_cards(articles, today):
     return "".join(rows)
 
 
-def patch_article_list(articles):
+EN_BANNER = ('<a class="art-en-banner" href="/en/articles" hreflang="en" lang="en">'
+             '<span class="art-en-banner-t">Reading in English?</span>'
+             '<span class="art-en-banner-b">%d pieces are published in English as well '
+             '<i aria-hidden="true">\u2190</i></span></a>')
+
+
+def patch_article_list(articles, en_ids=()):
     page = read("articles.html")
     today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2))).date().isoformat()
-    cards = article_list_cards(articles, today)
+    cards = article_list_cards(articles, today, en_ids)
+    if en_ids:
+        banner = EN_BANNER % len(en_ids)
+        if 'class="art-en-banner"' in page:
+            page = re.sub(r'<a class="art-en-banner".*?</a>', lambda m: banner, page, count=1, flags=re.S)
+        else:
+            page = page.replace('<div class="art-list"',
+                                banner + '\n      <div class="art-list"', 1)
     if "<!-- list:start -->" in page:
         page = re.sub(r"<!-- list:start -->.*?<!-- list:end -->",
                       lambda m: "<!-- list:start -->" + cards + "<!-- list:end -->",
@@ -693,26 +721,251 @@ def patch_counts(page, counts):
         write(page, new)
 
 
-def article_page(template, a, cards, articles):
-    cat = CATS.get(a.get("category"), {"ar": a.get("category") or "", "en": a.get("category") or ""})
+# --------------------------------------------------------------------------- #
+# article pages: one real page per language
+# --------------------------------------------------------------------------- #
+# The English version used to be the same URL with ?lang=en, relabelled by
+# JavaScript. Google sees that as one page, and a reader who copies the address
+# sends the Arabic one. So English gets its own address: /en/article-<id>, its
+# own canonical, and a reciprocal hreflang set.
+#
+# Which pieces get one is a decision, not a build step. The backlog below is the
+# set chosen by hand: the how-to pieces, which are searched in English too, and
+# world stories an English reader looks for by name. Everything written from
+# EN_FROM onwards publishes in both languages from the start - that is the rule
+# for new articles, and it is why the date is here and not a count.
+EN_BACKLOG = {
+    # how-to: evergreen, and the numbers in them are worth having in English
+    "invoice-quote-fields", "fuel-cost-per-km", "cv-ats-ready", "clinic-visit-payment",
+    "cashier-shift-close", "pricing-product-egypt", "paint-quantity", "tile-quantity",
+    "learning-centre-software", "broiler-cycle-cost", "passport-photo-size", "free-pos-system",
+    # world: stories that are searched for in English
+    "australia-social-media-ban-year-one", "australia-ai-copyright-fight",
+    "anthropic-singularity-claim", "nvidia-sales-model-overhaul", "amazon-walmart-delivery",
+    "south-korea-ai-for-all", "canada-india-tariffs-deal", "india-rare-earth-magnets",
+    "mh370-search-resumes", "eu-trade-kill-switch",
+}
+EN_FROM = "2026-12-24"
+
+
+def en_page_name(ident):
+    return "en/" + page_name(ident)
+
+
+def en_published(a):
+    """A piece gets an English page when it has English copy and it is either on
+    the hand-picked backlog or written from EN_FROM onwards."""
+    if not ((a.get("body") or {}).get("en")):
+        return False
+    return a["id"] in EN_BACKLOG or (a.get("date") or "") >= EN_FROM
+
+
+def art_cat(a):
+    c = a.get("category")
+    return CATS.get(c, {"ar": c or "", "en": c or ""})
+
+
+def art_title(a, lang):
+    t = a.get("title") or {}
+    return t.get(lang) or t.get("ar") or t.get("en") or str(a["id"])
+
+
+def art_summary(a, lang):
+    s = a.get("summary") or {}
+    return s.get(lang) or s.get("ar") or s.get("en") or ""
+
+
+def art_blocks(a, lang):
+    """The body as blocks. A paragraph starting with '## ' is a heading;
+    everything else is copy. That is how a piece declares its sections."""
+    out = []
+    for p in ((a.get("body") or {}).get(lang) or []):
+        t = str(p).strip()
+        if not t:
+            continue
+        out.append(("h2", t[3:].strip()) if t.startswith("## ") else ("p", t))
+    return out
+
+
+# A paragraph that opens with a short label and a colon ("The table:", "الحساب:")
+# is already a section of the piece. The label is the writer's own words, so it
+# can head the contents list without a single word being invented for it.
+LEAD_LABEL = re.compile(r"^([^:：]{2,42})[:：]\s")
+
+
+def art_toc(blocks):
+    """(block index, label) for each section, or nothing when there are none.
+
+    Explicit headings win. Without them, three or more labelled paragraphs are
+    the sections. One or two labels is just how people write, not a structure,
+    and a two-line contents list above the text is noise.
+    """
+    heads = [(i, b[1]) for i, b in enumerate(blocks) if b[0] == "h2"]
+    if len(heads) >= 3:
+        return heads
+    labels = []
+    for i, b in enumerate(blocks):
+        if b[0] != "p":
+            continue
+        m = LEAD_LABEL.match(b[1])
+        if m and len(m.group(1).split()) <= 5:
+            labels.append((i, m.group(1).strip()))
+    return labels if len(labels) >= 3 else []
+
+
+def art_body(blocks, toc):
+    """The copy, with an id on every block the contents list points at."""
+    targets = {i: "s" + str(n + 1) for n, (i, _) in enumerate(toc)}
+    out = []
+    for i, (kind, text) in enumerate(blocks):
+        ident = (' id="' + targets[i] + '"') if i in targets else ""
+        out.append("<" + kind + ident + ">" + e(text) + "</" + kind + ">")
+    return out
+
+
+def art_pager(pool, a, lang):
+    href = (lambda x: "/" + clean_url(page_name(x["id"]))) if lang == "ar" \
+        else (lambda x: "/" + clean_url(en_page_name(x["id"])))
+    pos = next((i for i, x in enumerate(pool) if x["id"] == a["id"]), None)
+    newer = pool[pos - 1] if pos not in (None, 0) else None
+    older = pool[pos + 1] if pos is not None and pos + 1 < len(pool) else None
+    kinds = (("أحدث مقال", "Newer article"), ("أقدم مقال", "Older article"))
+    rows = []
+    for x, k in ((newer, 0), (older, 1)):
+        if not x:
+            continue
+        rows.append('<a class="pager-link ' + ("pager-newer" if k == 0 else "pager-older") + '"'
+                    ' href="' + href(x) + '">'
+                    '<span class="pager-kicker">' + e(kinds[k][0] if lang == "ar" else kinds[k][1]) + '</span>'
+                    '<span class="pager-title">' + e(art_title(x, lang)) + '</span></a>')
+    if not rows:
+        return ""
+    return ('<nav class="art-pager" aria-label="' +
+            ("مقالات تانية" if lang == "ar" else "More articles") + '">'
+            + "".join(rows) + "</nav>\n")
+
+
+def art_related(a, pool, lang):
+    same = [x for x in pool if x.get("category") == a.get("category") and x["id"] != a["id"]]
+    rel = same[:2]
+    if len(rel) < 2:
+        seen = {x["id"] for x in rel} | {a["id"]}
+        rel += [x for x in pool if x["id"] not in seen][:2 - len(rel)]
+    if not rel:
+        return ""
+    rows = []
+    for x in rel:
+        href = ("/" + clean_url(page_name(x["id"]))) if lang == "ar" \
+            else ("/" + clean_url(en_page_name(x["id"])))
+        c = art_cat(x)
+        rows.append('<a class="rel-item" href="' + href + '">'
+                    '<span class="rel-cat">' + e(c["ar"] if lang == "ar" else c["en"]) + '</span>'
+                    '<span class="rel-title">' + e(art_title(x, lang)) + '</span>'
+                    '<span class="rel-date">'
+                    + e(date_ar(x["date"]) if lang == "ar" else date_en(x["date"])) + '</span></a>')
+    return ('<section class="art-related"><h2 class="art-related-title">'
+            + ("اقرا كمان" if lang == "ar" else "Read next") + '</h2>'
+            '<div class="rel-list">' + "".join(rows) + "</div></section>\n")
+
+
+def article_main(a, lang, articles, en_ids, other_url, url):
+    """The whole page body for one language. Both languages render through this,
+    so a change to the reading column happens once."""
+    ar = lang == "ar"
+    cat = art_cat(a)
+    blocks = art_blocks(a, lang)
+    toc = art_toc(blocks)
+    body = art_body(blocks, toc)
+    mins = reading_minutes([b[1] for b in blocks if b[0] == "p"])
+    date_txt = date_ar(a["date"]) if ar else date_en(a["date"])
+    mins_txt = ar_read(mins) if ar else ("1 min read" if mins <= 1 else "%d min read" % mins)
+
+    pool = articles if ar else [x for x in articles if x["id"] in en_ids]
+    back_href = "/articles" if ar else "/en/articles"
+    back_txt = "كل المقالات" if ar else "All articles"
+
+    more = ARTICLE_TOOL_LINK.get(a["id"])
+    if more:
+        body.append('<p class="art-more"><a href="' + more[0] + '">'
+                    + e(more[1] if ar else more[2]) + '<span aria-hidden="true">←</span></a></p>')
+
+    toc_html = ""
+    if toc:
+        items = "".join('<li><a href="#s' + str(n + 1) + '">' + e(label) + "</a></li>"
+                        for n, (_, label) in enumerate(toc))
+        toc_html = ('<nav class="art-toc" aria-label="' + ("فهرس المقال" if ar else "Contents") + '">'
+                    '<p class="art-toc-t">' + ("في المقال" if ar else "In this article") + '</p>'
+                    "<ol>" + items + "</ol></nav>\n")
+
+    back_arrow = "\u2192" if ar else "\u2190"
+    lang_link = ""
+    if other_url:
+        if ar:
+            lang_link = ('<a class="art-lang" href="' + other_url + '" hreflang="en" lang="en">'
+                         '<span>English</span></a>')
+        else:
+            lang_link = ('<a class="art-lang" href="' + other_url + '" hreflang="ar" lang="ar">'
+                         '<span>العربية</span></a>')
+
+    return (
+        '<main id="main">\n'
+        '<article class="art">\n'
+        '  <div class="art-progress" aria-hidden="true"><i></i></div>\n'
+        '  <header class="art-hero">\n    <div class="wrap"><div class="art-col">\n'
+        '      <a class="art-back" href="' + back_href + '"><i aria-hidden="true">' + back_arrow + '</i>'
+        + e(back_txt) + '</a>\n'
+        '      <p class="art-kicker"><span class="art-cat">'
+        + e(cat["ar"] if ar else cat["en"]) + '</span></p>\n'
+        '      <h1 class="art-h1">' + e(art_title(a, lang)) + '</h1>\n'
+        '      <p class="art-dek">' + e(art_summary(a, lang)) + '</p>\n'
+        '      <div class="art-meta">\n'
+        '        <time datetime="' + a["date"] + '">' + e(date_txt) + '</time>\n'
+        '        <span class="dot" aria-hidden="true">·</span>\n'
+        '        <span>' + e(mins_txt) + '</span>\n'
+        + lang_link + '\n      </div>\n'
+        '    </div></div>\n  </header>\n'
+        '  <div class="wrap art-wrap"><div class="art-col">\n'
+        + toc_html +
+        '    <div class="prose art-prose">' + "".join(body) + '</div>\n'
+        + program_block(a["id"]) +
+        '    <div class="art-share" data-art-share data-url="' + url +
+        '" data-title="' + e(art_title(a, lang)) + '"></div>\n'
+        + art_pager(pool, a, lang)
+        + art_related(a, pool, lang) +
+        '    <p class="back-line"><a class="art-back" href="' + back_href + '">'
+        '<i aria-hidden="true">' + back_arrow + '</i>' + e(back_txt) + '</a></p>\n'
+        '  </div></div>\n'
+        '</article>\n'
+        '</main>')
+
+
+def _seo_patch(src, block):
+    pat = (r"<!-- seo:start -->.*?<!-- seo:end -->" if "<!-- seo:start -->" in src
+           else r"<title>.*?<meta property=\"og:locale\" content=\"ar_EG\">")
+    return re.sub(pat, lambda m: "<!-- seo:start -->\n" + block + "\n<!-- seo:end -->",
+                  src, count=1, flags=re.S)
+
+
+def article_page(template, a, cards, articles, en_ids):
+    """The Arabic page: same address it has always had, so no link and no ranking
+    moves."""
+    cat = art_cat(a)
+    t_ar, t_en = art_title(a, "ar"), art_title(a, "en")
+    s_ar = art_summary(a, "ar")
     page = page_name(a["id"])
     url = SITE + clean_url("/" + page)
+    en_url = (SITE + "/" + clean_url(en_page_name(a["id"]))) if a["id"] in en_ids else None
     image = cards["article-" + safe_id(a["id"])]
-    t_ar = a["title"].get("ar") or a["title"].get("en") or str(a["id"])
-    t_en = a["title"].get("en") or t_ar
-    s_ar = a["summary"].get("ar") or a["summary"].get("en") or ""
-    s_en = a["summary"].get("en") or s_ar
-    body_ar_list = (a.get("body") or {}).get("ar") or []
-    body_en_list = (a.get("body") or {}).get("en") or []
     title = t_ar + " — TANTAWE"
-    desc = s_ar
+    alts = ([("ar", url), ("en", en_url), ("x-default", url)] if en_url
+            else [("ar", url), ("x-default", url)])
     ld = {
         "@context": "https://schema.org",
         "@type": "Article",
         "headline": t_ar,
         "alternativeHeadline": t_en,
-        "description": desc,
-        "inLanguage": ["ar", "en"],
+        "description": s_ar,
+        "inLanguage": "ar",
         "datePublished": a["date"],
         "dateModified": a["date"],
         "image": [image],
@@ -722,105 +975,115 @@ def article_page(template, a, cards, articles):
         "author": {"@type": "Organization", "name": "TANTAWE"},
         "publisher": {"@type": "Organization", "name": "TANTAWE", "url": SITE + "/"},
     }
+    if en_url:
+        ld["workTranslation"] = {"@type": "Article", "url": en_url, "inLanguage": "en"}
     breadcrumb = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "TANTAWE", "item": SITE + "/"},
-        {"@type": "ListItem", "position": 2, "name": "المقالات", "item": SITE + "/articles.html"},
+        {"@type": "ListItem", "position": 2, "name": "المقالات", "item": SITE + "/articles"},
         {"@type": "ListItem", "position": 3, "name": t_ar, "item": url}]}
     ld = {"@context": "https://schema.org", "@graph": [ld, breadcrumb]}
-    mins = reading_minutes(body_ar_list)
 
-    def art_title(x):
-        ta = x["title"].get("ar") or x["title"].get("en") or ""
-        return ta, (x["title"].get("en") or ta)
-
-    def pager_item(x, k_ar, k_en, cls):
-        ta, te = art_title(x)
-        return ('<a class="pager-link ' + cls + '" href="' + page_name(x["id"]) + '">'
-                '<span class="pager-kicker"><span data-l="ar">' + k_ar + '</span>'
-                '<span data-l="en">' + k_en + '</span></span>'
-                '<span class="pager-title"><span data-l="ar">' + e(ta) + '</span>'
-                '<span data-l="en">' + e(te) + '</span></span></a>')
-
-    pos = next((i for i, x in enumerate(articles) if x["id"] == a["id"]), None)
-    newer = articles[pos - 1] if pos not in (None, 0) else None
-    older = articles[pos + 1] if pos is not None and pos + 1 < len(articles) else None
-    pager = "".join([
-        pager_item(newer, "أحدث مقال", "Newer article", "pager-newer") if newer else "",
-        pager_item(older, "أقدم مقال", "Older article", "pager-older") if older else ""])
-    pager_html = ('<nav class="art-pager" aria-label="مقالات تانية">' + pager + "</nav>\n") if pager else ""
-
-    rel = [x for x in articles if x.get("category") == a.get("category") and x["id"] != a["id"]][:2]
-    related_html = ""
-    if rel:
-        rows = []
-        for x in rel:
-            ta, te = art_title(x)
-            c = CATS.get(x.get("category"), {"ar": x.get("category") or "", "en": ""})
-            rows.append('<a class="rel-item" href="' + page_name(x["id"]) + '">'
-                        '<span class="rel-cat"><span data-l="ar">' + e(c["ar"]) + '</span>'
-                        '<span data-l="en">' + e(c["en"]) + '</span></span>'
-                        '<span class="rel-title"><span data-l="ar">' + e(ta) + '</span>'
-                        '<span data-l="en">' + e(te) + '</span></span>'
-                        '<span class="rel-date"><span data-l="ar">' + e(date_ar(x["date"])) + '</span>'
-                        '<span data-l="en">' + e(date_en(x["date"])) + '</span></span></a>')
-        related_html = ('<section class="art-related"><h2 class="art-related-title">'
-                        '<span data-l="ar">اقرا كمان</span><span data-l="en">Read next</span></h2>'
-                        '<div class="rel-list">' + "".join(rows) + "</div></section>\n")
-    foot = pager_html + related_html + program_block(a["id"])
     src = template
     src = re.sub(r'<html lang="ar" dir="rtl"[^>]*>',
                  '<html lang="ar" dir="rtl" data-title-ar="' + e(title) +
                  '" data-title-en="' + e(t_en + " — TANTAWE") +
-                 '" data-desc-ar="' + e(desc) + '" data-desc-en="' + e(s_en) + '">',
+                 '" data-desc-ar="' + e(s_ar) + '" data-desc-en="' + e(art_summary(a, "en")) + '">',
                  src, count=1)
-    pat = (r"<!-- seo:start -->.*?<!-- seo:end -->" if "<!-- seo:start -->" in src
-           else r"<title>.*?<meta property=\"og:locale\" content=\"ar_EG\">")
-    src = re.sub(pat,
-                 lambda m: ("<!-- seo:start -->\n"
-                            + head_block(title, desc, "/" + page, image,
-                                         "article", ld, t_ar)
-                            + "\n<!-- seo:end -->"), src, count=1, flags=re.S)
-    body_ar = "".join("<p>" + e(p) + "</p>" for p in body_ar_list)
-    body_en = "".join("<p>" + e(p) + "</p>" for p in body_en_list)
-    tl = ARTICLE_TOOL_LINK.get(a["id"])
-    if tl:
-        more = ('<p class="art-more"><a href="' + tl[0] + '">'
-                '<span data-l="ar">' + e(tl[1]) + '</span>'
-                '<span data-l="en">' + e(tl[2]) + '</span>'
-                '<span class="arrow" aria-hidden="true">←</span></a></p>')
-        body_ar += more
-        body_en += more
-    main = (
-        '<main id="main">\n'
-        '  <div class="article-head">\n    <div class="wrap">\n'
-        '      <p class="article-meta"><a class="back-link" href="articles.html">'
-        '<span data-l="ar">كل المقالات</span><span data-l="en">All articles</span></a>'
-        '<span class="art-sep" aria-hidden="true">·</span>'
-        '<span class="art-cat"><span data-l="ar">' + e(cat["ar"]) + '</span>'
-        '<span data-l="en">' + e(cat["en"]) + '</span></span>'
-        '<span class="art-sep" aria-hidden="true">·</span>'
-        '<time datetime="' + a["date"] + '" data-l="ar">' + e(date_ar(a["date"])) + '</time>'
-        '<time datetime="' + a["date"] + '" data-l="en">' + e(date_en(a["date"])) + '</time>'
-        '<span class="art-sep" aria-hidden="true">·</span>'
-        '<span class="art-mins"><span data-l="ar">' + ar_read(mins) +
-        '</span><span data-l="en">' + str(mins) + ' min read</span></span></p>\n'
-        '      <h1 class="article-title"><span data-l="ar">' + e(t_ar) + '</span>'
-        '<span data-l="en">' + e(t_en) + '</span></h1>\n'
-        "    </div>\n  </div>\n  <div class=\"wrap\">\n"
-        '    <div class="prose" data-l="ar">' + body_ar + "</div>\n"
-        '    <div class="prose" data-l="en">' + body_en + "</div>\n"
-        '    <div class="share" data-share data-share-url="' + url +
-        '" data-share-title-ar="' + e(t_ar) +
-        '" data-share-title-en="' + e(t_en) + '"></div>\n' + foot +
-        '    <p class="back-line"><a class="back-link" href="articles.html">'
-        '<span data-l="ar">ارجع لكل المقالات</span><span data-l="en">Back to all articles</span></a></p>\n'
-        "  </div>\n</main>")
-    main = main.replace('    <div class="prose" data-l="ar">',
-                        '    <div class="ad-slot ad-slot--inarticle" data-ad="inarticle">'
-                        '<span data-l="ar">مساحة إعلان</span><span data-l="en">Ad space</span></div>\n'
-                        '    <div class="prose" data-l="ar">', 1)
-    src = re.sub(r'<main id="main">.*?</main>', main, src, count=1, flags=re.S)
+    src = _seo_patch(src, head_block(title, s_ar, "/" + page, image, "article", ld, t_ar,
+                                     alts=alts, locale="ar_EG"))
+    src = re.sub(r'<main id="main">.*?</main>',
+                 lambda m: article_main(a, "ar", articles, en_ids, en_url, url),
+                 src, count=1, flags=re.S)
+    if en_url:
+        # the header's EN button on this page opens the English page instead of
+        # relabelling this one
+        src = src.replace('<script src="/article.js',
+                          '<script>window.__ART_OTHER_LANG="' + en_url + '";</script>\n<script src="/article.js', 1)
     write(page, src)
+
+
+def article_page_en(template, a, cards, articles, en_ids):
+    """The English page at /en/article-<id>."""
+    cat = art_cat(a)
+    t_en = art_title(a, "en")
+    s_en = art_summary(a, "en")
+    page = en_page_name(a["id"])
+    url = SITE + "/" + clean_url(page)
+    ar_url = SITE + clean_url("/" + page_name(a["id"]))
+    image = cards["article-" + safe_id(a["id"])]
+    title = t_en + " — TANTAWE"
+    alts = [("en", url), ("ar", ar_url), ("x-default", ar_url)]
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": t_en,
+        "alternativeHeadline": art_title(a, "ar"),
+        "description": s_en,
+        "inLanguage": "en",
+        "datePublished": a["date"],
+        "dateModified": a["date"],
+        "image": [image],
+        "url": url,
+        "mainEntityOfPage": {"@type": "WebPage", "@id": url},
+        "articleSection": cat["en"],
+        "author": {"@type": "Organization", "name": "TANTAWE"},
+        "publisher": {"@type": "Organization", "name": "TANTAWE", "url": SITE + "/"},
+        "workTranslation": {"@type": "Article", "url": ar_url, "inLanguage": "ar"},
+    }
+    breadcrumb = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "TANTAWE", "item": SITE + "/en/articles"},
+        {"@type": "ListItem", "position": 2, "name": "Articles", "item": SITE + "/en/articles"},
+        {"@type": "ListItem", "position": 3, "name": t_en, "item": url}]}
+    ld = {"@context": "https://schema.org", "@graph": [ld, breadcrumb]}
+    src = _seo_patch(template, head_block(title, s_en, "/" + page, image, "article", ld, t_en,
+                                          alts=alts, locale="en_US"))
+    src = re.sub(r'<main id="main">.*?</main>',
+                 lambda m: article_main(a, "en", articles, en_ids, ar_url, url),
+                 src, count=1, flags=re.S)
+    write(page, src)
+
+
+def build_en_index(articles, en_ids, page_cards):
+    """The English list: /en/articles. Without it the English pages are islands
+    with nothing but a nav link each."""
+    items = [a for a in articles if a["id"] in en_ids]
+    rows = []
+    for a in items:
+        c = art_cat(a)
+        mins = reading_minutes([b[1] for b in art_blocks(a, "en") if b[0] == "p"])
+        rows.append('<a class="art" href="/' + clean_url(en_page_name(a["id"])) + '">'
+                    '<span class="art-meta"><span class="art-cat">' + e(c["en"]) + '</span>'
+                    '<span class="art-sep" aria-hidden="true">·</span>'
+                    '<time datetime="' + a["date"] + '">' + e(date_en(a["date"])) + '</time>'
+                    '<span class="art-sep" aria-hidden="true">·</span>'
+                    '<span class="art-mins">' + ("1 min read" if mins <= 1 else "%d min read" % mins)
+                    + '</span></span>'
+                    '<h3 class="art-title">' + e(art_title(a, "en")) + '</h3>'
+                    '<p class="art-sum">' + e(art_summary(a, "en")) + '</p>'
+                    '<span class="art-read">Read the article<i aria-hidden="true">←</i></span></a>')
+    src = read("scripts/en-articles-template.html")
+    src = re.sub(r"<!-- list:start -->.*?<!-- list:end -->",
+                 lambda m: "<!-- list:start -->" + "".join(rows) + "<!-- list:end -->",
+                 src, count=1, flags=re.S)
+    url = SITE + "/en/articles"
+    alts = [("en", url), ("ar", SITE + "/articles"), ("x-default", SITE + "/articles")]
+    ld = {"@context": "https://schema.org", "@type": "CollectionPage",
+          "name": "TANTAWE — Articles in English", "url": url, "inLanguage": "en",
+          "isPartOf": {"@type": "WebSite", "url": SITE + "/"},
+          "mainEntity": {"@type": "ItemList", "itemListElement": [
+              {"@type": "ListItem", "position": i + 1, "item": {
+                  "@type": "Article", "headline": art_title(a, "en"),
+                  "url": SITE + "/" + clean_url(en_page_name(a["id"])),
+                  "datePublished": a["date"], "inLanguage": "en",
+                  "image": page_cards["articles.html"]}}
+              for i, a in enumerate(items)]}}
+    src = _seo_patch(src, head_block("TANTAWE — Articles in English",
+                                     "TANTAWE articles in English: how-to pieces with numbers "
+                                     "you can check, and world stories.",
+                                     "/en/articles", page_cards["articles.html"],
+                                     "website", ld, "TANTAWE", alts=alts, locale="en_US"))
+    write("en/articles.html", src)
+    return len(items)
 
 
 # --------------------------------------------------------------------------- #
@@ -901,9 +1164,18 @@ def canonical_pass():
             out = can.sub(lambda m: m.group(1) + want + m.group(3), html)
             out = og.sub(lambda m: m.group(1) + want + m.group(3), out)
             out = share.sub(lambda m: m.group(1) + want + m.group(3), out)
-            out = alt.sub(lambda m: (m.group(1) + m.group(2) + m.group(3)
-                                     + (want + "?lang=en" if m.group(2).startswith("en") else want)
-                                     + m.group(5)), out)
+            def fix_alt(m):
+                # Only an alternate that names this page is this page's business.
+                # The English page of an article is a different address, and a
+                # pass that rewrote it to ?lang=en is what made Google see one
+                # page where there are two.
+                href = m.group(4)
+                path = href.split("?")[0]
+                if not (path.startswith(SITE) and (path[len(SITE):] or "/") in mine):
+                    return m.group(0)
+                tail = "?lang=en" if (m.group(2).startswith("en") and "?lang=en" in href) else ""
+                return m.group(1) + m.group(2) + m.group(3) + want + tail + m.group(5)
+            out = alt.sub(fix_alt, out)
             def fix_ld(m):
                 value = m.group(2)
                 if self_ref(value):
@@ -984,6 +1256,9 @@ def main():
     software = load("software.json")["software"]
     articles = sorted([a for a in load("articles.json")["articles"] if a.get("date")],
                       key=lambda a: a["date"], reverse=True)
+    # which pieces have a real English page; the list, the sitemap and the
+    # article renderer all need it, so it is settled once here
+    en_ids = {a["id"] for a in articles if en_published(a)}
     cards = build_cards(games, software, articles)
 
     # The hand-written pages carry a card of their own in og/: 1200x630, under
@@ -1073,7 +1348,7 @@ def main():
     patch_counts("articles.html", {"articles": len(articles), "news": cats.get("news", 0),
                                    "sport": cats.get("sport", 0), "world": cats.get("world", 0),
                                    "tools": cats.get("tools", 0)})
-    patch_article_list(articles)
+    patch_article_list(articles, en_ids)
 
     patch_head("404.html", "مش لاقي الصفحة — TANTAWE",
                "الصفحة المطلوبة مش موجودة على موقع TANTAWE. دي روابط لأحسن حتت تبدأ منها.",
@@ -1085,8 +1360,20 @@ def main():
         write("404.html", nf)
 
     template = read("scripts/article-template.html")
+    en_template = read("scripts/en-article-template.html")
+    os.makedirs(os.path.join(ROOT, "en"), exist_ok=True)
     for a in articles:
-        article_page(template, a, cards, articles)
+        article_page(template, a, cards, articles, en_ids)
+        if a["id"] in en_ids:
+            article_page_en(en_template, a, cards, articles, en_ids)
+    # An English page for a piece that no longer publishes in English would
+    # outlive its own data, so anything outside this build's set goes.
+    keep = {os.path.basename(en_page_name(i)) for i in en_ids} | {"articles.html"}
+    for name in sorted(os.listdir(os.path.join(ROOT, "en"))):
+        if name.endswith(".html") and name not in keep:
+            os.remove(os.path.join(ROOT, "en", name))
+    print("English pages: %d articles, plus the index (%d listed)"
+          % (len(en_ids), build_en_index(articles, en_ids, page_cards)))
 
     build_feed(articles)
 
@@ -1111,6 +1398,7 @@ def main():
         page = page if page.endswith(".html") else page + "/index.html"
         urls.append((extra, _lm(page), "0.7"))
     urls += [("/" + page_name(a["id"]), a["date"], "0.7") for a in articles]
+    # site-shell.py writes the final sitemap, including the English pages
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for path, lastmod, prio in urls:

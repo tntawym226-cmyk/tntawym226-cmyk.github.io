@@ -1487,3 +1487,22 @@ h1, h2, h3, h4, .sec-bar, .row-title, .card-title, .icard-k, .nav-item, .sec-mor
 
 /* drawn cover art: no photo scrim over vector art */
 .card-cover--art::after { content: none; }
+
+/* ---------- the English set, on the Arabic list ---------- */
+/* A card that also has an English page says so, in the language it is in. */
+.art-en-chip {
+  font-family: var(--num); font-size: .66rem; font-weight: 700;
+  letter-spacing: .08em; color: var(--accent-ink);
+  background: var(--accent-wash); border: 1px solid var(--accent-line);
+  border-radius: var(--radius-pill); padding: 2px 7px; line-height: 1.5;
+  direction: ltr;
+}
+.art-en-banner {
+  display: flex; flex-direction: column; gap: 3px;
+  border: 1px solid var(--accent-line); background: var(--accent-wash);
+  border-radius: var(--radius); padding: var(--s-2) var(--s-3);
+  margin-block-end: var(--s-3); direction: ltr; text-align: start;
+}
+.art-en-banner:hover { background: var(--card); border-color: var(--accent); }
+.art-en-banner-t { font-family: var(--display); font-weight: 800; font-size: var(--fs-sm); color: var(--accent-ink); }
+.art-en-banner-b { font-size: var(--fs-xs); color: var(--ink-soft); }

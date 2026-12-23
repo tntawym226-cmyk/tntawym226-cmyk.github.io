@@ -7,9 +7,6 @@
 <title>TANTAWE — مقال</title>
 <meta name="description" content="مقال من محمد طنطاوي.">
 <link rel="canonical" href="https://tantawe.pages.dev/scripts/article-template">
-<meta name="author" content="Mohamed Tantawe">
-<meta name="theme-color" content="#050b14">
-<meta name="color-scheme" content="dark">
 <!-- seo:end -->
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
@@ -17,14 +14,19 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="/fonts.css">
 <link rel="stylesheet" href="/styles.css">
-<noscript><style>.reveal{opacity:1 !important;transform:none !important}</style></noscript>
+<link rel="stylesheet" href="/article.css?v=1">
+<noscript><style>.reveal{opacity:1 !important;transform:none !important}.art-progress{display:none}</style></noscript>
 <link rel="stylesheet" href="/account.css?v=1">
 </head>
 <body>
 <main id="main">
-  <div class="article-head"><div class="wrap"><h1 class="article-title">—</h1></div></div>
-  <div class="wrap"><div class="prose"><p>—</p></div></div>
+  <article class="art">
+    <div class="art-progress" aria-hidden="true"><i></i></div>
+    <header class="art-hero"><div class="wrap"><h1 class="art-h1">—</h1></div></header>
+    <div class="wrap art-wrap"><div class="art-col"><div class="prose art-prose"><p>—</p></div></div></div>
+  </article>
 </main>
+<script src="/article.js?v=1" defer></script>
 <script src="/account-config.js?v=1"></script>
 <script src="/account.js?v=1" defer></script>
 <script src="/app.js" defer></script>

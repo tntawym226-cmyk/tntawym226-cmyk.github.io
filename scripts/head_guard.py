@@ -48,6 +48,11 @@ def pages():
         out.append((os.path.relpath(path, ROOT), "root"))
     for path in sorted(glob.glob(os.path.join(ROOT, "games", "*", "index.html"))):
         out.append((os.path.relpath(path, ROOT), "game"))
+    # The English article pages are real pages with their own addresses, so they
+    # are held to the same head block as the Arabic ones: a missing canonical on
+    # one of them is exactly the mistake this guard exists to catch.
+    for path in sorted(glob.glob(os.path.join(ROOT, "en", "*.html"))):
+        out.append((os.path.relpath(path, ROOT), "root"))
     return out
 
 

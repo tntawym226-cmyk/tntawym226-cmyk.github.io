@@ -1273,6 +1273,22 @@ def build_sitemap(articles):
         if lm:
             body += "<lastmod>" + lm + "</lastmod>"
         out.append("  <url>" + body + "<priority>0.7</priority></url>")
+    # The English pages are real addresses on this host, so the sitemap names
+    # them: the list, then one page per piece that has an English version. The
+    # set is read from what the build actually wrote, so the sitemap can never
+    # promise a page that does not exist.
+    endir = os.path.join(ROOT, "en")
+    if os.path.isdir(endir):
+        out.append('  <url><loc>' + SITE + '/en/articles</loc><priority>0.7</priority></url>')
+        by_page = {page_name(a["id"]): a.get("date") for a in articles}
+        for name in sorted(os.listdir(endir)):
+            if not name.endswith(".html") or name == "articles.html":
+                continue
+            lm = by_page.get(name)
+            body = "<loc>" + SITE + "/en/" + name[:-5] + "</loc>"
+            if lm:
+                body += "<lastmod>" + lm + "</lastmod>"
+            out.append("  <url>" + body + "<priority>0.6</priority></url>")
     out.append("</urlset>")
     write("sitemap.xml", "\n".join(out) + "\n")
     return len(urls)
