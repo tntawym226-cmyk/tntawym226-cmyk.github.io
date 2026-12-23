@@ -93,6 +93,33 @@ def tile(href, title_ar, title_en, kicker_ar="", kicker_en="", image=None, mono=
             % (href, art, bi(title_ar, title_en), kick))
 
 
+def book_card(b):
+    """A book on the shelf. The jacket is the section's own colour unless the
+    books build gives us an image; the title and author sit under it like
+    every other card on this page."""
+    title = b.get("title") or ""
+    if isinstance(title, dict):
+        title_ar = title.get("ar") or ""
+        title_en = title.get("en") or title_ar
+    else:
+        title_ar = title_en = str(title)
+    author = b.get("author") or ""
+    if isinstance(author, dict):
+        author = author.get("ar") or author.get("en") or ""
+    slug = b.get("slug") or b.get("id") or ""
+    cover = b.get("cover")
+    if cover:
+        art = ('<span class="tile-art"><img src="/%s" alt="" loading="lazy" '
+               'width="300" height="400"></span>' % cover.lstrip("/"))
+    else:
+        art = ('<span class="cover cover--books"><span class="cover-chip">%s</span>'
+               '<span class="cover-f"><span>TANTAWE</span>%s</span></span>'
+               % (bi("كتب", "Books"), bi(author, author)))
+    return ('<a class="art-card" href="/books/%s/">%s<h3 class="art-title">%s</h3>'
+            '<span class="art-meta"><span class="art-mins">%s</span></span></a>'
+            % (slug, art, bi(title_ar, title_en), bi(author, author)))
+
+
 def load(name, key):
     path = os.path.join(ROOT, "data", name)
     if not os.path.exists(path):
@@ -151,6 +178,14 @@ def render(articles):
                             x["title"]["ar"], x["title"].get("en") or x["title"]["ar"],
                             x.get("kind", {}).get("ar", ""), x.get("kind", {}).get("en", ""),
                             image=x.get("image"), mono=x["title"]["ar"][:1]))
+        out.append('</div></div></section>')
+
+    books = load("books.json", "books")
+    if books:
+        out.append('<section class="home-sec" aria-labelledby="home-books"><div class="wrap">')
+        out.append(strip("كتب", "Books", "/books"))
+        out.append('<div class="home-grid art-list">')
+        out.append("".join(book_card(b) for b in books[:6]))
         out.append('</div></div></section>')
 
     out.append(END)
