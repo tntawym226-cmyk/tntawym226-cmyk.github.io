@@ -322,7 +322,10 @@ def nav_for(page, counts=None, titles=None):
             + software_sub
             + item("/articles.html", "articles", "المقالات", "Articles", "articles", total_articles or None)
             + '<div class="nav-sub">' + art_links + '</div>'
+            + '<p class="nav-sec nav-sec--discover">%s</p>' % _bi("اكتشف", "Discover")
             + item("/search.html", "search", "بحث", "Search", "search")
+            + item("/about.html", "about", "عن الموقع", "About", "about")
+            + item("/privacy.html", "privacy", "الخصوصية", "Privacy", "privacy")
             + '</nav>')
 
 

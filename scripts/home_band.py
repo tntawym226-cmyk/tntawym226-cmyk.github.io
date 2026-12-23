@@ -1,12 +1,10 @@
-"""آخر ما نزل — the strip of newest articles under the homepage stage.
+"""The homepage after the stage: what the site actually has, in sections.
 
-The homepage was a signpost: a headline and four doors, with nothing on it
-that came from the site itself. This fills the space under the doors with the
-newest real articles, read from data/articles.json, so the page shows what the
-site actually published and links straight into it.
-
+A library homepage does not stop at a headline. Under the short hero this
+writes, straight from data/: the newest articles as covers, then a row from
+each section (tools, games, software) with a heading and a "see all" link.
 Rendered between the band:start / band:end markers in index.html. Idempotent:
-running it twice with the same data writes the same bytes.
+the same data writes the same bytes.
 """
 import datetime
 import json
@@ -23,18 +21,36 @@ END = "<!-- band:end -->"
 
 MONTHS_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
              "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
-MONTHS_EN = ["January", "February", "March", "April", "May", "June",
-             "July", "August", "September", "October", "November", "December"]
 AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
-CATS = {"news": ("أخبار", "News"), "sport": ("رياضة", "Sport"), "world": ("عالمي", "World")}
+CATS = {"news": ("أخبار", "News"), "sport": ("رياضة", "Sport"),
+        "world": ("عالم", "World"), "tools": ("أدوات", "Tools"),
+        "books": ("كتب", "Books")}
+
+TOOLS = [
+    ("/cv/", "السيرة الذاتية", "CV builder", "CV"),
+    ("/invoice/", "الفاتورة", "Invoice", "INV"),
+    ("/room/", "صمّم أوضتك", "Design your room", "ROOM"),
+    ("/tools/photo/", "قص صورة الباسبور", "Passport photo", "ID"),
+    ("/center/", "مدار — سنتر تعليمي", "Tutoring centre", "MADAR"),
+    ("/broiler/", "عنبر — دورة تسمين", "Broiler cycle", "ANBAR"),
+]
 
 
-def date_pair(iso):
+def bi(ar, en):
+    return '<span data-l="ar">%s</span><span data-l="en">%s</span>' % (ar, en)
+
+
+def date_ar(iso):
     d = datetime.date.fromisoformat(iso)
-    ar = "%s %s %s" % (str(d.day).translate(AR_DIGITS), MONTHS_AR[d.month - 1],
-                       str(d.year).translate(AR_DIGITS))
-    en = "%s %s %s" % (d.day, MONTHS_EN[d.month - 1], d.year)
-    return ar, en
+    return "%s %s %s" % (str(d.day).translate(AR_DIGITS), MONTHS_AR[d.month - 1],
+                         str(d.year).translate(AR_DIGITS))
+
+
+def date_en(iso):
+    d = datetime.date.fromisoformat(iso)
+    return "%s %s %s" % (d.day, ["January", "February", "March", "April", "May", "June",
+                                 "July", "August", "September", "October", "November",
+                                 "December"][d.month - 1], d.year)
 
 
 def pick(articles, count=COUNT):
@@ -43,53 +59,104 @@ def pick(articles, count=COUNT):
     return dated[:count]
 
 
-def render(articles):
-    rows = []
-    for a in articles:
-        ar, en = date_pair(a["date"])
-        cat_ar, cat_en = CATS.get(a.get("category"), ("", ""))
-        title_ar = a["title"]["ar"]
-        title_en = a["title"].get("en") or title_ar
-        rows.append(
-            '      <li class="band-item">\n'
-            '        <a href="/article-%s">\n'
-            '          <span class="band-date"><span class="band-cat" data-l="ar">%s</span><span class="band-cat" data-l="en">%s</span><span data-l="ar">%s</span><span data-l="en">%s</span></span>\n'
-            '          <span class="band-ttl"><span data-l="ar">%s</span><span data-l="en">%s</span></span>\n'
-            '        </a>\n'
-            '      </li>' % (a["id"], cat_ar, cat_en, ar, en, title_ar, title_en)
-        )
+def strip(title_ar, title_en, href):
+    return ('<div class="strip"><h2 class="strip-h">%s</h2>'
+            '<a class="strip-a" href="%s">%s ←</a></div>'
+            % (bi(title_ar, title_en), href, bi("شوف الكل", "See all")))
+
+
+def article_card(a):
+    cat = a.get("category") or "world"
+    cat_ar, cat_en = CATS.get(cat, (cat, cat))
+    ta = a["title"]["ar"]
+    te = a["title"].get("en") or ta
     return (
-        START + "\n"
-        '<section class="band" aria-labelledby="band-title">\n'
-        '  <div class="wrap band-in">\n'
-        '    <div class="band-head">\n'
-        '      <h2 class="band-title" id="band-title"><span data-l="ar">آخر ما نزل</span><span data-l="en">Latest</span></h2>\n'
-        '      <a class="band-more" href="/articles.html"><span data-l="ar">كل المقالات</span><span data-l="en">All articles</span><span class="band-arrow" aria-hidden="true">←</span></a>\n'
-        '    </div>\n'
-        '    <ul class="band-list">\n'
-        + "\n".join(rows) + "\n"
-        '    </ul>\n'
-        '  </div>\n'
-        '</section>\n'
-        + END
+        '<a class="art-card" href="/article-%s">'
+        '<span class="cover cover--%s">'
+        '<span class="cover-chip">%s</span>'
+        '<span class="cover-f"><span>TANTAWE</span>%s</span>'
+        '</span>'
+        '<h3 class="art-title">%s</h3>'
+        '</a>' % (a["id"], cat, bi(cat_ar, cat_en),
+                  bi(date_ar(a["date"]), date_en(a["date"])),
+                  bi(ta, te))
     )
+
+
+def tile(href, title_ar, title_en, kicker_ar="", kicker_en="", image=None, mono=None):
+    art = ('<img src="/%s" alt="" loading="lazy" width="300" height="400">' % image
+           if image else
+           '<span class="tile-monogram">%s</span>' % (mono or title_ar[:2]))
+    kick = ('<span class="tile-k">%s</span>' % bi(kicker_ar, kicker_en)) if kicker_ar else ""
+    return ('<a class="tile" href="%s"><span class="tile-art">%s</span>'
+            '<h3 class="tile-t">%s</h3>%s</a>'
+            % (href, art, bi(title_ar, title_en), kick))
+
+
+def load(name, key):
+    path = os.path.join(ROOT, "data", name)
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as f:
+        return json.load(f).get(key, [])
+
+
+def render(articles):
+    out = [START, ""]
+    out.append('<section class="home-sec" aria-labelledby="home-latest">')
+    out.append('<div class="wrap">')
+    out.append(strip("أحدث المقالات", "Latest articles", "/articles"))
+    out.append('<div class="home-grid art-list">')
+    out.append("".join(article_card(a) for a in articles))
+    out.append('</div></div></section>')
+
+    out.append('<section class="home-sec" aria-labelledby="home-tools"><div class="wrap">')
+    out.append(strip("أدوات", "Tools", "/tools"))
+    out.append('<div class="home-grid">')
+    out.append("".join(tile(h, ar, en, "أداة", "Tool", mono=m) for h, ar, en, m in TOOLS))
+    out.append('</div></div></section>')
+
+    games = [g for g in load("games.json", "games")
+             if os.path.isdir(os.path.join(ROOT, "games", g.get("id", "")))]
+    if games:
+        out.append('<section class="home-sec" aria-labelledby="home-games"><div class="wrap">')
+        out.append(strip("ألعاب", "Games", "/games"))
+        out.append('<div class="home-grid">')
+        for g in games[:6]:
+            out.append(tile((g.get("url") or "/games/%s/" % g["id"]).replace(
+                                "https://tantawe.pages.dev", ""), g["title"]["ar"],
+                            g["title"].get("en") or g["title"]["ar"],
+                            "لعبة", "Game", image=g.get("image")))
+        out.append('</div></div></section>')
+
+    soft = load("software.json", "software")
+    if soft:
+        out.append('<section class="home-sec" aria-labelledby="home-software"><div class="wrap">')
+        out.append(strip("برامج", "Software", "/software"))
+        out.append('<div class="home-grid">')
+        for x in soft:
+            out.append(tile(x["url"].replace("https://tantawe.pages.dev", ""),
+                            x["title"]["ar"], x["title"].get("en") or x["title"]["ar"],
+                            x.get("kind", {}).get("ar", ""), x.get("kind", {}).get("en", ""),
+                            image=x.get("image"), mono=x["title"]["ar"][:1]))
+        out.append('</div></div></section>')
+
+    out.append(END)
+    return "\n".join(out)
 
 
 def main():
     with open(DATA, encoding="utf-8") as f:
         articles = json.load(f)["articles"]
     block = render(pick(articles))
-
     with open(PAGE, encoding="utf-8") as f:
         html = f.read()
-
     if START not in html or END not in html:
         raise SystemExit("index.html is missing the band:start / band:end markers")
-
     html = re.sub(re.escape(START) + r".*?" + re.escape(END), lambda m: block, html, flags=re.S)
     with open(PAGE, "w", encoding="utf-8") as f:
         f.write(html)
-    print("home band: %d article(s)" % block.count('class="band-item"'))
+    print("home: %d sections" % block.count('class="home-sec"'))
 
 
 if __name__ == "__main__":

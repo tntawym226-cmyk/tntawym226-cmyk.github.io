@@ -1744,3 +1744,120 @@ html.js main { animation: pagein .28s var(--ease) both; }
 .hero-line { color: var(--ink-soft); font-size: var(--fs-sm); line-height: 1.7; max-width: 56ch; }
 
 .cover-chip, .cover-f { position: relative; z-index: 1; }
+
+/* the article keeps its category's colour: a hairline and the chip */
+.art-hero { position: relative; }
+.art-hero::before {
+  content: ""; position: absolute; inset-block-start: 0; inset-inline: 0;
+  height: 3px; background: var(--cv-a, var(--accent));
+}
+.art-hero--news  { --cv-a: #A8442A; }
+.art-hero--sport { --cv-a: #1B6B62; }
+.art-hero--world { --cv-a: #2A4570; }
+.art-hero--tools { --cv-a: #94520F; }
+.art-hero--books { --cv-a: #7A4A2B; }
+.art-hero .art-cat { color: #fff; background: var(--cv-a, var(--accent)); border-color: transparent; }
+
+/* ============================================================
+   homepage: short hero, then the site's own content
+   ============================================================ */
+.stage { padding-block: clamp(16px, 3.4vh, 40px) clamp(20px, 4vh, 44px); }
+@media (max-width: 899px) {
+  .stage { min-height: 0; max-height: none; }
+  .stage-title { font-size: clamp(1.9rem, 8.4vw, 2.5rem); }
+  .stage-line { margin-block: 6px 0; }
+  .stage .stage-in > .stage-line + .hero-search { margin-block: 12px 10px; }
+}
+/* the four doors become one compact row of icons + words */
+.gates { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 14px; }
+.gate {
+  display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px;
+  background: var(--card); color: var(--ink); border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill); box-shadow: none; font-size: .86rem; font-weight: 800;
+}
+.gate:hover { background: var(--accent-wash); border-color: var(--accent-line); color: var(--accent-ink); transform: none; }
+.gate svg { width: 17px; height: 17px; flex: none; opacity: .8; }
+.gate .gate-go { display: none; }
+
+/* a section on the homepage: heading, "see all", a row of six */
+.home-sec { margin-block: clamp(26px, 5vw, 44px) 0; }
+.home-grid { display: grid; gap: 14px 12px; grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 560px) { .home-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 900px) { .home-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 1400px) { .home-grid { grid-template-columns: repeat(6, 1fr); } }
+.tile {
+  display: flex; flex-direction: column; gap: 8px; padding: 8px 8px 10px;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  color: var(--ink); box-shadow: var(--shadow-sm);
+}
+.tile:hover { transform: translateY(-3px); box-shadow: var(--shadow); color: var(--ink); }
+.tile-art {
+  aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; position: relative;
+  background: linear-gradient(145deg, var(--cv-a, #3E4A1F), var(--cv-b, #2C3415));
+  display: grid; place-items: center; color: #fff;
+}
+.tile-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tile-art svg { width: 40%; height: 40%; opacity: .9; }
+.tile-art .tile-monogram { font-family: var(--display); font-weight: 800; font-size: 2rem; opacity: .92; }
+.tile-t { margin: 0; font-size: .9rem; font-weight: 800; line-height: 1.45;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tile-k { font-size: .68rem; font-weight: 700; color: var(--ink-soft); }
+
+/* the background rings were reading as empty space: keep them faint */
+.s-ring { opacity: .28; }
+.s-orb { opacity: .5; }
+.s-grid { opacity: .35; }
+
+/* ============================================================
+   desktop: the rail becomes a real left column, like a library
+   ============================================================ */
+@media (min-width: 1200px) {
+  .shell { display: block; padding-inline-start: 268px; }
+  .rail {
+    position: fixed; inset-block: 0; inset-inline-start: 0; width: 268px;
+    flex-direction: column; align-items: stretch; gap: 6px;
+    padding: 18px 14px 16px; height: 100dvh; overflow-y: auto;
+    border: 0; border-inline-end: 1px solid rgba(255,255,255,.10);
+  }
+  .rail .nav { flex-direction: column; align-items: stretch; gap: 2px; }
+  .rail .nav a { justify-content: flex-start; }
+  .rail-foot { margin: 0; margin-block-start: auto; padding-block-start: 12px;
+    border-top: 1px solid rgba(255,255,255,.12); flex-wrap: wrap; }
+  .rail-close { display: none !important; }
+  .menu-btn { display: none !important; }
+}
+
+/* the first screen has to carry content, not just a headline */
+@media (max-width: 899px) {
+  .stage { padding-block: 10px 16px; }
+  .stage-kicker { margin-block-end: 10px; }
+  .stage-title { font-size: clamp(1.65rem, 7.4vw, 2.15rem); line-height: 1.22; }
+  .stage-line { margin-block: 6px 0; font-size: .94rem; }
+  .hero-search { margin-block: 10px 8px; }
+  .hero-search input { height: 40px; font-size: .95rem; }
+  .hero-search button { width: 42px; height: 42px; }
+  .gates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-block-start: 10px; }
+  .gate { justify-content: center; padding: 7px 10px; font-size: .82rem; }
+  .s-ring { display: none; }
+  .s-orb { opacity: .34; }
+}
+@media (max-width: 899px) {
+  .gates { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .gate { padding: 6px 4px; font-size: .76rem; gap: 5px; border-radius: 10px; }
+  .gate svg { width: 14px; height: 14px; }
+}
+.nav-sec--discover { margin-block-start: 14px !important; }
+@media (min-width: 1200px) {
+  .rail .nav-sec { margin: 10px 0 4px; font-size: .7rem; letter-spacing: .06em; color: rgba(255,255,255,.5); }
+  .rail .nav-item { border-radius: 10px; }
+  .rail .nav-sub { display: flex; flex-direction: column; }
+  .stage { min-height: min(600px, 62vh); }
+}
+@media (min-width: 1200px) {
+  .rail { display: flex !important; flex-wrap: nowrap !important; justify-content: flex-start !important; align-items: stretch !important; }
+  .rail .rail-head { width: 100%; padding: 0 0 14px; margin: 0; }
+  .rail .nav { display: flex !important; flex-direction: column !important; width: 100%; gap: 2px; flex: 0 0 auto; }
+  .rail .nav-item { width: 100%; box-sizing: border-box; }
+  .rail .nav-sub { display: none !important; }
+  .rail .rail-foot { width: 100%; }
+}
