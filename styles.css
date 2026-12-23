@@ -1580,31 +1580,43 @@ h1, h2, h3, h4, .sec-bar, .row-title, .card-title, .icard-k, .nav-item, .sec-mor
   position: relative; isolation: isolate; overflow: hidden;
   display: flex; flex-direction: column; justify-content: space-between;
   aspect-ratio: 3 / 4; border-radius: 12px; padding: 10px 11px;
-  color: #fff; background: linear-gradient(145deg, #5C6B2E 0%, #3F4A1F 58%, #2C3415 100%);
+  color: #fff;
+  background: linear-gradient(145deg, var(--cv-a) 0%, var(--cv-b) 100%);
+  --cv-a: #3E4A1F; --cv-b: #2C3415; --cv-ink: #C9D3A8;
 }
+/* one hue per category: dark shade for the field, light tint for the marks.
+   white on every field clears WCAG AA (measured, see CONTRAST.md) */
+.cover--news  { --cv-a: #A8442A; --cv-b: #7E2F1A; --cv-ink: #F2C4B2; }
+.cover--sport { --cv-a: #1B6B62; --cv-b: #12453F; --cv-ink: #B4DED7; }
+.cover--world { --cv-a: #2A4570; --cv-b: #1A2B48; --cv-ink: #B9CCEA; }
+.cover--tools { --cv-a: #94520F; --cv-b: #6C3B0A; --cv-ink: #F1CFA3; }
+.cover--books { --cv-a: #7A4A2B; --cv-b: #57331C; --cv-ink: #E7C6AE; }
 .cover::after {
   content: ""; position: absolute; z-index: 0;
-  inset-block-start: 50%; inset-inline-end: 50%;
-  width: 86%; aspect-ratio: 1; opacity: .34; transform: translate(50%, -50%) scale(1);
+  top: 50%; left: 50%;
+  width: 84%; aspect-ratio: 1; opacity: .55; transform: translate(-50%, -50%) scale(1);
   transition: transform .5s var(--ease);
   background: center / contain no-repeat;
 }
 .cover--news::after {
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='none' stroke='%23fff' stroke-width='1.4'><rect x='10' y='10' width='80' height='80' rx='10'/><rect x='26' y='26' width='48' height='48' rx='6'/><rect x='40' y='40' width='20' height='20' rx='3'/></g></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='none' stroke='%23F2C4B2' stroke-width='1.4'><rect x='10' y='10' width='80' height='80' rx='10'/><rect x='26' y='26' width='48' height='48' rx='6'/><rect x='40' y='40' width='20' height='20' rx='3'/></g></svg>");
 }
 .cover--sport::after {
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='none' stroke='%23fff' stroke-width='1.4'><circle cx='50' cy='50' r='44'/><circle cx='50' cy='50' r='30'/><circle cx='50' cy='50' r='16'/></g></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='none' stroke='%23B4DED7' stroke-width='1.4'><circle cx='50' cy='50' r='44'/><circle cx='50' cy='50' r='30'/><circle cx='50' cy='50' r='16'/></g></svg>");
 }
 .cover--world::after {
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='none' stroke='%23fff' stroke-width='1.4'><path d='M50 4 96 50 50 96 4 50Z'/><path d='M50 18 82 50 50 82 18 50Z'/><path d='M50 32 68 50 50 68 32 50Z'/></g></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='none' stroke='%23B9CCEA' stroke-width='1.4'><path d='M50 4 96 50 50 96 4 50Z'/><path d='M50 18 82 50 50 82 18 50Z'/><path d='M50 32 68 50 50 68 32 50Z'/></g></svg>");
+}
+.cover--books::after {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='none' stroke='%23E7C6AE' stroke-width='1.4'><path d='M18 20h26a8 8 0 0 1 8 8v54a8 8 0 0 0-8-8H18Z'/><path d='M82 20H56a8 8 0 0 0-8 8v54a8 8 0 0 1 8-8h26Z'/></g></svg>");
 }
 .cover--tools::after {
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='none' stroke='%23fff' stroke-width='1.4'><path d='M20 78V34l30-16 30 16v44z'/><path d='M34 78V50h32v28'/><path d='M46 50v12h8V50'/></g></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='none' stroke='%23F1CFA3' stroke-width='1.4'><path d='M20 78V34l30-16 30 16v44z'/><path d='M34 78V50h32v28'/><path d='M46 50v12h8V50'/></g></svg>");
 }
 .cover-chip {
   align-self: flex-start; font-size: .66rem; font-weight: 800; line-height: 1;
-  color: #EDF0DC; background: rgba(255,255,255,.15);
-  border: 1px solid rgba(255,255,255,.24); border-radius: var(--radius-pill);
+  color: #fff; background: rgba(0,0,0,.30);
+  border: 1px solid rgba(255,255,255,.30); border-radius: var(--radius-pill);
   padding: 4px 9px;
 }
 .cover-t { display: none; }
@@ -1632,7 +1644,7 @@ h1, h2, h3, h4, .sec-bar, .row-title, .card-title, .icard-k, .nav-item, .sec-mor
   box-shadow: 0 14px 30px -22px rgba(16,20,24,.55);
   border-color: var(--accent-line);
 }
-.art-card:hover .cover::after { transform: translate(50%, -50%) scale(1.12) rotate(3deg); }
+.art-card:hover .cover::after { transform: translate(-50%, -50%) scale(1.12) rotate(3deg); }
 .art-card .art-meta { padding-inline: 4px; }
 .art-card .art-sum { padding-inline: 4px; font-size: var(--fs-xs); }
 .art-card .art-read { padding-inline: 4px; }
