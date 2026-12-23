@@ -168,14 +168,14 @@ def cover_svg(b):
     mark = MOTIFS[motif].replace("%23", "#")
     lines = wrap_lines(b["ws"], 13, 4)
     fs = 40 if len(lines) <= 2 else (34 if len(lines) == 3 else 29)
-    top = 250 - (len(lines) - 1) * fs * 0.62
+    top = 330 - (len(lines) - 1) * fs * 0.62
     title = "".join('<text x="200" y="%.0f" font-size="%d" font-weight="800" fill="#fff" text-anchor="middle" direction="rtl" font-family="Alexandria, Cairo, system-ui, sans-serif">%s</text>'
                     % (top + i * fs * 1.24, fs, e(l)) for i, l in enumerate(lines))
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="%s">'
-            '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="%s"/>'
-            '<stop offset=".62" stop-color="%s"/><stop offset="1" stop-color="#2A180C"/></linearGradient></defs>'
+            '<defs><linearGradient id="g" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="%s"/>'
+            '<stop offset=".55" stop-color="%s"/><stop offset="1" stop-color="#2A180C"/></linearGradient></defs>'
             '<rect width="400" height="600" fill="url(#g)"/>'
-            '<g transform="translate(80 120) scale(2.4)" opacity=".3">%s</g>'
+            '<g transform="translate(96 30) scale(2.1)" opacity=".26">%s</g>'
             '<rect x="0" y="0" width="14" height="600" fill="#000" opacity=".22"/>'
             '<g transform="translate(24 34)"><rect width="86" height="26" rx="13" fill="#fff" fill-opacity=".16" stroke="#fff" stroke-opacity=".3"/>'
             '<text x="43" y="18" font-size="14" font-weight="800" fill="#EDF0DC" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">%s</text></g>'
