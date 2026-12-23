@@ -43,6 +43,9 @@ def write(name, text):
 
 def head(title, desc, path, jsonld=None, og="website", image=None):
     url = SITE + clean_url(path)
+    # the card already carries the site's mark, so the share title drops the
+    # "| TANTAWE" suffix the <title> needs for a search result
+    share = title.split(" | ")[0]
     ld = ""
     if jsonld:
         ld = ('\n<script type="application/ld+json">'
@@ -57,17 +60,17 @@ def head(title, desc, path, jsonld=None, og="website", image=None):
         '<meta name="color-scheme" content="light">\n'
         '<meta property="og:type" content="' + og + '">\n'
         '<meta property="og:site_name" content="TANTAWE">\n'
-        '<meta property="og:title" content="' + e(title) + '">\n'
+        '<meta property="og:title" content="' + e(share) + '">\n'
         '<meta property="og:description" content="' + e(desc) + '">\n'
         '<meta property="og:url" content="' + url + '">\n'
         '<meta property="og:image" content="' + e(img) + '">\n'
         '<meta property="og:image:type" content="image/jpeg">\n'
         '<meta property="og:image:width" content="1200">\n'
         '<meta property="og:image:height" content="630">\n'
-        '<meta property="og:image:alt" content="' + e(title) + '">\n'
+        '<meta property="og:image:alt" content="' + e(share) + '">\n'
         '<meta property="og:locale" content="ar_EG">\n'
         '<meta name="twitter:card" content="summary_large_image">\n'
-        '<meta name="twitter:title" content="' + e(title) + '">\n'
+        '<meta name="twitter:title" content="' + e(share) + '">\n'
         '<meta name="twitter:description" content="' + e(desc) + '">\n'
         '<meta name="twitter:image" content="' + e(img) + '">' + ld)
 
