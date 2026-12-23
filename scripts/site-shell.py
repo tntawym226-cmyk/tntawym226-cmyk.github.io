@@ -191,6 +191,8 @@ IC = {
            '<path d="M8.6 16.6a3.6 3.6 0 0 1 6.8 0"/>'),
     "about": '<circle cx="12" cy="8" r="3.4"/><path d="M5.2 20a6.8 6.8 0 0 1 13.6 0"/>',
     "search": '<circle cx="11" cy="11" r="6.2"/><path d="M15.6 15.6 20 20"/>',
+    "books": ('<path d="M4 5.4A2 2 0 0 1 6 3.4h5.4v16.4H6a2 2 0 0 1-2-2z"/>'
+              '<path d="M20 5.4a2 2 0 0 0-2-2h-5.4v16.4H18a2 2 0 0 0 2-2z"/>'),
     "privacy": ('<path d="M12 3.4 19 6v6.1c0 4.2-3 6.9-7 8.7-4-1.8-7-4.5-7-8.7V6z"/>'
                 '<path d="M9.4 12.1l1.9 1.9 3.4-3.6"/>'),
 }
@@ -206,6 +208,7 @@ SECTION = {
     "games": ("/games.html", "الألعاب", "Games"),
     "tools": ("/tools.html", "الأدوات", "Tools"),
     "articles": ("/articles.html", "المقالات", "Articles"),
+    "books": ("/books/", "الكتب", "Books"),
     "software": ("/software.html", "البرامج", "Software"),
     "about": ("/about.html", "عن الموقع", "About"),
     "search": ("/search.html", "بحث", "Search"),
@@ -217,6 +220,8 @@ def section_for(page):
     """Which section a page belongs to: one answer, used by the rail and the crumb."""
     if page == "index.html":
         return "home"
+    if page == "books.html" or page.startswith("books/"):
+        return "books"
     if page == "articles.html" or page.startswith("article-"):
         return "articles"
     if page == "tools.html" or page.startswith("tools-"):
@@ -323,6 +328,7 @@ def nav_for(page, counts=None, titles=None):
             + item("/articles.html", "articles", "المقالات", "Articles", "articles", total_articles or None)
             + '<div class="nav-sub">' + art_links + '</div>'
             + '<p class="nav-sec nav-sec--discover">%s</p>' % _bi("اكتشف", "Discover")
+            + item("/books/", "books", "الكتب", "Books", "books")
             + item("/search.html", "search", "بحث", "Search", "search")
             + item("/about.html", "about", "عن الموقع", "About", "about")
             + item("/privacy.html", "privacy", "الخصوصية", "Privacy", "privacy")
