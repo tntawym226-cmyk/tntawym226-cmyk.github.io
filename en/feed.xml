@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>TANTAWE — Articles in English</title>
+    <link>https://tantawe.pages.dev/en/articles</link>
+    <atom:link href="https://tantawe.pages.dev/en/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>TANTAWE articles in English: how-to pieces with numbers you can check, and world stories.</description>
+    <language>en</language>
+    <lastBuildDate>Wed, 23 Dec 2026 09:00:00 +0200</lastBuildDate>
+    <item>
+      <title>A price quote before the work: the fields that protect you</title>
+      <link>https://tantawe.pages.dev/en/article-invoice-quote-fields</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-invoice-quote-fields</guid>
+      <pubDate>Wed, 23 Dec 2026 09:00:00 +0200</pubDate>
+      <category>Tools</category>
+      <description>From the document type to the quote validity and the terms: how to produce a clear quote for a customer with the invoice tool on the site, with numbers.</description>
+    </item>
+    <item>
+      <title>What a trip costs in fuel: count it per kilometre, not per tank</title>
+      <link>https://tantawe.pages.dev/en/article-fuel-cost-per-km</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-fuel-cost-per-km</guid>
+      <pubDate>Wed, 23 Dec 2026 09:00:00 +0200</pubDate>
+      <category>Tools</category>
+      <description>Distance, consumption and the price per litre: how to work out the cost of a trip, a month and a kilometre, with a worked example.</description>
+    </item>
+    <item>
+      <title>Your CV: how to produce one that application systems can actually read</title>
+      <link>https://tantawe.pages.dev/en/article-cv-ats-ready</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-cv-ats-ready</guid>
+      <pubDate>Tue, 22 Dec 2026 09:00:00 +0200</pubDate>
+      <category>Tools</category>
+      <description>The difference between a decorated CV and one that gets read, the sections to fill, and how to download Word or PDF from the CV tool on the site.</description>
+    </item>
+    <item>
+      <title>The clinic: from the consultation to the receipt, recording the visit, the payment and what is left</title>
+      <link>https://tantawe.pages.dev/en/article-clinic-visit-payment</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-clinic-visit-payment</guid>
+      <pubDate>Tue, 22 Dec 2026 09:00:00 +0200</pubDate>
+      <category>Tools</category>
+      <description>Visit, fee, paid, remaining, receipt: how to record them in order in the clinic program, and how to reverse a payment entered by mistake.</description>
+    </item>
+    <item>
+      <title>Closing the day on the cashier: the five steps in order</title>
+      <link>https://tantawe.pages.dev/en/article-cashier-shift-close</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-cashier-shift-close</guid>
+      <pubDate>Mon, 21 Dec 2026 09:00:00 +0200</pubDate>
+      <category>Tools</category>
+      <description>From opening a shift by counting the drawer, to recording sales, to closing it and comparing the drawer against the books. The steps, with numbers, from the cashier program on the site.</description>
+    </item>
+    <item>
+      <title>Pricing a product in Egypt: from cost to selling price, with numbers</title>
+      <link>https://tantawe.pages.dev/en/article-pricing-product-egypt</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-pricing-product-egypt</guid>
+      <pubDate>Mon, 21 Dec 2026 09:00:00 +0200</pubDate>
+      <category>Tools</category>
+      <description>How to work out the real cost of a unit after shipping and damage, set a margin, and handle VAT and discounts, with three calculators on the site.</description>
+    </item>
+    <item>
+      <title>The winter solstice on 21 December: the shortest day of the year</title>
+      <link>https://tantawe.pages.dev/en/article-winter-solstice-2026</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-winter-solstice-2026</guid>
+      <pubDate>Sun, 20 Dec 2026 09:00:00 +0200</pubDate>
+      <category>News</category>
+      <description>This year&#x27;s winter solstice falls at 20:50 GMT on 21 December. London will see seven hours, 49 minutes and 42 seconds of daylight.</description>
+    </item>
+    <item>
+      <title>How much paint a room actually needs, worked out before you buy</title>
+      <link>https://tantawe.pages.dev/en/article-paint-quantity</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-paint-quantity</guid>
+      <pubDate>Sat, 19 Dec 2026 09:00:00 +0200</pubDate>
+      <category>Tools</category>
+      <description>Wall area minus the doors and windows, plus the ceiling, times the number of coats, divided by how much a litre covers. Two lines of arithmetic, with a worked example for a 4 by 5 metre room.</description>
+    </item>
+    <item>
+      <title>How many square metres and boxes of tiles a floor needs</title>
+      <link>https://tantawe.pages.dev/en/article-tile-quantity</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-tile-quantity</guid>
+      <pubDate>Sat, 19 Dec 2026 09:00:00 +0200</pubDate>
+      <category>Tools</category>
+      <description>Floor area is not the amount you buy. The gap is waste, and the method is simple: area plus ten per cent, divided by one tile&#x27;s area, rounded up.</description>
+    </item>
+    <item>
+      <title>Running a tutoring centre without paper: what it actually needs</title>
+      <link>https://tantawe.pages.dev/en/article-learning-centre-software</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-learning-centre-software</guid>
+      <pubDate>Sat, 19 Dec 2026 09:00:00 +0200</pubDate>
+      <category>Tools</category>
+      <description>Students, groups, a monthly fee, attendance and arrears. Five questions to ask before choosing any software, and a bigger one first: do you need software at all?</description>
+    </item>
+    <item>
+      <title>What a broiler cycle really costs, and the numbers that decide profit</title>
+      <link>https://tantawe.pages.dev/en/article-broiler-cycle-cost</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-broiler-cycle-cost</guid>
+      <pubDate>Sat, 19 Dec 2026 09:00:00 +0200</pubDate>
+      <category>Tools</category>
+      <description>Chick and feed prices are not enough to know your cost per kilo. You need feed conversion and mortality, then cost per kilo live against the selling price.</description>
+    </item>
+    <item>
+      <title>The Egyptian passport photo: 40 by 60 millimetres, and how to take it at home</title>
+      <link>https://tantawe.pages.dev/en/article-passport-photo-size</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-passport-photo-size</guid>
+      <pubDate>Sat, 19 Dec 2026 09:00:00 +0200</pubDate>
+      <category>Tools</category>
+      <description>The size is 40 by 60 millimetres on a white background, and the foreign ministry asks for four copies. Most rejections come down to small things you can fix at home.</description>
+    </item>
+    <item>
+      <title>A free point-of-sale: what you actually get, and what you pay for later</title>
+      <link>https://tantawe.pages.dev/en/article-free-pos-system</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-free-pos-system</guid>
+      <pubDate>Sat, 19 Dec 2026 09:00:00 +0200</pubDate>
+      <category>Tools</category>
+      <description>Free means four different things in point-of-sale software, and only one of them is actually free. The questions that matter before you install anything on the shop&#x27;s machine.</description>
+    </item>
+    <item>
+      <title>TikTok fined €1.9bn and told to stop its &#x27;addictive features&#x27;</title>
+      <link>https://tantawe.pages.dev/en/article-tiktok-eu-fine</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-tiktok-eu-fine</guid>
+      <pubDate>Fri, 18 Dec 2026 09:00:00 +0200</pubDate>
+      <category>News</category>
+      <description>The European Commission has fined TikTok €1.9bn, its largest under its tech regulations, saying the company failed to address risks that harm users.</description>
+    </item>
+    <item>
+      <title>Crypto thefts pass $9bn in 2026, a new record</title>
+      <link>https://tantawe.pages.dev/en/article-crypto-thefts-record</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-crypto-thefts-record</guid>
+      <pubDate>Fri, 18 Dec 2026 09:00:00 +0200</pubDate>
+      <category>News</category>
+      <description>Researchers say crypto thefts passed $9bn in 2026, with hackers linked to North Korea believed to be behind nearly $8bn of it across more than 40 attacks.</description>
+    </item>
+    <item>
+      <title>Amazon and Walmart race for faster delivery in the US</title>
+      <link>https://tantawe.pages.dev/en/article-amazon-walmart-delivery</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-amazon-walmart-delivery</guid>
+      <pubDate>Fri, 18 Dec 2026 09:00:00 +0200</pubDate>
+      <category>World</category>
+      <description>Amazon and Walmart are pushing faster delivery on a wider range of goods this holiday season, with Amazon first in US online retail at a 40% share and Walmart second at 9%.</description>
+    </item>
+    <item>
+      <title>Meta changes its teen settings in the US after an $18bn settlement</title>
+      <link>https://tantawe.pages.dev/en/article-meta-teen-changes</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-meta-teen-changes</guid>
+      <pubDate>Thu, 17 Dec 2026 09:00:00 +0200</pubDate>
+      <category>News</category>
+      <description>Meta has begun rolling out its first set of teen measures in the US, including scroll reminders and a parental option to force a chronological feed, under an $18bn settlement.</description>
+    </item>
+    <item>
+      <title>South Korea launches AI for All, a free domestic alternative to ChatGPT</title>
+      <link>https://tantawe.pages.dev/en/article-south-korea-ai-for-all</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-south-korea-ai-for-all</guid>
+      <pubDate>Thu, 17 Dec 2026 09:00:00 +0200</pubDate>
+      <category>World</category>
+      <description>South Korea has launched AI for All, offering three free services from domestic companies, as the country targets a place among the world&#x27;s top three AI powers by 2030.</description>
+    </item>
+    <item>
+      <title>Seeing Leonardo da Vinci&#x27;s Last Supper is getting easier, and more expensive</title>
+      <link>https://tantawe.pages.dev/en/article-last-supper-visits</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-last-supper-visits</guid>
+      <pubDate>Wed, 16 Dec 2026 09:00:00 +0200</pubDate>
+      <category>News</category>
+      <description>Leonardo da Vinci&#x27;s Last Supper is set for conservation work and a redesign of the space that holds it, raising capacity from 40 to 45 visitors as ticket prices rise 67%.</description>
+    </item>
+    <item>
+      <title>India opens its first commercial-scale rare-earth magnet plant</title>
+      <link>https://tantawe.pages.dev/en/article-india-rare-earth-magnets</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-india-rare-earth-magnets</guid>
+      <pubDate>Wed, 16 Dec 2026 09:00:00 +0200</pubDate>
+      <category>World</category>
+      <description>A 500-tonne plant in Hyderabad costing about $27m is a first step for India, which imports all its rare-earth permanent magnets, 90% of them from China.</description>
+    </item>
+    <item>
+      <title>Anthropic says the point where humans can no longer keep pace with AI has begun</title>
+      <link>https://tantawe.pages.dev/en/article-anthropic-singularity-claim</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-anthropic-singularity-claim</guid>
+      <pubDate>Wed, 16 Dec 2026 09:00:00 +0200</pubDate>
+      <category>World</category>
+      <description>A senior Anthropic researcher says the firm is preparing for the singularity and that the point where humans can no longer keep pace with AI began this summer.</description>
+    </item>
+    <item>
+      <title>Jet2 says 75,000 customers were affected in the Apexx breach that hit Ryanair</title>
+      <link>https://tantawe.pages.dev/en/article-ryanair-jet2-apexx-breach</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-ryanair-jet2-apexx-breach</guid>
+      <pubDate>Sun, 13 Dec 2026 09:00:00 +0200</pubDate>
+      <category>News</category>
+      <description>Jet2 said 75,000 customers had personal data affected in the Apexx breach, with 23 having payment details accessed, after Ryanair reported about 500,000 passengers hit.</description>
+    </item>
+    <item>
+      <title>Canada and India will cut or remove tariffs on 95% of their trade</title>
+      <link>https://tantawe.pages.dev/en/article-canada-india-tariffs-deal</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-canada-india-tariffs-deal</guid>
+      <pubDate>Sun, 13 Dec 2026 09:00:00 +0200</pubDate>
+      <category>World</category>
+      <description>Canada and India have concluded talks on a trade deal cutting or removing tariffs on 95% of goods and services, with a target of C$70bn in trade by 2030.</description>
+    </item>
+    <item>
+      <title>Ryanair says a breach at a payment provider hit about half a million passengers</title>
+      <link>https://tantawe.pages.dev/en/article-ryanair-data-breach</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-ryanair-data-breach</guid>
+      <pubDate>Sat, 12 Dec 2026 09:00:00 +0200</pubDate>
+      <category>News</category>
+      <description>Ryanair said a breach at third-party payment service APEXX affected the personal information of up to half a million passengers, with no payment data accessed.</description>
+    </item>
+    <item>
+      <title>AI firms want Australia to change its copyright law, and artists are pushing back</title>
+      <link>https://tantawe.pages.dev/en/article-australia-ai-copyright-fight</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-australia-ai-copyright-fight</guid>
+      <pubDate>Fri, 11 Dec 2026 09:00:00 +0200</pubDate>
+      <category>World</category>
+      <description>Elton John and Australian music figures have launched a campaign against reported government proposals that would make it easier to train AI models on copyrighted work.</description>
+    </item>
+    <item>
+      <title>Huang says Nvidia will overhaul how it sells chips after smuggling case</title>
+      <link>https://tantawe.pages.dev/en/article-nvidia-sales-model-overhaul</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-nvidia-sales-model-overhaul</guid>
+      <pubDate>Fri, 11 Dec 2026 09:00:00 +0200</pubDate>
+      <category>World</category>
+      <description>Nvidia&#x27;s chief executive told the House Intelligence Committee the company will keep ownership of its systems and monitor where its chips are used.</description>
+    </item>
+    <item>
+      <title>A year into Australia&#x27;s under-16 social media ban, usage is barely down</title>
+      <link>https://tantawe.pages.dev/en/article-australia-social-media-ban-year-one</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-australia-social-media-ban-year-one</guid>
+      <pubDate>Thu, 10 Dec 2026 09:00:00 +0200</pubDate>
+      <category>World</category>
+      <description>Australia&#x27;s online safety regulator says almost 30% of children had accounts shut, but the share using banned platforms fell only 3%.</description>
+    </item>
+    <item>
+      <title>EU prepares a trade &#x27;kill switch&#x27; aimed at China</title>
+      <link>https://tantawe.pages.dev/en/article-eu-trade-kill-switch</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-eu-trade-kill-switch</guid>
+      <pubDate>Wed, 09 Dec 2026 09:00:00 +0200</pubDate>
+      <category>World</category>
+      <description>Brussels is set to unveil measures on Wednesday allowing faster import bans on third-country goods amid trade tensions with China.</description>
+    </item>
+    <item>
+      <title>UK to bar under-16s from social media from 26 May</title>
+      <link>https://tantawe.pages.dev/en/article-uk-under16-social-media-ban</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-uk-under16-social-media-ban</guid>
+      <pubDate>Tue, 08 Dec 2026 09:00:00 +0200</pubDate>
+      <category>News</category>
+      <description>The UK government has confirmed under-16s will be barred from social media accounts from Wednesday 26 May, but has not yet named the platforms that must comply.</description>
+    </item>
+    <item>
+      <title>The search for flight MH370 resumes, and the families still hope</title>
+      <link>https://tantawe.pages.dev/en/article-mh370-search-resumes</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-mh370-search-resumes</guid>
+      <pubDate>Mon, 07 Dec 2026 09:00:00 +0200</pubDate>
+      <category>World</category>
+      <description>Ocean Infinity restarted the search for the missing Malaysia Airlines jet on Sunday, covering 15,000 sq km of the southern Indian Ocean.</description>
+    </item>
+  </channel>
+</rss>

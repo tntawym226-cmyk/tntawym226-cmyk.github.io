@@ -444,7 +444,9 @@ def head_block(title, desc, path, image, og_type="website", jsonld=None, alt=Non
         '<meta name="description" content="' + e(desc) + '">\n'
         '<link rel="canonical" href="' + url + '">\n'
         + alt_html +
-        '<link rel="alternate" type="application/rss+xml" title="TANTAWE — المقالات" href="' + SITE + '/feed.xml">\n'
+        '<link rel="alternate" type="application/rss+xml" title="TANTAWE — '
+        + ("Articles" if path.startswith("/en/") else "المقالات") + '" href="' + SITE
+        + ("/en/feed.xml" if path.startswith("/en/") else "/feed.xml") + '">\n'
         '<meta name="author" content="TANTAWE">\n'
         '<link rel="preload" href="/fonts/cairo-arabic.woff2' + _CAIRO_STAMP + '" as="font" type="font/woff2" crossorigin>\n'
         '<meta name="theme-color" content="#FBF9F4">\n'
@@ -557,7 +559,7 @@ def sync_nav_counts(articles):
     print("nav counts:", ", ".join("%s %d" % (c, counts.get(c, 0)) for c in ("news", "sport", "world", "tools")),
           "| pages updated:", changed)
 
-def build_feed(articles):
+def build_feed(articles, en_ids=()):
     items = []
     for a in articles[:30]:
         t_ar = a["title"].get("ar") or a["title"].get("en") or ""
@@ -586,6 +588,41 @@ def build_feed(articles):
             "  </channel>\n</rss>\n")
     write("feed.xml", feed)
     print("feed.xml", len(items), "items")
+
+    # The English pages have their own feed. One feed carrying both languages
+    # hands an aggregator titles in a language its reader may not read, so each
+    # feed stays in one language and names itself.
+    en_items = []
+    for a in articles:
+        if a["id"] not in en_ids:
+            continue
+        if len(en_items) >= 30:
+            break
+        url = SITE + "/" + clean_url(en_page_name(a["id"]))
+        cat = CATS.get(a.get("category"), {"en": a.get("category") or ""})["en"]
+        en_items.append("    <item>\n"
+                        "      <title>" + e(art_title(a, "en")) + "</title>\n"
+                        "      <link>" + url + "</link>\n"
+                        '      <guid isPermaLink="true">' + url + "</guid>\n"
+                        "      <pubDate>" + rfc822(a["date"]) + "</pubDate>\n"
+                        "      <category>" + e(cat) + "</category>\n"
+                        "      <description>" + e(art_summary(a, "en")) + "</description>\n"
+                        "    </item>")
+    last_en = rfc822(max([a["date"] for a in articles if a["id"] in en_ids] or [TODAY]))
+    feed_en = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+               '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n'
+               "  <channel>\n"
+               "    <title>TANTAWE — Articles in English</title>\n"
+               "    <link>" + SITE + "/en/articles</link>\n"
+               '    <atom:link href="' + SITE + '/en/feed.xml" rel="self" type="application/rss+xml"/>\n'
+               "    <description>TANTAWE articles in English: how-to pieces with numbers you can "
+               "check, and world stories.</description>\n"
+               "    <language>en</language>\n"
+               "    <lastBuildDate>" + last_en + "</lastBuildDate>\n"
+               + "\n".join(en_items) + "\n"
+               "  </channel>\n</rss>\n")
+    write("en/feed.xml", feed_en)
+    print("en/feed.xml", len(en_items), "items")
 
 
 # --------------------------------------------------------------------------- #
@@ -1103,6 +1140,67 @@ def build_en_index(articles, en_ids, page_cards):
 
 
 # --------------------------------------------------------------------------- #
+# site search, the standing pages, and the IndexNow key
+# --------------------------------------------------------------------------- #
+# Set this to publish /contact and the links to it. Empty means the page is not
+# written and nothing points at it, so a half-answered contact page never ships.
+CONTACT_EMAIL = ""
+
+
+def build_search_index(articles, en_ids):
+    """One JSON file the search page reads: every article page in both
+    languages, with the words a search would match on."""
+    rows = []
+    for a in articles:
+        c = art_cat(a)
+        rows.append({"u": "/" + clean_url(page_name(a["id"])), "l": "ar",
+                     "t": art_title(a, "ar"), "s": art_summary(a, "ar"),
+                     "c": c["ar"], "d": a["date"]})
+    for a in articles:
+        if a["id"] not in en_ids:
+            continue
+        c = art_cat(a)
+        rows.append({"u": "/" + clean_url(en_page_name(a["id"])), "l": "en",
+                     "t": art_title(a, "en"), "s": art_summary(a, "en"),
+                     "c": c["en"], "d": a["date"]})
+    write("search.json", json.dumps(rows, ensure_ascii=False, separators=(",", ":")))
+    print("search.json", len(rows), "pages")
+    return len(rows)
+
+
+CONTACT_OFF = re.compile(r"[ \t]*<!-- contact:off -->.*?<!-- /contact:off -->[ \t]*\n?", re.S)
+
+
+def build_static_pages():
+    """About and privacy are written from their templates on every build so the
+    contact block follows CONTACT_EMAIL instead of being edited by hand in two
+    places. /contact exists only when there is an address to put on it."""
+    for name in ("about", "privacy"):
+        src = read("scripts/%s-template.html" % name)
+        if not CONTACT_EMAIL:
+            src = CONTACT_OFF.sub("", src)
+        write(name + ".html", src)
+    if CONTACT_EMAIL:
+        src = read("scripts/contact-template.html").replace("{{email}}", e(CONTACT_EMAIL))
+        write("contact.html", src)
+    else:
+        stale = os.path.join(ROOT, "contact.html")
+        if os.path.exists(stale):
+            os.remove(stale)
+
+
+# IndexNow: one key file at the site root, and a ping that names the URLs that
+# changed. Bing and Yandex read it; Google does not, so this is the free half of
+# discovery and the sitemap is the other half.
+INDEXNOW_KEY = hashlib.sha256(b"tantawe-indexnow-key-2026").hexdigest()[:32]
+
+
+def build_indexnow_key():
+    write(INDEXNOW_KEY + ".txt", INDEXNOW_KEY + "\n")
+    print("indexnow key file", INDEXNOW_KEY + ".txt")
+
+
+# --------------------------------------------------------------------------- #
 # main
 # --------------------------------------------------------------------------- #
 def clean_url(path):
@@ -1391,7 +1489,45 @@ def main():
     print("English pages: %d articles, plus the index (%d listed)"
           % (len(en_ids), build_en_index(articles, en_ids, page_cards)))
 
-    build_feed(articles)
+    build_feed(articles, en_ids)
+    build_search_index(articles, en_ids)
+    build_static_pages()
+    build_indexnow_key()
+
+    # The standing pages: who runs the site, what it does with your data, and
+    # the search. Each carries the same head block as any other page.
+    about_ld = {"@context": "https://schema.org", "@type": "AboutPage",
+                "name": "عن الموقع — TANTAWE", "url": SITE + "/about",
+                "inLanguage": "ar",
+                "isPartOf": {"@type": "WebSite", "url": SITE + "/"},
+                "mainEntity": {"@type": "Organization", "name": "TANTAWE",
+                               "url": SITE + "/", "founder": {"@type": "Person",
+                                                              "name": "محمد طنطاوي"}}}
+    patch_head("about.html", "عن الموقع — TANTAWE",
+               "TANTAWE موقع عربي مستقل: أدوات وألعاب وبرامج ومقالات قصيرة. مين بيكتبه، "
+               "وإزاي بنكتب، وإيه اللي بيموّل الموقع.",
+               "/about.html", page_cards["index.html"], "website", about_ld, "TANTAWE — عن الموقع")
+
+    priv_ld = {"@context": "https://schema.org", "@type": "WebPage",
+               "name": "الخصوصية — TANTAWE", "url": SITE + "/privacy",
+               "inLanguage": "ar", "dateModified": TODAY,
+               "isPartOf": {"@type": "WebSite", "url": SITE + "/"}}
+    patch_head("privacy.html", "الخصوصية — TANTAWE",
+               "إيه البيانات اللي بتتجمع على TANTAWE، وإيه اللي بيتخزن في متصفحك، "
+               "وإيه اللي مش بنعمله.",
+               "/privacy.html", page_cards["index.html"], "website", priv_ld, "TANTAWE — الخصوصية")
+
+    search_ld = {"@context": "https://schema.org", "@type": "WebPage",
+                 "name": "بحث — TANTAWE", "url": SITE + "/search", "inLanguage": "ar",
+                 "isPartOf": {"@type": "WebSite", "url": SITE + "/"},
+                 "potentialAction": {"@type": "SearchAction",
+                                     "target": {"@type": "EntryPoint",
+                                                "urlTemplate": SITE + "/search?q={q}"},
+                                     "query-input": "required name=q"}}
+    patch_head("search.html", "بحث — TANTAWE",
+               "ابحث في كل صفحات TANTAWE: المقالات والأدوات والألعاب.",
+               "/search.html", page_cards["index.html"], "website", search_ld, "TANTAWE — بحث")
+
 
     # sitemap. A lastmod has to be the date the page really changed, not the
     # day the build ran: telling Google everything changed this morning, every

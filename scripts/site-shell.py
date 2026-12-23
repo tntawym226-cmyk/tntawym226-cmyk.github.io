@@ -190,6 +190,9 @@ IC = {
     "cv": ('<path d="M6 3.5h12v17H6z"/><circle cx="12" cy="9.2" r="2.2"/>'
            '<path d="M8.6 16.6a3.6 3.6 0 0 1 6.8 0"/>'),
     "about": '<circle cx="12" cy="8" r="3.4"/><path d="M5.2 20a6.8 6.8 0 0 1 13.6 0"/>',
+    "search": '<circle cx="11" cy="11" r="6.2"/><path d="M15.6 15.6 20 20"/>',
+    "privacy": ('<path d="M12 3.4 19 6v6.1c0 4.2-3 6.9-7 8.7-4-1.8-7-4.5-7-8.7V6z"/>'
+                '<path d="M9.4 12.1l1.9 1.9 3.4-3.6"/>'),
 }
 
 
@@ -204,7 +207,9 @@ SECTION = {
     "tools": ("/tools.html", "الأدوات", "Tools"),
     "articles": ("/articles.html", "المقالات", "Articles"),
     "software": ("/software.html", "البرامج", "Software"),
-    "about": ("/about.html", "عني", "About"),
+    "about": ("/about.html", "عن الموقع", "About"),
+    "search": ("/search.html", "بحث", "Search"),
+    "privacy": ("/privacy.html", "الخصوصية", "Privacy"),
 }
 
 
@@ -317,6 +322,7 @@ def nav_for(page, counts=None, titles=None):
             + software_sub
             + item("/articles.html", "articles", "المقالات", "Articles", "articles", total_articles or None)
             + '<div class="nav-sub">' + art_links + '</div>'
+            + item("/search.html", "search", "بحث", "Search", "search")
             + '</nav>')
 
 
@@ -379,7 +385,9 @@ def footer_html(articles=None):
              ("/felfel.html", "فلفل", "Felfel"),
              ("/software.html", "البرامج", "Software"),
              ("/room/", "صمّم أوضتك", "Design your room"),
-             ("/invoice/", "الفاتورة", "Invoice"), ("/cv/", "السيرة الذاتية", "CV")]
+             ("/invoice/", "الفاتورة", "Invoice"), ("/cv/", "السيرة الذاتية", "CV"),
+             ("/search.html", "بحث", "Search"), ("/about.html", "عن الموقع", "About"),
+             ("/privacy.html", "الخصوصية", "Privacy")]
     return ('<footer class="foot"><div class="wrap foot-inner">'
             '<span class="foot-name">' + mark_svg(20) + '<b>TANTAWE</b> · <span data-year>2026</span></span>'
             '<nav class="foot-links" aria-label="روابط الموقع / Site links">'
@@ -1240,6 +1248,9 @@ def build_sitemap(articles):
             ("/tools.html", "tools.html", "0.9"),
             ]
     urls.append(("/felfel.html", "felfel.html", "0.7"))
+    for page, prio in (("/about.html", "0.5"), ("/privacy.html", "0.4"), ("/search.html", "0.5")):
+        if os.path.exists(os.path.join(ROOT, page.strip("/"))):
+            urls.append((page, page.strip("/"), prio))
     for g in (games_catalog() or []):
         path = game_path(g)
         if g.get("ext"):

@@ -105,7 +105,11 @@ def data_links():
 def local_pages():
     out = []
     for dirpath, dirnames, filenames in os.walk(ROOT):
-        dirnames[:] = [d for d in dirnames if d not in (".git", "node_modules", "tmp", "https:", "build", "excel", "tantawe-erp")]
+        # scripts/ holds the page templates, not pages: about-template.html and
+        # article-template.html are sources the build fills in, so a link inside
+        # one of them is not a link a visitor can follow.
+        dirnames[:] = [d for d in dirnames if d not in (".git", "node_modules", "tmp", "https:",
+                                                        "build", "excel", "tantawe-erp", "scripts")]
         for fn in filenames:
             if fn.endswith(".html"):
                 rel = os.path.relpath(os.path.join(dirpath, fn), ROOT).replace(os.sep, "/")
