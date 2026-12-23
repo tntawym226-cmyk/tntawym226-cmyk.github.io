@@ -638,7 +638,8 @@ def article_list_cards(articles, today):
         sa = a["summary"].get("ar") or ""
         se = a["summary"].get("en") or sa
         la, le = label(mins(a))
-        rows.append('<a class="art reveal" href="' + clean_url("/" + page_name(a["id"])) + '">'
+        rows.append('<a class="art reveal" data-cat="' + e(a.get("category", "")) + '"'
+                    ' href="' + clean_url("/" + page_name(a["id"])) + '">'
                     '<span class="art-meta"><span class="art-cat">'
                     '<span data-l="ar">' + e(cat["ar"]) + '</span><span data-l="en">' + e(cat["en"]) + '</span></span>'
                     '<span class="art-sep" aria-hidden="true">·</span>'

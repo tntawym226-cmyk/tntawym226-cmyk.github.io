@@ -428,57 +428,39 @@ function visibleArticles(list) {
 
   var articlesEl = document.getElementById("articles-list");
   if (articlesEl) {
+    /* The cards are written into the HTML at build time so search engines and
+       no-JS readers see them. This only filters them; it never builds them. */
     var qs = (location.search.match(/[?&]cat=([a-z]+)/) || [])[1];
     var current = qs || "all";
-    loadJSON("data/articles.json").then(function (data) {
-      var all = visibleArticles(data.articles);
-      function render() {
-        var list = current === "all" ? all : all.filter(function (a) { return a.category === current; });
-        if (!list.length) {
-          failNotice(articlesEl, "مفيش مقالات في القسم ده لسه.", "No articles in this section yet.");
-          return;
-        }
-        var rows = list.map(function (a) {
-          var cat = CATS[a.category] || { ar: a.category, en: a.category };
-          return '<a class="art reveal" href="' + artHref(a) + '">' +
-              '<span class="art-meta">' +
-                '<span class="art-cat">' + bi(cat.ar, cat.en, "span") + "</span>" +
-                '<span class="art-sep" aria-hidden="true">·</span>' +
-                dateSpans(a.date) +
-                '<span class="art-sep" aria-hidden="true">·</span>' +
-                '<span class="art-mins">' + bi(readLabel(a).ar, readLabel(a).en, "span") + "</span>" +
-              "</span>" +
-              '<h3 class="art-title">' + bi(a.title.ar, a.title.en, "span") + "</h3>" +
-              '<p class="art-sum">' + bi(a.summary.ar, a.summary.en, "span") + "</p>" +
-              '<span class="art-read">' + bi("اقرا المقال", "Read the article", "span") + '<i aria-hidden="true">←</i></span>' +
-            "</a>";
-        });
-        var adBanner = '<div class="ad-slot ad-slot--banner" data-ad="banner">' +
-          '<span data-l="ar">\u0645\u0633\u0627\u062d\u0629 \u0625\u0639\u0644\u0627\u0646</span>' +
-          '<span data-l="en">Ad space</span></div>';
-        if (rows.length > 3) rows.splice(3, 0, adBanner);
-        articlesEl.innerHTML = rows.join("");
-        if (window.TANTAWE_ADS_RENDER) window.TANTAWE_ADS_RENDER();
-        watchReveals();
-      }
-      Array.prototype.forEach.call(document.querySelectorAll(".chip"), function (chip) {
-        if (current !== "all" && chip.getAttribute("data-cat") === current) {
-          chip.setAttribute("aria-pressed", "true");
-        } else if (current !== "all") {
-          chip.setAttribute("aria-pressed", "false");
-        }
-        chip.addEventListener("click", function () {
-          current = chip.getAttribute("data-cat");
-          Array.prototype.forEach.call(document.querySelectorAll(".chip"), function (c) {
-            c.setAttribute("aria-pressed", c === chip ? "true" : "false");
-          });
-          render();
-        });
+    var cards = Array.prototype.slice.call(articlesEl.querySelectorAll(".art[data-cat]"));
+    var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
+    var notice = null;
+    function apply() {
+      var shown = 0;
+      cards.forEach(function (card) {
+        var ok = current === "all" || card.getAttribute("data-cat") === current;
+        card.style.display = ok ? "" : "none";
+        if (ok) shown++;
       });
-      render();
-    }).catch(function () {
-      failNotice(articlesEl, "تعذر تحميل المقالات. جرّب تحديث الصفحة.", "Could not load the articles. Try reloading the page.");
+      chips.forEach(function (c) {
+        c.setAttribute("aria-pressed", c.getAttribute("data-cat") === current ? "true" : "false");
+      });
+      if (notice) { notice.parentNode.removeChild(notice); notice = null; }
+      if (!shown) {
+        notice = document.createElement("div");
+        notice.className = "notice";
+        notice.innerHTML = bi("مفيش مقالات في القسم ده لسه.", "No articles in this section yet.");
+        articlesEl.parentNode.insertBefore(notice, articlesEl);
+      }
+      if (window.TANTAWE_ADS_RENDER) window.TANTAWE_ADS_RENDER();
+    }
+    chips.forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        current = chip.getAttribute("data-cat");
+        apply();
+      });
     });
+    apply();
   }
 
   /* ---------------- single article ---------------- */
