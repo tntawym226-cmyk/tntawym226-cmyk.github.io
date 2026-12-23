@@ -1544,3 +1544,27 @@ h1, h2, h3, h4, .sec-bar, .row-title, .card-title, .icard-k, .nav-item, .sec-mor
 .search-hit-sum { font-size: var(--fs-sm); color: var(--ink-soft); line-height: 1.7; }
 .search-empty { color: var(--muted); padding-block: var(--s-3); }
 .search-noscript { display: none; }
+
+/* ---------- search where the reader can reach it ---------- */
+/* The reference puts search in the bar and again in the hero: the lesson is
+   that finding a page is the first thing a reader wants, not a link in a
+   drawer. The bar keeps a compact pill on screens wide enough to hold it. */
+.head-search {
+  display: none; align-items: center; gap: 7px;
+  height: 36px; padding: 0 12px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-pill);
+  background: var(--card); color: var(--ink-soft);
+  font-size: var(--fs-xs); font-weight: 700;
+}
+.head-search:hover { border-color: var(--accent-line); color: var(--accent-ink); background: var(--accent-wash); }
+.head-search .ni { width: 16px; height: 16px; }
+@media (min-width: 900px) {
+  .head-search { display: inline-flex; }
+}
+
+/* a list of articles is a list: three columns once there is room, so a reader
+   scans a shelf instead of scrolling one card at a time */
+@media (min-width: 1000px) {
+  .art-list { grid-template-columns: repeat(3, 1fr); column-gap: 28px; }
+  .art-list .art { padding-block: 18px; }
+}

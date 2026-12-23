@@ -368,6 +368,8 @@ def header_html(page, titles=None):
             '    <a class="brand head-brand" href="/index.html" aria-label="TANTAWE">' + mark_svg(24) +
             '<span class="brand-name">TANTAWE</span></a>\n    ' + crumb_html(page, titles) +
             '<span class="head-sp"></span>\n'
+            '    <a class="head-search" href="/search.html" aria-label="بحث / Search">'
+            + ic("search") + '<span class="head-search-lb">' + _bi("بحث", "Search") + '</span></a>\n'
             '    ' + LANG_TOGGLE.replace('class="lang"', 'class="lang lang-top"') + '\n'
             '  </div>\n</header>')
 
