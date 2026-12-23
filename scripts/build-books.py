@@ -192,14 +192,28 @@ def slugify(t):
 # --------------------------------------------------------------------------- #
 # the pages
 # --------------------------------------------------------------------------- #
+PAGE_TITLE = re.compile(r"^(الصفحة|الصفحه)\s")
+
+def real_title(ch):
+    """Some scans were split page by page, so the subpage is called «الصفحة
+    الأولى». The first short line of the text is the real heading, so that is
+    what the reader shows."""
+    t, blocks = ch["title"], ch["blocks"]
+    if PAGE_TITLE.match(t) and blocks:
+        first = blocks[0]
+        if first["t"] in ("p", "h") and len(first["x"]) <= 80:
+            return first["x"].strip(), blocks[1:]
+    return t, blocks
+
 def plan(book):
     """Every reading unit in order: the chapter list the site and the reader share."""
     units, n = [], 0
     for ci, ch in enumerate(book["chapters"]):
-        parts = split_parts(ch["blocks"])
+        title0, body0 = real_title(ch)
+        parts = split_parts(body0)
         for pi, blocks in enumerate(parts):
             n += 1
-            title = ch["title"]
+            title = title0
             if len(parts) > 1:
                 title = "%s — %s" % (title, ar(pi + 1))
             units.append({"n": n, "title": title, "blocks": blocks, "chars": chars(blocks),
