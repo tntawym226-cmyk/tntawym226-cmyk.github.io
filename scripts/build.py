@@ -786,6 +786,14 @@ EN_BACKLOG = {
     "ryanair-data-breach", "ryanair-jet2-apexx-breach", "crypto-thefts-record",
     "uk-under16-social-media-ban", "tiktok-eu-fine", "meta-teen-changes",
     "winter-solstice-2026", "last-supper-visits",
+    # the same rule again, one round further: money and rates, a consumer
+    # security warning, a travel rule change, a work story a reader searches
+    # for by name. Everything here is something a person looks up in English
+    # when it lands on them; nothing is a local sports result.
+    "india-banks-cyber-warning", "uk-tap-water-worries", "passport-data-exposure",
+    "china-graduate-job-search", "japan-rate-hike", "euro-banknotes-redesign",
+    "tesla-assisted-driving-eu", "cyber-chaos-phase", "woolworths-sites-down",
+    "el-nino-record-climate",
 }
 EN_FROM = "2026-12-24"
 
