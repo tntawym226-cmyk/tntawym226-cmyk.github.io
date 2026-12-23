@@ -1506,3 +1506,20 @@ h1, h2, h3, h4, .sec-bar, .row-title, .card-title, .icard-k, .nav-item, .sec-mor
 .art-en-banner:hover { background: var(--card); border-color: var(--accent); }
 .art-en-banner-t { font-family: var(--display); font-weight: 800; font-size: var(--fs-sm); color: var(--accent-ink); }
 .art-en-banner-b { font-size: var(--fs-xs); color: var(--ink-soft); }
+
+/* ---------- very narrow phones (320-359px) ---------- */
+/* At 320 the bar carried more than the screen: the wordmark was cut in half
+   behind the language switch and the sign-in button. Nothing loses its
+   function — the gaps and the two labels get smaller so the row fits. */
+@media (max-width: 359px) {
+  #head { padding-inline: 10px; }
+  #head .head-inner { gap: 6px; }
+  #head .head-brand { gap: 6px; }
+  #head .head-brand .mark { width: 20px; height: 20px; }
+  #head .head-brand .brand-name { font-size: 11px; letter-spacing: .02em; }
+  #head .lang { padding: 2px; }
+  #head .lang-btn { padding: 5px 8px; font-size: 11px; }
+  #head .acct-btn { padding: 6px 8px; font-size: 11px; gap: 4px; }
+  #head .acct-btn .acct-lb { font-size: 11px; }
+  .menu-btn { width: 34px; height: 34px; padding: 0 7px; }
+}

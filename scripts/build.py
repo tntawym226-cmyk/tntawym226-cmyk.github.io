@@ -744,6 +744,11 @@ EN_BACKLOG = {
     "anthropic-singularity-claim", "nvidia-sales-model-overhaul", "amazon-walmart-delivery",
     "south-korea-ai-for-all", "canada-india-tariffs-deal", "india-rare-earth-magnets",
     "mh370-search-resumes", "eu-trade-kill-switch",
+    # consumer and money pieces: what a reader searches for in English when it
+    # happens to them (a breach, a ban, a fine, a price, a place to visit)
+    "ryanair-data-breach", "ryanair-jet2-apexx-breach", "crypto-thefts-record",
+    "uk-under16-social-media-ban", "tiktok-eu-fine", "meta-teen-changes",
+    "winter-solstice-2026", "last-supper-visits",
 }
 EN_FROM = "2026-12-24"
 
