@@ -5,7 +5,36 @@
 (function () {
   "use strict";
 
-  var AR = document.documentElement.lang !== "en";
+  /* The language of this page is decided by its address, not by a preference
+     stored for the rest of the site: an article at /article-x is Arabic even
+     for a reader who switched the site to English, and /en/article-x is
+     English. app.js is loaded after this file and would relabel the page from
+     localStorage or ?lang=en, so the page's own language is captured here and
+     restored once app.js has had its turn. */
+  var PAGE_LANG = document.documentElement.getAttribute("lang") === "en" ? "en" : "ar";
+  var AR = PAGE_LANG !== "en";
+
+  if (PAGE_LANG === "ar" && /[?&]lang=en\b/.test(location.search)) {
+    if (window.__ART_OTHER_LANG) {
+      location.replace(window.__ART_OTHER_LANG);
+      return;
+    }
+    if (history.replaceState) history.replaceState(null, "", location.pathname + location.hash);
+  }
+
+  function pinLanguage() {
+    var html = document.documentElement;
+    if (html.getAttribute("lang") === PAGE_LANG) return;
+    html.setAttribute("lang", PAGE_LANG);
+    html.setAttribute("dir", PAGE_LANG === "en" ? "ltr" : "rtl");
+    var t = html.getAttribute("data-title-" + PAGE_LANG);
+    if (t) document.title = t;
+    var d = html.getAttribute("data-desc-" + PAGE_LANG);
+    var m = document.querySelector('meta[name="description"]');
+    if (d && m) m.setAttribute("content", d);
+  }
+  document.addEventListener("DOMContentLoaded", pinLanguage);
+  window.addEventListener("load", pinLanguage);
   var T = AR
     ? { share: "مشاركة", copy: "نسخ الرابط", copied: "اتنسخ", whats: "واتساب", face: "فيسبوك", tele: "تلجرام", x: "X", label: "شارك المقال" }
     : { share: "Share", copy: "Copy link", copied: "Copied", whats: "WhatsApp", face: "Facebook", tele: "Telegram", x: "X", label: "Share this article" };
