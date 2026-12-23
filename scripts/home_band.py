@@ -116,8 +116,20 @@ def render(articles):
     out.append("".join(tile(h, ar, en, "أداة", "Tool", mono=m) for h, ar, en, m in TOOLS))
     out.append('</div></div></section>')
 
-    games = [g for g in load("games.json", "games")
-             if os.path.isdir(os.path.join(ROOT, "games", g.get("id", "")))]
+    # only games that really resolve: not marked draft, and either a folder we
+    # publish or a live external app. A stale host in games.json must never
+    # become a dead link on the homepage.
+    games = []
+    for g in load("games.json", "games"):
+        if g.get("draft"):
+            continue
+        url = (g.get("url") or "").replace("https://tantawe.pages.dev", "")
+        if url.startswith("http"):
+            games.append(g)
+        else:
+            parts = url.strip("/").split("/")
+            if len(parts) >= 2 and os.path.isdir(os.path.join(ROOT, parts[0], parts[1])):
+                games.append(g)
     if games:
         out.append('<section class="home-sec" aria-labelledby="home-games"><div class="wrap">')
         out.append(strip("ألعاب", "Games", "/games"))

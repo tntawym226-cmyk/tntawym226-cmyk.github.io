@@ -282,7 +282,7 @@
     },
     {
       "id": "eldawry",
-      "url": "https://tntawym226-cmyk.github.io/games/football/",
+      "url": "/games/football/",
       "desktop": "https://github.com/tntawym226-cmyk/tntawym226-cmyk.github.io/releases/latest/download/el-dawry-windows.exe",
       "apk": "downloads/el-dawry.apk",
       "kind": {
@@ -356,7 +356,7 @@
     },
     {
       "id": "halwa",
-      "url": "https://tntawym226-cmyk.github.io/games/candy/",
+      "url": "/games/candy/",
       "desktop": "https://github.com/tntawym226-cmyk/tntawym226-cmyk.github.io/releases/latest/download/halwa-windows.exe",
       "apk": "downloads/halwa.apk",
       "kind": {
