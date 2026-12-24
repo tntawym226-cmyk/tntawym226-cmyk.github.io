@@ -676,6 +676,7 @@ def rewrite_shell(articles):
     for p, page_id in targets:
         s = read(p)
         before = s
+        leftovers = False
         s = re.sub(r'<body>.*?<main id="main"[^>]*>',
                    lambda m: '<body>\n' + shell_open(page_id, counts, titles)
                    + re.search(r'<main id="main"[^>]*>', m.group(0)).group(0),
@@ -685,13 +686,28 @@ def rewrite_shell(articles):
             head, tail = s[:cut], s[cut:]
             # drop whatever the previous pass left behind (old footer, the
             # shell's closing divs) but keep the page's own scripts
-            tail = re.sub(r'^\s*<footer class="foot">.*?</footer>\s*(?:</div>\s*</div>\s*)*',
-                          '', tail, count=1, flags=re.S)
+            # strip whatever the previous pass left behind: the footer, the
+            # bottom bar, and the shell's closing divs. The bottom bar has to be
+            # named explicitly, or a second build appends a second one.
+            raw_tail = tail
+            # older passes stacked footer / bottom bar / closing divs on top of
+            # each other, so peel them off until nothing changes
+            for _ in range(60):
+                before_tail = tail
+                tail = re.sub(r'^\s*<footer class="foot">.*?</footer>\s*', '', tail, flags=re.S)
+                tail = re.sub(r'^\s*<nav class="tabbar".*?</nav>\s*', '', tail, flags=re.S)
+                tail = re.sub(r'^(?:\s*</div>\s*</div>\s*)+', '', tail)
+                if tail == before_tail:
+                    break
+            # a page that carried leftovers changes even when the reassembled
+            # text looks the same as the file on disk, so write it anyway
+            if tail != raw_tail:
+                leftovers = True
             s = (head + "\n" + footer_html(articles) + "\n" + TABBAR + "\n</div>\n</div>\n" + tail)
         s = fix_head(s)
         if "/site-config.js" not in s:
             s = s.replace("</body>", ADS_SCRIPTS + "</body>", 1)
-        if s != before:
+        if s != before or leftovers:
             write(p, s)
             changed.append(p)
     return changed
