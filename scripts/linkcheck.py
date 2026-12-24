@@ -120,6 +120,9 @@ def local_pages():
 def local_target(url):
     """The file a URL would be served from, for the pre-push check."""
     p = urllib.parse.urlparse(url).path
+    # a percent-encoded path and the raw UTF-8 one are the same file; the book
+    # chapters carry Arabic slugs, and the sitemap writes them encoded
+    p = urllib.parse.unquote(p)
     if p in ("", "/"):
         return os.path.join(ROOT, "index.html")
     rel = p.lstrip("/").rstrip("/")

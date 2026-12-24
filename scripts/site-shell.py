@@ -313,8 +313,10 @@ def nav_for(page, counts=None, titles=None):
                         % (c, _bi(ar, en), counts.get(c, 0)) for c, ar, en in labels)
     total_articles = sum(counts.values()) if counts else 0
     software_sub = ('<div class="nav-sub">'
+                    '<a href="/erp/">%s</a>'
                     '<a href="/room/">%s</a>'
-                    '</div>' % _bi("صمّم أوضتك", "Design your room"))
+                    '</div>' % (_bi("TANTAWE ERP", "TANTAWE ERP"),
+                                _bi("صمّم أوضتك", "Design your room")))
     games_sub = games_menu()
     return ('<nav class="nav" id="site-nav" aria-label="أقسام الموقع / Sections">'
             '<p class="nav-sec">%s</p>' % _bi("الأقسام", "Sections")
@@ -1289,7 +1291,8 @@ def build_sitemap(articles):
             ("/tools.html", "tools.html", "0.9"),
             ]
     urls.append(("/felfel.html", "felfel.html", "0.7"))
-    for page, prio in (("/about.html", "0.5"), ("/privacy.html", "0.4"), ("/search.html", "0.5")):
+    for page, prio in (("/about.html", "0.5"), ("/privacy.html", "0.4"), ("/search.html", "0.5"),
+                       ("/erp.html", "0.9")):
         if os.path.exists(os.path.join(ROOT, page.strip("/"))):
             urls.append((page, page.strip("/"), prio))
     for g in (games_catalog() or []):

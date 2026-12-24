@@ -1877,3 +1877,5 @@ html.js main { animation: pagein .28s var(--ease) both; }
 .hero-en { margin: 2px 0 0; font-size: .86rem; font-weight: 700; }
 .hero-en a { color: var(--accent-ink); text-decoration: none; border-bottom: 1px solid var(--accent-line); padding-bottom: 1px; }
 .hero-en a:hover { border-color: var(--accent); }
+.page-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-block-start: 18px; }
+.page-cta .btn { margin: 0; }

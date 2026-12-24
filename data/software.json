@@ -3,6 +3,22 @@
   "note": "Software and side projects. Add an object to this list to add a card.",
   "software": [
     {
+      "id": "erp",
+      "url": "/erp",
+      "kind": {
+        "ar": "إدارة شركة",
+        "en": "Business"
+      },
+      "title": {
+        "ar": "TANTAWE ERP",
+        "en": "TANTAWE ERP"
+      },
+      "summary": {
+        "ar": "حسابات ومبيعات ومشتريات ومخازن وموارد بشرية في نظام واحد مترابط: كل عملية بتتسجل مرة واحدة وبتظهر في كل مكان.",
+        "en": "Accounting, sales, purchasing, stock and HR in one connected system: every entry is made once and shows up everywhere."
+      }
+    },
+    {
       "id": "room-planner",
       "url": "https://tantawe.pages.dev/room/",
       "kind": {

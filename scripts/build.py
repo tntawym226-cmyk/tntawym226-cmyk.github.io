@@ -1193,6 +1193,12 @@ def build_search_index(articles, en_ids):
         rows.append({"u": "/" + clean_url(en_page_name(a["id"])), "l": "en",
                      "t": art_title(a, "en"), "s": art_summary(a, "en"),
                      "c": c["en"], "d": a["date"]})
+    for path, title, desc, cat in (
+            ("/erp", "TANTAWE ERP — إدارة شركة كاملة من مكان واحد",
+             "حسابات ومبيعات ومشتريات ومخازن وموارد بشرية في نظام واحد مترابط.", "برامج"),
+            ("/software", "البرامج", "برامج وأنظمة عربية شغالة على النت.", "برامج"),
+            ("/books", "الكتب", "كتب تراث عربي ملك عام، صفحة لكل باب.", "كتب")):
+        rows.append({"u": path, "l": "ar", "t": title, "s": desc, "c": cat, "d": TODAY})
     write("search.json", json.dumps(rows, ensure_ascii=False, separators=(",", ":")))
     print("search.json", len(rows), "pages")
     return len(rows)
@@ -1665,6 +1671,16 @@ def main():
                                      "target": {"@type": "EntryPoint",
                                                 "urlTemplate": SITE + "/search?q={q}"},
                                      "query-input": "required name=q"}}
+    erp_ld = {"@context": "https://schema.org", "@type": "SoftwareApplication",
+              "name": "TANTAWE ERP", "url": SITE + "/erp", "inLanguage": "ar",
+              "applicationCategory": "BusinessApplication",
+              "operatingSystem": "Web browser",
+              "description": "نظام واحد للحسابات والمبيعات والمشتريات والمخازن والموارد البشرية.",
+              "publisher": {"@type": "Organization", "name": "TANTAWE", "url": SITE + "/"}}
+    patch_head("erp.html", "TANTAWE ERP — إدارة شركة كاملة من مكان واحد",
+               "حسابات ومبيعات ومشتريات ومخازن وموارد بشرية في نظام واحد مترابط، شغال من المتصفح.",
+               "/erp.html", page_cards["software.html"], "website", erp_ld, "TANTAWE ERP")
+
     patch_head("search.html", "بحث — TANTAWE",
                "ابحث في كل صفحات TANTAWE: المقالات والأدوات والألعاب.",
                "/search.html", page_cards["index.html"], "website", search_ld, "TANTAWE — بحث")
@@ -1684,7 +1700,8 @@ def main():
     urls = [("/", _lm("index.html"), "1.0"), ("/games.html", _lm("games.html"), "0.9"),
             ("/software.html", _lm("software.html"), "0.8"),
             ("/articles.html", _lm("articles.html"), "0.8"),
-            ("/tools.html", _lm("tools.html"), "0.9")]
+            ("/tools.html", _lm("tools.html"), "0.9"),
+            ("/erp.html", _lm("erp.html"), "0.9")]
     # same host, separate repos/deployments: the games
     for extra in ("/games/candy/", "/games/football/", "/games/koshk/", "/games/mahafza/", "/games/factory/", "/games/tuktuk/", "/felfel.html"):
         page = extra.strip("/")
