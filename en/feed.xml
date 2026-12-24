@@ -6,7 +6,39 @@
     <atom:link href="https://tantawe.pages.dev/en/feed.xml" rel="self" type="application/rss+xml"/>
     <description>TANTAWE articles in English: how-to pieces with numbers you can check, and world stories.</description>
     <language>en</language>
-    <lastBuildDate>Wed, 23 Dec 2026 09:00:00 +0200</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 09:00:00 +0200</lastBuildDate>
+    <item>
+      <title>US and China extend their trade truce by six months</title>
+      <link>https://tantawe.pages.dev/en/article-us-china-trade-truce</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-us-china-trade-truce</guid>
+      <pubDate>Thu, 24 Dec 2026 09:00:00 +0200</pubDate>
+      <category>News</category>
+      <description>A truce that pauses steep tariffs was due to expire on 10 January and has been extended six months. Egypt is not a party, but world prices for Chinese goods react to those tariffs.</description>
+    </item>
+    <item>
+      <title>Ronaldo scores his 992nd as Al-Nassr take the Saudi Super Cup</title>
+      <link>https://tantawe.pages.dev/en/article-ronaldo-992-goals</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-ronaldo-992-goals</guid>
+      <pubDate>Thu, 24 Dec 2026 09:00:00 +0200</pubDate>
+      <category>Sport</category>
+      <description>A second-half penalty brought Ronaldo&#x27;s 992nd career goal as Al-Nassr beat Saudi Al-Ahli 3-1 in the Super Cup final in Kuwait City. Eight goals remain to 1,000.</description>
+    </item>
+    <item>
+      <title>Instalments or a bank loan? The same rate costs 9,700 pounds more</title>
+      <link>https://tantawe.pages.dev/en/article-instalment-vs-bank-loan</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-instalment-vs-bank-loan</guid>
+      <pubDate>Thu, 24 Dec 2026 09:00:00 +0200</pubDate>
+      <category>Tools</category>
+      <description>60,000 over 24 months at 18%: flat instalments cost 21,600 in interest, a reducing-balance loan costs 11,891. The difference is the method, not the rate.</description>
+    </item>
+    <item>
+      <title>Measure the room before you buy: tiles, paint and curtains in numbers</title>
+      <link>https://tantawe.pages.dev/en/article-room-materials-cost</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-room-materials-cost</guid>
+      <pubDate>Thu, 24 Dec 2026 09:00:00 +0200</pubDate>
+      <category>Tools</category>
+      <description>A room 4 by 3.5 metres at 2.8 high: 14 square metres of floor, 43 tiles at 60 by 60 including waste, 11 litres of paint and 3.4 metres of curtain, all from the room design program.</description>
+    </item>
     <item>
       <title>A price quote before the work: the fields that protect you</title>
       <link>https://tantawe.pages.dev/en/article-invoice-quote-fields</link>
@@ -214,38 +246,6 @@
       <pubDate>Wed, 16 Dec 2026 09:00:00 +0200</pubDate>
       <category>World</category>
       <description>A senior Anthropic researcher says the firm is preparing for the singularity and that the point where humans can no longer keep pace with AI began this summer.</description>
-    </item>
-    <item>
-      <title>The first major redesign of euro banknotes is revealed</title>
-      <link>https://tantawe.pages.dev/en/article-euro-banknotes-redesign</link>
-      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-euro-banknotes-redesign</guid>
-      <pubDate>Tue, 15 Dec 2026 09:00:00 +0200</pubDate>
-      <category>News</category>
-      <description>A new euro banknote design won an online vote of almost 10 million people, with rivers and birds as the theme. The first notes are expected in the early 2030s.</description>
-    </item>
-    <item>
-      <title>India&#x27;s bank customers face warnings over AI-powered attacks</title>
-      <link>https://tantawe.pages.dev/en/article-india-banks-cyber-warning</link>
-      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-india-banks-cyber-warning</guid>
-      <pubDate>Mon, 14 Dec 2026 09:00:00 +0200</pubDate>
-      <category>World</category>
-      <description>Indian government agencies have warned banks and fintech firms about AI-powered attacks on payment systems, as customers ask how safe their money is.</description>
-    </item>
-    <item>
-      <title>Jet2 says 75,000 customers were affected in the Apexx breach that hit Ryanair</title>
-      <link>https://tantawe.pages.dev/en/article-ryanair-jet2-apexx-breach</link>
-      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-ryanair-jet2-apexx-breach</guid>
-      <pubDate>Sun, 13 Dec 2026 09:00:00 +0200</pubDate>
-      <category>News</category>
-      <description>Jet2 said 75,000 customers had personal data affected in the Apexx breach, with 23 having payment details accessed, after Ryanair reported about 500,000 passengers hit.</description>
-    </item>
-    <item>
-      <title>Canada and India will cut or remove tariffs on 95% of their trade</title>
-      <link>https://tantawe.pages.dev/en/article-canada-india-tariffs-deal</link>
-      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-canada-india-tariffs-deal</guid>
-      <pubDate>Sun, 13 Dec 2026 09:00:00 +0200</pubDate>
-      <category>World</category>
-      <description>Canada and India have concluded talks on a trade deal cutting or removing tariffs on 95% of goods and services, with a target of C$70bn in trade by 2030.</description>
     </item>
   </channel>
 </rss>

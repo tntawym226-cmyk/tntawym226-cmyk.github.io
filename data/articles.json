@@ -1,7 +1,147 @@
 {
  "version": 1,
- "note": "أخبار ورياضة وعالمي وأدوات - محدَّث 23 ديسمبر 2026 / News, sport, world and tools, updated 23 December 2026",
+ "note": "أخبار ورياضة وعالمي وأدوات - محدَّث 24 ديسمبر 2026 / News, sport, world and tools, updated 24 December 2026",
  "articles": [
+  {
+   "id": "us-china-trade-truce",
+   "category": "news",
+   "date": "2026-12-24",
+   "title": {
+    "ar": "أمريكا والصين تمددان الهدنة التجارية ٦ شهور",
+    "en": "US and China extend their trade truce by six months"
+   },
+   "summary": {
+    "ar": "الهدنة اللي بتوقف رسوم مرتفعة كانت هتنتهي ١٠ يناير، واتمددت ٦ شهور. مصر مش طرف، بس أسعار السلع الصينية في السوق العالمي بتتأثر بالرسوم دي.",
+    "en": "A truce that pauses steep tariffs was due to expire on 10 January and has been extended six months. Egypt is not a party, but world prices for Chinese goods react to those tariffs."
+   },
+   "body": {
+    "ar": [
+     "أمريكا والصين اتفقتا على تمديد الهدنة التجارية بينهم ٦ شهور، حسب ما أعلن وزير الخزانة الأمريكي سكوت بيسنت والممثل التجاري جيمسون جرير يوم الأربعاء، بحسب BBC.",
+     "البيان قال إن التمديد «بيتجنب اضطراب مش ضروري في الاقتصاد» وقت المفاوضات. ووزارة التجارة الصينية أكدت الاتفاق وقالت إن الجانبين هيشتغلوا على «التطوير المستقر» للعلاقات الاقتصادية.",
+     "الهدنة الحالية بتوقف رسوم مرتفعة كانت مهددة بين البلدين، وكانت هتنتهي يوم ١٠ يناير، فكان أي فشل في التمديد معناه رجوع الرسوم دي.",
+     "وفي الخلفية، الرئيس الأمريكي دونالد ترامب بيفكر يوافق على قانون من الحزبين لتشديد قيود تصدير أشباه الموصلات الأمريكية، والقانون ده الصين انتقدته.",
+     "بيسنت كتب على منصة X إن علاقة واشنطن ببكين «أقوى ما كانت»، بعد أربع لقاءات مع الرئيس شي جين بينغ.",
+     "بالنسبة لمصر: القرار مش بيغيّر أي رسوم على الواردات المصرية، ومصر مش طرف في الاتفاق. اللي بيتغيّر إن الرسوم الأمريكية على السلع الصينية هتفضل زي ما هي ٦ شهور كمان، وأي حركة في الرسوم دي بتظهر في أسعار السلع الصينية في السوق العالمي، وده اللي بيوصل للمستوردين في أي سوق تانية."
+    ],
+    "en": [
+     "The US and China agreed to extend their trade truce by six months, announced by US Treasury Secretary Scott Bessent and Trade Representative Jamieson Greer on Wednesday, according to the BBC.",
+     "The statement said the extension \"avoids unnecessary disruption to the economy\" while talks continue. China's Commerce Ministry confirmed the agreement and said the two sides would work to \"promote the stable development\" of their economic ties.",
+     "The existing truce pauses steep threatened tariffs between the two countries and was due to expire on 10 January, so a failure to extend it would have brought those tariffs back.",
+     "In the background, US President Donald Trump is weighing whether to approve a bipartisan law tightening restrictions on advanced American semiconductor exports, which Beijing has criticised.",
+     "Bessent wrote on X that Washington's relationship with Beijing was \"the strongest it has ever been\", after four meetings with President Xi Jinping.",
+     "For Egypt: the decision changes no tariffs on Egyptian imports, and Egypt is not a party to the agreement. What changes is that US tariffs on Chinese goods stay as they are for another six months, and any movement in those tariffs shows up in world prices for Chinese goods, which then reaches importers in other markets."
+    ]
+   }
+  },
+  {
+   "id": "ronaldo-992-goals",
+   "category": "sport",
+   "date": "2026-12-24",
+   "title": {
+    "ar": "رونالدو يسجل الـ٩٩٢ والنصر ياخد السوبر السعودي",
+    "en": "Ronaldo scores his 992nd as Al-Nassr take the Saudi Super Cup"
+   },
+   "summary": {
+    "ar": "ركلة جزاء في الشوط التاني جابت هدف رونالدو رقم ٩٩٢، والنصر كسب الأهلي السعودي ٣-١ في نهائي السوبر في الكويت. فاضل ٨ أهداف للألف.",
+    "en": "A second-half penalty brought Ronaldo's 992nd career goal as Al-Nassr beat Saudi Al-Ahli 3-1 in the Super Cup final in Kuwait City. Eight goals remain to 1,000."
+   },
+   "body": {
+    "ar": [
+     "كريستيانو رونالدو سجل هدفه رقم ٩٩٢ في مسيرته، والنصر كسب الأهلي السعودي ٣-١ في نهائي السوبر السعودي اللي اتلعب في مدينة الكويت، بحسب BBC Sport.",
+     "الهدف جه من ركلة جزاء في الشوط التاني، ورجّع بيه النصر التقدم.",
+     "رونالدو عنده ٤١ سنة، وبقى فاضل له ٨ أهداف بس عشان يبقى أول لاعب يوصل ١٠٠٠ هدف رسمي في مسيرته.",
+     "والرقم العالمي المسجل باسم بيليه ١٢٧٩ هدف بين ١٩٥٦ و١٩٧٧، بس الرقم ده بيحسب مباريات ودية ومعارض، مش مباريات رسمية بس.",
+     "الفوز ده الكأس الـ٣٨ في مسيرة رونالدو، والتالتة من ما انضم للنصر في ٢٠٢٢ بعد فترته التانية مع مانشستر يونايتد.",
+     "ومتابعين كتير في مصر بيخلطوا بين الفريقين: «الأهلي» في الماتش ده هو الأهلي السعودي، مش الأهلي المصري. الاتنين اسمهم واحد وبيلعبوا في دوريين مختلفين."
+    ],
+    "en": [
+     "Cristiano Ronaldo scored the 992nd goal of his career as Al-Nassr beat Saudi Al-Ahli 3-1 in the Saudi Super Cup final played in Kuwait City, according to BBC Sport.",
+     "The goal came from a second-half penalty and restored his side's lead.",
+     "Ronaldo is 41 and now needs eight more goals to become the first player to reach 1,000 competitive goals.",
+     "The world record of 1,279 goals, set by Pele between 1956 and 1977, counts friendlies and exhibition matches rather than competitive games alone.",
+     "The win was the 38th trophy of Ronaldo's career and his third since joining Al-Nassr in 2022, after his second spell at Manchester United.",
+     "Many followers in Egypt mix the two clubs up: the Al-Ahli in this match is the Saudi club, not Egyptian Al Ahly. Same name, two different leagues."
+    ]
+   }
+  },
+  {
+   "id": "instalment-vs-bank-loan",
+   "category": "tools",
+   "date": "2026-12-24",
+   "title": {
+    "ar": "التقسيط ولا القرض؟ نفس النسبة بتفرق ٩٧٠٠ جنيه",
+    "en": "Instalments or a bank loan? The same rate costs 9,700 pounds more"
+   },
+   "summary": {
+    "ar": "٦٠ ألف على ٢٤ شهر بـ١٨٪: التقسيط الثابت بيكلف ٢١٬٦٠٠ جنيه فوايد، والبنك بالفايدة المتناقصة ١١٬٨٩١. الفرق في طريقة الحساب مش في النسبة.",
+    "en": "60,000 over 24 months at 18%: flat instalments cost 21,600 in interest, a reducing-balance loan costs 11,891. The difference is the method, not the rate."
+   },
+   "body": {
+    "ar": [
+     "لما حد يقولك «الفايدة ١٨٪»، الرقم ده لوحده مش بيقولك هتدفع كام. نفس النسبة بتطلع فوايد مختلفة تمامًا حسب طريقة الحساب، والفرق في الأرقام مش صغير.",
+     "فيه طريقتين بيتحسب بيهم القسط في مصر: «متناقصة» وهي طريقة البنوك، و«ثابتة» وهي طريقة التقسيط في المحلات والشركات.",
+     "في المتناقصة، الفايدة بتتحسب على الرصيد اللي فاضل من المبلغ كل شهر، فالقسط بيفضل ثابت لكن نصيب الفايدة منه بيقل شهر ورا شهر. المعادلة: القسط = المبلغ × (الفايدة الشهرية) ÷ (١ − (١ + الفايدة الشهرية) أس سالب عدد الشهور).",
+     "وفي الثابتة، الفايدة بتتحسب مرة واحدة على المبلغ كله ومن أول يوم، وبتتقسم على الشهور. المعادلة بسيطة: الإجمالي = المبلغ + (المبلغ × الفايدة السنوية × عدد السنين)، والقسط = الإجمالي ÷ عدد الشهور.",
+     "مثال بالأرقام: ٦٠ ألف جنيه على ٢٤ شهر بفايدة ١٨٪ سنويًا. في التقسيط الثابت: الفوايد = ٦٠٬٠٠٠ × ٠٫١٨ × ٢ = ٢١٬٦٠٠ جنيه، والإجمالي ٨١٬٦٠٠، والقسط ٣٬٤٠٠ جنيه.",
+     "ونفس المبلغ بنفس النسبة في البنك بالفايدة المتناقصة: الفايدة الشهرية ١٫٥٪، والقسط بيطلع ٢٬٩٩٥ جنيه، والإجمالي ٧١٬٨٩١، يعني فوايد ١١٬٨٩١ جنيه.",
+     "الفرق بين الطريقتين في المثال ده ٩٬٧٠٩ جنيه على نفس المبلغ ونفس النسبة المعلنة. ده اللي بيخلي سؤال «الفايدة كام؟» أقل أهمية من سؤال «الفايدة بتتحسب إزاي؟».",
+     "حاسبة الأقساط والقروض على الموقع بتعمل الحسابين: تكتب المبلغ والفايدة السنوية وعدد الشهور، وتختار نوع الفايدة (متناقصة أو ثابتة)، وبتطلع القسط الشهري وإجمالي اللي هتدفعه وقيمة الفوايد.",
+     "والحاسبة بتقول بصراحة إن الأرقام تقديرية: بتفترض إن الفايدة ثابتة على طول المدة، ومش بتحسب رسوم إدارية ولا تأمين على الحياة، والبنك بيحسب بالعقد بتاعه. يعني الرقم بيوريك الفرق بين الطريقتين قبل ما توقّع، مش بديل عن قراءة العقد.",
+     "الحاسبة هنا: https://tantawe.pages.dev/tools-loan"
+    ],
+    "en": [
+     "When someone quotes an 18% rate, that number alone does not tell you what you will pay. The same rate produces very different interest depending on the method, and the gap is not small.",
+     "Egyptian lenders use two methods: reducing balance, which is how banks do it, and flat interest, which is how shop and company instalments usually work.",
+     "With reducing balance, interest is charged on the balance left each month, so the payment stays fixed while the interest share inside it falls month by month. The formula is: payment = amount × monthly rate ÷ (1 − (1 + monthly rate) to the power of minus the number of months).",
+     "With flat interest, the interest is charged once on the full amount from day one and split across the months. The formula is simple: total = amount + (amount × annual rate × years), and the payment is the total divided by the months.",
+     "A worked example: 60,000 pounds over 24 months at 18% a year. On flat interest the interest is 60,000 × 0.18 × 2 = 21,600, the total is 81,600 and the payment is 3,400 a month.",
+     "The same amount at the same quoted rate on a reducing-balance loan: the monthly rate is 1.5%, the payment comes out at 2,995, the total is 71,891, so the interest is 11,891.",
+     "The difference between the two methods in this example is 9,709 pounds on the same amount and the same quoted rate. That is why \"what is the rate?\" matters less than \"how is the rate calculated?\".",
+     "The instalment and loan calculator on the site runs both: you enter the amount, the annual rate and the number of months, pick reducing or flat, and it returns the monthly payment, the total you will pay and the interest.",
+     "The calculator says plainly that its figures are estimates: it assumes the rate stays fixed for the whole term and ignores admin fees or life insurance, and your bank calculates from its own contract. So it shows you the difference between the methods before you sign, not a replacement for reading the contract.",
+     "The calculator is here: https://tantawe.pages.dev/tools-loan"
+    ]
+   }
+  },
+  {
+   "id": "room-materials-cost",
+   "category": "tools",
+   "date": "2026-12-24",
+   "title": {
+    "ar": "قيس أوضتك قبل ما تشتري: السيراميك والدهان والستارة بالأرقام",
+    "en": "Measure the room before you buy: tiles, paint and curtains in numbers"
+   },
+   "summary": {
+    "ar": "أوضة ٤×٣٫٥ متر وارتفاع ٢٫٨: ١٤ متر أرضية، ٤٣ بلاطة ٦٠×٦٠ مع الهالك، ١١ لتر دهان، و٣٫٤ متر ستارة. الحساب كله من برنامج «صمّم أوضتك».",
+    "en": "A room 4 by 3.5 metres at 2.8 high: 14 square metres of floor, 43 tiles at 60 by 60 including waste, 11 litres of paint and 3.4 metres of curtain, all from the room design program."
+   },
+   "body": {
+    "ar": [
+     "أغلب الناس بتشتري السيراميك والدهان بالتقدير، وبعدين تكتشف إنها ناقصة أو فاضلة. الحساب مش صعب، بس محتاج تبدأ من مقاسات الغرفة الحقيقية بالسنتيمتر مش بالخطوة.",
+     "برنامج «صمّم أوضتك» على الموقع بيرسم الأوضة بمقاساتها الحقيقية، وبعد ما تحط الشبابيك والبيبان والأثاث بيطلعلك كمية السيراميك أو الباركيه، وكم لتر دهان، وكم متر ستارة، وتكلفتهم.",
+     "مثال كامل: أوضة ٤ متر × ٣٫٥ متر وارتفاع السقف ٢٫٨ متر، فيها شباك ١٫٥ × ١٫٤ متر وباب ٠٫٩ × ٢٫١ متر.",
+     "الأرضية: ٤ × ٣٫٥ = ١٤ متر مربع. والبرنامج بيضيف نسبة هالك افتراضية ١٠٪، فبتشتري ١٥٫٤ متر مربع. والبلاطة ٦٠ × ٦٠ سنتيمتر مساحتها ٠٫٣٦ متر، يعني ١٥٫٤ ÷ ٠٫٣٦ = ٤٢٫٨، بتقرّب لـ٤٣ بلاطة.",
+     "الحيطان: محيط الغرفة ١٥ متر، مضروب في الارتفاع ٢٫٨ = ٤٢ متر مربع. الفتحات: الشباك ٢٫١ متر والباب ١٫٨٩ متر، يعني ٣٫٩٩ متر. صافي الحيطان ٣٨٫٠١ متر مربع.",
+     "الدهان: البرنامج بيحسب الحيطان والسقف بدهانتين، وتغطية افتراضية ١٠ متر مربع للتر. يعني (٣٨٫٠١ + ١٤) × ٢ = ١٠٤ متر مربع، ÷ ١٠ = ١٠٫٤ لتر، بتقرّب لـ١١ لتر.",
+     "الستارة: الشباك عرضه ١٫٥ متر، وبكثافة قماش الضعف محتاج ٣ متر قماش. عرض القماش ٢٫٨ متر، فبيطلع عدد الوصلات ٢، وارتفاع الستارة = ارتفاع الشباك + ٣٠ سنتيمتر فوق وتحت = ١٫٧ متر، يعني ٣٫٤ متر قماش. والماسورة ١٫٧ متر.",
+     "الفلوس: لو السيراميك بـ١٨٠ جنيه للمتر، تبقى ١٥٫٤ × ١٨٠ = ٢٬٧٧٢ جنيه. والدهان بـ٢٢٠ جنيه للتر: ١١ × ٢٢٠ = ٢٬٤٢٠ جنيه. والستارة بـ١٥٠ جنيه للمتر: ٣٫٤ × ١٥٠ = ٥١٠ جنيه. الإجمالي ٥٬٧٠٢ جنيه.",
+     "البرنامج بيشتغل بالسنتيمتر وبيحفظ الشغل على جهازك، وفيه محاذاة ٥ سنتيمتر عشان الأثاث يتظبط، وتقدر تنزّل المخطط. والأرقام اللي بيطلعها بتتغير لو غيّرت مقاس البلاطة أو نسبة الهالك أو عدد الدهانات، فجرّب أكتر من سيناريو قبل ما تشتري.",
+     "البرنامج هنا: https://tantawe.pages.dev/room/"
+    ],
+    "en": [
+     "Most people buy tiles and paint by estimate and then find they are short or left over. The arithmetic is not hard, but it has to start from the room's real measurements in centimetres.",
+     "The room design program on the site draws the room at its real size, and once you place the windows, doors and furniture it gives you the tiles or parquet, the litres of paint, the metres of curtain and what they cost.",
+     "A full example: a room 4 metres by 3.5 metres with a ceiling 2.8 metres high, one window 1.5 by 1.4 metres and a door 0.9 by 2.1 metres.",
+     "Floor: 4 times 3.5 is 14 square metres. The program adds a default 10% waste, so you buy 15.4 square metres. A 60 by 60 centimetre tile is 0.36 square metres, so 15.4 divided by 0.36 is 42.8, rounded up to 43 tiles.",
+     "Walls: the perimeter is 15 metres, times the 2.8 height is 42 square metres. Openings: the window is 2.1 square metres and the door 1.89, so 3.99 square metres. Net wall area is 38.01 square metres.",
+     "Paint: the program counts walls and ceiling at two coats with a default coverage of 10 square metres per litre. So (38.01 + 14) times 2 is 104 square metres, divided by 10 is 10.4 litres, rounded up to 11.",
+     "Curtain: the window is 1.5 metres wide, and at double fullness that needs 3 metres of fabric. Fabric comes 2.8 metres wide, so that is two panels, and the curtain height is the window height plus 30 centimetres top and bottom, 1.7 metres, which is 3.4 metres of fabric. The rod is 1.7 metres.",
+     "The money: tiles at 180 pounds a square metre come to 15.4 times 180, or 2,772 pounds. Paint at 220 a litre is 11 times 220, or 2,420. Curtain at 150 a metre is 3.4 times 150, or 510. The total is 5,702 pounds.",
+     "The program works in centimetres and saves your work on your device, with 5 centimetre snapping so furniture lines up, and you can download the plan. Its figures change if you change the tile size, the waste percentage or the number of coats, so try more than one scenario before buying.",
+     "The program is here: https://tantawe.pages.dev/room/"
+    ]
+   }
+  },
   {
    "id": "egypt-afcon2027-march",
    "category": "sport",
