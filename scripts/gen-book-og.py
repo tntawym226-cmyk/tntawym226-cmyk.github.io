@@ -9,6 +9,7 @@ compressed to a JPEG under 100 KB.
 """
 import json, os, subprocess, sys, tempfile
 from PIL import Image
+from site_config import HOST, SITE
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "og", "books")
@@ -44,10 +45,10 @@ p{font-size:24px;line-height:1.6;opacity:.86;margin-top:16px;display:-webkit-box
 </style></head><body>
 %(cover)s
 <div class="txt"><div class="kicker">TANTAWE · الكتب · %(cat)s</div>
-<h1>%(title)s</h1><p>%(blurb)s</p><div class="foot">tantawe.pages.dev</div></div>
+<h1>%(title)s</h1><p>%(blurb)s</p><div class="foot">%(host)s</div></div>
 </body></html>""" % {"f": fonts, "dark": dark, "light": light, "cover": cover,
                      "cat": book.get("category_ar", ""), "title": book["title"],
-                     "blurb": (book.get("blurb") or "")[:150]}
+                     "blurb": (book.get("blurb") or "")[:150], "host": HOST}
 
 def render(html, png):
     with tempfile.NamedTemporaryFile("w", suffix=".html", delete=False, encoding="utf-8") as f:

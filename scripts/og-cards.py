@@ -5,7 +5,7 @@ image tags from drifting back to one shared picture.
 """
 import glob, os, re
 
-SITE = "https://tantawe.pages.dev"
+from site_config import SITE, HOST, LEGACY_SITES
 pages = [f for f in glob.glob("*.html") if not f.startswith("article-")]
 pages.append("tools/files/index.html")
 

@@ -17,6 +17,7 @@ import sys
 import tempfile
 
 from PIL import Image
+from site_config import HOST, SITE
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -91,8 +92,8 @@ html,body{width:1200px;height:630px;overflow:hidden;background:#FBF9F4;
 <div class="brand"><span class="tile"><svg viewBox="0 0 24 24" fill="none"
  stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">%s</svg></span><b>TANTAWE</b></div>
 <div class="txt"><div class="t">%s</div><div class="k">%s</div></div>
-<div class="foot"><span>tantawe.pages.dev</span><i></i><u></u></div></div>
-</body></html>""" % (FONTS, FONTS, FONTS, size_for(title), ICONS[icon], title, kick)
+<div class="foot"><span>%s</span><i></i><u></u></div></div>
+</body></html>""" % (FONTS, FONTS, FONTS, size_for(title), ICONS[icon], title, kick, HOST)
 
 
 def render(slug):

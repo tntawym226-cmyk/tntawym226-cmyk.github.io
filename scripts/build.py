@@ -32,7 +32,7 @@ import clean_links
 # The one place the site's own address is written. The sitemap, every
 # canonical and every og:url are built from it, so a custom domain later is
 # this line and nothing else.
-SITE = "https://tantawe.pages.dev"
+from site_config import SITE, HOST, LEGACY_SITES
 OG_DIR = os.path.join(ROOT, "og")
 
 
@@ -290,7 +290,7 @@ def card_html(kicker, title, desc, foot_ar, foot_en, photo=None):
             '<div class="glow"></div><div class="wm">' + MARK + "</div></div>"
             '<div class="wrap">'
             '<div class="top">' + MARK + '<span class="brand">TANTAWE</span>'
-            '<span class="sep"></span><span class="host">tantawe.pages.dev</span></div>'
+            '<span class="sep"></span><span class="host">' + HOST + '</span></div>'
             '<div><p class="kicker">' + e(kicker) + "</p>"
             '<p class="title" style="font-size:' + str(title_size(title)) + 'px">' + e(title) + "</p>"
             '<p class="desc">' + e(desc) + "</p></div>"
@@ -1417,6 +1417,45 @@ def encode_sitemap_locs():
     return count[0]
 
 
+# Files that carry the site's own address and are safe to rewrite in place.
+DOMAIN_TEXT_EXT = {".html", ".htm", ".xml", ".json", ".txt", ".js", ".mjs",
+                   ".css", ".webmanifest", ".md", ".toml"}
+DOMAIN_SKIP_DIRS = {".git", "node_modules", "scripts", "tantawe-erp"}
+
+
+def domain_pass():
+    """One address for the whole site.
+
+    Any file still carrying a host this site used before is rewritten to SITE,
+    so moving the domain is one variable in scripts/site_config.py instead of a
+    hunt through two thousand files. With the default site set this does
+    nothing at all.
+    """
+    olds = [h.rstrip("/") for h in LEGACY_SITES if h.rstrip("/") != SITE]
+    if not olds:
+        return 0
+    touched = 0
+    for root, dirs, names in os.walk(ROOT):
+        dirs[:] = [d for d in dirs if d not in DOMAIN_SKIP_DIRS]
+        for name in names:
+            if os.path.splitext(name)[1].lower() not in DOMAIN_TEXT_EXT:
+                continue
+            path = os.path.join(root, name)
+            try:
+                src = io.open(path, encoding="utf-8").read()
+            except (UnicodeDecodeError, OSError):
+                continue
+            out = src
+            for old in olds:
+                out = out.replace(old, SITE)
+                # a bare host ("tantawe.pages.dev" with no scheme) is just as
+                # much an old address as the full URL
+                out = out.replace(old.split("://")[-1], HOST)
+            if out != src:
+                io.open(path, "w", encoding="utf-8").write(out)
+                touched += 1
+    return touched
+
 def main():
     games = load("games.json")["games"]
     software = load("software.json")["software"]
@@ -1721,6 +1760,10 @@ def main():
     fixed_locs = encode_sitemap_locs()
     if fixed_locs:
         print("sitemap: %d loc(s) percent-encoded" % fixed_locs)
+
+    moved = domain_pass()
+    if moved:
+        print("domain: %d file(s) rewritten to %s" % (moved, SITE))
 
     print("done")
 

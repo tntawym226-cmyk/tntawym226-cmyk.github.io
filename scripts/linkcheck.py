@@ -1,4 +1,4 @@
-"""Link check for tantawe.pages.dev.
+"""Link check for the site in site_config.
 
 Every internal link on every page, checked for two things:
   1. it answers 200 (following Cloudflare's .html -> clean-URL redirects), and
@@ -27,7 +27,7 @@ import urllib.parse
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE = "https://tantawe.pages.dev"
+from site_config import SITE, HOST, LEGACY_SITES
 UA = {"User-Agent": "Mozilla/5.0 (compatible; TANTAWE link check)"}
 
 

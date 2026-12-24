@@ -11,6 +11,7 @@ import html
 import json
 import os
 import re
+from site_config import SITE, HOST, LEGACY_SITES, rel
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, "index.html")
@@ -162,7 +163,7 @@ def render(articles):
     for g in load("games.json", "games"):
         if g.get("draft"):
             continue
-        url = (g.get("url") or "").replace("https://tantawe.pages.dev", "")
+        url = rel(g.get("url") or "")
         if url.startswith("http"):
             games.append(g)
         else:
@@ -174,8 +175,7 @@ def render(articles):
         out.append(strip("ألعاب", "Games", "/games"))
         out.append('<div class="home-grid">')
         for g in games[:6]:
-            out.append(tile((g.get("url") or "/games/%s/" % g["id"]).replace(
-                                "https://tantawe.pages.dev", ""), g["title"]["ar"],
+            out.append(tile(rel(g.get("url") or "/games/%s/" % g["id"]), g["title"]["ar"],
                             g["title"].get("en") or g["title"]["ar"],
                             "لعبة", "Game", image=g.get("image")))
         out.append('</div></div></section>')
@@ -186,7 +186,7 @@ def render(articles):
         out.append(strip("برامج", "Software", "/software"))
         out.append('<div class="home-grid">')
         for x in soft:
-            out.append(tile(x["url"].replace("https://tantawe.pages.dev", ""),
+            out.append(tile(rel(x["url"]),
                             x["title"]["ar"], x["title"].get("en") or x["title"]["ar"],
                             x.get("kind", {}).get("ar", ""), x.get("kind", {}).get("en", ""),
                             image=x.get("image"), mono=x["title"]["ar"][:1]))

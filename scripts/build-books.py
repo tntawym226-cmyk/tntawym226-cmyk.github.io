@@ -11,7 +11,7 @@ from urllib.parse import quote
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-SITE = "https://tantawe.pages.dev"
+from site_config import SITE, HOST, LEGACY_SITES
 DATA = os.path.join(ROOT, "data", "books")
 PART_LIMIT = 24000          # characters of text on one page
 

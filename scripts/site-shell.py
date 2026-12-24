@@ -23,7 +23,7 @@ import re
 import io
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE = "https://tantawe.pages.dev"
+from site_config import SITE, HOST, ALIAS_SITES
 
 # Cloudflare Web Analytics: one beacon, every page, right before </body>.
 # The token is the site's own public beacon token (it ships in the page).
@@ -252,7 +252,7 @@ def games_catalog():
 def game_path(g):
     """A game's path on this site, even when the catalog stores a full URL."""
     url = g["url"]
-    for host in ("https://tantawe.pages.dev", "https://tntawym226-cmyk.github.io"):
+    for host in (SITE,) + ALIAS_SITES:
         if url.startswith(host):
             return url[len(host):] or "/"
     return url
