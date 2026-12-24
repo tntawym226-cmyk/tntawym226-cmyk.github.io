@@ -137,3 +137,10 @@
 .bk-toc-drawer ol a { display: block; padding: 8px 6px; font-size: var(--fs-xs); color: var(--ink-soft); border-radius: 8px; }
 .bk-toc-drawer ol a:hover { background: var(--card); }
 @media (prefers-reduced-motion: reduce) { .bk-cover { transition: none !important; } .bk-card:hover .bk-cover { transform: none; } }
+
+/* the source line under every chapter: who wrote it, and that it is free */
+.bk-src {
+  margin-block-start: var(--s-4); padding-block-start: 14px; border-block-start: 1px solid var(--line);
+  font-size: var(--fs-2xs); color: var(--muted); line-height: 1.9;
+}
+.bk-src a { color: var(--accent-ink); font-weight: 700; }

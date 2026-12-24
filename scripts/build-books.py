@@ -7,6 +7,7 @@ It reads data/books/*.json (the fetched, cleaned text) and writes only files it
 owns: /books/**, /books.css, /books.js. Nothing else in the site is touched.
 """
 import os, re, json, html, importlib.util, datetime
+from urllib.parse import quote
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -16,6 +17,11 @@ PART_LIMIT = 24000          # characters of text on one page
 
 def e(s):
     return html.escape(str(s), quote=True)
+
+def page_url(path):
+    """The address as the sitemap writes it: percent-encoded. Canonical, og:url
+    and the JSON-LD have to name the same string or Google sees two pages."""
+    return SITE + quote(clean_url(path), safe="/:")
 
 def clean_url(path):
     if path.endswith("/index.html"): return path[: -len("index.html")]
@@ -42,7 +48,7 @@ def write(name, text):
     with open(p, "w", encoding="utf-8") as f: f.write(text)
 
 def head(title, desc, path, jsonld=None, og="website", image=None):
-    url = SITE + clean_url(path)
+    url = page_url(path)
     # the card already carries the site's mark, so the share title drops the
     # "| TANTAWE" suffix the <title> needs for a search result
     share = title.split(" | ")[0]
@@ -233,21 +239,20 @@ def license_html(b):
     died = b.get("died")
     who = ("توفي سنة %s م" % ar(died)) if died else "مؤلف مجهول"
     src = "https://ar.wikisource.org/wiki/" + b["ws"].replace(" ", "_")
-    return ('<div class="bk-lic"><b>الترخيص:</b> النص في <b>الملك العام</b> — '
-            'المؤلف %s، %s (أكثر من ٧٠ سنة على الوفاة).<br>'
-            'النسخة الإلكترونية من <a href="%s" rel="noopener" target="_blank">ويكي مصدر العربية</a>، '
-            'منشورة برخصة المشاع الإبداعي نَسب المُصنَّف — المشاركة على قدم المساواة ٤.٠ (CC BY-SA 4.0).<br>'
+    return ('<div class="bk-lic"><b>الملك العام:</b> النص ملك عام — المؤلف %s، %s، '
+            'فانتهت مدة الحماية (أكثر من ٧٠ سنة على وفاته).<br>'
+            'النص مأخوذ من <a href="%s" rel="noopener" target="_blank">ويكي مصدر العربية</a>، '
+            'والمصدر مذكور هنا للنسبة والتحقق.<br>'
             'TANTAWE نقلت النص كما هو، وأعادت تنسيقه للقراءة على الموبايل فقط.'
             '</div>' % (e(b["author"]), who, e(src)))
 
 def book_page(b, units):
     path = "/books/%s/" % b["slug"]
-    url = SITE + path
+    url = page_url(path)
     desc = b.get("blurb") or ""
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "Book", "name": b["ws"], "author": {"@type": "Person", "name": b["author"]},
          "inLanguage": "ar", "url": url, "description": desc,
-         "license": "https://creativecommons.org/licenses/by-sa/4.0/",
          "isAccessibleForFree": True, "numberOfPages": len(units),
          "publisher": {"@type": "Organization", "name": "TANTAWE", "url": SITE + "/"}},
         {"@type": "BreadcrumbList", "itemListElement": [
@@ -277,19 +282,19 @@ def book_page(b, units):
 def chapter_page(b, units, i):
     u = units[i]
     path = "/books/%s/%s/" % (b["slug"], u["slug"])
-    url = SITE + path
+    url = page_url(path)
     prev_u = units[i - 1] if i > 0 else None
     next_u = units[i + 1] if i + 1 < len(units) else None
     desc = "%s — %s من كتاب %s لـ%s، نص كامل في الملك العام." % (u["title"], u["title"], b["ws"], b["author"])
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "Chapter", "name": u["title"], "inLanguage": "ar", "url": url,
-         "isPartOf": {"@type": "Book", "name": b["ws"], "url": SITE + "/books/%s/" % b["slug"]},
+         "isPartOf": {"@type": "Book", "name": b["ws"], "url": page_url("/books/%s/" % b["slug"])},
          "author": {"@type": "Person", "name": b["author"]},
-         "license": "https://creativecommons.org/licenses/by-sa/4.0/", "isAccessibleForFree": True},
+         "isAccessibleForFree": True},
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "TANTAWE", "item": SITE + "/"},
             {"@type": "ListItem", "position": 2, "name": "الكتب", "item": SITE + "/books/"},
-            {"@type": "ListItem", "position": 3, "name": b["ws"], "item": SITE + "/books/%s/" % b["slug"]},
+            {"@type": "ListItem", "position": 3, "name": b["ws"], "item": page_url("/books/%s/" % b["slug"])},
             {"@type": "ListItem", "position": 4, "name": u["title"], "item": url}]}]}
     drawer = "".join('<li><a href="/books/%s/%s/">%s</a></li>' % (b["slug"], x["slug"], e(x["title"])) for x in units)
     nav = ('<div class="bk-nav">'
@@ -306,7 +311,12 @@ def chapter_page(b, units, i):
             '<button type="button" data-fs="2" aria-pressed="false" aria-label="خط أكبر">أ+</button>'
             '</div><div class="bk-prog"><i></i></div></div>'
             '<article class="bk-text"><h1>' + e(u["title"]) + '</h1>'
-            + blocks_html(u["blocks"], u["title"].split(" — ")[0]) + '</article>' + nav +
+            + blocks_html(u["blocks"], u["title"].split(" — ")[0])
+            + '<p class="bk-src">' + e(b["author"]) + ' · النص ملك عام · '
+            + '<a href="' + e("https://ar.wikisource.org/wiki/" + quote(b["ws"].replace(" ", "_")))
+            + '" rel="noopener" target="_blank">المصدر على ويكي مصدر</a>'
+            + ' · <a href="/books/' + b["slug"] + '/">فهرس الكتاب</a></p>'
+            + '</article>' + nav +
             '<div class="bk-toc-drawer" role="dialog" aria-label="فهرس الكتاب">'
             '<div class="scrim" data-toc-close="1"></div><div class="panel">'
             '<h2>' + e(b["ws"]) + '</h2><ol>' + drawer + '</ol></div></div>'
