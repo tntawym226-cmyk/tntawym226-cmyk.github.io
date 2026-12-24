@@ -1832,6 +1832,10 @@ def main():
     if switched:
         print("language switch: %d article page(s)" % switched)
 
+    # the host the redirect middleware should send everything to
+    io.open(os.path.join(ROOT, "data", "domain.json"), "w", encoding="utf-8").write(
+        json.dumps({"site": SITE, "host": HOST}, ensure_ascii=False) + "\n")
+
     moved = domain_pass()
     if moved:
         print("domain: %d file(s) rewritten to %s" % (moved, SITE))
