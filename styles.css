@@ -1865,3 +1865,15 @@ html.js main { animation: pagein .28s var(--ease) both; }
 .s-ring { display: none !important; }
 .s-orb { opacity: .32 !important; }
 .art-meta .art-by { font-size: .66rem; color: var(--ink-soft); font-weight: 700; }
+
+/* the language switch is a link to the other version, not a button */
+.lang-link {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 42px; height: 32px; padding: 0 10px; border-radius: var(--radius-pill);
+  background: #fff; color: #0E0E0E; font-weight: 800; font-size: .82rem;
+  letter-spacing: .02em; text-decoration: none;
+}
+.lang-link:hover { background: var(--accent); color: #fff; }
+.hero-en { margin: 2px 0 0; font-size: .86rem; font-weight: 700; }
+.hero-en a { color: var(--accent-ink); text-decoration: none; border-bottom: 1px solid var(--accent-line); padding-bottom: 1px; }
+.hero-en a:hover { border-color: var(--accent); }

@@ -1456,6 +1456,56 @@ def domain_pass():
                 touched += 1
     return touched
 
+LANG_TOGGLE_RE = re.compile(r'<div class="lang[^"]*"[^>]*>.*?</div>', re.S)
+
+
+def lang_switch_pass():
+    """A language switch has to go somewhere.
+
+    An article that has an English twin gets a real link to it in the header
+    instead of a button that only flips the interface language. An article with
+    no twin has no switch at all - a toggle that rewrites the tab title over
+    Arabic text is worse than nothing.
+    """
+    touched = 0
+    en_pairs = set()
+    en_dir = os.path.join(ROOT, "en")
+    if os.path.isdir(en_dir):
+        for name in os.listdir(en_dir):
+            if name.startswith("article-") and name.endswith(".html"):
+                en_pairs.add(name[len("article-"):-len(".html")])
+    for name in sorted(os.listdir(ROOT)):
+        if not (name.startswith("article-") and name.endswith(".html")):
+            continue
+        if "__audit" in name:
+            continue
+        slug = name[len("article-"):-len(".html")]
+        path = os.path.join(ROOT, name)
+        src = io.open(path, encoding="utf-8").read()
+        if slug in en_pairs:
+            link = ('<a class="lang-link" href="/en/article-%s" hreflang="en" lang="en" '
+                    'aria-label="Read this in English">EN</a>' % slug)
+            out = LANG_TOGGLE_RE.sub(link, src)
+        else:
+            out = LANG_TOGGLE_RE.sub("", src)
+        if out != src:
+            io.open(path, "w", encoding="utf-8").write(out)
+            touched += 1
+    if os.path.isdir(en_dir):
+        for name in sorted(os.listdir(en_dir)):
+            if not (name.startswith("article-") and name.endswith(".html")):
+                continue
+            slug = name[len("article-"):-len(".html")]
+            path = os.path.join(en_dir, name)
+            src = io.open(path, encoding="utf-8").read()
+            out = src.replace('<a href="/" hreflang="ar" lang="ar">العربية</a>',
+                              '<a href="/article-%s" hreflang="ar" lang="ar" '
+                              'aria-label="اقرا المقال ده بالعربي">العربية</a>' % slug)
+            if out != src:
+                io.open(path, "w", encoding="utf-8").write(out)
+                touched += 1
+    return touched
+
 def main():
     games = load("games.json")["games"]
     software = load("software.json")["software"]
@@ -1760,6 +1810,10 @@ def main():
     fixed_locs = encode_sitemap_locs()
     if fixed_locs:
         print("sitemap: %d loc(s) percent-encoded" % fixed_locs)
+
+    switched = lang_switch_pass()
+    if switched:
+        print("language switch: %d article page(s)" % switched)
 
     moved = domain_pass()
     if moved:
