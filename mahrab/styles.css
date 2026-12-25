@@ -234,3 +234,15 @@ body[data-sec="stories"]{--accent:hsl(330 32% 42%);--accent-2:hsl(330 36% 31%);-
 .mz li.on .nm{font-weight:600}
 .mzplay{border:1px solid var(--accent-line);background:var(--accent-wash);color:var(--accent-2);border-radius:999px;width:34px;height:34px;display:grid;place-items:center;cursor:pointer;font-size:12px;line-height:1}
 .mzplay[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* adhkar reminders */
+.remcard{margin:0 0 14px}
+.remrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.remrow:first-of-type{border-top:0}
+.remrow b{font-family:var(--num);font-size:16px;color:var(--accent-2)}
+.remcard .btn{margin-top:12px}
+.rembanner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--accent-wash);border:1px solid var(--accent-line);border-radius:var(--radius-sm);padding:10px 12px;margin:0 0 12px;font-size:14px;color:var(--accent-2)}
+.rembanner span{font-weight:600}
+.rembanner a{color:var(--accent-2);text-decoration:underline;text-underline-offset:3px}
+.rembanner button{margin-inline-start:auto;border:1px solid var(--accent-line);background:var(--card);color:var(--accent-2);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+.rembanner[hidden]{display:none}
