@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>SHEBIN DRIVE — سواقة شبين الكوم</title>
+<meta name="description" content="لعبة سواقة في شوارع شبين الكوم الحقيقية: عربيات فخمة، إضاءة واقعية، غيار خلفي وطبلون حقيقي." />
+<meta name="theme-color" content="#07090f" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon-180.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="SHEBIN DRIVE" />
+<link rel="stylesheet" href="./app.css" />
+</head>
+<body>
+<div id="dlbar" role="group" aria-label="تحميل اللعبة">
+  <a href="/downloads/shebin-game.apk" download="shebin-game.apk">⬇ أندرويد</a>
+</div>
+<script>
+  // The download row belongs to the loading screen. Hide it the moment the game
+  // takes over, so it never sits on top of the menu's brand.
+  (function () {
+    function arm() {
+      var ld = document.getElementById('loading'), bar = document.getElementById('dlbar');
+      if (!ld || !bar || !window.MutationObserver) return;
+      function sync() { if (ld.classList.contains('off')) bar.classList.add('hide'); }
+      new MutationObserver(sync).observe(ld, { attributes: true, attributeFilter: ['class'] });
+      sync();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arm, { once: true });
+    else arm();
+  })();
+</script>
+<canvas id="gl"></canvas>
+<canvas id="cock"></canvas>
+
+<div id="loading"><div class="ld-title">SHEBIN DRIVE</div><div class="ld-bar"><i id="ldfill"></i></div><div class="ld-sub" id="ldtext">بنجهّز المعرض...</div></div>
+<script>
+/* If this browser cannot draw 3D at all (WebGL switched off, an old GPU, a
+   blocked driver), the game cannot start and this loading line would sit there
+   for ever. Say what is wrong and give a way out instead of hanging. The
+   elements the game itself updates (#ldtext, #ldfill) are left in place so the
+   normal loading path still works when WebGL is fine. */
+(function () {
+  var shown = false;
+  function webglOk() {
+    try {
+      var c = document.createElement('canvas');
+      return !!(window.WebGLRenderingContext &&
+                (c.getContext('webgl') || c.getContext('experimental-webgl')));
+    } catch (e) { return false; }
+  }
+  function tell(msg) {
+    var box = document.getElementById('loading');
+    if (!box || box.classList.contains('off')) return;
+    if (!shown) {
+      shown = true;
+      var bar = box.querySelector('.ld-bar');
+      if (bar) bar.style.display = 'none';
+    }
+    var sub = document.getElementById('ldtext');
+    if (sub) {
+      sub.textContent = msg;
+      sub.style.maxWidth = '20em';
+      sub.style.lineHeight = '1.8';
+    }
+    if (!document.getElementById('ldout')) {
+      var a = document.createElement('a');
+      a.id = 'ldout';
+      a.className = 'ghost';
+      a.href = '/';
+      a.textContent = 'الموقع';
+      a.style.textDecoration = 'none';
+      a.style.padding = '.6em 1.4em';
+      box.appendChild(a);
+    }
+  }
+  if (!webglOk()) {
+    tell('المتصفح عندك مش بيشغّل الرسومات ثلاثية الأبعاد (WebGL)، فالعربية مش هتظهر. ' +
+         'فعّل «تسريع الرسومات» من إعدادات المتصفح أو جرّب كروم، أو العب من الموقع على النت.');
+    return;
+  }
+  setTimeout(function () {
+    var box = document.getElementById('loading');
+    if (box && !box.classList.contains('off')) {
+      tell('اللعبة واخدة وقت أطول من المعتاد في التحميل. جرّب تحديث الصفحة (F5)، ' +
+           'أو العب من الموقع على النت.');
+    }
+  }, 15000);
+})();
+</script>
+
+<section id="menu" class="hidden">
+  <header class="m-top">
+    <div class="brand"><div class="brand-row"><span class="brand-mark"><svg viewBox="0 0 240 240" fill="none" aria-hidden="true" focusable="false"><defs><linearGradient id="tg" x1="34" y1="24" x2="206" y2="216" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFE0AE"/><stop offset=".5" stop-color="#E3A857"/><stop offset="1" stop-color="#A9711F"/></linearGradient></defs><path d="M44 3 H196 L237 44 V196 L196 237 H44 L3 196 V44 Z" fill="rgba(10,10,11,.92)" stroke="url(#tg)" stroke-width="6.5" stroke-linejoin="round"/><path d="M66 192 L104 72" fill="none" stroke="#F4F1EA" stroke-width="9" stroke-linecap="round"/><path d="M174 192 L136 72" fill="none" stroke="#F4F1EA" stroke-width="9" stroke-linecap="round"/><path d="M120 184 V78" fill="none" stroke="#E3A857" stroke-width="9" stroke-linecap="round" stroke-dasharray="18 15"/></svg></span><h1><b>SHEBIN DRIVE</b></h1></div><small>سواقة شبين الكوم · المنوفية</small></div>
+    <div class="wallet"><span id="tok">600</span><em>توكن</em></div>
+  </header>
+
+  <div class="daily" id="daily"></div>
+
+  <div class="sheet" id="garage">
+    <div class="car-head">
+      <div><h2 id="cName">—</h2><p id="cNote">—</p></div>
+      <div class="price" id="cPrice"></div>
+    </div>
+    <div class="stats" id="cStats"></div>
+    <div class="swatches" id="cSw"></div>
+    <div class="carousel-wrap">
+      <button class="nav" id="prevCar" aria-label="السابقة">‹</button>
+      <div class="carousel" id="cList"></div>
+      <button class="nav" id="nextCar" aria-label="التالية">›</button>
+    </div>
+    <button class="cta" id="cBtn">اختار العربية</button>
+    <div class="code-row"><button class="link" id="codeBtn">كود الحفظ</button><a class="link" href="/downloads/shebin-game.apk" download="shebin-game.apk">تطبيق الأندرويد APK</a><span class="osm">بيانات الخرائط © مساهمو OpenStreetMap</span></div>
+  </div>
+
+  <div class="sheet hidden" id="setup">
+    <h2>جهّز الرحلة</h2>
+    <div class="opt"><label>الوضع</label><div class="seg" data-k="mode"><button data-v="free" class="on">جولة حرة</button><button data-v="race">سباق النقاط</button></div></div>
+    <div class="opt"><label>الوقت</label><div class="seg" data-k="time"><button data-v="auto" class="on">حسب ساعتك</button><button data-v="day">نهار</button><button data-v="evening">غروب</button><button data-v="night">ليل</button></div></div>
+    <div class="opt"><label>الجو</label><div class="seg" data-k="weather"><button data-v="clear" class="on">صحو</button><button data-v="rain">مطر</button></div></div>
+    <div class="opt"><label>الكاميرا</label><div class="seg" data-k="cam"><button data-v="chase" class="on">من ورا</button><button data-v="cockpit">جوه العربية</button><button data-v="top">من فوق</button></div></div>
+    <div class="opt"><label>التحكم</label><div class="seg" data-k="tilt"><button data-v="0" class="on">أزرار</button><button data-v="1">إمالة الموبايل</button></div></div>
+    <div class="row2"><button class="ghost" id="setupBack">رجوع</button><button class="cta" id="startBtn">يلا نسوق</button></div>
+  </div>
+</section>
+
+<section id="hud" class="hidden">
+  <div class="h-top">
+    <div class="street" id="street">—</div>
+    <div class="wallet sm"><span id="tokHud">600</span><em>توكن</em></div>
+    <div class="info" id="info"></div>
+    <div class="h-btns"><button id="mapBtn" class="chip" aria-label="الخريطة">🗺️</button><button id="camBtn" class="chip" aria-label="الكاميرا">📷</button><button id="radioBtn" class="chip" aria-label="الراديو">📻</button><button id="photoBtn" class="chip" aria-label="تصوير">📸</button><button id="pauseBtn" class="chip" aria-label="إيقاف">☰</button></div>
+  </div>
+  <div class="hp" id="hpWrap"><span>الهيكل</span><i><b id="hpFill"></b></i></div>
+  <canvas id="mini" width="220" height="220"></canvas>
+  <div class="fuel-nav hidden" id="fuelNav"><span class="fn-ar">▲</span><b id="fnDist">—</b><em>أقرب محطة</em></div>
+  <button class="tow hidden" id="towBtn">🛠️ الونش جابلك بنزين</button>
+  <div class="fuel-nav hidden" id="wayNav" style="top:calc(190px + var(--safe-t))"><span class="fn-ar">▲</span><b id="wayDist">—</b><em>العلامة</em></div>
+  <canvas id="gauge" width="320" height="320"></canvas>
+  <div class="toast" id="toast"></div>
+  <div class="arrow hidden" id="arrow"></div>
+  <div class="map-wrap hidden" id="mapWrap">
+    <div class="map-top"><b id="mapDistrict">—</b><div class="map-btns"><button id="mapZoom">بعيد</button><button id="mapClear">مسح العلامة</button><button id="mapClose">إغلاق</button></div></div>
+    <canvas id="mapCanvas"></canvas>
+    <div class="map-hint">دوس على أي مكان تحدد عليه علامة، والمسافة والاتجاه هيظهروا على الطريق.</div>
+    <div class="map-legend"><span>⛽ محطة</span><span>🏛 معلم</span><span>🚗 انت</span><span>📍 علامتك</span></div>
+  </div>
+  <div class="vignette"></div>
+</section>
+  <div class="photoBar" id="photoBar"><button id="photoSave">احفظ الصورة</button><button id="photoExit">خروج</button></div>
+
+
+<section id="touch" class="hidden">
+  <div class="pad left">
+    <button id="bL" class="tb steer" aria-label="شمال">◀</button>
+    <button id="bR" class="tb steer" aria-label="يمين">▶</button>
+  </div>
+  <div class="pad right">
+    <button id="bN" class="tb small nitro">نيترو</button>
+    <button id="bH" class="tb small">يد</button>
+    <button id="bHorn" class="tb small">بوق</button>
+    <button id="bRev" class="tb mid rev">R<small>ورا</small></button>
+    <button id="bBrake" class="tb mid brake">فرامل</button>
+    <button id="bGas" class="tb big gas">بنزين</button>
+  </div>
+</section>
+
+<section id="pause" class="hidden">
+  <div class="p-card">
+    <h2>واقف</h2>
+    <button class="cta" id="resume">كمّل</button>
+    <button class="ghost" id="reset">رجّعني على الطريق</button>
+    <button class="ghost" id="tiltBtn">إمالة الموبايل: مقفولة</button>
+    <button class="ghost" id="toMenu">القايمة والجراج</button>
+  </div>
+</section>
+
+<div id="radioBox" class="hidden"><div class="p-card"><h3>الراديو</h3><div id="radioList"></div><button class="ghost" id="radioClose">قفل</button></div></div>
+
+<div id="codeBox" class="hidden"><div class="p-card"><h3>كود الحفظ</h3><input id="codeIn" dir="ltr" spellcheck="false" /><div class="row2"><button class="ghost" id="codeLoad">حمّل الكود</button><button class="ghost" id="codeCopy">انسخ</button></div><button class="ghost" id="codeClose">قفل</button></div></div>
+
+<noscript>اللعبة محتاجة JavaScript.</noscript>
+<script type="module">
+  // Boot the game one frame after the first paint. The module pulls in three.js and
+  // the world code, and on a slow phone that execution used to hold the first paint
+  // back for seconds, so the download row and the loading screen were not on screen
+  // yet. Importing after a paint puts the static page up first, then the game boots.
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () {
+      import('./app.js').catch(function (e) { console.error(e); });
+    });
+  });
+</script>
+<script>
+  if ('serviceWorker' in navigator && location.pathname.replace(/index\.html$/, '') === '/shebin-game/') {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (r) {
+        r.addEventListener('updatefound', function(){ var w=r.installing; if(w) w.addEventListener('statechange', function(){ if(w.state==='installed' && navigator.serviceWorker.controller){ window.__swUpdated=true; } }); });
+        setTimeout(function(){ r.update().catch(function(){}); }, 1500);
+        setInterval(function(){ r.update().catch(function(){}); }, 60000);
+        document.addEventListener('visibilitychange', function(){ if (!document.hidden) r.update().catch(function(){}); });
+      }).catch(function (e) { console.warn('SW registration failed', e && e.message); });
+    });
+  }
+</script>
+</body>
+</html>

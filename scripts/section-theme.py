@@ -65,9 +65,28 @@ def hash_of(path):
     except OSError:
         return None
 
+FELFEL_NOINDEX = '<meta name="robots" content="noindex">'
+
+
+def keep_felfel_noindex():
+    """felfel stays out of search engines even when a build rewrites its head."""
+    import os
+    p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "felfel.html")
+    if not os.path.exists(p):
+        return
+    s = open(p, encoding="utf-8").read()
+    if FELFEL_NOINDEX in s:
+        return
+    m = re.search(r'<link rel="canonical" href="[^"]*felfel[^"]*">', s)
+    if m:
+        s = s[:m.end()] + "\n" + FELFEL_NOINDEX + s[m.end():]
+        open(p, "w", encoding="utf-8").write(s)
+        print("felfel: noindex restored")
+
 
 def main():
     dry = "--dry-run" in sys.argv
+    keep_felfel_noindex()
     stamps = {}
     for asset in ("styles.css", "article.css", "app.js", "fonts.css"):
         h = hash_of(asset)

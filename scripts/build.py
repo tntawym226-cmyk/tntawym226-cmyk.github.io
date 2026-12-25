@@ -1193,6 +1193,16 @@ def build_search_index(articles, en_ids):
         rows.append({"u": "/" + clean_url(en_page_name(a["id"])), "l": "en",
                      "t": art_title(a, "en"), "s": art_summary(a, "en"),
                      "c": c["en"], "d": a["date"]})
+    # the tool pages come from the shell's TOOLS table, so index them here too:
+    # a finished tool nobody can find is a tool that does not exist.
+    try:
+        for t in shell.TOOLS:
+            rows.append({"u": shell.tool_href(t), "l": "ar", "t": t["ar"],
+                         "s": t["d_ar"], "c": "أدوات", "d": ""})
+            rows.append({"u": shell.tool_href(t), "l": "en", "t": t["en"],
+                         "s": t["d_en"], "c": "Tools", "d": ""})
+    except Exception as e:
+        print("search.json: tools skipped:", e)
     write("search.json", json.dumps(rows, ensure_ascii=False, separators=(",", ":")))
     print("search.json", len(rows), "pages")
     return len(rows)
@@ -1597,7 +1607,7 @@ def main():
             ("/articles.html", _lm("articles.html"), "0.8"),
             ("/tools.html", _lm("tools.html"), "0.9")]
     # same host, separate repos/deployments: the games
-    for extra in ("/games/candy/", "/games/football/", "/games/koshk/", "/games/mahafza/", "/games/factory/", "/games/tuktuk/", "/felfel.html"):
+    for extra in ("/games/candy/", "/games/football/", "/games/koshk/", "/games/mahafza/", "/games/factory/", "/games/tuktuk/"):
         page = extra.strip("/")
         page = page if page.endswith(".html") else page + "/index.html"
         urls.append((extra, _lm(page), "0.7"))

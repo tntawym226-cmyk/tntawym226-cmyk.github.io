@@ -94,6 +94,14 @@ TOOLS = [
      "ar": "تقسيم الفاتورة", "en": "Split the bill",
      "d_ar": "فاتورة مطعم أو مشوار مشترك: الخدمة والضريبة، والنصيب بالظبط لكل واحد.",
      "d_en": "A shared bill with service and tax, split exactly between the people at the table.", "new": True},
+    {"slug": "tools-gold", "cat": "money",
+     "ar": "حاسبة الدهب", "en": "Gold calculator",
+     "d_ar": "قيمة الدهب بأي عيار، والمصنعية، وسعر الاسترجاع، وسعر الجرام في كل عيار.",
+     "d_en": "Gold value by karat, the making charge, the buy-back price and the gram price in every karat."},
+    {"slug": "tools-instalment", "cat": "money",
+     "ar": "كاش ولا تقسيط", "en": "Cash or instalments",
+     "d_ar": "الفايدة الحقيقية اللي بتدفعها في التقسيط، مقارنة بسعر الكاش.",
+     "d_en": "The real interest an instalment plan costs, next to the cash price."},
     {"slug": "tools-files", "cat": "convert", "path": "tools/files/",
      "ar": "أدوات الملفات: دمج وتقسيم وضغط PDF والصور", "en": "File tools: merge, split, compress PDFs and images",
      "d_ar": "ادمج ملفات PDF ورتّبها، قسّمها أو خد منها صفحات، اضغطها، حوّل الصور لـ PDF والعكس، وصغّر صورك. كل ده جوه المتصفح: مفيش رفع ولا حساب، وملفاتك مش بتطلع من جهازك.",
@@ -178,7 +186,7 @@ def _bi(ar, en):
 
 
 
-SHEBIN_URL = "https://tntawym226-cmyk.github.io/shebin-game/"
+SHEBIN_URL = "/games/shebin/"
 
 IC = {
     "home": '<path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10.5V20h11v-9.5"/>',
@@ -1439,7 +1447,7 @@ PRODUCTS = [
         "details": [("المنصة", "Platform", "متصفح · موبايل وكمبيوتر", "Browser, phone and desktop"),
                     ("اللغة", "Language", "عربي", "Arabic"),
                     ("التحكم", "Controls", "لمس · كيبورد", "Touch, keyboard")],
-        "app": "https://tntawym226-cmyk.github.io/shebin-game/", "app_ar": "العب دلوقتي", "app_en": "Play now",
+        "app": "/games/shebin/", "app_ar": "العب دلوقتي", "app_en": "Play now",
         "ext": True,
     },
     {
