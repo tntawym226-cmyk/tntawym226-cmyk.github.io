@@ -1,6 +1,6 @@
 /* شطرنج (CHESS) service worker — versioned cache so a new deploy lands.
    Bump CACHE_VERSION (and the ?v= in index.html) when you ship changes. */
-var CACHE_VERSION = "chess-v6";
+var CACHE_VERSION = "chess-v7";
 var ASSETS = [
   "./",
   "./index.html",

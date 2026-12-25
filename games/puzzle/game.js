@@ -88,10 +88,15 @@
   function fit() {
     var wrap = el.boardWrap.getBoundingClientRect();
     var cw = Math.max(120, wrap.width), ch = Math.max(120, wrap.height);
-    var s = Math.min(cw / W, ch / H);
+    /* الشريط اللي تحت (التلميح) كان فوق أرضية الميدان: السلة عند y=980 بتقع تحته على
+       الشاشات العريضة. بنحجز ارتفاع الشريط من تحت قبل ما نحسب المقياس، فالميدان بيقف
+       فوقه بدل ما يتغطى. box.h بيفضل ارتفاع الكانفس كامل عشان المسح يغطيه كله. */
+    var sayH = el.say ? Math.ceil(el.say.getBoundingClientRect().height + 20) : 0;
+    var chArena = Math.max(120, ch - sayH);
+    var s = Math.min(cw / W, chArena / H);
     box.w = cw; box.h = ch; box.s = s;
     box.ox = (cw - W * s) / 2;
-    box.oy = (ch - H * s) / 2;
+    box.oy = (chArena - H * s) / 2;
     cv.width = Math.round(cw * dpr);
     cv.height = Math.round(ch * dpr);
     cv.style.width = cw + "px";

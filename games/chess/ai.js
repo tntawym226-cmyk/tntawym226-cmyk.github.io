@@ -525,7 +525,7 @@
   var LEVELS = [
     { id: 1, name: 'مبتدئ', depth: 2, time: 180,  noise: 80,  blunder: 0.08 },
     { id: 2, name: 'سهل',   depth: 1, time: 60,   noise: 130, blunder: 0.22 },
-    { id: 3, name: 'متوسط', depth: 3, time: 450,  noise: 30,  blunder: 0 },
+    { id: 3, name: 'متوسط', depth: 3, time: 900,  noise: 0,   blunder: 0 },
     { id: 4, name: 'خبير',  depth: 8, time: 1100, noise: 0,   blunder: 0 }
   ];
 
