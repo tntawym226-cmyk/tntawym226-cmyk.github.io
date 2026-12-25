@@ -6,7 +6,39 @@
     <atom:link href="https://tantawe.pages.dev/en/feed.xml" rel="self" type="application/rss+xml"/>
     <description>TANTAWE articles in English: how-to pieces with numbers you can check, and world stories.</description>
     <language>en</language>
-    <lastBuildDate>Thu, 24 Dec 2026 09:00:00 +0200</lastBuildDate>
+    <lastBuildDate>Fri, 25 Dec 2026 09:00:00 +0200</lastBuildDate>
+    <item>
+      <title>Canada: cash demand jumps after cyber-attack warning</title>
+      <link>https://tantawe.pages.dev/en/article-canada-cash-demand</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-canada-cash-demand</guid>
+      <pubDate>Fri, 25 Dec 2026 09:00:00 +0200</pubDate>
+      <category>News</category>
+      <description>The Bank of Canada confirmed withdrawals rose above normal holiday demand, and some branches ran short of small notes. It started with official advice to keep a modest amount of cash at home.</description>
+    </item>
+    <item>
+      <title>Cameron outpoints Mayer again to keep WBA and WBO belts</title>
+      <link>https://tantawe.pages.dev/en/article-cameron-mayer-dubai</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-cameron-mayer-dubai</guid>
+      <pubDate>Fri, 25 Dec 2026 09:00:00 +0200</pubDate>
+      <category>Sport</category>
+      <description>Britain&#x27;s Chantelle Cameron beat American Mikaela Mayer by unanimous decision in Dubai over 10 three-minute rounds, with scores of 97-93, 96-94 and 96-94.</description>
+    </item>
+    <item>
+      <title>From gross to net salary: insurance and income tax, step by step</title>
+      <link>https://tantawe.pages.dev/en/article-salary-net-egypt</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-salary-net-egypt</guid>
+      <pubDate>Fri, 25 Dec 2026 09:00:00 +0200</pubDate>
+      <category>Tools</category>
+      <description>The site&#x27;s salary calculator works the payslip in order: 11% insurance on a capped amount, a small martyr fee, an annual taxable base, then tax bands. Worked on 8,000, 15,000 and 40,000 EGP.</description>
+    </item>
+    <item>
+      <title>Saving a fixed amount every month: how compound interest adds up</title>
+      <link>https://tantawe.pages.dev/en/article-monthly-savings-compound</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-monthly-savings-compound</guid>
+      <pubDate>Fri, 25 Dec 2026 09:00:00 +0200</pubDate>
+      <category>Tools</category>
+      <description>The formula behind the balance after a few years: what you start with, what you add monthly, the rate and the time. Worked on 2,000, 1,000 and 3,000 EGP a month.</description>
+    </item>
     <item>
       <title>US and China extend their trade truce by six months</title>
       <link>https://tantawe.pages.dev/en/article-us-china-trade-truce</link>
@@ -214,38 +246,6 @@
       <pubDate>Thu, 17 Dec 2026 09:00:00 +0200</pubDate>
       <category>World</category>
       <description>BBC reporting says Britain&#x27;s tap water is overwhelmingly safe, but a contamination incident in Brixham, Devon, left 39,000 people boiling their water and shook confidence.</description>
-    </item>
-    <item>
-      <title>Tesla&#x27;s assisted driving system is approved across the European Union</title>
-      <link>https://tantawe.pages.dev/en/article-tesla-assisted-driving-eu</link>
-      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-tesla-assisted-driving-eu</guid>
-      <pubDate>Wed, 16 Dec 2026 09:00:00 +0200</pubDate>
-      <category>News</category>
-      <description>Tesla&#x27;s assisted driving software, which lets a car steer, accelerate and brake by itself, has been approved across the EU after being allowed in 12 countries.</description>
-    </item>
-    <item>
-      <title>Seeing Leonardo da Vinci&#x27;s Last Supper is getting easier, and more expensive</title>
-      <link>https://tantawe.pages.dev/en/article-last-supper-visits</link>
-      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-last-supper-visits</guid>
-      <pubDate>Wed, 16 Dec 2026 09:00:00 +0200</pubDate>
-      <category>News</category>
-      <description>Leonardo da Vinci&#x27;s Last Supper is set for conservation work and a redesign of the space that holds it, raising capacity from 40 to 45 visitors as ticket prices rise 67%.</description>
-    </item>
-    <item>
-      <title>India opens its first commercial-scale rare-earth magnet plant</title>
-      <link>https://tantawe.pages.dev/en/article-india-rare-earth-magnets</link>
-      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-india-rare-earth-magnets</guid>
-      <pubDate>Wed, 16 Dec 2026 09:00:00 +0200</pubDate>
-      <category>World</category>
-      <description>A 500-tonne plant in Hyderabad costing about $27m is a first step for India, which imports all its rare-earth permanent magnets, 90% of them from China.</description>
-    </item>
-    <item>
-      <title>Anthropic says the point where humans can no longer keep pace with AI has begun</title>
-      <link>https://tantawe.pages.dev/en/article-anthropic-singularity-claim</link>
-      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-anthropic-singularity-claim</guid>
-      <pubDate>Wed, 16 Dec 2026 09:00:00 +0200</pubDate>
-      <category>World</category>
-      <description>A senior Anthropic researcher says the firm is preparing for the singularity and that the point where humans can no longer keep pace with AI began this summer.</description>
     </item>
   </channel>
 </rss>
