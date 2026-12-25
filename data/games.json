@@ -283,7 +283,6 @@
     {
       "id": "eldawry",
       "url": "/games/football/",
-      "desktop": "https://github.com/tntawym226-cmyk/tntawym226-cmyk.github.io/releases/latest/download/el-dawry-windows.exe",
       "apk": "downloads/el-dawry.apk",
       "kind": {
         "ar": "لعبة كورة",
@@ -357,7 +356,6 @@
     {
       "id": "halwa",
       "url": "/games/candy/",
-      "desktop": "https://github.com/tntawym226-cmyk/tntawym226-cmyk.github.io/releases/latest/download/halwa-windows.exe",
       "apk": "downloads/halwa.apk",
       "kind": {
         "ar": "لعبة ويب",
@@ -401,7 +399,6 @@
     {
       "id": "shebin-game",
       "url": "https://tntawym226-cmyk.github.io/shebin-game/",
-      "desktop": "https://github.com/tntawym226-cmyk/tntawym226-cmyk.github.io/releases/latest/download/shebin-game-windows.exe",
       "apk": "downloads/shebin-game.apk",
       "kind": {
         "ar": "لعبة ويب",

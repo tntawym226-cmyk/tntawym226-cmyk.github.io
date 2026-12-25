@@ -216,6 +216,7 @@ SECTION = {
     "articles": ("/articles.html", "المقالات", "Articles"),
     "books": ("/books/", "الكتب", "Books"),
     "software": ("/software.html", "البرامج", "Software"),
+    "erp": ("/erp", "TANTAWE ERP", "TANTAWE ERP"),
     "about": ("/about.html", "عن الموقع", "About"),
     "search": ("/search.html", "بحث", "Search"),
     "privacy": ("/privacy.html", "الخصوصية", "Privacy"),
@@ -236,6 +237,8 @@ def section_for(page):
         return "games"
     if page == "software.html":
         return "software"
+    if page == "erp.html":
+        return "erp"
     if page == "about.html":
         return "about"
     return ""
@@ -331,6 +334,7 @@ def nav_for(page, counts=None, titles=None):
             + '<div class="nav-sub">' + cats + '</div>'
             + item("/software.html", "software", "البرامج", "Software", "software")
             + software_sub
+            + item("/erp", "erp", "TANTAWE ERP", "TANTAWE ERP", "erp")
             + item("/articles.html", "articles", "المقالات", "Articles", "articles", total_articles or None)
             + '<div class="nav-sub">' + art_links + '</div>'
             + '<p class="nav-sec nav-sec--discover">%s</p>' % _bi("اكتشف", "Discover")
@@ -399,7 +403,6 @@ def shell_open(page, counts=None, titles=None):
 def footer_html(articles=None):
     links = [("/index.html", "الرئيسية", "Home"), ("/games.html", "الألعاب", "Games"),
              ("/tools.html", "الأدوات", "Tools"), ("/articles.html", "المقالات", "Articles"),
-             ("/felfel.html", "فلفل", "Felfel"),
              ("/software.html", "البرامج", "Software"),
              ("/room/", "صمّم أوضتك", "Design your room"),
              ("/invoice/", "الفاتورة", "Invoice"), ("/cv/", "السيرة الذاتية", "CV"),
@@ -1319,7 +1322,7 @@ def build_sitemap(articles):
             ("/software.html", "software.html", "0.8"), ("/articles.html", "articles.html", "0.8"),
             ("/tools.html", "tools.html", "0.9"),
             ]
-    urls.append(("/felfel.html", "felfel.html", "0.7"))
+    urls.append()
     for page, prio in (("/about.html", "0.5"), ("/privacy.html", "0.4"), ("/search.html", "0.5")):
         if os.path.exists(os.path.join(ROOT, page.strip("/"))):
             urls.append((page, page.strip("/"), prio))
