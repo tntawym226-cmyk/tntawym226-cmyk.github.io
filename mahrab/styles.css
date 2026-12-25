@@ -211,3 +211,4 @@ body[data-sec="stories"]{--accent:hsl(330 32% 42%);--accent-2:hsl(330 36% 31%);-
 .screen{padding-bottom:18px}
 .screen .foot{margin-bottom:8px}
 @media(min-width:700px){body.has-tabs{padding-bottom:calc(96px + env(safe-area-inset-bottom))}}
+.about-cover{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);margin:0 0 14px}
