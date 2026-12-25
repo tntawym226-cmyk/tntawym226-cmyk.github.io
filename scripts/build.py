@@ -18,6 +18,7 @@ import hashlib
 import html
 import io
 import json
+import math
 import os
 import re
 import shutil
@@ -495,9 +496,28 @@ def ar_read(n):
     return "قراءة " + str(n).translate(AR_DIGITS) + " دقيقة"
 
 
+# One reading speed for the whole site. Every place that prints a reading time
+# - the card, the article header, the English list, app.js - divides by this and
+# rounds up, so the same article never shows two numbers.
+READ_WPM = 180
+
+
 def reading_minutes(paragraphs):
+    """Words / READ_WPM, rounded up, never less than a minute."""
     words = sum(len(re.findall(r"\S+", p)) for p in (paragraphs or []))
-    return max(1, int(round(words / 180.0))) if words else 1
+    if not words:
+        return 1
+    return max(1, int(math.ceil(words / float(READ_WPM))))
+
+
+def article_minutes(a, lang="ar"):
+    """The reading time of one article in one language. The card and the page
+    both call this, so they cannot disagree."""
+    body = a.get("body") or {}
+    paras = body.get(lang)
+    if not paras:
+        paras = body.get("ar") or body.get("en") or []
+    return reading_minutes(paras)
 
 
 def rfc822(iso_date):
@@ -679,14 +699,7 @@ def article_list_cards(articles, today, en_ids=()):
     has a crawlable <a href> before any script runs. The markup is the same one
     app.js renders, so the page looks identical whether or not JS runs."""
     def mins(a):
-        body = a.get("body") or {}
-        ps = list(body.get("ar") or []) + list(body.get("en") or [])
-        w = 0
-        for para in ps:
-            t = str(para).strip()
-            if t:
-                w += len(t.split())
-        return max(1, int(w / 180.0 + 0.5))
+        return article_minutes(a, "ar")
 
     def label(m):
         if m <= 1:
@@ -958,7 +971,7 @@ def article_main(a, lang, articles, en_ids, other_url, url):
     blocks = art_blocks(a, lang)
     toc = art_toc(blocks)
     body = art_body(blocks, toc)
-    mins = reading_minutes([b[1] for b in blocks if b[0] == "p"])
+    mins = article_minutes(a, lang)
     date_txt = date_ar(a["date"]) if ar else date_en(a["date"])
     mins_txt = ar_read(mins) if ar else ("1 min read" if mins <= 1 else "%d min read" % mins)
 
@@ -1133,7 +1146,7 @@ def build_en_index(articles, en_ids, page_cards):
     rows = []
     for a in items:
         c = art_cat(a)
-        mins = reading_minutes([b[1] for b in art_blocks(a, "en") if b[0] == "p"])
+        mins = article_minutes(a, "en")
         rows.append('<a class="art-card reveal" href="/' + clean_url(en_page_name(a["id"])) + '">'
                     '<span class="cover cover--' + (a.get("category") or "news") + '">'
                     '<span class="cover-chip">' + e(c["en"]) + '</span>'

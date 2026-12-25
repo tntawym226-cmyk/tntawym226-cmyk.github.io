@@ -403,17 +403,24 @@ document.documentElement.classList.add("js");
   }
 
   /* ---------------- articles ---------------- */
-  function readMins(a) {
-  var ps = (((a.body || {}).ar) || []).concat(((a.body || {}).en) || []);
-  var w = 0;
-  for (var i = 0; i < ps.length; i++) w += String(ps[i]).trim().split(/\s+/).length;
-  return Math.max(1, Math.round(w / 180));
-}
+  /* One reading time for the whole site: this article's own language, divided
+     by the same 180 words a minute the build uses, rounded up. */
+  var READ_WPM = 180;
+  function readMins(a, lang) {
+    var body = a.body || {};
+    var ps = body[lang] || body.ar || body.en || [];
+    var w = 0;
+    for (var i = 0; i < ps.length; i++) {
+      var t = String(ps[i]).trim();
+      if (t) w += t.split(/\s+/).length;
+    }
+    return w ? Math.max(1, Math.ceil(w / READ_WPM)) : 1;
+  }
 function arNum(n) {
   return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; });
 }
-function readLabel(a) {
-  var m = readMins(a);
+function readLabel(a, lang) {
+  var m = readMins(a, lang || "ar");
   if (m <= 1) return { ar: "قراءة دقيقة", en: "1 min read" };
   if (m === 2) return { ar: "قراءة دقيقتين", en: "2 min read" };
   if (m <= 10) return { ar: "قراءة " + arNum(m) + " دقايق", en: m + " min read" };
