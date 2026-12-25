@@ -3,38 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>مقاليع — لعبة تسديد بالفيزياء</title>
-<meta name="description" content="مقاليع — شد المقالاع وفلت: مسار حقيقي بجاذبية وارتداد، اكسر القُلَل على ضفة النيل. ٤٥ مرحلة، ٣ نجوم لكل مرحلة.">
+<title>قُلّة — QULLA</title>
+<meta name="description" content="QULLA — قُلّة. تصويب المقالاع. ٤٥ مرحلة · ٥ أبواب">
 <meta name="author" content="Mohamed Tantawe">
 <link rel="canonical" href="https://tantawe.pages.dev/games/makalee/">
-<meta name="theme-color" content="#0A0A0B">
+<meta name="theme-color" content="#2B1B4D">
 <meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TANTAWE">
 <meta property="og:locale" content="ar_EG">
-<meta property="og:title" content="مقاليع — لعبة تسديد بالفيزياء">
-<meta property="og:description" content="شد المقالاع وفلت: مسار حقيقي بجاذبية وارتداد، اكسر القُلَل على ضفة النيل. ٤٥ مرحلة، ٣ نجوم لكل مرحلة.">
+<meta property="og:title" content="قُلّة — QULLA">
+<meta property="og:description" content="QULLA — قُلّة. تصويب المقالاع. ٤٥ مرحلة · ٥ أبواب">
 <meta property="og:url" content="https://tantawe.pages.dev/games/makalee/">
-<meta property="og:image" content="https://tantawe.pages.dev/og/game-makalee.png?v=7db4dc14">
+<meta property="og:image" content="https://tantawe.pages.dev/games/makalee/cover.jpg?v=2d4cc005">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="مقاليع — لعبة تسديد بالفيزياء">
-<meta name="twitter:description" content="شد المقالاع وفلت: ٤٥ مرحلة، ٣ نجوم لكل مرحلة.">
-<meta name="twitter:image" content="https://tantawe.pages.dev/og/game-makalee.png?v=7db4dc14">
+<meta name="twitter:title" content="قُلّة — QULLA">
+<meta name="twitter:description" content="QULLA — قُلّة. تصويب المقالاع. ٤٥ مرحلة · ٥ أبواب">
+<meta name="twitter:image" content="https://tantawe.pages.dev/games/makalee/cover.jpg?v=2d4cc005">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="مقاليع">
+<meta name="apple-mobile-web-app-title" content="QULLA">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "MAKALEE", "alternateName": "MAKALEE", "url": "https://tantawe.pages.dev/games/makalee/", "description": "شد المقالاع وفلت: مسار حقيقي بجاذبية وارتداد، اكسر القُلَل على ضفة النيل. ٤٥ مرحلة، ٣ نجوم لكل مرحلة.", "inLanguage": ["ar", "en"], "applicationCategory": "Game", "gamePlatform": "Web browser", "operatingSystem": "Any browser", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EGP"}, "image": "https://tantawe.pages.dev/og/game-makalee.png?v=7db4dc14"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "قُلّة QULLA", "alternateName": "QULLA", "url": "https://tantawe.pages.dev/games/makalee/", "description": "QULLA — قُلّة. تصويب المقالاع. ٤٥ مرحلة · ٥ أبواب", "inLanguage": ["ar", "en"], "applicationCategory": "Game", "gamePlatform": "Web browser", "operatingSystem": "Any browser", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EGP"}, "image": "https://tantawe.pages.dev/games/makalee/cover.jpg?v=2d4cc005"}</script>
 <link rel="stylesheet" href="../../fonts.css">
 <link rel="stylesheet" href="styles.css?v=841e2577">
 <link rel="stylesheet" href="../share.css?v=3">
+<link rel="stylesheet" href="/games/studio/studio.css?v=1">
 </head>
 <body>
 <div class="app" id="app">
@@ -47,8 +48,8 @@
     <a class="brand" href="./">
       <span class="brand-logo" id="brandLogo" aria-hidden="true"></span>
       <span class="brand-text">
-        <span class="brand-name" id="brandName">مقاليع</span>
-        <span class="brand-sub" data-i18n="tagline">لعبة المقاليع</span>
+        <span class="brand-name" id="brandName">قُلّة</span>
+        <span class="brand-sub" data-i18n="tagline">تصويب المقالاع</span>
       </span>
     </a>
 
@@ -64,7 +65,7 @@
   <main class="screen screen--map" id="mapScreen">
     <div class="map-hero">
       <span class="map-logo" id="mapLogo" aria-hidden="true"></span>
-      <h1 class="map-title" id="mapTitle">مقاليع</h1>
+      <h1 class="map-title" id="mapTitle">قُلّة</h1>
       <p class="map-sub" data-i18n="tagline">لعبة المقاليع</p>
       <p class="map-intro" data-i18n="intro">اسحب لورا وفلت: الحجر يطير بمسار حقيقي، تجيب جاذبية ويرتد ويتزحلق، ويكسر القُلَل. خلّص المرحلة بأقل عدد أحجار تاخد ٣ نجوم.</p>
     </div>
@@ -131,5 +132,7 @@
 <script src="/account.js?v=885d9eef" defer></script>
 <script src="../share.js?v=13" defer></script>
 <!-- Cloudflare Web Analytics --><script>window.addEventListener('load',function(){var s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "f78a8e7176c4497d8364e80ecf978dc9"}');document.head.appendChild(s);});</script><!-- End Cloudflare Web Analytics -->
-<script src="/assets/updater.js" defer></script></body>
+<script src="/assets/updater.js" defer></script><script>window.GAME_STUDIO={"id": "makalee", "ar": "قُلّة", "en": "QULLA", "mark": "/games/makalee/logo.svg", "cover": "/games/makalee/cover.jpg", "box": "/images/makalee-box.jpg", "tag": "تصويب المقالاع", "stages": "٤٥ مرحلة · ٥ أبواب", "palette": {"bg": "#2B1B4D", "bg2": "#43296B", "ink": "#FFF0DC", "accent": "#C4633A", "accent2": "#FFC857", "accent3": "#7BD389"}, "tip": "الجاذبية بترجّع الكورة — استغل الزاوية مش القوة.", "chapters": ["ضفة النيل", "الأسطح", "الغروب", "ليل", "الريح"]};</script>
+<script src="/games/studio/studio.js?v=1" defer></script>
+</body>
 </html>

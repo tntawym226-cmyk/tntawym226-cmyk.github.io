@@ -458,10 +458,10 @@
       var dots = $("railDots");
       CATS.forEach(function (c) {
         var li = document.createElement("li");
-        li.innerHTML = '<i style="background:' + (c.color || "#E3A857") + '"></i>' + esc(c.ar);
+        li.innerHTML = '<i style="background:' + (c.color || "#D9FF4B") + '"></i>' + esc(c.ar);
         D.homeCats.appendChild(li);
         var sp = document.createElement("span");
-        sp.innerHTML = '<i style="background:' + (c.color || "#E3A857") + '"></i>' + esc(c.ar);
+        sp.innerHTML = '<i style="background:' + (c.color || "#D9FF4B") + '"></i>' + esc(c.ar);
         dots.appendChild(sp);
       });
       paintHome._cats = true;

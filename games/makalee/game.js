@@ -831,18 +831,18 @@
     for (var i = 1; i < path.length; i += 2) {
       var a = 1 - i / path.length * 0.75;
       ctx.globalAlpha = a * 0.9;
-      ctx.fillStyle = "#FFE0AE";
+      ctx.fillStyle = "#EBCABC";
       ctx.beginPath();
       ctx.arc(path[i][0], path[i][1], 3.2, 0, 6.283);
       ctx.fill();
     }
     var last = path[path.length - 1];
     ctx.globalAlpha = 0.85;
-    ctx.strokeStyle = "#FFE0AE";
+    ctx.strokeStyle = "#EBCABC";
     ctx.lineWidth = 2.4;
     ctx.beginPath(); ctx.arc(last[0], last[1], 9, 0, 6.283); ctx.stroke();
     ctx.globalAlpha = 0.35;
-    ctx.beginPath(); ctx.arc(last[0], last[1], 4, 0, 6.283); ctx.fillStyle = "#FFE0AE"; ctx.fill();
+    ctx.beginPath(); ctx.arc(last[0], last[1], 4, 0, 6.283); ctx.fillStyle = "#EBCABC"; ctx.fill();
     ctx.restore();
   }
 
@@ -891,7 +891,7 @@
       ctx.globalAlpha = 0.35;
       for (var k = 0; k < G.trail.length; k++) {
         var q = G.trail[k];
-        ctx.fillStyle = "#FFE0AE";
+        ctx.fillStyle = "#EBCABC";
         ctx.beginPath(); ctx.arc(q[0], q[1], 2.4 + k * 0.12, 0, 6.283); ctx.fill();
       }
       ctx.globalAlpha = 1;

@@ -19,3 +19,13 @@ window.PUZZLE = (function () {
     logo: logo
   };
 })();
+
+/* TANTAWE GAMES line-up: name, tagline, description and mark come from data/studio.json */
+(function (B) {
+  if (!B) return;
+  B.name = { ar: "مِيزان", en: "MIZAN" };
+  B.sub = { ar: "ألغاز الجاذبية", en: "Gravity puzzles" };
+  B.desc = { ar: "MIZAN — مِيزان. ألغاز الجاذبية. ٦٦ مرحلة · ٧ عوالم", en: "MIZAN — مِيزان. ألغاز الجاذبية. ٦٦ مرحلة · ٧ عوالم" };
+  B.logo = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" width=\"240\" height=\"240\" fill=\"none\"><rect x=\"3\" y=\"3\" width=\"94\" height=\"94\" rx=\"26\" fill=\"#121A3E\" stroke=\"#D89A4E\" stroke-width=\"2\"/><path d=\"M50 20 V78\" stroke=\"#D89A4E\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M26 34 H74\" stroke=\"#D89A4E\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M26 34 L18 52 A11 11 0 0 0 34 52 Z\" fill=\"#63D8C6\"/><path d=\"M74 34 L66 52 A11 11 0 0 0 82 52 Z\" fill=\"#8A6BE8\"/><circle cx=\"50\" cy=\"22\" r=\"4\" fill=\"#F2E9D8\"/><path d=\"M36 82 H64\" stroke=\"#D89A4E\" stroke-width=\"4\" stroke-linecap=\"round\"/></svg>";
+  B.studio = {"bg": "#070B1C", "bg2": "#121A3E", "ink": "#F2E9D8", "accent": "#D89A4E", "accent2": "#63D8C6", "accent3": "#8A6BE8"};
+})(window.PUZZLE);

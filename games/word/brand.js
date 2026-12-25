@@ -25,3 +25,13 @@ window.KALIMA = (function () {
     logo: logo
   };
 })();
+
+/* TANTAWE GAMES line-up: name, tagline, description and mark come from data/studio.json */
+(function (B) {
+  if (!B) return;
+  B.name = { ar: "مِداد", en: "MIDAD" };
+  B.sub = { ar: "كلمة عربية كل يوم", en: "An Arabic word a day" };
+  B.desc = { ar: "MIDAD — مِداد. كلمة عربية كل يوم. كلمة كل يوم", en: "MIDAD — مِداد. كلمة عربية كل يوم. كلمة كل يوم" };
+  B.logo = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" width=\"240\" height=\"240\" fill=\"none\"><rect x=\"3\" y=\"3\" width=\"94\" height=\"94\" rx=\"26\" fill=\"#E7DAC1\" stroke=\"#2F4858\" stroke-width=\"2\"/><path d=\"M50 16 C60 34 70 44 70 56 A20 20 0 0 1 30 56 C30 44 40 34 50 16 Z\" fill=\"#B3402A\"/><path d=\"M50 44 V70\" stroke=\"#14110E\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\".5\"/><path d=\"M30 82 H70\" stroke=\"#2F4858\" stroke-width=\"4\" stroke-linecap=\"round\"/></svg>";
+  B.studio = {"bg": "#F5EFE0", "bg2": "#E7DAC1", "ink": "#14110E", "accent": "#B3402A", "accent2": "#2F4858", "accent3": "#C9A227"};
+})(window.KALIMA);

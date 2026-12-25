@@ -988,7 +988,7 @@
   }
 
   function confettiBurst() {
-    var cols = ["#E3A857", "#FFE0AE", "#FF7A8F", "#68BEFF", "#6FE39A", "#C39BFF"];
+    var cols = ["#FF5FA2", "#FFC9DF", "#FF7A8F", "#68BEFF", "#6FE39A", "#C39BFF"];
     for (var i = 0; i < 70; i++) {
       confetti.push({
         x: Math.random() * BW, y: -20 - Math.random() * BH * 0.4,
@@ -1324,7 +1324,7 @@
     ctx.stroke();
     ctx.beginPath();
     ctx.arc(0, 0, size * 0.15, 0, Math.PI * 2);
-    ctx.fillStyle = "#0A0A0B";
+    ctx.fillStyle = "#2A0B1E";
     ctx.fill();
     ctx.beginPath();
     ctx.arc(0, 0, size * 0.07, 0, Math.PI * 2);
@@ -1621,7 +1621,7 @@
       ctx.font = "600 " + f.size + "px " + (window.getComputedStyle ? "Alexandria, system-ui, sans-serif" : "sans-serif");
       ctx.fillStyle = "rgba(10,10,11,.55)";
       ctx.fillText(f.text, f.x + 1, f.y + 1);
-      ctx.fillStyle = "#FFE0AE";
+      ctx.fillStyle = "#FFC9DF";
       ctx.fillText(f.text, f.x, f.y);
     }
     ctx.globalAlpha = 1;
@@ -1956,7 +1956,7 @@
   }
 
   function helpIcon(i) {
-    var gold = "#E3A857";
+    var gold = "#FF5FA2";
     if (i === 0) return '<svg viewBox="0 0 24 24" fill="none" stroke="' + gold + '" stroke-width="1.6" stroke-linecap="round"><path d="M4 12h9M13 12l-3-3M13 12l-3 3"/><rect x="16.5" y="7.5" width="4" height="9" rx="1.2" stroke="' + gold + '"/></svg>';
     if (i === 1) return '<svg viewBox="0 0 24 24" fill="none" stroke="' + gold + '" stroke-width="1.6"><rect x="4" y="10" width="16" height="4" rx="2" fill="' + gold + '" opacity=".85" stroke="none"/><circle cx="12" cy="12" r="3.2"/></svg>';
     if (i === 2) return '<svg viewBox="0 0 24 24" fill="none" stroke="' + gold + '" stroke-width="1.6"><circle cx="12" cy="12" r="5" fill="' + gold + '" opacity=".8" stroke="none"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg>';

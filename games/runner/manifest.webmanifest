@@ -1,21 +1,43 @@
 {
-  "name": "عدّاء — RUNNER",
-  "short_name": "عدّاء",
-  "description": "١٨ مرحلة جري بإيد واحدة: دوس عشان تنط، اسحب لتحت عشان تتزحلق.",
-  "lang": "ar",
-  "dir": "rtl",
-  "start_url": "./",
-  "scope": "./",
-  "id": "/games/runner/",
-  "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#171227",
-  "theme_color": "#171227",
-  "categories": ["games", "entertainment"],
-  "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "logo.svg", "sizes": "any", "type": "image/svg+xml" }
-  ]
+ "name": "فِرار — FIRAR",
+ "short_name": "FIRAR",
+ "description": "FIRAR — فِرار. جري في شوارع المدينة. ٤٢ مرحلة · ٦ عوالم",
+ "lang": "ar",
+ "dir": "rtl",
+ "start_url": "./",
+ "scope": "./",
+ "id": "/games/runner/",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#171227",
+ "theme_color": "#171227",
+ "categories": [
+  "games",
+  "entertainment"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "logo.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
+  }
+ ]
 }

@@ -3,38 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>توك توك — مشوار</title>
-<meta name="description" content="توك توك: خطّط مشوارك في حي شعبي. ٣–٥ طلبات على الخريطة، تانك بنزين، ساعة، زحمة وكمين. الترتيب هو اللعبة. ٤٠ مشوار في خمس أبواب.">
+<title>شِمال يا معلّم — SHIMAL</title>
+<meta name="description" content="SHIMAL — شِمال يا معلّم. خطّط مشوارك في الحي. ٤٠ مشوار · ٥ أبواب">
 <link rel="canonical" href="https://tantawe.pages.dev/games/tuktuk/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TANTAWE">
 <meta property="og:locale" content="ar_EG">
-<meta property="og:title" content="توك توك — مشوار">
-<meta property="og:description" content="خطّط مشوارك: الترتيب هو اللعبة. ٣–٥ طلبات، بنزين، ساعة، زحمة وكمين.">
+<meta property="og:title" content="شِمال يا معلّم — SHIMAL">
+<meta property="og:description" content="SHIMAL — شِمال يا معلّم. خطّط مشوارك في الحي. ٤٠ مشوار · ٥ أبواب">
 <meta property="og:url" content="https://tantawe.pages.dev/games/tuktuk/">
-<meta property="og:image" content="https://tantawe.pages.dev/og/game-tuktuk.png?v=031158ef">
+<meta property="og:image" content="https://tantawe.pages.dev/games/tuktuk/cover.jpg?v=ce3f1f35">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="توك توك — مشوار">
-<meta name="twitter:description" content="الترتيب هو اللعبة: ٣–٥ طلبات، بنزين، ساعة، زحمة وكمين. ٤٠ مشوار.">
-<meta name="twitter:image" content="https://tantawe.pages.dev/og/game-tuktuk.png?v=031158ef">
+<meta name="twitter:title" content="شِمال يا معلّم — SHIMAL">
+<meta name="twitter:description" content="SHIMAL — شِمال يا معلّم. خطّط مشوارك في الحي. ٤٠ مشوار · ٥ أبواب">
+<meta name="twitter:image" content="https://tantawe.pages.dev/games/tuktuk/cover.jpg?v=ce3f1f35">
 <meta name="author" content="Mohamed Tantawe">
-<meta name="theme-color" content="#0B1016">
+<meta name="theme-color" content="#1A0E14">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="توك توك">
+<meta name="apple-mobile-web-app-title" content="SHIMAL">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "توك توك", "alternateName": "TUKTUK", "url": "https://tantawe.pages.dev/games/tuktuk/", "description": "خطّط مشوارك في حي شعبي: ٣–٥ طلبات، تانك بنزين، ساعة، زحمة وكمين. الترتيب هو اللعبة. ٤٠ مشوار.", "inLanguage": ["ar", "en"], "applicationCategory": "Game", "gamePlatform": "Web browser", "operatingSystem": "Any browser", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EGP"}, "image": "https://tantawe.pages.dev/og/game-tuktuk.png"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "شِمال يا معلّم SHIMAL", "alternateName": "SHIMAL", "url": "https://tantawe.pages.dev/games/tuktuk/", "description": "SHIMAL — شِمال يا معلّم. خطّط مشوارك في الحي. ٤٠ مشوار · ٥ أبواب", "inLanguage": ["ar", "en"], "applicationCategory": "Game", "gamePlatform": "Web browser", "operatingSystem": "Any browser", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EGP"}, "image": "https://tantawe.pages.dev/games/tuktuk/cover.jpg?v=ce3f1f35"}</script>
 <link rel="stylesheet" href="../../fonts.css">
 <link rel="stylesheet" href="styles.css?v=841e2577">
 <link rel="stylesheet" href="../share.css?v=3">
+<link rel="stylesheet" href="/games/studio/studio.css?v=1">
 </head>
 <body>
 <div class="app" id="app">
@@ -46,8 +47,8 @@
     <a class="brand" href="./">
       <span class="brand-logo" id="brandLogo" aria-hidden="true"></span>
       <span class="brand-text">
-        <span class="brand-name" id="brandName">توك توك</span>
-        <span class="brand-sub" id="brandSub">مشوار</span>
+        <span class="brand-name" id="brandName">شِمال يا معلّم</span>
+        <span class="brand-sub" id="brandSub">خطّط مشوارك في الحي</span>
       </span>
     </a>
     <div class="bar-tools">
@@ -62,7 +63,7 @@
   <main class="screen screen--map" id="mapScreen">
     <div class="map-hero">
       <span class="map-logo" id="mapLogo" aria-hidden="true"></span>
-      <h1 class="map-title" id="mapTitle">توك توك</h1>
+      <h1 class="map-title" id="mapTitle">شِمال يا معلّم</h1>
       <p class="map-sub" data-i18n="tagline">مشوار</p>
       <p class="map-intro" data-i18n="intro">إنت سواق توك توك في حي شعبي. كل مشوار فيه ٣–٥ طلبات على الخريطة، وتانك بنزين وساعة. إنت اللي بتختار الترتيب: القريب الأول ولا الغالي الأول ولا اللي في نفس الاتجاه.</p>
     </div>
@@ -72,7 +73,7 @@
     </div>
     <div class="chapters" id="chapters"></div>
     <div class="tips tips--map" data-tips></div>
-    <p class="map-foot">TANTAWE · <span id="mapFootName">TUKTUK</span></p>
+    <p class="map-foot">TANTAWE · <span id="mapFootName">SHIMAL</span></p>
   </main>
 
   <main class="screen screen--game" id="gameScreen" hidden>
@@ -163,5 +164,7 @@
 <script src="/account.js" defer></script>
 <script src="../share.js?v=13" defer></script>
 <!-- Cloudflare Web Analytics --><script>window.addEventListener('load',function(){var s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "f78a8e7176c4497d8364e80ecf978dc9"}');document.head.appendChild(s);});</script><!-- End Cloudflare Web Analytics -->
-<script src="/assets/updater.js" defer></script></body>
+<script src="/assets/updater.js" defer></script><script>window.GAME_STUDIO={"id": "tuktuk", "ar": "شِمال يا معلّم", "en": "SHIMAL", "mark": "/games/tuktuk/logo.svg", "cover": "/games/tuktuk/cover.jpg", "box": "/images/tuktuk-box.jpg", "tag": "خطّط مشوارك في الحي", "stages": "٤٠ مشوار · ٥ أبواب", "palette": {"bg": "#1A0E14", "bg2": "#3E1624", "ink": "#FFF1E0", "accent": "#FFB020", "accent2": "#FF4D6D", "accent3": "#28C2B0"}, "tip": "الترتيب هو اللعبة: نفس الطلبات بترتيب تاني بتجيب فلوس أقل.", "chapters": ["حي صغير", "سوق وزحمة", "كمين", "تانك فاضي", "حي كامل"]};</script>
+<script src="/games/studio/studio.js?v=1" defer></script>
+</body>
 </html>

@@ -4,7 +4,7 @@
 [hidden] { display: none !important; }
 
 :root {
-  --bg: #0B1016;
+  --bg: #10151A;
   --bg-2: #0F1620;
   --panel: #141D28;
   --panel-2: #1A2532;
@@ -14,9 +14,9 @@
   --muted: #8B9AAB;
   --line: rgba(255, 255, 255, .09);
   --line-2: rgba(255, 255, 255, .18);
-  --gold: #E3A857;
-  --gold-2: #FFD9A0;
-  --gold-3: #A9711F;
+  --gold: #FF6A13;
+  --gold-2: #FFCCAF;
+  --gold-3: #A3440C;
   --hot: #E2803C;
   --good: #5FA86B;
   --bad: #D9695F;

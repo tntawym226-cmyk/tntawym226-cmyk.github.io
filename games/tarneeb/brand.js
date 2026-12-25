@@ -29,3 +29,13 @@ window.TARNEEB = (function () {
     logo: logo
   };
 })();
+
+/* TANTAWE GAMES line-up: name, tagline, description and mark come from data/studio.json */
+(function (B) {
+  if (!B) return;
+  B.name = { ar: "سَهرة", en: "SAHRA" };
+  B.sub = { ar: "طرنيب بالفرق", en: "Partnership tarneeb" };
+  B.desc = { ar: "SAHRA — سَهرة. طرنيب بالفرق. ١٠ ماتشات · ٤ مستويات", en: "SAHRA — سَهرة. طرنيب بالفرق. ١٠ ماتشات · ٤ مستويات" };
+  B.logo = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" width=\"240\" height=\"240\" fill=\"none\"><rect x=\"3\" y=\"3\" width=\"94\" height=\"94\" rx=\"26\" fill=\"#0E4B40\" stroke=\"#C9A227\" stroke-width=\"2\"/><rect x=\"26\" y=\"26\" width=\"34\" height=\"48\" rx=\"5\" fill=\"#F6F1E4\" transform=\"rotate(-14 43 50)\"/><rect x=\"40\" y=\"24\" width=\"34\" height=\"48\" rx=\"5\" fill=\"#C9A227\" transform=\"rotate(2 57 48)\"/><rect x=\"54\" y=\"26\" width=\"34\" height=\"48\" rx=\"5\" fill=\"#E36A4B\" transform=\"rotate(16 71 50)\"/><path d=\"M71 46 L78 53 L71 60 L64 53 Z\" fill=\"#08322B\"/><path d=\"M26 84 H74\" stroke=\"#7FD1B9\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\".6\"/></svg>";
+  B.studio = {"bg": "#08322B", "bg2": "#0E4B40", "ink": "#F6F1E4", "accent": "#C9A227", "accent2": "#E36A4B", "accent3": "#7FD1B9"};
+})(window.TARNEEB);

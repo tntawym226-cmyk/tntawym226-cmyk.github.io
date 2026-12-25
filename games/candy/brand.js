@@ -20,3 +20,13 @@ window.HALWA = (function () {
     logo: logo
   };
 })();
+
+/* TANTAWE GAMES line-up: name, tagline, description and mark come from data/studio.json */
+(function (B) {
+  if (!B) return;
+  B.name = { ar: "سُكّرية", en: "SUKKARIYA" };
+  B.sub = { ar: "مطابقة الحلويات", en: "Match the sweets" };
+  B.desc = { ar: "SUKKARIYA — سُكّرية. مطابقة الحلويات. ٦٦ مستوى · ٦ أبواب", en: "SUKKARIYA — سُكّرية. مطابقة الحلويات. ٦٦ مستوى · ٦ أبواب" };
+  B.logo = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" width=\"240\" height=\"240\" fill=\"none\"><rect x=\"3\" y=\"3\" width=\"94\" height=\"94\" rx=\"26\" fill=\"#4E1236\" stroke=\"#FF5FA2\" stroke-width=\"2\"/><path d=\"M30 36 L14 50 L30 64 Z\" fill=\"#6BE7C4\"/><path d=\"M70 36 L86 50 L70 64 Z\" fill=\"#6BE7C4\"/><circle cx=\"50\" cy=\"50\" r=\"21\" fill=\"#FF5FA2\"/><path d=\"M38 40 A16 16 0 0 1 50 34\" fill=\"none\" stroke=\"#FFF3E6\" stroke-width=\"5\" stroke-linecap=\"round\" opacity=\".8\"/><circle cx=\"50\" cy=\"82\" r=\"3\" fill=\"#FFC24B\"/><circle cx=\"34\" cy=\"78\" r=\"2.4\" fill=\"#FFC24B\"/><circle cx=\"66\" cy=\"78\" r=\"2.4\" fill=\"#FFC24B\"/></svg>";
+  B.studio = {"bg": "#2A0B1E", "bg2": "#4E1236", "ink": "#FFF3E6", "accent": "#FF5FA2", "accent2": "#FFC24B", "accent3": "#6BE7C4"};
+})(window.HALWA);

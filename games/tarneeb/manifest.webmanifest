@@ -1,21 +1,43 @@
 {
-  "name": "طرنيب — TARNEEB",
-  "short_name": "طرنيب",
-  "description": "طرنيب: أربعة لاعبين، شريكك قدامك، ومزايدة على اللمّات. ١٠ ماتشات بمستويات صعوبة.",
-  "lang": "ar",
-  "dir": "rtl",
-  "start_url": "./",
-  "scope": "./",
-  "id": "/games/tarneeb/",
-  "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#06231E",
-  "theme_color": "#06231E",
-  "categories": ["games", "entertainment"],
-  "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "logo.svg", "sizes": "any", "type": "image/svg+xml" }
-  ]
+ "name": "سَهرة — SAHRA",
+ "short_name": "SAHRA",
+ "description": "SAHRA — سَهرة. طرنيب بالفرق. ١٠ ماتشات · ٤ مستويات",
+ "lang": "ar",
+ "dir": "rtl",
+ "start_url": "./",
+ "scope": "./",
+ "id": "/games/tarneeb/",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#06231E",
+ "theme_color": "#06231E",
+ "categories": [
+  "games",
+  "entertainment"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "logo.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
+  }
+ ]
 }
