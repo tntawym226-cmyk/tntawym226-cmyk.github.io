@@ -2481,3 +2481,25 @@ html[data-sec="home"] .head::before{ background:linear-gradient(90deg,var(--c-ho
     animation: none;
   }
 }
+
+/* the hero screenshot sits inside the page: no bleeding past the edge, and the
+   section heading below starts on plain paper instead of on the hero's band */
+@media (min-width: 900px){
+  .hero-grid{ padding-inline-end: max(var(--gutter), calc((100vw - var(--max-w)) / 2 + var(--gutter))); }
+  .hero{ padding-block-end: clamp(8px, 1.4vw, 18px); }
+  .hero-art{ margin-inline: 0; align-self: center; }
+  .hero-art img{
+    border-radius: 18px;
+    max-height: min(56vh, 460px);
+    box-shadow: 0 34px 70px -46px rgba(16,20,24,.6);
+    animation: none;
+  }
+}
+
+/* two programs are two cards, not two cards and a hole */
+@media (min-width: 900px){
+  .home-sec[data-tab="software"] .home-grid{
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 880px;
+  }
+}
