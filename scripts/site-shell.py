@@ -154,6 +154,18 @@ TOOLS = [
      "ar": "صورة المستندات", "en": "Document photo",
      "d_ar": "صورة شخصية بمقاس رسمي: باسبور مصر ٤×٦، شنغن ٣٥×٤٥، أمريكا ٢×٢، و٢×٣ و٣×٤. قص وخلفية بيضا، وتنزيل صورة أو ورقة A4 جاهزة للطباعة — كله في متصفحك.",
      "d_en": "A portrait at an official size: Egypt passport 40×60, Schengen 35×45, US 2×2, and 20×30 / 30×40. Crop, white background, then a photo or a print-ready A4 sheet — all in your browser.", "new": True},
+    {"slug": "tools-gold", "cat": "money",
+     "ar": "حاسبة الدهب", "en": "Gold calculator",
+     "d_ar": "قيمة الدهب بأي عيار، والمصنعية، وسعر الاسترجاع، وسعر الجرام في كل عيار.",
+     "d_en": "Gold value at any karat, the making charge, the buy-back price and the gram price in every karat.", "new": True},
+    {"slug": "tools-instalment", "cat": "money",
+     "ar": "كاش ولا تقسيط", "en": "Cash or instalments",
+     "d_ar": "الفايدة الحقيقية اللي بتدفعها في التقسيط، مقارنة بسعر الكاش.",
+     "d_en": "The real annual rate behind an instalment offer, against the cash price.", "new": True},
+    {"slug": "tools-prayer", "cat": "time", "path": "tools/prayer/",
+     "ar": "مواقيت الصلاة والقبلة", "en": "Prayer times and qibla",
+     "d_ar": "مواقيت الصلاة في محافظتك، والقبلة، والشهر كله، وعدّاد للصلاة الجاية. تتثبّت على الموبايل وتشتغل من غير نت.",
+     "d_en": "Prayer times for your governorate, the qibla, the whole month and a countdown to the next prayer. Installs on your phone and works offline.", "new": True},
 ]
 
 def tool_href(t):
@@ -827,9 +839,6 @@ TOOL_ICON = {
 PRODUCT_ICON = {
     "software-cashier": '<path d="M4 9.6h16v4.6H4z"/><path d="M6.4 9.6V6h11.2v3.6M8.2 14.2v6.3M15.8 14.2v6.3M4 20.5h16"/><path d="M9.8 12h4.4"/>',
     "software-center": '<rect x="3.4" y="5" width="17.2" height="11" rx="2.5"/><path d="M9 20h6M12 16v4"/><path d="M7.4 9.2h5M7.4 12.2h3"/>',
-    "software-clinic": '<path d="M3.6 12h3.2l1.6-3.4 2.4 6.8 1.9-4.2 1.4 2.4h6.3"/><path d="M5 19.4h14"/>',
-    "software-broiler": '<path d="M4 20V10.4L12 5l8 5.4V20z"/><path d="M9.4 20v-5.2h5.2V20"/><path d="M15.6 9.6a1.6 1.6 0 1 0-3.2 0 1.6 1.6 0 0 0 3.2 0Z"/>',
-    "software-room": '<path d="M3.6 20.4V5.2h16.8v15.2"/><path d="M7.4 20.4v-6.6h9.2v6.6"/><path d="M3.6 12.2h3.8M16.6 12.2h3.8"/>',
 }
 
 
@@ -1204,6 +1213,102 @@ TOOL_BODIES["tools-hijri"]["fields"] = TOOL_BODIES["tools-hijri"]["fields"].repl
 
 
 
+TOOL_BODIES["tools-gold"] = {
+    "fields": """
+          <div class="field"><label for="w"><span data-l="ar">الوزن بالجرام</span><span data-l="en">Weight in grams</span></label><input id="w" type="number" inputmode="decimal" step="0.01" value="8.5"></div>
+          <div class="field"><label for="k"><span data-l="ar">العيار</span><span data-l="en">Karat</span></label><select id="k"><option value="24">24</option><option value="22">22</option><option value="21" selected>21</option><option value="18">18</option><option value="14">14</option><option value="12">12</option></select></div>
+          <div class="field"><label for="p"><span data-l="ar">سعر الجرام (بنفس العيار)</span><span data-l="en">Price per gram (same karat)</span></label><input id="p" type="number" inputmode="decimal" step="0.01" value="5000"></div>
+          <div class="field"><label for="m"><span data-l="ar">المصنعية للجرام</span><span data-l="en">Making charge per gram</span></label><input id="m" type="number" inputmode="decimal" step="0.01" value="0"></div>
+          <div class="field"><label for="d"><span data-l="ar">خصم الاسترجاع ٪</span><span data-l="en">Buy-back discount %</span></label><input id="d" type="number" inputmode="decimal" step="0.1" value="0"></div>""",
+    "out": '<span data-l="ar">الإجمالي للشراء</span><span data-l="en">Total to buy</span> <strong id="total">\u2014</strong>\n'
+           '          <div class="tool-stats">\n'
+           '            <div class="stat"><b id="gold">0</b><span data-l="ar">قيمة الدهب</span><span data-l="en">gold value</span></div>\n'
+           '            <div class="stat"><b id="make">0</b><span data-l="ar">المصنعية</span><span data-l="en">making charge</span></div>\n'
+           '            <div class="stat"><b id="back">0</b><span data-l="ar">سعر الاسترجاع</span><span data-l="en">buy-back</span></div>\n'
+           '            <div class="stat"><b id="g24">0</b><span data-l="ar">جرام عيار ٢٤</span><span data-l="en">gram, 24k</span></div>\n'
+           '            <div class="stat"><b id="g21">0</b><span data-l="ar">جرام عيار ٢١</span><span data-l="en">gram, 21k</span></div>\n'
+           '            <div class="stat"><b id="g18">0</b><span data-l="ar">جرام عيار ١٨</span><span data-l="en">gram, 18k</span></div>\n'
+           '          </div>',
+    "note_ar": "السعر اللي بتكتبه هو سعر جرام العيار اللي اخترته، والباقي بيتحوّل بنسبة الذهب الخالص.",
+    "note_en": "The price you type is for the karat you picked; the rest converts by pure-gold content.",
+    "prose_ar": "",
+    "prose_en": "",
+    "js": """
+(function(){
+function n2(v){return (Math.round(v*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function karatPrice(price,k,from){return price*k/from;}
+function calc(w,k,price,making,disc){
+ var gold=w*price;
+ var make=w*making;
+ return {gold:gold,make:make,total:gold+make,back:gold*(1-disc/100),
+         p24:karatPrice(price,24,k),p21:karatPrice(price,21,k),p18:karatPrice(price,18,k)};
+}
+if(typeof document==='undefined'){globalThis.__MATH={calc:calc};return;}
+function num(id){return parseFloat(document.getElementById(id).value)||0;}
+function run(){
+ var r=calc(num('w'),parseFloat(document.getElementById('k').value),num('p'),num('m'),num('d'));
+ document.getElementById('total').textContent=n2(r.total);
+ document.getElementById('gold').textContent=n2(r.gold);
+ document.getElementById('make').textContent=n2(r.make);
+ document.getElementById('back').textContent=n2(r.back);
+ document.getElementById('g24').textContent=n2(r.p24);
+ document.getElementById('g21').textContent=n2(r.p21);
+ document.getElementById('g18').textContent=n2(r.p18);
+}
+['w','p','m','d'].forEach(function(id){document.getElementById(id).addEventListener('input',run);});
+document.getElementById('k').addEventListener('change',run);
+run();})();
+""",
+}
+
+TOOL_BODIES["tools-instalment"] = {
+    "fields": """
+          <div class="field"><label for="cash"><span data-l="ar">سعر الكاش</span><span data-l="en">Cash price</span></label><input id="cash" type="number" inputmode="decimal" step="0.01" value="20000"></div>
+          <div class="field"><label for="down"><span data-l="ar">المقدم</span><span data-l="en">Down payment</span></label><input id="down" type="number" inputmode="decimal" step="0.01" value="0"></div>
+          <div class="field"><label for="pmt"><span data-l="ar">القسط الشهري</span><span data-l="en">Monthly payment</span></label><input id="pmt" type="number" inputmode="decimal" step="0.01" value="1833.33"></div>
+          <div class="field"><label for="n"><span data-l="ar">عدد الشهور</span><span data-l="en">Number of months</span></label><input id="n" type="number" inputmode="numeric" step="1" value="12"></div>""",
+    "out": '<span data-l="ar">الفايدة الحقيقية في السنة</span><span data-l="en">Real annual rate</span> <strong id="apr">\u2014</strong>\n'
+           '          <div class="tool-stats">\n'
+           '            <div class="stat"><b id="total">0</b><span data-l="ar">إجمالي المدفوع</span><span data-l="en">total paid</span></div>\n'
+           '            <div class="stat"><b id="extra">0</b><span data-l="ar">الزيادة عن الكاش</span><span data-l="en">over the cash price</span></div>\n'
+           '            <div class="stat"><b id="mo">0</b><span data-l="ar">الفايدة في الشهر ٪</span><span data-l="en">monthly rate %</span></div>\n'
+           '            <div class="stat"><b id="nom">0</b><span data-l="ar">الفايدة الاسمية ٪</span><span data-l="en">nominal rate %</span></div>\n'
+           '          </div>',
+    "note_ar": "الفايدة الحقيقية هي النسبة الشهرية اللي بتخلي أقساطك تساوي سعر الكاش، ومضروبة في السنة بفايدة مركبة.",
+    "note_en": "The real rate is the monthly rate that makes your payments equal the cash price, compounded over a year.",
+    "prose_ar": "",
+    "prose_en": "",
+    "js": """
+(function(){
+function n2(v){return (Math.round(v*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function pv(pmt,n,r){var s=0,i;for(i=1;i<=n;i++){s+=pmt/Math.pow(1+r,i);}return s;}
+function irr(principal,pmt,n){
+ var lo=-0.99,hi=1,mid,i;
+ for(i=0;i<200;i++){mid=(lo+hi)/2;if(pv(pmt,n,mid)>principal){lo=mid;}else{hi=mid;}}
+ return (lo+hi)/2;
+}
+function calc(cash,down,pmt,n){
+ var principal=cash-down;
+ var total=down+pmt*n;
+ var r=n>0?irr(principal,pmt,n):0;
+ return {total:total,extra:total-cash,r:r,apr:(Math.pow(1+r,12)-1)*100,nom:r*1200};
+}
+if(typeof document==='undefined'){globalThis.__MATH={calc:calc,irr:irr,pv:pv};return;}
+function num(id){return parseFloat(document.getElementById(id).value)||0;}
+function run(){
+ var r=calc(num('cash'),num('down'),num('pmt'),Math.round(num('n')));
+ document.getElementById('apr').textContent=n2(r.apr)+'%';
+ document.getElementById('total').textContent=n2(r.total);
+ document.getElementById('extra').textContent=n2(r.extra);
+ document.getElementById('mo').textContent=n2(r.r*100)+'%';
+ document.getElementById('nom').textContent=n2(r.nom)+'%';
+}
+['cash','down','pmt','n'].forEach(function(id){document.getElementById(id).addEventListener('input',run);});
+run();})();
+""",
+}
+
+
 def build_tool_pages():
     made = []
     for t in NEW_TOOLS:
@@ -1415,12 +1520,12 @@ PRODUCTS = [
         "ext": True,
     },
     {
-        "slug": "software-cashier", "kind": "software", "cover": "images/shots/pos-1200.webp",
+        "slug": "software-cashier", "kind": "software", "cover": "images/shot-pos.jpg",
         "title_ar": "الكاشير", "title_en": "Cashier",
         "kick_ar": "نقطة بيع", "kick_en": "Point of sale",
         "tag_ar": "نقطة بيع للكافيه والمحل: أصناف وسلة ودفع وطباعة إيصال، وتقفيل وردية في دقيقة.",
         "tag_en": "A till for the cafe and the shop: items, cart, payment, printed receipt, and a shift closed in a minute.",
-        "shots": [("images/shots/pos-1200.webp", "الأصناف والفاتورة", "Items and the bill")],
+        "shots": [("images/shot-pos.jpg", "شاشة الدخول", "Sign-in screen")],
         "features": [("أصناف وسلة ودفع", "Items, cart, payment"),
                      ("طباعة إيصال", "Printed receipt"),
                      ("تقفيل وردية", "Shift close"),
@@ -1432,12 +1537,12 @@ PRODUCTS = [
         "app": "/pos/", "app_ar": "افتح الكاشير", "app_en": "Open the cashier",
     },
     {
-        "slug": "software-center", "kind": "software", "cover": "images/shots/center-1200.webp",
+        "slug": "software-center", "kind": "software", "cover": "images/shot-center.jpg",
         "title_ar": "مدار — إدارة سنتر تعليمي", "title_en": "Madar — learning centre",
         "kick_ar": "إدارة سنتر", "kick_en": "Learning centre",
         "tag_ar": "طلبة ومجموعات واشتراك شهري وحضور وإيصالات ومتأخرات وتقارير، في مكان واحد على جهازك.",
         "tag_en": "Students, groups, a monthly subscription, attendance, receipts, arrears and reports, in one place on your device.",
-        "shots": [("images/shots/center-1200.webp", "لوحة اليوم", "Today")],
+        "shots": [("images/shot-center.jpg", "أول تشغيل", "First run")],
         "features": [("طلبة ومجموعات", "Students and groups"),
                      ("اشتراك شهري وحضور", "Monthly subscription and attendance"),
                      ("إيصالات ومتأخرات", "Receipts and arrears"),
@@ -1447,57 +1552,6 @@ PRODUCTS = [
                     ("الدخول", "Access", "بكود", "Code"),
                     ("التثبيت", "Install", "من غير تثبيت", "Nothing to install")],
         "app": "/center/", "app_ar": "افتح مدار", "app_en": "Open Madar",
-    },
-    {
-        "slug": "software-clinic", "kind": "software", "cover": "images/shots/clinic-1200.webp",
-        "title_ar": "نبض — إدارة عيادة", "title_en": "Nabd — clinic",
-        "kick_ar": "إدارة عيادة", "kick_en": "Clinic",
-        "tag_ar": "مواعيد وطابور، ملف مريض، رسوم وإيصالات، روشتة، وتقارير يومية وشهرية. يشتغل على الجهاز ومن غير إنترنت.",
-        "tag_en": "Appointments and a queue, a patient file, fees and receipts, a prescription, and daily and monthly reports. On your device, offline.",
-        "shots": [("images/shots/clinic-1200.webp", "مواعيد اليوم", "Today")],
-        "features": [("مواعيد وطابور", "Appointments and a queue"),
-                     ("ملف مريض وروشتة", "Patient file and prescription"),
-                     ("رسوم وإيصالات", "Fees and receipts"),
-                     ("تقارير يومية وشهرية", "Daily and monthly reports")],
-        "details": [("المنصة", "Platform", "متصفح · موبايل وكمبيوتر", "Browser, phone and desktop"),
-                    ("اللغة", "Language", "عربي", "Arabic"),
-                    ("الدخول", "Access", "بكود", "Code"),
-                    ("التثبيت", "Install", "من غير تثبيت", "Nothing to install")],
-        "app": "/clinic/", "app_ar": "افتح نبض", "app_en": "Open Nabd",
-    },
-    {
-        "slug": "software-broiler", "kind": "software", "cover": "images/shots/broiler-1200.webp",
-        "title_ar": "عنبر — إدارة دورة تسمين", "title_en": "Anbar — broiler cycle",
-        "kick_ar": "إدارة مزرعة", "kick_en": "Poultry",
-        "tag_ar": "دورة تسمين كاملة: يوميات النافق والعليقة والوزن، تكلفة الكيلو والمكسب، وحساب الدورة. يشتغل على الجهاز ومن غير إنترنت.",
-        "tag_en": "A whole broiler cycle: daily mortality, feed and weight, cost per kilo, profit, and the cycle close. On your device, offline.",
-        "shots": [("images/shots/broiler-1200.webp", "دورة التسمين", "The cycle")],
-        "features": [("يوميات النافق والعليقة والوزن", "Daily mortality, feed and weight"),
-                     ("تكلفة الكيلو والمكسب", "Cost per kilo and profit"),
-                     ("حساب الدورة والتصفية", "Cycle close and settlement"),
-                     ("بياناتك على جهازك", "Your data on your device")],
-        "details": [("المنصة", "Platform", "متصفح · موبايل وكمبيوتر", "Browser, phone and desktop"),
-                    ("اللغة", "Language", "عربي", "Arabic"),
-                    ("الدخول", "Access", "بكود", "Code"),
-                    ("التثبيت", "Install", "من غير تثبيت", "Nothing to install")],
-        "app": "/broiler/", "app_ar": "افتح عنبر", "app_en": "Open Anbar",
-    },
-    {
-        "slug": "software-room", "kind": "software", "cover": "images/shots/room-1200.webp",
-        "title_ar": "صمّم أوضتك — مخطط وتكلفة تشطيب", "title_en": "Design your room — plan and finish bill",
-        "kick_ar": "تصميم أوض", "kick_en": "Room design",
-        "tag_ar": "ارسم الأوضة بالسنتيمتر، حرّك الأثاث، وحطّ الباب والشباك في مكانهم. وفي الآخر يحسب السيراميك والدهان والستارة والتكلفة بأسعارك.",
-        "tag_en": "Draw the room to the centimetre, move the furniture, put the door and the window where they are. Then it works out the tiles, the paint, the curtains and the bill at your own prices.",
-        "shots": [("images/shots/room-1200.webp", "المخطط والفواتير", "Plan and bill")],
-        "features": [("مخطط بمقاسات حقيقية", "A plan at real size"),
-                     ("أثاث وأبواب وشبابيك", "Furniture, doors and windows"),
-                     ("سيراميك ودهان وستارة", "Tiles, paint and curtains"),
-                     ("التكلفة بأسعارك", "The bill at your prices")],
-        "details": [("المنصة", "Platform", "متصفح · موبايل وكمبيوتر", "Browser, phone and desktop"),
-                    ("اللغة", "Language", "عربي", "Arabic"),
-                    ("الدخول", "Access", "من غير تسجيل", "No sign-up"),
-                    ("التثبيت", "Install", "من غير تثبيت", "Nothing to install")],
-        "app": "/room/", "app_ar": "افتح المصمم", "app_en": "Open the designer",
     },
 ]
 
