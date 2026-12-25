@@ -359,6 +359,31 @@ html[dir="ltr"] .card:hover .card-go i { transform: scaleX(-1) translateX(-3px);
   background: var(--paper); border: 1px solid var(--line);
   border-radius: var(--radius-pill); padding: 2px 9px;
 }
+
+/* a real screenshot in the row, so a program is something you can see */
+.row-shot {
+  flex: 0 0 auto; width: 210px; aspect-ratio: 16 / 10; overflow: hidden;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--bg-soft);
+  box-shadow: var(--shadow-soft);
+}
+.row-shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.row:hover .row-shot { border-color: var(--line-strong); box-shadow: var(--shadow-lift); }
+@media (max-width: 760px) {
+  .row { display: grid; grid-template-columns: 1fr 104px; gap: 8px 12px; align-items: center; }
+  .row-idx, .row-go { display: none; }
+  .row-shot { width: 104px; border-radius: 10px; grid-column: 2; grid-row: 1 / span 2; }
+  .row-main { grid-column: 1; }
+  .row-title { font-size: 1.05rem; }
+  .row-dek { font-size: var(--fs-xs); }
+}
+
+/* the product shot on a program page */
+.shot-wide {
+  margin: 26px 0 0; border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+  background: var(--bg-soft); box-shadow: var(--shadow-lift);
+}
+.shot-wide img { display: block; width: 100%; height: auto; }
+.shot-cap { font-size: var(--fs-2xs); color: var(--muted); font-weight: 600; padding: 10px 14px; border-top: 1px solid var(--line); }
 .row-go { font-size: var(--fs-lg); color: var(--muted); flex: none; transition: color .2s, transform .2s; }
 .row:hover .row-go { color: var(--accent-ink); transform: translate(-2px, -2px); }
 html[dir="ltr"] .row:hover .row-go { transform: translate(2px, -2px); }
