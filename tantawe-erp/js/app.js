@@ -38,6 +38,33 @@ const K='tantawe_erp_v2',$=s=>document.querySelector(s);
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const DEMO=/[?&]demo=1/.test(location.search);
+/* كل زائر للديمو ليه مساحة خاصة بيه على المتصفح ده: معرّف بيتولد مرة واحدة،
+   والدفتر بيتخزن في مفتاح باسمه، فزائر تاني مش بيشوف شغله. وبيعيش بعد ما
+   يقفل الصفحة، فلو رجع تاني بيلاقي اللي كتبه. */
+const DEMO_WS_KEY='tantawe_demo_ws';
+function demoWsId(){
+  try{
+    let v=localStorage.getItem(DEMO_WS_KEY);
+    if(!v||!/^d[a-z0-9]{6,}$/.test(v)){ v='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); localStorage.setItem(DEMO_WS_KEY,v) }
+    return v;
+  }catch(e){ return 'dmem' }
+}
+function demoKey(){ return storeKey('demo-'+demoWsId()) }
+function demoLoad(){
+  try{
+    const raw=localStorage.getItem(demoKey());
+    if(!raw)return null;
+    const d=JSON.parse(raw);
+    return (d&&typeof d==='object'&&((d.items||[]).length||(d.salesInvoices||[]).length||(d.journals||[]).length))?d:null;
+  }catch(e){ return null }
+}
+function demoSave(){ try{ localStorage.setItem(demoKey(),JSON.stringify(db)); return true }catch(e){ return false } }
+function demoReset(){
+  confirmDialog('ابدأ الديمو من جديد','هيتشال كل اللي كتبته في نسخة الديمو على المتصفح ده، وهترجع لبيانات المثال. مش بيأثر على أي حساب حقيقي.',()=>{
+    try{ localStorage.removeItem(demoKey()) }catch(e){}
+    location.reload();
+  },'ابدأ من جديد','danger');
+}
 const CLIENT_SLUG=(new URLSearchParams(location.search).get('c')||'').trim().toLowerCase();
 /* لينك العميل: ?c=slug بيقفل التطبيق على دفتر واحد بعينه. المفتاح بيبقى 'c:slug'،
    فعميلين على نفس المتصفح = دفترين منفصلين، ومفيش دفتر بيتبني على slug تاني. */
@@ -79,7 +106,7 @@ const sameCounts=(a,b)=>Object.keys(a).every(k=>a[k]===b[k]);
 function allBookKeys(){
   const out=[];
   try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i)||'';
-    if(k.indexOf(TKEY)===0 && k.indexOf('::backup::')<0) out.push(k.slice(TKEY.length)); } }catch(e){}
+    if(k.indexOf(TKEY)===0 && k.indexOf('::backup::')<0 && k.indexOf(TKEY+'demo-')!==0) out.push(k.slice(TKEY.length)); } }catch(e){}
   return out;
 }
 function bookForUser(uid,email){
@@ -537,7 +564,7 @@ function saveRefuse(why,msg){
   return false;
 }
 function saveMark(ok){ try{ window.__write={ok:!!ok,seq:((window.__write&&window.__write.seq)||0)+1} }catch(e){} return !!ok }
-const save=()=>{if(DEMO)return saveMark(true);   /* الديمو مابيحفظش أصلًا ورسائله بتقول «في الديمو» */
+const save=()=>{if(DEMO)return saveMark(demoSave());   /* الديمو مابيحفظش أصلًا ورسائله بتقول «في الديمو» */
   /* نقطة الحماية الواحدة: أي كتابة في الدفتر بتعدي من هنا */
   {const __wa=writeAuthority(); if(!__wa.ok){ writeRefused(__wa); return saveMark(false) }}
   /* أي سجل بيتخزن لازم يكون له معرّف: القيد بيتولد منه وبيتربط بالمعرّف، ولو
@@ -743,7 +770,7 @@ const MODS=[
    const tie=(typeof lfTies==='function')?lfTies(r.from||fy.from||'',r.to||fy.to||'').cf:null;
    return{cols:['البند','المبلغ'],tie:tie,rows}}}]},
 {id:'sales',name:'المبيعات',icon:'🛒',color:'#0891b2',sub:'العملاء، الفواتير والتحصيل',tabs:[
- X('cu','العملاء','👥','customers',[t('name','اسم العميل'),t('phone','الهاتف'),t('email','البريد'),t('addr','العنوان'),t('taxNo','الرقم الضريبي'),s('ctype','نوع العميل (للبوابة)',['B شركة','P فرد','F أجنبي']),t('natId','الرقم القومي (للفرد)'),t('gov','المحافظة'),t('city','المدينة/المنطقة'),n('limit','حد الائتمان',0),{k:'_adv',l:'دفعة مقدمة',t:'n'},r('rep','المندوب','reps.name'),r('acc','حساب العميل',CO)]),
+ X('cu','العملاء','👥','customers',[t('name','اسم العميل'),t('phone','الهاتف'),t('email','البريد'),t('addr','العنوان'),t('taxNo','الرقم الضريبي'),s('ctype','نوع العميل (للبوابة)',['B شركة','P فرد','F أجنبي']),t('natId','الرقم القومي (للفرد)'),t('gov','المحافظة'),t('city','المدينة/المنطقة'),n('limit','حد الائتمان',0),{k:'_adv',l:'دفعة مقدمة',t:'n'},r('rep','المندوب','reps.name'),r('acc','حساب العميل',CO)],{importFn:'importCustomersCsv'}),
  X('sq','عروض الأسعار','📄','quotes',docF('cust',CU),{num:1,pf:'docPrefix',calc:1,tax:1}),
  X('so','أوامر البيع','🧾','salesOrders',docF('cust',CU),{num:1,pf:'docPrefix',calc:1,tax:1,importFrom:'quotes',importLabel:'📥 استدعاء عرض سعر'}),
  X('si','فواتير المبيعات','🧮','salesInvoices',[...docF('cust',CU),s('pay','طريقة الدفع',['آجل','نقدي','تحويل بنكي'])],{num:1,pf:'sinvPrefix',calc:1,tax:1,sale:1,feat:1,importFrom:'salesOrders',importLabel:'📥 استدعاء أمر بيع'}),
@@ -765,7 +792,7 @@ const MODS=[
  {id:'vs',title:'كشف حساب مورد',icon:'📑',rep:()=>({cols:['المورد','المشتريات','المدفوع','إشعارات مدينة','الرصيد'],
    rows:db.vendors.map(x=>{const d=lfPartyDocs(x.name,'purchase');return[x.name,money(d.invoiced),money(d.collected),money(d.noted),money(d.balance)]})})}]},
 {id:'inv',name:'المخازن',icon:'🏬',color:'#ea580c',sub:'الأصناف، الأذون والجرد',tabs:[
- X('it','الأصناف','📦','items',[t('code','الكود'),t('name','اسم الصنف'),r('grp','المجموعة','itemGroups.name'),r('wh','المخزن',WH),t('unit','الوحدة','قطعة'),n('cost','سعر التكلفة'),n('price','سعر البيع'),n('qty','الرصيد الحالي',0),n('min','حد الطلب',0)],{feat:1}),
+ X('it','الأصناف','📦','items',[t('code','الكود'),t('name','اسم الصنف'),r('grp','المجموعة','itemGroups.name'),r('wh','المخزن',WH),t('unit','الوحدة','قطعة'),n('cost','سعر التكلفة'),n('price','سعر البيع'),n('qty','الرصيد الحالي',0),n('min','حد الطلب',0)],{feat:1,importFn:'importItemsCsv'}),
  X('ig','مجموعات الأصناف','🗂️','itemGroups',[t('name','اسم المجموعة'),r('acc','حساب المخزون المرتبط',CO)]),
  X('wh','المخازن','🏚️','warehouses',[t('name','اسم المخزن'),t('loc','الموقع'),t('keeper','أمين المخزن'),r('br','الفرع','branches.name')]),
  {id:'kart',title:'كارت الصنف',icon:'box2',custom:(B)=>{ if(typeof kartView==='function')kartView(B) }},
@@ -1396,8 +1423,9 @@ function demoBar(){
   /* التواصل من غير أي سيرفر: لينكات واتساب جاهزة، ومفيش أي سعر مكتوب في الصفحة */
   const waSay='https://wa.me/201028438896?text=%D8%B4%D9%81%D8%AA+%D8%A7%D9%84%D8%AF%D9%8A%D9%85%D9%88+%D9%88%D8%B9%D8%A7%D9%8A%D8%B2+%D8%A3%D8%B9%D8%B1%D9%81+%D8%A7%D9%84%D8%B3%D8%B9%D8%B1';
   const waMine='https://wa.me/201028438896?text=%D8%B9%D8%A7%D9%8A%D8%B2+%D9%86%D8%B3%D8%AE%D8%A9+%D8%AE%D8%A7%D8%B5%D8%A9+%D8%A8%D8%B4%D8%B1%D9%83%D8%AA%D9%8A+%D8%B9%D9%84%D9%89+TANTAWE+ERP';
-  d.innerHTML='<span>🔎 <b>'+tt('نسخة تجريبية','Demo data')+'</b> — '
-    +'<span class="demo-long">'+tt('دي نسخة تجريبية ببيانات وهمية. لو عايزها ببيانات شركتك، كلمني.','This is a demo with sample data. Want it with your own data? Message me.')+'</span>'
+  d.innerHTML='<span class="demo-mob">مساحة ديمو خاصة بيك — شغلك بيتحفظ هنا.</span>'
+    +'<span>🔎 <b>'+tt('نسخة تجريبية','Demo data')+'</b> — '
+    +'<span class="demo-long">'+tt('دي مساحة ديمو خاصة بيك على المتصفح ده — اللي بتكتبه فيها بيفضل لما ترجع، ومحدش تاني بيشوفه.','This demo workspace is private to this browser - what you write stays when you come back, and nobody else sees it.')+'</span>'
     +'<span class="demo-short">'+tt('بيانات وهمية — عايزها ببياناتك؟','Sample data. Want it with yours?')+'</span>'
     +'</span>'
     +'<a class="demo-wa" href="'+waSay+'" target="_blank" rel="noopener" data-wa="price">'
@@ -1405,7 +1433,22 @@ function demoBar(){
     +tt('اسأل عن السعر','Ask about the price')+'</a>'
     +'<a class="demo-wa demo-wa--own" href="'+waMine+'" target="_blank" rel="noopener" data-wa="own">'
     +tt('عايز نسخة خاصة بشركتي','I want a copy for my company')+'</a>'
+    +'<button class="demo-reset" title="'+tt('ابدأ الديمو من جديد','Reset the demo')+'" onclick="demoReset()">'+tt('ابدأ من جديد','Start over')+'</button>'
     +'<button onclick="demoExit()">'+tt('ابدأ بنشاطك الحقيقي','Start my real business')+'</button>';
+  if(!document.getElementById('demoBarCss')){
+    const st=document.createElement('style'); st.id='demoBarCss';
+    st.textContent='#demoBar .demo-mob{display:none}'
+      +'@media (max-width:520px){'
+      +'#demoBar{flex-wrap:wrap;gap:6px 8px;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));font-size:11.6px;line-height:1.5;text-align:center;justify-content:center}'
+      +'#demoBar .demo-mob{display:block;flex:1 1 100%;order:-1;color:#dff6ee;font-weight:700}'
+      +'#demoBar>button.demo-reset{display:inline-block;padding:5px 11px;font-size:11.4px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:10px;color:#fff}'
+      +'#demoBar .demo-wa{padding:5px 11px;font-size:11.4px}'
+      +'body.demo{padding-bottom:76px}'
+      +'body.demo main{padding-bottom:110px}'
+      +'body.demo #aiFab{bottom:calc(80px + env(safe-area-inset-bottom,0px))}'
+      +'}';
+    document.head.appendChild(st);
+  }
   document.body.appendChild(d);
   /* زرار واتساب ثابت على الموبايل والكمبيوتر */
   if(!document.querySelector('#demoWa')){
@@ -1497,8 +1540,108 @@ function demoSeed(){
   d.license={profile:{company:'شركة النيل للتجارة والتوريدات',person:'سالم عبد الرحمن',phone:'01001234567',email:'info@nile-trade.com',activity:'تجارة تجزئة',city:'القاهرة',users:'3 - 5',createdAt:new Date().toISOString()},start:today-2*86400000,trialDays:15};
   return d;
 }
+/* ---------- بوابة الجلسة: الدفتر مش بيتعرض كأنه حساب حد من غير حساب ---------- */
+/* QA شافها فعلًا: الجلسة تتشال (كوكيز تتمسح، أو مهلة) والبرنامج يفتح على دفتر
+   محلي قديم من غير أي تحذير. البيانات سليمة في السحابة، بس اللي شايف شغله ناقص
+   بيحسب إنه راح — وده أسوأ من رسالة دخول. القاعدة:
+   ١) فيه جلسة (أو نقدر نجدّدها بصمت) → البرنامج يفتح عادي.
+   ٢) الجهاز مربوط بحساب والجلسة مش موجودة → شاشة «مش مسجّل دخول» بزر واحد،
+      ومن غير أي رقم من الدفتر على الشاشة.
+   ٣) دفتر مش مربوط بحساب (تجربة، أو نسخة جهاز اختارها صاحبها) → بيفتح زي ما هو. */
+const GATE={done:false,running:false,signedOut:false,busy:false,err:''};
+function gateLinkedBook(){
+  try{
+    if(db&&db.ownerUserId)return true;
+    const a=(db&&db.license&&db.license.account)||{};
+    if(a&&(a.id||a.email))return true;
+    if(db&&db.license&&db.license.rev)return true;
+  }catch(e){}
+  return false;
+}
+function gateBlocked(){
+  try{
+    if(DEMO)return false;
+    if(typeof cloudReady!=='function'||!cloudReady())return false;
+    if(typeof sessGet!=='function'||sessGet())return false;
+    /* صاحب الجهاز اختار «نسخة الجهاز» بنفسه: مفيش سؤال تاني، بس الشارة لازم تقول */
+    if(db&&db.license&&db.license.localOnly)return false;
+    return gateLinkedBook();
+  }catch(e){return false}
+}
+async function gateStart(){
+  if(GATE.done||GATE.running)return;
+  GATE.running=true;
+  try{
+    if(DEMO||typeof cloudReady!=='function'||!cloudReady()){GATE.done=true;GATE.running=false;return}
+    let s=(typeof sessGet==='function')?sessGet():null;
+    /* جلسة منتهية: بتتجدّد بصمت — الحالة الشائعة ما تشوفش الشاشة خالص */
+    if(s&&s.expires_at&&Date.now()>s.expires_at-60000){ try{await accEnsure()}catch(e){} s=sessGet() }
+    if(s){GATE.done=true;GATE.running=false;return}
+    if(!gateBlocked()){GATE.done=true;GATE.running=false;return}
+    let rt='';try{rt=localStorage.getItem(RT_KEY)||''}catch(e){}
+    if(rt){
+      try{
+        const j=await Promise.race([
+          sbFetch('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:rt}}),
+          new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),6000))]);
+        const ns=sessFrom(j); if(ns&&ns.access_token)sessSet(ns);
+      }catch(e){}
+    }
+    if(!sessGet())GATE.signedOut=true;
+  }catch(e){GATE.signedOut=!sessGet()}
+  GATE.running=false;GATE.done=true;
+}
+function renderSignedOut(){
+  try{
+    ['#login','#onboard'].forEach(q=>{const e=document.querySelector(q);if(e)e.classList.add('hidden')});
+    const ap=document.querySelector('#app');if(ap)ap.classList.add('hidden');
+    const el=document.querySelector('#auth'); if(!el)return;
+    const mail=String(((((db||{}).license||{}).account||{}).email)||((((db||{}).license||{}).profile||{}).email)||'');
+    el.dir='rtl'; el.classList.remove('hidden');
+    el.innerHTML='<div class="ob-form" style="max-width:440px;margin:28px auto">'
+      +'<h2>مش مسجّل دخول</h2>'
+      +'<p class="sub">شغلك محفوظ على حسابك. سجّل الدخول عشان الدفتر يفتح بآخر نسخة — مش بنعرض نسخة قديمة من الجهاز على إنها حسابك.</p>'
+      +(GATE.err?'<div class="ob-err">'+esc(GATE.err)+'</div>':'')
+      +'<div class="ob-field"><label>البريد الإلكتروني</label><input id="au_email" inputmode="email" autocomplete="username" value="'+esc(mail)+'"></div>'
+      +'<div class="ob-field"><label>كلمة المرور</label><input id="au_pass" type="password" autocomplete="current-password"></div>'
+      +'<button class="btn" style="padding:12px;width:100%" onclick="gateSignIn()">سجّل الدخول</button>'
+      +'<div class="ob-alt"><a onclick="gateLocal()">متابعة بنسخة الجهاز (مش محدّثة)</a></div>'
+      +'<div class="ob-alt" style="margin-top:2px"><a onclick="demoEnter()">جرّب من غير تسجيل — نظام ببيانات جاهزة</a></div>'
+      +'</div>';
+  }catch(e){console.error('signedOut',e)}
+}
+async function gateSignIn(){
+  if(GATE.busy)return;
+  const em=((document.getElementById('au_email')||{}).value||'').trim();
+  const pw=((document.getElementById('au_pass')||{}).value||'');
+  if(!em||!pw){GATE.err='اكتب البريد وكلمة المرور.';renderSignedOut();return}
+  GATE.busy=true;GATE.err='';
+  const btn=document.querySelector('#auth .btn'); if(btn){btn.disabled=true;btn.textContent='بيدخل…'}
+  try{
+    await accSignIn(em,pw);
+    GATE.signedOut=false;GATE.busy=false;GATE.done=true;
+    const a=document.querySelector('#auth'); if(a)a.classList.add('hidden');
+    boot();
+    try{toast('أهلاً بيك — الدفتر فتح على آخر نسخة من حسابك','ok')}catch(e){}
+  }catch(e){
+    GATE.busy=false;
+    GATE.err=/invalid|credentials|grant/i.test(String((e&&e.message)||''))?'البريد أو كلمة المرور مش صح.':'مش قادر أسجّل دخول دلوقتي — جرّب تاني.';
+    renderSignedOut();
+  }
+}
+function gateLocal(){
+  if(!db.license)db.license={};
+  db.license.localOnly=true;
+  GATE.signedOut=false;GATE.done=true;
+  try{save()}catch(e){}
+  boot();
+  try{toast('فتحت نسخة الجهاز — دي مش محدّثة من حسابك، والشارة فوق بتقول كده','warn')}catch(e){}
+}
 function boot(){
  try{blankGuardSoon()}catch(e){}
+ /* البوابة قبل أي رسم: ممنوع يظهر رقم من الدفتر قبل ما نعرف إحنا مين */
+ try{ if(!GATE.done){ gateStart().then(()=>{try{boot()}catch(e){console.error('boot2',e)}}); return } }catch(e){}
+ try{ if(GATE.signedOut&&!DEMO){ renderSignedOut(); return } }catch(e){}
  try{enforceSingleSession()}catch(e){}
  /* ترحيل مرة واحدة: دفتر قديم مفتوح على صاحبه من غير سجل هوية مربوط بكلمة مروره.
    بندبّته مرة واحدة، وبعد كده السجل ثابت — تغيير db.session بعدها مش بيفتح كتابة. */
@@ -3874,7 +4017,11 @@ async function obSubmit(){
 /* ---------- الجلسة ---------- */
 const SESS_KEY='tantawe_session';
 function sessGet(){try{return JSON.parse(localStorage.getItem(SESS_KEY)||'null')}catch(e){return null}}
-function sessSet(s){try{s?localStorage.setItem(SESS_KEY,JSON.stringify(s)):localStorage.removeItem(SESS_KEY)}catch(e){}}
+/* refresh token محفوظ لوحده: لو الجلسة اتشالت من المتصفح (تنضيف كوكيز،
+   أو تاب قديم قفل الجلسة) الجهاز يقدر يرجعها بصمت من غير ما يسأل صاحبه،
+   بدل ما يفتح دفتر قديم من غير تحذير. */
+const RT_KEY='tantawe_rt';
+function sessSet(s){try{s?localStorage.setItem(SESS_KEY,JSON.stringify(s)):localStorage.removeItem(SESS_KEY);if(s&&s.refresh_token)localStorage.setItem(RT_KEY,s.refresh_token)}catch(e){}}
 function sessFrom(j){return {access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Date.now()+((j.expires_in||3600)*1000),user:j.user||(j.session&&j.session.user)||null}}
 async function sbFetch(path,o){
   o=o||{};
@@ -4226,7 +4373,7 @@ async function accSignOut(){
      وبنقفل الدفتر — أول reload بيفتح شاشة دخول مش البرنامج. الكتابة دي
      بتعدي من مسار كتابة النظام (accSignOut في SYS_WRITERS) عشان تتخزن فعلًا:
      من غير كده الحارس بيرفض الحفظ والدفتر بيرجع مفتوح بعد الـreload. */
-  sessSet(null);db.session=null;db.lock=true;AUTH.open=true;AUTH.view='signin';AUTH.err='';save();boot();
+  sessSet(null);try{localStorage.removeItem(RT_KEY)}catch(e){}db.session=null;db.lock=true;AUTH.open=true;AUTH.view='signin';AUTH.err='';save();boot();
 }
 async function accRecover(email){
   /* من غير redirect_to الإيميل بيرجع على localhost — اللينك لازم يرجع للموقع */
@@ -4606,6 +4753,72 @@ function cloudWatchStart(){
   }catch(e){}
 }
 let syncBootDone=false;
+/* ---------- قيود رجعت من الجهاز: بتفضل معلّمة وظاهرة، مش جوه نسخة ---------- */
+/* لما السحابة بتيجي بنسخة أحدث، الدفتر بيتستبدل. القيود اللي كانت على الجهاز
+   ومش على السحابة كانت بتختفي من قدام صاحبها (نسخة في التخزين ومحدش عارف).
+   هنا بنشيلها من الدفتر القديم وبنرجّعها في الجديد برقم جديد معلَّم recovered،
+   وبتفضل على الشاشة بشريط لحد ما صاحبها يقرر: يسيبها ولا يتخلص منها. */
+function carryDeviceJournals(prev,pulled){
+  try{
+    const sig=j=>{try{
+      const L=j.lines||[];
+      const dr=Math.round(L.reduce((a,l)=>a+(+l.dr||0),0)*100)/100;
+      const cr=Math.round(L.reduce((a,l)=>a+(+l.cr||0),0)*100)/100;
+      return [String(j.id||''),String(j.dt||''),String(j.desc||''),dr,cr].join('|');
+    }catch(e){return String(j&&j.id||'')}};
+    const cloudSig=new Set((((pulled||{}).journals)||[]).map(sig));
+    const mine=(((prev||{}).journals)||[]).filter(j=>j&&!cloudSig.has(sig(j)));
+    if(!mine.length)return 0;
+    pulled.journals=pulled.journals||[];
+    const used=new Set(pulled.journals.map(x=>String(x&&x.id)));
+    let n=0;
+    mine.forEach(j=>{
+      let max=0; used.forEach(u=>{const m=String(u).match(/^JE-(\d+)$/); if(m)max=Math.max(max,+m[1])});
+      const nid='JE-'+(max+1); used.add(nid);
+      pulled.journals.push({...j,id:nid,recovered:1,recoveredAt:new Date().toISOString()});
+      n++;
+    });
+    return n;
+  }catch(e){return 0}
+}
+function recoveredPending(){ try{ return (db.journals||[]).filter(j=>j&&j.recovered&&!j.recoveredAck) }catch(e){ return [] } }
+function orphanBar(){
+  try{
+    const list=recoveredPending();
+    const old=document.getElementById('orphBar');
+    if(!list.length){ if(old&&old.parentNode)old.parentNode.removeChild(old); return }
+    let el=old;
+    if(!el){
+      el=document.createElement('div'); el.id='orphBar';
+      el.style.cssText='margin:8px;border:1px solid #c9a227;border-radius:12px;background:#2a2410;color:#f5e6a8;padding:10px 12px;font-size:13px;line-height:1.8';
+      const host=document.querySelector('#main')||document.querySelector('#app')||document.body;
+      if(host.firstChild)host.insertBefore(el,host.firstChild); else host.appendChild(el);
+    }
+    el.innerHTML='<div><b>'+list.length+' قيد على الجهاز ده مش على حسابك.</b> اتكتب هنا والسحابة اتغيرت من جهاز تاني، فاتحفظ برقم جديد معلَّم. راجعه: سِيبه ولا اتخلص منه.</div>'
+      +list.slice(0,6).map(j=>'<div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap">'
+        +'<span class="mono">'+esc(String(j.id||''))+'</span><span>'+esc(String(j.desc||'').slice(0,40))+'</span>'
+        +'<button class="btn sec" style="padding:2px 10px" onclick="orphKeep(\''+esc(String(j.id))+'\')">سِيبه</button>'
+        +'<button class="btn sec" style="padding:2px 10px" onclick="orphDrop(\''+esc(String(j.id))+'\')">اتخلص منه</button></div>').join('')
+      +(list.length>6?'<div style="margin-top:6px">و'+(list.length-6)+' كمان — افتح شاشة القيود.</div>':'');
+  }catch(e){console.error('orphanBar',e)}
+}
+function orphKeep(id){
+  const j=(db.journals||[]).find(x=>x&&String(x.id)===String(id)); if(!j)return;
+  j.recoveredAck=1;
+  try{save()}catch(e){}
+  try{render();licPaint()}catch(e){}
+  orphanBar();
+}
+function orphDrop(id){
+  const i=(db.journals||[]).findIndex(x=>x&&String(x.id)===String(id)); if(i<0)return;
+  confirmDialog(T('اتخلص من القيد','Discard the entry'),T('هيتشال من الدفتر خالص. لو مش متأكد، سِيبه.','It will be removed from the book completely. If unsure, keep it.'),()=>{
+    db.journals.splice(i,1);
+    try{save()}catch(e){}
+    try{render();licPaint()}catch(e){}
+    orphanBar();
+    try{toast(T('اتشال','Removed'),'ok')}catch(e){}
+  },T('اتخلص','Discard'),'danger');
+}
 async function cloudSyncOnBoot(){
   if(syncBootDone||!cloudReady()||!sessGet())return;
   syncBootDone=true;
@@ -4625,6 +4838,10 @@ async function cloudSyncOnBoot(){
       if(rw<lw){ log('السحابة أقدم من الجهاز ('+rw+' < '+lw+') — مفيش سحب، والرفع هو اللي هيحصل'); return }
     }catch(e){}
     try{localStorage.setItem('tantawe_local_backup_'+Date.now(),JSON.stringify(db))}catch(e){}
+    /* الشغل اللي على الجهاز ومش على السحابة بيرجع مع النسخة الجديدة معلَّم،
+       بدل ما يختفي من قدام صاحبه (كان بيفضل جوه نسخة ومحدش يعرف) */
+    let carried=0;
+    try{ carried=carryDeviceJournals(db,row.data) }catch(e){}
     const base=seed();
     const keepSession=(db&&db.session)||'';
     /* السحب على البوت بيستبدل اللي على الجهاز: لازم نسخة محلية الأول.
@@ -4646,7 +4863,9 @@ async function cloudSyncOnBoot(){
     log('تم تحديث بياناتك من السحابة');
     const ap=document.querySelector('#app');
     if(ap&&!ap.classList.contains('hidden')){render();licPaint()}
-    accPaint('synced');
+    accPaint(carried?'devicework':'synced');
+    if(carried){ try{toast(T('رجعت '+carried+' قيد من الجهاز برقم جديد — راجعها فوق','Your work from this device ('+carried+') came back with a new number - review it at the top'),'warn')}catch(e){} }
+    try{orphanBar()}catch(e){}
   }catch(e){}
 }
 /* الشارة عنصر واحد بيكتب فيه الرسامَين: حالة الحساب (licPaint) وحالة الرفع
@@ -4657,8 +4876,7 @@ let accSyncState='';
 function accPaintBadge(state){
   const el=document.querySelector('#licBadge');
   if(el&&cloudReady()){
-    if(state=='synced')el.textContent='☁️ متزامن';
-    /* فشل الرفع مش ضياع: البيانات على الجهاز. الشارة تقول كده بصراحة بدل
+    if(state=='synced')el.textContent='☁️ متزامن';    /* فشل الرفع مش ضياع: البيانات على الجهاز. الشارة تقول كده بصراحة بدل
        كلمة «مزامنة» اللي بتقريها كأن الشغل راح. */
     else if(state=='error'){el.textContent='⚠️ لسه على الجهاز'+((typeof syncUnsentDocs==='function')?upCountText(syncUnsentDocs().length):'');el.title='بياناتك محفوظة على الجهاز ده، بس لسه ما اترفعتش للسحابة';}
     /* «متزامن» مش معناها إن آخر حفظ وصل: الدفع بيستنى ٢.٥ ثانية بعد آخر
@@ -4666,6 +4884,12 @@ function accPaintBadge(state){
        الجهاز بس، واللي بيقفل التاب في النافذة دي بيلاقي دفتر قديم على جهاز
        تاني ومفيش أي تحذير. */
     else if(state=='pending'){el.textContent='⏳ بيترفع'+((typeof syncUnsentDocs==='function')?upCountText(syncUnsentDocs().length):'');el.title='الحفظ على الجهاز خلص، والرفع للسحابة لسه شغال — ما تقفلش التاب دلوقتي';}
+    /* شغل على الجهاز مش على الحساب: الشارة ماتقولش «متزامن» أبدًا في الحالة دي */
+    if(state=='devicework'||(state=='synced'&&recoveredPending().length)){
+      const n=recoveredPending().length||1;
+      el.textContent='⚠️ '+n+' قيد على الجهاز';
+      el.title=T('فيه قيود اتكتبت على الجهاز ده والسحابة اتغيرت من جهاز تاني — محفوظة ومعلّمة في الدفتر، مش متزامنة.','Some entries were written on this device while the cloud moved on another device - they are kept and marked in the book, not synced.');
+    }
   }
 }
 function accPaint(state){
@@ -4901,6 +5125,15 @@ function licPaint(){
   try{if(typeof BILL!=='undefined'&&!BILL._kicked){BILL._kicked=1;BILL.loadSub().then(()=>{try{BILL.banner()}catch(e){}})}}catch(e){}
   const g=licGateState(),s=licTrialState(),b=document.querySelector('#licBadge');
   if(DEMO&&b){b.className='lic-badge';b.textContent='🔎 '+T('نسخة تجريبية','Demo');b.title=T('دي بيانات وهمية للعرض بس','Sample data for the tour');b.onclick=()=>go('sys','lic');return}
+  /* نسخة جهاز من غير حساب: الشارة لازم تقول دايمًا إنها مش محدّثة،
+     وإلا اللي شايف رقم قديم بيحسب إنه الرقم الصح */
+  if(b&&db&&db.license&&db.license.localOnly&&!(typeof sessGet==='function'&&sessGet())){
+    b.className='lic-badge warn';
+    b.textContent='⚠️ '+T('نسخة الجهاز — مش متزامنة','Device copy - not synced');
+    b.title=T('الدفتر ده على الجهاز بس ومش محدّث من حسابك. سجّل دخول عشان تشوف آخر نسخة.','This book lives on this device only and is not up to date with your account. Sign in to see the latest copy.');
+    b.onclick=()=>{GATE.done=true;GATE.signedOut=true;renderSignedOut()};
+    return;
+  }
   if(b&&s.mode!='none'){
     /* الحالة الحقيقية: عميل دفع مايشوفش «التجربة خلصت» أبدًا */
     if(s.mode==='licensed'){
@@ -4923,7 +5156,7 @@ function licPaint(){
     b.onclick=()=>go('sys','lic');
   }
   /* الرفع المعلّق أو الفاشل أهم من نص الترخيص: يفضل ظاهر بعد إعادة الرسم */
-  if(accSyncState==='pending'||accSyncState==='error'){try{accPaintBadge(accSyncState)}catch(e){}}
+  if(accSyncState==='pending'||accSyncState==='error'||accSyncState==='devicework'){try{accPaintBadge(accSyncState)}catch(e){}}
   /* فتح البرنامج على دفتر فيه رفع ماوصلش: الشارة تقول الحقيقة، ونحاول نرفع
      تاني مرة واحدة بدل ما تفضل على الجهاز في صمت */
   try{
@@ -4940,6 +5173,8 @@ function licPaint(){
     const msg=s.daysLeft>0?('<b>فاضل '+s.daysLeft+' يوم</b> في تجربة نشاطك. بياناتك محفوظة على جهازك، والاشتراك هيتحدد في التحديث الجاي.'):'<b>تجربة نشاطك خلصت.</b> بياناتك كلها موجودة وشغالة زي ما هي — الاشتراك هيتحدد في التحديث الجاي.';
     main.innerHTML='<div class="lic-note">⏳ '+msg+'<button class="btn sec" style="padding:7px 14px" onclick="go(\'sys\',\'lic\')">حالة الحساب</button></div>'+main.innerHTML;
   }
+  /* شريط القيود اللي رجعت من الجهاز: ظاهر في أي شاشة، ومش جوه نسخة */
+  try{orphanBar()}catch(e){}
 }
 function dirAttr(v){return /^\d+\s*-\s*\d+$/.test(String(v||''))?' dir="ltr"':''}
 function accSettingsView(B){
