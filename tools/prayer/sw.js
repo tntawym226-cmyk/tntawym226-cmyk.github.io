@@ -1,6 +1,6 @@
 /* TANTAWE prayer times — offline worker for /tools/prayer/ only.
    Bump CACHE_VERSION when the page or its assets change. */
-var CACHE_VERSION = "prayer-v1";
+var CACHE_VERSION = "prayer-v2";
 var ASSETS = [
   "./",
   "./index.html",

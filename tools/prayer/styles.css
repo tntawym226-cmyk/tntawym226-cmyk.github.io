@@ -49,24 +49,27 @@ select:focus,input:focus,button:focus-visible{outline:2px solid var(--accent);ou
 .btn.solid{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn[hidden]{display:none}
 h2{font-size:17px;margin:26px 0 10px}
-.tblwrap{overflow:auto;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
-table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
-th,td{padding:8px 9px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
-th{position:sticky;top:0;background:#F5F2EA;font-weight:600;font-size:12px;color:var(--muted)}
-td:first-child,th:first-child{text-align:start}
-tr:last-child td{border-bottom:0}
-tr.today td{background:var(--accent-wash);font-weight:700}
-td .h{color:var(--muted);font-size:11px;display:block}
-td b{font-family:var(--num);font-weight:600}
+.month{border:1px solid var(--line);border-radius:var(--radius);background:#fff;overflow:hidden}
+.day{display:grid;grid-template-columns:172px 1fr;gap:10px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line)}
+.day:last-child{border-bottom:0}
+.day.today{background:var(--accent-wash)}
+.dh b{display:block;font-size:13px;font-weight:700}
+.dh span{display:block;font-size:11px;color:var(--muted)}
+.ts{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;text-align:center}
+.tm span{display:block;font-size:10.5px;color:var(--muted)}
+.tm b{font-family:var(--num);font-size:13px;font-weight:600;white-space:nowrap}
+.dline{margin-top:7px;font-size:13px;color:var(--muted)}
+@media(max-width:559px){
+.day{grid-template-columns:1fr;gap:5px;padding:8px 10px}
+.ts{grid-template-columns:repeat(3,1fr);gap:4px;row-gap:6px}
+.dh{display:flex;align-items:baseline;gap:7px}
+.dh b{font-size:12.5px}
+.dh span{font-size:11px}
+.tm span{font-size:10px}
+.tm b{font-size:12.5px}
+}
 .foot{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;display:flex;gap:14px;flex-wrap:wrap}
 .foot a{text-decoration:none}
 .foot a:hover{color:var(--accent-2)}
 .hint{font-size:12px;color:var(--muted);margin:8px 0 0}
-@media(max-width:559px){
-table{min-width:0}
-th,td{padding:5px 2px;font-size:10.5px}
-th{font-size:10px}
-td .h{display:none}
-.tblwrap{border-radius:12px}
-}
-@media print{.top,.acts,.hint,.foot{display:none}body{background:#fff}.card,.tblwrap{border-color:#ccc}}
+@media print{.top,.acts,.hint,.foot{display:none}body{background:#fff}.card,.month{border-color:#ccc}}

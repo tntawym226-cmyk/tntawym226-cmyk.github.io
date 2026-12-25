@@ -28,7 +28,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=1">
+<link rel="stylesheet" href="styles.css?v=3">
 <style id="tool-tint">:root{--accent:hsl(110 30% 34%);--accent-2:hsl(110 32% 27%);--accent-ink:hsl(110 38% 24%);--accent-wash:hsl(110 34% 95%);--accent-line:hsl(110 26% 86%)}</style>
 </head>
 <body>
@@ -51,6 +51,7 @@
       <div>
         <label for="day">اليوم</label>
         <input id="day" type="date">
+        <div class="dline" id="dline">—</div>
       </div>
     </div>
 
@@ -99,12 +100,7 @@
   </div>
 
   <h2 id="monthTitle">الشهر كله</h2>
-  <div class="tblwrap">
-    <table id="monthTbl">
-      <thead><tr><th>اليوم</th><th>الفجر</th><th>الشروق</th><th>الظهر</th><th>العصر</th><th>المغرب</th><th>العشاء</th></tr></thead>
-      <tbody></tbody>
-    </table>
-  </div>
+  <div class="month" id="monthList"></div>
 
   <footer class="foot">
     <a href="/">الرئيسية</a>
@@ -216,9 +212,10 @@ function hm(min){
 }
 function pad(n){return n<10?"0"+n:""+n;}
 function fmtDate(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function toAr(s){return String(s).replace(/[0-9]/g,function(x){return "٠١٢٣٤٥٦٧٨٩"[+x];});}
 function hijri(d){
   try{
-    return new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(d);
+    return toAr(new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(d));
   }catch(e){return "";}
 }
 
@@ -259,24 +256,34 @@ function renderDay(){
   var q=qibla(chosen[1],chosen[2]);
   document.getElementById("qibVal").textContent=Math.round(q)+"°";
   document.getElementById("needle").setAttribute("transform","rotate("+q+" 42 42)");
+  document.getElementById("dline").textContent=arDate(d)+" · "+hijri(d);
   document.getElementById("monthTitle").textContent="الشهر كله — "+chosen[0];
   renderMonth(d);
   updateNext();
 }
+var MLAB={fajr:"الفجر",sunrise:"الشروق",dhuhr:"الظهر",asr:"العصر",maghrib:"المغرب",isha:"العشاء"};
+var MKEYS=["fajr","sunrise","dhuhr","asr","maghrib","isha"];
+var MONTHS_AR=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+function arNum(n){return String(n).replace(/\d/g,function(x){return "٠١٢٣٤٥٦٧٨٩"[+x];});}
+function arDate(d){return arNum(d.getDate())+" "+MONTHS_AR[d.getMonth()]+" "+arNum(d.getFullYear());}
+function arDay(d){return toAr(d.getDate())+" "+MONTHS_AR[d.getMonth()];}
 function renderMonth(d){
-  var body=document.querySelector("#monthTbl tbody");
+  var box=document.getElementById("monthList");
   var y=d.getFullYear(),m=d.getMonth();
   var days=new Date(y,m+1,0).getDate();
   var today=fmtDate(new Date());
-  var rows=[];
+  var out=[];
   for(var i=1;i<=days;i++){
     var dd=new Date(y,m,i);
     var t=prayerMinutes(chosen[1],chosen[2],y,m+1,i);
-    rows.push('<tr'+(fmtDate(dd)===today?' class="today"':'')+'><td>'+i+' <span class="h">'+hijri(dd)+'</span></td>'+
-      '<td><b>'+hm(t.fajr)+'</b></td><td><b>'+hm(t.sunrise)+'</b></td><td><b>'+hm(t.dhuhr)+'</b></td>'+
-      '<td><b>'+hm(t.asr)+'</b></td><td><b>'+hm(t.maghrib)+'</b></td><td><b>'+hm(t.isha)+'</b></td></tr>');
+    var cells="";
+    for(var k=0;k<MKEYS.length;k++){
+      var key=MKEYS[k];
+      cells+='<div class="tm"><span>'+MLAB[key]+'</span><b>'+hm(t[key])+'</b></div>';
+    }
+    out.push('<div class="day'+(fmtDate(dd)===today?' today':'')+'"><div class="dh"><b>'+arDay(dd)+'</b><span>'+hijri(dd)+'</span></div><div class="ts">'+cells+'</div></div>');
   }
-  body.innerHTML=rows.join("");
+  box.innerHTML=out.join("");
 }
 var lastNext=null;
 function updateNext(){
