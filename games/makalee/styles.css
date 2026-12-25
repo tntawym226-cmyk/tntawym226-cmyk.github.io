@@ -22,14 +22,14 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 :root {
-  --bg: #2B1B4D;
+  --bg: #0A0A0B;
   --ink: #F4F1EA;
   --ink-soft: #CFCBC2;
   --muted: #9A968D;
   --line: rgba(244, 241, 234, .10);
   --line-2: rgba(244, 241, 234, .18);
-  --gold: #C4633A;
-  --gold-light: #EBCABC;
+  --gold: #E3A857;
+  --gold-light: #FFE0AE;
   --gold-dim: rgba(227, 168, 87, .55);
   --gold-wash: rgba(227, 168, 87, .10);
   --bad: #FF6B6B;

@@ -9,13 +9,3 @@ window.TUKTUK_BRAND = (function () {
     logo: logo
   };
 })();
-
-/* TANTAWE GAMES line-up: name, tagline, description and mark come from data/studio.json */
-(function (B) {
-  if (!B) return;
-  B.name = { ar: "شِمال يا معلّم", en: "SHIMAL" };
-  B.sub = { ar: "خطّط مشوارك في الحي", en: "Plan the trip" };
-  B.desc = { ar: "SHIMAL — شِمال يا معلّم. خطّط مشوارك في الحي. ٤٠ مشوار · ٥ أبواب", en: "SHIMAL — شِمال يا معلّم. خطّط مشوارك في الحي. ٤٠ مشوار · ٥ أبواب" };
-  B.logo = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" width=\"240\" height=\"240\" fill=\"none\"><rect x=\"3\" y=\"3\" width=\"94\" height=\"94\" rx=\"26\" fill=\"#3E1624\" stroke=\"#FFB020\" stroke-width=\"2\"/><path d=\"M24 60 Q24 30 50 30 Q76 30 76 60\" fill=\"#FFB020\"/><path d=\"M50 30 V16\" stroke=\"#FFB020\" stroke-width=\"4\" stroke-linecap=\"round\"/><rect x=\"22\" y=\"56\" width=\"56\" height=\"17\" rx=\"7\" fill=\"#FF4D6D\"/><rect x=\"34\" y=\"60\" width=\"32\" height=\"9\" rx=\"4\" fill=\"#1A0E14\" opacity=\".85\"/><circle cx=\"34\" cy=\"78\" r=\"8\" fill=\"#1A0E14\" stroke=\"#FFF1E0\" stroke-width=\"3\"/><circle cx=\"66\" cy=\"78\" r=\"8\" fill=\"#1A0E14\" stroke=\"#FFF1E0\" stroke-width=\"3\"/><path d=\"M20 90 H44 M30 84 L20 90 L30 96\" fill=\"none\" stroke=\"#28C2B0\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>";
-  B.studio = {"bg": "#1A0E14", "bg2": "#3E1624", "ink": "#FFF1E0", "accent": "#FFB020", "accent2": "#FF4D6D", "accent3": "#28C2B0"};
-})(window.TUKTUK_BRAND);

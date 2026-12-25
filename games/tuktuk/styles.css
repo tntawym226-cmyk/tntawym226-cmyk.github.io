@@ -1,5 +1,5 @@
 :root {
-  --bg: #1A0E14;
+  --bg: #0B1016;
   --bg-2: #0E151D;
   --panel: #121B24;
   --panel-2: #16222E;
@@ -8,9 +8,9 @@
   --ink: #F4E7D3;
   --ink-2: #C9D3DE;
   --muted: #8A97A6;
-  --gold: #FFB020;
-  --gold-2: #FFE4B3;
-  --gold-3: #A37114;
+  --gold: #E3A857;
+  --gold-2: #FFD9A0;
+  --gold-3: #A9711F;
   --hot: #E2803C;
   --good: #5FA86B;
   --bad: #D9695F;
@@ -23,7 +23,7 @@ html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink);
   font-family: 'Cairo', 'Tajawal', system-ui, -apple-system, 'Segoe UI', sans-serif;
   -webkit-text-size-adjust: 100%; }
 body { min-height: 100dvh; overflow-x: hidden;
-  background-image: radial-gradient(120% 80% at 50% -10%, #14202B 0%, #1A0E14 60%); }
+  background-image: radial-gradient(120% 80% at 50% -10%, #14202B 0%, #0B1016 60%); }
 button { font-family: inherit; }
 a { color: inherit; text-decoration: none; }
 
@@ -131,7 +131,7 @@ a { color: inherit; text-decoration: none; }
 .badge--check rect { stroke: var(--bad); } .badge--check text { fill: #F0A9A2; }
 .tuk { transition: transform .42s cubic-bezier(.3,.9,.3,1); }
 .tuk-halo { fill: rgba(227,168,87,.14); stroke: none; }
-.tuk-body { fill: #1A0E14; stroke: var(--gold-2); stroke-width: 2.2; }
+.tuk-body { fill: #0B1016; stroke: var(--gold-2); stroke-width: 2.2; }
 .tuk-canopy { fill: var(--gold-2); }
 .tuk-cab { fill: #101820; stroke: var(--gold-2); stroke-width: 1.4; }
 .tuk-wheel { fill: var(--gold-2); }

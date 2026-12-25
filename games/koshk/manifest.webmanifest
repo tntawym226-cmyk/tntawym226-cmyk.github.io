@@ -1,43 +1,21 @@
 {
- "name": "دُكّان — DUKKAN",
- "short_name": "DUKKAN",
- "description": "DUKKAN — دُكّان. افتح كشك واشتغل. شهر ورا شهر",
- "lang": "ar",
- "dir": "rtl",
- "start_url": "./",
- "scope": "./",
- "id": "/games/koshk/",
- "display": "standalone",
- "orientation": "portrait",
- "background_color": "#F3E7D3",
- "theme_color": "#2E6E68",
- "categories": [
-  "games",
-  "simulation"
- ],
- "icons": [
-  {
-   "src": "icon-192.png",
-   "sizes": "192x192",
-   "type": "image/png",
-   "purpose": "any"
-  },
-  {
-   "src": "icon-512.png",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "any"
-  },
-  {
-   "src": "icon-maskable-512.png",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "maskable"
-  },
-  {
-   "src": "logo.svg",
-   "sizes": "any",
-   "type": "image/svg+xml"
-  }
- ]
+  "name": "كشك — KOSHK",
+  "short_name": "كشك",
+  "description": "كشك: اشتري بضاعة من الجملة، حدّد سعرك، وافتح الكشك. إيجار وكهربا في آخر الشهر، والشارع بيحاسبك.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "id": "/games/koshk/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F3E7D3",
+  "theme_color": "#2E6E68",
+  "categories": ["games", "simulation"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "logo.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
 }

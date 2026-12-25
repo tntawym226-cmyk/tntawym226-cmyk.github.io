@@ -6,9 +6,9 @@
   var FB = (window.FB = window.FB || {});
 
   FB.BRAND = {
-    ar: 'دِيربي',
-    en: 'DERBY',
-    sub: { ar: 'دوري الكورة المصرية', en: 'The Egyptian league' },
+    ar: 'الدوري المصري',
+    en: 'EGYPTIAN LEAGUE',
+    sub: { ar: 'كورة الدوري المصري', en: 'Egyptian league football' },
     by: 'TANTAWE'
   };
 
@@ -550,7 +550,7 @@
 
   FB.I18N = {
     ar: {
-      brandSub: 'دوري الكورة المصرية',
+      brandSub: 'كورة الدوري المصري',
       eyebrow: 'ماتش كورة',
       heroSub: 'اختار فريقك وانزل الملعب: مرر، سدد، واجري من غير ما تقف. ماتش كامل في دقايق — باللمس على الموبايل أو بالكيبورد.',
       modeQuick: 'ماتش سريع',

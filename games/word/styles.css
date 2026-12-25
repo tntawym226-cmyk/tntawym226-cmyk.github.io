@@ -3,18 +3,18 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 :root {
-  --bg: #F5EFE0;
+  --bg: #0A0A0B;
   --ink: #F4F1EA;
   --ink-soft: #CFCBC2;
   --muted: #9A968D;
   --line: rgba(244, 241, 234, .12);
   --line-2: rgba(244, 241, 234, .22);
-  --gold: #B3402A;
-  --gold-light: #E5BEB7;
+  --gold: #E3A857;
+  --gold-light: #FFE0AE;
   --gold-dim: rgba(227, 168, 87, .55);
   --key: rgba(244, 241, 234, .08);
   --key-2: rgba(244, 241, 234, .14);
-  --correct: #B3402A;
+  --correct: #E3A857;
   --present: #6E5326;
   --absent: #17171B;
   --font: "Alexandria", "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;

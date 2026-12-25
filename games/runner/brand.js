@@ -33,13 +33,3 @@ window.RUNNER = (function () {
     logo: logo
   };
 })();
-
-/* TANTAWE GAMES line-up: name, tagline, description and mark come from data/studio.json */
-(function (B) {
-  if (!B) return;
-  B.name = { ar: "فِرار", en: "FIRAR" };
-  B.sub = { ar: "جري في شوارع المدينة", en: "Run the city" };
-  B.desc = { ar: "FIRAR — فِرار. جري في شوارع المدينة. ٤٢ مرحلة · ٦ عوالم", en: "FIRAR — فِرار. جري في شوارع المدينة. ٤٢ مرحلة · ٦ عوالم" };
-  B.logo = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" width=\"240\" height=\"240\" fill=\"none\"><rect x=\"3\" y=\"3\" width=\"94\" height=\"94\" rx=\"26\" fill=\"#2C1F4A\" stroke=\"#FF6B4A\" stroke-width=\"2\"/><circle cx=\"58\" cy=\"26\" r=\"8\" fill=\"#FFEFD6\"/><path d=\"M58 36 L46 54 L58 64 L54 82\" fill=\"none\" stroke=\"#FF6B4A\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M50 44 L34 52 M56 56 L74 60\" fill=\"none\" stroke=\"#FFEFD6\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M62 70 L76 82\" fill=\"none\" stroke=\"#FFEFD6\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M20 34 H30 M16 46 H26\" stroke=\"#12C4B4\" stroke-width=\"3.5\" stroke-linecap=\"round\"/></svg>";
-  B.studio = {"bg": "#171227", "bg2": "#2C1F4A", "ink": "#FFEFD6", "accent": "#FF6B4A", "accent2": "#12C4B4", "accent3": "#FFD9A8"};
-})(window.RUNNER);

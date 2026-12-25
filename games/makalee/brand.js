@@ -30,13 +30,3 @@ window.MAKALEE = (function () {
     logo: logo
   };
 })();
-
-/* TANTAWE GAMES line-up: name, tagline, description and mark come from data/studio.json */
-(function (B) {
-  if (!B) return;
-  B.name = { ar: "قُلّة", en: "QULLA" };
-  B.sub = { ar: "تصويب المقالاع", en: "Slingshot" };
-  B.desc = { ar: "QULLA — قُلّة. تصويب المقالاع. ٤٥ مرحلة · ٥ أبواب", en: "QULLA — قُلّة. تصويب المقالاع. ٤٥ مرحلة · ٥ أبواب" };
-  B.logo = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" width=\"240\" height=\"240\" fill=\"none\"><rect x=\"3\" y=\"3\" width=\"94\" height=\"94\" rx=\"26\" fill=\"#43296B\" stroke=\"#C4633A\" stroke-width=\"2\"/><path d=\"M42 24 h16 v10 c10 4 14 12 14 22 0 14-8 24-22 24s-22-10-22-24c0-10 4-18 14-22z\" fill=\"#C4633A\"/><path d=\"M36 62 h28\" stroke=\"#FFF0DC\" stroke-width=\"3.5\" opacity=\".55\"/><path d=\"M34 52 h32\" stroke=\"#FFF0DC\" stroke-width=\"3.5\" opacity=\".35\"/><circle cx=\"76\" cy=\"30\" r=\"8\" fill=\"none\" stroke=\"#FFC857\" stroke-width=\"3\"/><path d=\"M20 86 H80\" stroke=\"#7BD389\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>";
-  B.studio = {"bg": "#2B1B4D", "bg2": "#43296B", "ink": "#FFF0DC", "accent": "#C4633A", "accent2": "#FFC857", "accent3": "#7BD389"};
-})(window.MAKALEE);

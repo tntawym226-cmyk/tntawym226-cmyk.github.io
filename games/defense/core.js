@@ -112,7 +112,7 @@ window.DEF = (function () {
   var TOWER = {
     obelisk: {
       key: "obelisk", name: "المسلة", nameEn: "Obelisk", role: "سريع ورخيص", roleEn: "Fast & cheap",
-      cost: 50, color: "#D9A55B",
+      cost: 50, color: "#E3A857",
       levels: [
         { dmg: 6, rate: 0.50, range: 2.60 },
         { dmg: 10, rate: 0.48, range: 2.75, cost: 45 },

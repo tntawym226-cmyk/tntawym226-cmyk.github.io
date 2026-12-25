@@ -1,44 +1,21 @@
 {
- "name": "فِطنة — FETNA",
- "short_name": "FETNA",
- "description": "FETNA — فِطنة. أسئلة مصرية كل يوم. ٤٦٣ سؤال · ٨ أبواب",
- "lang": "ar",
- "dir": "rtl",
- "start_url": "./",
- "scope": "./",
- "id": "/games/quiz/",
- "display": "standalone",
- "orientation": "portrait",
- "background_color": "#0A0A0B",
- "theme_color": "#0A0A0B",
- "categories": [
-  "games",
-  "entertainment",
-  "education"
- ],
- "icons": [
-  {
-   "src": "icon-192.png",
-   "sizes": "192x192",
-   "type": "image/png",
-   "purpose": "any"
-  },
-  {
-   "src": "icon-512.png",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "any"
-  },
-  {
-   "src": "icon-maskable-512.png",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "maskable"
-  },
-  {
-   "src": "logo.svg",
-   "sizes": "any",
-   "type": "image/svg+xml"
-  }
- ]
+  "name": "تحدي المعلومات — TAHADDY",
+  "short_name": "تحدي المعلومات",
+  "description": "خمس أسئلة مصرية كل يوم، ونتيجة تتشارك على واتساب.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "id": "/games/quiz/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A0A0B",
+  "theme_color": "#0A0A0B",
+  "categories": ["games", "entertainment", "education"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "logo.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
 }

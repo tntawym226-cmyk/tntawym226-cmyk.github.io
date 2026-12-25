@@ -46,13 +46,3 @@ window.MAZRAA = (function () {
     logo: logo
   };
 })();
-
-/* TANTAWE GAMES line-up: name, tagline, description and mark come from data/studio.json */
-(function (B) {
-  if (!B) return;
-  B.name = { ar: "غِيط", en: "GHEIT" };
-  B.sub = { ar: "زرع وحصاد ومواسم", en: "Sow, harvest, seasons" };
-  B.desc = { ar: "GHEIT — غِيط. زرع وحصاد ومواسم. مواسم متتابعة", en: "GHEIT — غِيط. زرع وحصاد ومواسم. مواسم متتابعة" };
-  B.logo = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" width=\"240\" height=\"240\" fill=\"none\"><rect x=\"3\" y=\"3\" width=\"94\" height=\"94\" rx=\"26\" fill=\"#26451B\" stroke=\"#E8C468\" stroke-width=\"2\"/><circle cx=\"50\" cy=\"30\" r=\"10\" fill=\"#E8C468\"/><path d=\"M50 44 V88\" stroke=\"#7FB069\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M50 56 C40 52 34 44 34 36 M50 56 C60 52 66 44 66 36 M50 68 C40 64 34 56 34 48 M50 68 C60 64 66 56 66 48 M50 80 C40 76 34 68 34 60 M50 80 C60 76 66 68 66 60\" fill=\"none\" stroke=\"#E8C468\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><path d=\"M18 90 H82\" stroke=\"#7FB069\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\".5\"/></svg>";
-  B.studio = {"bg": "#14260F", "bg2": "#26451B", "ink": "#F7F3E3", "accent": "#E8C468", "accent2": "#7FB069", "accent3": "#A9713F"};
-})(window.MAZRAA);

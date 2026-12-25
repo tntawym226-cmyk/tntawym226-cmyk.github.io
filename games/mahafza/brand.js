@@ -30,13 +30,3 @@ window.MAHAFZA = (function () {
     logo: logo
   };
 })();
-
-/* TANTAWE GAMES line-up: name, tagline, description and mark come from data/studio.json */
-(function (B) {
-  if (!B) return;
-  B.name = { ar: "عُمران", en: "OMRAN" };
-  B.sub = { ar: "ابني محافظتك من أرض فاضية", en: "Build a governorate" };
-  B.desc = { ar: "OMRAN — عُمران. ابني محافظتك من أرض فاضية. ٦٠ مرحلة · ٦ أبواب", en: "OMRAN — عُمران. ابني محافظتك من أرض فاضية. ٦٠ مرحلة · ٦ أبواب" };
-  B.logo = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" width=\"240\" height=\"240\" fill=\"none\"><rect x=\"3\" y=\"3\" width=\"94\" height=\"94\" rx=\"26\" fill=\"#0B3C48\" stroke=\"#E8C77A\" stroke-width=\"2\"/><circle cx=\"70\" cy=\"34\" r=\"11\" fill=\"#E8C77A\"/><rect x=\"18\" y=\"58\" width=\"18\" height=\"30\" rx=\"3\" fill=\"#46D0C6\"/><rect x=\"40\" y=\"44\" width=\"18\" height=\"44\" rx=\"3\" fill=\"#EAF6F6\"/><rect x=\"62\" y=\"66\" width=\"20\" height=\"22\" rx=\"3\" fill=\"#FF8C61\"/><path d=\"M28 58 V40 H56\" fill=\"none\" stroke=\"#EAF6F6\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M52 40 h10\" stroke=\"#EAF6F6\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M14 90 H88\" stroke=\"#46D0C6\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\".55\"/></svg>";
-  B.studio = {"bg": "#04222B", "bg2": "#0B3C48", "ink": "#EAF6F6", "accent": "#E8C77A", "accent2": "#46D0C6", "accent3": "#FF8C61"};
-})(window.MAHAFZA);

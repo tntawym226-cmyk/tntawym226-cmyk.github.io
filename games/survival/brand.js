@@ -30,13 +30,3 @@ window.SUMUD = (function () {
     logo: logo
   };
 })();
-
-/* TANTAWE GAMES line-up: name, tagline, description and mark come from data/studio.json */
-(function (B) {
-  if (!B) return;
-  B.name = { ar: "سَاحة", en: "SAHA" };
-  B.sub = { ar: "آخر واحد واقف", en: "Last one standing" };
-  B.desc = { ar: "SAHA — سَاحة. آخر واحد واقف. ٢١ موجة · ٧ مراحل", en: "SAHA — سَاحة. آخر واحد واقف. ٢١ موجة · ٧ مراحل" };
-  B.logo = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" width=\"240\" height=\"240\" fill=\"none\"><rect x=\"3\" y=\"3\" width=\"94\" height=\"94\" rx=\"26\" fill=\"#0D1A2B\" stroke=\"#C8FF4D\" stroke-width=\"2\"/><ellipse cx=\"50\" cy=\"62\" rx=\"32\" ry=\"14\" fill=\"none\" stroke=\"#35E0B0\" stroke-width=\"3.5\"/><path d=\"M50 28 L64 44 L58 70 H42 L36 44 Z\" fill=\"#C8FF4D\"/><path d=\"M50 28 V70\" stroke=\"#050A12\" stroke-width=\"2.5\" opacity=\".5\"/><path d=\"M20 34 L26 40 M80 34 L74 40 M50 16 V22\" stroke=\"#FF5D5D\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><circle cx=\"18\" cy=\"66\" r=\"3.4\" fill=\"#FF5D5D\"/><circle cx=\"82\" cy=\"66\" r=\"3.4\" fill=\"#FF5D5D\"/></svg>";
-  B.studio = {"bg": "#050A12", "bg2": "#0D1A2B", "ink": "#EAFFFA", "accent": "#C8FF4D", "accent2": "#35E0B0", "accent3": "#FF5D5D"};
-})(window.SUMUD);

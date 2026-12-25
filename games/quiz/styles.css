@@ -3,15 +3,15 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 :root {
-  --bg: #0A0F2E;
+  --bg: #0A0A0B;
   --ink: #F4F1EA;
   --ink-soft: #CFCBC2;
   --muted: #948F86;
   --line: rgba(244, 241, 234, .11);
   --line-2: rgba(244, 241, 234, .2);
-  --gold: #D9FF4B;
-  --gold-light: #F2FFC2;
-  --gold-deep: #8BA330;
+  --gold: #E3A857;
+  --gold-light: #FFE0AE;
+  --gold-deep: #A9711F;
   --ok: #2F7D52;
   --no: #8C2F2F;
   --card: rgba(255, 255, 255, .035);

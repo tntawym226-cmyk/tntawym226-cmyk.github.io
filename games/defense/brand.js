@@ -20,13 +20,3 @@ window.DEFENSE = (function () {
     logo: logo
   };
 })();
-
-/* TANTAWE GAMES line-up: name, tagline, description and mark come from data/studio.json */
-(function (B) {
-  if (!B) return;
-  B.name = { ar: "حِصن", en: "HISN" };
-  B.sub = { ar: "دفاع عن المعبد", en: "Hold the temple" };
-  B.desc = { ar: "HISN — حِصن. دفاع عن المعبد. ٢٧ موجة · ٣ خرائط", en: "HISN — حِصن. دفاع عن المعبد. ٢٧ موجة · ٣ خرائط" };
-  B.logo = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" width=\"240\" height=\"240\" fill=\"none\"><rect x=\"3\" y=\"3\" width=\"94\" height=\"94\" rx=\"26\" fill=\"#3A260D\" stroke=\"#D9A55B\" stroke-width=\"2\"/><path d=\"M28 34 L50 18 L72 34 V88 H28 Z\" fill=\"#2C4C8A\"/><path d=\"M50 18 L64 29 V88 H50 Z\" fill=\"#1B1206\" opacity=\".55\"/><rect x=\"44\" y=\"56\" width=\"12\" height=\"20\" rx=\"6\" fill=\"#D9A55B\"/><path d=\"M18 88 H82\" stroke=\"#FFF3DE\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"74\" cy=\"30\" r=\"6\" fill=\"#B23A2E\"/></svg>";
-  B.studio = {"bg": "#1B1206", "bg2": "#3A260D", "ink": "#FFF3DE", "accent": "#D9A55B", "accent2": "#2C4C8A", "accent3": "#B23A2E"};
-})(window.DEFENSE);

@@ -1,43 +1,21 @@
 {
- "name": "تاج — TAJ",
- "short_name": "TAJ",
- "description": "TAJ — تاج. شطرنج الملوك. شطرنج كامل · ٤ مستويات",
- "lang": "ar",
- "dir": "rtl",
- "start_url": "./",
- "scope": "./",
- "id": "/games/chess/",
- "display": "standalone",
- "orientation": "portrait",
- "background_color": "#0B1017",
- "theme_color": "#0B1017",
- "categories": [
-  "games",
-  "entertainment"
- ],
- "icons": [
-  {
-   "src": "icon-192.png",
-   "sizes": "192x192",
-   "type": "image/png",
-   "purpose": "any"
-  },
-  {
-   "src": "icon-512.png",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "any"
-  },
-  {
-   "src": "icon-maskable-512.png",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "maskable"
-  },
-  {
-   "src": "logo.svg",
-   "sizes": "any",
-   "type": "image/svg+xml"
-  }
- ]
+  "name": "شطرنج — لعبة الملوك",
+  "short_name": "شطرنج",
+  "description": "شطرنج كامل القواعد ضد الكمبيوتر: تبييت، أخذ بالتجاوز، ترقية، كش مات وتعادل. خمس مستويات وتعليم بالعربي.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "id": "/games/chess/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B1017",
+  "theme_color": "#0B1017",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "logo.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
 }
