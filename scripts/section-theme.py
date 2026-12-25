@@ -20,7 +20,7 @@ SKIP_DIRS = {".git", "node_modules", "images", "fonts", "brand", "og", "download
 # Longest prefix first: a path is matched top to bottom.
 RULES = [
     ("tools.html", "tools"), ("tools-", "tools"), ("tools/", "tools"),
-    ("software", "software"), ("room/", "software"), ("center/", "software"),
+    ("erp.html", "software"), ("software", "software"), ("room/", "software"), ("center/", "software"),
     ("clinic/", "software"), ("broiler/", "software"), ("pos/", "software"),
     ("invoice/", "software"), ("cv/", "software"), ("tantawe-erp/", "software"),
     ("work/", "software"),
