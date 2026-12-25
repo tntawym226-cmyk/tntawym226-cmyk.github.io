@@ -111,10 +111,21 @@
     <div class="acts">
       <button class="btn solid" id="installBtn" type="button" hidden>ثبّت التطبيق</button>
       <button class="btn" id="icsBtn" type="button">مواقيت الشهر للتقويم (.ics)</button>
-      <button class="btn" id="soundBtn" type="button" aria-pressed="false">تنبيه صوتي</button>
       <button class="btn" id="printBtn" type="button">طباعة</button>
     </div>
   </div>
+
+  <div class="card adhan-card">
+    <div class="ah">
+      <div>
+        <h2>الأذان</h2>
+        <p class="hint">بيشتغل وقت الصلاة والتطبيق مفتوح</p>
+      </div>
+      <label class="sw"><input type="checkbox" id="adhanOn" aria-label="تشغيل الأذان"><i></i></label>
+    </div>
+    <ul class="mz" id="mzList"></ul>
+  </div>
+  <audio id="adhanAudio" preload="none"></audio>
 
   <h2 id="monthTitle">الشهر كله</h2>
   <div class="month" id="monthList"></div>
@@ -437,28 +448,137 @@ window.addEventListener("appinstalled",function(){
 /* print */
 document.getElementById("printBtn").addEventListener("click",function(){window.print();});
 
-/* sound: a short tone at the prayer time while the page is open */
-var soundOn=false,ctx=null,beeped={};
-document.getElementById("soundBtn").addEventListener("click",function(){
-  soundOn=!soundOn;
-  this.setAttribute("aria-pressed",soundOn?"true":"false");
-  this.textContent=soundOn?"التنبيه شغال":"تنبيه صوتي";
-  if(soundOn){
-    try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
-    if(window.Notification && Notification.permission==="default")Notification.requestPermission();
+/* adhan: the muezzin you pick plays at the prayer time while the page is open */
+var MUEZZINS=[
+  {id:"sobhi",name:"إسلام صبحي"},
+  {id:"alafasy",name:"مشاري راشد العفاسي"},
+  {id:"dosari",name:"ياسر الدوسري"},
+  {id:"abdulbasit",name:"عبد الباسط عبد الصمد"},
+  {id:"minshawi",name:"محمد صديق المنشاوي"},
+  {id:"hussary",name:"محمود خليل الحصري"},
+  {id:"mala",name:"علي بن أحمد ملا — الحرم المكي"},
+  {id:"madani",name:"أذان المسجد النبوي"},
+  {id:"aqsa",name:"أذان المسجد الأقصى"}
+];
+var MZKEY="mahrab-muezzin",AON="mahrab-adhan-on";
+var ctx=null,beeped={},adhanOn=false,mzId="sobhi",playingId=null,unlocked=false;
+var adhanEl=document.getElementById("adhanAudio"),mzList=document.getElementById("mzList"),adhanSw=document.getElementById("adhanOn");
+function store(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function read(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function mzName(id){for(var i=0;i<MUEZZINS.length;i++)if(MUEZZINS[i].id===id)return MUEZZINS[i].name;return "";}
+function mzSrc(id){return "adhan/"+id+".mp3";}
+
+mzId=read(MZKEY)||"sobhi";
+if(!mzName(mzId))mzId="sobhi";
+adhanOn=read(AON)==="1";
+
+function renderMz(){
+  if(!mzList)return;
+  mzList.innerHTML="";
+  MUEZZINS.forEach(function(m){
+    var li=document.createElement("li");
+    li.className=(m.id===mzId?"on":"");
+    li.setAttribute("data-id",m.id);
+    var pick=document.createElement("button");
+    pick.type="button";pick.className="mzpick";
+    pick.setAttribute("aria-pressed",m.id===mzId?"true":"false");
+    pick.innerHTML='<span class="tick"></span><span class="nm">'+m.name+'</span>';
+    var play=document.createElement("button");
+    play.type="button";play.className="mzplay";play.setAttribute("aria-pressed","false");
+    play.setAttribute("aria-label","اسمع أذان "+m.name);
+    play.textContent=playingId===m.id?"■":"▶";
+    li.appendChild(pick);li.appendChild(play);mzList.appendChild(li);
+  });
+}
+function markPlaying(){
+  if(!mzList)return;
+  var rows=mzList.querySelectorAll("li");
+  for(var i=0;i<rows.length;i++){
+    var id=rows[i].getAttribute("data-id");
+    var b=rows[i].querySelector(".mzplay");
+    var on=(playingId===id);
+    b.textContent=on?"■":"▶";
+    b.setAttribute("aria-pressed",on?"true":"false");
+    rows[i].className=(id===mzId?"on":"")+(on?" playing":"");
   }
-});
+}
+function stopAdhan(){
+  try{adhanEl.pause();}catch(e){}
+  playingId=null;markPlaying();
+}
+function playAdhan(id,isPreview){
+  try{adhanEl.pause();}catch(e){}
+  adhanEl.src=mzSrc(id);
+  adhanEl.currentTime=0;
+  playingId=id;markPlaying();
+  var p=adhanEl.play();
+  if(p&&p.catch){
+    p.catch(function(){
+      playingId=null;markPlaying();
+      tone();
+      if(isPreview&&window.alert)window.alert("المتصفح منع الصوت. دوس على الصفحة الأول وبعدها جرّب تاني.");
+    });
+  }
+}
+if(mzList){
+  mzList.addEventListener("click",function(e){
+    var t=e.target;
+    var li=t.closest?t.closest("li"):null;
+    if(!li)return;
+    var id=li.getAttribute("data-id");
+    if(t.closest(".mzplay")){
+      if(playingId===id){stopAdhan();}
+      else{playAdhan(id,true);}
+      return;
+    }
+    mzId=id;store(MZKEY,id);renderMz();
+    if(playingId){stopAdhan();}
+  });
+}
+if(adhanEl){
+  adhanEl.addEventListener("ended",function(){playingId=null;markPlaying();});
+  adhanEl.addEventListener("error",function(){
+    if(!playingId)return;
+    var bad=playingId;playingId=null;markPlaying();
+    if(window.console)console.warn("adhan failed to load:",bad);
+  });
+}
+if(adhanSw){
+  adhanSw.checked=adhanOn;
+  adhanSw.addEventListener("change",function(){
+    adhanOn=adhanSw.checked;store(AON,adhanOn?"1":"0");
+    if(adhanOn){
+      try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
+      if(window.Notification&&Notification.permission==="default")Notification.requestPermission();
+      unlockAudio();
+    } else { stopAdhan(); }
+  });
+}
+/* browsers only allow sound after a real tap: unlock on the first one */
+function unlockAudio(){
+  if(unlocked||!adhanEl)return;
+  unlocked=true;
+  var wasMuted=adhanEl.muted;
+  adhanEl.muted=true;
+  var p=adhanEl.play();
+  if(p&&p.then){
+    p.then(function(){adhanEl.pause();adhanEl.currentTime=0;adhanEl.muted=wasMuted;}).catch(function(){adhanEl.muted=wasMuted;});
+  }
+}
+document.addEventListener("pointerdown",unlockAudio,{once:true});
+document.addEventListener("touchstart",unlockAudio,{once:true});
+
 function tick(){
-  if(!soundOn)return;
+  if(!adhanOn)return;
   var d=new Date(),key=fmtDate(d);
   var t=prayerMinutes(chosen[1],chosen[2],d.getFullYear(),d.getMonth()+1,d.getDate());
+  var nowM=d.getHours()*60+d.getMinutes();
   for(var i=0;i<ORDER.length;i++){
     var k=ORDER[i],m=Math.round(t[k]);
-    var nowM=d.getHours()*60+d.getMinutes();
-    if(nowM===m && !beeped[key+k]){
+    if(nowM===m&&!beeped[key+k]){
       beeped[key+k]=1;
-      tone();
-      if(window.Notification && Notification.permission==="granted"){
+      playAdhan(mzId,false);
+      if(window.Notification&&Notification.permission==="granted"){
         try{new Notification(NAMES[k],{body:chosen[0]+" — "+hm(m),icon:"icon-192.png"});}catch(e){}
       }
     }
@@ -475,7 +595,8 @@ function tone(){
   g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+1.6);
   o.stop(ctx.currentTime+1.7);
 }
-setInterval(tick,20000);
+renderMz();
+setInterval(tick,15000);
 
 /* .ics: the whole month as calendar events, alarms 10 minutes before */
 document.getElementById("icsBtn").addEventListener("click",function(){

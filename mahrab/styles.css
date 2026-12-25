@@ -212,3 +212,25 @@ body[data-sec="stories"]{--accent:hsl(330 32% 42%);--accent-2:hsl(330 36% 31%);-
 .screen .foot{margin-bottom:8px}
 @media(min-width:700px){body.has-tabs{padding-bottom:calc(96px + env(safe-area-inset-bottom))}}
 .about-cover{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);margin:0 0 14px}
+
+/* adhan */
+.adhan-card{margin-top:14px}
+.adhan-card .ah{display:flex;align-items:center;gap:12px}
+.adhan-card .ah h2{font-size:16px;margin:0}
+.adhan-card .ah .hint{margin:2px 0 0;font-size:12px;color:var(--muted)}
+.sw{margin-inline-start:auto;position:relative;display:inline-block;width:46px;height:26px;flex:0 0 auto}
+.sw input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.sw i{position:absolute;inset:0;background:var(--line);border-radius:999px;transition:background .18s}
+.sw i:after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:3px;inset-inline-start:3px;transition:inset-inline-start .18s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sw input:checked + i{background:var(--accent)}
+.sw input:checked + i:after{inset-inline-start:23px}
+.sw input:focus-visible + i{outline:2px solid var(--accent);outline-offset:2px}
+.mz{list-style:none;margin:10px 0 0;padding:0}
+.mz li{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.mz li:first-child{border-top:0}
+.mzpick{flex:1;display:flex;align-items:center;gap:9px;background:none;border:0;font:inherit;font-size:15px;color:var(--ink);text-align:start;padding:2px 0;cursor:pointer}
+.mz .tick{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex:0 0 auto;transition:border-color .15s,background .15s}
+.mz li.on .tick{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 3px var(--card)}
+.mz li.on .nm{font-weight:600}
+.mzplay{border:1px solid var(--accent-line);background:var(--accent-wash);color:var(--accent-2);border-radius:999px;width:34px;height:34px;display:grid;place-items:center;cursor:pointer;font-size:12px;line-height:1}
+.mzplay[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
