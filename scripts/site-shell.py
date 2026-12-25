@@ -56,6 +56,7 @@ def mark_svg(size, style=""):
             % (size, size, (' style="%s"' % style) if style else "", inner))
 
 CATS = [
+    ("apps", "تطبيقات", "Apps"),
     ("money", "الفلوس والحساب", "Money and numbers"),
     ("study", "الدراسة والنصوص", "Study and text"),
     ("convert", "التحويلات", "Conversions"),
@@ -150,6 +151,10 @@ TOOLS = [
      "d_ar": "كتلة الجسم والمدى الصحي لطولك، بالأرقام اللي بتتكتب في العيادة.",
      "d_en": "Body mass index and the healthy weight range for your height.", "new": True},
     # ---- photos ------------------------------------------------------------
+    {"slug": "mahrab", "cat": "apps", "path": "mahrab/",
+     "ar": "محراب — تطبيق الصلاة", "en": "Mihrab — prayer app",
+     "d_ar": "مواقيت الصلاة والقبلة والشهر كله، تطبيق بيتثبّت على الموبايل ويشتغل من غير نت.",
+     "d_en": "Prayer times, qibla and the whole month, installable on your phone and offline.", "new": True},
     {"slug": "tools-photo", "cat": "photos", "path": "tools/photo/",
      "ar": "صورة المستندات", "en": "Document photo",
      "d_ar": "صورة شخصية بمقاس رسمي: باسبور مصر ٤×٦، شنغن ٣٥×٤٥، أمريكا ٢×٢، و٢×٣ و٣×٤. قص وخلفية بيضا، وتنزيل صورة أو ورقة A4 جاهزة للطباعة — كله في متصفحك.",
