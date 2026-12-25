@@ -42,6 +42,12 @@ select:focus,input:focus,button:focus-visible{outline:2px solid var(--accent);ou
 .qib{display:flex;align-items:center;gap:16px;margin-top:14px}
 .compass{width:84px;height:84px;flex:0 0 auto}
 .compass .needle{transform-origin:42px 42px;transition:transform .3s}
+.compass .cdisc{fill:var(--card);stroke:var(--line)}
+.compass .cring{fill:none;stroke:var(--line)}
+.compass text{fill:var(--muted)}
+.compass .cn{fill:var(--accent-2)}
+.compass .chub{fill:var(--ink)}
+
 .qib .v{font-family:var(--num);font-size:26px;font-weight:700;line-height:1.2}
 .qib .l{font-size:13px;color:var(--muted)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
@@ -84,7 +90,7 @@ h2{font-size:17px;margin:26px 0 10px}
 .tab svg{width:23px;height:23px}
 .tab.is-on{color:var(--accent-2)}
 .tab.is-on svg{stroke-width:2}
-body.has-tabs{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+body.has-tabs{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .sheet{position:fixed;inset:0;z-index:40;background:rgba(20,22,18,.42);display:flex;align-items:flex-end;justify-content:center;padding:16px}
 .sheet[hidden]{display:none}
 .sheet-card{background:var(--card);border-radius:20px;padding:20px;max-width:520px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.18)}
@@ -201,3 +207,7 @@ body[data-sec="stories"]{--accent:hsl(330 32% 42%);--accent-2:hsl(330 36% 31%);-
 .stbody .qv{color:var(--accent-2);font-weight:600}
 .stnav{display:flex;gap:8px;margin-top:18px}
 .stnav .btn{flex:1;justify-content:center}
+
+.screen{padding-bottom:18px}
+.screen .foot{margin-bottom:8px}
+@media(min-width:700px){body.has-tabs{padding-bottom:calc(96px + env(safe-area-inset-bottom))}}
