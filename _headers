@@ -1,0 +1,10 @@
+# الملفين دول لازم يوصلوا للمتصفح من غير كاش أبدًا:
+# version.json هو اللي بيقول «السيرفر عليه أنهي نسخة»، وassets/updater.js هو
+# اللي بيقراه ويقارن. لو الاتنين اتخزنوا، المقارنة بتقارن قديم بقديم ومفيش
+# إشعار بيظهر.
+/version.json
+  Cache-Control: no-store, max-age=0
+  Content-Type: application/json; charset=utf-8
+
+/assets/updater.js
+  Cache-Control: no-store, max-age=0

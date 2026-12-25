@@ -549,6 +549,17 @@ function visibleArticles(list) {
     });
   }
 
+  /* ---------------- the one update notice ----------------
+     كل تطبيق على الموقع بيحمّل نفس الملف: /assets/updater.js. الصفحات اللي
+     ليها ملفاتها لوحدها (الألعاب، محراب، البرنامج) بتحمّله بنفسها من سكربت
+     البناء. هنا بنحمّله على صفحات الموقع نفسها. */
+  if (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+    var upd = document.createElement("script");
+    upd.src = "/assets/updater.js";
+    upd.defer = true;
+    document.head.appendChild(upd);
+  }
+
   /* ---------------- year ---------------- */
   Array.prototype.forEach.call(document.querySelectorAll("[data-year]"), function (el) {
     el.textContent = String(new Date().getFullYear());

@@ -21,6 +21,7 @@ import json
 import os
 import re
 import io
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://tantawe.pages.dev"
@@ -520,6 +521,41 @@ def beacon_pass():
                 continue
             write(p, new)
             done += 1
+    return done
+
+
+# ---------------------------------------------------------------- التحديث
+# إشعار التحديث: سطر واحد في كل صفحة تطبيق، والمنطق كله في
+# assets/updater.js — ملف واحد لكل الألعاب والأدوات ومحراب والبرنامج.
+# صفحات الموقع نفسه بتاخده من app.js، ودي صفحات التطبيقات اللي ليها
+# صفحاتها وملفاتها لوحدها.
+UPDATER_TAG = '<script src="/assets/updater.js" defer></script>'
+UPDATER_DIRS = ("games/", "mahrab/", "tantawe-erp/", "tools/")
+UPDATER_OLD = re.compile(r'\n?<script src="/assets/updater\.js[^"]*" defer></script>')
+
+
+def updater_pass():
+    """Put the shared update notice on every app page. Idempotent.
+
+    The page only carries one script tag; what it does lives in one file, so a
+    change to how updates behave is one edit for every game and every app.
+    """
+    done = 0
+    for base, dirs, files in os.walk(ROOT):
+        dirs[:] = [d for d in dirs if d not in (".git", "build", "scripts", "node_modules", "books")]
+        for f in files:
+            if f != "index.html":
+                continue
+            p = os.path.relpath(os.path.join(base, f), ROOT).replace(os.sep, "/")
+            if not p.startswith(UPDATER_DIRS):
+                continue
+            s = read(p)
+            if "</body>" not in s:
+                continue
+            new = UPDATER_OLD.sub("", s).replace("</body>", UPDATER_TAG + "</body>", 1)
+            if new != s:
+                write(p, new)
+                done += 1
     return done
 
 
@@ -1759,6 +1795,7 @@ def main():
     versioned = version_assets()
     ogstamped = og_stamp_pass()
     beacons = beacon_pass()
+    updaters = updater_pass()
     accounts = account_pass()
     stamped = stamp_account_assets()
     total = build_sitemap(articles)
@@ -1774,9 +1811,13 @@ def main():
     print("pages with versioned assets:", versioned)
     print("pages with a share-image stamp:", len(ogstamped), ogstamped)
     print("pages given the analytics beacon:", beacons)
+    print("pages given the update notice:", updaters)
     print("pages given the account layer:", accounts)
     print("pages with the account layer re-stamped:", stamped)
 
 
 if __name__ == "__main__":
-    main()
+    if "--updater-only" in sys.argv:
+        print("pages given the update notice:", updater_pass())
+    else:
+        main()
