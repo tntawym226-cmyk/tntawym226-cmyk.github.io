@@ -4,38 +4,50 @@
    both passes WCAG AA (5.7:1 at worst), measured, not guessed. */
 .bk-wrap { max-width: var(--max-w); margin-inline: auto; padding-inline: var(--gutter); }
 
-/* ---------- the cover: 2:3, reserved by aspect-ratio, no image to load ---------- */
+/* ---------- the cover: 2:3, a drawing for this book, type on top ---------- */
 .bk-cover {
   position: relative; isolation: isolate; overflow: hidden;
-  display: flex; flex-direction: column; justify-content: space-between;
-  aspect-ratio: 2 / 3; border-radius: 10px 4px 4px 10px;
-  padding: 12px 12px 10px; color: #fff;
-  background: linear-gradient(160deg, var(--cv-light) 0%, var(--cv-dark) 62%, #2A180C 100%);
-  box-shadow: 0 10px 24px -18px rgba(16,20,24,.6);
+  display: flex; flex-direction: column;
+  aspect-ratio: 2 / 3; border-radius: 3px 7px 7px 3px;
+  padding: 11px 11px 10px; color: var(--cv-ink, #fff);
+  background: linear-gradient(168deg, var(--cv-a, #8A5433) 0%, var(--cv-b, #4A2A16) 72%, #120A04 100%);
+  box-shadow: 0 10px 24px -18px rgba(16,20,24,.65), inset 0 0 0 1px rgba(255,255,255,.07);
 }
-.bk-cover::before {
-  content: ""; position: absolute; z-index: 0; inset-block-start: 42%; inset-inline-start: 50%;
-  width: 82%; aspect-ratio: 1; transform: translate(-50%, -50%); opacity: .46;
-  background: var(--cv-motif) center / contain no-repeat;
+.bk-art { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; display: block; }
+/* the drawing gets its own half of the cover, so the type never lands on it */
+.bk-cover--bottom .bk-art, .bk-cover--band .bk-art, .bk-cover--medallion .bk-art { height: 68%; }
+.bk-cover--top .bk-art { top: 32%; height: 68%; }
+.bk-cover--full .bk-art { opacity: .9; }
+.bk-cover::after {                    /* the scrim the type needs, over the drawing */
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(to top, rgba(6,4,2,.92) 0%, rgba(6,4,2,.86) 30%, rgba(6,4,2,.42) 46%, rgba(6,4,2,0) 62%);
 }
-.bk-cover::after {                       /* the spine shadow */
-  content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 7px;
-  background: linear-gradient(90deg, rgba(0,0,0,.35), rgba(0,0,0,0));
+.bk-cover--top { justify-content: flex-start; }
+.bk-cover--top::after { background: linear-gradient(to bottom, rgba(6,4,2,.90) 0%, rgba(6,4,2,.84) 30%, rgba(6,4,2,.40) 46%, rgba(6,4,2,0) 62%); }
+.bk-cover--bottom, .bk-cover--band { justify-content: flex-end; }
+.bk-cover--band::after { background: linear-gradient(to top, rgba(6,4,2,.96) 0%, rgba(6,4,2,.92) 42%, rgba(6,4,2,.62) 58%, rgba(6,4,2,0) 72%); }
+.bk-cover--full { justify-content: center; align-items: center; text-align: center; }
+.bk-cover--full::after { background: radial-gradient(120% 80% at 50% 52%, rgba(6,4,2,.18), rgba(6,4,2,.86)); }
+.bk-cover--medallion { justify-content: flex-end; }
+.bk-cover::before {                    /* the spine, on the right for an Arabic book */
+  content: ""; position: absolute; inset-block: 0; inset-inline-end: 0; width: 8px; z-index: 2;
+  background: linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,.34));
 }
-.bk-cov-chip, .bk-cov-t, .bk-cov-a, .bk-cov-f { position: relative; z-index: 1; }
+.bk-cov-chip, .bk-cov-t, .bk-cov-a, .bk-cov-f { position: relative; z-index: 3; }
 .bk-cov-chip {
-  align-self: flex-start; font-size: .62rem; font-weight: 800; line-height: 1;
+  align-self: flex-start; font-size: .6rem; font-weight: 800; line-height: 1;
   padding: 4px 8px; border-radius: var(--radius-pill);
-  background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.3);
+  background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.34);
+  color: #fff; backdrop-filter: blur(2px);
 }
 .bk-cov-t {
-  font-family: var(--display); font-weight: 800; font-size: 1.02rem; line-height: 1.4;
+  font-family: var(--display); font-weight: 800; font-size: .98rem; line-height: 1.34;
   display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
-  text-wrap: balance;
+  text-wrap: balance; text-shadow: 0 1px 10px rgba(0,0,0,.5); margin-block-start: auto;
 }
-.bk-cov-a { font-size: .72rem; font-weight: 700; color: rgba(255,255,255,.86); margin-block-start: 6px;
+.bk-cov-a { font-size: .7rem; font-weight: 700; opacity: .9; margin-block-start: 5px;
   display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
-.bk-cov-f { font-size: .56rem; font-weight: 700; letter-spacing: .08em; color: rgba(255,255,255,.62); margin-block-start: 8px; }
+.bk-cov-f { font-size: .54rem; font-weight: 700; letter-spacing: .1em; opacity: .62; margin-block-start: 7px; }
 
 /* ---------- the shelf ---------- */
 .bk-hero { padding-block: var(--s-5) var(--s-3); }
