@@ -39,6 +39,7 @@
 </div></header>
 
 <main id="main" class="wrap">
+<section class="screen" id="screen-prayer">
   <h1>الصلاة</h1>
   <p class="sub">مواقيت محافظتك، والقبلة، والشهر كله.</p>
 
@@ -108,19 +109,49 @@
     <a href="/tools-hijri">التاريخ الهجري</a>
   </footer>
 
-  <div class="sheet" id="aboutSheet" hidden>
+  </section>
+
+<section class="screen" id="screen-quran" hidden>
+  <h1>المصحف</h1>
+  <p class="sub">١١٤ سورة · نص عثماني</p>
+  <div class="card" id="qResume" hidden>
+    <div class="resume-t">متابعة القراءة</div>
+    <div class="resume-s" id="qResumeTxt">—</div>
+    <button class="btn solid" id="qResumeBtn" type="button">افتح</button>
+  </div>
+  <div class="qsearch"><input id="qFind" type="search" placeholder="ابحث باسم السورة" autocomplete="off"></div>
+  <div class="suras" id="suraList"><div class="ql">بيتحمّل…</div></div>
+</section>
+
+<div class="sheet" id="aboutSheet" hidden>
     <div class="sheet-card" role="dialog" aria-modal="true" aria-label="عن محراب">
       <h3>عن محراب</h3>
       <p>مواقيت الصلاة والقبلة لمحافظات مصر، بتتحسب على جهازك.</p>
       <p class="cred">بعد أول فتح التطبيق بيشتغل من غير نت.</p>
+      <p class="cred">نص المصحف: مشروع تنزيل (Tanzil) — رخصة CC BY 3.0 — <a href="https://tanzil.net" target="_blank" rel="noopener">tanzil.net</a></p>
+      <p class="cred">خط المصحف: Scheherazade New — SIL OFL</p>
       <button class="btn solid" id="aboutClose" type="button">تمام</button>
     </div>
   </div>
 
-<nav class="tabs tabs--single" id="tabs" aria-label="أقسام محراب">
+<div class="reader" id="reader" hidden>
+  <header class="rbar">
+    <button class="rbtn" id="rBack" type="button">رجوع</button>
+    <div class="rtitle" id="rTitle">—</div>
+    <div class="rfs"><button class="rbtn" id="fsMinus" type="button" aria-label="أصغر">أ−</button><button class="rbtn" id="fsPlus" type="button" aria-label="أكبر">أ+</button></div>
+  </header>
+  <div class="rbody" id="rBody"></div>
+  <footer class="rfoot"><button class="rbtn wide" id="rPrev" type="button">السورة السابقة</button><button class="rbtn wide" id="rNext" type="button">السورة التالية</button></footer>
+</div>
+
+<nav class="tabs" id="tabs" aria-label="أقسام محراب">
   <a class="tab is-on" href="#prayer" aria-current="page">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c-3.2 2.1-4.8 4.6-4.8 7.5V20h9.6v-9c0-2.9-1.6-5.4-4.8-7.5Z"/><path d="M7.2 20h9.6"/></svg>
     <span>الصلاة</span>
+  </a>
+  <a class="tab" href="#quran" data-screen="quran">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.2c2.6-.9 5.3-.9 8 .6 2.7-1.5 5.4-1.5 8-.6v13c-2.6-.9-5.3-.9-8 .6-2.7-1.5-5.4-1.5-8-.6z"/><path d="M12 5.8v13"/></svg>
+    <span>المصحف</span>
   </a>
 </nav>
 </main>
@@ -454,6 +485,116 @@ if(document.getElementById("tabs") && !document.getElementById("tabs").classList
   document.body.classList.add("has-tabs");
 }
 
+
+/* ---------------- المصحف ---------------- */
+var qData=null,qLoading=false,qSura=1,pendingSura=null;
+var QKEY="mahrab-q",QSIZE="mahrab-qsize";
+function qStore(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function qRead(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function setScreen(name){
+  var tabs=document.querySelectorAll(".tab");
+  for(var i=0;i<tabs.length;i++){
+    var on=tabs[i].getAttribute("data-screen")===name || (name==="prayer"&&tabs[i].getAttribute("href")==="#prayer");
+    tabs[i].className=on?"tab is-on":"tab";
+  }
+  document.getElementById("screen-prayer").hidden=(name!=="prayer");
+  document.getElementById("screen-quran").hidden=(name!=="quran");
+  if(name==="quran")loadQuran();
+}
+function loadQuran(){
+  if(qData||qLoading)return;
+  qLoading=true;
+  fetch("quran.json").then(function(r){return r.json();}).then(function(d){
+    qData=d;qLoading=false;renderSuras("");
+    if(pendingSura){openSura(pendingSura);pendingSura=null;}
+  }).catch(function(){
+    qLoading=false;
+    document.getElementById("suraList").innerHTML='<div class="ql">محتاج نت أول مرة عشان ينزّل المصحف.</div>';
+  });
+}
+function arNum2(n){return String(n).replace(/[0-9]/g,function(x){return "٠١٢٣٤٥٦٧٨٩"[+x];});}
+function renderSuras(q){
+  if(!qData)return;
+  var box=document.getElementById("suraList");
+  var out=[];
+  for(var i=0;i<qData.suras.length;i++){
+    var s=qData.suras[i];
+    if(q && s.name.indexOf(q)<0 && String(s.n).indexOf(q)<0)continue;
+    out.push('<a class="sura" href="#quran/'+s.n+'" data-sura="'+s.n+'"><span class="sn">'+arNum2(s.n)+'</span><span class="sm"><b>سورة '+s.name+'</b><span>'+s.type+' · '+arNum2(s.ayat.length)+' آية</span></span></a>');
+  }
+  box.innerHTML=out.length?out.join(""):'<div class="ql">مفيش سورة بالاسم ده.</div>';
+}
+function openSura(n){
+  if(!qData)return;
+  n=Math.max(1,Math.min(114,n));
+  qSura=n;
+  var s=qData.suras[n-1];
+  document.getElementById("rTitle").textContent="سورة "+s.name;
+  var size=qRead(QSIZE)||"26px";
+  var body='';
+  if(n!==1 && n!==9)body+='<p class="bsm">'+qData.basmala+'</p>';
+  var t='';
+  for(var i=0;i<s.ayat.length;i++){
+    t+=s.ayat[i]+' <span class="ay">'+arNum2(i+1)+'</span> ';
+  }
+  body+='<div class="txt" style="--qfs:'+size+'">'+t+'</div>';
+  var rb=document.getElementById("rBody");
+  rb.innerHTML=body;rb.scrollTop=0;
+  document.getElementById("reader").hidden=false;
+  document.body.style.overflow="hidden";
+  qStore(QKEY,n);
+  updateResume();
+}
+function closeReader(){
+  document.getElementById("reader").hidden=true;
+  document.body.style.overflow="";
+  if(location.hash.indexOf("#quran/")===0)location.hash="#quran";
+}
+function updateResume(){
+  var last=parseInt(qRead(QKEY)||"0",10);
+  var box=document.getElementById("qResume");
+  if(!last||!qData){box.hidden=true;return;}
+  var s=qData.suras[last-1];
+  document.getElementById("qResumeTxt").textContent="سورة "+s.name;
+  box.hidden=false;
+}
+function setSize(delta){
+  var cur=parseInt((qRead(QSIZE)||"26px"),10)+delta;
+  cur=Math.max(18,Math.min(42,cur));
+  qStore(QSIZE,cur+"px");
+  var el=document.querySelector("#rBody .txt");
+  if(el)el.style.setProperty("--qfs",cur+"px");
+}
+document.getElementById("qFind").addEventListener("input",function(){renderSuras(this.value.trim());});
+document.getElementById("suraList").addEventListener("click",function(e){
+  var a=e.target.closest?e.target.closest("[data-sura]"):null;
+  if(!a)return;
+  e.preventDefault();
+  openSura(parseInt(a.getAttribute("data-sura"),10));
+  location.hash="#quran/"+a.getAttribute("data-sura");
+});
+document.getElementById("rBack").addEventListener("click",closeReader);
+document.getElementById("rPrev").addEventListener("click",function(){openSura(qSura-1);});
+document.getElementById("rNext").addEventListener("click",function(){openSura(qSura+1);});
+document.getElementById("fsPlus").addEventListener("click",function(){setSize(2);});
+document.getElementById("fsMinus").addEventListener("click",function(){setSize(-2);});
+document.getElementById("qResumeBtn").addEventListener("click",function(){openSura(parseInt(qRead(QKEY)||"1",10));});
+document.getElementById("tabs").addEventListener("click",function(e){
+  var a=e.target.closest?e.target.closest(".tab"):null;
+  if(!a)return;
+  var sc=a.getAttribute("data-screen")||"prayer";
+  e.preventDefault();
+  setScreen(sc);
+  location.hash="#"+sc;
+});
+window.addEventListener("hashchange",route);
+function route(){
+  var h=location.hash.replace("#","");
+  if(h.indexOf("quran/")===0){setScreen("quran");var n=parseInt(h.split("/")[1],10)||1;if(qData)openSura(n);else pendingSura=n;}
+  else if(h==="quran"){setScreen("quran");}
+  else {setScreen("prayer");}
+}
+
 /* offline worker */
 if("serviceWorker" in navigator && location.protocol==="https:"){
   navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){});
@@ -465,6 +606,7 @@ if(typeof module!=="undefined" && module.exports){
 }
 
 renderDay();
+if(location.hash)route(); else setScreen("prayer");
 })();
 </script>
 <!-- Cloudflare Web Analytics --><script>window.addEventListener('load',function(){var s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "f78a8e7176c4497d8364e80ecf978dc9"}');document.head.appendChild(s);});</script><!-- End Cloudflare Web Analytics -->
