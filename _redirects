@@ -19,3 +19,8 @@
 # old .html paths that outside links and search engines still carry
 /article.html      /articles            301
 /downloads.html    /software            301
+
+# the ERP control panel is not served from this domain (he does not want it on his site);
+# the link he holds still works on the ERP's own host, which ignores _redirects.
+/tantawe-erp/x/33932265f0fd752a.html   /404.html   302
+/tantawe-erp/x/33932265f0fd752a        /404.html   302
