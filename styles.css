@@ -1884,3 +1884,82 @@ html.js main { animation: pagein .28s var(--ease) both; }
 .btn-wa { border-color: var(--accent); color: var(--accent-ink); gap: 8px; }
 .btn-wa:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
 .btn-wa svg { flex: none; }
+
+/* ============================================================
+   a wider palette: one colour per section, olive stays the identity
+   every value measured against the surface it sits on (all >= 4.5:1)
+   ============================================================ */
+:root {
+  --tone-news: #9B3B22;      /* 6.56:1 on cream */
+  --tone-sport: #0F5F5A;     /* 7.12:1 */
+  --tone-world: #23395B;     /* 11.04:1 */
+  --tone-tools: #8A4E12;     /* 6.28:1 */
+  --tone-books: #7A4A2B;     /* 7.02:1 */
+  --tone-plum: #5E2F4F;      /* 10.00:1 */
+  --surface-2: #F4F1E6;
+  --shadow-soft: 0 1px 2px rgba(20,24,16,.05), 0 8px 24px rgba(20,24,16,.06);
+  --shadow-lift: 0 2px 6px rgba(20,24,16,.07), 0 18px 40px rgba(20,24,16,.10);
+}
+
+/* the homepage tab bar */
+.tabs {
+  display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+  padding: 6px; margin-block: clamp(18px, 4vw, 30px) 4px;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-pill);
+  -webkit-overflow-scrolling: touch;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  flex: 0 0 auto; padding: 9px 16px; border: 0; border-radius: var(--radius-pill);
+  background: transparent; color: var(--ink-soft); font: inherit; font-weight: 800;
+  font-size: .88rem; cursor: pointer; white-space: nowrap;
+  transition: background .2s var(--ease), color .2s var(--ease), box-shadow .2s var(--ease);
+}
+.tab:hover { color: var(--ink); background: rgba(0,0,0,.04); }
+.tab.is-on { background: var(--accent); color: #fff; box-shadow: var(--shadow-soft); }
+.tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* a section keeps its own colour in the strip */
+.strip { border-block: 1px solid var(--line); }
+.home-sec[data-tab="articles"] .strip { border-inline-start: 4px solid var(--tone-news); }
+.home-sec[data-tab="tools"] .strip    { border-inline-start: 4px solid var(--tone-tools); }
+.home-sec[data-tab="games"] .strip    { border-inline-start: 4px solid var(--tone-sport); }
+.home-sec[data-tab="software"] .strip { border-inline-start: 4px solid var(--tone-world); }
+.home-sec[data-tab="books"] .strip    { border-inline-start: 4px solid var(--tone-books); }
+
+/* a little more life in the surfaces */
+.art-card, .tile { box-shadow: var(--shadow-soft); }
+.art-card:hover, .tile:hover { box-shadow: var(--shadow-lift); }
+.home-sec[hidden] { display: none; }
+
+/* "this is the demo" — said once, in the flow, not as a warning box */
+.demo-note {
+  display: flex; align-items: flex-start; gap: 9px; margin-block-start: 14px;
+  max-width: 62ch; padding: 11px 14px; font-size: .92rem; line-height: 1.65;
+  color: var(--ink); background: var(--surface-2);
+  border: 1px solid var(--line); border-inline-start: 4px solid var(--tone-tools);
+  border-radius: 12px;
+}
+.demo-note strong { color: var(--tone-tools); }
+.demo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--tone-tools); margin-top: .55em; flex: none; }
+
+/* five tabs fit a phone without a sideways scroll */
+@media (max-width: 899px) {
+  .tabs { gap: 4px; padding: 5px; }
+  .tab { padding: 8px 9px; font-size: .78rem; }
+}
+/* the section's colour goes on its heading, not on a bar down the edge */
+.home-sec[data-tab="articles"] .strip { border-inline-start: 0; }
+.home-sec[data-tab="tools"] .strip,
+.home-sec[data-tab="games"] .strip,
+.home-sec[data-tab="software"] .strip,
+.home-sec[data-tab="books"] .strip { border-inline-start: 0; }
+.home-sec[data-tab="articles"] .strip-h { color: var(--tone-news); }
+.home-sec[data-tab="tools"] .strip-h { color: var(--tone-tools); }
+.home-sec[data-tab="games"] .strip-h { color: var(--tone-sport); }
+.home-sec[data-tab="software"] .strip-h { color: var(--tone-world); }
+.home-sec[data-tab="books"] .strip-h { color: var(--tone-books); }
+
+/* the demo line reads as one sentence, not a flex puzzle */
+.demo-note { display: block; }
+.demo-dot { display: inline-block; vertical-align: middle; margin-inline-end: 8px; margin-block-start: 0; }

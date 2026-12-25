@@ -470,6 +470,33 @@ function visibleArticles(list) {
     apply();
   }
 
+
+  /* ---------------- homepage tabs ----------------
+     The sections are all in the HTML. A tab only chooses which one is shown,
+     so a crawler, a no-JS reader and a search engine see the whole page. */
+  var tabBar = document.querySelector(".tabs");
+  if (tabBar) {
+    var tabBtns = Array.prototype.slice.call(tabBar.querySelectorAll("[data-tab-btn]"));
+    var tabSecs = Array.prototype.slice.call(document.querySelectorAll(".home-sec[data-tab]"));
+    var showTab = function (key) {
+      tabSecs.forEach(function (sec) {
+        var on = sec.getAttribute("data-tab") === key;
+        if (on) sec.removeAttribute("hidden"); else sec.setAttribute("hidden", "");
+      });
+      tabBtns.forEach(function (b) {
+        var on = b.getAttribute("data-tab-btn") === key;
+        b.setAttribute("aria-selected", on ? "true" : "false");
+        b.classList.toggle("is-on", on);
+      });
+      try { history.replaceState(null, "", "#" + key); } catch (e) {}
+    };
+    tabBtns.forEach(function (b) {
+      b.addEventListener("click", function () { showTab(b.getAttribute("data-tab-btn")); });
+    });
+    var start = (location.hash || "").replace("#", "");
+    showTab(tabBtns.some(function (b) { return b.getAttribute("data-tab-btn") === start; }) ? start : "articles");
+  }
+
   /* ---------------- single article ---------------- */
   var articleEl = document.getElementById("article-body");
   if (articleEl) {
