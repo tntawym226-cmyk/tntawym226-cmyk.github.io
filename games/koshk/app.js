@@ -224,7 +224,7 @@
   }
 
   function setDocTitle(n) {
-    document.title = n ? n + " — كشك" : "كشك — افتح كشكك واشتغل";
+    document.title = n ? n + " — دُكّان" : "دُكّان — افتح دُكّانك واشتغل";
     fixShareTitle();
   }
 

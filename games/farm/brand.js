@@ -33,7 +33,7 @@ window.MAZRAA = (function () {
     '</svg>';
 
   return {
-    name: { ar: "مزرعة", en: "MAZRAA" },
+    name: { ar: "غِيط", en: "MAZRAA" },
     sub: { ar: "أرض وحصاد", en: "Field & harvest" },
     desc: {
       ar: "مزرعة — ازرع واسقي واحصد: محاصيل بأوقات وأسعار مختلفة، مواسم بتتغير، آفات وعطش لو سبتهم، و٢٠ مرحلة بأهداف بتتغير.",

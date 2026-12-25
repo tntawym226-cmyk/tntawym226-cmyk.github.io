@@ -1053,7 +1053,7 @@
     $('brandSub').textContent = bi(BRAND.sub);
     $('mapTitle').textContent = bi(BRAND.name);
     $('mapFootName').textContent = BRAND.name.en;
-    document.title = (L === 'ar' ? 'محافظة — ابني محافظتك' : 'MAHAFZA — build your city');
+    document.title = (L === 'ar' ? 'عُمران — ابني محافظتك' : 'OMRAN — build your city');
     if (st) { buildPalette(); renderAll(); resizeBoard(); }
     renderMap();
   }

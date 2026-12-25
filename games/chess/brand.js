@@ -19,7 +19,7 @@ window.BRAND = (function () {
     '</svg>';
 
   return {
-    name: { ar: "شطرنج", en: "CHESS" },
+    name: { ar: "تاج", en: "TAJ" },
     sub: { ar: "لعبة الملوك", en: "The royal game" },
     desc: {
       ar: "شطرنج كامل القواعد ضد الكمبيوتر: تبييت، أخذ بالتجاوز، ترقية، كش مات، وتعادل. خمس مستويات من المبتدئ للقوي.",

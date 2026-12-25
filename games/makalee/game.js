@@ -145,7 +145,7 @@
     el.langBtn.querySelector("span").textContent = lang === "en" ? "ع" : "EN";
     el.brandName.textContent = lang === "en" ? B.name.en : B.name.ar;
     el.mapTitle.textContent = el.brandName.textContent;
-    document.title = lang === "en" ? "MAKALEE — the slingshot game" : "مقاليع — لعبة تسديد بالفيزياء";
+    document.title = lang === "en" ? "QULLA — the slingshot game" : "قُلّة — لعبة تسديد بالفيزياء";
     var nodes = document.querySelectorAll("[data-i18n]");
     for (var i = 0; i < nodes.length; i++) {
       var k = nodes[i].getAttribute("data-i18n");

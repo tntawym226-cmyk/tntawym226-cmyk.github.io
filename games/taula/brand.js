@@ -23,7 +23,7 @@ window.TAULA_BRAND = (function () {
     '</svg>';
 
   return {
-    name: { ar: "طاولة", en: "TAULA" },
+    name: { ar: "نَرد", en: "NARD" },
     sub: { ar: "دومينو وزهر", en: "Dominoes & backgammon" },
     desc: {
       ar: "طاولة — دومينو بقواعد مصرية وطاولة زهر كاملة، الاتنين ضد الكمبيوتر على نفس الصفحة. كل لعبة ليها سجلها ولعبتها المحفوظة لوحدها.",

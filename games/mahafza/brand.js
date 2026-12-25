@@ -20,7 +20,7 @@ window.MAHAFZA = (function () {
     + '</svg>';
 
   return {
-    name: { ar: "محافظة", en: "MAHAFZA" },
+    name: { ar: "عُمران", en: "OMRAN" },
     sub: { ar: "ابني محافظتك", en: "Build your city" },
     desc: {
       ar: "محافظة — تبني مدينة مصرية من أرض فاضية: طرق وعمارات وكهربا ومية وصحة وتعليم، سكان ورضا وضرايب. ٦٠ مرحلة في ست أبواب.",

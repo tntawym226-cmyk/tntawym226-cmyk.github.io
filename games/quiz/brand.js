@@ -22,7 +22,7 @@ window.TAHADDY = (function () {
     '</svg>';
 
   return {
-    name: { ar: "تحدي المعلومات", en: "TAHADDY" },
+    name: { ar: "فِطنة", en: "FETNA" },
     sub: { ar: "أسئلة مصرية", en: "Egyptian quiz" },
     colors: { bg: bg, gold: gold, goldLight: goldLight },
     logo: logo

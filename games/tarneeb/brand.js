@@ -19,7 +19,7 @@ window.TARNEEB = (function () {
     '</svg>';
 
   return {
-    name: { ar: "طرنيب", en: "TARNEEB" },
+    name: { ar: "سَهرة", en: "SAHRA" },
     sub: { ar: "أربعة على الطاولة", en: "Four at the table" },
     desc: {
       ar: "طرنيب — أربعة لاعبين، شريكك قدامك، ومزايدة على اللمّات. اختار الطرنيب والعب صح، أول فريق يوصل الهدف يكسب.",

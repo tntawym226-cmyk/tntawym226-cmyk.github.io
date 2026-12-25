@@ -20,7 +20,7 @@ window.SUMUD = (function () {
     '</svg>';
 
   return {
-    name: { ar: "صمود", en: "SUMUD" },
+    name: { ar: "سَاحة", en: "SAHA" },
     sub: { ar: "آخر واحد واقف", en: "Arena survival" },
     desc: {
       ar: "صمود — لعبة بقاء في ساحة: ١٤ موجة وخمس أنواع وحوش، أربع أسلحة، وترقية بين كل موجة بتغيّر طريقة لعبك.",

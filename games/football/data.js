@@ -6,8 +6,8 @@
   var FB = (window.FB = window.FB || {});
 
   FB.BRAND = {
-    ar: 'الدوري المصري',
-    en: 'EGYPTIAN LEAGUE',
+    ar: 'دِيربي',
+    en: 'DERBY',
     sub: { ar: 'كورة الدوري المصري', en: 'Egyptian league football' },
     by: 'TANTAWE'
   };

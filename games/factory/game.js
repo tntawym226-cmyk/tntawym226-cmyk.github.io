@@ -424,7 +424,7 @@
     $('brandSub').textContent = bi(BRAND.sub);
     $('mapTitle').textContent = bi(BRAND.name);
     $('mapFootName').textContent = BRAND.name.en;
-    document.title = L === 'ar' ? 'مصنع — خط إنتاج' : 'MASNA3 — production line';
+    document.title = L === 'ar' ? 'سَلسَلة — خط إنتاج' : 'SALSALA — production line';
     if (st) renderAll(); else renderMap();
     renderMap();
   }

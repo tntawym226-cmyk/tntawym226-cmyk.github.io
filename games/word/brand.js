@@ -19,7 +19,7 @@ window.KALIMA = (function () {
     '</svg>';
 
   return {
-    name: { ar: "كلمة اليوم", en: "KALIMA" },
+    name: { ar: "مِداد", en: "MIDAD" },
     sub: { ar: "لعبة الكلمة", en: "Word of the day" },
     colors: { bg: bg, gold: gold, goldLight: goldLight },
     logo: logo
