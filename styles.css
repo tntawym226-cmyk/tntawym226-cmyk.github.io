@@ -2354,3 +2354,28 @@ html[data-sec="home"] .head::before{ background:linear-gradient(90deg,var(--c-ho
   .tool > .tool-out{ border-block-start:0; border-inline-start:1px solid var(--accent-line); padding:var(--s-4) var(--s-3); }
   .tool > p.page-sub{ padding:var(--s-3) var(--s-4) var(--s-4); }
 }
+
+/* the drawer stays the dark room it was: paper everywhere else, ink here.
+   the section colour only marks where you are. */
+@media (max-width: 899px){
+  .rail{ background:#101418; border-inline-end:1px solid rgba(255,255,255,.10); }
+  .rail-head{ background:#101418; border-block-end:1px solid rgba(255,255,255,.10); }
+  .rail-foot{ background:#101418; border-block-start:1px solid rgba(255,255,255,.10); }
+  .rail .brand-name{ color:#fff; }
+  .rail .mark path{ fill:var(--accent); }
+  .rail-close{ color:#fff; border-color:rgba(255,255,255,.24); background:transparent; }
+  .rail-close:hover{ background:rgba(255,255,255,.10); }
+  .nav-sec{ color:rgba(255,255,255,.42); }
+  .nav a.nav-item{ color:rgba(255,255,255,.84); }
+  .nav a.nav-item:hover{ background:rgba(255,255,255,.07); color:#fff; }
+  .nav a.nav-item[aria-current="page"]{ background:var(--accent); color:#fff; }
+  .nav a.nav-item[aria-current="page"] .cnt{ background:rgba(255,255,255,.22); color:#fff; }
+  .nav-item .cnt{ background:rgba(255,255,255,.12); color:rgba(255,255,255,.85); }
+  .nav-sub a{ color:rgba(255,255,255,.58); }
+  .nav-sub a:hover{ color:#fff; background:rgba(255,255,255,.08); }
+  .nav-sub a[aria-current="page"]{ color:#fff; background:rgba(255,255,255,.12); }
+  .nav-sub .cnt{ color:rgba(255,255,255,.6); }
+  .rail-foot .lang{ border-color:rgba(255,255,255,.24); }
+  .rail-foot .lang-btn{ color:rgba(255,255,255,.7); }
+  .rail-foot .lang-btn.is-on{ background:#fff; color:#101418; }
+}
