@@ -1204,15 +1204,24 @@ def build_search_index(articles, en_ids):
     except Exception as e:
         print("search.json: tools skipped:", e)
     # pages the nav carries that are neither articles nor tools
-    for path, cat in (("/room/", "أدوات"),):
+    for path, cat_ar, cat_en in (("/room/", "أدوات", "Tools"),):
         f = path.strip("/") + "/index.html"
-        if os.path.exists(f):
-            src = open(f, encoding="utf-8").read()
-            t = re.search(r"<title>([^<]*)</title>", src)
-            d = re.search(r'<meta name="description" content="([^"]*)"', src)
-            title = (t.group(1).split("—")[0].strip() if t else path)
-            rows.append({"u": path.rstrip("/"), "l": "ar", "t": title,
-                         "s": (d.group(1) if d else ""), "c": cat, "d": ""})
+        if not os.path.exists(f):
+            continue
+        src = open(f, encoding="utf-8").read()
+
+        def grab(attr):
+            m = re.search(attr + r'="([^"]*)"', src)
+            return m.group(1) if m else ""
+
+        ta = grab("data-title-ar").split("—")[0].strip()
+        te = grab("data-title-en").split("—")[0].strip()
+        da, de = grab("data-desc-ar"), grab("data-desc-en")
+        rows.append({"u": path.rstrip("/"), "l": "ar", "t": ta or path, "s": da,
+                     "c": cat_ar, "d": ""})
+        if te or de:
+            rows.append({"u": path.rstrip("/"), "l": "en", "t": te or path, "s": de,
+                         "c": cat_en, "d": ""})
     write("search.json", json.dumps(rows, ensure_ascii=False, separators=(",", ":")))
     print("search.json", len(rows), "pages")
     return len(rows)
