@@ -15,3 +15,7 @@
 /downloads          /software            301
 /tools/prayer/*     /mahrab/             301
 /tantawe-erp/tantawe-erp.html  /tantawe-erp/  301
+
+# old .html paths that outside links and search engines still carry
+/article.html      /articles            301
+/downloads.html    /software            301
