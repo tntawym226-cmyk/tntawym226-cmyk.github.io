@@ -1879,3 +1879,8 @@ html.js main { animation: pagein .28s var(--ease) both; }
 .hero-en a:hover { border-color: var(--accent); }
 .page-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-block-start: 18px; }
 .page-cta .btn { margin: 0; }
+
+/* asking about the price: a WhatsApp link, not a number on the page */
+.btn-wa { border-color: var(--accent); color: var(--accent-ink); gap: 8px; }
+.btn-wa:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn-wa svg { flex: none; }
