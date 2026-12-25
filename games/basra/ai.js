@@ -74,7 +74,29 @@
     return n;
   }
 
-  /* عمق ٢: حركتي، وبعدها أحسن رد للخصم، وبعد كده التقييم */
+  /* البحث: قيمة الحركة من ناحية اللاعب اللي بدأ البحث.
+     النسخة القديمة كانت بتخلّي الخصم في العمق بيجرّي ورا مصلحتي أنا (maximize في الدورين)،
+     فكل ما العمق يزيد اللعب يسوء — ده اللي خلّى «خبير» أضعف من «متوسط» في القياس. */
+  function gainOf(res, st) {
+    return (res.taken && res.taken.length ? 0.4 : -0.6) + (res.basra ? (st.rules ? st.rules.BASRA : 10) * 0.5 : 0);
+  }
+
+  function valueFor(E, st, me, toMove, depth) {
+    var legal = E.legal(st, toMove);
+    if (!legal.length) return evaluate(st, me);
+    var best = toMove === me ? -Infinity : Infinity;
+    for (var i = 0; i < legal.length; i++) {
+      var sim = clone(st);
+      var res = E.play(sim, toMove, legal[i]);
+      if (!res) continue;
+      var v = (depth > 1 && !sim.over) ? valueFor(E, sim, me, toMove === 0 ? 1 : 0, depth - 1) : evaluate(sim, me);
+      v += toMove === me ? gainOf(res, st) : -gainOf(res, st);
+      if (toMove === me) { if (v > best) best = v; } else if (v < best) best = v;
+    }
+    if (best === Infinity || best === -Infinity) return evaluate(st, me);
+    return best;
+  }
+
   function search(E, st, seat, depth) {
     var legal = E.legal(st, seat);
     if (!legal.length) return -1;
@@ -83,29 +105,27 @@
       var sim = clone(st);
       var res = E.play(sim, seat, legal[i]);
       if (!res) continue;
-      var val;
-      if (depth > 1 && !sim.over) {
-        var oppSeat = seat === 0 ? 1 : 0;
-        var oppIdx = search(E, sim, oppSeat, depth - 1);
-        if (oppIdx < 0) val = evaluate(sim, seat);
-        else {
-          var sim2 = clone(sim);
-          var r2 = E.play(sim2, oppSeat, oppIdx);
-          val = evaluate(sim2, seat);
-          if (r2 && r2.basra) val -= (st.rules ? st.rules.BASRA : 10) * 0.5;
-        }
-      } else {
-        val = evaluate(sim, seat);
-      }
-      if (res.basra) val += (st.rules ? st.rules.BASRA : 10) * 0.5;
-      if (res.taken.length) val += 0.4;
-      else val -= 0.6;
-      if (val > bestVal) { bestVal = val; bestIdx = legal[i]; }
+      var v = (depth > 1 && !sim.over) ? valueFor(E, sim, seat, seat === 0 ? 1 : 0, depth - 1) : evaluate(sim, seat);
+      v += gainOf(res, st);
+      if (v > bestVal) { bestVal = v; bestIdx = legal[i]; }
     }
     return bestIdx;
   }
 
-  function choose(E, st, seat) { return search(E, st, seat, 2); }
+  /* ثلاثة مستويات: العمق هو الفرق الحقيقي، والضوضاء بتخلي الأضعف بيغلط زي اللاعب الجديد */
+  var LEVELS = [
+    { id: 1, name: "مبتدئ", depth: 1, noise: 0.30 },
+    { id: 2, name: "متوسط", depth: 2, noise: 0.10 },
+    { id: 3, name: "خبير", depth: 3, noise: 0 }
+  ];
 
-  return { choose: choose, evaluate: evaluate };
+  function choose(E, st, seat, level) {
+    var cfg = LEVELS[Math.max(0, Math.min(LEVELS.length - 1, ((level | 0) || 2) - 1))];
+    var legal = E.legal(st, seat);
+    if (!legal.length) return -1;
+    if (cfg.noise > 0 && Math.random() < cfg.noise) return legal[Math.floor(Math.random() * legal.length)];
+    return search(E, st, seat, cfg.depth);
+  }
+
+  return { choose: choose, evaluate: evaluate, LEVELS: LEVELS };
 });

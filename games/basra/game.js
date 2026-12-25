@@ -46,6 +46,7 @@
   var S = null;          /* الجولة الحالية */
   var match = { me: 0, opp: 0, round: 1 };
   var mode = "ai";
+  var diff = 2;          /* ١ مبتدئ · ٢ متوسط · ٣ خبير */
   var gateUp = false, gateOk = false, busy = false;
   var lastTaken = null;
   var muted = false;
@@ -65,6 +66,7 @@
       var o = JSON.parse(raw);
       if (o && typeof o === "object") {
         if (o.mode === "friend" || o.mode === "ai") mode = o.mode;
+        if (typeof o.diff === "number" && o.diff >= 1 && o.diff <= 3) diff = o.diff;
         muted = !!o.muted;
         if (typeof o.chal === "number" && o.chal >= 0 && o.chal < CHALLENGES.length) chal = o.chal;
         if (Array.isArray(o.done)) chalDone = o.done.filter(function (n) { return typeof n === "number"; });
@@ -72,7 +74,7 @@
     } catch (e) {}
   }
   function save() {
-    try { localStorage.setItem(STORE, JSON.stringify({ mode: mode, muted: muted, chal: chal, done: chalDone })); } catch (e) {}
+    try { localStorage.setItem(STORE, JSON.stringify({ mode: mode, muted: muted, chal: chal, done: chalDone, diff: diff })); } catch (e) {}
   }
 
   /* ---------- sound ---------- */
@@ -211,7 +213,7 @@
     setMsg(nameOf(S.turn) + " بيلعب…");
     setTimeout(function () {
       if (!S || S.over) { busy = false; return; }
-      var idx = A.choose(E, S, S.turn);
+      var idx = A.choose(E, S, S.turn, diff);
       var card = S.hands[S.turn][idx];
       var res = E.play(S, S.turn, idx);
       busy = false;
@@ -401,10 +403,29 @@
     mode = m === "friend" ? "friend" : "ai";
     save();
     $("modeAi").classList.toggle("is-on", mode === "ai");
+    paintDiff();
     $("modeFriend").classList.toggle("is-on", mode === "friend");
     match.me = 0; match.opp = 0; match.round = 1;
     newRound();
   }
+
+  function paintDiff() {
+    var row = $("diffs");
+    if (!row) return;
+    row.hidden = friend();
+    Array.prototype.forEach.call(row.querySelectorAll(".diff-btn"), function (b) {
+      b.classList.toggle("is-on", +b.getAttribute("data-diff") === diff);
+    });
+  }
+  var diffRow = $("diffs");
+  if (diffRow) Array.prototype.forEach.call(diffRow.querySelectorAll(".diff-btn"), function (b) {
+    b.addEventListener("click", function () {
+      diff = +b.getAttribute("data-diff") || 2;
+      save(); paintDiff();
+      match.me = 0; match.opp = 0; match.round = 1;
+      newRound();
+    });
+  });
 
   $("chalBtn").addEventListener("click", openChallenges);
   if ($("chalMore")) $("chalMore").addEventListener("click", openChallenges);
@@ -432,6 +453,7 @@
   load();
   $("modeAi").classList.toggle("is-on", mode === "ai");
   $("modeFriend").classList.toggle("is-on", mode === "friend");
+  paintDiff();
   $("soundBtn").setAttribute("aria-pressed", muted ? "false" : "true");
   newRound();
 
