@@ -1990,3 +1990,100 @@ html.js main { animation: pagein .28s var(--ease) both; }
 /* the demo line reads as one sentence, not a flex puzzle */
 .demo-note { display: block; }
 .demo-dot { display: inline-block; vertical-align: middle; margin-inline-end: 8px; margin-block-start: 0; }
+
+/* ============================================================
+   design pass 2 — a stronger hand
+   type scale, depth, and motion. Nothing structural: same
+   sections, same tabs, same content in the HTML.
+   ============================================================ */
+
+/* 1 — type: display sizes carry the page, body stays readable */
+.stage-kicker { letter-spacing: .3em; font-size: 11.5px; font-weight: 800; }
+.stage-title { font-size: clamp(2.8rem, 7.2vw, 5.6rem); line-height: .98; letter-spacing: -.038em; text-wrap: balance; }
+.stage-title em { position: relative; }
+.stage-line { font-size: clamp(15.5px, 1.7vw, 19px); line-height: 1.65; color: var(--ink-soft); font-weight: 600; letter-spacing: -.005em; }
+.page-title { font-size: clamp(1.85rem, 4.6vw, 3.05rem); line-height: 1.14; letter-spacing: -.028em; text-wrap: balance; }
+.strip-h { font-size: clamp(1.55rem, 4.4vw, 2.35rem); letter-spacing: -.024em; }
+.lede { font-size: clamp(.98rem, 1.35vw, 1.1rem); line-height: 1.85; color: var(--ink-soft); text-wrap: pretty; }
+.sec-label, .sec-t { letter-spacing: .06em; }
+
+/* 2 — the hero: a field of light, then a clean edge into the page */
+.stage { padding-block: clamp(52px, 7.5vw, 104px) clamp(44px, 6vw, 84px); }
+.stage::after {
+  content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 120px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(251,249,244,0), var(--paper) 78%);
+}
+.stage-in { position: relative; z-index: 3; }
+.s-orb { filter: blur(52px); opacity: .5; }
+.s-grid { opacity: .28; }
+
+.hero-search { margin-block: clamp(20px, 3vw, 30px) 12px; max-width: 640px; }
+.hero-search form {
+  background: rgba(255,255,255,.92); border: 1px solid var(--line-strong);
+  box-shadow: 0 18px 40px -28px rgba(20,24,16,.55), inset 0 1px 0 #fff;
+  transition: box-shadow .25s var(--ease), border-color .25s var(--ease), transform .25s var(--ease);
+}
+.hero-search form:focus-within {
+  border-color: var(--accent-line); transform: translateY(-1px);
+  box-shadow: 0 22px 46px -26px rgba(20,24,16,.5), 0 0 0 4px var(--accent-dim), inset 0 1px 0 #fff;
+}
+.hero-search button { transition: transform .2s var(--ease), background .2s var(--ease); }
+.hero-search button:hover { transform: scale(1.05); background: var(--accent-2); }
+
+/* 3 — depth: every surface sits on the page, and lifts on touch */
+.tile {
+  background-image: linear-gradient(180deg, #FFFFFF 0%, #FDFCF8 100%);
+  border-color: var(--line); box-shadow: var(--shadow-soft);
+  transition: transform .24s var(--ease), box-shadow .24s var(--ease), border-color .24s var(--ease);
+}
+.tile:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift); border-color: var(--line-strong); }
+.row { transition: padding-inline .22s var(--ease), border-color .22s var(--ease); }
+.row:hover { padding-inline-start: 6px; }
+.row-shot { transition: box-shadow .24s var(--ease), border-color .24s var(--ease), transform .24s var(--ease); }
+.row:hover .row-shot { transform: translateY(-2px); }
+.shot-wide { box-shadow: 0 30px 70px -50px rgba(20,24,16,.6); }
+
+/* 6 — vertical rhythm: the hero carries the page without pushing it down */
+.stage { padding-block: clamp(30px, 4.2vw, 56px) clamp(22px, 3.2vw, 38px); }
+.hero-search { margin-block: clamp(14px, 1.8vw, 18px) 8px; }
+.tabs { margin-block: clamp(8px, 1.4vw, 14px) 4px; }
+
+/* 4 — tabs: a real segmented control */
+.tabs {
+  background: linear-gradient(180deg, #FFFFFF, var(--surface-2));
+  border-color: var(--line-strong);
+  box-shadow: inset 0 1px 2px rgba(20,24,16,.05), 0 10px 24px -22px rgba(20,24,16,.5);
+  padding: 5px;
+}
+.tab { padding: 9px 17px; letter-spacing: -.005em; }
+.tab.is-on {
+  background: linear-gradient(180deg, var(--accent), var(--accent-2));
+  box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 8px 18px -12px rgba(74,87,36,.9);
+}
+
+/* 5 — motion: the hero arrives, the grids settle, everything cheap */
+@keyframes riseIn { from { opacity: 0; transform: translate3d(0, 14px, 0); } to { opacity: 1; transform: none; } }
+html.js .stage-in > * { animation: riseIn .62s var(--ease) both; }
+html.js .stage-in > :nth-child(1) { animation-delay: .02s; }
+html.js .stage-in > :nth-child(2) { animation-delay: .08s; }
+html.js .stage-in > :nth-child(3) { animation-delay: .14s; }
+html.js .stage-in > :nth-child(4) { animation-delay: .20s; }
+html.js .stage-in > :nth-child(5) { animation-delay: .26s; }
+html.js .stage-in > :nth-child(6) { animation-delay: .32s; }
+html.js .home-grid > :nth-child(2n) { --d: 60ms; }
+html.js .home-grid > :nth-child(3n) { --d: 110ms; }
+html.js .home-grid > :nth-child(4n) { --d: 150ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.js .stage-in > *, .tile, .row, .row-shot, .hero-search form, .hero-search button { animation: none !important; transition: none !important; }
+  .tile:hover, .row:hover, .row:hover .row-shot, .hero-search form:focus-within, .hero-search button:hover { transform: none !important; }
+}
+
+/* the hero stops growing once it has said its piece, so the page starts sooner */
+@media (min-width: 900px) {
+  .stage { min-height: 0; }
+  /* a wide screen gets a compact, centred segmented control, not a bar with an empty half */
+  .tabs { width: fit-content; margin-inline: auto; }
+  .home-grid { gap: 18px 16px; }
+  .strip { padding-block: 16px; }
+}
