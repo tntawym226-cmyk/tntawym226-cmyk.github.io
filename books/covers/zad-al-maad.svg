@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="زاد المعاد — ابن قيم الجوزية"><defs><linearGradient id="g" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#2A5B57"/><stop offset=".72" stop-color="#0C2725"/><stop offset="1" stop-color="#120A04"/></linearGradient><linearGradient id="s" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#060402" stop-opacity=".80"/><stop offset=".42" stop-color="#060402" stop-opacity=".30"/><stop offset=".68" stop-color="#060402" stop-opacity="0"/></linearGradient></defs><rect width="400" height="600" fill="url(#g)"/><g transform="scale(2)">
+    <path d="M140 58a26 26 0 1 0 0 52 32 32 0 1 1 0-52z" fill="#F0E4C0" opacity=".9"/>
+    <g fill="#F0E4C0">
+      <circle cx="34" cy="46" r="2.6"/><circle cx="72" cy="30" r="2"/><circle cx="104" cy="48" r="2.4"/>
+    </g>
+    <g fill="#F0E4C0" opacity=".95">
+      <path d="M40 196c0-14 10-22 22-22s20 8 20 22h-8l-4 12h-14l-4-12z"/>
+      <circle cx="62" cy="166" r="10"/>
+      <path d="M78 180c10-6 18 0 20 10" stroke="#F0E4C0" stroke-width="4" fill="none"/>
+      <path d="M48 196v18M70 196v18" stroke="#F0E4C0" stroke-width="5"/>
+      <path d="M110 196c0-10 8-16 16-16s14 6 14 16h-6l-3 10h-12l-3-10z"/>
+      <path d="M116 196v18M130 196v18" stroke="#F0E4C0" stroke-width="4"/>
+    </g>
+    <path d="M0 226h200v5H0z" fill="#F0E4C0" opacity=".45"/></g><rect width="400" height="600" fill="url(#s)"/><rect x="0" y="0" width="16" height="600" fill="#000" opacity=".26"/><g transform="translate(26 34)"><rect width="86" height="26" rx="13" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-opacity=".34"/><text x="43" y="18" font-size="14" font-weight="800" fill="#fff" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">دين</text></g><text x="200" y="452" font-size="40" font-weight="800" fill="#FBF3DE" text-anchor="middle" direction="rtl" font-family="Alexandria, Cairo, system-ui, sans-serif">زاد المعاد</text><text x="200" y="524" font-size="20" font-weight="700" fill="#FBF3DE" fill-opacity=".9" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">ابن قيم الجوزية</text><text x="200" y="562" font-size="13" font-weight="700" letter-spacing="2" fill="#FBF3DE" fill-opacity=".6" text-anchor="middle" font-family="Inter, system-ui, sans-serif">TANTAWE</text></svg>

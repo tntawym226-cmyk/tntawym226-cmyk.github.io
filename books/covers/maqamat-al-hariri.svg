@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="مقامات الحريري — القاسم الحريري"><defs><linearGradient id="g" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#A2552F"/><stop offset=".72" stop-color="#4A1E0D"/><stop offset="1" stop-color="#120A04"/></linearGradient><linearGradient id="s" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#060402" stop-opacity=".80"/><stop offset=".42" stop-color="#060402" stop-opacity=".30"/><stop offset=".68" stop-color="#060402" stop-opacity="0"/></linearGradient></defs><rect width="400" height="600" fill="url(#g)"/><g transform="scale(2)">
+    <g fill="#F4E2C4">
+      <path d="M100 104a16 16 0 1 1 0 32 16 16 0 0 1 0-32z"/>
+      <path d="M78 190v-32a22 22 0 0 1 44 0v32z"/>
+      <path d="M64 190c-2-14 4-22 12-24-2 10 0 18 4 24z" opacity=".8"/>
+    </g>
+    <g fill="#F4E2C4" opacity=".8">
+      <circle cx="38" cy="150" r="10"/><path d="M26 190v-22a12 12 0 0 1 24 0v22z"/>
+      <circle cx="162" cy="150" r="10"/><path d="M150 190v-22a12 12 0 0 1 24 0v22z"/>
+      <circle cx="70" cy="162" r="8"/><path d="M60 190v-14a10 10 0 0 1 20 0v14z" opacity=".7"/>
+      <circle cx="130" cy="162" r="8"/><path d="M120 190v-14a10 10 0 0 1 20 0v14z" opacity=".7"/>
+    </g>
+    <g fill="none" stroke="#F4E2C4" stroke-width="2" opacity=".4">
+      <path d="M12 208h176M12 220h176"/>
+    </g></g><rect width="400" height="600" fill="url(#s)"/><rect x="0" y="0" width="16" height="600" fill="#000" opacity=".26"/><g transform="translate(26 34)"><rect width="86" height="26" rx="13" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-opacity=".34"/><text x="43" y="18" font-size="14" font-weight="800" fill="#fff" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">أدب</text></g><text x="200" y="427" font-size="40" font-weight="800" fill="#FBF3DE" text-anchor="middle" direction="rtl" font-family="Alexandria, Cairo, system-ui, sans-serif">مقامات</text><text x="200" y="477" font-size="40" font-weight="800" fill="#FBF3DE" text-anchor="middle" direction="rtl" font-family="Alexandria, Cairo, system-ui, sans-serif">الحريري</text><text x="200" y="524" font-size="20" font-weight="700" fill="#FBF3DE" fill-opacity=".9" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">القاسم الحريري</text><text x="200" y="562" font-size="13" font-weight="700" letter-spacing="2" fill="#FBF3DE" fill-opacity=".6" text-anchor="middle" font-family="Inter, system-ui, sans-serif">TANTAWE</text></svg>

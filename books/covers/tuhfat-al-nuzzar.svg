@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="تحفة النظار في غرائب الأمصار وعجائب الأسفار — ابن بطوطة"><defs><linearGradient id="g" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#B07A34"/><stop offset=".72" stop-color="#5A3312"/><stop offset="1" stop-color="#120A04"/></linearGradient><linearGradient id="s" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#060402" stop-opacity=".80"/><stop offset=".42" stop-color="#060402" stop-opacity=".30"/><stop offset=".68" stop-color="#060402" stop-opacity="0"/></linearGradient></defs><rect width="400" height="600" fill="url(#g)"/><g transform="scale(2)">
+    <circle cx="56" cy="72" r="30" fill="#F6E3B4" opacity=".9"/>
+    <g fill="#2A1505">
+      <path d="M120 186V96h18v90zM120 96l9-16 9 16z"/>
+      <path d="M150 186v-58h14v58zM150 128l7-12 7 12z"/>
+      <path d="M96 186v-34a8 8 0 0 1 16 0v34z"/>
+    </g>
+    <g fill="#2A1505">
+      <path d="M28 190c0-12 8-18 18-18s16 6 16 18h-8l-4 10h-8l-4-10z"/>
+      <circle cx="46" cy="164" r="9"/>
+      <path d="M60 176c8-4 14 0 16 8" stroke="#2A1505" stroke-width="4" fill="none"/>
+      <path d="M36 190v16M52 190v16" stroke="#2A1505" stroke-width="5"/>
+    </g>
+    <path d="M0 208h200v6H0z" fill="#2A1505" opacity=".5"/></g><rect width="400" height="600" fill="url(#s)"/><rect x="0" y="0" width="16" height="600" fill="#000" opacity=".26"/><g transform="translate(26 34)"><rect width="86" height="26" rx="13" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-opacity=".34"/><text x="43" y="18" font-size="14" font-weight="800" fill="#fff" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">رحلات</text></g><text x="200" y="398" font-size="29" font-weight="800" fill="#FBF3DE" text-anchor="middle" direction="rtl" font-family="Alexandria, Cairo, system-ui, sans-serif">تحفة النظار</text><text x="200" y="434" font-size="29" font-weight="800" fill="#FBF3DE" text-anchor="middle" direction="rtl" font-family="Alexandria, Cairo, system-ui, sans-serif">في غرائب</text><text x="200" y="470" font-size="29" font-weight="800" fill="#FBF3DE" text-anchor="middle" direction="rtl" font-family="Alexandria, Cairo, system-ui, sans-serif">الأمصار</text><text x="200" y="506" font-size="29" font-weight="800" fill="#FBF3DE" text-anchor="middle" direction="rtl" font-family="Alexandria, Cairo, system-ui, sans-serif">وعجائب…</text><text x="200" y="524" font-size="20" font-weight="700" fill="#FBF3DE" fill-opacity=".9" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">ابن بطوطة</text><text x="200" y="562" font-size="13" font-weight="700" letter-spacing="2" fill="#FBF3DE" fill-opacity=".6" text-anchor="middle" font-family="Inter, system-ui, sans-serif">TANTAWE</text></svg>
