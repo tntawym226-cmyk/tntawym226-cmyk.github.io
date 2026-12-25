@@ -1,0 +1,90 @@
+/* ============================================================
+   TANTAWE GAMES — studio layer styles.
+   Boot screen, chapter strip, result stamp. Colours come from the
+   game's own palette (set as custom properties by studio.js), so a
+   game keeps its world even on the shared screens.
+   ============================================================ */
+
+/* ---------------- boot ---------------- */
+.tg-boot {
+  position: fixed; inset: 0; z-index: 9998;
+  display: grid; grid-template-rows: 1fr auto;
+  background: var(--tg-bg, #0b0b0c);
+  color: var(--tg-ink, #f5f2ea);
+  font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  opacity: 1; transition: opacity .4s ease;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+.tg-boot.is-out { opacity: 0; pointer-events: none; }
+.tg-boot-art {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  padding: 26px 24px 0; overflow: hidden;
+}
+.tg-boot-art img {
+  position: static; width: min(58%, 250px); height: auto; aspect-ratio: 3 / 4;
+  object-fit: cover; border-radius: 16px;
+  box-shadow: 0 22px 44px -22px rgba(0,0,0,.75);
+}
+.tg-boot-panel {
+  position: relative; padding: 0 24px calc(28px + env(safe-area-inset-bottom));
+  text-align: center; margin-top: -34px;
+}
+.tg-boot-studio {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 10px; letter-spacing: .28em; text-transform: uppercase;
+  opacity: .7; margin-bottom: 14px;
+}
+.tg-boot-studio i { display: block; width: 22px; height: 1px; background: var(--tg-accent); }
+.tg-boot-mark { width: 62px; height: 62px; margin: 0 auto 12px; }
+.tg-boot-mark img { width: 100%; height: 100%; display: block; }
+.tg-boot-name {
+  font-family: 'Cairo', 'IBM Plex Sans Arabic', sans-serif;
+  font-weight: 700; font-size: clamp(30px, 11vw, 46px); line-height: 1.05;
+  margin: 0 0 4px;
+}
+.tg-boot-en {
+  font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 12px;
+  letter-spacing: .34em; text-transform: uppercase; opacity: .6; margin: 0 0 10px;
+}
+.tg-boot-tag { font-size: 13px; opacity: .8; margin: 0 0 16px; }
+.tg-boot-bar {
+  height: 3px; border-radius: 2px; background: rgba(255,255,255,.12);
+  overflow: hidden; margin: 0 auto 12px; width: 148px;
+}
+.tg-boot-bar i {
+  display: block; height: 100%; width: 6%; border-radius: 2px;
+  background: var(--tg-accent); transition: width .9s cubic-bezier(.2,.7,.2,1);
+}
+.tg-boot-tip { font-size: 12px; opacity: .62; margin: 0 0 6px; line-height: 1.5; }
+.tg-boot-stages { font-size: 11px; opacity: .45; margin: 0; letter-spacing: .04em; }
+
+@media (min-width: 700px) {
+  .tg-boot { grid-template-rows: 1fr; grid-template-columns: 1.1fr .9fr; }
+  .tg-boot-art { height: 100%; }
+  .tg-boot-art::after { background: linear-gradient(270deg, var(--tg-bg) 0%, transparent 60%); }
+  .tg-boot-panel { align-self: center; margin: 0; text-align: right; padding: 0 56px; }
+  .tg-boot-studio { display: flex; }
+  .tg-boot-mark { margin: 0 0 12px; }
+  .tg-boot-bar { margin: 0 0 12px; }
+}
+
+/* ---------------- chapter strip ---------------- */
+.tg-strip {
+  display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+  margin: 0 0 10px; padding: 8px 12px;
+  border: 1px solid rgba(255,255,255,.1); border-radius: 10px;
+  font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  font-size: 11px; letter-spacing: .02em;
+  background: rgba(255,255,255,.04);
+}
+.tg-strip-name { font-weight: 700; }
+.tg-strip-chapters { opacity: .62; flex: 1 1 auto; min-width: 0; }
+.tg-strip-stages { opacity: .45; white-space: nowrap; }
+
+/* ---------------- result stamp ---------------- */
+.tg-stamp {
+  margin: 12px 0 0; font-size: 10px; letter-spacing: .18em;
+  text-transform: uppercase; opacity: .45; text-align: center;
+  font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+}
