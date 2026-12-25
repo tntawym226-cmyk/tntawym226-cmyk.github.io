@@ -9,8 +9,8 @@
 <link rel="alternate" hreflang="ar" href="https://tantawe.pages.dev/mahrab/">
 <link rel="alternate" hreflang="x-default" href="https://tantawe.pages.dev/mahrab/">
 <meta name="author" content="TANTAWE">
-<meta name="theme-color" content="#FBF9F4">
-<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FBF9F4" id="themeColor">
+<meta name="color-scheme" content="light dark">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TANTAWE">
 <meta property="og:title" content="محراب — مواقيت وقبلة">
@@ -36,13 +36,18 @@
 <link rel="apple-touch-startup-image" href="splash-2048.png" media="(device-width:1024px) and (device-height:1366px) and (-webkit-device-pixel-ratio:2)">
 <link rel="manifest" href="mahrab.webmanifest">
 <link rel="preload" href="cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 <style id="tool-tint">:root{--accent:hsl(110 30% 34%);--accent-2:hsl(110 32% 27%);--accent-ink:hsl(110 38% 24%);--accent-wash:hsl(110 34% 95%);--accent-line:hsl(110 26% 86%)}</style>
+<script>(function(){try{var t=localStorage.getItem("mahrab-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 </head>
 <body>
 <header class="top"><div class="wrap top-in">
   <a class="brand" href="/" aria-label="محراب"><svg viewBox="0 0 64 64" aria-hidden="true" style="width:30px;height:30px"><path d="M32 7C22 14 17 22 17 31v20h30V31c0-9-5-17-15-24z" fill="none" stroke="hsl(146 30% 34%)" stroke-width="3.4" stroke-linejoin="round"/><path d="M32 7v6" stroke="#C9A227" stroke-width="2.6" stroke-linecap="round"/><path d="M27 17h10l2.6 8-7.6 4.6L24.4 25z" fill="#C9A227"/><path d="M20 51h24" stroke="#C9A227" stroke-width="3" stroke-linecap="round"/></svg><span>محراب<small>مواقيت وقبلة</small></span></a>
   <span class="sp"></span>
+  <button class="tog" id="themeBtn" type="button" aria-label="الوضع الليلي" title="الوضع الليلي">
+    <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+    <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg>
+  </button>
   <button class="ghost" id="aboutBtn" type="button">عن محراب</button>
 </div></header>
 
@@ -131,6 +136,22 @@
   <div class="suras" id="suraList"><div class="ql">بيتحمّل…</div></div>
 </section>
 
+
+<section class="screen" id="screen-adhkar" hidden>
+  <h1>الأذكار</h1>
+  <p class="sub">حصن المسلم من أذكار الكتاب والسنة · د. سعيد بن علي بن وهف القحطاني</p>
+  <div class="adsearch"><input id="adFind" type="search" placeholder="ابحث في الأذكار" autocomplete="off"></div>
+  <div class="adlist" id="adList"><div class="ql">بيتحمّل…</div></div>
+  <p class="hint">المصدر: <a href="https://islamhouse.com/ar/books/2522" target="_blank" rel="noopener">إسلام هاوس</a> — النص كما هو في الكتاب.</p>
+</section>
+
+<section class="screen" id="screen-stories" hidden>
+  <h1>قصص الأنبياء</h1>
+  <p class="sub">لابن كثير (ت ٧٧٤هـ) · من غير تعديل</p>
+  <div class="adsearch"><input id="stFind" type="search" placeholder="ابحث في القصص" autocomplete="off"></div>
+  <div id="stList"><div class="ql">بيتحمّل…</div></div>
+  <p class="hint">المصدر: <a href="https://ar.wikisource.org/wiki/%D9%82%D8%B5%D8%B5_%D8%A7%D9%84%D8%A3%D9%86%D8%A8%D9%8A%D8%A7%D8%A1_%D9%84%D8%A7%D8%A8%D9%86_%D9%83%D8%AB%D9%8A%D8%B1" target="_blank" rel="noopener">ويكي مصدر</a> — الكتاب في الملك العام.</p>
+</section>
 <div class="sheet" id="aboutSheet" hidden>
     <div class="sheet-card" role="dialog" aria-modal="true" aria-label="عن محراب">
       <h3>عن محراب</h3>
@@ -152,14 +173,22 @@
   <footer class="rfoot"><button class="rbtn wide" id="rPrev" type="button">السورة السابقة</button><button class="rbtn wide" id="rNext" type="button">السورة التالية</button></footer>
 </div>
 
-<nav class="tabs" id="tabs" aria-label="أقسام محراب">
-  <a class="tab is-on" href="#prayer" aria-current="page">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c-3.2 2.1-4.8 4.6-4.8 7.5V20h9.6v-9c0-2.9-1.6-5.4-4.8-7.5Z"/><path d="M7.2 20h9.6"/></svg>
+<nav class="tabbar" id="tabs" aria-label="أقسام محراب">
+  <a class="tab is-on" href="#prayer" data-screen="prayer" aria-current="page">
+    <svg viewBox="0 0 24 24"><path d="M12 3.2c-3.4 2.2-5.1 4.9-5.1 8V20h10.2v-8.8c0-3.1-1.7-5.8-5.1-8Z"/><path d="M7 20h10"/><path d="M12 3.2v2.4"/><path d="M9.4 9.6h5.2l1.1 3.4-3.7 2.2-3.7-2.2z"/></svg>
     <span>الصلاة</span>
   </a>
   <a class="tab" href="#quran" data-screen="quran">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.2c2.6-.9 5.3-.9 8 .6 2.7-1.5 5.4-1.5 8-.6v13c-2.6-.9-5.3-.9-8 .6-2.7-1.5-5.4-1.5-8-.6z"/><path d="M12 5.8v13"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M3.6 5.4c2.7-1 5.5-1 8.4.6 2.9-1.6 5.7-1.6 8.4-.6v12.7c-2.7-1-5.5-1-8.4.6-2.9-1.6-5.7-1.6-8.4-.6z"/><path d="M12 6v12.7"/><path d="M6 8.4c1.2-.3 2.3-.3 3.4.2M6 11.2c1.2-.3 2.3-.3 3.4.2M14.6 8.6c1.1-.5 2.2-.5 3.4-.2M14.6 11.4c1.1-.5 2.2-.5 3.4-.2"/></svg>
     <span>المصحف</span>
+  </a>
+  <a class="tab" href="#adhkar" data-screen="adhkar">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="4.6" r="1.7"/><circle cx="6.2" cy="7.4" r="1.5"/><circle cx="17.8" cy="7.4" r="1.5"/><circle cx="4.4" cy="13" r="1.4"/><circle cx="19.6" cy="13" r="1.4"/><circle cx="6.4" cy="18.6" r="1.4"/><circle cx="17.6" cy="18.6" r="1.4"/><circle cx="12" cy="20.6" r="1.5"/><path d="M12 6.4v12.6"/></svg>
+    <span>الأذكار</span>
+  </a>
+  <a class="tab" href="#stories" data-screen="stories">
+    <svg viewBox="0 0 24 24"><path d="M4.5 5.2h6.2a2.3 2.3 0 0 1 2.3 2.3v11.3a1.9 1.9 0 0 0-1.9-1.9H4.5z"/><path d="M19.5 5.2h-6.2a2.3 2.3 0 0 0-2.3 2.3v11.3a1.9 1.9 0 0 1 1.9-1.9h6.6z"/><path d="M12 7.5v11.3"/></svg>
+    <span>القصص</span>
   </a>
 </nav>
 </main>
@@ -499,16 +528,24 @@ var qData=null,qLoading=false,qSura=1,pendingSura=null;
 var QKEY="mahrab-q",QSIZE="mahrab-qsize";
 function qStore(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 function qRead(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+var SCREENS=["prayer","quran","adhkar","stories"];
 function setScreen(name){
+  if(SCREENS.indexOf(name)<0)name="prayer";
   var tabs=document.querySelectorAll(".tab");
   for(var i=0;i<tabs.length;i++){
-    var on=tabs[i].getAttribute("data-screen")===name || (name==="prayer"&&tabs[i].getAttribute("href")==="#prayer");
+    var on=tabs[i].getAttribute("data-screen")===name;
     tabs[i].className=on?"tab is-on":"tab";
+    if(on)tabs[i].setAttribute("aria-current","page");else tabs[i].removeAttribute("aria-current");
   }
-  document.getElementById("screen-prayer").hidden=(name!=="prayer");
-  document.getElementById("screen-quran").hidden=(name!=="quran");
+  for(var j=0;j<SCREENS.length;j++){
+    var el=document.getElementById("screen-"+SCREENS[j]);
+    if(el)el.hidden=(SCREENS[j]!==name);
+  }
+  document.body.setAttribute("data-sec",name);
   if(name==="quran")loadQuran();
+  try{document.dispatchEvent(new CustomEvent("mahrab:screen",{detail:name}));}catch(e){}
 }
+window.__setScreen=setScreen;
 function loadQuran(){
   if(qData||qLoading)return;
   qLoading=true;
@@ -599,7 +636,7 @@ window.addEventListener("hashchange",route);
 function route(){
   var h=location.hash.replace("#","");
   if(h.indexOf("quran/")===0){setScreen("quran");var n=parseInt(h.split("/")[1],10)||1;if(qData)openSura(n);else pendingSura=n;}
-  else if(h==="quran"){setScreen("quran");}
+  else if(h==="quran"||h==="adhkar"||h==="stories"){setScreen(h);}
   else {setScreen("prayer");}
 }
 
@@ -617,6 +654,223 @@ renderDay();
 if(location.hash)route(); else setScreen("prayer");
 })();
 </script>
+<div class="reader" id="pan" hidden>
+  <header class="rbar">
+    <button class="rbtn" id="panBack" type="button">رجوع</button>
+    <div class="rtitle" id="panTitle">—</div>
+    <div class="rfs"><span id="panMeta" style="font-weight:400;font-size:11.5px;color:var(--muted);white-space:nowrap"></span></div>
+  </header>
+  <div class="rbody" id="panBody"></div>
+  <footer class="rfoot" id="panFoot"><button class="rbtn wide" id="panPrev" type="button">السابق</button><button class="rbtn wide" id="panNext" type="button">التالي</button></footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var TKEY="mahrab-theme";
+function eff(){
+  var t=document.documentElement.getAttribute("data-theme");
+  if(t)return t;
+  try{return matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}catch(e){return "light";}
+}
+function applyTheme(t){
+  if(t){document.documentElement.setAttribute("data-theme",t);try{localStorage.setItem(TKEY,t);}catch(e){}}
+  else{document.documentElement.removeAttribute("data-theme");try{localStorage.removeItem(TKEY);}catch(e){}}
+  var m=$("themeColor"); if(m)m.setAttribute("content",eff()==="dark"?"#0E1512":"#FBF9F4");
+  var b=$("themeBtn"); if(b)b.setAttribute("aria-label",eff()==="dark"?"الوضع النهاري":"الوضع الليلي");
+}
+applyTheme(document.documentElement.getAttribute("data-theme"));
+var tb=$("themeBtn");
+if(tb)tb.addEventListener("click",function(){applyTheme(eff()==="dark"?"light":"dark");});
+try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(){if(!document.documentElement.getAttribute("data-theme"))applyTheme(null);});}catch(e){}
+
+/* ---------- shared panel ---------- */
+var pan=$("pan"),panBody=$("panBody"),panTitle=$("panTitle"),panMeta=$("panMeta"),panFoot=$("panFoot");
+function openPan(title,meta){panTitle.textContent=title;panMeta.textContent=meta||"";pan.hidden=false;panBody.scrollTop=0;document.documentElement.style.overflow="hidden";}
+function closePan(){pan.hidden=true;panBody.innerHTML="";document.documentElement.style.overflow="";}
+$("panBack").addEventListener("click",function(){ if(window.__panBack)window.__panBack(); else closePan(); });
+panFoot.hidden=true;
+
+/* ---------- theme-color per section ---------- */
+document.addEventListener("mahrab:screen",function(e){
+  var m=$("themeColor"); if(!m)return;
+  m.setAttribute("content",eff()==="dark"?"#0E1512":"#FBF9F4");
+});
+
+/* ---------- أذكار ---------- */
+var adData=null,adLoading=false,adOpen=null;
+var AKEY="mahrab-adh";
+function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+function adStore(){try{var o=JSON.parse(localStorage.getItem(AKEY)||"{}");if(o.d!==today())o={d:today(),c:{}};return o;}catch(e){return {d:today(),c:{}};}}
+function adSave(o){try{localStorage.setItem(AKEY,JSON.stringify(o));}catch(e){}}
+function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function fmtQuran(t){
+  return esc(t).replace(/\{([^{}]+)\}/g,'<span class="q">﴿$1﴾</span>');
+}
+function loadAdhkar(){
+  if(adData||adLoading)return;
+  adLoading=true;
+  fetch("adhkar.json").then(function(r){return r.json();}).then(function(d){adData=d;adLoading=false;renderAdList("");}).catch(function(){adLoading=false;$("adList").innerHTML='<div class="ql">محتاج نت أول مرة عشان ينزّل الأذكار.</div>';});
+}
+function renderAdList(q){
+  var host=$("adList"); if(!adData){return;}
+  q=(q||"").trim();
+  var out=[],n=0;
+  for(var i=0;i<adData.chapters.length;i++){
+    var c=adData.chapters[i];
+    var hit=!q||c.t.indexOf(q)>=0;
+    if(!hit){for(var k=0;k<c.items.length;k++){if(c.items[k].x.indexOf(q)>=0){hit=true;break;}}}
+    if(!hit)continue;
+    n++;
+    out.push('<button class="adrow" type="button" data-ch="'+i+'"><span class="em">'+EMB+'</span><span class="tt">'+esc(c.t)+'</span><span class="nn">'+c.items.length+'</span></button>');
+  }
+  host.innerHTML=out.length?out.join(""):'<div class="ql">مفيش نتيجة.</div>';
+  if(q)host.setAttribute("data-q",q);
+}
+var EMB='<svg viewBox="0 0 24 24"><circle cx="12" cy="4.6" r="1.7"/><circle cx="6.2" cy="7.4" r="1.5"/><circle cx="17.8" cy="7.4" r="1.5"/><circle cx="4.4" cy="13" r="1.4"/><circle cx="19.6" cy="13" r="1.4"/><circle cx="6.4" cy="18.6" r="1.4"/><circle cx="17.6" cy="18.6" r="1.4"/><circle cx="12" cy="20.6" r="1.5"/><path d="M12 6.4v12.6"/></svg>';
+
+function openChapter(i){
+  var c=adData.chapters[i]; if(!c)return;
+  adOpen=i;
+  var st=adStore();
+  var h=['<div class="adchap">'];
+  for(var k=0;k<c.items.length;k++){
+    var it=c.items[k], got=st.c[it.id]||0, done=got>=it.n;
+    h.push('<div class="aditem" data-id="'+it.id+'" data-n="'+it.n+'">');
+    h.push('<div class="x">'+fmtQuran(it.x)+'</div>');
+    h.push('<div class="adfoot">');
+    h.push('<div class="counter'+(done?' done':'')+'"><button type="button" data-act="minus" aria-label="أنقص">−</button><span class="cv">'+got+' / '+it.n+'</span><button type="button" data-act="plus" aria-label="زيد">+</button></div>');
+    if(it.n>1&&done)h.push('<span class="done-tag">تم</span>');
+    h.push('<button class="mini" type="button" data-act="copy">نسخ</button>');
+    if(it.n>1)h.push('<button class="mini" type="button" data-act="reset">تصفير</button>');
+    h.push('</div></div>');
+  }
+  if(c.extra&&c.extra.length){
+    h.push('<details class="extras"><summary>من الكتاب ('+c.extra.length+')</summary>');
+    for(var e=0;e<c.extra.length;e++)h.push('<p>'+fmtQuran(c.extra[e])+'</p>');
+    h.push('</details>');
+  }
+  h.push('</div>');
+  openPan(c.t, c.items.length+" ذكر");
+  panBody.innerHTML=h.join("");
+  window.__panBack=function(){closePan();window.__panBack=null;};
+  var foot=$("panFoot"); foot.hidden=false;
+  $("panPrev").textContent="السابق"; $("panNext").textContent="التالي";
+  $("panPrev").onclick=function(){ if(adOpen>0)openChapter(adOpen-1); };
+  $("panNext").onclick=function(){ if(adOpen<adData.chapters.length-1)openChapter(adOpen+1); };
+}
+panBody.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("button"):null; if(!b)return;
+  var box=b.closest(".aditem"); if(!box)return;
+  var id=box.getAttribute("data-id"), n=parseInt(box.getAttribute("data-n"),10)||1;
+  var act=b.getAttribute("data-act"), st=adStore(), cur=st.c[id]||0;
+  if(act==="plus"){cur=Math.min(cur+1,n);}
+  else if(act==="minus"){cur=Math.max(cur-1,0);}
+  else if(act==="reset"){cur=0;}
+  else if(act==="copy"){
+    var t=box.querySelector(".x").innerText;
+    if(navigator.clipboard)navigator.clipboard.writeText(t);
+    b.textContent="تم النسخ"; setTimeout(function(){b.textContent="نسخ";},1400);
+    return;
+  }
+  st.c[id]=cur; adSave(st);
+  var c=box.querySelector(".counter");
+  c.querySelector(".cv").textContent=cur+" / "+n;
+  if(cur>=n)c.classList.add("done"); else c.classList.remove("done");
+});
+$("adList").addEventListener("click",function(e){
+  var r=e.target.closest?e.target.closest(".adrow"):null; if(!r)return;
+  openChapter(parseInt(r.getAttribute("data-ch"),10));
+});
+var adFind=$("adFind");
+if(adFind)adFind.addEventListener("input",function(){ if(adData)renderAdList(adFind.value); });
+
+/* ---------- قصص ---------- */
+var stIdx=null,stParts={},stLoading={},stCur=null,stList=[];
+function loadStories(){
+  if(stIdx)return;
+  fetch("stories-index.json").then(function(r){return r.json();}).then(function(d){stIdx=d;stList=d.secs;renderStList("");}).catch(function(){$("stList").innerHTML='<div class="ql">محتاج نت أول مرة عشان ينزّل القصص.</div>';});
+}
+function renderStList(q){
+  var host=$("stList"); if(!stIdx)return;
+  q=(q||"").trim();
+  var out=[],part=-1;
+  for(var i=0;i<stList.length;i++){
+    var s=stList[i];
+    if(q&&s.t.indexOf(q)<0)continue;
+    if(s.p!==part){part=s.p;out.push('<div class="partt">'+(s.p===1?"الجزء الأول":"الجزء الثاني")+'</div>');}
+    out.push('<button class="strow" type="button" data-i="'+i+'"><span class="em">'+EMB2+'</span><span class="tt">'+esc(s.t)+'</span><span class="nn">'+s.n+'</span></button>');
+  }
+  host.innerHTML=out.length?out.join(""):'<div class="ql">مفيش نتيجة.</div>';
+}
+var EMB2='<svg viewBox="0 0 24 24"><path d="M4.5 5.2h6.2a2.3 2.3 0 0 1 2.3 2.3v11.3a1.9 1.9 0 0 0-1.9-1.9H4.5z"/><path d="M19.5 5.2h-6.2a2.3 2.3 0 0 0-2.3 2.3v11.3a1.9 1.9 0 0 1 1.9-1.9h6.6z"/><path d="M12 7.5v11.3"/></svg>';
+function openStory(i){
+  var s=stList[i]; if(!s)return;
+  stCur=i;
+  var part=s.p;
+  if(!stParts[part]){
+    if(stLoading[part])return;
+    stLoading[part]=true;
+    panTitle.textContent="بيتحمّل…"; panMeta.textContent=""; panBody.innerHTML=""; pan.hidden=false;
+    document.documentElement.style.overflow="hidden";
+    fetch("stories-"+part+".json").then(function(r){return r.json();}).then(function(d){
+      stParts[part]=d.secs; stLoading[part]=false; showStory(i);
+    }).catch(function(){stLoading[part]=false;panBody.innerHTML='<div class="ql">محتاج نت أول مرة عشان ينزّل الجزء ده.</div>';});
+    return;
+  }
+  showStory(i);
+}
+function showStory(i){
+  var s=stList[i], sec=stParts[s.p][s.k];
+  openPan(s.t, (i+1)+" / "+stList.length);
+  var h=['<div class="stbody">'];
+  for(var k=0;k<sec.ps.length;k++)h.push('<p>'+fmtQuran(sec.ps[k])+'</p>');
+  h.push('</div>');
+  panBody.innerHTML=h.join("");
+  window.__panBack=function(){closePan();window.__panBack=null;};
+  var foot=$("panFoot"); foot.hidden=false;
+  $("panPrev").textContent="السابق"; $("panNext").textContent="التالي";
+  $("panPrev").onclick=function(){ if(i>0)openStory(i-1); };
+  $("panNext").onclick=function(){ if(i<stList.length-1)openStory(i+1); };
+}
+$("stList").addEventListener("click",function(e){
+  var r=e.target.closest?e.target.closest(".strow"):null; if(!r)return;
+  openStory(parseInt(r.getAttribute("data-i"),10));
+});
+var stFind=$("stFind");
+if(stFind)stFind.addEventListener("input",function(){ if(stIdx)renderStList(stFind.value); });
+
+function ensureAdhkar(){loadAdhkar();if(adData&&!$("adList").querySelector(".adrow"))renderAdList(adFind?adFind.value:"");}
+function ensureStories(){loadStories();if(stIdx&&!$("stList").querySelector(".strow"))renderStList(stFind?stFind.value:"");}
+document.addEventListener("mahrab:screen",function(e){
+  if(e.detail==="adhkar")ensureAdhkar();
+  if(e.detail==="stories")ensureStories();
+});
+/* deep links: #adhkar/<chapter> and #stories/<section> */
+function deep(h){
+  h=h||location.hash.replace("#","");
+  if(h.indexOf("adhkar/")===0){
+    var i=parseInt(h.split("/")[1],10);
+    (window.__setScreen||function(){})("adhkar");
+    if(adData)openChapter(i); else fetch("adhkar.json").then(function(r){return r.json();}).then(function(d){adData=d;renderAdList("");openChapter(i);});
+    return true;
+  }
+  if(h.indexOf("stories/")===0){
+    var j=parseInt(h.split("/")[1],10);
+    (window.__setScreen||function(){})("stories");
+    if(stIdx)openStory(j); else fetch("stories-index.json").then(function(r){return r.json();}).then(function(d){stIdx=d;stList=d.secs;renderStList("");openStory(j);});
+    return true;
+  }
+  return false;
+}
+window.addEventListener("hashchange",function(){deep();});
+if(location.hash.indexOf("#adhkar")===0||location.hash.indexOf("#stories")===0){
+  if(!deep()){ if(location.hash==="#adhkar")ensureAdhkar(); else ensureStories(); }
+}
+})();
+</script>
+
 <!-- Cloudflare Web Analytics --><script>window.addEventListener('load',function(){var s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "f78a8e7176c4497d8364e80ecf978dc9"}');document.head.appendChild(s);});</script><!-- End Cloudflare Web Analytics -->
 <script src="/assets/updater.js" defer></script></body>
 </html>

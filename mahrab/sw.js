@@ -1,6 +1,6 @@
 /* TANTAWE prayer times — offline worker for /mahrab/ only.
    Bump CACHE_VERSION when the page or its assets change. */
-var CACHE_VERSION = "mahrab-v3";
+var CACHE_VERSION = "mahrab-v4";
 var ASSETS = [
   "./",
   "./index.html",
@@ -12,7 +12,9 @@ var ASSETS = [
   "./icon-192.png",
   "./icon-512.png",
   "./icon-maskable-512.png",
-  "./quran-font.ttf"
+  "./quran-font.ttf",
+  "./adhkar.json",
+  "./stories-index.json"
 ];
 
 self.addEventListener("install", function (e) {
@@ -29,7 +31,7 @@ self.addEventListener("activate", function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.map(function (k) {
-        if (k !== CACHE_VERSION && k.indexOf("prayer-") === 0) return caches.delete(k);
+        if (k !== CACHE_VERSION && (k.indexOf("prayer-") === 0 || k.indexOf("mahrab-") === 0)) return caches.delete(k);
       }));
     }).then(function () { return self.clients.claim(); })
   );
