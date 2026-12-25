@@ -70,17 +70,22 @@ def head(title, desc, path, jsonld=None, og="website", image=None):
         '<meta property="og:description" content="' + e(desc) + '">\n'
         '<meta property="og:url" content="' + url + '">\n'
         '<meta property="og:image" content="' + e(img) + '">\n'
+        '<meta property="og:image:type" content="image/jpeg">\n'
+        '<meta property="og:image:width" content="1200">\n'
+        '<meta property="og:image:height" content="630">\n'
+        '<meta property="og:image:alt" content="' + e(title) + '">\n'
         '<meta property="og:locale" content="ar_EG">\n'
         '<meta name="twitter:card" content="summary_large_image">\n'
         '<meta name="twitter:title" content="' + e(title) + '">\n'
-        '<meta name="twitter:description" content="' + e(desc) + '">' + ld)
+        '<meta name="twitter:description" content="' + e(desc) + '">\n'
+        '<meta name="twitter:image" content="' + e(img) + '">' + ld)
 
-def page_open(title, desc, path, jsonld=None, extra_class="", book_attrs=""):
+def page_open(title, desc, path, jsonld=None, extra_class="", book_attrs="", image=None):
     return ('<!DOCTYPE html>\n<html lang="ar" dir="rtl" data-title-ar="' + e(title)
             + '" data-title-en="' + e(title) + '" ' + book_attrs + '>\n<head>\n'
             '<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
-            + head(title, desc, path, jsonld) + '\n'
+            + head(title, desc, path, jsonld, image=image) + '\n'
             '<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n'
             '<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">\n'
             '<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n'
@@ -94,8 +99,8 @@ def page_open(title, desc, path, jsonld=None, extra_class="", book_attrs=""):
 def page_close(scripts=""):
     return ('<script src="/app.js" defer></script>\n' + scripts + '</body>\n</html>\n')
 
-def wrap(page_id, body_html, title, desc, path, jsonld=None, scripts="", book_attrs="", extra_class=""):
-    s = page_open(title, desc, path, jsonld, extra_class, book_attrs)
+def wrap(page_id, body_html, title, desc, path, jsonld=None, scripts="", book_attrs="", extra_class="", image=None):
+    s = page_open(title, desc, path, jsonld, extra_class, book_attrs, image)
     s += SHELL.shell_open(page_id) + "\n" + body_html + "\n" + SHELL.footer_html() + "\n" + SHELL.TABBAR
     s += "\n</div>\n</div>\n" + page_close(scripts)
     return SHELL.fix_head(s)
@@ -289,7 +294,8 @@ def book_page(b, units):
             '<section class="bk-toc"><h2>الفهرس</h2><ol>' + toc + '</ol></section>'
             '</div></main>')
     return wrap("books.html", body, b["ws"] + " — " + b["author"] + " | TANTAWE",
-                desc, path, ld, scripts='<script src="/books.js?v=1" defer></script>\n')
+                desc, path, ld, scripts='<script src="/books.js?v=1" defer></script>\n',
+                image=SITE + "/og/books/%s.jpg" % b["slug"])
 
 def chapter_page(b, units, i):
     u = units[i]
@@ -330,7 +336,8 @@ def chapter_page(b, units, i):
             '</div></main>')
     return wrap("books.html", body, u["title"] + " — " + b["ws"] + " | TANTAWE", desc, path, ld,
                 scripts='<script src="/books.js?v=1" defer></script>\n',
-                book_attrs='data-book="%s" data-chapter="%d"' % (e(b["slug"]), u["n"]))
+                book_attrs='data-book="%s" data-chapter="%d"' % (e(b["slug"]), u["n"]),
+                image=SITE + "/og/books/%s.jpg" % b["slug"])
 
 def index_page(books, units_by_slug):
     path = "/books/"
