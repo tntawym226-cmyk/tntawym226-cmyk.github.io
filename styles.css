@@ -2585,8 +2585,8 @@ html[data-sec="home"] .head::before{ background:linear-gradient(90deg,var(--c-ho
   .nav-sub-toggle:hover { background: rgba(255, 255, 255, .12); }
   .nav-sub-toggle .chev {
     width: 9px; height: 9px; margin-top: -3px;
-    border-inline-end: 2px solid currentColor;
-    border-block-end: 2px solid currentColor;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
     transform: rotate(45deg);
     transition: transform .2s ease, margin .2s ease;
   }
