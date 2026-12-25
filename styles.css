@@ -2503,3 +2503,66 @@ html[data-sec="home"] .head::before{ background:linear-gradient(90deg,var(--c-ho
     max-width: 880px;
   }
 }
+
+/* ============================================================
+   the rail: one shape for every section, and only the section you
+   are actually in is filled. The old five-different-pieces design
+   styled items by position, so item one always looked "current".
+   ============================================================ */
+.rail .nav > a.nav-item:nth-of-type(1),
+.rail .nav > a.nav-item:nth-of-type(2),
+.rail .nav > a.nav-item:nth-of-type(3),
+.rail .nav > a.nav-item:nth-of-type(4),
+.rail .nav > a.nav-item:nth-of-type(5),
+.rail .nav > a.nav-item:nth-of-type(6),
+.rail .nav > a.nav-item:nth-of-type(7),
+.rail .nav > a.nav-item:nth-of-type(8){
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: rgba(255,255,255,.84);
+}
+.rail .nav > a.nav-item:nth-of-type(1):hover,
+.rail .nav > a.nav-item:nth-of-type(2):hover,
+.rail .nav > a.nav-item:nth-of-type(3):hover,
+.rail .nav > a.nav-item:nth-of-type(4):hover,
+.rail .nav > a.nav-item:nth-of-type(5):hover,
+.rail .nav > a.nav-item:nth-of-type(6):hover,
+.rail .nav > a.nav-item:nth-of-type(7):hover,
+.rail .nav > a.nav-item:nth-of-type(8):hover{
+  background: rgba(255,255,255,.07);
+  border: 0;
+  box-shadow: none;
+  color: #fff;
+  transform: none;
+  opacity: 1;
+}
+
+/* the one active shape: filled with the section's colour */
+.rail .nav > a.nav-item[aria-current="page"],
+.rail .nav > a.nav-item[aria-current="page"]:hover{
+  background: var(--accent);
+  border: 0;
+  box-shadow: 0 10px 24px -14px var(--accent), inset 0 1px 0 rgba(255,255,255,.18);
+  color: #fff;
+  outline: 0;
+  transform: none;
+  opacity: 1;
+}
+.rail .nav > a.nav-item[aria-current="page"] .ni{ color:#fff; opacity:1; }
+.rail .nav > a.nav-item[aria-current="page"] .cnt{ background:rgba(255,255,255,.22); color:#fff; }
+.rail .nav > a.nav-item[aria-current="page"]::before{
+  background: none; animation: none;
+}
+
+/* focus is a dashed ring, nothing like the filled active pill */
+.rail .nav > a.nav-item:focus-visible{
+  outline: 2px dashed rgba(255,255,255,.85);
+  outline-offset: 3px;
+  background: rgba(255,255,255,.06);
+  box-shadow: none;
+}
+.rail .nav > a.nav-item[aria-current="page"]:focus-visible{
+  outline: 2px dashed #fff;
+  outline-offset: 3px;
+}
