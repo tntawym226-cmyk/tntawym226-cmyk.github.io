@@ -730,3 +730,55 @@ document.addEventListener("click", function (e) {
   var m = document.getElementById("menuBtn");
   if (m) m.click();
 });
+
+/* ---------- drawer: collapse groups that list children, open only the one you are in ---------- */
+(function () {
+  var nav = document.getElementById("site-nav");
+  if (!nav) return;
+  var pairs = [];
+  Array.prototype.forEach.call(nav.querySelectorAll(".nav-sub"), function (sub) {
+    var item = sub.previousElementSibling;
+    if (!item || !item.classList || !item.classList.contains("nav-item")) return;
+    item.classList.add("has-sub");
+
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "nav-sub-toggle";
+    btn.setAttribute("aria-expanded", "false");
+    var ar = item.querySelector('[data-l="ar"]');
+    btn.setAttribute("aria-label", "اعرض أو اخفِ " + (ar ? ar.textContent : "العناصر"));
+    btn.innerHTML = '<span class="chev" aria-hidden="true"></span>';
+
+    var here = sub.querySelector('[aria-current="page"]') ||
+               (item.getAttribute("aria-current") === "page" ? item : null);
+    var href = (item.getAttribute("href") || "").replace(/\/$/, "");
+    var inside = href && href !== "" && href !== "/" && location.pathname.indexOf(href) === 0;
+    if (here || inside) {
+      sub.classList.add("is-open");
+      btn.setAttribute("aria-expanded", "true");
+    }
+
+    btn.addEventListener("click", function () {
+      var open = sub.classList.toggle("is-open");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      place();
+    });
+
+    nav.appendChild(btn);
+    pairs.push({ item: item, btn: btn });
+  });
+
+  function place() {
+    if (window.innerWidth >= 900) return;
+    pairs.forEach(function (p) {
+      p.btn.style.top = (p.item.offsetTop + (p.item.offsetHeight - 34) / 2) + "px";
+    });
+  }
+
+  place();
+  window.addEventListener("resize", place);
+  if (window.ResizeObserver) { new ResizeObserver(place).observe(nav); }
+  document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest("[data-open-menu], #menuBtn")) { setTimeout(place, 60); }
+  });
+})();

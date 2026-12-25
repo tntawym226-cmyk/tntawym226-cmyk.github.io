@@ -2566,3 +2566,30 @@ html[data-sec="home"] .head::before{ background:linear-gradient(90deg,var(--c-ho
   outline: 2px dashed #fff;
   outline-offset: 3px;
 }
+
+/* ---------- drawer: groups with children stay collapsed until asked ---------- */
+@media (max-width: 899px) {
+  .nav { position: relative; }
+  .nav-sub { display: none; }
+  .nav-sub.is-open { display: flex; }
+  .nav a.nav-item.has-sub { padding-inline-end: 3.6rem; }
+  .nav-sub-toggle {
+    position: absolute; inset-inline-end: 12px;
+    display: grid; place-items: center;
+    width: 34px; height: 34px; border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    background: rgba(255, 255, 255, .05);
+    color: #fff; cursor: pointer; z-index: 2;
+    transition: background .18s ease, border-color .18s ease;
+  }
+  .nav-sub-toggle:hover { background: rgba(255, 255, 255, .12); }
+  .nav-sub-toggle .chev {
+    width: 9px; height: 9px; margin-top: -3px;
+    border-inline-end: 2px solid currentColor;
+    border-block-end: 2px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform .2s ease, margin .2s ease;
+  }
+  .nav-sub-toggle[aria-expanded="true"] .chev { transform: rotate(-135deg); margin-top: 3px; }
+}
+@media (min-width: 900px) { .nav-sub-toggle { display: none; } }
