@@ -1230,35 +1230,41 @@ def build_tool_pages():
         if t.get("path") or t["slug"] not in TOOL_BODIES:
             continue  # a page that lives in its own folder is written by hand
         b = TOOL_BODIES[t["slug"]]
-        main = ('<main id="main">\n'
-                '  <div class="page-head">\n    <div class="wrap">\n'
-                '      <p class="eyebrow"><span class="dot" aria-hidden="true"></span>'
-                '<span data-l="ar">أدوات</span><span data-l="en">Tools</span></p>\n'
-                '      <h1 class="page-title"><span data-l="ar">%s</span><span data-l="en">%s</span></h1>\n'
-                '      <p class="page-sub"><span data-l="ar">%s</span><span data-l="en">%s</span></p>\n'
-                '    </div>\n  </div>\n'
-                '  <section class="section">\n    <div class="wrap">\n'
-                '      <div class="tool reveal">\n        <div class="tool-grid">%s\n        </div>\n'
-                '        <div class="tool-out">%s\n        </div>\n'
-                '        <p class="page-sub" style="margin-top:16px"><span data-l="ar">%s</span>'
-                '<span data-l="en">%s</span></p>\n      </div>\n'
-                '      <div class="wrap">%s</div>\n'
-                '      <div class="prose" style="margin-top:34px">\n'
-                '        <p><span data-l="ar">%s</span><span data-l="en">%s</span></p>\n'
-                '      </div>\n'
-                '      <div class="share" data-share data-share-url="%s" data-share-title-ar="%s"'
-                ' data-share-title-en="%s"></div>\n'
-                '    </div>\n  </section>\n</main>\n'
-                % (t["ar"], t["en"], t["d_ar"], t["d_en"], b["fields"], b["out"],
-                   b["note_ar"], b["note_en"], slot("inarticle"),
-                   b["prose_ar"], b["prose_en"],
-                   html.escape(SITE + "/" + t["slug"] + ".html"),
-                   html.escape(t["ar"]), html.escape(t["en"])))
-        if not b.get("prose_ar") and not b.get("prose_en"):
-            main = re.sub(r'\s*<div class="prose"[^>]*>\s*<p>.*?</p>\s*</div>', '', main, count=1, flags=re.S)
-        if b.get("extra_field"):
-            main = main.replace('</div>\n        <div class="tool-out">',
-                                b["extra_field"] + '\n        </div>\n        <div class="tool-out">', 1)
+        ic = icon_svg(t["slug"], cls="tool-ic")
+        fields = b["fields"] + ("\n" + b["extra_field"] if b.get("extra_field") else "")
+        prose = ""
+        if b.get("prose_ar") or b.get("prose_en"):
+            prose = ('      <div class="prose art-prose" style="margin-top:34px">\n'
+                     '        <p><span data-l="ar">%s</span><span data-l="en">%s</span></p>\n'
+                     '      </div>\n' % (b["prose_ar"], b["prose_en"]))
+        part1 = ('<main id="main">\n'
+                 '  <div class="page-head tool-page">\n    <div class="wrap">\n'
+                 '      <div class="tool-head">\n'
+                 '        <span class="tool-badge" aria-hidden="true">%s</span>\n'
+                 '        <div>\n'
+                 '          <p class="tool-kicker"><span data-l="ar">أداة</span><span data-l="en">Tool</span></p>\n'
+                 '          <h1 class="tool-h1"><span data-l="ar">%s</span><span data-l="en">%s</span></h1>\n'
+                 '          <p class="tool-sub"><span data-l="ar">%s</span><span data-l="en">%s</span></p>\n'
+                 '        </div>\n      </div>\n'
+                 '    </div>\n  </div>\n'
+                 '  <section class="section">\n    <div class="wrap">\n'
+                 '      <div class="tool-card reveal">\n'
+                 '        <div class="tool-inputs">\n          <div class="tool-grid">%s\n          </div>\n        </div>\n'
+                 '        <div class="tool-result">\n'
+                 '          <p class="tool-out-lb"><span data-l="ar">النتيجة</span><span data-l="en">Result</span></p>\n'
+                 '          <div class="tool-out">%s\n          </div>\n'
+                 '        </div>\n'
+                 '      </div>\n'
+                 '      <p class="tool-note"><span data-l="ar">%s</span><span data-l="en">%s</span></p>\n'
+                 '      <div class="wrap">%s</div>\n'
+                 % (ic, t["ar"], t["en"], t["d_ar"], t["d_en"], fields, b["out"],
+                    b["note_ar"], b["note_en"], slot("inarticle")))
+        part2 = ('      <div class="share" data-share data-share-url="%s" data-share-title-ar="%s"'
+                 ' data-share-title-en="%s"></div>\n'
+                 '    </div>\n  </section>\n</main>\n'
+                 % (html.escape(SITE + "/" + t["slug"] + ".html"),
+                    html.escape(t["ar"]), html.escape(t["en"])))
+        main = part1 + prose + part2
         page = (head_for(t) + "<body>\n" + main + "\n" + footer_html(load_articles()) +
                 '<script src="/app.js" defer></script>\n' + ADS_SCRIPTS +
                 "<script>" + b["js"] + "</script>\n</body>\n</html>\n")
@@ -1478,25 +1484,38 @@ TOOL_GLYPH = {'invoice': 'INV', 'cv': 'CV', 'tools-loan': 'قسط', 'tools-perce
 
 
 def tool_hue(t):
-    """A shade per tool, evenly spaced inside the family, stable across builds."""
+    """A shade per tool, spread right round the wheel and stable across builds.
+
+    Golden-angle spacing, so no two neighbouring tools land on the same colour
+    and the set never collapses into one green family the way the old 62..146
+    band did. Saturation and lightness stay fixed, so every shade sits on the
+    same paper and no one tool shouts louder than another.
+    """
     i = [x["slug"] for x in TOOLS].index(t["slug"])
-    return 62 + (i * 6) % 84
+    return int(round((i * 137.508) % 360))
 
 
 def tool_tint(t):
     h = tool_hue(t)
-    return {"accent": "hsl({} 30% 34%)".format(h),
-            "accent2": "hsl({} 32% 27%)".format(h),
-            "ink": "hsl({} 38% 24%)".format(h),
-            "wash": "hsl({} 34% 95%)".format(h),
-            "line": "hsl({} 26% 86%)".format(h)}
+    return {"accent": "hsl({} 52% 33%)".format(h),
+            "accent2": "hsl({} 54% 25%)".format(h),
+            "ink": "hsl({} 56% 23%)".format(h),
+            "wash": "hsl({} 52% 95%)".format(h),
+            "line": "hsl({} 38% 84%)".format(h)}
 
 
 def tint_style(t):
+    """The tool's own shade, scoped to the page's content.
+
+    #main carries it, not :root, so the tool page keeps the Tools section's
+    colour in its header and drawer while the instrument itself is the tool's
+    own colour. The id selector is deliberate: it has to win over the section
+    palette in styles.css whatever order the two arrive in.
+    """
     c = tool_tint(t)
-    return ('<style id="tool-tint">:root{--accent:' + c["accent"] + ';--accent-2:' + c["accent2"] +
+    return ('<style id="tool-tint">#main{--accent:' + c["accent"] + ';--accent-2:' + c["accent2"] +
             ';--accent-ink:' + c["ink"] + ';--accent-wash:' + c["wash"] +
-            ';--accent-line:' + c["line"] + '}</style>')
+            ';--accent-line:' + c["line"] + ';--accent-dim:' + c["wash"] + '}</style>')
 
 
 def tint_tool_pages():
