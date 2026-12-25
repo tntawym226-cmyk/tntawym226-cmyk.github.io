@@ -18,7 +18,6 @@ import hashlib
 import html
 import io
 import json
-import math
 import os
 import re
 import shutil
@@ -33,7 +32,7 @@ import clean_links
 # The one place the site's own address is written. The sitemap, every
 # canonical and every og:url are built from it, so a custom domain later is
 # this line and nothing else.
-from site_config import SITE, HOST, LEGACY_SITES
+SITE = "https://tantawe.pages.dev"
 OG_DIR = os.path.join(ROOT, "og")
 
 
@@ -291,7 +290,7 @@ def card_html(kicker, title, desc, foot_ar, foot_en, photo=None):
             '<div class="glow"></div><div class="wm">' + MARK + "</div></div>"
             '<div class="wrap">'
             '<div class="top">' + MARK + '<span class="brand">TANTAWE</span>'
-            '<span class="sep"></span><span class="host">' + HOST + '</span></div>'
+            '<span class="sep"></span><span class="host">tantawe.pages.dev</span></div>'
             '<div><p class="kicker">' + e(kicker) + "</p>"
             '<p class="title" style="font-size:' + str(title_size(title)) + 'px">' + e(title) + "</p>"
             '<p class="desc">' + e(desc) + "</p></div>"
@@ -496,28 +495,9 @@ def ar_read(n):
     return "قراءة " + str(n).translate(AR_DIGITS) + " دقيقة"
 
 
-# One reading speed for the whole site. Every place that prints a reading time
-# - the card, the article header, the English list, app.js - divides by this and
-# rounds up, so the same article never shows two numbers.
-READ_WPM = 180
-
-
 def reading_minutes(paragraphs):
-    """Words / READ_WPM, rounded up, never less than a minute."""
     words = sum(len(re.findall(r"\S+", p)) for p in (paragraphs or []))
-    if not words:
-        return 1
-    return max(1, int(math.ceil(words / float(READ_WPM))))
-
-
-def article_minutes(a, lang="ar"):
-    """The reading time of one article in one language. The card and the page
-    both call this, so they cannot disagree."""
-    body = a.get("body") or {}
-    paras = body.get(lang)
-    if not paras:
-        paras = body.get("ar") or body.get("en") or []
-    return reading_minutes(paras)
+    return max(1, int(round(words / 180.0))) if words else 1
 
 
 def rfc822(iso_date):
@@ -660,8 +640,9 @@ def latest_cards(articles, n=6):
         te = a["title"].get("en") or ta
         sa = a["summary"].get("ar") or ""
         se = a["summary"].get("en") or sa
-        out.append('<a class="art reveal" href="' + page_name(a["id"]) + '">'
-                   '<span class="art-meta"><span class="art-cat">'
+        out.append('<a class="art-card reveal" href="' + page_name(a["id"]) + '">'
+                   + cover_html(a, cat, ta, te) + art_title_html(ta, te) +
+                   '<span class="art-meta">'
                    '<span data-l="ar">' + e(cat["ar"]) + '</span><span data-l="en">' + e(cat["en"]) + '</span></span>'
                    '<span class="art-sep" aria-hidden="true">·</span>'
                    '<time datetime="' + a["date"] + '" data-l="ar">' + e(date_ar(a["date"])) + '</time>'
@@ -669,7 +650,6 @@ def latest_cards(articles, n=6):
                    '<span class="art-sep" aria-hidden="true">·</span>'
                    '<span class="art-mins"><span data-l="ar">' + ar_read(reading_minutes((a.get("body") or {}).get("ar") or [])) + '</span>'
                    '<span data-l="en">' + str(reading_minutes((a.get("body") or {}).get("ar") or [])) + ' min read</span></span></span>'
-                   + art_title_html(ta, te) +
                    '<p class="art-sum"><span data-l="ar">' + e(sa) + '</span><span data-l="en">' + e(se) + '</span></p>'
                    '<span class="art-read"><span data-l="ar">اقرا المقال</span><span data-l="en">Read the article</span><i aria-hidden="true">←</i></span>'
                    '</a>')
@@ -699,7 +679,14 @@ def article_list_cards(articles, today, en_ids=()):
     has a crawlable <a href> before any script runs. The markup is the same one
     app.js renders, so the page looks identical whether or not JS runs."""
     def mins(a):
-        return article_minutes(a, "ar")
+        body = a.get("body") or {}
+        ps = list(body.get("ar") or []) + list(body.get("en") or [])
+        w = 0
+        for para in ps:
+            t = str(para).strip()
+            if t:
+                w += len(t.split())
+        return max(1, int(w / 180.0 + 0.5))
 
     def label(m):
         if m <= 1:
@@ -724,18 +711,13 @@ def article_list_cards(articles, today, en_ids=()):
                    if a["id"] in en_ids else "")
         # the first shelf is painted immediately so it can be the LCP element;
         # only cards below the fold animate in
-        rows.append('<a class="art' + ('' if idx < 6 else ' reveal') + '" data-cat="' + e(a.get("category", "")) + '"'
+        rows.append('<a class="art-card' + ('' if idx < 6 else ' reveal') + '" data-cat="' + e(a.get("category", "")) + '"'
                     ' href="' + clean_url("/" + page_name(a["id"])) + '">'
-                    '<span class="art-meta"><span class="art-cat">'
-                    '<span data-l="ar">' + e(cat["ar"]) + '</span><span data-l="en">' + e(cat["en"]) + '</span></span>'
-                    '<span class="art-sep" aria-hidden="true">·</span>'
-                    '<time datetime="' + a["date"] + '" data-l="ar">' + e(date_ar(a["date"])) + '</time>'
-                    '<time datetime="' + a["date"] + '" data-l="en">' + e(date_en(a["date"])) + '</time>'
-                    '<span class="art-sep" aria-hidden="true">·</span>'
+                    + cover_html(a, cat, ta, te) + art_title_html(ta, te) +
+                    '<span class="art-meta">'
                     '<span class="art-mins"><span data-l="ar">' + e(la) + '</span>'
                     '<span data-l="en">' + e(le) + '</span></span>'
                     + en_chip + '</span>'
-                    + art_title_html(ta, te) +
                     '<p class="art-sum"><span data-l="ar">' + e(sa) + '</span><span data-l="en">' + e(se) + '</span></p>'
                     '<span class="art-read"><span data-l="ar">اقرا المقال</span><span data-l="en">Read the article</span><i aria-hidden="true">←</i></span>'
                     '</a>')
@@ -976,7 +958,7 @@ def article_main(a, lang, articles, en_ids, other_url, url):
     blocks = art_blocks(a, lang)
     toc = art_toc(blocks)
     body = art_body(blocks, toc)
-    mins = article_minutes(a, lang)
+    mins = reading_minutes([b[1] for b in blocks if b[0] == "p"])
     date_txt = date_ar(a["date"]) if ar else date_en(a["date"])
     mins_txt = ar_read(mins) if ar else ("1 min read" if mins <= 1 else "%d min read" % mins)
 
@@ -1151,15 +1133,15 @@ def build_en_index(articles, en_ids, page_cards):
     rows = []
     for a in items:
         c = art_cat(a)
-        mins = article_minutes(a, "en")
-        rows.append('<a class="art reveal" href="/' + clean_url(en_page_name(a["id"])) + '">'
-                    '<span class="art-meta"><span class="art-cat">' + e(c["en"]) + '</span>'
-                    '<span class="art-sep" aria-hidden="true">·</span>'
-                    '<time datetime="' + a["date"] + '">' + e(date_en(a["date"])) + '</time>'
-                    '<span class="art-sep" aria-hidden="true">·</span>'
-                    '<span class="art-mins">'
-                    + ("1 min read" if mins <= 1 else "%d min read" % mins) + '</span></span>'
+        mins = reading_minutes([b[1] for b in art_blocks(a, "en") if b[0] == "p"])
+        rows.append('<a class="art-card reveal" href="/' + clean_url(en_page_name(a["id"])) + '">'
+                    '<span class="cover cover--' + (a.get("category") or "news") + '">'
+                    '<span class="cover-chip">' + e(c["en"]) + '</span>'
+                    '<span class="cover-f"><span>TANTAWE</span><span>'
+                    + e(date_en(a["date"])) + '</span></span></span>'
                     '<h3 class="art-title">' + e(art_title(a, "en")) + '</h3>'
+                    '<span class="art-meta"><span class="art-mins">'
+                    + ("1 min read" if mins <= 1 else "%d min read" % mins) + '</span></span>'
                     '<p class="art-sum">' + e(art_summary(a, "en")) + '</p>'
                     '<span class="art-read">Read the article<i aria-hidden="true">←</i></span></a>')
     src = read("scripts/en-articles-template.html")
@@ -1211,12 +1193,6 @@ def build_search_index(articles, en_ids):
         rows.append({"u": "/" + clean_url(en_page_name(a["id"])), "l": "en",
                      "t": art_title(a, "en"), "s": art_summary(a, "en"),
                      "c": c["en"], "d": a["date"]})
-    for path, title, desc, cat in (
-            ("/erp", "TANTAWE ERP — إدارة شركة كاملة من مكان واحد",
-             "حسابات ومبيعات ومشتريات ومخازن وموارد بشرية في نظام واحد مترابط.", "برامج"),
-            ("/software", "البرامج", "برامج وأنظمة عربية شغالة على النت.", "برامج"),
-            ("/books", "الكتب", "كتب تراث عربي ملك عام، صفحة لكل باب.", "كتب")):
-        rows.append({"u": path, "l": "ar", "t": title, "s": desc, "c": cat, "d": TODAY})
     write("search.json", json.dumps(rows, ensure_ascii=False, separators=(",", ":")))
     print("search.json", len(rows), "pages")
     return len(rows)
@@ -1441,95 +1417,6 @@ def encode_sitemap_locs():
     return count[0]
 
 
-# Files that carry the site's own address and are safe to rewrite in place.
-DOMAIN_TEXT_EXT = {".html", ".htm", ".xml", ".json", ".txt", ".js", ".mjs",
-                   ".css", ".webmanifest", ".md", ".toml"}
-DOMAIN_SKIP_DIRS = {".git", "node_modules", "scripts", "tantawe-erp"}
-
-
-def domain_pass():
-    """One address for the whole site.
-
-    Any file still carrying a host this site used before is rewritten to SITE,
-    so moving the domain is one variable in scripts/site_config.py instead of a
-    hunt through two thousand files. With the default site set this does
-    nothing at all.
-    """
-    olds = [h.rstrip("/") for h in LEGACY_SITES if h.rstrip("/") != SITE]
-    if not olds:
-        return 0
-    touched = 0
-    for root, dirs, names in os.walk(ROOT):
-        dirs[:] = [d for d in dirs if d not in DOMAIN_SKIP_DIRS]
-        for name in names:
-            if os.path.splitext(name)[1].lower() not in DOMAIN_TEXT_EXT:
-                continue
-            path = os.path.join(root, name)
-            try:
-                src = io.open(path, encoding="utf-8").read()
-            except (UnicodeDecodeError, OSError):
-                continue
-            out = src
-            for old in olds:
-                out = out.replace(old, SITE)
-                # a bare host ("tantawe.pages.dev" with no scheme) is just as
-                # much an old address as the full URL
-                out = out.replace(old.split("://")[-1], HOST)
-            if out != src:
-                io.open(path, "w", encoding="utf-8").write(out)
-                touched += 1
-    return touched
-
-LANG_TOGGLE_RE = re.compile(r'<div class="lang[^"]*"[^>]*>.*?</div>', re.S)
-
-
-def lang_switch_pass():
-    """A language switch has to go somewhere.
-
-    An article that has an English twin gets a real link to it in the header
-    instead of a button that only flips the interface language. An article with
-    no twin has no switch at all - a toggle that rewrites the tab title over
-    Arabic text is worse than nothing.
-    """
-    touched = 0
-    en_pairs = set()
-    en_dir = os.path.join(ROOT, "en")
-    if os.path.isdir(en_dir):
-        for name in os.listdir(en_dir):
-            if name.startswith("article-") and name.endswith(".html"):
-                en_pairs.add(name[len("article-"):-len(".html")])
-    for name in sorted(os.listdir(ROOT)):
-        if not (name.startswith("article-") and name.endswith(".html")):
-            continue
-        if "__audit" in name:
-            continue
-        slug = name[len("article-"):-len(".html")]
-        path = os.path.join(ROOT, name)
-        src = io.open(path, encoding="utf-8").read()
-        if slug in en_pairs:
-            link = ('<a class="lang-link" href="/en/article-%s" hreflang="en" lang="en" '
-                    'aria-label="Read this in English">EN</a>' % slug)
-            out = LANG_TOGGLE_RE.sub(link, src)
-        else:
-            out = LANG_TOGGLE_RE.sub("", src)
-        if out != src:
-            io.open(path, "w", encoding="utf-8").write(out)
-            touched += 1
-    if os.path.isdir(en_dir):
-        for name in sorted(os.listdir(en_dir)):
-            if not (name.startswith("article-") and name.endswith(".html")):
-                continue
-            slug = name[len("article-"):-len(".html")]
-            path = os.path.join(en_dir, name)
-            src = io.open(path, encoding="utf-8").read()
-            out = src.replace('<a href="/" hreflang="ar" lang="ar">العربية</a>',
-                              '<a href="/article-%s" hreflang="ar" lang="ar" '
-                              'aria-label="اقرا المقال ده بالعربي">العربية</a>' % slug)
-            if out != src:
-                io.open(path, "w", encoding="utf-8").write(out)
-                touched += 1
-    return touched
-
 def main():
     games = load("games.json")["games"]
     software = load("software.json")["software"]
@@ -1689,16 +1576,6 @@ def main():
                                      "target": {"@type": "EntryPoint",
                                                 "urlTemplate": SITE + "/search?q={q}"},
                                      "query-input": "required name=q"}}
-    erp_ld = {"@context": "https://schema.org", "@type": "SoftwareApplication",
-              "name": "TANTAWE ERP", "url": SITE + "/erp", "inLanguage": "ar",
-              "applicationCategory": "BusinessApplication",
-              "operatingSystem": "Web browser",
-              "description": "نظام واحد للحسابات والمبيعات والمشتريات والمخازن والموارد البشرية.",
-              "publisher": {"@type": "Organization", "name": "TANTAWE", "url": SITE + "/"}}
-    patch_head("erp.html", "TANTAWE ERP — إدارة شركة كاملة من مكان واحد",
-               "حسابات ومبيعات ومشتريات ومخازن وموارد بشرية في نظام واحد مترابط، شغال من المتصفح.",
-               "/erp.html", page_cards["software.html"], "website", erp_ld, "TANTAWE ERP")
-
     patch_head("search.html", "بحث — TANTAWE",
                "ابحث في كل صفحات TANTAWE: المقالات والأدوات والألعاب.",
                "/search.html", page_cards["index.html"], "website", search_ld, "TANTAWE — بحث")
@@ -1718,8 +1595,7 @@ def main():
     urls = [("/", _lm("index.html"), "1.0"), ("/games.html", _lm("games.html"), "0.9"),
             ("/software.html", _lm("software.html"), "0.8"),
             ("/articles.html", _lm("articles.html"), "0.8"),
-            ("/tools.html", _lm("tools.html"), "0.9"),
-            ("/erp.html", _lm("erp.html"), "0.9")]
+            ("/tools.html", _lm("tools.html"), "0.9")]
     # same host, separate repos/deployments: the games
     for extra in ("/games/candy/", "/games/football/", "/games/koshk/", "/games/mahafza/", "/games/factory/", "/games/tuktuk/", "/felfel.html"):
         page = extra.strip("/")
@@ -1845,18 +1721,6 @@ def main():
     fixed_locs = encode_sitemap_locs()
     if fixed_locs:
         print("sitemap: %d loc(s) percent-encoded" % fixed_locs)
-
-    switched = lang_switch_pass()
-    if switched:
-        print("language switch: %d article page(s)" % switched)
-
-    # the host the redirect middleware should send everything to
-    io.open(os.path.join(ROOT, "data", "domain.json"), "w", encoding="utf-8").write(
-        json.dumps({"site": SITE, "host": HOST}, ensure_ascii=False) + "\n")
-
-    moved = domain_pass()
-    if moved:
-        print("domain: %d file(s) rewritten to %s" % (moved, SITE))
 
     print("done")
 

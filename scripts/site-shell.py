@@ -23,7 +23,7 @@ import re
 import io
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-from site_config import SITE, HOST, ALIAS_SITES
+SITE = "https://tantawe.pages.dev"
 
 # Cloudflare Web Analytics: one beacon, every page, right before </body>.
 # The token is the site's own public beacon token (it ships in the page).
@@ -154,18 +154,6 @@ TOOLS = [
      "ar": "صورة المستندات", "en": "Document photo",
      "d_ar": "صورة شخصية بمقاس رسمي: باسبور مصر ٤×٦، شنغن ٣٥×٤٥، أمريكا ٢×٢، و٢×٣ و٣×٤. قص وخلفية بيضا، وتنزيل صورة أو ورقة A4 جاهزة للطباعة — كله في متصفحك.",
      "d_en": "A portrait at an official size: Egypt passport 40×60, Schengen 35×45, US 2×2, and 20×30 / 30×40. Crop, white background, then a photo or a print-ready A4 sheet — all in your browser.", "new": True},
-    {"slug": "tools-gold", "cat": "money",
-     "ar": "حاسبة الدهب", "en": "Gold calculator",
-     "d_ar": "قيمة الدهب بأي عيار، والمصنعية، وسعر الاسترجاع، وسعر الجرام في كل عيار.",
-     "d_en": "Gold value at any karat, the making charge, the buy-back price and the gram price in every karat.", "new": True},
-    {"slug": "tools-instalment", "cat": "money",
-     "ar": "كاش ولا تقسيط", "en": "Cash or instalments",
-     "d_ar": "الفايدة الحقيقية اللي بتدفعها في التقسيط، مقارنة بسعر الكاش.",
-     "d_en": "The real annual rate behind an instalment offer, against the cash price.", "new": True},
-    {"slug": "tools-prayer", "cat": "time", "path": "tools/prayer/",
-     "ar": "مواقيت الصلاة والقبلة", "en": "Prayer times and qibla",
-     "d_ar": "مواقيت الصلاة في محافظتك، والقبلة، والشهر كله، وعدّاد للصلاة الجاية. تتثبّت على الموبايل وتشتغل من غير نت.",
-     "d_en": "Prayer times for your governorate, the qibla, the whole month and a countdown to the next prayer. Installs on your phone and works offline.", "new": True},
 ]
 
 def tool_href(t):
@@ -264,7 +252,7 @@ def games_catalog():
 def game_path(g):
     """A game's path on this site, even when the catalog stores a full URL."""
     url = g["url"]
-    for host in (SITE,) + ALIAS_SITES:
+    for host in ("https://tantawe.pages.dev", "https://tntawym226-cmyk.github.io"):
         if url.startswith(host):
             return url[len(host):] or "/"
     return url
@@ -325,10 +313,8 @@ def nav_for(page, counts=None, titles=None):
                         % (c, _bi(ar, en), counts.get(c, 0)) for c, ar, en in labels)
     total_articles = sum(counts.values()) if counts else 0
     software_sub = ('<div class="nav-sub">'
-                    '<a href="/erp/">%s</a>'
                     '<a href="/room/">%s</a>'
-                    '</div>' % (_bi("TANTAWE ERP", "TANTAWE ERP"),
-                                _bi("صمّم أوضتك", "Design your room")))
+                    '</div>' % _bi("صمّم أوضتك", "Design your room"))
     games_sub = games_menu()
     return ('<nav class="nav" id="site-nav" aria-label="أقسام الموقع / Sections">'
             '<p class="nav-sec">%s</p>' % _bi("الأقسام", "Sections")
@@ -690,7 +676,6 @@ def rewrite_shell(articles):
     for p, page_id in targets:
         s = read(p)
         before = s
-        leftovers = False
         s = re.sub(r'<body>.*?<main id="main"[^>]*>',
                    lambda m: '<body>\n' + shell_open(page_id, counts, titles)
                    + re.search(r'<main id="main"[^>]*>', m.group(0)).group(0),
@@ -700,28 +685,13 @@ def rewrite_shell(articles):
             head, tail = s[:cut], s[cut:]
             # drop whatever the previous pass left behind (old footer, the
             # shell's closing divs) but keep the page's own scripts
-            # strip whatever the previous pass left behind: the footer, the
-            # bottom bar, and the shell's closing divs. The bottom bar has to be
-            # named explicitly, or a second build appends a second one.
-            raw_tail = tail
-            # older passes stacked footer / bottom bar / closing divs on top of
-            # each other, so peel them off until nothing changes
-            for _ in range(60):
-                before_tail = tail
-                tail = re.sub(r'^\s*<footer class="foot">.*?</footer>\s*', '', tail, flags=re.S)
-                tail = re.sub(r'^\s*<nav class="tabbar".*?</nav>\s*', '', tail, flags=re.S)
-                tail = re.sub(r'^(?:\s*</div>\s*</div>\s*)+', '', tail)
-                if tail == before_tail:
-                    break
-            # a page that carried leftovers changes even when the reassembled
-            # text looks the same as the file on disk, so write it anyway
-            if tail != raw_tail:
-                leftovers = True
+            tail = re.sub(r'^\s*<footer class="foot">.*?</footer>\s*(?:</div>\s*</div>\s*)*',
+                          '', tail, count=1, flags=re.S)
             s = (head + "\n" + footer_html(articles) + "\n" + TABBAR + "\n</div>\n</div>\n" + tail)
         s = fix_head(s)
         if "/site-config.js" not in s:
             s = s.replace("</body>", ADS_SCRIPTS + "</body>", 1)
-        if s != before or leftovers:
+        if s != before:
             write(p, s)
             changed.append(p)
     return changed
@@ -1213,102 +1183,6 @@ TOOL_BODIES["tools-hijri"]["fields"] = TOOL_BODIES["tools-hijri"]["fields"].repl
 
 
 
-TOOL_BODIES["tools-gold"] = {
-    "fields": """
-          <div class="field"><label for="w"><span data-l="ar">الوزن بالجرام</span><span data-l="en">Weight in grams</span></label><input id="w" type="number" inputmode="decimal" step="0.01" value="8.5"></div>
-          <div class="field"><label for="k"><span data-l="ar">العيار</span><span data-l="en">Karat</span></label><select id="k"><option value="24">24</option><option value="22">22</option><option value="21" selected>21</option><option value="18">18</option><option value="14">14</option><option value="12">12</option></select></div>
-          <div class="field"><label for="p"><span data-l="ar">سعر الجرام (بنفس العيار)</span><span data-l="en">Price per gram (same karat)</span></label><input id="p" type="number" inputmode="decimal" step="0.01" value="5000"></div>
-          <div class="field"><label for="m"><span data-l="ar">المصنعية للجرام</span><span data-l="en">Making charge per gram</span></label><input id="m" type="number" inputmode="decimal" step="0.01" value="0"></div>
-          <div class="field"><label for="d"><span data-l="ar">خصم الاسترجاع ٪</span><span data-l="en">Buy-back discount %</span></label><input id="d" type="number" inputmode="decimal" step="0.1" value="0"></div>""",
-    "out": '<span data-l="ar">الإجمالي للشراء</span><span data-l="en">Total to buy</span> <strong id="total">\u2014</strong>\n'
-           '          <div class="tool-stats">\n'
-           '            <div class="stat"><b id="gold">0</b><span data-l="ar">قيمة الدهب</span><span data-l="en">gold value</span></div>\n'
-           '            <div class="stat"><b id="make">0</b><span data-l="ar">المصنعية</span><span data-l="en">making charge</span></div>\n'
-           '            <div class="stat"><b id="back">0</b><span data-l="ar">سعر الاسترجاع</span><span data-l="en">buy-back</span></div>\n'
-           '            <div class="stat"><b id="g24">0</b><span data-l="ar">جرام عيار ٢٤</span><span data-l="en">gram, 24k</span></div>\n'
-           '            <div class="stat"><b id="g21">0</b><span data-l="ar">جرام عيار ٢١</span><span data-l="en">gram, 21k</span></div>\n'
-           '            <div class="stat"><b id="g18">0</b><span data-l="ar">جرام عيار ١٨</span><span data-l="en">gram, 18k</span></div>\n'
-           '          </div>',
-    "note_ar": "السعر اللي بتكتبه هو سعر جرام العيار اللي اخترته، والباقي بيتحوّل بنسبة الذهب الخالص.",
-    "note_en": "The price you type is for the karat you picked; the rest converts by pure-gold content.",
-    "prose_ar": "",
-    "prose_en": "",
-    "js": """
-(function(){
-function n2(v){return (Math.round(v*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
-function karatPrice(price,k,from){return price*k/from;}
-function calc(w,k,price,making,disc){
- var gold=w*price;
- var make=w*making;
- return {gold:gold,make:make,total:gold+make,back:gold*(1-disc/100),
-         p24:karatPrice(price,24,k),p21:karatPrice(price,21,k),p18:karatPrice(price,18,k)};
-}
-if(typeof document==='undefined'){globalThis.__MATH={calc:calc};return;}
-function num(id){return parseFloat(document.getElementById(id).value)||0;}
-function run(){
- var r=calc(num('w'),parseFloat(document.getElementById('k').value),num('p'),num('m'),num('d'));
- document.getElementById('total').textContent=n2(r.total);
- document.getElementById('gold').textContent=n2(r.gold);
- document.getElementById('make').textContent=n2(r.make);
- document.getElementById('back').textContent=n2(r.back);
- document.getElementById('g24').textContent=n2(r.p24);
- document.getElementById('g21').textContent=n2(r.p21);
- document.getElementById('g18').textContent=n2(r.p18);
-}
-['w','p','m','d'].forEach(function(id){document.getElementById(id).addEventListener('input',run);});
-document.getElementById('k').addEventListener('change',run);
-run();})();
-""",
-}
-
-TOOL_BODIES["tools-instalment"] = {
-    "fields": """
-          <div class="field"><label for="cash"><span data-l="ar">سعر الكاش</span><span data-l="en">Cash price</span></label><input id="cash" type="number" inputmode="decimal" step="0.01" value="20000"></div>
-          <div class="field"><label for="down"><span data-l="ar">المقدم</span><span data-l="en">Down payment</span></label><input id="down" type="number" inputmode="decimal" step="0.01" value="0"></div>
-          <div class="field"><label for="pmt"><span data-l="ar">القسط الشهري</span><span data-l="en">Monthly payment</span></label><input id="pmt" type="number" inputmode="decimal" step="0.01" value="1833.33"></div>
-          <div class="field"><label for="n"><span data-l="ar">عدد الشهور</span><span data-l="en">Number of months</span></label><input id="n" type="number" inputmode="numeric" step="1" value="12"></div>""",
-    "out": '<span data-l="ar">الفايدة الحقيقية في السنة</span><span data-l="en">Real annual rate</span> <strong id="apr">\u2014</strong>\n'
-           '          <div class="tool-stats">\n'
-           '            <div class="stat"><b id="total">0</b><span data-l="ar">إجمالي المدفوع</span><span data-l="en">total paid</span></div>\n'
-           '            <div class="stat"><b id="extra">0</b><span data-l="ar">الزيادة عن الكاش</span><span data-l="en">over the cash price</span></div>\n'
-           '            <div class="stat"><b id="mo">0</b><span data-l="ar">الفايدة في الشهر ٪</span><span data-l="en">monthly rate %</span></div>\n'
-           '            <div class="stat"><b id="nom">0</b><span data-l="ar">الفايدة الاسمية ٪</span><span data-l="en">nominal rate %</span></div>\n'
-           '          </div>',
-    "note_ar": "الفايدة الحقيقية هي النسبة الشهرية اللي بتخلي أقساطك تساوي سعر الكاش، ومضروبة في السنة بفايدة مركبة.",
-    "note_en": "The real rate is the monthly rate that makes your payments equal the cash price, compounded over a year.",
-    "prose_ar": "",
-    "prose_en": "",
-    "js": """
-(function(){
-function n2(v){return (Math.round(v*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
-function pv(pmt,n,r){var s=0,i;for(i=1;i<=n;i++){s+=pmt/Math.pow(1+r,i);}return s;}
-function irr(principal,pmt,n){
- var lo=-0.99,hi=1,mid,i;
- for(i=0;i<200;i++){mid=(lo+hi)/2;if(pv(pmt,n,mid)>principal){lo=mid;}else{hi=mid;}}
- return (lo+hi)/2;
-}
-function calc(cash,down,pmt,n){
- var principal=cash-down;
- var total=down+pmt*n;
- var r=n>0?irr(principal,pmt,n):0;
- return {total:total,extra:total-cash,r:r,apr:(Math.pow(1+r,12)-1)*100,nom:r*1200};
-}
-if(typeof document==='undefined'){globalThis.__MATH={calc:calc,irr:irr,pv:pv};return;}
-function num(id){return parseFloat(document.getElementById(id).value)||0;}
-function run(){
- var r=calc(num('cash'),num('down'),num('pmt'),Math.round(num('n')));
- document.getElementById('apr').textContent=n2(r.apr)+'%';
- document.getElementById('total').textContent=n2(r.total);
- document.getElementById('extra').textContent=n2(r.extra);
- document.getElementById('mo').textContent=n2(r.r*100)+'%';
- document.getElementById('nom').textContent=n2(r.nom)+'%';
-}
-['cash','down','pmt','n'].forEach(function(id){document.getElementById(id).addEventListener('input',run);});
-run();})();
-""",
-}
-
-
 def build_tool_pages():
     made = []
     for t in NEW_TOOLS:
@@ -1399,8 +1273,7 @@ def build_sitemap(articles):
             ("/tools.html", "tools.html", "0.9"),
             ]
     urls.append(("/felfel.html", "felfel.html", "0.7"))
-    for page, prio in (("/about.html", "0.5"), ("/privacy.html", "0.4"), ("/search.html", "0.5"),
-                       ("/erp.html", "0.9")):
+    for page, prio in (("/about.html", "0.5"), ("/privacy.html", "0.4"), ("/search.html", "0.5")):
         if os.path.exists(os.path.join(ROOT, page.strip("/"))):
             urls.append((page, page.strip("/"), prio))
     for g in (games_catalog() or []):

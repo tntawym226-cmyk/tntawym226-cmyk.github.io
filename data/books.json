@@ -40,6 +40,19 @@
    "cover": "/books/covers/al-bayan-wa-tabyin.svg"
   },
   {
+   "slug": "maqamat-al-hariri",
+   "title": "مقامات الحريري",
+   "author": "القاسم الحريري",
+   "category": "adab",
+   "category_ar": "أدب",
+   "chapters": 49,
+   "chars": 320222,
+   "died": 1122,
+   "blurb": "خمسون مقامة على لسان أبي زيد السروجي: حيل وكلام مصنوع وألفاظ لا تُجارى، وفن المقامة عند قمته.",
+   "url": "/books/maqamat-al-hariri/",
+   "cover": "/books/covers/maqamat-al-hariri.svg"
+  },
+  {
    "slug": "al-bukhala",
    "title": "البخلاء",
    "author": "الجاحظ",
@@ -157,6 +170,19 @@
    "cover": "/books/covers/tarikh-al-khulafa.svg"
   },
   {
+   "slug": "tuhfat-al-nuzzar",
+   "title": "تحفة النظار في غرائب الأمصار وعجائب الأسفار",
+   "author": "ابن بطوطة",
+   "category": "rihla",
+   "category_ar": "رحلات",
+   "chapters": 135,
+   "chars": 298187,
+   "died": 1369,
+   "blurb": "رحلة ابن بطوطة: ثلاثون سنة وثلاث قارات، من طنجة إلى الصين، بقلم أشهر رحالة في التاريخ.",
+   "url": "/books/tuhfat-al-nuzzar/",
+   "cover": "/books/covers/tuhfat-al-nuzzar.svg"
+  },
+  {
    "slug": "rihlat-ibn-jubayr",
    "title": "رحلة ابن جبير",
    "author": "ابن جبير",
@@ -181,6 +207,19 @@
    "blurb": "طبقات الأطباء لابن أبي أصيبعة: تراجم الأطباء من أسقلبيوس إلى عصره، وتاريخ الطب العربي.",
    "url": "/books/uyun-al-anba/",
    "cover": "/books/covers/uyun-al-anba.svg"
+  },
+  {
+   "slug": "fiqh-al-lugha",
+   "title": "فقه اللغة وسر العربية",
+   "author": "أبو منصور الثعالبي",
+   "category": "ulum",
+   "category_ar": "علوم",
+   "chapters": 35,
+   "chars": 313294,
+   "died": 1038,
+   "blurb": "الثعالبي يجمع ألفاظ العربية الدقيقة: أسماء كل شيء، وفرق المعاني، ودقائق اللغة في أبواب.",
+   "url": "/books/fiqh-al-lugha/",
+   "cover": "/books/covers/fiqh-al-lugha.svg"
   },
   {
    "slug": "hayy-ibn-yaqzan",
@@ -235,6 +274,19 @@
    "cover": "/books/covers/sahih-al-bukhari.svg"
   },
   {
+   "slug": "zad-al-maad",
+   "title": "زاد المعاد",
+   "author": "ابن قيم الجوزية",
+   "category": "din",
+   "category_ar": "دين",
+   "chapters": 137,
+   "chars": 3173220,
+   "died": 1350,
+   "blurb": "زاد المعاد لابن القيم: هدي النبي ﷺ في عبادته ومعاملته ودوائه، مرتبًا على أبواب الحياة كلها.",
+   "url": "/books/zad-al-maad/",
+   "cover": "/books/covers/zad-al-maad.svg"
+  },
+  {
    "slug": "sahih-muslim",
    "title": "صحيح مسلم",
    "author": "الإمام مسلم",
@@ -246,6 +298,19 @@
    "blurb": "صحيح مسلم: ثاني الصحيحين، وأجود الكتب ترتيبًا للأحاديث على الأبواب.",
    "url": "/books/sahih-muslim/",
    "cover": "/books/covers/sahih-muslim.svg"
+  },
+  {
+   "slug": "sunan-al-tirmidhi",
+   "title": "سنن الترمذي",
+   "author": "الترمذي",
+   "category": "din",
+   "category_ar": "دين",
+   "chapters": 214,
+   "chars": 1750347,
+   "died": 892,
+   "blurb": "جامع الترمذي: أحاديث الأحكام والنبي ﷺ مع كلامه في صحة كل حديث، وهو أول كتاب في علم مصطلح الحديث.",
+   "url": "/books/sunan-al-tirmidhi/",
+   "cover": "/books/covers/sunan-al-tirmidhi.svg"
   },
   {
    "slug": "riyad-al-salihin",

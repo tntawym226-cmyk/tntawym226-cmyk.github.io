@@ -7,21 +7,15 @@ It reads data/books/*.json (the fetched, cleaned text) and writes only files it
 owns: /books/**, /books.css, /books.js. Nothing else in the site is touched.
 """
 import os, re, json, html, importlib.util, datetime
-from urllib.parse import quote
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-from site_config import SITE, HOST, LEGACY_SITES
+SITE = "https://tantawe.pages.dev"
 DATA = os.path.join(ROOT, "data", "books")
 PART_LIMIT = 24000          # characters of text on one page
 
 def e(s):
     return html.escape(str(s), quote=True)
-
-def page_url(path):
-    """The address as the sitemap writes it: percent-encoded. Canonical, og:url
-    and the JSON-LD have to name the same string or Google sees two pages."""
-    return SITE + quote(clean_url(path), safe="/:")
 
 def clean_url(path):
     if path.endswith("/index.html"): return path[: -len("index.html")]
@@ -35,6 +29,15 @@ def load_shell():
     return mod
 
 SHELL = load_shell()
+
+def load_art():
+    import importlib.util
+    path = os.path.join(HERE, "book-art.py")
+    spec = importlib.util.spec_from_file_location("tw_book_art", path)
+    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+    return mod.ART
+
+ART = load_art()
 AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 def ar(n): return str(n).translate(AR_DIGITS)
 
@@ -48,10 +51,7 @@ def write(name, text):
     with open(p, "w", encoding="utf-8") as f: f.write(text)
 
 def head(title, desc, path, jsonld=None, og="website", image=None):
-    url = page_url(path)
-    # the card already carries the site's mark, so the share title drops the
-    # "| TANTAWE" suffix the <title> needs for a search result
-    share = title.split(" | ")[0]
+    url = SITE + clean_url(path)
     ld = ""
     if jsonld:
         ld = ('\n<script type="application/ld+json">'
@@ -66,26 +66,21 @@ def head(title, desc, path, jsonld=None, og="website", image=None):
         '<meta name="color-scheme" content="light">\n'
         '<meta property="og:type" content="' + og + '">\n'
         '<meta property="og:site_name" content="TANTAWE">\n'
-        '<meta property="og:title" content="' + e(share) + '">\n'
+        '<meta property="og:title" content="' + e(title) + '">\n'
         '<meta property="og:description" content="' + e(desc) + '">\n'
         '<meta property="og:url" content="' + url + '">\n'
         '<meta property="og:image" content="' + e(img) + '">\n'
-        '<meta property="og:image:type" content="image/jpeg">\n'
-        '<meta property="og:image:width" content="1200">\n'
-        '<meta property="og:image:height" content="630">\n'
-        '<meta property="og:image:alt" content="' + e(share) + '">\n'
         '<meta property="og:locale" content="ar_EG">\n'
         '<meta name="twitter:card" content="summary_large_image">\n'
-        '<meta name="twitter:title" content="' + e(share) + '">\n'
-        '<meta name="twitter:description" content="' + e(desc) + '">\n'
-        '<meta name="twitter:image" content="' + e(img) + '">' + ld)
+        '<meta name="twitter:title" content="' + e(title) + '">\n'
+        '<meta name="twitter:description" content="' + e(desc) + '">' + ld)
 
-def page_open(title, desc, path, jsonld=None, extra_class="", book_attrs="", image=None):
+def page_open(title, desc, path, jsonld=None, extra_class="", book_attrs=""):
     return ('<!DOCTYPE html>\n<html lang="ar" dir="rtl" data-title-ar="' + e(title)
             + '" data-title-en="' + e(title) + '" ' + book_attrs + '>\n<head>\n'
             '<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
-            + head(title, desc, path, jsonld, image=image) + '\n'
+            + head(title, desc, path, jsonld) + '\n'
             '<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n'
             '<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">\n'
             '<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n'
@@ -99,8 +94,8 @@ def page_open(title, desc, path, jsonld=None, extra_class="", book_attrs="", ima
 def page_close(scripts=""):
     return ('<script src="/app.js" defer></script>\n' + scripts + '</body>\n</html>\n')
 
-def wrap(page_id, body_html, title, desc, path, jsonld=None, scripts="", book_attrs="", extra_class="", image=None):
-    s = page_open(title, desc, path, jsonld, extra_class, book_attrs, image)
+def wrap(page_id, body_html, title, desc, path, jsonld=None, scripts="", book_attrs="", extra_class=""):
+    s = page_open(title, desc, path, jsonld, extra_class, book_attrs)
     s += SHELL.shell_open(page_id) + "\n" + body_html + "\n" + SHELL.footer_html() + "\n" + SHELL.TABBAR
     s += "\n</div>\n</div>\n" + page_close(scripts)
     return SHELL.fix_head(s)
@@ -157,14 +152,23 @@ MOTIFS = {
 }
 
 def cover(b, cls=""):
-    dark, light, motif = PALETTE.get(b["cat"], PALETTE["adab"])
-    style = ("--cv-dark:%s;--cv-light:%s;--cv-motif:url(\"data:image/svg+xml;utf8,"
-             "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>%s</svg>\")"
-             % (dark, light, MOTIFS[motif]))
-    return ('<span class="bk-cover %s" style="%s" aria-hidden="true">'
-            '<span class="bk-cov-chip">%s</span><span class="bk-cov-t">%s</span>'
-            '<span class="bk-cov-a">%s</span><span class="bk-cov-f">TANTAWE</span></span>'
-            % (cls, e(style), e(SUBCATS.get(b["cat"], "")), e(b["ws"]), e(b["author"])))
+    """The book's own cover: a drawing made for this book, then the type.
+    The box is 2:3 and reserved by CSS, so a shelf cannot shift when it paints."""
+    art = ART.get(b["slug"])
+    if art:
+        light, dark, ink = art["pal"]; body = art["art"]; layout = art["layout"]
+    else:
+        light, dark, ink, body, layout = "#8A5433", "#6B3F24", "#FFFFFF", "", "bottom"
+    ink = "#FBF3DE"          # the scrim under the type is always dark
+    return ('<span class="bk-cover bk-cover--%s %s" style="--cv-a:%s;--cv-b:%s;--cv-ink:%s">'
+            '<svg class="bk-art" viewBox="0 0 200 300" preserveAspectRatio="%s slice" aria-hidden="true">%s</svg>'
+            '<span class="bk-cov-chip">%s</span>'
+            '<span class="bk-cov-t">%s</span>'
+            '<span class="bk-cov-a">%s</span>'
+            '<span class="bk-cov-f">TANTAWE</span>'
+            '</span>' % (layout, cls, light, dark, ink,
+                         "xMidYMax" if layout == "top" else "xMidYMin", body,
+                         e(SUBCATS.get(b["cat"], "")), e(b["ws"]), e(b["author"])))
 
 def wrap_lines(text, per_line=13, max_lines=4):
     words, lines, cur = text.split(), [], ""
@@ -178,26 +182,34 @@ def wrap_lines(text, per_line=13, max_lines=4):
     return lines
 
 def cover_svg(b):
-    dark, light, motif = PALETTE.get(b["cat"], PALETTE["adab"])
-    mark = MOTIFS[motif].replace("%23", "#")
+    """The same cover as a standalone file: the shelf, a share card, or anything
+    else on the site that wants a book without knowing this CSS."""
+    art = ART.get(b["slug"])
+    light, dark, _ink = art["pal"] if art else ("#8A5433", "#6B3F24", "#ffffff")
+    ink = "#FBF3DE"
+    body = art["art"] if art else ""
     lines = wrap_lines(b["ws"], 13, 4)
     fs = 40 if len(lines) <= 2 else (34 if len(lines) == 3 else 29)
-    top = 330 - (len(lines) - 1) * fs * 0.62
-    title = "".join('<text x="200" y="%.0f" font-size="%d" font-weight="800" fill="#fff" text-anchor="middle" direction="rtl" font-family="Alexandria, Cairo, system-ui, sans-serif">%s</text>'
-                    % (top + i * fs * 1.24, fs, e(l)) for i, l in enumerate(lines))
+    top = 452 - (len(lines) - 1) * fs * 0.62
+    title = "".join('<text x="200" y="%.0f" font-size="%d" font-weight="800" fill="%s" '
+                    'text-anchor="middle" direction="rtl" font-family="Alexandria, Cairo, system-ui, sans-serif">%s</text>'
+                    % (top + i * fs * 1.24, fs, ink, e(l)) for i, l in enumerate(lines))
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="%s">'
-            '<defs><linearGradient id="g" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="%s"/>'
-            '<stop offset=".55" stop-color="%s"/><stop offset="1" stop-color="#2A180C"/></linearGradient></defs>'
+            '<defs><linearGradient id="g" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="%s"/>'
+            '<stop offset=".72" stop-color="%s"/><stop offset="1" stop-color="#120A04"/></linearGradient>'
+            '<linearGradient id="s" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#060402" stop-opacity=".80"/>'
+            '<stop offset=".42" stop-color="#060402" stop-opacity=".30"/><stop offset=".68" stop-color="#060402" stop-opacity="0"/></linearGradient></defs>'
             '<rect width="400" height="600" fill="url(#g)"/>'
-            '<g transform="translate(96 30) scale(2.1)" opacity=".26">%s</g>'
-            '<rect x="0" y="0" width="14" height="600" fill="#000" opacity=".22"/>'
-            '<g transform="translate(24 34)"><rect width="86" height="26" rx="13" fill="#fff" fill-opacity=".16" stroke="#fff" stroke-opacity=".3"/>'
-            '<text x="43" y="18" font-size="14" font-weight="800" fill="#EDF0DC" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">%s</text></g>'
+            '<g transform="scale(2)">%s</g>'
+            '<rect width="400" height="600" fill="url(#s)"/>'
+            '<rect x="0" y="0" width="16" height="600" fill="#000" opacity=".26"/>'
+            '<g transform="translate(26 34)"><rect width="86" height="26" rx="13" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-opacity=".34"/>'
+            '<text x="43" y="18" font-size="14" font-weight="800" fill="#fff" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">%s</text></g>'
             '%s'
-            '<text x="200" y="452" font-size="22" font-weight="700" fill="#fff" fill-opacity=".88" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">%s</text>'
-            '<text x="200" y="560" font-size="14" font-weight="700" letter-spacing="2" fill="#fff" fill-opacity=".6" text-anchor="middle" font-family="Inter, system-ui, sans-serif">TANTAWE</text>'
-            '</svg>' % (e(b["ws"] + " — " + b["author"]), light, dark, mark,
-                        e(SUBCATS.get(b["cat"], "")), title, e(b["author"])))
+            '<text x="200" y="524" font-size="20" font-weight="700" fill="%s" fill-opacity=".9" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">%s</text>'
+            '<text x="200" y="562" font-size="13" font-weight="700" letter-spacing="2" fill="%s" fill-opacity=".6" text-anchor="middle" font-family="Inter, system-ui, sans-serif">TANTAWE</text>'
+            '</svg>' % (e(b["ws"] + " — " + b["author"]), light, dark, body,
+                        e(SUBCATS.get(b["cat"], "")), title, ink, e(b["author"]), ink))
 
 def slugify(t):
     t = re.sub(r"[^\w\u0600-\u06FF]+", "-", t).strip("-")
@@ -239,20 +251,21 @@ def license_html(b):
     died = b.get("died")
     who = ("توفي سنة %s م" % ar(died)) if died else "مؤلف مجهول"
     src = "https://ar.wikisource.org/wiki/" + b["ws"].replace(" ", "_")
-    return ('<div class="bk-lic"><b>الملك العام:</b> النص ملك عام — المؤلف %s، %s، '
-            'فانتهت مدة الحماية (أكثر من ٧٠ سنة على وفاته).<br>'
-            'النص مأخوذ من <a href="%s" rel="noopener" target="_blank">ويكي مصدر العربية</a>، '
-            'والمصدر مذكور هنا للنسبة والتحقق.<br>'
+    return ('<div class="bk-lic"><b>الترخيص:</b> النص في <b>الملك العام</b> — '
+            'المؤلف %s، %s (أكثر من ٧٠ سنة على الوفاة).<br>'
+            'النسخة الإلكترونية من <a href="%s" rel="noopener" target="_blank">ويكي مصدر العربية</a>، '
+            'منشورة برخصة المشاع الإبداعي نَسب المُصنَّف — المشاركة على قدم المساواة ٤.٠ (CC BY-SA 4.0).<br>'
             'TANTAWE نقلت النص كما هو، وأعادت تنسيقه للقراءة على الموبايل فقط.'
             '</div>' % (e(b["author"]), who, e(src)))
 
 def book_page(b, units):
     path = "/books/%s/" % b["slug"]
-    url = page_url(path)
+    url = SITE + path
     desc = b.get("blurb") or ""
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "Book", "name": b["ws"], "author": {"@type": "Person", "name": b["author"]},
          "inLanguage": "ar", "url": url, "description": desc,
+         "license": "https://creativecommons.org/licenses/by-sa/4.0/",
          "isAccessibleForFree": True, "numberOfPages": len(units),
          "publisher": {"@type": "Organization", "name": "TANTAWE", "url": SITE + "/"}},
         {"@type": "BreadcrumbList", "itemListElement": [
@@ -276,25 +289,24 @@ def book_page(b, units):
             '<section class="bk-toc"><h2>الفهرس</h2><ol>' + toc + '</ol></section>'
             '</div></main>')
     return wrap("books.html", body, b["ws"] + " — " + b["author"] + " | TANTAWE",
-                desc, path, ld, scripts='<script src="/books.js?v=1" defer></script>\n',
-                image=SITE + "/og/books/%s.jpg" % b["slug"])
+                desc, path, ld, scripts='<script src="/books.js?v=1" defer></script>\n')
 
 def chapter_page(b, units, i):
     u = units[i]
     path = "/books/%s/%s/" % (b["slug"], u["slug"])
-    url = page_url(path)
+    url = SITE + path
     prev_u = units[i - 1] if i > 0 else None
     next_u = units[i + 1] if i + 1 < len(units) else None
     desc = "%s — %s من كتاب %s لـ%s، نص كامل في الملك العام." % (u["title"], u["title"], b["ws"], b["author"])
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "Chapter", "name": u["title"], "inLanguage": "ar", "url": url,
-         "isPartOf": {"@type": "Book", "name": b["ws"], "url": page_url("/books/%s/" % b["slug"])},
+         "isPartOf": {"@type": "Book", "name": b["ws"], "url": SITE + "/books/%s/" % b["slug"]},
          "author": {"@type": "Person", "name": b["author"]},
-         "isAccessibleForFree": True},
+         "license": "https://creativecommons.org/licenses/by-sa/4.0/", "isAccessibleForFree": True},
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "TANTAWE", "item": SITE + "/"},
             {"@type": "ListItem", "position": 2, "name": "الكتب", "item": SITE + "/books/"},
-            {"@type": "ListItem", "position": 3, "name": b["ws"], "item": page_url("/books/%s/" % b["slug"])},
+            {"@type": "ListItem", "position": 3, "name": b["ws"], "item": SITE + "/books/%s/" % b["slug"]},
             {"@type": "ListItem", "position": 4, "name": u["title"], "item": url}]}]}
     drawer = "".join('<li><a href="/books/%s/%s/">%s</a></li>' % (b["slug"], x["slug"], e(x["title"])) for x in units)
     nav = ('<div class="bk-nav">'
@@ -311,20 +323,14 @@ def chapter_page(b, units, i):
             '<button type="button" data-fs="2" aria-pressed="false" aria-label="خط أكبر">أ+</button>'
             '</div><div class="bk-prog"><i></i></div></div>'
             '<article class="bk-text"><h1>' + e(u["title"]) + '</h1>'
-            + blocks_html(u["blocks"], u["title"].split(" — ")[0])
-            + '<p class="bk-src">' + e(b["author"]) + ' · النص ملك عام · '
-            + '<a href="' + e("https://ar.wikisource.org/wiki/" + quote(b["ws"].replace(" ", "_")))
-            + '" rel="noopener" target="_blank">المصدر على ويكي مصدر</a>'
-            + ' · <a href="/books/' + b["slug"] + '/">فهرس الكتاب</a></p>'
-            + '</article>' + nav +
+            + blocks_html(u["blocks"], u["title"].split(" — ")[0]) + '</article>' + nav +
             '<div class="bk-toc-drawer" role="dialog" aria-label="فهرس الكتاب">'
             '<div class="scrim" data-toc-close="1"></div><div class="panel">'
             '<h2>' + e(b["ws"]) + '</h2><ol>' + drawer + '</ol></div></div>'
             '</div></main>')
     return wrap("books.html", body, u["title"] + " — " + b["ws"] + " | TANTAWE", desc, path, ld,
                 scripts='<script src="/books.js?v=1" defer></script>\n',
-                book_attrs='data-book="%s" data-chapter="%d"' % (e(b["slug"]), u["n"]),
-                image=SITE + "/og/books/%s.jpg" % b["slug"])
+                book_attrs='data-book="%s" data-chapter="%d"' % (e(b["slug"]), u["n"]))
 
 def index_page(books, units_by_slug):
     path = "/books/"

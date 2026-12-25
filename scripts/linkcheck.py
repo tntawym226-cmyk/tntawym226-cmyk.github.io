@@ -1,4 +1,4 @@
-"""Link check for the site in site_config.
+"""Link check for tantawe.pages.dev.
 
 Every internal link on every page, checked for two things:
   1. it answers 200 (following Cloudflare's .html -> clean-URL redirects), and
@@ -27,7 +27,7 @@ import urllib.parse
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-from site_config import SITE, HOST, LEGACY_SITES
+SITE = "https://tantawe.pages.dev"
 UA = {"User-Agent": "Mozilla/5.0 (compatible; TANTAWE link check)"}
 
 
@@ -120,9 +120,6 @@ def local_pages():
 def local_target(url):
     """The file a URL would be served from, for the pre-push check."""
     p = urllib.parse.urlparse(url).path
-    # a percent-encoded path and the raw UTF-8 one are the same file; the book
-    # chapters carry Arabic slugs, and the sitemap writes them encoded
-    p = urllib.parse.unquote(p)
     if p in ("", "/"):
         return os.path.join(ROOT, "index.html")
     rel = p.lstrip("/").rstrip("/")

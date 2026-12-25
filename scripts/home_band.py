@@ -11,19 +11,12 @@ import html
 import json
 import os
 import re
-from site_config import SITE, HOST, LEGACY_SITES, rel
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, "index.html")
 DATA = os.path.join(ROOT, "data", "articles.json")
 
 COUNT = 6
-
-# The homepage sections as tabs. Every section is still written into the HTML -
-# a tab only decides what is shown, never what exists - so a crawler and a
-# no-JS reader get the whole page.
-TABS = [("articles", "المقالات"), ("tools", "الأدوات"), ("games", "الألعاب"),
-        ("software", "البرامج"), ("books", "الكتب")]
 START = "<!-- band:start -->"
 END = "<!-- band:end -->"
 
@@ -78,19 +71,18 @@ def strip(title_ar, title_en, href):
 
 
 def article_card(a):
-    """An article on the home grid: the text card, the way it was before the
-    cover grid - category, date, then the title."""
     cat = a.get("category") or "world"
     cat_ar, cat_en = CATS.get(cat, (cat, cat))
     ta = a["title"]["ar"]
     te = a["title"].get("en") or ta
     return (
-        '<a class="art" href="/article-%s">'
-        '<span class="art-meta"><span class="art-cat">%s</span>'
-        '<span class="art-sep" aria-hidden="true">·</span>'
-        '<time datetime="%s">%s</time></span>'
+        '<a class="art-card" href="/article-%s">'
+        '<span class="cover cover--%s">'
+        '<span class="cover-chip">%s</span>'
+        '<span class="cover-f"><span>TANTAWE</span>%s</span>'
+        '</span>'
         '<h3 class="art-title">%s</h3>'
-        '</a>' % (a["id"], bi(cat_ar, cat_en), a["date"],
+        '</a>' % (a["id"], cat, bi(cat_ar, cat_en),
                   bi(date_ar(a["date"]), date_en(a["date"])),
                   bi(ta, te))
     )
@@ -150,19 +142,14 @@ def load(name, key):
 
 def render(articles):
     out = [START, ""]
-    out.append('<div class="wrap"><div class="tabs" role="tablist" aria-label="أقسام الموقع">'
-               + "".join('<button class="tab" type="button" role="tab" data-tab-btn="%s" '
-                         'aria-selected="%s">%s</button>' % (k, "true" if i == 0 else "false", label)
-                         for i, (k, label) in enumerate(TABS))
-               + '</div></div>')
-    out.append('<section class="home-sec" data-tab="articles" aria-labelledby="home-latest">')
+    out.append('<section class="home-sec" aria-labelledby="home-latest">')
     out.append('<div class="wrap">')
     out.append(strip("أحدث المقالات", "Latest articles", "/articles"))
     out.append('<div class="home-grid art-list">')
     out.append("".join(article_card(a) for a in articles))
     out.append('</div></div></section>')
 
-    out.append('<section class="home-sec" data-tab="tools" aria-labelledby="home-tools"><div class="wrap">')
+    out.append('<section class="home-sec" aria-labelledby="home-tools"><div class="wrap">')
     out.append(strip("أدوات", "Tools", "/tools"))
     out.append('<div class="home-grid">')
     out.append("".join(tile(h, ar, en, "أداة", "Tool", mono=m) for h, ar, en, m in TOOLS))
@@ -175,7 +162,7 @@ def render(articles):
     for g in load("games.json", "games"):
         if g.get("draft"):
             continue
-        url = rel(g.get("url") or "")
+        url = (g.get("url") or "").replace("https://tantawe.pages.dev", "")
         if url.startswith("http"):
             games.append(g)
         else:
@@ -183,22 +170,23 @@ def render(articles):
             if len(parts) >= 2 and os.path.isdir(os.path.join(ROOT, parts[0], parts[1])):
                 games.append(g)
     if games:
-        out.append('<section class="home-sec" data-tab="games" aria-labelledby="home-games"><div class="wrap">')
+        out.append('<section class="home-sec" aria-labelledby="home-games"><div class="wrap">')
         out.append(strip("ألعاب", "Games", "/games"))
         out.append('<div class="home-grid">')
         for g in games[:6]:
-            out.append(tile(rel(g.get("url") or "/games/%s/" % g["id"]), g["title"]["ar"],
+            out.append(tile((g.get("url") or "/games/%s/" % g["id"]).replace(
+                                "https://tantawe.pages.dev", ""), g["title"]["ar"],
                             g["title"].get("en") or g["title"]["ar"],
                             "لعبة", "Game", image=g.get("image")))
         out.append('</div></div></section>')
 
     soft = load("software.json", "software")
     if soft:
-        out.append('<section class="home-sec" data-tab="software" aria-labelledby="home-software"><div class="wrap">')
+        out.append('<section class="home-sec" aria-labelledby="home-software"><div class="wrap">')
         out.append(strip("برامج", "Software", "/software"))
         out.append('<div class="home-grid">')
         for x in soft:
-            out.append(tile(rel(x["url"]),
+            out.append(tile(x["url"].replace("https://tantawe.pages.dev", ""),
                             x["title"]["ar"], x["title"].get("en") or x["title"]["ar"],
                             x.get("kind", {}).get("ar", ""), x.get("kind", {}).get("en", ""),
                             image=x.get("image"), mono=x["title"]["ar"][:1]))
@@ -206,7 +194,7 @@ def render(articles):
 
     books = load("books.json", "books")
     if books:
-        out.append('<section class="home-sec" data-tab="books" aria-labelledby="home-books"><div class="wrap">')
+        out.append('<section class="home-sec" aria-labelledby="home-books"><div class="wrap">')
         out.append(strip("كتب", "Books", "/books"))
         out.append('<div class="home-grid art-list">')
         out.append("".join(book_card(b) for b in books[:6]))
