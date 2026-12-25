@@ -2379,3 +2379,25 @@ html[data-sec="home"] .head::before{ background:linear-gradient(90deg,var(--c-ho
   .rail-foot .lang-btn{ color:rgba(255,255,255,.7); }
   .rail-foot .lang-btn.is-on{ background:#fff; color:#101418; }
 }
+
+/* the desktop rail: its own icon colours, and a current pill in the section colour
+   (older olive rules here are more specific than the section palette, so they
+   are answered at the same specificity, later in the file) */
+.rail .nav > a.nav-item[href="/index.html"] .ni{ color:var(--c-home); }
+.rail .nav > a.nav-item[href="/tools.html"] .ni{ color:var(--c-tools); }
+.rail .nav > a.nav-item[href="/software.html"] .ni{ color:var(--c-software); }
+.rail .nav > a.nav-item[href="/games.html"] .ni{ color:var(--c-games); }
+.rail .nav > a.nav-item[href="/books/"] .ni{ color:var(--c-books); }
+.rail .nav > a.nav-item[href="/articles.html"] .ni{ color:var(--c-articles); }
+.rail .nav > a.nav-item[href^="/mahrab"] .ni{ color:var(--c-mahrab); }
+
+.rail .nav > a.nav-item[aria-current="page"]{
+  background:linear-gradient(180deg, rgba(var(--accent-rgb), .34), rgba(var(--accent-rgb), .14));
+  outline-color:rgba(var(--accent-rgb), .72);
+  color:#fff;
+}
+.rail .nav > a.nav-item[aria-current="page"] .ni{ color:#fff; opacity:1; }
+.rail .nav > a.nav-item[aria-current="page"]::after{ background:var(--accent); }
+.rail .nav > a.nav-item[aria-current="page"]::before{
+  background:linear-gradient(105deg, transparent 38%, rgba(255,255,255,.26) 50%, transparent 62%);
+}
