@@ -1,23 +1,41 @@
 #!/bin/bash
-set -e
+# Push this worktree to origin/main, surviving another agent pushing at the same
+# time, and never deleting a file origin still ships.
 cd /workspace/tantawe
-python3 scripts/section-theme.py | tail -2
-git add -A
-git -c user.name="TANTAWE build" -c user.email="deploy@tantawe.local" commit -q -m "لون القسم في كل مكان: شيل الأخضر المتشعّب من الـCSS كله" || echo "nothing to commit"
-timeout 60 git fetch --depth 1 origin main 2>&1 | tail -1
-LOCAL_BASE=$(git rev-parse HEAD~1)
-ORIGIN=$(git rev-parse origin/main)
-echo "base=$LOCAL_BASE origin=$ORIGIN"
-if [ "$LOCAL_BASE" != "$ORIGIN" ]; then
-  FILES=$(git diff --name-only "$LOCAL_BASE" "$ORIGIN" | tr '\n' ' ')
-  echo "swapping in: $FILES"
-  git checkout origin/main -- $FILES
-  T=$(git write-tree)
-  NEW=$(git commit-tree $T -p $ORIGIN -m "لون القسم في كل مكان: شيل الأخضر المتشعّب من الـCSS كله")
-  git update-ref refs/heads/main $NEW
-  git reset --mixed $NEW >/dev/null
-fi
+MSG="${1:-تحديث الموقع}"
 TOK=/home/sandbox/.vault/tantawe-site-publishing-token-429399/password
-timeout 100 git -c credential.helper="!f() { echo username=tntawym226-cmyk; echo password=\$(cat $TOK); }; f" push -q origin HEAD:main
+
+for attempt in 1 2 3 4; do
+  timeout 60 git fetch --depth 1 -q origin main || true
+  B=$(git rev-parse HEAD~1)
+  O=$(git rev-parse origin/main)
+  if [ "$B" != "$O" ]; then
+    F=$(git diff --name-only "$B" "$O" | tr '\n' ' ')
+    echo "[$attempt] origin moved; taking its version of: $F"
+    git checkout origin/main -- $F
+    T=$(git write-tree)
+    N=$(git commit-tree $T -p "$O" -m "$MSG")
+    git update-ref refs/heads/main "$N"
+    git reset --mixed "$N" >/dev/null
+  fi
+
+  DEL=$(git diff --name-status origin/main HEAD | grep '^D' || true)
+  if [ -n "$DEL" ]; then
+    echo "ABORT: this push would delete files origin still has:"
+    echo "$DEL" | head -20
+    exit 2
+  fi
+
+  if git -c credential.helper="!f() { echo username=tntawym226-cmyk; echo password=\$(cat $TOK); }; f" \
+       push -q origin HEAD:main 2>/tmp/push.err; then
+    echo "pushed $(git rev-parse HEAD) on attempt $attempt"
+    rm -f "$TOK"
+    timeout 20 git ls-remote origin main | head -1
+    exit 0
+  fi
+  echo "[$attempt] push rejected: $(tail -1 /tmp/push.err)"
+  sleep 4
+done
+echo "GAVE UP after 4 attempts"
 rm -f "$TOK"
-echo "pushed $(git rev-parse HEAD)"
+exit 1

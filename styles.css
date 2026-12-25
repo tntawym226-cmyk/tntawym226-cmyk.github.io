@@ -2401,3 +2401,83 @@ html[data-sec="home"] .head::before{ background:linear-gradient(90deg,var(--c-ho
 .rail .nav > a.nav-item[aria-current="page"]::before{
   background:linear-gradient(105deg, transparent 38%, rgba(255,255,255,.26) 50%, transparent 62%);
 }
+
+/* ============================================================
+   program covers: a product, not a letter on a square
+   each tile is its own colour world with the real interface inside
+   ============================================================ */
+.cov{
+  position:relative; display:block; overflow:hidden;
+  aspect-ratio:16 / 10; border-radius:16px; isolation:isolate;
+  background:
+    radial-gradient(130% 100% at 100% 0%, rgba(255,255,255,.20), rgba(255,255,255,0) 58%),
+    linear-gradient(152deg, var(--cov-a) 0%, var(--cov-b) 100%);
+}
+.cov::after{
+  content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(60% 50% at 15% 105%, rgba(0,0,0,.45), transparent 70%),
+    repeating-linear-gradient(115deg, rgba(255,255,255,.05) 0 1px, transparent 1px 7px);
+  opacity:.55;
+}
+.cov--erp{     --cov-a:#05261F; --cov-b:#0F4A3B; }
+.cov--room{    --cov-a:#241608; --cov-b:#5B3617; }
+.cov--center{  --cov-a:#191333; --cov-b:#332a63; }
+.cov--broiler{ --cov-a:#2A2006; --cov-b:#5C450F; }
+.cov--invoice{ --cov-a:#0A1A2C; --cov-b:#17395F; }
+.cov--cv{      --cov-a:#182A18; --cov-b:#37532F; }
+.cov--photo{   --cov-a:#2A1024; --cov-b:#55204A; }
+
+.cov-shot{
+  position:absolute; z-index:1;
+  inset-inline-start:8%; inset-block-start:32%; width:84%; height:auto;
+  border-radius:10px 10px 0 0;
+  border:1px solid rgba(255,255,255,.24); border-block-end:0;
+  box-shadow:0 26px 50px -24px rgba(0,0,0,.85);
+  transform:translateY(3%);
+  transition:transform .45s var(--ease);
+}
+.tile:hover .cov-shot{ transform:translateY(-1%) scale(1.015); }
+
+.cov-word{
+  position:absolute; z-index:2;
+  inset-block-start:13px; inset-inline-start:15px;
+  font-family:var(--display); font-weight:800; font-size:.72rem;
+  letter-spacing:.08em; color:rgba(255,255,255,.92);
+  text-shadow:0 1px 10px rgba(0,0,0,.35);
+}
+.cov-word::after{
+  content:""; display:block; width:26px; height:2px; margin-block-start:7px;
+  background:rgba(255,255,255,.55); border-radius:2px;
+}
+
+.cov-big{
+  position:absolute; z-index:2; inset-inline:16px; inset-block-end:16px;
+  font-family:var(--display); font-weight:800;
+  font-size:clamp(1.05rem, 2.1vw, 1.4rem); line-height:1.25;
+  color:#fff; letter-spacing:-.01em;
+  text-shadow:0 2px 14px rgba(0,0,0,.45);
+}
+.cov-big::before{
+  content:""; display:block; width:34px; height:3px; margin-block-end:10px;
+  background:rgba(255,255,255,.75); border-radius:3px;
+}
+
+@media (max-width: 600px){
+  .cov{ aspect-ratio:16 / 11; border-radius:14px; }
+  .cov-shot{ inset-inline-start:7%; width:86%; inset-block-start:34%; }
+  .cov-word{ font-size:.66rem; inset-block-start:11px; inset-inline-start:12px; }
+}
+
+/* the hero screenshot sits inside the page, never off the edge and never over
+   the section below it */
+@media (min-width: 900px){
+  .hero{ padding-block-end: clamp(30px, 4.5vw, 62px); }
+  .hero-art{ margin-inline: 0; align-self: center; }
+  .hero-art img{
+    border-radius: 18px;
+    max-height: min(64vh, 540px);
+    box-shadow: 0 34px 70px -46px rgba(16,20,24,.6);
+    animation: none;
+  }
+}
