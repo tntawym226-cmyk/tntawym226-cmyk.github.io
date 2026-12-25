@@ -1,6 +1,6 @@
 /* TANTAWE prayer times — offline worker for /mahrab/ only.
    Bump CACHE_VERSION when the page or its assets change. */
-var CACHE_VERSION = "mahrab-v6";
+var CACHE_VERSION = "mahrab-v7";
 var ASSETS = [
   "./",
   "./index.html",
