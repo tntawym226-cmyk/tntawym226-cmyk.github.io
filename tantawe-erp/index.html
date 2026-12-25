@@ -200,5 +200,25 @@
 <script defer src="js/repadmin.js?v=20261224215052"></script>
 <script defer src="js/pwa.js?v=20261224215052"></script>
 <script defer src="js/syncmark.js?v=20261224215052"></script>
+<!-- demo-badge:v1 -->
+<style>
+#demoBadge{position:fixed;left:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:45;
+ display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;text-decoration:none;
+ background:rgba(8,16,13,.92);border:1px solid rgba(52,211,153,.4);color:#e8f6ee;
+ font:700 11px/1.3 system-ui,"Segoe UI",Tahoma,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35);
+ backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);white-space:nowrap}
+#demoBadge .d{width:6px;height:6px;border-radius:50%;background:#34d399;flex:0 0 auto}
+#demoBadge:hover{border-color:rgba(52,211,153,.75)}
+
+</style>
+<a id="demoBadge" href="https://wa.me/201028438896?text=%D8%AC%D8%B1%D8%A8%D8%AA+%D9%86%D8%B3%D8%AE%D8%A9+%D8%A7%D9%84%D8%AF%D9%8A%D9%85%D9%88+%D9%85%D9%86+TANTAWE+ERP+%D9%88%D8%B9%D8%A7%D9%8A%D8%B2+%D9%86%D8%B3%D8%AE%D8%A9+%D9%84%D9%84%D8%B4%D8%BA%D9%84+%E2%80%94+%D8%A5%D9%8A%D9%87+%D8%A7%D9%84%D8%B3%D8%B9%D8%B1%D8%9F" target="_blank" rel="noopener" title="دي نسخة تجريبية ببيانات وهمية — لو عايز نسخة للشغل كلّمنا على واتساب" aria-label="نسخة تجريبية — للاستخدام الفعلي كلّمنا على واتساب">
+<span class="d" aria-hidden="true"></span>نسخة تجريبية</a>
+<script>
+(function(){var el=document.getElementById('demoBadge'),lg=document.getElementById('app');
+function p(){var on=!!(lg&&lg.offsetParent!==null);/* inside the app the bar at the bottom already says it is a demo and carries the price ask; a floating pill there would sit on top of real figures */el.style.display=on?'none':'';el.style.top=on?'':'10px';el.style.bottom=on?'':'auto';}
+p();var n=0,t=setInterval(function(){p();if(++n>12)clearInterval(t);},500);
+document.addEventListener('click',function(){setTimeout(p,350);},true);window.addEventListener('hashchange',p);})();
+</script>
+<!-- /demo-badge:v1 -->
 <!-- Cloudflare Web Analytics --><script>window.addEventListener('load',function(){var s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "f78a8e7176c4497d8364e80ecf978dc9"}');document.head.appendChild(s);});</script><!-- End Cloudflare Web Analytics -->
 </body></html>

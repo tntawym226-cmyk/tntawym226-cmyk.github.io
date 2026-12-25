@@ -78,18 +78,19 @@ def strip(title_ar, title_en, href):
 
 
 def article_card(a):
+    """An article on the home grid: the text card, the way it was before the
+    cover grid - category, date, then the title."""
     cat = a.get("category") or "world"
     cat_ar, cat_en = CATS.get(cat, (cat, cat))
     ta = a["title"]["ar"]
     te = a["title"].get("en") or ta
     return (
-        '<a class="art-card" href="/article-%s">'
-        '<span class="cover cover--%s">'
-        '<span class="cover-chip">%s</span>'
-        '<span class="cover-f"><span>TANTAWE</span>%s</span>'
-        '</span>'
+        '<a class="art" href="/article-%s">'
+        '<span class="art-meta"><span class="art-cat">%s</span>'
+        '<span class="art-sep" aria-hidden="true">·</span>'
+        '<time datetime="%s">%s</time></span>'
         '<h3 class="art-title">%s</h3>'
-        '</a>' % (a["id"], cat, bi(cat_ar, cat_en),
+        '</a>' % (a["id"], bi(cat_ar, cat_en), a["date"],
                   bi(date_ar(a["date"]), date_en(a["date"])),
                   bi(ta, te))
     )
