@@ -95,8 +95,13 @@ export function buildCar(def, colorHex, lod) {
     if (!lod) root.add(contact);
   }
 
-  const paint = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(colorHex || def.color).multiplyScalar(0.86), metalness: 0.06, roughness: 0.42, clearcoat: 0.3, clearcoatRoughness: 0.3, envMapIntensity: 0.28, specularIntensity: 0.45 });
-  const glass = M('glass', () => new THREE.MeshPhysicalMaterial({ color: 0x243040, metalness: 0.55, roughness: 0.1, envMapIntensity: 1.15, transparent: true, opacity: 0.86 }));
+  // a car body is a clearcoated panel: the highlight that runs along the shoulder line is what
+  // separates paint from painted plastic, so the clearcoat is strong and the base is smoother
+  const paint = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(colorHex || def.color).multiplyScalar(0.86), metalness: 0.12, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.12, envMapIntensity: 0.28, specularIntensity: 0.6 });
+  // glass reads as a wet, glossy surface: low metalness so the specular stays white (a high
+  // metalness tints the reflection with the dark base colour and the highlight disappears),
+  // low roughness + a clearcoat for the sky glint that says "new car" at a glance
+  const glass = M('glass', () => new THREE.MeshPhysicalMaterial({ color: 0x1d2a3a, metalness: 0.16, roughness: 0.08, envMapIntensity: 1.15, clearcoat: 1, clearcoatRoughness: 0.06, specularIntensity: 1, transparent: true, opacity: 0.94 }));
   const dark = M('dark', () => new THREE.MeshStandardMaterial({ color: 0x0c0d0f, roughness: 0.7, metalness: 0.3 }));
   const chrome = M('chrome', () => new THREE.MeshStandardMaterial({ color: 0xdfe3e8, roughness: 0.15, metalness: 1, envMapIntensity: 1.4 }));
   const smoke = M('smoke', () => new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: 0.35, metalness: 0.6, envMapIntensity: 0.9 }));
@@ -180,7 +185,11 @@ export function buildCar(def, colorHex, lod) {
   const hlW = def.body === 'super' ? 0.34 : 0.26;
   const pas = def.body === 'sedan' || def.body === 'hatch' || def.body === 'sport' || def.body === 'coupe' || def.body === 'super';
   for (const sd of [-1, 1]) {
-    fbox(hlW, 0.11, 0.07, head, sd * (W / 2 - hlW / 2 - 0.1), S.noseLow + 0.18);
+    // a lamp is a recessed lens in a dark housing with a chrome brow, not a white sticker:
+    // the housing is 4 cm wider and sits 2 cm back, so the lens reads as inset
+    fbox(hlW + 0.05, 0.155, 0.045, dark, sd * (W / 2 - hlW / 2 - 0.1), S.noseLow + 0.18);
+    fbox(hlW, 0.105, 0.075, head, sd * (W / 2 - hlW / 2 - 0.1), S.noseLow + 0.18);
+    fbox(hlW + 0.02, 0.018, 0.085, chrome, sd * (W / 2 - hlW / 2 - 0.1), S.noseLow + 0.245);
     if (!pas) {
       rbox(0.4, 0.12, 0.06, tail, sd * (W / 2 - 0.25), S.belt - 0.02 + (S.bed ? 0.05 : 0));
       rbox(0.1, 0.05, 0.055, rev, sd * (W / 2 - 0.55), S.belt - 0.12);
