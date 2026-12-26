@@ -1859,9 +1859,10 @@ function deep(h){
   function isIOS(){var u=navigator.userAgent||"";return /iPad|iPhone|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);}
   function paint(){
     if(standalone()){card.hidden=true;return;}
-    if(window.__ip){card.hidden=false;btn.hidden=false;hint.textContent="خليه على الشاشة الرئيسية، ويفتح من غير نت.";return;}
-    if(isIOS()){card.hidden=false;btn.hidden=true;hint.textContent="من سفاري: زر المشاركة ← إضافة إلى الشاشة الرئيسية.";return;}
-    card.hidden=true;
+    card.hidden=false;
+    if(window.__ip){btn.hidden=false;hint.textContent="خليه على الشاشة الرئيسية، ويفتح من غير نت.";return;}
+    btn.hidden=true;
+    hint.textContent=isIOS()?"من سفاري: زر المشاركة ← إضافة إلى الشاشة الرئيسية.":"من قائمة المتصفح (⋮) ← تثبيت التطبيق.";
   }
   btn.addEventListener("click",function(){
     var e=window.__ip; if(!e)return;
