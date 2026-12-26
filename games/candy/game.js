@@ -1474,7 +1474,7 @@
     plate.addColorStop(1, "rgba(255,255,255,.012)");
     ctx.fillStyle = plate;
     ctx.fill();
-    ctx.strokeStyle = "rgba(244,241,234,.07)";
+    ctx.strokeStyle = "rgba(255, 243, 230,.07)";
     ctx.lineWidth = 1;
     ctx.stroke();
 
@@ -1489,9 +1489,9 @@
         if (j > 0) {
           var pad = CS * 0.055;
           rrPath(ctx, c * CS + pad, r * CS + pad, CS - pad * 2, CS - pad * 2, CS * 0.22);
-          ctx.fillStyle = j > 1 ? "rgba(227,168,87,.30)" : "rgba(227,168,87,.15)";
+          ctx.fillStyle = j > 1 ? "rgba(255, 95, 162,.30)" : "rgba(255, 95, 162,.15)";
           ctx.fill();
-          ctx.strokeStyle = "rgba(227,168,87,.45)";
+          ctx.strokeStyle = "rgba(255, 95, 162,.45)";
           ctx.lineWidth = 1;
           ctx.stroke();
         }
@@ -1543,7 +1543,7 @@
       var sr = KR(selected), sc = KC(selected);
       var pulse = 0.55 + Math.sin(clock * 6) * 0.25;
       rrPath(ctx, sc * CS + 2, sr * CS + 2, CS - 4, CS - 4, CS * 0.26);
-      ctx.strokeStyle = "rgba(227,168,87," + pulse.toFixed(2) + ")";
+      ctx.strokeStyle = "rgba(255, 95, 162," + pulse.toFixed(2) + ")";
       ctx.lineWidth = 2.5;
       ctx.stroke();
     }
@@ -1619,7 +1619,7 @@
       var f = floats[i];
       ctx.globalAlpha = Math.max(0, Math.min(1, f.life));
       ctx.font = "600 " + f.size + "px " + (window.getComputedStyle ? "Alexandria, system-ui, sans-serif" : "sans-serif");
-      ctx.fillStyle = "rgba(10,10,11,.55)";
+      ctx.fillStyle = "rgba(42, 11, 30,.55)";
       ctx.fillText(f.text, f.x + 1, f.y + 1);
       ctx.fillStyle = "#FFB7D5";
       ctx.fillText(f.text, f.x, f.y);

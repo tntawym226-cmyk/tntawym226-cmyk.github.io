@@ -519,7 +519,7 @@
     // reach outline when a tool is picked
     if (tool && tool !== 'bulldoze') {
       ctx.save();
-      ctx.strokeStyle = 'rgba(227,168,87,.55)';
+      ctx.strokeStyle = 'rgba(232, 199, 122,.55)';
       ctx.lineWidth = 1.5;
       for (var j = 0; j < n * n; j++) {
         if (!reach[j] || st.cells[j] || st.terrain[j]) continue;
@@ -542,7 +542,7 @@
     // gate marker
     var gx = (st.gate % n) * cell, gy = ((st.gate / n) | 0) * cell;
     ctx.save();
-    ctx.fillStyle = 'rgba(227,168,87,.9)';
+    ctx.fillStyle = 'rgba(232, 199, 122,.9)';
     ctx.beginPath();
     ctx.arc(gx + cell / 2, gy + cell / 2, Math.max(2.5, cell * 0.11), 0, Math.PI * 2);
     ctx.fill();
@@ -621,7 +621,7 @@
     var down = r < n - 1 && st.cells[i + n] === 'road';
     var left = c > 0 && st.cells[i - 1] === 'road';
     var right = c < n - 1 && st.cells[i + 1] === 'road';
-    ctx.strokeStyle = 'rgba(227,168,87,.42)';
+    ctx.strokeStyle = 'rgba(232, 199, 122,.42)';
     ctx.lineWidth = Math.max(1, cell * 0.045);
     ctx.setLineDash([cell * 0.16, cell * 0.14]);
     ctx.beginPath();
@@ -693,7 +693,7 @@
       ctx.stroke();
     } else if (d.shape === 'shop') {
       var b3 = block(bw * 1.05, bh * 0.72, col); windows(b3, 4, 1);
-      ctx.fillStyle = 'rgba(227,168,87,.85)';
+      ctx.fillStyle = 'rgba(232, 199, 122,.85)';
       ctx.fillRect(b3.bx, b3.by + b3.h * 0.55, b3.w, Math.max(1.5, cell * 0.07));
     } else if (d.shape === 'factory') {
       var b4 = block(bw * 1.05, bh * 0.66, col, false); windows(b4, 4, 1);

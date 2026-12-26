@@ -662,7 +662,7 @@
       var skip = false;
       (lvl.gaps || []).forEach(function (g) { if (px > g[0] - 8 && px < g[1] + 8) skip = true; });
       if (skip) continue;
-      ctx.fillStyle = "rgba(227,168,87,.10)";
+      ctx.fillStyle = "rgba(196, 99, 58,.10)";
       ctx.fillRect(px, py, 4, 3);
     }
   }
@@ -732,7 +732,7 @@
     ctx.fill();
 
     /* gold band */
-    ctx.strokeStyle = "rgba(227,168,87,.9)";
+    ctx.strokeStyle = "rgba(196, 99, 58,.9)";
     ctx.lineWidth = Math.max(2, r * 0.11);
     ctx.beginPath();
     ctx.ellipse(0, body * 0.16, body * 0.80, body * 0.16, 0, 0, Math.PI);

@@ -24,6 +24,14 @@ GOLD = {
     "#F4F1EA": "ink",
     "#CFCBC2": "ink_soft",
     "#948F86": "muted",
+    # the felt/brass family (طرنيب) and the ivory ink that came with it
+    "#C9A227": "accent",
+    "#F2DA9B": "accent_light",
+    "#8A6B14": "accent_deep",
+    "#0B3B33": "bg",
+    "#06231E": "bg",
+    "#12564A": "bg2",
+    "#F6F1E4": "ink",
 }
 
 
@@ -54,6 +62,7 @@ def palette_for(p):
         "ink": ink,
         "ink_soft": mix(ink, bg, 0.28),
         "muted": mix(ink, bg, 0.55),
+        "bg2": p.get("bg2", mix(bg, ink, 0.08)),
     }
 
 
@@ -74,11 +83,20 @@ def retint_game(game):
         # token definitions and uses
         for token, key in (("--gold", "accent"), ("--gold-light", "accent_light"),
                            ("--gold-deep", "accent_deep"), ("--bg", "bg"),
-                           ("--ink", "ink"), ("--ink-soft", "ink_soft"), ("--muted", "muted")):
+                           ("--ink", "ink"), ("--ink-soft", "ink_soft"), ("--muted", "muted"),
+                           ("--brass", "accent"), ("--brass-light", "accent_light"),
+                           ("--brass-dark", "accent_deep"), ("--felt", "bg"),
+                           ("--felt-deep", "bg"), ("--felt-light", "bg2"), ("--ivory", "ink")):
             out = re.sub(re.escape(token) + r"\s*:\s*#[0-9A-Fa-f]{6}", "%s: %s" % (token, cols[key]), out)
         # literal hexes anywhere in the file
         for hexv, key in GOLD.items():
             out = re.sub(hexv, cols[key], out, flags=re.IGNORECASE)
+        # rgba() forms of the same colours (borders, washes, shadows)
+        for hexv, key in GOLD.items():
+            r0, g0, b0 = hex_to_rgb(hexv)
+            nr, ng, nb = hex_to_rgb(cols[key])
+            pat = r"rgba\(\s*%d\s*,\s*%d\s*,\s*%d\s*," % (r0, g0, b0)
+            out = re.sub(pat, "rgba(%d, %d, %d," % (nr, ng, nb), out)
         if out != src:
             with open(path, "w", encoding="utf-8") as f:
                 f.write(out)

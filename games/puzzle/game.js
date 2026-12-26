@@ -262,7 +262,7 @@
     ctx.fillRect(0, 0, W, H);
     // نجوم ثابتة (نفس المرحلة = نفس النجوم)
     var seed = (level() ? level().id : 1) * 9301 + 49297;
-    ctx.fillStyle = "rgba(244,241,234,.5)";
+    ctx.fillStyle = "rgba(242, 233, 216,.5)";
     for (var i = 0; i < 46; i++) {
       seed = (seed * 9301 + 49297) % 233280;
       var x = (seed / 233280) * W;
@@ -277,8 +277,8 @@
     ctx.globalAlpha = 1;
     // هالة سفلية
     var g2 = ctx.createRadialGradient(W / 2, H + 40, 20, W / 2, H + 40, 460);
-    g2.addColorStop(0, "rgba(227,168,87,.14)");
-    g2.addColorStop(1, "rgba(227,168,87,0)");
+    g2.addColorStop(0, "rgba(216, 154, 78,.14)");
+    g2.addColorStop(1, "rgba(216, 154, 78,0)");
     ctx.fillStyle = g2;
     ctx.fillRect(0, H - 520, W, 520);
   }
@@ -430,7 +430,7 @@
     ctx.lineCap = "round";
     for (var i = 0; i < lv.walls.length; i++) {
       var s = lv.walls[i];
-      ctx.strokeStyle = "rgba(244,241,234,.16)";
+      ctx.strokeStyle = "rgba(242, 233, 216,.16)";
       ctx.lineWidth = 14;
       ctx.beginPath(); ctx.moveTo(s[0], s[1]); ctx.lineTo(s[2], s[3]); ctx.stroke();
       ctx.strokeStyle = "#2B3459";
@@ -475,8 +475,8 @@
     var near = world && Math.abs(world.body.x - g.x) < g.w * 0.9 && world.body.y > g.y - 420;
     var glow = near ? 0.5 + 0.2 * Math.sin(ts / 260) : 0.16;
     var rg = ctx.createRadialGradient(g.x, g.y + 26, 8, g.x, g.y + 26, g.w * 0.8);
-    rg.addColorStop(0, "rgba(227,168,87," + glow + ")");
-    rg.addColorStop(1, "rgba(227,168,87,0)");
+    rg.addColorStop(0, "rgba(216, 154, 78," + glow + ")");
+    rg.addColorStop(1, "rgba(216, 154, 78,0)");
     ctx.fillStyle = rg;
     ctx.beginPath(); ctx.arc(g.x, g.y + 26, g.w * 0.8, 0, 6.283); ctx.fill();
 
@@ -529,7 +529,7 @@
       ctx.strokeStyle = "rgba(232,220,198,.7)";
       ctx.lineWidth = 2.4;
       ctx.beginPath(); ctx.arc(ax, ay, 9, 0, 6.283); ctx.stroke();
-      ctx.fillStyle = "rgba(244,241,234,.5)";
+      ctx.fillStyle = "rgba(242, 233, 216,.5)";
       ctx.beginPath(); ctx.arc(ax, ay, 3, 0, 6.283); ctx.fill();
     }
   }
@@ -794,10 +794,10 @@
       tx = mg.x; ty = mg.y; rad = 44;
     }
     var pulse = 0.5 + 0.5 * Math.sin(ts / 170);
-    ctx.strokeStyle = "rgba(227,168,87," + (0.5 + pulse * 0.5) + ")";
+    ctx.strokeStyle = "rgba(216, 154, 78," + (0.5 + pulse * 0.5) + ")";
     ctx.lineWidth = 3.4;
     ctx.beginPath(); ctx.arc(tx, ty, rad + pulse * 8, 0, 6.283); ctx.stroke();
-    ctx.strokeStyle = "rgba(255,224,174,.9)";
+    ctx.strokeStyle = "rgba(237, 210, 175,.9)";
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(tx, ty, rad - 10 + pulse * 4, 0, 6.283); ctx.stroke();
   }
@@ -998,7 +998,7 @@
     }
   }
   function lockSVG() {
-    return '<span class="st"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="rgba(244,241,234,.45)" stroke-width="2" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></span>';
+    return '<span class="st"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="rgba(242, 233, 216,.45)" stroke-width="2" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></span>';
   }
   function totalStars() {
     var n = 0;

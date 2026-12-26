@@ -4,15 +4,15 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 :root {
-  --bg: #070B1C;
+  --bg: #04141A;
   --bg-2: #10142B;
   --ink: #F2E9D8;
-  --ink-soft: #B0ABA3;
-  --muted: #716F71;
-  --line: rgba(244, 241, 234, .12);
-  --line-2: rgba(244, 241, 234, .22);
-  --gold: #D89A4E;
-  --gold-light: #EDD2AF;
+  --ink-soft: #AFADA3;
+  --muted: #6F746F;
+  --line: rgba(242, 233, 216, .12);
+  --line-2: rgba(242, 233, 216, .22);
+  --gold: #35C4C0;
+  --gold-light: #A4E4E3;
   --date: #C8863E;
   --mint: #63D8C6;
   --violet: #D18CFF;
@@ -26,7 +26,7 @@ body {
   margin: 0;
   background:
     radial-gradient(120% 60% at 50% -10%, rgba(99, 216, 198, .10) 0%, rgba(11, 14, 30, 0) 55%),
-    radial-gradient(90% 50% at 50% 108%, rgba(227, 168, 87, .08) 0%, rgba(11, 14, 30, 0) 60%),
+    radial-gradient(90% 50% at 50% 108%, rgba(216, 154, 78, .08) 0%, rgba(11, 14, 30, 0) 60%),
     var(--bg);
   color: var(--ink);
   font-family: var(--font);
@@ -94,7 +94,7 @@ a { color: inherit; text-decoration: none; }
   gap: 1px;
   padding: 6px 8px;
   border-radius: 12px;
-  background: rgba(244, 241, 234, .04);
+  background: rgba(242, 233, 216, .04);
   border: 1px solid var(--line);
   min-width: 0;
 }
@@ -103,7 +103,7 @@ a { color: inherit; text-decoration: none; }
 .hud-v i { font-style: normal; color: var(--muted); font-size: 11px; }
 .hud-cell--stars { flex-direction: row; gap: 3px; padding: 6px 10px; }
 .star { width: 13px; height: 13px; display: block; }
-.star path { fill: rgba(244, 241, 234, .16); }
+.star path { fill: rgba(242, 233, 216, .16); }
 .star.on path { fill: var(--gold); }
 
 /* ---------------- board ---------------- */
@@ -120,7 +120,7 @@ a { color: inherit; text-decoration: none; }
   background:
     radial-gradient(80% 60% at 50% 0%, rgba(99, 216, 198, .07) 0%, rgba(11, 14, 30, 0) 70%),
     #0A0D1C;
-  border: 1px solid rgba(244, 241, 234, .08);
+  border: 1px solid rgba(242, 233, 216, .08);
   overflow: hidden;
 }
 #board { display: block; width: 100%; height: 100%; touch-action: none; }
@@ -163,9 +163,9 @@ a { color: inherit; text-decoration: none; }
   padding: 0 14px;
   color: var(--ink-soft);
   border: 1px solid var(--line);
-  background: rgba(244, 241, 234, .03);
+  background: rgba(242, 233, 216, .03);
 }
-.btn-ghost:active { transform: scale(.98); background: rgba(244, 241, 234, .08); }
+.btn-ghost:active { transform: scale(.98); background: rgba(242, 233, 216, .08); }
 
 /* ---------------- overlay ---------------- */
 .overlay {
@@ -211,7 +211,7 @@ a { color: inherit; text-decoration: none; }
 .ov-stat {
   padding: 8px 14px;
   border-radius: 12px;
-  background: rgba(244, 241, 234, .05);
+  background: rgba(242, 233, 216, .05);
   border: 1px solid var(--line);
   text-align: center;
 }
@@ -235,7 +235,7 @@ a { color: inherit; text-decoration: none; }
   place-items: center;
   gap: 1px;
   padding: 4px 2px 3px;
-  background: rgba(244, 241, 234, .05);
+  background: rgba(242, 233, 216, .05);
   border: 1px solid var(--line);
   transition: transform .12s var(--ease), border-color .2s, background .2s;
 }
@@ -243,14 +243,14 @@ a { color: inherit; text-decoration: none; }
 .lv-tile .n { font-size: 15px; font-weight: 700; line-height: 1; }
 .lv-tile .st { display: flex; gap: 1.5px; }
 .lv-tile .st .star { width: 7px; height: 7px; }
-.lv-tile.is-done { background: rgba(227, 168, 87, .12); border-color: rgba(227, 168, 87, .34); }
-.lv-tile.is-now { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(227, 168, 87, .22) inset; }
+.lv-tile.is-done { background: rgba(216, 154, 78, .12); border-color: rgba(216, 154, 78, .34); }
+.lv-tile.is-now { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(216, 154, 78, .22) inset; }
 .lv-tile.is-lock { opacity: .42; }
 .lv-tile.is-lock .n { font-size: 13px; }
 
 /* help list */
 .hp-row { display: flex; gap: 10px; margin-bottom: 12px; align-items: flex-start; }
-.hp-ic { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: rgba(244, 241, 234, .06); border: 1px solid var(--line); }
+.hp-ic { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: rgba(242, 233, 216, .06); border: 1px solid var(--line); }
 .hp-ic svg { width: 20px; height: 20px; }
 .hp-tx { font-size: 12.5px; color: var(--ink-soft); line-height: 1.65; }
 .hp-tx b { color: var(--ink); }

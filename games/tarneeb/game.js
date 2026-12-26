@@ -737,44 +737,44 @@
     var W = c.width, H = c.height;
     var grad = g.createRadialGradient(W / 2, H * 0.35, 60, W / 2, H * 0.5, H * 0.8);
     grad.addColorStop(0, "#13604f");
-    grad.addColorStop(0.55, "#0b3b33");
+    grad.addColorStop(0.55, "#10231A");
     grad.addColorStop(1, "#041a16");
     g.fillStyle = grad; g.fillRect(0, 0, W, H);
 
-    g.strokeStyle = "rgba(201,162,39,.55)"; g.lineWidth = 6;
+    g.strokeStyle = "rgba(168, 181, 74,.55)"; g.lineWidth = 6;
     g.strokeRect(46, 46, W - 92, H - 92);
-    g.strokeStyle = "rgba(201,162,39,.22)"; g.lineWidth = 2;
+    g.strokeStyle = "rgba(168, 181, 74,.22)"; g.lineWidth = 2;
     g.strokeRect(66, 66, W - 132, H - 132);
 
     g.textAlign = "center";
-    g.fillStyle = "#F2DA9B";
+    g.fillStyle = "#D8DEAE";
     g.font = '700 96px "Cairo", "IBM Plex Sans Arabic", sans-serif';
     g.fillText("طرنيب", W / 2, 250);
     g.font = '400 34px "IBM Plex Sans Arabic", sans-serif';
-    g.fillStyle = "rgba(246,241,228,.6)";
+    g.fillStyle = "rgba(246, 241, 228,.6)";
     g.fillText("TARNEEB", W / 2, 300);
 
     /* stars */
     var cx = W / 2 - 110;
     for (var i = 0; i < 3; i++) {
-      drawStar(g, cx + i * 110, 400, 34, i < stars ? "#C9A227" : "rgba(246,241,228,.16)");
+      drawStar(g, cx + i * 110, 400, 34, i < stars ? "#A8B54A" : "rgba(246, 241, 228,.16)");
     }
 
     g.fillStyle = "#F6F1E4";
     g.font = '700 62px "Cairo", "IBM Plex Sans Arabic", sans-serif';
     g.fillText(lang === "ar" ? "ماتش " + num(level.n) : "Match " + level.n, W / 2, 540);
     g.font = '400 44px "IBM Plex Sans Arabic", sans-serif';
-    g.fillStyle = "rgba(246,241,228,.85)";
+    g.fillStyle = "rgba(246, 241, 228,.85)";
     g.fillText(line, W / 2, 620);
 
     g.font = '400 40px "IBM Plex Sans Arabic", sans-serif';
-    g.fillStyle = "rgba(246,241,228,.6)";
+    g.fillStyle = "rgba(246, 241, 228,.6)";
     g.fillText(lang === "ar" ? "الخصوم وقفوا عند " + num(m.scores[1]) : "Opponents finished on " + m.scores[1], W / 2, 700);
 
-    g.fillStyle = "rgba(201,162,39,.75)";
+    g.fillStyle = "rgba(168, 181, 74,.75)";
     g.font = '400 32px "IBM Plex Sans Arabic", sans-serif';
     g.fillText("tantawe.pages.dev/games/tarneeb", W / 2, H - 110);
-    g.fillStyle = "rgba(246,241,228,.4)";
+    g.fillStyle = "rgba(246, 241, 228,.4)";
     g.font = '400 26px "IBM Plex Sans Arabic", sans-serif';
     g.fillText("TANTAWE", W / 2, H - 70);
 

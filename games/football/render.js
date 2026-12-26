@@ -93,7 +93,7 @@
     x.fillRect(-P.w / 2, -P.l / 2, P.w, P.l);
 
     // markings
-    x.strokeStyle = 'rgba(244,241,234,.66)';
+    x.strokeStyle = 'rgba(242, 255, 248,.66)';
     x.lineWidth = 0.15;
     x.lineJoin = 'round';
     function line(x1, y1, x2, y2) { x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); }
@@ -102,7 +102,7 @@
     rect(0, 0, P.w, P.l);
     line(-P.w / 2, 0, P.w / 2, 0);
     x.beginPath(); x.arc(0, 0, P.r, 0, TAU); x.stroke();
-    x.beginPath(); x.arc(0, 0, 0.22, 0, TAU); x.fillStyle = 'rgba(244,241,234,.66)'; x.fill();
+    x.beginPath(); x.arc(0, 0, 0.22, 0, TAU); x.fillStyle = 'rgba(242, 255, 248,.66)'; x.fill();
 
     // boxes, spots, arcs, corners (both ends)
     [-1, 1].forEach(function (sgn) {
@@ -123,7 +123,7 @@
       var depth = P.goalD;
       x.fillStyle = 'rgba(8,14,12,.55)';
       x.fillRect(-P.goalW / 2, sgn > 0 ? gl : gl - depth, P.goalW, depth);
-      x.strokeStyle = 'rgba(244,241,234,.34)';
+      x.strokeStyle = 'rgba(242, 255, 248,.34)';
       x.lineWidth = 0.06;
       for (var k = 1; k < 6; k++) {
         var nx = -P.goalW / 2 + (P.goalW / 6) * k;
@@ -133,7 +133,7 @@
         var ny = gl + sgn * (depth / 3) * k2;
         line(-P.goalW / 2, ny, P.goalW / 2, ny);
       }
-      x.strokeStyle = 'rgba(244,241,234,.9)';
+      x.strokeStyle = 'rgba(242, 255, 248,.9)';
       x.lineWidth = 0.14;
       line(-P.goalW / 2, gl, -P.goalW / 2, gl + sgn * depth);
       line(P.goalW / 2, gl, P.goalW / 2, gl + sgn * depth);
@@ -448,7 +448,7 @@
     g.save();
     g.setLineDash([0.9, 0.7]);
     g.lineWidth = 0.22;
-    g.strokeStyle = 'rgba(227,168,87,' + (0.55 + power * 0.4).toFixed(2) + ')';
+    g.strokeStyle = 'rgba(230, 57, 70,' + (0.55 + power * 0.4).toFixed(2) + ')';
     g.beginPath();
     g.moveTo(b.x, b.y);
     g.lineTo(ax2, ay2);
@@ -459,7 +459,7 @@
     g.stroke();
     g.beginPath();
     g.arc(ax2, ay2, 0.32, 0, TAU);
-    g.fillStyle = 'rgba(227,168,87,.95)';
+    g.fillStyle = 'rgba(230, 57, 70,.95)';
     g.fill();
     if (offView) {
       var ux2 = aim.x - ax2, uy2 = aim.y - ay2, ul = Math.hypot(ux2, uy2) || 1;
@@ -469,7 +469,7 @@
       g.lineTo(ax2 + ux2 * 0.55 - uy2 * 0.55, ay2 + uy2 * 0.55 + ux2 * 0.55);
       g.lineTo(ax2 + ux2 * 0.55 + uy2 * 0.55, ay2 + uy2 * 0.55 - ux2 * 0.55);
       g.closePath();
-      g.fillStyle = 'rgba(227,168,87,.95)';
+      g.fillStyle = 'rgba(230, 57, 70,.95)';
       g.fill();
     }
     /* item 13: the bracket on the side the ball will bend toward */
@@ -521,7 +521,7 @@
     var w = Math.max(g.measureText(line).width, g.measureText(sub).width) + 2.4;
     g.fillStyle = 'rgba(8,10,9,.72)';
     rr(g, cx - w / 2, cy - 1.9, w, 3.6, 0.9); g.fill();
-    g.strokeStyle = 'rgba(227,168,87,.55)'; g.lineWidth = 0.08; g.stroke();
+    g.strokeStyle = 'rgba(230, 57, 70,.55)'; g.lineWidth = 0.08; g.stroke();
     g.fillStyle = '#F7C877';
     g.fillText(line, cx, cy - 0.6);
     g.font = '500 1.6px system-ui, -apple-system, sans-serif';
@@ -541,17 +541,17 @@
     g.save();
     g.setLineDash([0.8, 0.6]);
     g.lineWidth = 0.16;
-    g.strokeStyle = 'rgba(227,168,87,' + (0.45 + power * 0.45).toFixed(2) + ')';
+    g.strokeStyle = 'rgba(230, 57, 70,' + (0.45 + power * 0.45).toFixed(2) + ')';
     g.beginPath(); g.moveTo(b.x, b.y); g.lineTo(gx, pen.goalY); g.stroke();
     g.setLineDash([]);
     g.beginPath(); g.arc(gx, pen.goalY, 0.7 + power * 0.6, 0, TAU);
     g.stroke();
     g.beginPath(); g.arc(gx, pen.goalY, 0.24, 0, TAU);
-    g.fillStyle = 'rgba(227,168,87,.95)'; g.fill();
+    g.fillStyle = 'rgba(230, 57, 70,.95)'; g.fill();
     if (pen.taker) {
       g.beginPath();
       g.arc(pen.taker.x, pen.taker.y - 0.6, 1.0, -Math.PI / 2, -Math.PI / 2 + TAU * power);
-      g.strokeStyle = 'rgba(227,168,87,.95)'; g.lineWidth = 0.18; g.stroke();
+      g.strokeStyle = 'rgba(230, 57, 70,.95)'; g.lineWidth = 0.18; g.stroke();
     }
     g.restore();
   }
@@ -568,9 +568,9 @@
 
     if (m.ctrl) {
       g.beginPath(); g.ellipse(m.ctrl.x, m.ctrl.y, 1.15, 0.52, 0, 0, TAU);
-      g.strokeStyle = 'rgba(227,168,87,.98)'; g.lineWidth = 0.14; g.stroke();
+      g.strokeStyle = 'rgba(230, 57, 70,.98)'; g.lineWidth = 0.14; g.stroke();
       g.beginPath(); g.ellipse(m.ctrl.x, m.ctrl.y, 1.45, 0.68, 0, 0, TAU);
-      g.strokeStyle = 'rgba(227,168,87,.25)'; g.lineWidth = 0.2; g.stroke();
+      g.strokeStyle = 'rgba(230, 57, 70,.25)'; g.lineWidth = 0.2; g.stroke();
     }
     var order = m.players.slice().sort(function (a, c) { return a.y - c.y; });
     var ballDrawn = false;
@@ -578,7 +578,7 @@
     if (m.ctrl) {
       var cc = m.ctrl;
       g.beginPath(); g.moveTo(cc.x - 0.5, cc.y - 3.55); g.lineTo(cc.x + 0.5, cc.y - 3.55); g.lineTo(cc.x, cc.y - 2.95); g.closePath();
-      g.fillStyle = 'rgba(227,168,87,.98)'; g.fill();
+      g.fillStyle = 'rgba(230, 57, 70,.98)'; g.fill();
     }
 
     // names: only the men a viewer needs, not all 22. Your man and the man on the ball
@@ -743,14 +743,14 @@
     if (m.human && m.ctrl && m.state === 'play') {
       var cp = m.ctrl, st = cp.stamina;
       g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(cp.x - 0.9, cp.y - 2.95 - 0.9, 1.8, 0.26);
-      g.fillStyle = st > 0.3 ? 'rgba(227,168,87,.95)' : 'rgba(220,90,70,.95)';
+      g.fillStyle = st > 0.3 ? 'rgba(230, 57, 70,.95)' : 'rgba(220,90,70,.95)';
       g.fillRect(cp.x - 0.9, cp.y - 2.95 - 0.9, 1.8 * st, 0.26);
     }
     if (m.charge > 0.02 && m.ctrl) {
       var c = m.ctrl;
       g.beginPath();
       g.ellipse(c.x, c.y, 1.6, 0.78, 0, -Math.PI / 2, -Math.PI / 2 + TAU * m.charge);
-      g.strokeStyle = 'rgba(227,168,87,.95)'; g.lineWidth = 0.22; g.stroke();
+      g.strokeStyle = 'rgba(230, 57, 70,.95)'; g.lineWidth = 0.22; g.stroke();
     }
   }
 
@@ -791,12 +791,12 @@
     rg.scale(s, s);
     rg.fillStyle = 'rgba(8,26,16,.94)';
     rg.fillRect(-P.w / 2, -P.l / 2, P.w, P.l);
-    rg.strokeStyle = 'rgba(244,241,234,.5)';
+    rg.strokeStyle = 'rgba(242, 255, 248,.5)';
     rg.lineWidth = 1.2 / s;
     rg.strokeRect(-P.w / 2, -P.l / 2, P.w, P.l);
     rg.beginPath(); rg.moveTo(-P.w / 2, 0); rg.lineTo(P.w / 2, 0); rg.stroke();
     // both boxes, so the radar says where on the pitch the danger is
-    rg.strokeStyle = 'rgba(244,241,234,.34)';
+    rg.strokeStyle = 'rgba(242, 255, 248,.34)';
     rg.strokeRect(-P.boxW / 2, -P.l / 2, P.boxW, P.boxD);
     rg.strokeRect(-P.boxW / 2, P.l / 2 - P.boxD, P.boxW, P.boxD);
     rg.beginPath(); rg.arc(0, 0, 9.15, 0, TAU); rg.stroke();
@@ -885,7 +885,7 @@
       drawNumbers(m);
     }
     if (m.flash > 0) {
-      g.fillStyle = 'rgba(227,168,87,' + (m.flash * 0.16).toFixed(3) + ')';
+      g.fillStyle = 'rgba(230, 57, 70,' + (m.flash * 0.16).toFixed(3) + ')';
       g.fillRect(0, 0, W, H);
     }
     drawRadar(m);

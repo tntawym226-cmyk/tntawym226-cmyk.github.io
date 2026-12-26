@@ -231,15 +231,15 @@
     c.fillRect(0, 0, w, h);
 
     var rg = c.createRadialGradient(w * 0.5, h * 0.34, 0, w * 0.5, h * 0.34, Math.max(w, h) * 0.75);
-    rg.addColorStop(0, "rgba(227,168,87,.075)");
-    rg.addColorStop(1, "rgba(227,168,87,0)");
+    rg.addColorStop(0, "rgba(217, 165, 91,.075)");
+    rg.addColorStop(1, "rgba(217, 165, 91,0)");
     c.fillStyle = rg;
     c.fillRect(0, 0, w, h);
 
     /* dune lines + grain, deterministic so a resize does not redraw a different map */
     var seed = 20261215;
     function r() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
-    c.strokeStyle = "rgba(227,168,87,.05)";
+    c.strokeStyle = "rgba(217, 165, 91,.05)";
     c.lineWidth = Math.max(1, T * 0.02);
     for (var d = 0; d < 7; d++) {
       var y0 = r() * h, x0 = r() * w;
@@ -250,7 +250,7 @@
     }
     for (var i = 0; i < 240; i++) {
       var x = r() * w, y = r() * h, s = r() * T * 0.035 + 0.4;
-      c.fillStyle = "rgba(244,241,234," + (0.015 + r() * 0.03).toFixed(3) + ")";
+      c.fillStyle = "rgba(255, 243, 222," + (0.015 + r() * 0.03).toFixed(3) + ")";
       c.fillRect(x, y, s, s);
     }
 
@@ -270,7 +270,7 @@
     c.lineWidth = T * 0.76;
     c.stroke();
     pathTrace(c, T);
-    c.strokeStyle = "rgba(255,224,174,.07)";
+    c.strokeStyle = "rgba(238, 214, 181,.07)";
     c.lineWidth = T * 0.5;
     c.stroke();
 
@@ -292,13 +292,13 @@
     c.save();
     c.setLineDash([T * 0.16, T * 0.2]);
     pathTrace(c, T);
-    c.strokeStyle = "rgba(227,168,87,.16)";
+    c.strokeStyle = "rgba(217, 165, 91,.16)";
     c.lineWidth = Math.max(1.2, T * 0.045);
     c.stroke();
     c.restore();
 
     /* direction chevrons so the flow reads at a glance */
-    c.strokeStyle = "rgba(255,224,174,.26)";
+    c.strokeStyle = "rgba(238, 214, 181,.26)";
     c.lineWidth = Math.max(1.4, T * 0.045);
     c.lineCap = "round";
     for (var cd = 1.4; cd < DEF.total() - 0.6; cd += 1.9) {
@@ -320,7 +320,7 @@
     for (var cc = 0; cc < DEF.COLS; cc++) {
       for (var rr = 0; rr < DEF.ROWS; rr++) {
         if (DEF.isPathCell(cc, rr)) continue;
-        c.fillStyle = "rgba(244,241,234,.11)";
+        c.fillStyle = "rgba(255, 243, 222,.11)";
         c.beginPath();
         c.arc((cc + 0.5) * T, (rr + 0.5) * T, Math.max(1, T * 0.035), 0, Math.PI * 2);
         c.fill();
@@ -332,7 +332,7 @@
     drawTemple(c, T);
 
     /* frame */
-    c.strokeStyle = "rgba(244,241,234,.07)";
+    c.strokeStyle = "rgba(255, 243, 222,.07)";
     c.lineWidth = 1;
     c.strokeRect(0.5, 0.5, w - 1, h - 1);
   }
@@ -376,7 +376,7 @@
     c.fillStyle = "#4A3E2C";
     c.fillRect(-postW * 0.1 * T, -half * T, postW * 0.2 * T, half * 2 * T);
     /* خط ذهبي واحد على كل عمود */
-    c.fillStyle = "rgba(227,168,87,.5)";
+    c.fillStyle = "rgba(217, 165, 91,.5)";
     [1, -1].forEach(function (sgn) {
       var g = sgn > 0 ? up : dn;
       var y0 = sgn > 0 ? g.g0 : -(g.g0 + g.L);
@@ -439,7 +439,7 @@
     if (type === "obelisk") {
       var col = opts.color || "#D9A55B";
       /* base */
-      stone(c, -s * 0.33, s * 0.18, s * 0.66, s * 0.16, "#2C241A", "rgba(227,168,87,.4)");
+      stone(c, -s * 0.33, s * 0.18, s * 0.66, s * 0.16, "#2C241A", "rgba(217, 165, 91,.4)");
       /* shaft */
       var top = -s * 0.4 + recoil * s * 0.04;
       c.beginPath();
@@ -454,7 +454,7 @@
       sg.addColorStop(1, "#2A2318");
       c.fillStyle = sg;
       c.fill();
-      c.strokeStyle = "rgba(227,168,87,.5)";
+      c.strokeStyle = "rgba(217, 165, 91,.5)";
       c.lineWidth = Math.max(1, s * 0.02);
       c.stroke();
       /* cap */
@@ -467,7 +467,7 @@
       c.fill();
       /* glowing eye slit */
       if (level >= 3) {
-        c.fillStyle = "rgba(255,224,174,.85)";
+        c.fillStyle = "rgba(238, 214, 181,.85)";
         c.beginPath();
         c.arc(0, top + s * 0.1, s * 0.035, 0, Math.PI * 2);
         c.fill();
@@ -519,7 +519,7 @@
       /* eye */
       c.save();
       c.translate(0, s * 0.06);
-      c.fillStyle = "rgba(244,241,234,.92)";
+      c.fillStyle = "rgba(255, 243, 222,.92)";
       c.beginPath();
       c.ellipse(0, 0, rr * 0.62, rr * 0.4, 0, 0, Math.PI * 2);
       c.fill();
@@ -615,7 +615,7 @@
     /* level pips */
     for (var p = 0; p < 4; p++) {
       var px = (p - 1.5) * s * 0.14;
-      c.fillStyle = p < level ? "#EED6B5" : "rgba(244,241,234,.16)";
+      c.fillStyle = p < level ? "#EED6B5" : "rgba(255, 243, 222,.16)";
       c.beginPath();
       c.arc(px, s * 0.44, Math.max(1, s * 0.032), 0, Math.PI * 2);
       c.fill();
@@ -822,7 +822,7 @@
       var bx = x - bw / 2, by = y - s * (e.boss ? 0.72 : 0.62) - bh;
       c.fillStyle = "rgba(8,8,10,.72)";
       c.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
-      c.fillStyle = "rgba(244,241,234,.14)";
+      c.fillStyle = "rgba(255, 243, 222,.14)";
       c.fillRect(bx, by, bw, bh);
       c.fillStyle = e.boss ? "#FF6B6B" : (e.hp / e.maxHp > 0.45 ? "#5BD98A" : "#FFB03A");
       c.fillRect(bx, by, bw * clamp(e.hp / e.maxHp, 0, 1), bh);
@@ -874,7 +874,7 @@
         fx.push({ k: "ring", x: f.x, y: f.y, r0: 0.15, r1: f.r, col: "#C9A6FF", t: 0, ttl: 0.32 });
       } else if (f.k === "kill") {
         fx.push({ k: "txt", x: f.x, y: f.y, txt: "+" + num(f.gold), col: "#EED6B5", t: 0, ttl: 0.75 });
-        fx.push({ k: "ring", x: f.x, y: f.y, r0: 0.05, r1: 0.3, col: "rgba(255,224,174,.7)", t: 0, ttl: 0.25 });
+        fx.push({ k: "ring", x: f.x, y: f.y, r0: 0.05, r1: 0.3, col: "rgba(238, 214, 181,.7)", t: 0, ttl: 0.25 });
         sfx(function () { audio.kill(f.boss); });
       } else if (f.k === "leak") {
         fx.push({ k: "txt", x: 7.2, y: 8.9, txt: "-" + num(f.leak), col: "#FF6B6B", t: 0, ttl: 1.2 });
@@ -886,14 +886,14 @@
         $("livesCell").classList.add("is-hit");
       } else if (f.k === "build") {
         audio.place();
-        fx.push({ k: "ring", x: f.c + 0.5, y: f.r + 0.5, r0: 0.1, r1: 0.55, col: "rgba(227,168,87,.8)", t: 0, ttl: 0.35 });
+        fx.push({ k: "ring", x: f.c + 0.5, y: f.r + 0.5, r0: 0.1, r1: 0.55, col: "rgba(217, 165, 91,.8)", t: 0, ttl: 0.35 });
       } else if (f.k === "upgrade") {
         audio.up();
-        fx.push({ k: "ring", x: f.c + 0.5, y: f.r + 0.5, r0: 0.2, r1: 0.8, col: "rgba(255,224,174,.9)", t: 0, ttl: 0.45 });
+        fx.push({ k: "ring", x: f.c + 0.5, y: f.r + 0.5, r0: 0.2, r1: 0.8, col: "rgba(238, 214, 181,.9)", t: 0, ttl: 0.45 });
         fx.push({ k: "txt", x: f.c + 0.5, y: f.r + 0.1, txt: "L" + num(f.level), col: "#EED6B5", t: 0, ttl: 0.7 });
       } else if (f.k === "sell") {
         audio.sell();
-        fx.push({ k: "ring", x: f.c + 0.5, y: f.r + 0.5, r0: 0.4, r1: 0.1, col: "rgba(244,241,234,.5)", t: 0, ttl: 0.3 });
+        fx.push({ k: "ring", x: f.c + 0.5, y: f.r + 0.5, r0: 0.4, r1: 0.1, col: "rgba(255, 243, 222,.5)", t: 0, ttl: 0.3 });
       } else if (f.k === "wave") {
         audio.wave();
         showCombo(TXT.wave + " " + num(f.wave + 1));
@@ -969,11 +969,11 @@
     c.save();
     c.beginPath();
     c.arc(cx, cy, r, 0, Math.PI * 2);
-    c.fillStyle = ok ? "rgba(227,168,87,.09)" : "rgba(255,107,107,.10)";
+    c.fillStyle = ok ? "rgba(217, 165, 91,.09)" : "rgba(255,107,107,.10)";
     c.fill();
     c.setLineDash([Math.max(3, r * 0.09), Math.max(3, r * 0.07)]);
     c.lineWidth = Math.max(1.5, r * 0.02);
-    c.strokeStyle = ok ? "rgba(227,168,87,.75)" : "rgba(255,107,107,.8)";
+    c.strokeStyle = ok ? "rgba(217, 165, 91,.75)" : "rgba(255,107,107,.8)";
     c.stroke();
     c.restore();
   }
@@ -995,7 +995,7 @@
         for (var rr = 0; rr < DEF.ROWS; rr++) {
           if (!DEF.canBuild(W, cc, rr)) continue;
           var ok = W.gold >= def.cost;
-          ctx.strokeStyle = ok ? "rgba(227,168,87,.22)" : "rgba(154,150,141,.13)";
+          ctx.strokeStyle = ok ? "rgba(217, 165, 91,.22)" : "rgba(154,150,141,.13)";
           ctx.lineWidth = 1;
           ctx.strokeRect(cc * T + 2, rr * T + 2, T - 4, T - 4);
         }
@@ -1007,7 +1007,7 @@
       var t = W.towers[i];
       drawTower(ctx, t.type, (t.c + 0.5) * T, (t.r + 0.5) * T, T, t.level, { recoil: t.recoil });
       if (ui.sel === t) {
-        ctx.strokeStyle = "rgba(255,224,174,.75)";
+        ctx.strokeStyle = "rgba(238, 214, 181,.75)";
         ctx.lineWidth = Math.max(1.5, T * 0.03);
         ctx.strokeRect(t.c * T + 2.5, t.r * T + 2.5, T - 5, T - 5);
       }
@@ -1269,7 +1269,7 @@
 
   function showWin() {
     openOverlay(function () {
-      $("ovIcon").innerHTML = '<svg viewBox="0 0 48 48" fill="none" stroke="#EED6B5" stroke-width="2.2" stroke-linejoin="round"><path d="M24 5 30 17l13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2z" fill="rgba(255,224,174,.14)"/></svg>';
+      $("ovIcon").innerHTML = '<svg viewBox="0 0 48 48" fill="none" stroke="#EED6B5" stroke-width="2.2" stroke-linejoin="round"><path d="M24 5 30 17l13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2z" fill="rgba(238, 214, 181,.14)"/></svg>';
       $("ovTitle").textContent = TXT.won;
       $("ovSub").textContent = TXT.wonSub;
       $("ovStats").innerHTML = statBox(num(W.lives), TXT.lives) + statBox(num(W.stats.kills), TXT.kills) + statBox(num(bestWave()), "أحسن موجة");
