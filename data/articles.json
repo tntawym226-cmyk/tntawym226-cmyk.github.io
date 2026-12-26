@@ -3,6 +3,61 @@
  "note": "أخبار ورياضة وعالمي وأدوات - محدَّث 24 ديسمبر 2026 / News, sport, world and tools, updated 24 December 2026",
  "articles": [
   {
+   "id": "egypt-inflation-november-2026",
+   "category": "news",
+   "date": "2026-12-26",
+   "title": {
+    "ar": "التضخم في مصر يوصل ١٤٫٣٪ في نوفمبر: الغذاء هو اللي رفع الرقم",
+    "en": "Egypt's inflation reaches 14.3% in November, and food is what lifted it"
+   },
+   "summary": {
+    "ar": "التضخم السنوي في المدن طلع من ١٢٫٧٪ في أكتوبر لـ١٤٫٣٪ في نوفمبر ٢٠٢٦، والتضخم الأساسي طلع من ١٣٫١٪ لنفس الرقم، بحسب بيان البنك المركزي المصري الصادر ١٠ ديسمبر.",
+    "en": "Annual urban inflation rose from 12.7% in October to 14.3% in November 2026, and core inflation rose from 13.1% to the same 14.3%, according to the Central Bank of Egypt's release of 10 December."
+   },
+   "body": {
+    "ar": [
+     "التضخم السنوي في المدن المصرية طلع لـ١٤٫٣٪ في نوفمبر ٢٠٢٦، بعد ١٢٫٧٪ في أكتوبر، بحسب بيان البنك المركزي المصري الصادر ١٠ ديسمبر ٢٠٢٦، والأرقام محسوبة على مؤشر الجهاز المركزي للتعبئة العامة والإحصاء.",
+     "> ١٤٫٣٪ هو رقم نوفمبر السنوي في المدن، والتضخم الأساسي وصل نفس الرقم بعد ١٣٫١٪ في أكتوبر.",
+     "المحرّك في البيان واضح: أسعار الغذاء. التضخم السنوي للغذاء قفز من ٧٫١٪ لـ١٢٫٦٪، والبنك المركزي قال إن السبب مزيج من سنة أساس غير مواتية وحركة أسعار شهرية أعلى. وفي نفس الوقت غير الغذاء نزل من ١٦٫١٪ لـ١٥٫٢٪، وأقل مستوى ليه من ديسمبر ٢٠٢٢.",
+     "| المؤشر | أكتوبر ٢٠٢٦ | نوفمبر ٢٠٢٦ |",
+     "| --- | --- | --- |",
+     "| التضخم السنوي (مدن) | ١٢٫٧٪ | ١٤٫٣٪ |",
+     "| التضخم الأساسي | ١٣٫١٪ | ١٤٫٣٪ |",
+     "| الغذاء | ٧٫١٪ | ١٢٫٦٪ |",
+     "| غير الغذاء | ١٦٫١٪ | ١٥٫٢٪ |",
+     "| الريف | ١١٫٤٪ | ١٣٫٩٪ |",
+     "| على مستوى الجمهورية | ١٢٫٠٪ | ١٤٫١٪ |",
+     "![رسم بياني بيقارن التضخم السنوي في مصر بين أكتوبر ونوفمبر ٢٠٢٦ لأربعة مؤشرات: العام والأساسي والغذاء وغير الغذاء](/images/inflation-nov-2026.png \"التضخم السنوي في المدن المصرية، أكتوبر ونوفمبر ٢٠٢٦. البيانات: البنك المركزي المصري والجهاز المركزي للتعبئة العامة والإحصاء.\")",
+     "## الفرق بين الشهري والسنوي",
+     "- التضخم الشهري في نوفمبر كان ١٫٧٪، بعد ٠٫٧٪ في أكتوبر و٠٫٣٪ في نوفمبر ٢٠٢٥.",
+     "- التضخم الأساسي الشهري كان ١٫٩٪، بعد ١٫٢٪ في أكتوبر.",
+     "- السنوي بيقيس السعر النهارده مقابل نفس الشهر السنة اللي فاتت، والشهري بيقيسه مقابل الشهر اللي قبله، فممكن الاتنين يمشوا في اتجاهين مختلفين.",
+     "قراءة الرقم على المدى القصير محتاجة الفرق ده في الدماغ: ١٤٫٣٪ سنوي معناها إن السلة بتغلى ١٤٫٣٪ عن نوفمبر اللي فات، مش إنها غليت ١٤٫٣٪ في شهر.",
+     "البيان كامل على موقع البنك المركزي: https://www.cbe.org.eg/en/news-publications/news/2026/12/10/13/38/cpi-press-release-november-2026"
+    ],
+    "en": [
+     "Annual urban inflation in Egypt rose to 14.3% in November 2026 from 12.7% in October, according to the Central Bank of Egypt's release of 10 December 2026, with the figures calculated from the Central Agency for Public Mobilization and Statistics' price index.",
+     "> 14.3% is the annual urban figure for November; core inflation reached the same number, up from 13.1% in October.",
+     "The driver is named in the release: food. Annual food inflation jumped from 7.1% to 12.6%, which the central bank puts down to an unfavourable base effect together with higher monthly price moves. Non-food inflation fell from 16.1% to 15.2% over the same month, its lowest since December 2022.",
+     "| Indicator | Oct 2026 | Nov 2026 |",
+     "| --- | --- | --- |",
+     "| Annual, urban | 12.7% | 14.3% |",
+     "| Core | 13.1% | 14.3% |",
+     "| Food | 7.1% | 12.6% |",
+     "| Non-food | 16.1% | 15.2% |",
+     "| Rural | 11.4% | 13.9% |",
+     "| Nationwide | 12.0% | 14.1% |",
+     "![A bar chart comparing Egypt's annual inflation in October and November 2026 across four measures: headline, core, food and non-food](/images/inflation-nov-2026.png \"Annual urban inflation in Egypt, October and November 2026. Data: Central Bank of Egypt and CAPMAS.\")",
+     "## Monthly and annual are not the same number",
+     "- Monthly urban inflation was 1.7% in November, after 0.7% in October and 0.3% in November 2025.",
+     "- Monthly core inflation was 1.9%, after 1.2% in October.",
+     "- The annual rate compares today's price with the same month a year ago; the monthly rate compares it with last month, so the two can move in opposite directions.",
+     "Read the number with that gap in mind: 14.3% annual means the basket costs 14.3% more than in November last year, not that it rose 14.3% in a month.",
+     "The full release is on the central bank's site: https://www.cbe.org.eg/en/news-publications/news/2026/12/10/13/38/cpi-press-release-november-2026"
+    ]
+   }
+  },
+  {
    "id": "tv-prices-deflation",
    "category": "news",
    "date": "2026-12-26",
