@@ -39,6 +39,7 @@
 <noscript><style>.reveal{opacity:1 !important;transform:none !important}</style></noscript>
 <style id="tool-tint">#main{--accent:hsl(295 52% 33%);--accent-2:hsl(295 54% 25%);--accent-ink:hsl(295 56% 23%);--accent-wash:hsl(295 52% 95%);--accent-line:hsl(295 38% 84%);--accent-dim:hsl(295 52% 95%)}</style>
 <link rel="stylesheet" href="/account.css?v=b9cd9c78">
+<style id="tool-src">.tool-note a.src{color:var(--accent-ink);text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}</style>
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
@@ -94,11 +95,14 @@
             <div class="stat"><b id="tax">0</b><span data-l="ar">ضريبة المرتبات</span><span data-l="en">salary tax</span></div>
             <div class="stat"><b id="mar">0</b><span data-l="ar">صندوق الشهداء</span><span data-l="en">martyrs fund</span></div>
             <div class="stat"><b id="ynet">0</b><span data-l="ar">الصافي في السنة</span><span data-l="en">net per year</span></div>
+            <div class="stat"><b id="base">0</b><span data-l="ar">أجر الاشتراك التأميني</span><span data-l="en">insurable wage</span></div>
+            <div class="stat"><b id="ybase">0</b><span data-l="ar">الوعاء السنوي للضريبة</span><span data-l="en">annual taxable base</span></div>
+            <div class="stat"><b id="ytax">0</b><span data-l="ar">الضريبة السنوية</span><span data-l="en">tax per year</span></div>
           </div>
           </div>
         </div>
       </div>
-      <p class="tool-note"><span data-l="ar">الحساب على شرائح ضريبة المرتبات المنشورة، وتأمينات الموظف ١١٪ على أجر تأميني من ٢٧٠٠ لـ١٦٧٠٠ جنيه.</span><span data-l="en">Uses the published salary tax bands and the employee insurance share of 11% on an insurable wage of 2,700 to 16,700.</span></p>
+      <p class="tool-note"><span data-l="ar">أرقام ٢٠٢٦ من <a class="src" href="https://www.nosi.gov.eg/ar/News/Pages/2025-11-30.aspx" target="_blank" rel="noopener">الهيئة القومية للتأمين الاجتماعي</a>: أجر الاشتراك من ٢٧٠٠ لـ١٦٧٠٠ جنيه، وحصة الموظف ١١٪ (٩٪ شيخوخة + ١٪ مكافأة + ١٪ مرض) ورسم الشهداء ٠٫٥٪، والحساب على <a class="src" href="https://alhasswalawfirm.com/law-library/law-148-2019" target="_blank" rel="noopener">نص القانون ١٤٨ لسنة ٢٠١٩</a>. من ١ يناير ٢٠٢٧: <a class="src" href="https://www.nosi.gov.eg/ar/News/Pages/2026-12-22.aspx" target="_blank" rel="noopener">الحدود ٣٢٠٠–١٩٣٠٠ والحصة ٩٫٥٪</a>.</span><span data-l="en">2026 figures from <a class="src" href="https://www.nosi.gov.eg/ar/News/Pages/2025-11-30.aspx" target="_blank" rel="noopener">NOSI</a>: insurable wage 2,700 to 16,700 EGP, employee share 11% (9% old-age + 1% bonus + 1% sickness), martyrs fund 0.5%, computed on <a class="src" href="https://alhasswalawfirm.com/law-library/law-148-2019" target="_blank" rel="noopener">Law 148/2019</a>. From 1 Jan 2027: <a class="src" href="https://www.nosi.gov.eg/ar/News/Pages/2026-12-22.aspx" target="_blank" rel="noopener">limits 3,200 to 19,300 and a 9.5% share</a>.</span></p>
       <div class="wrap"><div class="ad-slot ad-slot--inarticle" data-ad="inarticle"><span data-l="ar">مساحة إعلان</span><span data-l="en">Ad space</span></div></div>
       <div class="share" data-share data-share-url="https://tantawe.pages.dev/tools-salary" data-share-title-ar="حاسبة الراتب والصافي" data-share-title-en="Salary and net pay"></div>
     </div>
@@ -119,7 +123,8 @@ function tax(a){var t=0,p=0,i,cap,r;for(i=0;i<B.length;i++){cap=B[i][0];r=B[i][1
 function n2(v){return (Math.round(v*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function run(){
  var g=parseFloat(document.getElementById('gross').value)||0;
- var ins=Math.min(Math.max(g,MIN),MAX)*0.11;
+ var base=Math.min(Math.max(g,MIN),MAX);
+ var ins=base*0.11;
  var mar=g*0.0005;
  var ann=Math.floor(((g-ins)*12-EX)/10)*10;
  var yr=ann>0?tax(ann):0;
@@ -130,6 +135,9 @@ function run(){
  document.getElementById('tax').textContent=n2(mt);
  document.getElementById('mar').textContent=n2(mar);
  document.getElementById('ynet').textContent=n2(net*12);
+ document.getElementById('base').textContent=n2(base);
+ document.getElementById('ybase').textContent=n2(ann);
+ document.getElementById('ytax').textContent=n2(yr);
 }
 document.getElementById('gross').addEventListener('input',run);
 run();})();
