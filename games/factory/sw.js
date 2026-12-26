@@ -42,16 +42,16 @@ self.addEventListener("fetch", function (e) {
     );
     return;
   }
+  // Network first, cache as the fallback: a file that changed on the server
+  // reaches the player on this visit instead of waiting for a cache name to be
+  // bumped by hand; a player with no connection still plays from the cache.
   e.respondWith(
-    caches.match(req).then(function (hit) {
-      if (hit) return hit;
-      return fetch(req).then(function (r) {
-        if (r && r.status === 200 && r.type === "basic") {
-          var copy = r.clone();
-          caches.open(CACHE_VERSION).then(function (c) { c.put(req, copy); });
-        }
-        return r;
-      }).catch(function () { return hit; });
-    })
+    fetch(req).then(function (r) {
+      if (r && r.status === 200 && r.type === "basic") {
+        var copy = r.clone();
+        caches.open(CACHE_VERSION).then(function (c) { c.put(req, copy); });
+      }
+      return r;
+    }).catch(function () { return caches.match(req); })
   );
 });
