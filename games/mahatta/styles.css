@@ -92,9 +92,9 @@ button{font-family:inherit;color:inherit}
 .card{background:rgba(239,227,206,.05);border:1px solid var(--edge);border-radius:13px;padding:9px 11px 8px}
 .card-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;color:#CFE0D8}
 .card-h small{color:var(--dim);font-size:10.5px;white-space:nowrap}
-.dots{display:flex;gap:5px;margin-top:8px}
+.dots{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
 .dots span{
-  flex:1;height:26px;border-radius:7px;display:grid;place-items:center;
+  flex:1 1 calc(20% - 5px);height:26px;border-radius:7px;display:grid;place-items:center;
   background:rgba(0,0,0,.28);border:1px solid #24484A;font-size:9.5px;color:#4E7A72;
 }
 .dots span.s1{color:#E8D8B4;border-color:#5A6A4E;background:rgba(196,112,63,.12)}

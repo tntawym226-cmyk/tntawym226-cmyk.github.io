@@ -18,7 +18,7 @@ window.MAHATTA = (function () {
     name: { ar: "محطة", en: "MAHATTA" },
     sub: { ar: "ارسم · وصّل · عدّي", en: "Draw · Connect · Move" },
     desc: {
-      ar: "محطة — ارسم خطوط المترو بإيدك، وصّل الركاب لمحطاتهم، وخلّي المحطة ماشية. ٤٠ وردية في خمسة خطوط.",
+      ar: "محطة — ارسم خطوط المترو بإيدك، وصّل الركاب لمحطاتهم، وخلّي المحطة ماشية. ٥٠ وردية في خمسة خطوط.",
       en: "MAHATTA — draw metro lines with your finger, get passengers to their stations, keep the city moving."
     },
     colors: { navy: navy, teal: teal, tealLight: tealLight, tealDeep: tealDeep, paper: paper, terra: terra },

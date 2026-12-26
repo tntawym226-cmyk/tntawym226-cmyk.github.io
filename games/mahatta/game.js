@@ -97,7 +97,7 @@ var LINES = [
   { id: 4, ar: 'البنفسجي', col: '#8A6FB0' }
 ];
 var UNLOCK = [0, 0, 0, 12, 30];      /* stars needed to open each line */
-var PER_LINE = 8;                    /* shifts per line */
+var PER_LINE = 10;                   /* shifts per line */
 var TOTAL_SHIFTS = LINES.length * PER_LINE;
 var MAX_STATIONS_PER_LINE = 9;
 var CAP = 6;                         /* train capacity */
@@ -110,6 +110,13 @@ function lineOf(n) { return Math.floor((n - 1) / PER_LINE); }
 function shiftOfLine(line) { return line * PER_LINE + 1; }
 
 function shiftConfig(n) {
+  /* the generated table wins: its target is a number the planner reached in
+     sim.js, not a formula. The formula below stays as the fallback. */
+  var gen = (window.MAHATTA_SHIFTS || [])[n - 1];
+  if (gen && gen.stations && gen.stations.length) {
+    return { n: n, line: lineOf(n), stations: gen.stations, target: gen.target,
+             limit: gen.limit, spawn: gen.spawn, openLines: gen.openLines || 3 };
+  }
   var rnd = mulberry32(90210 + n * 7919);
   var count = Math.min(10, 6 + Math.floor((n - 1) / 7));
   var typeCount = Math.min(6, 5 + Math.floor((n - 1) / 12));
@@ -595,7 +602,7 @@ function showEnd(won, stars) {
   var last = G.n >= TOTAL_SHIFTS;
   $('endKicker').textContent = last ? ('آخر وردية · الخط ' + LINES[line].ar)
     : ('الوردية ' + ar(G.n) + ' · الخط ' + LINES[line].ar);
-  $('endTitle').textContent = won ? (last ? 'الأربعين خلصوا' : 'المحطة ماشية') : 'الوقت خلص';
+  $('endTitle').textContent = won ? (last ? 'الخمسين خلصوا' : 'المحطة ماشية') : 'الوقت خلص';
   var s = '';
   for (var i = 0; i < 3; i++) s += starSvg(i < stars);
   $('endStars').innerHTML = s;

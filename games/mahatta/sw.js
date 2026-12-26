@@ -1,5 +1,5 @@
 /* محطة (MAHATTA) service worker — versioned cache so a new deploy lands. */
-var CACHE_VERSION = "mahatta-v1";
+var CACHE_VERSION = "mahatta-v2";
 var ASSETS = ["./", "./index.html", "./brand.js", "./styles.css", "./game.js",
   "./manifest.webmanifest", "./logo.svg", "./icon-192.png", "./icon-512.png", "../../fonts.css"];
 self.addEventListener("install", function (e) {
