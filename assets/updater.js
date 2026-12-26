@@ -20,7 +20,7 @@
   "use strict";
 
   /* ↑↑ بيتكتب أوتوماتيك بواسطة scripts/bump_version.py — متعدّلهوش بإيدك. */
-  var BUILD = "20261226194602";
+  var BUILD = "20261226194631";
   var ENDPOINT = "/version.json";
   var ASKED = "tantawe:update-asked:";    /* نسخة قلنا عليها «بعدين» في الجلسة دي */
   var APPLIED = "tantawe:update-applied"; /* النسخة اللي عملنا عليها reload */

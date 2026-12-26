@@ -1299,12 +1299,19 @@ function route(){
    القايمة والروابط بتتجيب من API mp3quran وقت الفتح، وبتتخزن على الجهاز
    فبتفضل شغالة بعد كده من غير نت. السورة اللي بتتنزّل بتتخزن في Cache API
    فبتتقرأ من الجهاز، مش من النت. */
-var REC_API="https://mp3quran.net/api/v3/reciters?language=ar";
+var REC_API="https://api.mp3quran.net/v4/recitations/raad-kurdi/r1";
 var REC_KEY="mahrab-reciter-v1",REC_CACHE="mahrab-audio-v1",REC_ARTIST="رعد محمد الكردي";
 var recData=null,recLoading=false,recCur=0,recSaved={},recSavedLoaded=false,recTried=false;
 var rcAudio=document.getElementById("rcAudio");
 function recPad(n){return ("00"+n).slice(-3);}
-function recUrl(n){return recData?recData.server+recPad(n)+".mp3":"";}
+function recUrl(n){
+  if(!recData)return "";
+  if(recData.base){
+    var pat=recData.pattern||"{surah:03d}.mp3";
+    return recData.base+pat.replace("{surah:03d}",recPad(n));
+  }
+  return recData.server?recData.server+recPad(n)+".mp3":"";
+}
 function recRead(){try{return JSON.parse(localStorage.getItem(REC_KEY)||"null");}catch(e){return null;}}
 function recStore(d){try{localStorage.setItem(REC_KEY,JSON.stringify(d));}catch(e){}}
 function recState(t){var el=document.getElementById("rcState");if(el)el.textContent=t;}
@@ -1324,15 +1331,17 @@ function recFetch(force){
   if(recLoading)return;
   if(recTried&&!force)return;
   recLoading=true;recTried=true;
-  fetch(REC_API,{cache:"no-store"}).then(function(r){return r.json();}).then(function(d){
-    var rs=(d&&d.reciters)||[],pick=null,i;
-    for(i=0;i<rs.length;i++){if(rs[i].name===REC_ARTIST){pick=rs[i];break;}}
-    if(!pick)for(i=0;i<rs.length;i++){if((rs[i].name||"").indexOf("رعد")===0){pick=rs[i];break;}}
-    var m=pick&&pick.moshaf&&pick.moshaf[0];
-    if(!m||!m.server)throw new Error("reciter not found");
-    var nums=(m.surah_list||"").split(",").map(function(x){return parseInt(x,10);}).filter(function(x){return x>=1&&x<=114;});
+  fetch(REC_API,{cache:"no-store"}).then(function(r){return r.json();}).then(function(resp){
+    var d=resp&&resp.data;
+    if(!d||!d.audio||!d.audio.base)throw new Error("recitation not found");
+    var cov=(d.coverage&&d.coverage.surahs)||[];
+    var nums=cov.filter(function(x){return x>=1&&x<=114;});
     if(!nums.length)throw new Error("empty surah list");
-    recData={name:pick.name,rewaya:m.name,server:m.server,surahs:nums,at:Date.now()};
+    recData={name:(d.reciter&&d.reciter.name)||REC_ARTIST,
+             rewaya:(d.riwayahs&&d.riwayahs[0]&&d.riwayahs[0].name)||"",
+             base:d.audio.base,
+             pattern:(d.audio.files&&d.audio.files.original)||"{surah:03d}.mp3",
+             surahs:nums,at:Date.now()};
     recStore(recData);recLoading=false;
     document.getElementById("rcSub").textContent=recData.name+" · "+(recData.rewaya||"")+" · "+N(recData.surahs.length)+" سورة";
     recRender(document.getElementById("rcFind").value);
@@ -1460,7 +1469,7 @@ function recNext(){
 window.__recOpen=function(){
   if(!recData){
     var c=recRead();
-    if(c&&c.server&&c.surahs&&c.surahs.length){
+    if(c&&(c.base||c.server)&&c.surahs&&c.surahs.length){
       recData=c;
       document.getElementById("rcSub").textContent=recData.name+" · "+(recData.rewaya||"")+" · "+N(recData.surahs.length)+" سورة";
       recRender("");

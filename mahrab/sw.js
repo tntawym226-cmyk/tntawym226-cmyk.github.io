@@ -1,7 +1,7 @@
 importScripts("./notify-core.js");
 /* TANTAWE prayer times — offline worker for /mahrab/ only.
    Bump CACHE_VERSION when the page or its assets change. */
-var CACHE_VERSION = "mahrab-v19";
+var CACHE_VERSION = "mahrab-v20";
 var ASSETS = [
   "./",
   "./index.html",
