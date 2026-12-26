@@ -262,6 +262,21 @@ export function buildCar(def, colorHex, lod) {
     for (const sd of [-1, 1]) body.add(box(0.02, 0.5, 1.6, glass, sd * (W / 2 + 0.003), S.belt + 0.45, -1.1));
   }
 
+  // Door seams + beltline crease: reads as a real body instead of one smooth block
+  if (!lod) {
+    const seam = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.95, metalness: 0.05 });
+    const y0 = S.g + 0.16, y1 = S.belt - 0.04, hh = Math.max(0.12, y1 - y0);
+    const zDoor = (S.zRF + S.zRB) / 2;
+    for (const sd of [-1, 1]) {
+      for (const dz of [zDoor - 0.02, zDoor + 0.62]) {
+        if (dz > S.zF - 0.1 || dz < S.zB + 0.1) continue;
+        body.add(box(0.014, hh, 0.022, seam, sd * (W / 2 + 0.006), y0 + hh / 2, dz));
+      }
+      // the beltline crease only spans the door: a full-length strip floats off the body where the nose tapers
+      body.add(box(0.012, 0.024, 0.60, seam, sd * (W / 2 + 0.004), S.belt - 0.02, zDoor + 0.30));
+    }
+  }
+
   // Wheels
   const wr = S.wheel, ww = 0.27;
   const wheels = [];
