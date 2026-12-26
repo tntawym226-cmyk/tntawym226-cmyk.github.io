@@ -1067,6 +1067,53 @@
         "Web browser"
       ],
       "alternate": "FAKKA"
+    },
+    {
+      "id": "kanka",
+      "url": "https://tantawe.pages.dev/games/kanka/",
+      "kind": {
+        "ar": "لعبة حكايات",
+        "en": "Story game"
+      },
+      "status": {
+        "ar": "جديدة",
+        "en": "New"
+      },
+      "title": {
+        "ar": "الكنكة",
+        "en": "ALKANKA"
+      },
+      "subtitle": {
+        "ar": "حضّر · اقلب · اقرا",
+        "en": "Brew · Flip · Read"
+      },
+      "nav": {
+        "ar": "الكنكة",
+        "en": "ALKANKA"
+      },
+      "image": "images/kanka-cover.jpg",
+      "card": "og/kanka.jpg",
+      "logo": "games/kanka/logo.svg",
+      "summary": {
+        "ar": "قهوة على الرملة، فنجان مقلوب، ورموز بتقراها للزبون: حكاية عن حاله، مش معرفة للغيب. ١٠ زباين، ٤٠ وردية في خمسة أماكن.",
+        "en": "Coffee on the sand, a flipped cup, and symbols you read for your guest: a story about the state they are in, not a prediction. 10 regulars, 40 shifts in five places."
+      },
+      "tags": {
+        "ar": [
+          "قهوة",
+          "قراءة",
+          "حكايات"
+        ],
+        "en": [
+          "Coffee",
+          "Reading",
+          "Stories"
+        ]
+      },
+      "platforms": [
+        "Web browser"
+      ],
+      "alternate": "ALKANKA"
     }
   ]
 }

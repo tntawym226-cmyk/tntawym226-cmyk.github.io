@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-sec="games">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>الكنكة — حضّر · اقلب · اقرا</title>
+<meta name="description" content="الكنكة: حضّر القهوة على الرملة، اقلب الفنجان، واقرا الرموز للزبون — حكاية عن حاله، مش معرفة للغيب. ٤٠ وردية في خمسة أماكن.">
+<meta name="author" content="Mohamed Tantawe">
+<link rel="canonical" href="https://tantawe.pages.dev/games/kanka/">
+<meta name="theme-color" content="#17110C">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TANTAWE">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="الكنكة — حضّر · اقلب · اقرا">
+<meta property="og:description" content="قهوة على الرملة، فنجان مقلوب، ورموز تقراها للزبون. حكاية عن حاله، مش معرفة للغيب.">
+<meta property="og:url" content="https://tantawe.pages.dev/games/kanka/">
+<meta property="og:image" content="https://tantawe.pages.dev/og/kanka.jpg?v=c3dcfff9">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="الكنكة — حضّر · اقلب · اقرا">
+<meta name="twitter:description" content="قهوة على الرملة، فنجان مقلوب، ورموز تقراها للزبون.">
+<meta name="twitter:image" content="https://tantawe.pages.dev/og/kanka.jpg?v=c3dcfff9">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="الكنكة">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "الكنكة ALKANKA", "alternateName": "ALKANKA", "url": "https://tantawe.pages.dev/games/kanka/", "description": "حضّر القهوة على الرملة، اقلب الفنجان، واقرا الرموز للزبون: حكاية عن حاله، مش معرفة للغيب. ٤٠ وردية في خمسة أماكن.", "inLanguage": ["ar", "en"], "genre": ["قهوة", "قراءة", "حكايات"], "applicationCategory": "Game", "gamePlatform": "Web browser", "operatingSystem": "Any browser", "isAccessibleForFree": true, "image": "https://tantawe.pages.dev/og/kanka.jpg", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EGP"}}</script>
+<link rel="stylesheet" href="../../fonts.css">
+<link rel="stylesheet" href="styles.css?v=1">
+<link rel="stylesheet" href="../share.css?v=3">
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="bar">
+    <button class="bar-btn bar-back" id="backBtn" type="button" aria-label="رجوع">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <a class="brand" href="./">
+      <span class="brand-logo" id="brandLogo" aria-hidden="true"></span>
+      <span class="brand-text">
+        <span class="brand-name" id="brandName">الكنكة</span>
+        <span class="brand-sub" id="brandSub">حضّر · اقلب · اقرا</span>
+      </span>
+    </a>
+    <div class="bar-tools">
+      <button class="bar-btn" id="dictBtn" type="button" aria-label="الرموز" title="الرموز">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.4A2 2 0 0 1 6 3.4h5.4v16.4H6a2 2 0 0 1-2-2z"/><path d="M20 5.4a2 2 0 0 0-2-2h-5.4v16.4H18a2 2 0 0 0 2-2z"/></svg>
+      </button>
+      <button class="bar-btn" id="soundBtn" type="button" aria-label="الصوت" aria-pressed="true">
+        <svg class="ic-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+        <svg class="ic-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="m16 9.5 5 5m0-5-5 5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================== start ===================== -->
+  <main class="screen screen--start" id="startScreen">
+    <div class="start-hero">
+      <span class="start-logo" id="startLogo" aria-hidden="true"></span>
+      <h1 class="start-title">الكنكة</h1>
+      <p class="start-sub">حضّر · اقلب · اقرا</p>
+    </div>
+
+    <p class="disclaimer">القراءة هنا حكاية ورموز — مش معرفة للغيب.</p>
+
+    <div class="chapters" id="chapterTabs" role="tablist" aria-label="الأماكن"></div>
+    <button class="btn btn-primary" id="openBtn" type="button">افتح الباب</button>
+    <div class="shifts" id="shiftList" role="list"></div>
+    <p class="start-note" id="startNote"></p>
+
+    <details class="how-wrap">
+      <summary>إزاي تلعب؟</summary>
+      <ul class="how">
+        <li><b>١</b> اسحب الكنكة على الرملة لحد ما الرغوة تطلع، ونزّلها قبل ما تفور. مرتين.</li>
+        <li><b>٢</b> اسكب، اقلب الفنجان، واستنى.</li>
+        <li><b>٣</b> اختار ٣ رموز من الفنجان وتوجّه، واحكي له حكايته — مش مستقبله.</li>
+      </ul>
+    </details>
+    <button class="linkbtn" id="resetBtn" type="button">امسح تقدمي</button>
+  </main>
+
+  <!-- ===================== shift ===================== -->
+  <main class="screen screen--shift" id="shiftScreen" hidden>
+    <div class="hud">
+      <div class="hud-chip hud-scene">
+        <span class="hud-k" id="hudScene">الوردية ١</span>
+        <b class="hud-v" id="hudWho">أم خيري</b>
+      </div>
+      <div class="hud-chip"><span class="hud-k">قهوة</span><b class="hud-v" id="hudQuality">—</b></div>
+      <div class="hud-chip"><span class="hud-k">الرموز</span><b class="hud-v" id="hudDict">٠</b></div>
+    </div>
+
+    <!-- الحضن -->
+    <section class="stage stage--brew" id="brewStage">
+      <p class="brew-line" id="brewLine">اسحب الكنكة على الرملة</p>
+      <div class="sand" id="sand">
+        <div class="sand-zone z-cold"><span>باردة</span></div>
+        <div class="sand-zone z-warm"><span>دافية</span></div>
+        <div class="sand-zone z-hot"><span>سخنة</span></div>
+        <div class="drag-hint" id="dragHint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V6.5a1.7 1.7 0 0 1 3.4 0V12"/><path d="M11.4 12V5.2a1.7 1.7 0 0 1 3.4 0V12"/><path d="M14.8 12V7.4a1.7 1.7 0 0 1 3.4 0V15a5.5 5.5 0 0 1-5.5 5.5H11L6.4 15a1.8 1.8 0 0 1 2.6-2.5L11 14"/></svg><span>اسحب</span></div>
+        <div class="kanaka" id="kanaka" aria-hidden="true">
+          <svg viewBox="16 12 52 66" fill="none"><path d="M26 18h28l-5 40a9 9 0 0 1-18 0z" fill="#2A1D12" stroke="#C08A4E" stroke-width="3.5" stroke-linejoin="round"/><path d="M54 26c9 3 13 9 10 17" stroke="#E6BC86" stroke-width="3.5" stroke-linecap="round"/><path d="M22 20h36" stroke="#E6BC86" stroke-width="4" stroke-linecap="round"/></svg>
+        </div>
+      </div>
+      <div class="foam">
+        <span class="foam-k">الرغوة <b class="foam-v" id="foamVal">٠٪</b></span>
+        <div class="foam-bar"><i id="foamFill"></i><span class="foam-band" id="foamBand"></span></div>
+      </div>
+      <div class="brew-actions">
+        <button class="btn btn-primary" id="pourBtn" type="button" hidden>اسكب</button>
+        <p class="brew-hint" id="brewHint">طلّع الرغوة مرة، ونزّلها، وبعدها طلّعها تاني.</p>
+      </div>
+    </section>
+
+    <!-- الفنجان -->
+    <section class="stage stage--cup" id="cupStage" hidden>
+      <div class="cup-wrap">
+        <div class="cup" id="cup">
+          <svg viewBox="0 0 200 200" fill="none"><path d="M46 62h108v46a54 54 0 0 1-108 0z" fill="#2A1D12" stroke="#C08A4E" stroke-width="5"/><path d="M154 76c22 0 26 30 4 38" stroke="#C08A4E" stroke-width="5" stroke-linecap="round"/><ellipse cx="100" cy="62" rx="54" ry="12" fill="#3A2817" stroke="#E6BC86" stroke-width="3"/></svg>
+        </div>
+        <button class="btn btn-primary" id="flipBtn" type="button">اقلب الفنجان</button>
+        <p class="cup-hint" id="cupHint">اقلب الفنجان واتركه شوية…</p>
+      </div>
+    </section>
+
+    <!-- القراءة -->
+    <section class="stage stage--read" id="readStage" hidden>
+      <p class="read-ask" id="readAsk"></p>
+      <div class="cup-map" id="cupMap"></div>
+      <div class="picked" id="pickedRow"></div>
+      <div class="tones" id="toneRow"></div>
+      <button class="btn btn-primary" id="readBtn" type="button" disabled>احكي له</button>
+    </section>
+
+    <!-- الرد -->
+    <section class="stage stage--react" id="reactStage" hidden>
+      <div class="react-card" id="reactCard">
+        <p class="react-line" id="reactLine"></p>
+        <div class="react-score" id="reactScore"></div>
+        <p class="react-said" id="reactSaid"></p>
+        <div class="react-total"><span>المجموع</span><div class="tot-bar"><i id="reactBar"></i></div><b id="reactTot">٠/١٢٠</b></div>
+        <div class="stars" id="reactStars"></div>
+        <button class="btn btn-primary" id="doneBtn" type="button">خلصت الوردية</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== settle ===================== -->
+  <main class="screen screen--settle" id="settleScreen" hidden>
+    <div class="settle-card">
+      <h2 class="settle-title" id="settleTitle">آخر الوردية</h2>
+      <p class="settle-name" id="settleName"></p>
+      <div class="stars" id="settleStars"></div>
+      <p class="settle-line" id="settleLine"></p>
+      <div class="ledger" id="ledger"></div>
+      <div class="share">
+        <a class="share-btn" id="shareWa" href="#" target="_blank" rel="noopener noreferrer">واتساب</a>
+        <a class="share-btn" id="shareTg" href="#" target="_blank" rel="noopener noreferrer">تيليجرام</a>
+        <button class="share-btn" id="shareCopy" type="button">انسخ نتيجتك</button>
+      </div>
+      <div class="settle-actions">
+        <button class="btn btn-primary" id="nextBtn" type="button">الوردية اللي بعدها</button>
+        <button class="btn btn-ghost" id="retryBtn" type="button">جرّبها تاني</button>
+        <button class="linkbtn" id="homeBtn" type="button">الأول</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================== dictionary ===================== -->
+  <div class="sheet" id="dictSheet" hidden>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="dictTitle">
+      <div class="sheet-head">
+        <h2 class="sheet-title" id="dictTitle">الرموز</h2>
+        <button class="bar-btn" id="dictClose" type="button" aria-label="اقفل">✕</button>
+      </div>
+      <p class="sheet-sub" id="dictSub"></p>
+      <div class="dict-list" id="dictList"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script src="brand.js?v=1"></script>
+<script src="game.js?v=1"></script>
+<!-- Cloudflare Web Analytics --><script>window.addEventListener('load',function(){var s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "f78a8e7176c4497d8364e80ecf978dc9"}');document.head.appendChild(s);});</script><!-- End Cloudflare Web Analytics -->
+<script src="/assets/updater.js" defer></script><script src="../share.js?v=13" defer></script>
+</body>
+</html>

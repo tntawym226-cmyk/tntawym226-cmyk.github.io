@@ -507,6 +507,13 @@
   }
 
   function toast(msg, ms) {
+    /* فوق الدرج بالظبط: الارتفاع بيتحسب من مكان الدرج، مش رقم ثابت،
+       عشان ما يقعش على صف الكروت على أي عرض */
+    var dw = document.querySelector(".drawer");
+    if (dw) {
+      var top = dw.getBoundingClientRect().top;
+      el.toast.style.bottom = Math.max(24, window.innerHeight - top + 10) + "px";
+    }
     el.toast.textContent = msg;
     el.toast.classList.add("on");
     clearTimeout(toast._t);

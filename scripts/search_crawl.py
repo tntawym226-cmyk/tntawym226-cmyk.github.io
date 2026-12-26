@@ -266,7 +266,9 @@ def discover_rows(rows):
                 m = re.search(r"<title>([^<]*)</title>", src)
                 ar_t = _clean_title(m.group(1)) if m else url
             added = False
-            if ar_t or ar_s:
+            # an English address is English only: /en/ pages never get an Arabic
+            # row, or the same page shows up twice in Arabic results
+            if (ar_t or ar_s) and not url.startswith("/en/"):
                 new.append({"u": url, "l": "ar", "t": ar_t or url, "s": ar_s, "c": "الموقع", "d": ""})
                 added = True
             if en_t or en_s:
