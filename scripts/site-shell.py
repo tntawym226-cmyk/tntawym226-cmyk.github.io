@@ -159,6 +159,10 @@ TOOLS = [
      "ar": "حاسبة فاتورة الكهرباء", "en": "Electricity bill",
      "d_ar": "فاتورة البيت على شرائح تعريفة أبريل ٢٠٢٦: بالكيلووات أو بقراءة العدّاد، بتفصيل كل شريحة ورسم الخدمة.",
      "d_en": "A household bill on the April 2026 tariff, by kWh or meter reading, broken down slab by slab.", "new": True},
+    {"slug": "tools-duedate", "cat": "time", "path": "tools-duedate/",
+     "ar": "موعد الولادة بالهجري", "en": "Due date in Hijri and Gregorian",
+     "d_ar": "من تاريخ آخر دورة: موعد الولادة المتوقع بالميلادي والهجري، وأسبوع الحمل النهارده.",
+     "d_en": "From the first day of your last period: the due date in Gregorian and Hijri, and today's pregnancy week.", "new": True},
     # ---- health ------------------------------------------------------------
     {"slug": "tools-bmi", "cat": "health",
      "ar": "حاسبة كتلة الجسم", "en": "BMI calculator",
@@ -855,6 +859,9 @@ def bars_pass():
 # one line icon per tool and per product, 24px, 1.5 stroke
 # --------------------------------------------------------------------------- #
 TOOL_ICON = {
+    "tools-duedate": ('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/>'
+                      '<path d="M3.5 10h17M8 3.5v3M16 3.5v3"/>'
+                      '<path d="M12 17.4c-1.9-1.4-3-2.5-3-3.7a1.7 1.7 0 0 1 3-1.05 1.7 1.7 0 0 1 3 1.05c0 1.2-1.1 2.3-3 3.7z"/>'),
     "invoice": '<path d="M6 3.5h9L18.5 7v13.5H6z"/><path d="M14.5 3.5V7H18M9 11.5h6M9 15h6M9 18.5h3"/>',
     "cv": '<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><circle cx="12" cy="10" r="2.3"/><path d="M8.4 17.2c.6-1.9 2-2.9 3.6-2.9s3 1 3.6 2.9"/>',
     "tools-loan": '<rect x="4" y="5" width="16" height="15.5" rx="2.5"/><path d="M4 9.5h16M8 3v4M16 3v4"/><path d="M8.5 13.5h2M13.5 13.5h2M8.5 17h2M13.5 17h2"/>',
