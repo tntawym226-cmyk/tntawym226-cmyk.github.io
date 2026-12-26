@@ -17,4 +17,7 @@ python3 scripts/page_guard.py --check
 echo "== head_guard: every page carries the shared head block =="
 python3 scripts/head_guard.py --check
 
+echo "== overtime_check: the sunset the overtime calculator pays on is still right =="
+python3 scripts/overtime_check.py
+
 echo "deploy_check: ok"

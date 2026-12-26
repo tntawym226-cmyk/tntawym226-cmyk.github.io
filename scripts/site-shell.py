@@ -1128,7 +1128,7 @@ TOOL_BODIES["tools-overtime"] = {
 </style>""",
     "fields": """
           <div class="field"><label for="wage"><span data-l="ar">أجرك الشهري الأساسي (ج.م)</span><span data-l="en">Your monthly basic wage (EGP)</span></label><input id="wage" type="number" inputmode="decimal" min="0" step="100" value="8000"></div>
-          <div class="field"><label for="basis"><span data-l="ar">أجر الساعة بيتحسب على كام ساعة في الشهر؟</span><span data-l="en">Hourly rate based on how many hours a month?</span></label><select id="basis"><option value="240">٣٠ يوم × ٨ ساعات = ٢٤٠ ساعة</option><option value="208">٢٦ يوم × ٨ ساعات = ٢٠٨ ساعة</option><option value="176">٢٢ يوم × ٨ ساعات = ١٧٦ ساعة</option></select></div>
+          <div class="field"><label for="basis"><span data-l="ar">أجر الساعة بيتحسب على كام ساعة في الشهر؟</span><span data-l="en">Hourly rate based on how many hours a month?</span></label><select id="basis"><option value="240" data-ar="٣٠ يوم × ٨ ساعات = ٢٤٠ ساعة" data-en="30 days × 8 hours = 240">٣٠ يوم × ٨ ساعات = ٢٤٠ ساعة</option><option value="208" data-ar="٢٦ يوم × ٨ ساعات = ٢٠٨ ساعة" data-en="26 days × 8 hours = 208">٢٦ يوم × ٨ ساعات = ٢٠٨ ساعة</option><option value="176" data-ar="٢٢ يوم × ٨ ساعات = ١٧٦ ساعة" data-en="22 days × 8 hours = 176">٢٢ يوم × ٨ ساعات = ١٧٦ ساعة</option></select></div>
           <div class="field"><label for="city"><span data-l="ar">المحافظة (لغروب الشمس)</span><span data-l="en">Governorate (for sunset)</span></label><select id="city"></select></div>
           <div class="field"><label for="date"><span data-l="ar">يوم الشغل الإضافي</span><span data-l="en">The overtime day</span></label><input id="date" type="date"></div>
           <div class="field"><label for="start"><span data-l="ar">بدأت الساعات الإضافية الساعة</span><span data-l="en">Extra hours started at</span></label><input id="start" type="time" value="16:00"></div>
@@ -1141,8 +1141,8 @@ TOOL_BODIES["tools-overtime"] = {
            '            <div class="stat"><b id="nightRate">—</b><span data-l="ar">الساعة الإضافية ليلًا (+٧٠٪)</span><span data-l="en">extra hour by night (+70%)</span></div>\n'
            '          </div>\n'
            '          <ul class="brk" id="brk"></ul>',
-    "note_ar": "الحساب على أجر ساعتك الأصلي: القانون بيقول «أجر ساعة عمله الأصلية»، يعني الأساسي اللي في العقد، مش البدلات — لو بتاخد بدلات الرقم الحقيقي أعلى. والقانون مابيحددش تقسيم الشهر على كام ساعة، فإنت اللي بتختار (٢٤٠ أو ٢٠٨ أو ١٧٦)، ولو شركتك بتحسب بطريقة تانية النتيجة تختلف. ولو الشغل وقع في يوم راحة، القانون بيديك يوم بديل خلال الأسبوع اللي بعده — والحاسبة بتحسب فلوس اليوم، مابتحوّلش اليوم البديل لفلوس.",
-    "note_en": "The sum uses your original hourly wage: the law says the basic wage in the contract, not allowances, so if you get allowances the real figure is higher. The law does not say how to turn a monthly wage into an hourly one, so you pick the divisor (240, 208 or 176 hours); a company that does it differently gets a different number. Work on a rest day also earns a replacement day off within the following week; the sum here covers the money, not that day.",
+    "note_ar": "الحساب على أجر ساعتك الأصلي: القانون بيقول «أجر ساعة عمله الأصلية»، يعني الأساسي اللي في العقد، مش البدلات — لو بتاخد بدلات الرقم الحقيقي أعلى. والقانون مابيحددش تقسيم الشهر على كام ساعة، فإنت اللي بتختار (٢٤٠ أو ٢٠٨ أو ١٧٦)، ولو شركتك بتحسب بطريقة تانية النتيجة تختلف. ولو الشغل وقع في يوم راحة، القانون بيديك يوم بديل خلال الأسبوع اللي بعده — والحاسبة بتحسب فلوس اليوم، مابتحوّلش اليوم البديل لفلوس. والغروب محسوب بدقة ±دقيقتين، والساعة اللي على الحد بتتقسم بالدقيقة.",
+    "note_en": "The sum uses your original hourly wage: the law says the basic wage in the contract, not allowances, so if you get allowances the real figure is higher. The law does not say how to turn a monthly wage into an hourly one, so you pick the divisor (240, 208 or 176 hours); a company that does it differently gets a different number. Work on a rest day also earns a replacement day off within the following week; the sum here covers the money, not that day. Sunset is good to about ±2 minutes, and an hour that straddles it is split by the minute.",
     "prose_ar": "قانون العمل ١٢ لسنة ٢٠٠٣ اتلغى من ٣١ أغسطس ٢٠٢٥، واللي سارٍ من ١ سبتمبر ٢٠٢٥ هو القانون ١٤ لسنة ٢٠٢٥. المادة ١٢١ بتقول إن ساعة التشغيل الإضافي ماتقلش عن أجر ساعتك مضافًا إليه ٣٥٪ نهارًا و٧٠٪ ليلًا، وإن الشغل في يوم الراحة معناه مثل أجر اليوم زيادة، ويوم بديل خلال الأسبوع اللي بعده. والمادة ١ من نفس القانون بتعرّف الليل بأنه الفترة بين غروب الشمس وشروقها — مش ٧ مساءً زي ما كتير فاكرين — عشان كده الحاسبة بتحسب غروب الشمس في محافظتك يوم الشغل، وتقسم ساعاتك لوحدها.",
     "prose_en": "The 2003 labour law was repealed on 31 August 2025, and Law 14 of 2025 has applied since 1 September 2025. Article 121 says an extra hour may not be paid less than your normal hourly wage plus 35% by day and 70% by night, that work on the weekly rest day earns a further day's wage, and that a replacement day off follows within the next week. Article 1 of the same law defines night as the span between sunset and sunrise, not a fixed 7pm, so the calculator works out sunset in your governorate on the day you worked and splits your hours itself.",
     "after_note": """
@@ -1160,17 +1160,26 @@ TOOL_BODIES["tools-overtime"] = {
     "js": """
 (function(){
 var RT=window.TANTAWE_RATES, OT=RT&&RT.overtime?RT.overtime():null;
-var CITIES=[["القاهرة",30.0444,31.2357],["الإسكندرية",31.2001,29.9187],["المنصورة",31.0409,31.3785],["طنطا",30.7865,31.0004],["بورسعيد",31.2653,32.3019],["الإسماعيلية",30.5965,32.2715],["أسيوط",27.1809,31.1837],["سوهاج",26.5591,31.6957],["أسوان",24.0889,32.8998],["مرسى مطروح",31.3543,27.2373]];
+var CITIES=[["القاهرة","Cairo",30.0444,31.2357],["الإسكندرية","Alexandria",31.2001,29.9187],["المنصورة","Mansoura",31.0409,31.3785],["طنطا","Tanta",30.7865,31.0004],["بورسعيد","Port Said",31.2653,32.3019],["الإسماعيلية","Ismailia",30.5965,32.2715],["أسيوط","Asyut",27.1809,31.1837],["سوهاج","Sohag",26.5591,31.6957],["أسوان","Aswan",24.0889,32.8998],["مرسى مطروح","Marsa Matruh",31.3543,27.2373]];
 function el(id){return document.getElementById(id);}
 function n(id){return parseFloat(el(id).value)||0;}
 function isEN(){return document.documentElement.lang==="en";}
 function N(v){return (Math.round(v*100)/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
 function pad(v){return (v<10?"0":"")+v;}
 function fillCities(){
-  var s=el("city");
+  var s=el("city"), keep=s.value;
+  s.innerHTML="";
   for(var i=0;i<CITIES.length;i++){
-    var o=document.createElement("option");o.value=i;o.textContent=CITIES[i][0];s.appendChild(o);
+    var o=document.createElement("option");o.value=i;
+    o.textContent=isEN()?CITIES[i][1]:CITIES[i][0];
+    s.appendChild(o);
   }
+  if(keep!==undefined&&keep!=="") s.value=keep;
+}
+function syncLang(){
+  var opts=el("basis").options;
+  for(var i=0;i<opts.length;i++){opts[i].textContent=isEN()?opts[i].getAttribute("data-en"):opts[i].getAttribute("data-ar");}
+  fillCities();
 }
 function sunTimes(y,m,d,lat,lon){
   var doy=Math.floor((Date.UTC(y,m-1,d)-Date.UTC(y,0,1))/86400000)+1;
@@ -1206,7 +1215,7 @@ function run(){
   }
   var city=CITIES[parseInt(el("city").value,10)||0];
   var p=dv.split("-");
-  var s=sunTimes(+p[0],+p[1],+p[2],city[1],city[2]);
+  var s=sunTimes(+p[0],+p[1],+p[2],city[2],city[3]);
   var hourly=wage/basis, dayRate=hourly*(1+OT.day), nightRate=hourly*(1+OT.night);
   var startH=parseInt(st.split(":")[0],10)+parseInt(st.split(":")[1],10)/60;
   var night=0, setH=0, riseH=0, setT="", riseT="";
@@ -1226,8 +1235,8 @@ function run(){
   totEl.textContent=N(total)+" "+(en?"EGP":"ج.م");
   hrEl.textContent=N(hourly); drEl.textContent=N(dayRate); nrEl.textContent=N(nightRate);
   var rows=[];
-  rows.push([(en?"Day hours: ":"ساعات نهارًا: ")+dayH+" × "+N(dayRate),N(dayH*dayRate)]);
-  rows.push([(en?"Night hours: ":"ساعات ليلًا: ")+night+" × "+N(nightRate),N(night*nightRate)]);
+  rows.push([(en?"Day hours: ":"ساعات نهارًا: ")+dayH+(en?" h":" ساعة")+" × "+N(dayRate)+(en?" EGP":" ج"),N(dayH*dayRate)]);
+  rows.push([(en?"Night hours: ":"ساعات ليلًا: ")+night+(en?" h":" ساعة")+" × "+N(nightRate)+(en?" EGP":" ج"),N(night*nightRate)]);
   if(s) rows.push([(en?"Sunset ":"الغروب ")+setT+" · "+(en?"sunrise ":"الشروق ")+riseT+" — "+(en?"night runs between them":"الليل بينهم"),""]);
   if(rest) rows.push([(en?"Rest-day wage (art 121)":"أجر يوم الراحة (م١٢١)"),N(restPay)]);
   var html="";
@@ -1252,11 +1261,12 @@ function run(){
 }
 fillCities();
 if(!el("date").value) el("date").value=todayValue();
+syncLang();setTimeout(function(){syncLang();run();},250);setTimeout(function(){syncLang();run();},900);
 ["wage","basis","city","date","start","hours","rest"].forEach(function(id){
   el(id).addEventListener("input",run);
   el(id).addEventListener("change",run);
 });
-document.addEventListener("click",function(e){ if(e.target.closest(".lang-btn")) setTimeout(run,60); });
+document.addEventListener("click",function(e){ if(e.target.closest(".lang-btn")) setTimeout(function(){syncLang();run();},60); });
 run();
 })();
 """,
