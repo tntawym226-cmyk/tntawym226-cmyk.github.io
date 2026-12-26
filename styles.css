@@ -2309,13 +2309,13 @@ html[data-sec="home"] .head::before{ background:linear-gradient(90deg,var(--c-ho
 }
 .tool-out-lb{ font-size:var(--fs-2xs); font-weight:800; letter-spacing:.1em; color:var(--accent-ink); }
 .tool-result .tool-out strong, .tool-result strong{
-  font-family:var(--num); font-size:clamp(1.9rem,6vw,2.6rem); font-weight:700;
-  color:var(--ink); letter-spacing:-.02em; line-height:1.1;
+  font-family:var(--num); font-size:clamp(1.9rem,6vw,2.6rem); font-weight:800;
+  color:#0A0E12; letter-spacing:-.02em; line-height:1.1;
 }
 .tool-result .stat{
   background:rgba(255,255,255,.72); border-color:var(--accent-line);
 }
-.tool-result .stat b{ color:var(--accent-ink); }
+.tool-result .stat b{ color:var(--ink); }
 .tool-note{
   margin-block-start:var(--s-3); padding-inline-start:12px;
   border-inline-start:3px solid var(--accent-line);
