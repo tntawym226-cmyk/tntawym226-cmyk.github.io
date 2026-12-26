@@ -389,7 +389,7 @@
         startMission(m);
       };
     });
-    $('mapProgress').textContent = fmt(got) + ' / ' + fmt(total);
+    $('mapProgress').textContent = got + ' / ' + total;
     $('mapBar').style.width = (total ? got / total * 100 : 0) + '%';
   }
 

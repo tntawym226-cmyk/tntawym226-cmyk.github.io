@@ -30,7 +30,11 @@ function rng(seed) {
   };
 }
 
-const GOAL_SHARE = [0.8, 0.9, 0.93, 0.95, 0.96];  // of what the planner made, by chapter
+/* Share of what the planner made, by chapter, and a small creep inside the
+   chapter so ten missions climb instead of eight steps of the same size. */
+const GOAL_SHARE = [0.78, 0.88, 0.92, 0.94, 0.96];
+const PER_CH = 10;
+const CREEP = 0.02;
 
 function makeMission(ch, k, seed) {
   const r = rng(seed);
@@ -109,15 +113,35 @@ function makeMission(ch, k, seed) {
   return mission;
 }
 
+/* Ten names per chapter, and no name used twice in the game: the chapter
+   header already says where you are, so the tile can say what the trip is. */
+const NAMES = [
+  [['أول مشوار','First trip'],['تلاتة ورا بعض','Three in a row'],['الطلبات القريبة','The near orders'],
+   ['جنب البيت','Next to home'],['نص الوردية','Half a shift'],['لفة صغيرة','A small loop'],
+   ['قبل الغدا','Before lunch'],['على مهلك','Easy does it'],['الطلب البعيد','The far order'],
+   ['آخر طلب','The last order']],
+  [['السوق','The market'],['قبل الزحمة','Before the jam'],['الشارع اللي بيقفل','The street that closes'],
+   ['ساعة الذروة','Rush hour'],['لف ودوران','Round and round'],['الزحمة بدأت','The jam starts'],
+   ['طلبين في السوق','Two in the market'],['من غير ما تستنى','No waiting'],
+   ['الطريق الضيق','The narrow road'],['بعد الزحمة','After the jam']],
+  [['الكمين','The checkpoint'],['الحارة الطويلة','The long alley'],['رخصة ونمرة','Papers and plates'],
+   ['قبل الكمين','Before the checkpoint'],['لفة من ورا','Round the back'],
+   ['وقفة تلات دقايق','A three-minute stop'],['الكمين التاني','The second checkpoint'],
+   ['من غير غرامة','No fine'],['الطريق البديل','The other way'],['عدّي يا معلّم','Pass, driver']],
+  [['تانك فاضي','Empty tank'],['البنزين غالي','Fuel costs'],['خمس طلبات','Five orders'],
+   ['نص تانك','Half a tank'],['محطة واحدة','One pump'],['قبل ما يفضى','Before it runs dry'],
+   ['شنطة ضيقة','A tight box'],['لفة طويلة','A long loop'],['آخر نقطة','The last drop'],
+   ['مشوار كامل','A full trip']],
+  [['الحي كله','The whole neighbourhood'],['خمسة وخمسة','Five and five'],
+   ['من أول الحي لآخره','End to end'],['زحمة وكمين','Jam and checkpoint'],
+   ['الوردية الكبيرة','The big shift'],['كل حاجة مع بعض','Everything at once'],
+   ['مشوار المية','The hundred-pound run'],['آخر الليل','Late night'],
+   ['من غير غلطة','No mistakes'],['مشوار الشهر','The trip of the month']]
+];
+
 function nameFor(ch, k) {
-  const names = [
-    ['أول مشوار', 'First trip'], ['الطلبين', 'Two orders'], ['قبل ما يزحم', 'Before the jam'],
-    ['الطلب البعيد', 'The far order'], ['تانك نص', 'Half a tank'], ['مشوارين ورا بعض', 'Back to back'],
-    ['السوق', 'The market'], ['آخر مشوار في الوردية', 'Last trip of the shift']
-  ];
-  const p = names[(k - 1) % names.length];
-  const chapters = DATA.chapters[ch - 1].title.ar;
-  return { ar: p[0] + ' · ' + chapters, en: p[1] + ' · ' + DATA.chapters[ch - 1].title.en };
+  const p = NAMES[ch - 1][k - 1];
+  return { ar: p[0], en: p[1] };
 }
 
 const missions = [];
@@ -125,7 +149,7 @@ const report = [];
 let seed = 900;
 
 for (let ch = 1; ch <= 5; ch++) {
-  for (let k = 1; k <= 8; k++) {
+  for (let k = 1; k <= PER_CH; k++) {
     let chosen = null;
     for (let tries = 0; tries < 1500 && !chosen; tries++) {
       seed += 17;
@@ -159,7 +183,8 @@ for (let ch = 1; ch <= 5; ch++) {
         if (near.cash >= bestCash * 0.94) continue;
       }
       // the goal: a share of what the planner reached, in round tens
-      const need = Math.max(30, Math.floor((bot.earned * GOAL_SHARE[ch - 1]) / 10) * 10);
+      const share = Math.min(0.98, GOAL_SHARE[ch - 1] + CREEP * ((k - 1) / (PER_CH - 1)));
+      const need = Math.max(30, Math.floor((bot.earned * share) / 10) * 10);
       const goal = m.cash + need;
       const kinds = ['cash', 'orders', 'ontime', 'all'];
       const kind = k % 4 === 0 ? 'all' : (k % 3 === 0 ? 'ontime' : 'cash');
@@ -185,7 +210,7 @@ for (let ch = 1; ch <= 5; ch++) {
 
 console.log('missions: ' + missions.length);
 console.log(report.map(r => '  ' + r.id + '  orders ' + r.orders + '  planner £' + r.bot +
-  '  goal ' + r.goal + '  on time ' + r.ontime + '  clock ' + r.clock + '/' + r.minutes +
+  '  goal ' + r.goal + '  on time ' + r.ontime + '  clock ' + r.clock.toFixed(1) + '/' + r.minutes +
   '  spread ' + r.spread + '  nearest-first £' + r.near + '  (seeds ' + r.tries + ')').join('\n'));
 
 if (WRITE) {
