@@ -253,7 +253,8 @@ def build_all(only=None):
     if only:
         games = [g for g in games if g["id"] in only]
     if not games:
-        raise SystemExit("no games in data/games.json carry a desktop download")
+        print("desktop zips: no game carries a desktop download right now, nothing to build")
+        return []
     with tempfile.TemporaryDirectory() as workdir:
         for game in games:
             build_one(game, workdir)

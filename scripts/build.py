@@ -202,7 +202,12 @@ def read(name):
         return f.read()
 
 
+DRY = False          # --smoke sets this: the generator runs, nothing is written
+
+
 def write(name, text):
+    if DRY:
+        return
     path = os.path.join(ROOT, name)
     os.makedirs(os.path.dirname(path), exist_ok=True) if os.path.dirname(name) else None
     with open(path, "w", encoding="utf-8") as f:
@@ -1355,7 +1360,7 @@ def canonical_pass():
                 return m.group(0)
             out = ld.sub(fix_ld, out)
             out = asset_host.sub(lambda m: SITE + "/" + m.group(1) + "/", out)
-            if out != html:
+            if out != html and not DRY:
                 with open(full, "w", encoding="utf-8") as f:
                     f.write(out)
                 changed.append(rel)
@@ -1413,7 +1418,7 @@ def stamp_images():
                 new = one(m.group(2), m.group(1) == "srcset")
                 return '%s="%s"' % (m.group(1), new)
             out = attr.sub(sub, html)
-            if out != html:
+            if out != html and not DRY:
                 with open(full, "w", encoding="utf-8") as f:
                     f.write(out)
                 changed += 1
@@ -1437,7 +1442,7 @@ def encode_sitemap_locs():
         return "<loc>" + enc + "</loc>"
 
     out = re.sub(r"<loc>([^<]+)</loc>", fix, src)
-    if out != src:
+    if out != src and not DRY:
         io.open(path, "w", encoding="utf-8").write(out)
     return count[0]
 
@@ -1756,4 +1761,19 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--smoke" in sys.argv:
+        # The whole generator runs with every write discarded and every child
+        # process stubbed out. A TypeError or a missing field stops the push here
+        # instead of on the live site hours later.
+        DRY = True
+
+        class _Done(object):
+            returncode = 0
+            stdout = ""
+            stderr = ""
+
+        subprocess.run = lambda *a, **k: _Done()
+        main()
+        print("smoke ok: the generator ran end to end and wrote nothing")
+    else:
+        main()
