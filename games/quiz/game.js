@@ -128,6 +128,8 @@
   }
   function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} }
   var S = load();
+  if (!S.ladder) S.ladder = 1;
+  if (!S.tier) S.tier = 1;
 
   /* ---------- dom ---------- */
   var D = {
@@ -186,6 +188,43 @@
       }
     }
     return freeQueue.pop();
+  }
+
+  /* ---------- المسيرة: خمس درجات في اللعب الحر ---------- */
+  var LADDER = [
+    { n: 6, lives: 3 },
+    { n: 10, lives: 3 },
+    { n: 14, lives: 2 },
+    { n: 18, lives: 2 },
+    { n: 22, lives: 1 }
+  ];
+
+  function startTier(t) {
+    t = Math.min(5, Math.max(1, t | 0));
+    if (t > (S.ladder || 1)) return false;
+    var d = LADDER[t - 1];
+    S.tier = t;
+    save();
+    run = { mode: "free", at: 0, score: 0, answers: [], lives: d.lives, streak: 0, cur: nextFree(), target: d.n, tier: t };
+    renderQuestion();
+    screen("play");
+    return true;
+  }
+
+  function renderLadder() {
+    var box = $("ladder");
+    if (!box) return;
+    var u = Math.min(5, Math.max(1, S.ladder || 1)), cur = Math.min(5, Math.max(1, S.tier || 1));
+    var html = "";
+    for (var i = 0; i < LADDER.length; i++) {
+      var n = i + 1, cls = "tier";
+      if (n > u) cls += " is-locked";
+      if (n === cur) cls += " is-on";
+      if (n < u) cls += " is-done";
+      html += '<button class="' + cls + '" type="button" data-tier="' + n + '"' + (n > u ? ' disabled aria-disabled="true"' : '') +
+        ' aria-label="الدرجة ' + ar(n) + '">' + ar(n) + '</button>';
+    }
+    box.innerHTML = html;
   }
 
   function startFree() {
@@ -301,6 +340,7 @@
       else renderQuestion();
       return;
     }
+    if (run.target && run.answers.length >= run.target) { finish(); return; }
     if (run.lives <= 0) { finish(); return; }
     run.cur = nextFree();
     renderQuestion();
@@ -327,7 +367,13 @@
       if (score > (S.best || 0)) S.best = score;
       S.plays = (S.plays || 0) + 1;
       save();
-      showResult({ key: "", score: score, of: answers.length, answers: answers, free: true });
+      var tierDone = !!(run.target && answers.length >= run.target && run.lives > 0);
+      if (run.tier && tierDone && (S.ladder || 1) < Math.min(5, run.tier + 1)) {
+        S.ladder = Math.min(5, run.tier + 1);
+        save();
+      }
+      showResult({ key: "", score: score, of: answers.length, answers: answers, free: true, tier: run.tier, done: tierDone });
+      renderLadder();
     }
     paintStats();
   }
@@ -346,7 +392,9 @@
     var of = res.of || PER_DAY;
     var score = res.score || 0;
 
-    D.resKicker.textContent = free ? "لعب حر" : "نتيجة النهارده";
+    D.resKicker.textContent = res.tier
+      ? ("الدرجة " + ar(res.tier) + (res.done ? " · خلصتها" : " · لسه"))
+      : (free ? "لعب حر" : "نتيجة النهارده");
     D.resScore.textContent = ar(score);
     D.resOf.textContent = "/ " + ar(of);
 
@@ -493,6 +541,13 @@
     });
     $("againToday").addEventListener("click", function () { if (S.daily) showResult(S.daily); });
     $("startFree").addEventListener("click", startFree);
+    var lad = $("ladder");
+    if (lad) lad.addEventListener("click", function (e) {
+      var t = e.target.closest ? e.target.closest("[data-tier]") : null;
+      if (!t) return;
+      startTier(+t.getAttribute("data-tier"));
+    });
+    renderLadder();
     $("freeFromResult").addEventListener("click", startFree);
     $("homeFromResult").addEventListener("click", function () { paintHome(); screen("home"); });
     D.next.addEventListener("click", advance);

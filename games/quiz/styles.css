@@ -463,3 +463,14 @@ a { color: inherit; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
+
+/* ---- المسيرة: خمس درجات في اللعب الحر ---- */
+.ladder { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 10px; width: 100%; }
+.ladder .tier {
+  width: 100%; min-width: 0; box-sizing: border-box; padding: 0; height: 34px; border-radius: 10px;
+  border: 1px solid rgba(244,234,216,.22); background: rgba(244,234,216,.06);
+  color: #F4F2E9; font: 600 14px/1 inherit; cursor: pointer;
+}
+.ladder .tier.is-on { background: #D9FF4B; border-color: #D9FF4B; color: #0A0F2E; }
+.ladder .tier.is-done { border-color: rgba(217,255,75,.55); color: #D9FF4B; }
+.ladder .tier.is-locked { opacity: .55; cursor: not-allowed; border-style: dashed; color: rgba(244,242,233,.55); }
