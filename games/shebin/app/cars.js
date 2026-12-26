@@ -126,12 +126,12 @@ export function buildCar(def, colorHex, lod) {
     // pickup: lower rear deck for the bed
     hull.splice(2, 3, [-nz - 0.01, S.belt - 0.05], [-nz + 0.05, S.belt + 0.02], [z(S.zB), S.belt + 0.02]);
   }
-  const hullMesh = extrude(hull, W * 0.99, 0, paint, 0.06 + S.round * 0.2);
+  const hullMesh = extrude(hull, W * 0.99, 0, paint, 0.095 + S.round * 0.35);
   hullMesh.name = 'hull'; body.add(hullMesh);
 
   // Greenhouse (glass) + roof panel + pillars
   const cab = [[z(S.zB), bl], [z(S.zRB), S.roof - 0.04], [z(S.zRF), S.roof - 0.04], [z(S.zF), bl]];
-  const cabin = extrude(cab, W * 0.86, 0, glass, 0.025); cabin.castShadow = true; cabin.name = 'cabin'; body.add(cabin);
+  const cabin = extrude(cab, W * 0.86, 0, glass, 0.045); cabin.castShadow = true; cabin.name = 'cabin'; body.add(cabin);
   if (!lod && cabin.geometry && cabin.geometry.attributes.position) {
     const pa = cabin.geometry.attributes.position; const y0 = bl, y1 = Math.max(bl + 0.01, S.roof - 0.04);
     for (let i = 0; i < pa.count; i++) { const t = Math.min(1, Math.max(0, (pa.getY(i) - y0) / (y1 - y0))); pa.setX(i, pa.getX(i) * (1 - 0.22 * t)); }
@@ -140,14 +140,22 @@ export function buildCar(def, colorHex, lod) {
   // the roof panel sits ON the cabin top, not above it: the glass is squeezed 22% at the top,
   // so a panel kept at the cabin's base width sticks out on every side and reads as a box
   // glued on. Match the tapered width and drop the profile by the same 4 cm.
-  const roof = extrude([[z(S.zRB) - 0.04, S.roof - 0.14], [z(S.zRB) - 0.02, S.roof - 0.04], [z(S.zRF) + 0.03, S.roof - 0.04], [z(S.zRF) + 0.06, S.roof - 0.14]], W * 0.86, 0, paint, 0.03);
+  const roof = extrude([[z(S.zRB) - 0.04, S.roof - 0.14], [z(S.zRB) - 0.02, S.roof - 0.04], [z(S.zRF) + 0.03, S.roof - 0.04], [z(S.zRF) + 0.06, S.roof - 0.14]], W * 0.86, 0, paint, 0.05);
   if (!lod) roof.scale.x = 0.78;
   roof.name = 'roof';
   body.add(roof);
   // body-colour B pillar and window-line trim
   const zc = (z(S.zRB) + z(S.zRF)) / 2;
-  const pill = box(W * (lod ? 0.875 : 0.79), S.roof - bl - 0.1, 0.07, paint, 0, (S.roof + bl) / 2 - 0.05, zc - 0.05);
-  pill.scale.x = 0.99; pill.name = 'pill'; body.add(pill);
+  // B pillar: the glass is squeezed 22% towards the roof, so a straight box pokes out of it at
+  // the top corner and shows as a red triangle through the rear screen - the pillar has to
+  // follow the same taper, sitting 0.8% proud of the glass so it still reads as painted metal
+  const pill = extrude([[zc - 0.085, bl], [zc - 0.085, S.roof - 0.05], [zc - 0.015, S.roof - 0.05], [zc - 0.015, bl]], W * 0.86, 0, paint, 0);
+  if (pill.geometry && pill.geometry.attributes.position) {
+    const pa = pill.geometry.attributes.position; const y0 = bl, y1 = Math.max(bl + 0.01, S.roof - 0.04);
+    for (let i = 0; i < pa.count; i++) { const t = Math.min(1, Math.max(0, (pa.getY(i) - y0) / (y1 - y0))); pa.setX(i, pa.getX(i) * (1 - 0.22 * t) * (lod ? 1 : 1.008)); }
+    pa.needsUpdate = true; pill.geometry.computeVertexNormals();
+  }
+  pill.name = 'pill'; body.add(pill);
   // window sill trim only along the doors, not a bright strip the length of the car
   if (!lod) for (const sd of [-1, 1]) body.add(box(0.02, 0.022, (z(S.zF) - z(S.zB)) * 0.86, chrome, sd * W * 0.435, bl + 0.012, (z(S.zF) + z(S.zB)) / 2));
 
@@ -182,9 +190,17 @@ export function buildCar(def, colorHex, lod) {
   const RZ = bbH.min.z, FZ = bbH.max.z;
   const fbox = (w, h, d, mat, x, y) => { const m = box(w, h, d, mat, x, y, FZ + d / 2 - 0.022); body.add(m); return m; };
   const rbox = (w, h, d, mat, x, y) => { const m = box(w, h, d, mat, x, y, RZ - d / 2 + 0.022); body.add(m); return m; };
-  if (!lod) fbox(W * 0.5, 0.17, 0.06, dark, 0, S.noseLow + 0.13);            // grille
-  fbox(W * 0.5, 0.014, 0.06, chrome, 0, S.noseLow + 0.22);
+  // Grille: a recessed housing with slats and a chrome frame, not one flat black panel -
+  // a single dark rectangle is what made the nose read as unfinished
+  if (!lod) {
+    const gy = S.noseLow + 0.13, gw = W * 0.5, gh = 0.17;
+    fbox(gw + 0.05, gh + 0.05, 0.05, dark, 0, gy);
+    for (let i = 0; i < 3; i++) fbox(gw, 0.016, 0.075, smoke, 0, gy - gh / 2 + 0.038 + i * 0.05);
+    fbox(gw + 0.06, 0.016, 0.08, chrome, 0, gy + gh / 2 + 0.014);
+    fbox(gw + 0.06, 0.013, 0.08, chrome, 0, gy - gh / 2 - 0.014);
+  }
   fbox(W * 0.86, 0.13, 0.08, dark, 0, g + 0.2);                              // lower intake
+  fbox(W * 0.9, 0.045, 0.07, paint, 0, g + 0.12);                            // splitter lip under it
   const hlW = def.body === 'super' ? 0.34 : 0.26;
   const pas = def.body === 'sedan' || def.body === 'hatch' || def.body === 'sport' || def.body === 'coupe' || def.body === 'super';
   for (const sd of [-1, 1]) {
