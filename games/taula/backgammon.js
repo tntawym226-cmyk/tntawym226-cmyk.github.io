@@ -555,7 +555,7 @@
     T.state.bg.saved = null;
 
     var matchOver = S.scoreMe >= tgt() || S.scoreAi >= tgt();
-    if (matchOver && winner === "w") rec.matchWon = (rec.matchWon || 0) + 1;
+    if (matchOver && winner === "w") { rec.matchWon = (rec.matchWon || 0) + 1; if (T.tierWin) T.tierWin("bg"); }
     if (matchOver && winner === "b") rec.matchLost = (rec.matchLost || 0) + 1;
     T.save();
     T.renderMenu();

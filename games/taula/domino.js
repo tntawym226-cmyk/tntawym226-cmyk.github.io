@@ -7,6 +7,7 @@
 
   var PIPS = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
   var TARGET = 101;
+  function target() { var t = T.tierTarget ? T.tierTarget("dom") : 0; return t || TARGET; }
 
   var S = null;          // live state
   var pending = null;    // {i: hand index, ends: ['L','R']}
@@ -262,12 +263,12 @@
     if (winner === "me") S.scoreMe += pts;
     if (winner === "ai") S.scoreAi += pts;
 
-    var done = S.scoreMe >= TARGET || S.scoreAi >= TARGET;
+    var done = S.scoreMe >= target() || S.scoreAi >= target();
     if (done) S.phase = "matchOver";
 
     var rec = T.state.dom;
     if (done) {
-      if (S.scoreMe >= TARGET) { rec.won++; T.sfx("win"); }
+      if (S.scoreMe >= target()) { rec.won++; T.sfx("win"); if (T.tierWin) T.tierWin("dom"); }
       else { rec.lost++; T.sfx("lose"); }
       if (pts > rec.best) rec.best = pts;
       rec.saved = null;
@@ -289,7 +290,7 @@
     }
 
     if (done) {
-      var won = S.scoreMe >= TARGET;
+      var won = S.scoreMe >= target();
       T.overlay({
         title: friend() ? (won ? nameOf("me") + " كسب الماتش" : nameOf("ai") + " كسب الماتش") : (won ? "كسبت الماتش" : "الكمبيوتر كسب الماتش"),
         sub: note + " النتيجة النهائية " + num(S.scoreMe) + " - " + num(S.scoreAi) + ".",
@@ -458,8 +459,8 @@
 
   function render() {
     if (!S) return;
-    $("dScoreMe").textContent = num(S.scoreMe) + " / " + num(TARGET);
-    $("dScoreAi").textContent = num(S.scoreAi) + " / " + num(TARGET);
+    $("dScoreMe").textContent = num(S.scoreMe) + " / " + num(target());
+    $("dScoreAi").textContent = num(S.scoreAi) + " / " + num(target());
     $("dRound").textContent = num(S.round);
     var kMe = $("dScoreMeK"), kAi = $("dScoreAiK");
     if (kMe) kMe.textContent = nameOf("me");

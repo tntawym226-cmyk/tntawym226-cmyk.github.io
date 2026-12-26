@@ -23,6 +23,8 @@ window.TAULA = (function () {
       muted: false,
       mode: "ai",
       dom: { won: 0, lost: 0, best: 0, saved: null },
+      ladder: { dom: 1, bg: 1 },
+      tier: { dom: 1, bg: 1 },
       bg: { won: 0, lost: 0, gammons: 0, saved: null, prefs: { target: 5, start: "normal" } }
     };
   }
@@ -36,6 +38,14 @@ window.TAULA = (function () {
       if (!o || typeof o !== "object") return base;
       base.muted = !!o.muted;
       base.mode = o.mode === "friend" ? "friend" : "ai";
+      if (o.ladder && typeof o.ladder === "object") {
+        base.ladder.dom = Math.min(5, Math.max(1, +o.ladder.dom || 1));
+        base.ladder.bg = Math.min(5, Math.max(1, +o.ladder.bg || 1));
+      }
+      if (o.tier && typeof o.tier === "object") {
+        base.tier.dom = Math.min(5, Math.max(1, +o.tier.dom || 1));
+        base.tier.bg = Math.min(5, Math.max(1, +o.tier.bg || 1));
+      }
       if (o.dom && typeof o.dom === "object") {
         base.dom.won = +o.dom.won || 0;
         base.dom.lost = +o.dom.lost || 0;
@@ -250,6 +260,84 @@ window.TAULA = (function () {
     });
   }
 
+  /* ---------------- المسيرة: خمس درجات لكل لعبة ---------------- */
+  var LADDER = {
+    dom: [
+      { target: 51, name: "البداية" },
+      { target: 76, name: "نص الطريق" },
+      { target: 101, name: "الماتش الكامل" },
+      { target: 126, name: "ماتش طويل" },
+      { target: 151, name: "الطاولة الكبيرة" }
+    ],
+    bg: [
+      { target: 3, start: "normal", name: "البداية" },
+      { target: 5, start: "normal", name: "خمس نقط" },
+      { target: 5, start: "bar", name: "ابدأ من البار" },
+      { target: 7, start: "bar", name: "سبع نقط" },
+      { target: 10, start: "behind", name: "متأخر من الأول" }
+    ]
+  };
+
+  function tierOf(key) {
+    var t = (state.tier && state.tier[key]) || 1;
+    return Math.min(5, Math.max(1, t));
+  }
+  function unlocked(key) {
+    return Math.min(5, Math.max(1, (state.ladder && state.ladder[key]) || 1));
+  }
+  function tierDef(key) {
+    var list = LADDER[key] || LADDER.dom;
+    return list[tierOf(key) - 1] || list[0];
+  }
+  function tierTarget(key) { return tierDef(key).target; }
+
+  function setTier(key, n) {
+    n = Math.min(5, Math.max(1, n | 0));
+    if (n > unlocked(key)) return false;
+    state.tier[key] = n;
+    persist();
+    renderLadder();
+    return true;
+  }
+
+  function applyTier(key) {
+    var d = tierDef(key);
+    if (key === "bg") {
+      state.bg.prefs = { target: d.target, start: d.start };
+      persist();
+    }
+    return d;
+  }
+
+  function tierWin(key) {
+    var u = unlocked(key);
+    if (tierOf(key) !== u || u >= 5) return;
+    state.ladder[key] = u + 1;
+    state.tier[key] = u + 1;
+    persist();
+    renderLadder();
+    toast("فتحت الدرجة الجديدة: " + (LADDER[key][u] || {}).name);
+  }
+
+  function renderLadder() {
+    ["dom", "bg"].forEach(function (key) {
+      var box = $("ladder" + (key === "dom" ? "Dom" : "Bg"));
+      if (!box) return;
+      var u = unlocked(key), cur = tierOf(key), list = LADDER[key];
+      var html = "";
+      for (var i = 0; i < list.length; i++) {
+        var n = i + 1, cls = "tier";
+        if (n > u) cls += " is-locked";
+        if (n === cur) cls += " is-on";
+        if (n < u) cls += " is-done";
+        html += '<button class="' + cls + '" type="button" data-tier="' + n + '" data-game="' + key + '"' +
+          (n > u ? ' disabled aria-disabled="true"' : '') +
+          ' aria-label="' + list[i].name + '">' + (n > u ? "&#128274;" : num(n)) + "</button>";
+      }
+      box.innerHTML = html;
+    });
+  }
+
   function renderMenu() {
     var a = $("modeAi"), f = $("modeFriend");
     if (a && f) {
@@ -262,6 +350,7 @@ window.TAULA = (function () {
     $("recDom").textContent = recText(state.dom, false);
     $("recBg").textContent = recText(state.bg, true);
     renderBgPrefs();
+    renderLadder();
     var r1 = $("resDom"), r2 = $("resBg");
     var d = state.dom.saved, b = state.bg.saved;
     if (d && d.phase !== "matchOver") {
@@ -358,6 +447,16 @@ window.TAULA = (function () {
     });
 
     $("helpBtn").addEventListener("click", help);
+    document.querySelector(".menu-cards").addEventListener("click", function (e) {
+      var t = e.target.closest ? e.target.closest("[data-tier]") : null;
+      if (!t) return;
+      e.stopPropagation();
+      var key = t.getAttribute("data-game"), n = +t.getAttribute("data-tier");
+      if (!setTier(key, n)) { sfx("lose"); return; }
+      sfx("tap");
+      applyTier(key);
+      openGame(key);
+    });
     $("cardDom").addEventListener("click", function () { sfx("tap"); openGame("dom"); });
     $("cardBg").addEventListener("click", function () { sfx("tap"); openGame("bg"); });
 
@@ -380,6 +479,7 @@ window.TAULA = (function () {
     num: num, sfx: sfx, mode: mode, toast: toast, overlay: overlay, closeOverlay: closeOverlay,
     overlayOpen: overlayOpen, show: show, goMenu: goMenu, renderMenu: renderMenu,
     register: register, persist: persist,
+    tierTarget: tierTarget, tierWin: tierWin, applyTier: applyTier, tier: tierOf, ladderUnlocked: unlocked,
     get state() { return state; },
     save: function () { persist(); }
   };
