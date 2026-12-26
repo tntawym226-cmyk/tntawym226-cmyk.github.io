@@ -83,8 +83,8 @@ def poster(gid, g):
     # A few games draw their own title where the poster name lands, so their
     # scrim reaches further left to bury it. Named, not a blanket rule.
     if gid in BURY_SCRIM:
-        SCRIM = ("linear-gradient(270deg,{bg}fa 0%,{bg}f2 34%,{bg}db 50%,"
-                 "{bg}8c 62%,{bg}1f 74%,{bg}00 82%)")
+        SCRIM = ("linear-gradient(270deg,{bg}fa 0%,{bg}f7 46%,{bg}e6 58%,"
+                 "{bg}b3 68%,{bg}4d 78%,{bg}00 88%)")
     elif gid in DEEP_SCRIM:
         SCRIM = "linear-gradient(270deg,{bg}e6 0%,{bg}cc 34%,{bg}80 52%,{bg}00 66%)"
     else:
@@ -94,6 +94,8 @@ def poster(gid, g):
     # The card paints its "new" pill over the poster's top-right corner, so a
     # tall name there gets bitten. These three drop their text column a little.
     drop = 34 if gid in BURY_SCRIM else 0
+    # Arabic marks ride above the line box; give the name room over its eyebrow.
+    gap = 78 if gid in BURY_SCRIM else 10
     halo = '#00000099' if lum(pal['ink']) > 0.3 else '#ffffffb3'
     name = g['ar']
     size = 124 if len(name) <= 7 else 108 if len(name) <= 10 else 92
@@ -116,7 +118,7 @@ html,body{{width:{W}px;height:{H}px;overflow:hidden;background:{pal['bg']};posit
   box-shadow:0 24px 60px -18px {pal['accent']}66, inset 0 1px 0 #ffffff1f}}
 .logo{{width:184px;height:184px;display:block}}
 .text{{position:absolute;right:104px;top:calc(50% + {drop}px);transform:translateY(-50%);width:700px;text-align:right;direction:rtl}}
-.genre{{font-family:AR;font-weight:700;font-size:21px;color:{pal['accent']};letter-spacing:.04em;margin-bottom:10px}}
+.genre{{font-family:AR;font-weight:700;font-size:21px;color:{pal['accent']};letter-spacing:.04em;margin-bottom:{gap}px}}
 .name{{font-family:AR;font-weight:700;font-size:{size}px;line-height:1.04;color:{pal['ink']};
   text-shadow:0 10px 34px {halo},0 1px 0 #ffffff26}}
 .mark{{font-family:PL;font-weight:600;font-size:31px;letter-spacing:.22em;color:{pal['accent']};
