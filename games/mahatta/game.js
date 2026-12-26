@@ -601,8 +601,8 @@ function showEnd(won, stars) {
   $('endStars').innerHTML = s;
   var used = Math.max(0, G.limit - G.left);
   var rows = [
-    ['ركاب وصّلوا', ar(G.delivered) + ' من ' + ar(G.cfg.target)],
-    ['وقت', mmss(used) + ' من ' + mmss(G.limit)],
+    ['ركاب وصلوا', ar(G.delivered) + ' من ' + ar(G.cfg.target)],
+    ['وقت', '<bdi>' + mmss(used) + '</bdi> من <bdi>' + mmss(G.limit) + '</bdi>'],
     ['زحمة', G.crowded ? 'حصلت' : 'ماحصلتش'],
     ['نجوم الوردية', ar(stars) + ' من ٣']
   ];
