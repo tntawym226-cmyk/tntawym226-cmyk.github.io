@@ -1726,7 +1726,7 @@ html.js main { animation: pagein .28s var(--ease) both; }
   .tabbar {
     position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 90;
     display: grid; grid-template-columns: repeat(4, 1fr);
-    background: rgba(251,249,244,.96);
+    background: #FBF9F4;   /* opaque: at 96% the page text showed through the bar as a smudge */
     -webkit-backdrop-filter: saturate(160%) blur(12px);
     backdrop-filter: saturate(160%) blur(12px);
     border-block-start: 1px solid var(--line);
