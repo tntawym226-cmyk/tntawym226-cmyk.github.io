@@ -1139,11 +1139,24 @@ def art_pager(pool, a, lang):
             + "".join(rows) + "</nav>\n")
 
 
-def art_related(a, pool, lang):
-    same = [x for x in pool if x.get("category") == a.get("category") and x["id"] != a["id"]]
+def art_neighbours(pool, a):
+    """The two pieces the pager already shows. A story that is already one
+    click away under the text does not need to be repeated under it."""
+    pos = next((i for i, x in enumerate(pool) if x["id"] == a["id"]), None)
+    out = []
+    if pos not in (None, 0):
+        out.append(pool[pos - 1]["id"])
+    if pos is not None and pos + 1 < len(pool):
+        out.append(pool[pos + 1]["id"])
+    return out
+
+
+def art_related(a, pool, lang, skip=()):
+    skip = set(skip) | {a["id"]}
+    same = [x for x in pool if x.get("category") == a.get("category") and x["id"] not in skip]
     rel = same[:2]
     if len(rel) < 2:
-        seen = {x["id"] for x in rel} | {a["id"]}
+        seen = {x["id"] for x in rel} | skip
         rel += [x for x in pool if x["id"] not in seen][:2 - len(rel)]
     if not rel:
         return ""
@@ -1230,7 +1243,7 @@ def article_main(a, lang, articles, en_ids, other_url, url):
         '    <div class="art-share" data-art-share data-url="' + url +
         '" data-title="' + e(art_title(a, lang)) + '"></div>\n'
         + art_pager(pool, a, lang)
-        + art_related(a, pool, lang) +
+        + art_related(a, pool, lang, art_neighbours(pool, a)) +
         '    <p class="back-line"><a class="art-back" href="' + back_href + '">'
         '<i aria-hidden="true">' + back_arrow + '</i>' + e(back_txt) + '</a></p>\n'
         '  </div></div>\n'
