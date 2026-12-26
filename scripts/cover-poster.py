@@ -50,7 +50,12 @@ def lum(hexcolor):
 
 def poster(gid, g):
     pal = g['palette']
-    art = root / 'images' / f'{gid}-cover.jpg'
+    # A real screenshot of the game in play beats any drawn poster: the art is
+    # the game itself, and nothing stale is baked into it. Fall back to the
+    # shipped cover, then to the shared placeholder.
+    art = root / 'images' / f'{gid}-play.jpg'
+    if not art.exists():
+        art = root / 'images' / f'{gid}-cover.jpg'
     if not art.exists():
         art = root / 'images' / 'game-cover.jpg'
     art_uri = art.resolve().as_uri()
@@ -67,7 +72,7 @@ def poster(gid, g):
     chips = [c.strip() for c in g['stages']['ar'].split('·') if c.strip()]
     chip_html = ''.join(f'<span class="chip">{esc(c)}</span>' for c in chips)
     # Light-theme games (dark ink) get a light halo instead of a black one.
-    bright = '.34' if lum(pal['ink']) > 0.3 else '1.02'
+    bright = '.62' if lum(pal['ink']) > 0.3 else '1.05'
     halo = '#00000099' if lum(pal['ink']) > 0.3 else '#ffffffb3'
     name = g['ar']
     size = 124 if len(name) <= 7 else 108 if len(name) <= 10 else 92
@@ -79,9 +84,9 @@ def poster(gid, g):
 *{{margin:0;padding:0;box-sizing:border-box}}
 html,body{{width:{W}px;height:{H}px;overflow:hidden;background:{pal['bg']};position:relative}}
 .art{{position:absolute;inset:0;background-size:cover;background-position:center;
-  filter:blur(16px) saturate(1.2) brightness({bright});}}
+  filter:blur(7px) saturate(1.05) brightness({bright});}}
 .scrim{{position:absolute;inset:0;
-  background:linear-gradient(270deg,{pal['bg']}f2 0%,{pal['bg']}c9 42%,{pal['bg2']}59 100%);}}
+  background:linear-gradient(270deg,{pal['bg']}fa 0%,{pal['bg']}e0 40%,{pal['bg2']}80 78%,{pal['bg2']}59 100%);}}
 .glow{{position:absolute;left:-90px;top:50%;transform:translateY(-50%);width:620px;height:620px;
   border-radius:50%;background:radial-gradient(circle,{pal['accent']}2e 0%,transparent 68%);}}
 .frame{{position:absolute;left:104px;top:50%;transform:translateY(-50%)}}
