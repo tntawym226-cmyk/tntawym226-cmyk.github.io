@@ -44,6 +44,14 @@
     return s.replace(/[0-9]/g, function (d) { return AR_DIGITS[+d]; });
   }
   function one(n) { return (Math.round(n * 10) / 10).toFixed(1); }
+  /* The HUD is an instrument panel: latin digits and a real colon, because a
+     lone zero at 14px in Arabic-Indic reads as a full stop and "٢.٠" reads as
+     "٢٠". Everything the driver reads at a glance is unambiguous here. */
+  function clockTxt(mins) {
+    var t = Math.max(0, Math.round((mins || 0) * 60));
+    var m = Math.floor(t / 60), sec = t % 60;
+    return m + ':' + (sec < 10 ? '0' : '') + sec;
+  }
 
   /* ---------- sound ---------- */
   var actx = null;
@@ -198,16 +206,16 @@
   /* ---------- the trip ---------- */
   function drawHud() {
     var m = st.mission, g = m.goal || {};
-    $('hudCash').textContent = fmt(st.cash);
-    $('hudGoal').textContent = g.cash != null ? T('goalCash') + ' ' + fmt(g.cash)
-      : g.orders != null ? T('goalOrders') + ' ' + fmt(g.orders)
-      : g.ontime != null ? T('goalOnTime') + ' ' + fmt(g.ontime) : T('goalAll');
-    $('hudClock').textContent = fmt(one(st.clock));
-    $('hudClockSub').textContent = T('of') + ' ' + fmt(st.minutes) + ' ' + (LANG === 'ar' ? 'دقيقة' : 'min');
-    $('hudFuel').textContent = fmt(one(st.fuel));
-    $('hudFuelSub').textContent = T('of') + ' ' + fmt(one(st.rules.tank)) + ' ' + T('litre');
-    $('hudOrders').textContent = fmt(st.done);
-    $('hudOrdersSub').textContent = T('of') + ' ' + fmt(st.orders.length) + ' · ' + T('fcOnTime') + ' ' + fmt(st.ontime);
+    $('hudCash').textContent = String(st.cash);
+    $('hudGoal').textContent = g.cash != null ? T('goalCash') + ' ' + g.cash
+      : g.orders != null ? T('goalOrders') + ' ' + g.orders
+      : g.ontime != null ? T('goalOnTime') + ' ' + g.ontime : T('goalAll');
+    $('hudClock').textContent = clockTxt(st.clock);
+    $('hudClockSub').textContent = T('of') + ' ' + st.minutes + ' ' + (LANG === 'ar' ? 'دقيقة' : 'min');
+    $('hudFuel').textContent = (Math.round(st.fuel * 10) / 10).toString();
+    $('hudFuelSub').textContent = T('of') + ' ' + (Math.round(st.rules.tank * 10) / 10) + ' ' + T('litre');
+    $('hudOrders').textContent = String(st.done);
+    $('hudOrdersSub').textContent = T('of') + ' ' + st.orders.length + ' · ' + T('fcOnTime') + ' ' + st.ontime;
     drawHistory();
     var canFuel = SIM.canRefuel(st);
     $('fuelBtn').disabled = !canFuel;

@@ -100,7 +100,7 @@ a { color: inherit; text-decoration: none; }
 .hud-cell { background: var(--panel); border: 1px solid var(--line); border-radius: 11px; padding: 5px 7px;
   display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .hud-k { font-size: 9px; color: var(--muted); }
-.hud-v { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap;
+.hud-v { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis; }
 .hud-s { font-size: 9px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis; }
@@ -234,7 +234,7 @@ a { color: inherit; text-decoration: none; }
     background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 5px 9px; }
   .screen--game .history[hidden] { display: none; }
   .screen--game .toolbar { grid-column: 1 / -1; grid-row: 6; align-self: end; max-width: 520px; margin-inline-start: auto; }
-  .hud-v { font-size: 17px; }
+  .hud-v { font-size: 18px; }
   .levels { grid-template-columns: repeat(8, 1fr); }
   .map-title { font-size: 38px; }
 }
