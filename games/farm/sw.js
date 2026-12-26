@@ -59,16 +59,17 @@ self.addEventListener("fetch", function (e) {
     return;
   }
 
+  // Network first, cache as the fallback: a game file that changed on the
+  // server reaches the player on this visit instead of waiting for the cache
+  // name to be bumped by hand, and a player with no connection still plays
+  // from the copy the last visit left behind.
   e.respondWith(
-    caches.match(req).then(function (hit) {
-      if (hit) return hit;
-      return fetch(req).then(function (res) {
-        if (res && res.ok && res.type === "basic") {
-          var copy = res.clone();
-          caches.open(CACHE_VERSION).then(function (c) { c.put(req, copy); });
-        }
-        return res;
-      }).catch(function () { return hit; });
-    })
+    fetch(req).then(function (res) {
+      if (res && res.ok && res.type === "basic") {
+        var copy = res.clone();
+        caches.open(CACHE_VERSION).then(function (c) { c.put(req, copy); });
+      }
+      return res;
+    }).catch(function () { return caches.match(req); })
   );
 });
