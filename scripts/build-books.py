@@ -398,12 +398,42 @@ def _save_book_content_store(store):
         pass
 
 
+_BOOK_SRC_DATE = {}
+
+
+def _book_source_date(slug):
+    """The date the book's own text last changed.
+
+    A chapter page is generated from data/books/<slug>.json, so that file is the
+    page's content. Its commit date is the truthful lastmod: a rebuild that only
+    touches the shell, or a new cover on the shelf, must not restamp 2,369 pages.
+    """
+    import subprocess
+    if slug in _BOOK_SRC_DATE:
+        return _BOOK_SRC_DATE[slug]
+    d = None
+    try:
+        r = subprocess.run(["git", "log", "-1", "--format=%cs", "--",
+                            os.path.join("data", "books", slug + ".json")],
+                           cwd=ROOT, capture_output=True, text=True)
+        d = (r.stdout or "").strip() or None
+    except Exception:
+        d = None
+    _BOOK_SRC_DATE[slug] = d
+    return d
+
+
 def _book_lastmod(url, store, today):
     """The date this book page's own content last changed."""
     import hashlib
     import subprocess
     import re as _re
     rel = url.split("tantawe.pages.dev/", 1)[-1]
+    parts = [x for x in rel.split("/") if x]
+    if len(parts) >= 2 and parts[0] == "books":
+        d = _book_source_date(parts[1])
+        if d:
+            return d
     if not rel.endswith("/"):
         return today
     path = rel + "index.html"
