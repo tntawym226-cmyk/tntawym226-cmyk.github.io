@@ -495,6 +495,12 @@ if (new URLSearchParams(location.search).has('test') || /_test\.html$/.test(loca
     const want = Math.atan2(t[0] - P.x, t[1] - P.z); let e = want - P.h;
     while (e > Math.PI) e -= 2 * Math.PI; while (e < -Math.PI) e += 2 * Math.PI; return e; },
   setInp: (k, v) => { inp[k] = !!v; },
+  q: (n) => { qLevel = Math.max(0, Math.min(4, n | 0)); qApply(); return { qLevel, pr: renderer.getPixelRatio(), shadows: renderer.shadowMap.enabled, ring: qRing }; },
+  qbench: (n) => { const out = []; const N = n || 10; for (let lv = 0; lv < Q_PR.length; lv++) { qLevel = lv; qApply();
+    renderer.render(scene, camera); const t0 = performance.now();
+    for (let i = 0; i < N; i++) renderer.render(scene, camera);
+    out.push({ q: lv, pr: Math.round(renderer.getPixelRatio() * 100) / 100, ms: Math.round((performance.now() - t0) / N * 100) / 100, shadows: renderer.shadowMap.enabled }); }
+    qLevel = 0; qApply(); return out; },
   step: (n, dt) => { const d = dt || 1 / 60; for (let i = 0; i < (n || 1); i++) { stepCar(d); updateRivals(d); updateSmoke(d); updateExhaust(d); updateParts(d); } updateBlob(); return true; },
   hud: () => { const e = $('raceLine'); return e ? e.textContent : ''; },
   toastText: () => { const e = $('toast'); return e ? e.textContent : ''; }
@@ -1175,8 +1181,16 @@ addEventListener('resize', resize); addEventListener('orientationchange', () => 
 // enough to push the car through geometry. Quality is what moves instead.
 // the crowd is one instanced draw call with no shadow pass, so it is never cut: an
 // empty pavement is exactly what made the town feel dead on a weak phone
-const Q_PR = [1.0, 0.85, 0.72, 0.6], Q_PEDS = [9999, 9999, 9999, 9999], Q_RING = [1e9, 1e9, 1300, 850];
-let qLevel = 0, qFps = 0, qFrames = 0, qT = 0, qLast = performance.now(), qLow = 0, qHigh = 0, qRing = 1e9;
+// pixel ratio is the last thing to give up: 0.6 draws 2.8x fewer pixels and the whole
+// frame goes soft, which on a car game is the difference between "new" and "cheap".
+// q4 (0.6) is an emergency floor, not a mid-range phone level - see governor().
+const Q_PR = [1.0, 0.9, 0.85, 0.8, 0.6],
+  // Q_PEDS is deliberately 9999 at every level: the crowd is one instanced draw call and
+  // an empty pavement is what made the town feel dead, so the count is never cut. This
+  // knob does nothing today - keep it that way, or wire a real reduction before trusting it.
+  Q_PEDS = [9999, 9999, 9999, 9999, 9999],
+  Q_RING = [1e9, 1e9, 1300, 850, 850];
+let qLevel = 0, qFps = 0, qFrames = 0, qT = 0, qLast = performance.now(), qLow = 0, qHigh = 0, qSlow = 0, qRing = 1e9;
 function qApply() {
   // shadows cost a whole extra pass every frame, so they go first when the device struggles
   const wantShadows = qLevel < 2;
@@ -1199,7 +1213,11 @@ function qApply() {
 function governor() {
   if (state !== 'drive') return;
   if (qFps < 26) { qLow++; qHigh = 0; } else if (qFps > 45) { qHigh++; qLow = 0; } else { qLow = 0; qHigh = 0; }
+  // q4 is the emergency floor (0.6 px ratio). A mid-range phone must never land there: it
+  // needs the frame rate to stay under 28 for six straight seconds AFTER q3 already failed.
+  if (qLevel === 3 && qFps < 28) qSlow++; else qSlow = 0;
   if (qLow >= 2 && qLevel < 3) { qLevel++; qLow = 0; qApply(); }
+  else if (qSlow >= 6 && qLevel === 3) { qLevel = 4; qSlow = 0; qLow = 0; qApply(); }
   else if (qHigh >= 6 && qLevel > 0) { qLevel--; qHigh = 0; qApply(); }
 }
 // far building rings are dropped on the low levels; the near ring always stays
