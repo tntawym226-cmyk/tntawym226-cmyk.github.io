@@ -16,7 +16,7 @@
 "d": "2026-12-26"
 },
 "tools.html": {
-"h": "807cd16d569282496faba07cf37c7dfe05a78464",
+"h": "5dfe9e98efa2d7f1494595ced6f2eb3e57e0fc71",
 "d": "2026-12-26"
 },
 "felfel.html": {
@@ -32,7 +32,7 @@
 "d": "2026-12-26"
 },
 "search.html": {
-"h": "87ac68c79d6e2b0448d4c0fb06251a816d08ff3b",
+"h": "fa8c463e65e0abddc8d2eb24b2c415a047882006",
 "d": "2026-12-26"
 },
 "games/kanka/index.html": {
@@ -229,6 +229,10 @@
 },
 "games/mahatta/index.html": {
 "h": "cf34acc9bdf33c415c19f7194dece5f3465750d2",
+"d": "2026-12-26"
+},
+"tools-electricity.html": {
+"h": "6f358e2acaf7e98ffd4751fa24045b7ddc9dd703",
 "d": "2026-12-26"
 }
 }

@@ -2624,6 +2624,12 @@ html[data-sec="home"] .head::before{ background:linear-gradient(90deg,var(--c-ho
 }
 
 /* ============================================================
+   a section bar sitting above a page title: block-level, so the
+   inline-flex baseline can't let it overlap the h1 under it
+   ============================================================ */
+.page-head > .sec-label { display: flex; width: fit-content; margin-bottom: var(--s-3); }
+
+/* ============================================================
    search — shortcuts under the field (no invented popularity data)
    ============================================================ */
 .search-suggest { margin-top: var(--s-5); display: grid; gap: var(--s-3); }

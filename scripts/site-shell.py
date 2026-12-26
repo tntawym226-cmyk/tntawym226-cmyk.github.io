@@ -208,6 +208,9 @@ IC = {
     "invoice": '<path d="M6 3.5h12v17l-3-1.8-3 1.8-3-1.8-3 1.8z"/><path d="M9 8.5h6M9 12.5h6"/>',
     "cv": ('<path d="M6 3.5h12v17H6z"/><circle cx="12" cy="9.2" r="2.2"/>'
            '<path d="M8.6 16.6a3.6 3.6 0 0 1 6.8 0"/>'),
+    "mahrab": ('<path d="M5.5 20.5V11a6.5 6.5 0 0 1 13 0v9.5"/>'
+               '<path d="M9.6 20.5v-5.6a2.4 2.4 0 0 1 4.8 0v5.6"/>'
+               '<path d="M3.5 20.5h17"/>'),
     "about": '<circle cx="12" cy="8" r="3.4"/><path d="M5.2 20a6.8 6.8 0 0 1 13.6 0"/>',
     "search": '<circle cx="11" cy="11" r="6.2"/><path d="M15.6 15.6 20 20"/>',
     "books": ('<path d="M4 5.4A2 2 0 0 1 6 3.4h5.4v16.4H6a2 2 0 0 1-2-2z"/>'
@@ -229,6 +232,7 @@ SECTION = {
     "articles": ("/articles.html", "المقالات", "Articles"),
     "books": ("/books/", "الكتب", "Books"),
     "software": ("/software.html", "البرامج", "Software"),
+    "mahrab": ("/mahrab/", "محراب", "Mihrab"),
     "about": ("/about.html", "عن الموقع", "About"),
     "search": ("/search.html", "بحث", "Search"),
     "privacy": ("/privacy.html", "الخصوصية", "Privacy"),
@@ -247,6 +251,8 @@ def section_for(page):
         return "tools"
     if page == "games.html":
         return "games"
+    if page.startswith("mahrab/"):
+        return "mahrab"
     if page == "software.html":
         return "software"
     if page == "about.html":
@@ -344,6 +350,7 @@ def nav_for(page, counts=None, titles=None):
             + '<div class="nav-sub">' + cats + '</div>'
             + item("/software.html", "software", "البرامج", "Software", "software")
             + software_sub
+            + item("/mahrab/", "mahrab", "محراب", "Mihrab", "mahrab")
             + item("/articles.html", "articles", "المقالات", "Articles", "articles", total_articles or None)
             + '<div class="nav-sub">' + art_links + '</div>'
             + '<p class="nav-sec nav-sec--discover">%s</p>' % _bi("اكتشف", "Discover")
@@ -739,7 +746,12 @@ def rewrite_shell(articles):
             head, tail = s[:cut], s[cut:]
             # drop whatever the previous pass left behind (old footer, the
             # shell's closing divs) but keep the page's own scripts
-            tail = re.sub(r'^\s*<footer class="foot">.*?</footer>\s*(?:</div>\s*</div>\s*)*',
+            # drop the old footer, every tabbar a previous pass appended, and
+            # the shell's closing divs; otherwise each run stacks another one
+            tail = re.sub(r'^\s*(?:<footer class="foot">.*?</footer>\s*'
+                          r'|<nav class="tabbar".*?</nav>\s*'
+                          r'|</main>\s*'
+                          r'|</div>\s*)*',
                           '', tail, count=1, flags=re.S)
             s = (head + "\n" + footer_html(articles) + "\n" + TABBAR + "\n</div>\n</div>\n" + tail)
         s = fix_head(s)
