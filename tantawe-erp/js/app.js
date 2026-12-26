@@ -4861,7 +4861,9 @@ function cloudStateText(){
   if(typeof cloudReady!=='function'||!cloudReady())return T('السحابة مش متظبطة في النسخة دي','Cloud is not configured in this build');
   if(!sessGet())return T('مسجّلش دخول — النسخة السحابية بتحتاج حساب','Not signed in - cloud backup needs an account');
   const at=(db.license&&db.license.syncAt)?new Date(db.license.syncAt).toLocaleString('ar-EG'):'';
-  return at?T('آخر رفع: ','Last upload: ')+at:T('لسه مرفعتش نسخة','Not uploaded yet');
+  /* «آخر رفع» لوحده بيوهم إن ده حال السحابة. ده آخر رفع **نجح** من الجهاز
+     ده — والفرق بينهم هو اللي خلى جهاز يفضل من غير مزامنة ومحدش يعرف. */
+  return at?T('آخر رفع ناجح من الجهاز ده: ','Last successful upload from this device: ')+at:T('لسه مرفعتش نسخة من الجهاز ده','Nothing uploaded from this device yet');
 }
 async function cloudBackupNow(){
   try{
@@ -5481,8 +5483,11 @@ async function cloudSyncOnBoot(){
     try{ if(typeof demoRefreshFlag==='function')await demoRefreshFlag(true) }catch(e){}
     try{ window.__cloudMoved=0 }catch(e){}
     db.__bookReplace=true;
-    /* الدفتر بيتخزن في مفتاح المستأجر، مش في المفتاح القديم الواحد */
+    /* الدفتر بيتخزن في مفتاح المستأجر، وبيتحفظ كمان عن طريق save(): الكتابة
+       على localStorage لوحدها كانت بتسيب IndexedDB (المصدر) على الدفتر
+       القديم، فأول reload يرجّع اللي قبل السحب. */
     try{localStorage.setItem(storeKey(db.tenantKey),JSON.stringify(db))}catch(e){}
+    try{ save() }catch(e){}
     try{ delete db.__bookReplace }catch(e){}
     try{ SESS.loadSeq=bookSeq(db) }catch(e){}
     log('تم تحديث بياناتك من السحابة');
