@@ -283,8 +283,19 @@
      "## الصافي بالأرقام",
      "على إجمالي ٨,٠٠٠: الوعاء ٦٥,٤٤٠ جنيه، منه ١٥,٠٠٠ جنيه في شريحة الـ١٠٪ يعني ١,٥٠٠ جنيه، والباقي ١٠,٤٤٠ جنيه في شريحة الـ١٥٪ يعني ١,٥٦٦.٠٠ جنيه، فالضريبة السنوية ٣,٠٦٦.٠٠ جنيه، وبتتقسم على ١٢ يبقى ٢٥٥.٥٠ جنيه شهريًا. الصافي: ٨,٠٠٠ ناقص ٨٨٠.٠٠ ناقص ٤.٠٠ ناقص ٢٥٥.٥٠ = ٦,٨٦٠.٥٠ جنيه.",
      "على إجمالي ١٥,٠٠٠: الوعاء ١٤٠,٢٠٠ جنيه، الضريبة السنوية ١٧,٧٩٠.٠٠ جنيه، شهريًا ١,٤٨٢.٥٠ جنيه، والصافي ١١,٨٦٠.٠٠ جنيه. على إجمالي ٤٠,٠٠٠: التأمينات بتقف عند ١,٨٣٧.٠٠، والوعاء ٤٣٧,٩٥٠ جنيه، والضريبة السنوية ٨٤,٢٣٧.٥٠ جنيه، يعني ٧,٠١٩.٧٩ شهريًا، والصافي ٣١,١٢٣.٢١ جنيه.",
+     "وعلى إجمالي ٥,٠٠٠ جنيه: التأمينات ٥٥٠ جنيه، والرسم ٢.٥٠ جنيه، والوعاء السنوي ٣٣,٤٠٠ جنيه، وهو أقل من حد الـ٤٠,٠٠٠ المعفى، فالضريبة صفر والصافي ٤,٤٤٧.٥٠ جنيه. يعني في الحالة دي الخصم الوحيد اللي بيتحسب هو التأمينات والرسم، ومفيش ضريبة دخل خالص.",
+     "وعلى ٢٠,٠٠٠ جنيه: التأمينات بتقف عند ١,٨٣٧ جنيه لأن السقف ١٦,٧٠٠، والرسم ١٠ جنيه، والوعاء السنوي ١٩٧,٩٥٠ جنيه، والضريبة السنوية ٢٩,٣٤٠ جنيه، يعني ٢,٤٤٥ شهريًا، والصافي ١٥,٧٠٨ جنيه. لاحظ إن التأمينات ما زادتش لما الإجمالي زاد، لأنها محصورة بسقف، لكن الضريبة بتزيد مع كل جنيه.",
+     "وعلى ٦٠,٠٠٠ جنيه: التأمينات لسه ١,٨٣٧ جنيه، والرسم ٣٠ جنيه، والوعاء ٦٧٧,٩٥٠ جنيه، والضريبة السنوية ١٤٤,٢٣٧.٥٠ جنيه، يعني ١٢,٠١٩.٧٩ شهريًا، والصافي ٤٦,١١٣.٢١ جنيه. الفرق بين ٢٠ و٦٠ ألف في الإجمالي ٤٠,٠٠٠ جنيه، لكن الفرق في الصافي ٣٠,٤٠٥.٢١ جنيه، لأن الشريحة الأعلى بتاخد نسبة أكبر.",
+     "ولو بصّيت على نسبة الخصم الكلية، يعني الإجمالي ناقص الصافي مقسوم على الإجمالي، هتلاقيها بتزيد مع المرتب: ١١.١٪ عند ٥,٠٠٠ جنيه، و١٤.٢٪ عند ٨,٠٠٠، و٢٠.٩٪ عند ١٥,٠٠٠، و٢١.٥٪ عند ٢٠,٠٠٠، و٢٢.٢٪ عند ٤٠,٠٠٠، و٢٣.١٪ عند ٦٠,٠٠٠. السبب إن التأمينات نسبة ثابتة بس محصورة بسقف، والضريبة شرائح بتزيد، فالثابت بيصغر جزءه والتصاعدي بيكبر.",
+     "وفي المقابل، نصيب التأمينات من الإجمالي بيصغر كل ما المرتب يعلى: ١١٪ عند ٥ و٨ و١٥ ألف، بعدين ٩.٢٪ عند ٢٠ ألف، و٤.٦٪ عند ٤٠ ألف، و٣.١٪ عند ٦٠ ألف. يعني السقف بيخفف التأمينات على المرتبات العالية، لكن الضريبة بتعوّض الفرق وزيادة.",
+     "وافتراض لازم تكون عارفه: الحاسبة بتفترض إن الإجمالي ده ثابت لمدة ١٢ شهر. لو الإجمالي هيتغير في نص السنة، بزيادة أو مكافأة أو شهر بدون مرتب، الحساب ده مش هيطابق كشف المرتب بالظبط، لأن الوعاء السنوي بيتحسب على الشهور الفعلية اللي اشتغلت فيها.",
+     "## من الصافي للإجمالي",
+     "سؤال بيتكرر في المقابلات: عايز صافي ١٥,٠٠٠ جنيه، يبقى الإجمالي كام؟ مش ينفع تزوّد ١١٪ وتضيف ضريبة وتخلص، لأن التأمينات محصورة بسقف والضريبة شرائح. الطريقة العملية إنك تجرّب أرقام على نفس القواعد لحد ما توصل للصافي المطلوب، وده اللي بتعمله الحاسبة بالعكس.",
+     "بالحساب على نفس القواعد: صافي ١٥,٠٠٠ جنيه محتاج إجمالي ١٩,١١٤.٣٩ جنيه، بتأمينات ١,٨٣٧ ورسم ٩.٥٦ ووعاء ١٨٧,٣٢٠ وضريبة سنوية ٢٧,٢١٤ يعني ٢,٢٦٧.٨٣ شهريًا. وصافي ٣٠,٠٠٠ جنيه محتاج إجمالي ٣٨,٥٠١.٤٦ جنيه، بوعاء ٤١٩,٩٧٠ وضريبة ٧٩,٧٤٢.٥٠ سنويًا يعني ٦,٦٤٥.٢١ شهريًا.",
+     "والفرق بين الصافي والإجمالي مش نسبة ثابتة: عند صافي ١٥ ألف الفرق ٤,١١٤.٣٩ جنيه، يعني ٢١.٥٪ من الإجمالي؛ وعند صافي ٣٠ ألف الفرق ٨,٥٠١.٤٦ جنيه، يعني ٢٢.١٪. النسبة بتزيد مع الإجمالي لأن الشرائح تصاعدية، فأي نسبة خصم تتقال في التفاوض لازم يتحدد هي نسبة من إيه.",
      "## ملاحظتين قبل ما تعتمد على الرقم",
      "ملاحظتين بيفرقوا في القراءة. الأولى: الضريبة بتتحسب على وعاء سنوي، فالنسبة اللي بتطلع على الشهر أقل من نسبة الشريحة اللي انت فيها، وده طبيعي مش غلط. التانية: الضريبة مش بتبدأ من أول جنيه؛ الوعاء لازم يعدي ٤٠,٠٠٠ جنيه، وده بيحصل عند إجمالي حوالي ٥,٦٢٠ جنيه شهريًا، فأي مرتب أقل من كده مش عليه ضريبة دخل وبيتخصم منه التأمينات والرسم بس.",
+     "ورقم تالت عملي: لو عايز تتأكد إن كشف المرتب صح، راجع تلات أرقام بس — التأمينات لازم تساوي ١١٪ من الإجمالي لغاية سقف ١٦,٧٠٠ جنيه، يعني ١,٨٣٧ جنيه بالكتير؛ والرسم لازم يساوي ٠.٠٥٪ من الإجمالي؛ والضريبة الشهرية لازم تساوي الضريبة السنوية مقسومة على ١٢ على الوعاء السنوي. أي فرق في التلاتة دول يستاهل سؤال.",
      "الحاسبة على الموقع بتستخدم نفس الأرقام دي، وبتقدر تغيّر الإجمالي وتشوف الصافي فورًا. ولو الشرائح أو السقف اتغيروا في سنة مالية جديدة، بتتعدّل القيم جوه صفحة الحاسبة، والطريقة اللي فوق هي اللي بتتطبق عليها."
     ],
     "en": [
@@ -294,8 +305,19 @@
      "## The annual base and the bands",
      "The annual taxable base is gross minus insurance, times 12, minus a 20,000 personal exemption, rounded down to the nearest 10. On 8,000 that is 65440; on 15,000 it is 140200; on 40,000 it is 437950.",
      "The bands: the first 40,000 of the base is exempt, then 10% up to 55,000, 15% up to 70,000, 20% up to 200,000, 22.5% up to 400,000, 25% up to 1,200,000, and 27.5% above that. On 8,000 gross the annual tax is 3066.0, which is 255.5 a month, leaving 6860.5 net. On 15,000 the tax is 17790.0 a year, 1482.5 a month, leaving 11860.0 net. On 40,000 insurance stops at 1837.0, the tax is 84237.5 a year, 7019.79 a month, leaving 31123.21 net.",
+     "On 5,000 gross: insurance 550, fee 2.50, annual base 33,400, which is under the 40,000 exemption, so no income tax, and the net is 4,447.50. The only deductions there are insurance and the fee.",
+     "On 20,000 gross: insurance stops at 1,837 because the cap is 16,700, the fee is 10, the base is 197,950, the annual tax is 29,340 (2,445 a month), and the net is 15,708. Insurance stops growing with the salary; tax does not.",
+     "On 60,000 gross: insurance is still 1,837, the fee 30, the base 677,950, the annual tax 144,237.50 (12,019.79 a month), and the net 46,113.21. The gap between 20,000 and 60,000 gross is 40,000; the gap in net pay is 30,405.21, because the top band takes a bigger share.",
+     "The total deduction rate, gross minus net over gross, rises with the salary: 11.1% at 5,000, 14.2% at 8,000, 20.9% at 15,000, 21.5% at 20,000, 22.2% at 40,000 and 23.1% at 60,000. Insurance is a fixed rate inside a cap while tax comes in rising bands, so the fixed part shrinks and the rising part grows.",
+     "Insurance as a share of gross shrinks as the salary grows: 11% at 5,000, 8,000 and 15,000, then 9.2% at 20,000, 4.6% at 40,000 and 3.1% at 60,000. The cap eases insurance on higher salaries, and tax more than makes up the difference.",
+     "One assumption to know: the calculator holds this gross for 12 months. If the gross changes mid-year through a raise, a bonus or an unpaid month, the figure will not match the payslip exactly, because the annual base follows the months you actually worked.",
+     "## From net back to gross",
+     "A common question in an interview: I want 15,000 net, so what is the gross? You cannot add 11% and some tax, because insurance is capped and tax comes in bands. The practical way is to try figures against the same rules until the net lands, which is what the calculator does in reverse.",
+     "On the same rules: 15,000 net needs 19,114.39 gross (insurance 1,837, fee 9.56, base 187,320, annual tax 27,214, or 2,267.83 a month). 30,000 net needs 38,501.46 gross (base 419,970, annual tax 79,742.50, or 6,645.21 a month).",
+     "The gap between gross and net is not a fixed percentage: at 15,000 net it is 4,114.39, or 21.5% of gross; at 30,000 net it is 8,501.46, or 22.1%. The share grows with the salary because the bands are progressive, so any discount rate quoted in a negotiation has to say what it is a rate of.",
      "## Two notes before you rely on the number",
-     "Two things explain the numbers. Tax is computed on an annual base, so the monthly rate looks lower than your band. And tax does not start from the first pound: the base has to exceed 40,000, which happens at roughly 5,620 EGP gross a month, so a salary below that carries no income tax, only insurance and the fee."
+     "Two things explain the numbers. Tax is computed on an annual base, so the monthly rate looks lower than your band. And tax does not start from the first pound: the base has to exceed 40,000, which happens at roughly 5,620 EGP gross a month, so a salary below that carries no income tax, only insurance and the fee.",
+     "One more practical check: to verify a payslip, look at three numbers. Insurance must be 11% of gross up to the 16,700 cap, so 1,837 at most; the fee must be 0.05% of gross; and the monthly tax must equal the annual tax on the annual base divided by 12. A difference in any of the three is worth a question."
     ]
    }
   },
