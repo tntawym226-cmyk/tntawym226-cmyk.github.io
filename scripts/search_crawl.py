@@ -195,7 +195,7 @@ NAV_PAGES = {
 # pages that belong to the running app or the account machinery, never content
 APP_PREFIXES = (
     "/account", "/broiler", "/center", "/clinic", "/pos", "/tantawe-erp", "/erp",
-    "/tantawe-license", "/games/shebin/app", "/games/studio", "/stats",
+    "/tantawe-license", "/games/shebin/app", "/games/studio", "/stats", "/build/",
     "/felfel", "/404", "/game-",
 )
 
