@@ -37,6 +37,11 @@ def game_rows():
         try:
             for g in json.load(open(gj, encoding="utf-8")).get("games", []):
                 data[g.get("id")] = g
+                # the folder name is not always the entry id (halwa -> /games/candy/),
+                # so key by the url path too or those games lose their English row
+                slug = (g.get("url") or "").rstrip("/").rsplit("/", 1)[-1]
+                if slug:
+                    data.setdefault(slug, g)
         except Exception:
             pass
 
