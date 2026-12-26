@@ -320,8 +320,8 @@ h1{font-size:clamp(24px,6vw,32px)}
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
  margin:14px auto;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
 .tb-btn:active{transform:scale(.985)}
-.tb-n{font-family:var(--font-head);font-size:76px;font-weight:700;color:var(--accent-2);line-height:1;display:block}
-.tb-frac{font-family:var(--font-head);font-size:17px;color:var(--muted);display:block;margin-top:6px}
+.tb-n{font-family:var(--num);font-size:74px;font-weight:700;color:var(--accent-2);line-height:1;display:block}
+.tb-frac{font-family:var(--num);font-size:15px;color:var(--muted);display:block;margin-top:6px}
 .tb-btn.done{border-color:var(--accent);background:radial-gradient(circle at 50% 36%,var(--accent-wash),transparent 78%);
  box-shadow:0 0 0 4px var(--accent-wash)}
 .tb-btn.done .tb-n{color:var(--accent)}
