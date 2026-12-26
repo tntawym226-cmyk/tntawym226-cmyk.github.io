@@ -485,6 +485,10 @@ if (new URLSearchParams(location.search).has('test') || /_test\.html$/.test(loca
   dbg: () => ({ state, hidden: document.hidden, vis: document.visibilityState, x: Math.round(P.x), z: Math.round(P.z), pts: race ? race.pts.map((p) => [Math.round(p[0]), Math.round(p[1])]) : null }),
   resume: () => { state = 'drive'; },
   tick: (n) => { for (let i = 0; i < (n || 1); i++) updateHud(0.2); },
+  aim: () => { if (!race || !race.pts) return 0; const t = race.pts[Math.min(race.i, race.pts.length - 1)]; if (!t) return 0;
+    const want = Math.atan2(t[0] - P.x, t[1] - P.z); let e = want - P.h;
+    while (e > Math.PI) e -= 2 * Math.PI; while (e < -Math.PI) e += 2 * Math.PI; return e; },
+  setInp: (k, v) => { inp[k] = !!v; },
   step: (n, dt) => { const d = dt || 1 / 60; for (let i = 0; i < (n || 1); i++) { stepCar(d); updateRivals(d); updateSmoke(d); updateExhaust(d); } return true; },
   hud: () => { const e = $('raceLine'); return e ? e.textContent : ''; },
   toastText: () => { const e = $('toast'); return e ? e.textContent : ''; }
@@ -691,10 +695,11 @@ let exhaustN = 0, exhaustAcc = 0;
 function updateExhaust(dt) {
   if (!car || !race || race.done || !race.go) return;
   initParts();
+  if (Math.hypot(P.vx, P.vz) < 0.8) { exhaustAcc = 0; return; }
   const thr = (inp.gas ? 1 : 0) + (inp.nitro && P.nitro > 0.02 ? 1.6 : 0);
   if (thr <= 0) { exhaustAcc = 0; return; }
   exhaustAcc += dt * thr;
-  if (exhaustAcc < 0.16) return;
+  if (exhaustAcc < 0.22) return;
   exhaustAcc = 0;
   const bx = -Math.sin(P.h), bz = -Math.cos(P.h);
   const rx = Math.cos(P.h), rz = -Math.sin(P.h);
