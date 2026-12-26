@@ -1,10 +1,10 @@
 {
 "index.html": {
-"h": "9d809f606dc94030654a957a7838e9eb4305c8c7",
+"h": "bf377c01d2527ec067e4d8feb5530edfb82c60b1",
 "d": "2026-12-26"
 },
 "games.html": {
-"h": "1aa4b6c4a7d690ec87303dffa7c789fe1175ed1f",
+"h": "44ac4a03ba246b6d3cdaad669973f94b36628af8",
 "d": "2026-12-26"
 },
 "software.html": {
@@ -12,11 +12,11 @@
 "d": "2026-12-26"
 },
 "articles.html": {
-"h": "09ebd13a787ac5882440b89cb89f9f61e5ac97a3",
+"h": "c2beb530012e90c155e185c408816edd3592c231",
 "d": "2026-12-26"
 },
 "tools.html": {
-"h": "5dfe9e98efa2d7f1494595ced6f2eb3e57e0fc71",
+"h": "547a67aae1695610da48febc9a55f3b5ea3028c7",
 "d": "2026-12-26"
 },
 "felfel.html": {
@@ -32,7 +32,7 @@
 "d": "2026-12-26"
 },
 "search.html": {
-"h": "b3f68d92ea43ccd0fec3ea605a3c7e0930a833a8",
+"h": "b0dcbecf2d158f37db5cbb716ae9f8b30f5a8916",
 "d": "2026-12-26"
 },
 "games/kanka/index.html": {
@@ -44,7 +44,7 @@
 "d": "2026-12-26"
 },
 "games/fakka/index.html": {
-"h": "4dc393edc06605d3c1279fd8485c38444ed04910",
+"h": "3cd8b18fa40ad41b9293f9edaab8cce85759d874",
 "d": "2026-12-26"
 },
 "games/koshk/index.html": {
@@ -72,7 +72,7 @@
 "d": "2026-12-26"
 },
 "games/puzzle/index.html": {
-"h": "4977bf35315facec50518c10d9866c7433ce1467",
+"h": "1317236d11fdf827ae0d5eacfd48991f04f31681",
 "d": "2026-12-26"
 },
 "games/farm/index.html": {
@@ -104,11 +104,11 @@
 "d": "2026-12-26"
 },
 "games/factory/index.html": {
-"h": "11f6174331aa428140cec6d78fd3445e73ebf826",
+"h": "5012c459968bb799310d6b40392d1f0682298ef2",
 "d": "2026-12-26"
 },
 "games/tuktuk/index.html": {
-"h": "8e5167fe80814b97f01d8bca7a063b1fec87ee9e",
+"h": "afba1b3dd2f3d64d155b18e43aeb67eba4c8fad0",
 "d": "2026-12-26"
 },
 "games/quiz/index.html": {
@@ -164,7 +164,7 @@
 "d": "2026-12-26"
 },
 "tools-salary.html": {
-"h": "331928fdf4d318efc812f98a592db6a9cca30e0d",
+"h": "fced5be3b05df9ad1fe4958adf136321c22321dc",
 "d": "2026-12-26"
 },
 "tools-gpa.html": {
@@ -232,7 +232,7 @@
 "d": "2026-12-26"
 },
 "tools-electricity.html": {
-"h": "6f358e2acaf7e98ffd4751fa24045b7ddc9dd703",
+"h": "23eddce49efedcd0c54eb4595a7b01307fc56795",
 "d": "2026-12-26"
 }
 }
