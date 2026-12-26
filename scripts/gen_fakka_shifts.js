@@ -21,7 +21,7 @@
 const path = require('path');
 const fs = require('fs');
 const ROOT = path.dirname(__dirname);
-const SIM = require(path.join(ROOT, 'scripts/fakka-sim.js'));
+const SIM = require(path.join(ROOT, 'games/fakka/sim.js'));
 
 
 /* Ten names per place, and no name twice anywhere in the game. They are things

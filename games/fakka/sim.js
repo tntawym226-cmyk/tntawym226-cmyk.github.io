@@ -1,10 +1,10 @@
-/* فَكّة (FAKKA) — the drawer engine, headless, as a generator tool.
+/* فَكّة (FAKKA) — the drawer engine, headless.
  *
- * This is the model the shift generator measures against. It lives here and
- * not in games/fakka/ because the page does not load it: the game has its own
- * renderer and its own step loop, and shipping a second engine nobody calls
- * invites the two to drift apart. If the game's rules change, change them
- * here too and regenerate - the generator refuses a ladder that stops holding.
+ * THE PAGE DOES NOT LOAD THIS FILE. It is the model
+ * scripts/gen_fakka_shifts.js measures against: the game has its own renderer
+ * and its own step loop, and this is the second opinion that sets the goals.
+ * The two have to agree, so a rules change belongs in both - and then run the
+ * generator, which refuses to write a ladder that stops holding.
  *
  *   var SIM = require('./sim.js');
  *   var r = SIM.play(SIM.shift({venue:0, goal:5, clock:200, ...}, 7), 1234);
