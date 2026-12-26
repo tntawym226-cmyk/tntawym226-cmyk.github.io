@@ -485,6 +485,12 @@ if (new URLSearchParams(location.search).has('test') || /_test\.html$/.test(loca
   dbg: () => ({ state, hidden: document.hidden, vis: document.visibilityState, x: Math.round(P.x), z: Math.round(P.z), pts: race ? race.pts.map((p) => [Math.round(p[0]), Math.round(p[1])]) : null }),
   resume: () => { state = 'drive'; },
   tick: (n) => { for (let i = 0; i < (n || 1); i++) updateHud(0.2); },
+  puffs: () => { if (!PARTS.smoke) return { n: 0, fwd: 0, side: 0 };
+    const a = PARTS.smoke.pos, life = PARTS.smoke.life, n = PARTS.smoke.n;
+    const fx = Math.sin(P.h), fz = Math.cos(P.h), rx = Math.cos(P.h), rz = -Math.sin(P.h);
+    let c = 0, sf = 0, ss = 0;
+    for (let i = 0; i < n; i++) { if (life[i] <= 0) continue; const dx = a[i * 3] - P.x, dz = a[i * 3 + 2] - P.z; sf += dx * fx + dz * fz; ss += dx * rx + dz * rz; c++; }
+    return { n: c, fwd: c ? Math.round(sf / c * 100) / 100 : 0, side: c ? Math.round(ss / c * 100) / 100 : 0 }; },
   aim: () => { if (!race || !race.pts) return 0; const t = race.pts[Math.min(race.i, race.pts.length - 1)]; if (!t) return 0;
     const want = Math.atan2(t[0] - P.x, t[1] - P.z); let e = want - P.h;
     while (e > Math.PI) e -= 2 * Math.PI; while (e < -Math.PI) e += 2 * Math.PI; return e; },
