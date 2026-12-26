@@ -156,3 +156,11 @@
   font-size: var(--fs-2xs); color: var(--muted); line-height: 1.9;
 }
 .bk-src a { color: var(--accent-ink); font-weight: 700; }
+
+/* The tabbar is fixed, so on a phone the last lines of a chapter run under it.
+   Leave room for the bar (and the home indicator under it) at the end of the
+   reading column, so the prev/next pair never sits behind it. */
+@media (max-width: 899px) {
+  .bk-text { padding-block-end: calc(var(--s-6) + 34px); }
+  .bk-nav { padding-block-end: calc(var(--s-5) + 40px + env(safe-area-inset-bottom, 0px)); }
+}

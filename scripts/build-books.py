@@ -17,11 +17,17 @@ PART_LIMIT = 24000          # characters of text on one page
 
 # Book chapter pages stay public for readers, but they are public-domain text
 # that also lives on a dozen older sites, so leaving them in the index spends
-# the crawl budget the articles, tools and games need. Off: every chapter page
-# carries noindex, follow and is left out of sitemap.xml. Book pages and the
-# shelf stay indexed. Flip this to True to put all of it back in one run.
+# the crawl budget the articles, tools and games need. Off: chapters are left
+# out of sitemap.xml. Book pages and the shelf stay indexed. Flip this to True
+# to put the whole library back in the sitemap in one run.
+#
+# The noindex itself is not written into the pages. It is one rule in _headers
+# (/books/:book/:chapter/), which Cloudflare serves as an X-Robots-Tag. A meta
+# tag here would rewrite 2343 chapter pages on every build for a header the CDN
+# already sends, and that rewrite is what the 2026-12-26 build died on.
+# scripts/noindex_check.py proves the header is live; that check, not this
+# generator, is what keeps the noindex from disappearing quietly.
 INDEX_BOOK_CHAPTERS = False
-CHAPTER_ROBOTS = "" if INDEX_BOOK_CHAPTERS else '<meta name="robots" content="noindex, follow">'
 
 def e(s):
     return html.escape(str(s), quote=True)
@@ -347,7 +353,7 @@ def chapter_page(b, units, i):
     return wrap("books.html", body, u["title"] + " — " + b["ws"] + " | TANTAWE", desc, path, ld,
                 scripts='<script src="/books.js?v=1" defer></script>\n',
                 book_attrs='data-book="%s" data-chapter="%d"' % (e(b["slug"]), u["n"]),
-                image=SITE + "/og/books/%s.jpg" % b["slug"], robots=CHAPTER_ROBOTS)
+                image=SITE + "/og/books/%s.jpg" % b["slug"])
 
 def index_page(books, units_by_slug):
     path = "/books/"
