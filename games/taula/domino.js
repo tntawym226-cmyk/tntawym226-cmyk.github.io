@@ -403,10 +403,43 @@
     return sc;
   }
 
+
+  /* الدرجة الأولى والتانية: نفس اللاعب بس مش بيحسب كل حاجة —
+     بيلعب حركة معقولة (تاني أو تالت أحسن اختيار) بدل الأحسن. */
+  function aiRanked() {
+    var idx = playableIn(S.ai);
+    if (!idx.length) return [];
+    if (!S.chain.length) {
+      for (var k = 0; k < S.ai.length; k++) {
+        if (S.ai[k][0] === S.mustOpen[0] && S.ai[k][1] === S.mustOpen[1]) return [{ i: k, end: "C", sc: 0 }];
+      }
+      return [{ i: idx[0], end: "C", sc: 0 }];
+    }
+    var unseen = unseenTiles(), out = [];
+    for (var n = 0; n < idx.length; n++) {
+      var i = idx[n], tile = S.ai[i], ends = endsOf(tile);
+      for (var e = 0; e < ends.length; e++) out.push({ i: i, end: ends[e], sc: scoreMove(tile, ends[e], i, unseen) });
+    }
+    out.sort(function (a, b) { return b.sc - a.sc; });
+    return out;
+  }
+
+  function aiPick() {
+    var r = aiRanked();
+    if (!r.length) return null;
+    var t = (T.tier ? T.tier("dom") : 1);
+    var soft = t <= 1 ? 0.55 : (t === 2 ? 0.35 : 0);
+    if (soft && r.length > 1 && Math.random() < soft) {
+      var k = 1 + Math.floor(Math.random() * Math.min(2, r.length - 1));
+      return r[k];
+    }
+    return r[0];
+  }
+
   function aiTurn() {
     if (friend()) return;
     if (!S || S.turn !== "ai" || (S.phase !== "play" && S.phase !== "start")) return;
-    var mv = aiChoose();
+    var mv = aiPick();
     if (!mv) {
       // remember the ends it could not answer, then pass
       if (S.chain.length) {

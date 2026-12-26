@@ -654,9 +654,26 @@
     aiPlay(tok);
   }
 
+
+  /* الدرجة الأولى والتانية: بيلعب من أحسن ٣ حركات بس مش دايماً الأحسن. */
+  function aiPlayPick() {
+    var opts = sequences(S, "b");
+    if (!opts.length) return null;
+    var t = (T.tier ? T.tier("bg") : 1);
+    var soft = t <= 1 ? 0.55 : (t === 2 ? 0.35 : 0);
+    if (soft && opts.length > 1 && Math.random() < soft) {
+      var scored = opts.map(function (o) { return { o: o, v: evaluate(o.st, "b") }; });
+      scored.sort(function (a, b) { return b.v - a.v; });
+      var top = Math.min(3, scored.length - 1);
+      var k = 1 + Math.floor(Math.random() * top);
+      return scored[k].o;
+    }
+    return bestPlay(S, "b");
+  }
+
   function aiPlay(tok) {
     if (!S || S.token !== tok || S.phase === "over") return;
-    var play = bestPlay(S, "b");
+    var play = aiPlayPick();
     if (!play || !play.moves.length) {
       later(function () { if (S && S.token === tok) endTurn(); }, 800);
       return;
