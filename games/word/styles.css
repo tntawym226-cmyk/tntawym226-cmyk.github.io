@@ -335,5 +335,5 @@ a { color: inherit; text-decoration: none; }
 @media (min-width: 720px) { .keyline { max-width: 520px; margin-inline: auto; } }
 
 /* light-tile-fix: اللوحة على ورق فاتح محتاجة خط أغمق من اللي على الخلفية الغامقة */
-.tile { border-color: rgba(38, 30, 20, .30); background: rgba(38, 30, 20, .055); }
-.tile.filled { border-color: rgba(38, 30, 20, .52); background: rgba(38, 30, 20, .10); }
+.tile { border-color: rgba(38, 30, 20, .46); background: rgba(38, 30, 20, .06); }
+.tile.filled { border-color: rgba(38, 30, 20, .68); background: rgba(38, 30, 20, .12); }

@@ -571,8 +571,8 @@ html[lang="en"] .brand-name { font-family: "Cairo", sans-serif; }
 }
 .mode-btn.is-on {
   color: #14122B;
-  background: linear-gradient(180deg, #E8C766, #C9A63F);
-  box-shadow: 0 6px 16px rgba(232, 199, 102, .22);
+  background: linear-gradient(180deg, var(--brass-light), var(--brass));
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--brass) 26%, transparent);
 }
 .mode-btn:active { transform: scale(.98); }
 
@@ -599,8 +599,8 @@ html[lang="en"] .brand-name { font-family: "Cairo", sans-serif; }
   font-size: 20px;
   font-weight: 900;
   color: #101A16;
-  background: linear-gradient(180deg, #E8C766, #C9A63F);
-  box-shadow: 0 12px 30px rgba(232, 199, 102, .26);
+  background: linear-gradient(180deg, var(--brass-light), var(--brass));
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--brass) 30%, transparent);
   cursor: pointer;
 }
 .gate-btn:active { transform: scale(.985); }
