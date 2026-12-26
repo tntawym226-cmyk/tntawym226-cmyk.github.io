@@ -108,6 +108,13 @@ def canonical(url):
     return u
 
 
+def lang_of(url):
+    """The language of a page comes from its address: /en/ is English, the rest is
+    Arabic. A source that files an /en/ page as Arabic makes the page show up
+    twice in English results, so the address decides."""
+    return "en" if str(url).startswith("/en/") else "ar"
+
+
 def dedupe(rows):
     """Every (page, language) appears once. The richest description wins."""
     best = {}
@@ -117,6 +124,8 @@ def dedupe(rows):
         if not u:
             continue
         r = dict(r, u=u)
+        if u.startswith("/en/"):
+            r["l"] = "en"
         key = (u, r.get("l"))
         if key not in best:
             best[key] = r
@@ -298,7 +307,16 @@ if __name__ == "__main__":
         if cards != tools_n:
             problems.append("/tools shows %d cards but the tools table has %d" % (cards, tools_n))
 
-        # 3. no page appears twice
+        # 3. a page under /en/ is English, never Arabic
+        wrong = [r.get("u") for r in rows if str(r.get("u", "")).startswith("/en/") and r.get("l") != "en"]
+        print("language: %d rows under /en/, %d filed wrong" % (
+            sum(1 for r in rows if str(r.get("u", "")).startswith("/en/")), len(wrong)))
+        for u in wrong[:10]:
+            print("  wrong language:", u)
+        if wrong:
+            problems.append("%d pages under /en/ are filed as another language" % len(wrong))
+
+        # 4. no page appears twice
         import collections
         dup = [k for k, v in collections.Counter((r.get("u"), r.get("l")) for r in rows).items() if v > 1]
         print("duplicates: %d" % len(dup))
