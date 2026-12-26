@@ -1,7 +1,7 @@
 /* محطة (MAHATTA) — styles */
 :root{
   --navy:#0E2428; --navy2:#123034; --paper:#EFE3CE; --sand:#E2CFAE;
-  --teal:#1F7A6B; --teal-l:#39A98F; --terra:#C4703F; --ink:#071618;
+  --teal:#1F7A6B; --teal-l:#39A98F; --terra:#C4703F; --ink: #EFE3CE;
   --edge:#24484A; --edge2:#2A5052; --dim:#7FA79C; --dim2:#9FBDB4;
   --line1:#2F7FC1; --line2:#C0503F; --line3:#3E9E6B; --line4:#C4703F; --line5:#8A6FB0;
 }

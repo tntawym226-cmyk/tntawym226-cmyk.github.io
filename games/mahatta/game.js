@@ -84,7 +84,7 @@ var TYPES = [
     ic: '<path d="M9.4 4.8h5.2v4.6h4.6v5.2h-4.6v4.6H9.4v-4.6H4.8V9.4h4.6z"/>' },
   { id: 'ahwa', ar: 'القهوة', col: '#8A6FB0',
     ic: '<path d="M5.6 8.2h9.2v4.6a4.2 4.2 0 0 1-4.2 4.2h-.8a4.2 4.2 0 0 1-4.2-4.2z"/><path d="M14.8 9.4h2.2a2.1 2.1 0 0 1 0 4.2h-2.2"/><path d="M5 19.8h12"/>' },
-  { id: 'tahweel', ar: 'التحويل', col: '#C9A227',
+  { id: 'tahweel', ar: 'التحويل', col: '#1F7A6B',
     ic: '<path d="M4.6 6.2h6.4v11.6H4.6z"/><path d="M13 6.2h6.4v11.6H13z"/><path d="M7.8 9.6v.1M16.2 9.6v.1"/>' }
 ];
 var TYPE_BY = {}; TYPES.forEach(function (t) { TYPE_BY[t.id] = t; });
