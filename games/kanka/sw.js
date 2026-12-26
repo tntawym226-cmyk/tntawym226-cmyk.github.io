@@ -1,5 +1,5 @@
 /* الكنكة (ALKANKA) service worker — versioned cache so a new deploy lands. */
-var CACHE_VERSION = "kanka-v2";
+var CACHE_VERSION = "kanka-v3";
 var ASSETS = ["./", "./index.html", "./brand.js", "./styles.css", "./game.js",
   "./manifest.webmanifest", "./logo.svg", "./icon-192.png", "./icon-512.png", "../../fonts.css"];
 self.addEventListener("install", function (e) {
