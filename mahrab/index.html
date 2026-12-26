@@ -1299,7 +1299,7 @@ function route(){
    القايمة والروابط بتتجيب من API mp3quran وقت الفتح، وبتتخزن على الجهاز
    فبتفضل شغالة بعد كده من غير نت. السورة اللي بتتنزّل بتتخزن في Cache API
    فبتتقرأ من الجهاز، مش من النت. */
-var REC_API="https://api.mp3quran.net/v4/recitations/raad-kurdi/r1";
+var REC_API="https://api.mp3quran.net/v4/recitations/raad-kurdi/r1?locale=ar";
 var REC_KEY="mahrab-reciter-v1",REC_CACHE="mahrab-audio-v1",REC_ARTIST="رعد محمد الكردي";
 var recData=null,recLoading=false,recCur=0,recSaved={},recSavedLoaded=false,recTried=false;
 var rcAudio=document.getElementById("rcAudio");
@@ -1337,8 +1337,12 @@ function recFetch(force){
     var cov=(d.coverage&&d.coverage.surahs)||[];
     var nums=cov.filter(function(x){return x>=1&&x<=114;});
     if(!nums.length)throw new Error("empty surah list");
-    recData={name:(d.reciter&&d.reciter.name)||REC_ARTIST,
-             rewaya:(d.riwayahs&&d.riwayahs[0]&&d.riwayahs[0].name)||"",
+    var nm=(d.reciter&&d.reciter.name)||"";
+    if(!/[\u0600-\u06FF]/.test(nm))nm=REC_ARTIST;
+    var rw=(d.riwayahs&&d.riwayahs[0]&&d.riwayahs[0].name)||"";
+    if(!/[\u0600-\u06FF]/.test(rw))rw="";
+    recData={name:nm,
+             rewaya:rw,
              base:d.audio.base,
              pattern:(d.audio.files&&d.audio.files.original)||"{surah:03d}.mp3",
              surahs:nums,at:Date.now()};
