@@ -28,8 +28,9 @@ CHROME = 'google-chrome'
 # Cards whose game draws its own title where the poster name lands.
 DEEP_SCRIM = {'taula', 'kanka', 'fakka'}
 
-# Cards whose game draws its own title where the poster name lands.
-DEEP_SCRIM = {'taula', 'kanka', 'fakka'}
+# Cards whose game prints live UI text across the whole right side, so the
+# name column needs a near-solid panel behind it. Named, not a blanket rule.
+BURY_SCRIM = {'mahatta', 'kanka', 'fakka'}
 
 studio = json.loads((root / 'data' / 'studio.json').read_text(encoding='utf-8'))
 games = {g['id']: g for g in studio['games']}
@@ -81,9 +82,14 @@ def poster(gid, g):
     bright = '.95' if lum(pal['ink']) > 0.3 else '1.02'
     # A few games draw their own title where the poster name lands, so their
     # scrim reaches further left to bury it. Named, not a blanket rule.
-    SCRIM = ("linear-gradient(270deg,{bg}b8 0%,{bg}73 30%,{bg}1a 52%,{bg}00 64%)"
-             if gid not in DEEP_SCRIM else
-             "linear-gradient(270deg,{bg}e6 0%,{bg}cc 34%,{bg}80 52%,{bg}00 66%)")
+    if gid in BURY_SCRIM:
+        SCRIM = ("linear-gradient(270deg,{bg}fa 0%,{bg}f2 34%,{bg}db 50%,"
+                 "{bg}8c 62%,{bg}1f 74%,{bg}00 82%)")
+    elif gid in DEEP_SCRIM:
+        SCRIM = "linear-gradient(270deg,{bg}e6 0%,{bg}cc 34%,{bg}80 52%,{bg}00 66%)"
+    else:
+        SCRIM = "linear-gradient(270deg,{bg}b8 0%,{bg}73 30%,{bg}1a 52%,{bg}00 64%)"
+
     scrim_css = SCRIM.format(bg=pal['bg'])
     halo = '#00000099' if lum(pal['ink']) > 0.3 else '#ffffffb3'
     name = g['ar']
