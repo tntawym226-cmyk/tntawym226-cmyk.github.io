@@ -8,9 +8,14 @@
 
 .art { display: block; }
 
-/* reading progress: a hairline at the top edge, never a spinner */
+/* Reading progress: a hairline under the header band, never a spinner.
+   It sits below the header, not at the very top: the header already paints a
+   3px accent line along its top edge, and a bar of the same colour in the same
+   3px was invisible there - the reader could never see progress move. The
+   offset is set from the header's real height by article.js; the value here is
+   the mobile header, so the bar is in the right place before any script runs. */
 .art-progress {
-  position: fixed; inset-block-start: 0; inset-inline: 0; height: 3px;
+  position: fixed; inset-block-start: 56px; inset-inline: 0; height: 3px;
   z-index: 999; pointer-events: none; background: transparent;
 }
 .art-progress i {

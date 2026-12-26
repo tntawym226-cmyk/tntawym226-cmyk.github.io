@@ -108,14 +108,26 @@
 
   /* ---------- reading progress ---------- */
   var bar = document.querySelector(".art-progress i");
+  var barBox = document.querySelector(".art-progress");
   if (bar) {
     var ticking = false;
+    /* The hairline hangs under the header band rather than at the very top:
+       the header paints its own 3px accent line there, so a bar in the same
+       place and colour could never be seen. Track the header's real height. */
+    var place = function () {
+      if (!barBox) return;
+      var head = document.getElementById("head");
+      if (!head) return;
+      var h = Math.round(head.getBoundingClientRect().height);
+      if (h > 0) barBox.style.top = h + "px";
+    };
     var draw = function () {
       ticking = false;
       var h = document.documentElement;
       var total = (h.scrollHeight - h.clientHeight);
       var p = total > 40 ? Math.min(1, Math.max(0, (h.scrollTop || document.body.scrollTop) / total)) : 0;
       bar.style.transform = "scaleX(" + p.toFixed(4) + ")";
+      place();
     };
     var onScroll = function () {
       if (ticking) return;
