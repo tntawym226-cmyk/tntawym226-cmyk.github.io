@@ -1,7 +1,7 @@
 {
-  "name": "محافظة — MAHAFZA",
-  "short_name": "محافظة",
-  "description": "تبني مدينة مصرية من أرض فاضية: طرق وعمارات وكهربا ومية وصحة وتعليم، سكان ورضا وضرايب. ٦٠ مرحلة.",
+  "name": "عُمران — OMRAN",
+  "short_name": "عُمران",
+  "description": "تبني مدينة مصرية من أرض فاضية: طرق وعمارات وكهربا ومية وصحة وتعليم، سكان ورضا وضرايب. ٦٠ مهمة في ٦ فصول.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
@@ -11,11 +11,33 @@
   "orientation": "portrait",
   "background_color": "#0B1016",
   "theme_color": "#0B1016",
-  "categories": ["games", "entertainment"],
+  "categories": [
+    "games",
+    "entertainment"
+  ],
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "logo.svg", "sizes": "any", "type": "image/svg+xml" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
   ]
 }

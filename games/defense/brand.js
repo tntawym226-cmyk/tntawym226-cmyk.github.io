@@ -13,8 +13,8 @@ window.DEFENSE = (function () {
     name: { ar: "حِصن", en: "NILE DEFENSE" },
     sub: { ar: "حصن النيل", en: "Tower defense" },
     desc: {
-      ar: "برج الدفاع — حط أبراج على طريق الأعداء، طوّرها، وامنع ٢٢ موجة توصل للمعبد. مسلة سريعة، هرم تقيل، وعين حورس بضرر مساحة.",
-      en: "NILE DEFENSE — place towers on the enemy road, upgrade them, and stop 22 waves from reaching the temple."
+      ar: "حِصن — حط أبراج على طريق الأعداء، طوّرها، وامنع ٤٢ موجة توصل للمعبد. مسلة سريعة، هرم تقيل، وعين حورس بضرر مساحة.",
+      en: "HISN — place towers on the enemy road, upgrade them, and stop 42 waves from reaching the temple."
     },
     colors: { bg: bg, gold: gold, goldLight: goldLight, goldDark: goldDark },
     logo: logo

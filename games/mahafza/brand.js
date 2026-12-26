@@ -23,8 +23,8 @@ window.MAHAFZA = (function () {
     name: { ar: "عُمران", en: "OMRAN" },
     sub: { ar: "ابني محافظتك", en: "Build your city" },
     desc: {
-      ar: "محافظة — تبني مدينة مصرية من أرض فاضية: طرق وعمارات وكهربا ومية وصحة وتعليم، سكان ورضا وضرايب. ٦٠ مرحلة في ست أبواب.",
-      en: "MAHAFZA — build an Egyptian city from empty land: roads, blocks, power, water, health and schools, people and taxes. 60 levels in six chapters."
+      ar: "عُمران — تبني مدينة مصرية من أرض فاضية: طرق وعمارات وكهربا ومية وصحة وتعليم، سكان ورضا وضرايب. ٦٠ مرحلة في ست أبواب.",
+      en: "OMRAN — build an Egyptian city from empty land: roads, blocks, power, water, health and schools, people and taxes. 60 levels in six chapters."
     },
     colors: { bg: bg, gold: gold, goldLight: goldLight, goldDark: goldDark },
     logo: logo
