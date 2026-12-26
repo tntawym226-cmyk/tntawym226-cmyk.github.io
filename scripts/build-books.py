@@ -392,10 +392,20 @@ def patch_sitemap(urls):
     write("sitemap.xml", s)
     return len(urls)
 
-def patch_search(entries):
+def patch_search(entries, only=None):
+    """Replace the book rows in the site search.
+
+    A partial build (one or a few books) must not wipe the rows of the books it
+    did not build: that is exactly how five books ended up live on /books/ but
+    invisible to search. Only a full build replaces every book row."""
     try: rows = json.load(open(os.path.join(ROOT, "search.json"), encoding="utf-8"))
     except Exception: rows = []
-    rows = [r for r in rows if not str(r.get("u", "")).startswith("/books")]
+
+    def built(url):
+        parts = str(url).split("/")
+        return len(parts) >= 3 and parts[1] == "books" and (only is None or parts[2] in only)
+
+    rows = [r for r in rows if not (str(r.get("u", "")).startswith("/books") and built(r.get("u", "")))]
     rows.extend(entries)
     write("search.json", json.dumps(rows, ensure_ascii=False, separators=(",", ":")))
 
@@ -441,7 +451,7 @@ def main(only=None):
          "url": "/books/%s/" % b["slug"], "cover": "/books/covers/%s.svg" % b["slug"]}
         for b in books]}, ensure_ascii=False, indent=1))
     n = patch_sitemap(urls)
-    patch_search(search)
+    patch_search(search, only)
     total_ch = sum(len(u["blocks"]) and sum(len(x["x"]) for x in u["blocks"]) for b in books for u in units_by_slug[b["slug"]])
     print("books=%d pages=%d sitemap=%d chars=%d" % (len(books), len(urls), n, total_ch))
 
