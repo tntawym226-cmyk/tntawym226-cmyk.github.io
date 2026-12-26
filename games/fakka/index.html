@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-sec="games">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>فَكّة — درج الكشك</title>
+<meta name="description" content="فَكّة: إنت على درج الكشك. الزبون بيدفع، وإنت ترجّع الباقي من الفكة اللي في الدرج — والفكة بتخلص. لمّا فئة تخلص، فكّ ورقة كبيرة واستحمل الصف. ٨ شيفتات.">
+<meta name="author" content="Mohamed Tantawe">
+<link rel="canonical" href="https://tantawe.pages.dev/games/fakka/">
+<meta name="theme-color" content="#0B1A15">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TANTAWE">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="فَكّة — درج الكشك">
+<meta property="og:description" content="إنت على درج الكشك: رجّع الباقي من الفكة اللي في الدرج، والفكة بتخلص. فكّ ورقة كبيرة، وخلّي الصف ينتظر.">
+<meta property="og:url" content="https://tantawe.pages.dev/games/fakka/">
+<meta property="og:image" content="https://tantawe.pages.dev/og/fakka.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="فَكّة — درج الكشك">
+<meta name="twitter:description" content="رجّع الباقي من الفكة اللي في الدرج، والفكة بتخلص. فكّ ورقة كبيرة، وخلّي الصف ينتظر.">
+<meta name="twitter:image" content="https://tantawe.pages.dev/og/fakka.jpg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="فَكّة">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "فَكّة FAKKA", "alternateName": "FAKKA", "url": "https://tantawe.pages.dev/games/fakka/", "description": "لعبة درج الكشك: الزبون بيدفع، وإنت ترجّع الباقي من الفكة اللي في الدرج. الفكة بتخلص، ولو فئة خلصت تفكّ ورقة كبيرة والصف بيستنى. ٨ شيفتات في الكشك.", "inLanguage": ["ar", "en"], "genre": ["فلوس", "حساب", "كاشير"], "applicationCategory": "Game", "gamePlatform": "Web browser", "operatingSystem": "Any browser", "isAccessibleForFree": true, "image": "https://tantawe.pages.dev/og/fakka.jpg", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EGP"}}</script>
+<link rel="stylesheet" href="../../fonts.css">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="bar">
+    <button class="bar-btn bar-back" id="backBtn" type="button" aria-label="رجوع" title="رجوع">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <a class="brand" href="./">
+      <span class="brand-logo" id="brandLogo" aria-hidden="true"></span>
+      <span class="brand-text">
+        <span class="brand-name" id="brandName">فَكّة</span>
+        <span class="brand-sub" id="brandSub">درج الكشك</span>
+      </span>
+    </a>
+    <div class="bar-tools">
+      <button class="bar-btn" id="soundBtn" type="button" aria-label="الصوت" aria-pressed="true">
+        <svg class="ic-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+        <svg class="ic-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="m16 9.5 5 5m0-5-5 5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================== start ===================== -->
+  <main class="screen screen--start" id="startScreen">
+    <div class="start-hero">
+      <span class="start-logo" id="startLogo" aria-hidden="true"></span>
+      <h1 class="start-title">فَكّة</h1>
+      <p class="start-sub">درج الكشك</p>
+    </div>
+
+    <button class="btn btn-primary btn-open" id="openBtn" type="button">افتح الدرج</button>
+
+    <ul class="how">
+      <li><b>١</b> الزبون بيدفع، وإنت ترجّع الباقي من الفكة اللي في الدرج.</li>
+      <li><b>٢</b> الفكة بتخلص. لو فئة خلصت، اضغط <span class="k">فكّ</span> وفكّ ورقة كبيرة.</li>
+      <li><b>٣</b> في آخر الشيفت بتعدّ الدرج، وتشوف نجومك.</li>
+    </ul>
+
+    <div class="shifts" id="shiftList" role="list"></div>
+    <p class="start-note" id="startNote">٨ شيفتات · ٣ نجوم لكل شيفت</p>
+    <button class="linkbtn" id="resetBtn" type="button">امسح تقدمي</button>
+  </main>
+
+  <!-- ===================== shift ===================== -->
+  <main class="screen screen--shift" id="shiftScreen" hidden>
+    <div class="hud">
+      <div class="hud-chip hud-shift">
+        <span class="hud-k" id="hudShiftName">أول شيفت</span>
+      </div>
+      <div class="hud-chip hud-served">
+        <span class="hud-k">خدمت</span>
+        <b class="hud-v"><span id="servedVal">0</span>/<span id="goalVal">5</span></b>
+      </div>
+      <div class="hud-chip hud-miss">
+        <span class="hud-k">غلط</span>
+        <b class="hud-v" id="missVal">0</b>
+      </div>
+      <div class="hud-clock">
+        <span class="clock-bar"><i id="clockBar"></i></span>
+        <b class="clock-v" id="clockVal">3:00</b>
+      </div>
+    </div>
+
+    <div class="queue" id="queueRow" aria-label="الصف"></div>
+
+    <section class="counter" id="counterCard">
+      <div class="cust">
+        <span class="cust-face" id="custFace" aria-hidden="true"></span>
+        <div class="cust-id">
+          <b class="cust-name" id="custName">عم صابر</b>
+          <span class="cust-line" id="custLine">لو سمحت</span>
+        </div>
+        <div class="cust-patience" title="صبر الزبون">
+          <i id="patienceBar"></i>
+        </div>
+      </div>
+
+      <div class="order" id="orderList"></div>
+
+      <div class="sum-row">
+        <div class="sum-cell">
+          <span class="sum-k">دفع</span>
+          <b class="sum-v" id="payVal">٥٠</b>
+        </div>
+        <div class="sum-cell sum-change">
+          <span class="sum-k">الباقي</span>
+          <b class="sum-v" id="changeVal">٢٧٫٥٠</b>
+        </div>
+      </div>
+
+      <div class="counter-tip" id="tipTag" hidden>خليها · الزبون سايب الباقي</div>
+    </section>
+
+    <section class="tray">
+      <div class="tray-head">
+        <span class="tray-k">اللي في إيدك</span>
+        <b class="tray-total" id="trayTotal">٠</b>
+        <span class="tray-diff" id="trayDiff">ناقص ٢٧٫٥٠</span>
+      </div>
+      <div class="tray-chips" id="trayChips"></div>
+      <div class="tray-actions">
+        <button class="btn btn-primary btn-hand" id="handBtn" type="button">سلّم</button>
+        <button class="btn btn-break" id="breakBtn" type="button" aria-pressed="false">فكّ</button>
+      </div>
+      <button class="btn btn-round" id="roundBtn" type="button" hidden>مفيش فكة كفاية · قرّب للزبون</button>
+    </section>
+
+    <section class="drawer">
+      <div class="drawer-head">
+        <span>الدرج</span>
+        <b id="drawerVal">١٢٣٤</b>
+      </div>
+      <div class="drawer-grid" id="drawerGrid"></div>
+    </section>
+  </main>
+
+  <!-- ===================== settle ===================== -->
+  <main class="screen screen--settle" id="settleScreen" hidden>
+    <div class="settle-card" id="settleCard">
+      <h2 class="settle-title" id="settleTitle">آخر الشيفت</h2>
+      <p class="settle-name" id="settleName">أول شيفت</p>
+      <div class="stars" id="settleStars" aria-label="النجوم"></div>
+      <p class="settle-line" id="settleLine"></p>
+
+      <div class="ledger" id="ledger"></div>
+
+      <div class="share" id="shareRow">
+        <a class="share-btn" id="shareWa" href="#" target="_blank" rel="noopener noreferrer">واتساب</a>
+        <a class="share-btn" id="shareTg" href="#" target="_blank" rel="noopener noreferrer">تيليجرام</a>
+        <button class="share-btn" id="shareCopy" type="button">انسخ نتيجتك</button>
+      </div>
+
+      <div class="settle-actions">
+        <button class="btn btn-primary" id="nextBtn" type="button">الشيفت اللي بعده</button>
+        <button class="btn btn-ghost" id="retryBtn" type="button">جرّبه تاني</button>
+        <button class="linkbtn" id="homeBtn" type="button">الأول</button>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script src="brand.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>
