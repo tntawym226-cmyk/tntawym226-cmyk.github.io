@@ -80,7 +80,7 @@ TOOLS = [
      "d_en": "One CV in Arabic and one in English from the same data, three templates, a preview that matches the printed page, no watermark."},
     {"slug": "tools-loan", "cat": "money",
      "ar": "حاسبة الأقساط والقروض", "en": "Instalments & loan",
-     "d_ar": "القسط الشهري وإجمالي الفوايد، بالفايدة المتناقصة أو الثابتة، قبل ما توقّع أي عقد.",
+     "d_ar": "حاسبة قرض أو تمويل: القسط الشهري وإجمالي الفوايد، بالفايدة المتناقصة أو الثابتة، قبل ما توقّع أي عقد. قرض · قروض · تمويل · أقساط.",
      "d_en": "Monthly payment and total interest on reducing or flat interest."},
     {"slug": "tools-percent", "cat": "money",
      "ar": "النسبة والخصم والضريبة", "en": "Percentage, discount & VAT",

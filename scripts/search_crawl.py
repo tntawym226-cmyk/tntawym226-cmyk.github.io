@@ -94,13 +94,47 @@ def article_rows():
     return rows
 
 
+def canonical(url):
+    """One address per page: no .html, folders end in a slash."""
+    u = str(url or "").strip()
+    if not u.startswith("/"):
+        return u
+    if u.endswith("/index.html"):
+        u = u[: -len("index.html")]
+    elif u.endswith(".html"):
+        u = u[:-5]
+    if u.endswith("/") and u != "/":
+        u = u[:-1] + "/"
+    return u
+
+
+def dedupe(rows):
+    """Every (page, language) appears once. The richest description wins."""
+    best = {}
+    order = []
+    for r in rows:
+        u = canonical(r.get("u", ""))
+        if not u:
+            continue
+        r = dict(r, u=u)
+        key = (u, r.get("l"))
+        if key not in best:
+            best[key] = r
+            order.append(key)
+        elif len(r.get("s") or "") > len(best[key].get("s") or ""):
+            best[key] = r
+    return [best[k] for k in order]
+
+
 def merge(rows, extra):
     """Add rows the index does not already carry, keeping the existing order."""
+    rows = dedupe(rows)
     have = {(r.get("u"), r.get("l")) for r in rows}
     for r in extra:
-        if (r["u"], r["l"]) not in have:
-            rows.append(r)
-            have.add((r["u"], r["l"]))
+        u = canonical(r["u"])
+        if (u, r["l"]) not in have:
+            rows.append(dict(r, u=u))
+            have.add((u, r["l"]))
     return rows
 
 
@@ -263,6 +297,15 @@ if __name__ == "__main__":
             problems.append("the nav badge says %s but the tools table has %d" % (badge, tools_n))
         if cards != tools_n:
             problems.append("/tools shows %d cards but the tools table has %d" % (cards, tools_n))
+
+        # 3. no page appears twice
+        import collections
+        dup = [k for k, v in collections.Counter((r.get("u"), r.get("l")) for r in rows).items() if v > 1]
+        print("duplicates: %d" % len(dup))
+        for k in dup[:10]:
+            print("  duplicate:", k[0], k[1])
+        if dup:
+            problems.append("%d rows appear more than once" % len(dup))
 
         if problems:
             print("CHECK FAILED:")
