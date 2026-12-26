@@ -24,3 +24,14 @@
 # the link he holds still works on the ERP's own host, which ignores _redirects.
 /tantawe-erp/x/33932265f0fd752a.html   /404.html   302
 /tantawe-erp/x/33932265f0fd752a        /404.html   302
+
+# ---- what comes off the site and stays in the repo --------------------------
+# Same pattern as the control panel above: pages.dev stops serving the path,
+# github.io still answers it, so any link he already holds keeps working.
+#
+# 26 Dec 2026, his own ask: the ERP is the demo and his own account, and
+# everything else ERP-shaped comes off the site. The licence issuer (index ·
+# local · tantawe-license · download) is an internal tool that no page on the
+# site ever linked to, and it was open to anyone who knew the path.
+/tantawe-license            /404.html   302
+/tantawe-license/*          /404.html   302
