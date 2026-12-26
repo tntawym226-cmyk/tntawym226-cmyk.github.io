@@ -3,6 +3,53 @@
   "note": "Add a game by adding an object to this list. image / phone / screens are optional relative paths under images/.",
   "games": [
     {
+      "id": "mahatta",
+      "url": "https://tantawe.pages.dev/games/mahatta/",
+      "kind": {
+        "ar": "لعبة خطوط",
+        "en": "Line game"
+      },
+      "status": {
+        "ar": "جديدة",
+        "en": "New"
+      },
+      "title": {
+        "ar": "محطة",
+        "en": "MAHATTA"
+      },
+      "subtitle": {
+        "ar": "ارسم · وصّل · عدّي",
+        "en": "Draw · Connect · Move"
+      },
+      "nav": {
+        "ar": "محطة",
+        "en": "MAHATTA"
+      },
+      "image": "images/mahatta-cover.jpg",
+      "card": "og/mahatta.jpg",
+      "logo": "games/mahatta/logo.svg",
+      "summary": {
+        "ar": "ارسم خطوط المترو بصباعك، القطر بيمشي لوحده، والركاب بينزلوا في المحطة اللي عليها شكلهم. ٤٠ وردية في خمسة خطوط.",
+        "en": "Draw metro lines with your finger, the train runs itself, and passengers get off at the station with their shape. 40 shifts across five lines."
+      },
+      "tags": {
+        "ar": [
+          "خطوط",
+          "توصيل",
+          "ذكاء"
+        ],
+        "en": [
+          "Lines",
+          "Delivery",
+          "Puzzle"
+        ]
+      },
+      "platforms": [
+        "Web browser"
+      ],
+      "alternate": "MAHATTA"
+    },
+    {
       "id": "kanka",
       "url": "https://tantawe.pages.dev/games/kanka/",
       "kind": {

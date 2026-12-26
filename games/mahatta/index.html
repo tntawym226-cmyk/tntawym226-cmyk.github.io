@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-sec="games">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>محطة — ارسم · وصّل · عدّي</title>
+<meta name="description" content="محطة: ارسم خطوط المترو بإيدك، وصّل الركاب لمحطاتهم، وخلّي المحطة ماشية. ٤٠ وردية في خمسة خطوط.">
+<meta name="author" content="Mohamed Tantawe">
+<link rel="canonical" href="https://tantawe.pages.dev/games/mahatta/">
+<meta name="theme-color" content="#0E2428">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TANTAWE">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="محطة — ارسم · وصّل · عدّي">
+<meta property="og:description" content="ارسم الخط بإيدك، القطر بيمشي لوحده، والركاب بينزلوا في المحطة اللي عليها شكلهم.">
+<meta property="og:url" content="https://tantawe.pages.dev/games/mahatta/">
+<meta property="og:image" content="https://tantawe.pages.dev/og/mahatta.jpg?v=64416e46">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="محطة — ارسم · وصّل · عدّي">
+<meta name="twitter:description" content="ارسم خطوط المترو بإيدك، وصّل الركاب، وخلّي المحطة ماشية.">
+<meta name="twitter:image" content="https://tantawe.pages.dev/og/mahatta.jpg?v=64416e46">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="محطة">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "محطة MAHATTA", "alternateName": "MAHATTA", "url": "https://tantawe.pages.dev/games/mahatta/", "description": "ارسم خطوط المترو بإيدك، وصّل الركاب لمحطاتهم، وخلّي المحطة ماشية. ٤٠ وردية في خمسة خطوط.", "inLanguage": ["ar", "en"], "genre": ["خطوط", "توصيل", "ذكاء"], "applicationCategory": "Game", "gamePlatform": "Web browser", "operatingSystem": "Any browser", "isAccessibleForFree": true, "image": "https://tantawe.pages.dev/og/mahatta.jpg", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EGP"}}</script>
+<link rel="stylesheet" href="../../fonts.css">
+<link rel="stylesheet" href="styles.css?v=1">
+<link rel="stylesheet" href="../share.css?v=3">
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="bar">
+    <a class="brand" href="../../games">
+      <span class="brand-logo" id="brandLogo" aria-hidden="true"></span>
+      <span class="brand-text">
+        <span class="brand-name">محطة</span>
+        <span class="brand-sub">ارسم · وصّل · عدّي</span>
+      </span>
+    </a>
+    <div class="bar-tools">
+      <button class="bar-btn" id="helpBtn" type="button" aria-label="إزاي تلعب" title="إزاي تلعب">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2-2.4 3.7"/><path d="M12 17.3v.1"/></svg>
+      </button>
+      <button class="bar-btn" id="soundBtn" type="button" aria-label="الصوت" aria-pressed="true">
+        <svg class="ic-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+        <svg class="ic-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="m16 9.5 5 5m0-5-5 5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================== start ===================== -->
+  <main class="screen screen--start" id="startScreen">
+    <div class="hero">
+      <span class="hero-logo" id="startLogo" aria-hidden="true"></span>
+      <div class="hero-text">
+        <h1>محطة</h1>
+        <span>MAHATTA</span>
+      </div>
+    </div>
+
+    <p class="tag">ارسم الخط، وصّل الركاب، خلّي المحطة ماشية.</p>
+
+    <div class="stats">
+      <div><b>٤٠</b><span>وردية</span></div>
+      <div><b>٥</b><span>خطوط</span></div>
+      <div><b>٦</b><span>أنواع محطات</span></div>
+    </div>
+
+    <div class="steps">
+      <div class="step"><b>١</b><span>اسحب من محطة لمحطة ترسم الخط</span></div>
+      <div class="step"><b>٢</b><span>القطر بيمشي لوحده وينزّل الركاب</span></div>
+      <div class="step"><b>٣</b><span>وصّل العدد قبل ما الوقت يخلص</span></div>
+    </div>
+
+    <div class="lines" id="lineChips" role="tablist" aria-label="الخطوط"></div>
+
+    <div class="card">
+      <div class="card-h"><span id="cardName">الخط الأحمر</span><small id="cardMeta">٨ ورديات · ٠/٢٤ نجمة</small></div>
+      <div class="dots" id="cardDots"></div>
+    </div>
+
+    <div class="prog"><i id="totalBar"></i></div>
+    <div class="note"><span id="lineNote">الخط الأحمر — ٠ من ٢٤ نجمة</span><span class="note-total" id="totalNote">المجموع ٠ من ١٢٠</span></div>
+
+    <button class="btn btn-primary" id="startBtn" type="button">ابدأ الوردية ١</button>
+  </main>
+
+  <!-- ===================== play ===================== -->
+  <main class="screen screen--play" id="playScreen" hidden>
+    <div class="hud">
+      <div class="chip"><span>وردية</span><b id="hudShift">١ / ٤٠</b></div>
+      <div class="chip"><span>ركاب</span><b id="hudPax">٠ / ١١</b></div>
+      <div class="chip"><span>وقت</span><b id="hudTime">١:١٥</b></div>
+      <button class="bar-btn hud-pause" id="pauseBtn" type="button" aria-label="وقف">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.2"/></svg>
+      </button>
+    </div>
+    <div class="board" id="board">
+      <span class="board-tag" id="boardTag">الخط الأحمر</span>
+      <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="hint" id="boardHint">اسحب من محطة لمحطة ترسم الخط</div>
+    </div>
+    <div class="dock">
+      <div class="dock-lines" id="dockLines"></div>
+      <button class="dock-btn" id="undoBtn" type="button" aria-label="تراجع">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7 4 12l5 5"/><path d="M4 12h10a5 5 0 0 1 0 10"/></svg>
+      </button>
+    </div>
+  </main>
+
+  <!-- ===================== end ===================== -->
+  <main class="screen screen--end" id="endScreen" hidden>
+    <div class="end-card">
+      <p class="end-kicker" id="endKicker">الوردية ١</p>
+      <h2 class="end-title" id="endTitle">خلصت</h2>
+      <div class="stars" id="endStars"></div>
+      <div class="ledger" id="endLedger"></div>
+      <p class="end-line" id="endLine"></p>
+      <button class="btn btn-primary" id="nextBtn" type="button">الوردية اللي بعدها</button>
+      <button class="btn btn-ghost" id="retryBtn" type="button">جرّبها تاني</button>
+      <button class="linkbtn" id="homeBtn" type="button">الرئيسية</button>
+    </div>
+  </main>
+
+  <!-- ===================== pause ===================== -->
+  <div class="sheet" id="pauseSheet" hidden>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+      <h2 class="sheet-title" id="pauseTitle">وقفة</h2>
+      <p class="sheet-sub">الوقت واقف. ارجع لما تكون جاهز.</p>
+      <button class="btn btn-primary" id="resumeBtn" type="button">كمّل</button>
+      <button class="btn btn-ghost" id="restartBtn" type="button">من الأول</button>
+      <button class="linkbtn" id="quitBtn" type="button">اخرج للبداية</button>
+    </div>
+  </div>
+
+  <!-- ===================== help ===================== -->
+  <div class="sheet" id="helpSheet" hidden>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="sheet-head">
+        <h2 class="sheet-title" id="helpTitle">إزاي تلعب</h2>
+        <button class="bar-btn" id="helpClose" type="button" aria-label="اقفل">✕</button>
+      </div>
+      <ol class="help-list">
+        <li>اختار خط من الشرايط اللي تحت، واضغط على محطة واسحب لمحطة تانية. الخط بيطول من طرفه.</li>
+        <li>القطر بيمشي على الخط لوحده ويقف في كل محطة. اللي راكب بينزل لو المحطة شكلها شكله.</li>
+        <li>الركاب بيستنوا في المحطة. اللي بيتراكموا أكتر من حد بيعملوا زحمة وتخسر نجمة.</li>
+        <li>نجمة: وصّلت العدد. نجمتين: وصّلت من غير زحمة. تلات نجوم: وصّلت في أقل من نص الوقت.</li>
+      </ol>
+      <p class="sheet-sub">زر التراجع بيشيل آخر محطة من الخط اللي مختاره.</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script src="brand.js?v=1"></script>
+<script src="game.js?v=1"></script><!-- Cloudflare Web Analytics --><script>window.addEventListener('load',function(){var s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "f78a8e7176c4497d8364e80ecf978dc9"}');document.head.appendChild(s);});</script><!-- End Cloudflare Web Analytics -->
+<script src="/assets/updater.js" defer></script><script src="../share.js?v=13" defer></script>
+</body>
+</html>
