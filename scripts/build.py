@@ -1455,6 +1455,11 @@ def encode_sitemap_locs():
 
 
 def main():
+    # games palettes: every game keeps its own colour world (idempotent)
+    try:
+        subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "studio-retint.py")], check=False)
+    except Exception as exc:  # never let the palette step break the build
+        print("palette step skipped:", exc)
     games = load("games.json")["games"]
     software = load("software.json")["software"]
     articles = sorted([a for a in load("articles.json")["articles"] if a.get("date")],

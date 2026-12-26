@@ -769,7 +769,7 @@
     for (var i = 0; i < bits.length; i++) {
       var p = bits[i];
       ctx.globalAlpha = Math.max(0, p.life);
-      ctx.fillStyle = p.k === "win" ? "#FFE0AE" : p.k === "pop" ? "#BFF3EA" : "#E8DCC6";
+      ctx.fillStyle = p.k === "win" ? "#EDD2AF" : p.k === "pop" ? "#BFF3EA" : "#E8DCC6";
       ctx.beginPath(); ctx.arc(p.x, p.y, 3.2 * p.life + 1, 0, 6.283); ctx.fill();
     }
     ctx.globalAlpha = 1;
@@ -942,7 +942,7 @@
 
   function starBig(kind) {
     return kind === "win"
-      ? '<svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z" fill="#E3A857"/></svg>'
+      ? '<svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z" fill="#D89A4E"/></svg>'
       : '<svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="#F07171" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v6M12 16.5h.01"/></svg>';
   }
 

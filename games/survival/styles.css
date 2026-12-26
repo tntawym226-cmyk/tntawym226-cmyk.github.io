@@ -3,12 +3,12 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 :root {
-  --bg: #070D19;
+  --bg: #050A12;
   --bg-2: #0A1322;
   --bg-3: #101C30;
-  --ink: #F4FBFF;
-  --ink-soft: #C6D4E2;
-  --muted: #8497AD;
+  --ink: #EAFFFA;
+  --ink-soft: #AABAB9;
+  --muted: #6C787A;
   --line: rgba(198, 212, 226, .11);
   --line-2: rgba(198, 212, 226, .2);
   --mint: #35E0B0;

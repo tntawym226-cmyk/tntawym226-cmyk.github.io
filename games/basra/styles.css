@@ -1,6 +1,6 @@
 :root{
-  --bg:#101024; --bg2:#171639; --ink:#F4EAD8; --muted:rgba(244,234,216,.62);
-  --gold:#E8C766; --mint:#5FD3B4; --rose:#F0605F; --card:#FFFDF6;
+  --bg: #031A2E; --bg2:#171639; --ink: #EAF6F4; --muted:rgba(244,234,216,.62);
+  --gold: #FF8A5B; --mint:#5FD3B4; --rose:#F0605F; --card:#FFFDF6;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}

@@ -1088,7 +1088,7 @@
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillStyle = 'rgba(10,18,14,.80)';
     g.fillRect(put[0], put[1], bw, bh);
-    g.fillStyle = '#e3a857'; g.font = '700 15px system-ui, sans-serif';
+    g.fillStyle = '#E63946'; g.font = '700 15px system-ui, sans-serif';
     g.fillText(label, put[0] + bw / 2, put[1] + 14);
     g.fillStyle = '#eef2ee'; g.font = '600 12px system-ui, sans-serif';
     g.direction = ar ? 'rtl' : 'ltr';

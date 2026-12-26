@@ -3,15 +3,15 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 :root {
-  --bg: #0A0A0B;
-  --ink: #F4F1EA;
-  --ink-soft: #CFCBC2;
-  --muted: #948F86;
+  --bg: #0A0F2E;
+  --ink: #F4F2E9;
+  --ink-soft: #B2B2B5;
+  --muted: #737582;
   --line: rgba(244, 241, 234, .11);
   --line-2: rgba(244, 241, 234, .2);
-  --gold: #E3A857;
-  --gold-light: #FFE0AE;
-  --gold-deep: #A9711F;
+  --gold: #D9FF4B;
+  --gold-light: #EEFFAE;
+  --gold-deep: #879E2E;
   --ok: #2F7D52;
   --no: #8C2F2F;
   --card: rgba(255, 255, 255, .035);
@@ -357,7 +357,7 @@ a { color: inherit; text-decoration: none; }
   margin: 0 auto; width: max-content; max-width: 88vw;
   padding: 9px 15px;
   border-radius: 12px;
-  background: #F4F1EA; color: #12100C;
+  background: #F4F2E9; color: #12100C;
   font-size: 12.5px; font-weight: 700;
   box-shadow: 0 14px 34px rgba(0, 0, 0, .5);
   opacity: 0; transform: translateY(8px);

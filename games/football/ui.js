@@ -567,7 +567,7 @@
     startMatch();
   }
   var TROPHY_SVG = '<svg viewBox="0 0 64 64" width="88" height="88" aria-hidden="true">' +
-    '<path d="M20 6h24v6h8v6c0 8-6 13-12 14v6h6a4 4 0 014 4v4H14v-4a4 4 0 014-4h6v-6C18 25 12 20 12 12V8h8z" fill="#E3A857"/>' +
+    '<path d="M20 6h24v6h8v6c0 8-6 13-12 14v6h6a4 4 0 014 4v4H14v-4a4 4 0 014-4h6v-6C18 25 12 20 12 12V8h8z" fill="#E63946"/>' +
     '<path d="M20 6h24v6h8v6c0 6-4 10-8 12 3-6 2-14 0-18H20z" fill="#F7C877" opacity=".55"/>' +
     '<rect x="14" y="48" width="36" height="8" rx="2" fill="#B87F2C"/></svg>';
   function showTrophy(key) {

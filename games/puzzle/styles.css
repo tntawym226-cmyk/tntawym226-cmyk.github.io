@@ -4,15 +4,15 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 :root {
-  --bg: #0B0E1E;
+  --bg: #070B1C;
   --bg-2: #10142B;
-  --ink: #F4F1EA;
-  --ink-soft: #CFCBC2;
-  --muted: #8F93A8;
+  --ink: #F2E9D8;
+  --ink-soft: #B0ABA3;
+  --muted: #716F71;
   --line: rgba(244, 241, 234, .12);
   --line-2: rgba(244, 241, 234, .22);
-  --gold: #E3A857;
-  --gold-light: #FFE0AE;
+  --gold: #D89A4E;
+  --gold-light: #EDD2AF;
   --date: #C8863E;
   --mint: #63D8C6;
   --violet: #D18CFF;
@@ -206,7 +206,7 @@ a { color: inherit; text-decoration: none; }
 .ov-badge { margin: 0 auto 14px; max-width: 300px; padding: 7px 12px; border-radius: 999px;
   font-size: 11.5px; font-weight: 800; color: #F0B357; background: rgba(240,179,87,.12);
   border: 1px solid rgba(240,179,87,.35); }
-.ov-badge.is-top { color: #1b1a17; background: linear-gradient(180deg, #F5C87A, #E3A857); border-color: #F5C87A; }
+.ov-badge.is-top { color: #1b1a17; background: linear-gradient(180deg, #F5C87A, #D89A4E); border-color: #F5C87A; }
 .ov-stats { display: flex; justify-content: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
 .ov-stat {
   padding: 8px 14px;

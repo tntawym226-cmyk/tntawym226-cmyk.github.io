@@ -719,9 +719,9 @@ body.is-muted #soundBtn { color: var(--muted); }
 }
 
 /* ---------------- المكعب ---------------- */
-.bchip-cube { display: block; font-size: 11px; font-weight: 800; color: var(--gold-light, #FFE0AE); line-height: 1.35; }
+.bchip-cube { display: block; font-size: 11px; font-weight: 800; color: var(--gold-light, #B7EBDD); line-height: 1.35; }
 .bchip--mid { flex-direction: column; gap: 1px; }
-#bDouble { color: var(--gold-light, #FFE0AE); border-color: rgba(227,168,87,.45); }
+#bDouble { color: var(--gold-light, #B7EBDD); border-color: rgba(227,168,87,.45); }
 
 /* ---------------- إعدادات الماتش ---------------- */
 .bgprefs { margin: 10px auto 0; max-width: 520px; display: flex; flex-direction: column; gap: 8px; padding: 0 4px; }
@@ -732,7 +732,7 @@ body.is-muted #soundBtn { color: var(--muted); }
 .prefbtn { appearance: none; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05);
   color: rgba(244,234,216,.72); font: inherit; font-size: 12px; font-weight: 800; padding: 6px 12px;
   border-radius: 10px; cursor: pointer; }
-.prefbtn.is-on { background: linear-gradient(180deg, var(--gold, #E3A857), #C9A63F); color: #14122B; border-color: transparent; }
+.prefbtn.is-on { background: linear-gradient(180deg, var(--gold, #5FD3B4), #C9A63F); color: #14122B; border-color: transparent; }
 
 /* ---- المسيرة: خمس درجات تحت كل لعبة ---- */
 .ladder { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 8px; width: 100%; }

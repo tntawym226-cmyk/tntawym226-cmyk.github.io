@@ -49,10 +49,10 @@
     if (colorGap(kitA.c1, kitB.c1) < 110) {
       kitB.c1 = away.c2;
       kitB.ink = (colorGap('#FFFFFF', kitB.c1) < 120) ? '#141414' : '#FFFFFF';
-      if (colorGap(kitA.c1, kitB.c1) < 110) { kitB.c1 = '#2C2C31'; kitB.ink = '#F4F1EA'; }
+      if (colorGap(kitA.c1, kitB.c1) < 110) { kitB.c1 = '#2C2C31'; kitB.ink = '#F2FFF8'; }
     }
-    if (colorGap(kitA.c1, kitA.gk) < 110) kitA.gk = '#E3A857';
-    if (colorGap(kitB.c1, kitB.gk) < 110) kitB.gk = '#E3A857';
+    if (colorGap(kitA.c1, kitA.gk) < 110) kitA.gk = '#E63946';
+    if (colorGap(kitB.c1, kitB.gk) < 110) kitB.gk = '#E63946';
 
     var m = {
       fmt: fmt, pitch: pitch,

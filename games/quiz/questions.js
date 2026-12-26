@@ -1,7 +1,7 @@
 /* تحدي المعلومات — أقسام الأسئلة. الترتيب هنا هو ترتيب الدوران اليومي. */
 window.QUIZ_CATS = [
   { id: "metro",  ar: "مترو ومواصلات",  color: "#5AA9E6" },
-  { id: "amthal", ar: "أمثال شعبية",     color: "#E3A857" },
+  { id: "amthal", ar: "أمثال شعبية",     color: "#D9FF4B" },
   { id: "aflam",  ar: "أفلام ومسلسلات",  color: "#B98BF0" },
   { id: "akl",    ar: "أكل مصري",        color: "#F0913F" },
   { id: "kora",   ar: "كورة",            color: "#4FBF7A" },

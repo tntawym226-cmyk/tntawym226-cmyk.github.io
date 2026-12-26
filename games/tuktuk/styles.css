@@ -1,16 +1,16 @@
 :root {
-  --bg: #0B1016;
+  --bg: #1A0E14;
   --bg-2: #0E151D;
   --panel: #121B24;
   --panel-2: #16222E;
   --line: rgba(255,255,255,.08);
   --line-2: rgba(255,255,255,.14);
-  --ink: #F4E7D3;
+  --ink: #FFF1E0;
   --ink-2: #C9D3DE;
-  --muted: #8A97A6;
-  --gold: #E3A857;
+  --muted: #817470;
+  --gold: #FFB020;
   --gold-2: #FFD9A0;
-  --gold-3: #A9711F;
+  --gold-3: #9E6D14;
   --hot: #E2803C;
   --good: #5FA86B;
   --bad: #D9695F;

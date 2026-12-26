@@ -4,12 +4,12 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 :root {
-  --bg: #0B1017;
+  --bg: #0A0F1E;
   --bg-2: #111A24;
   --panel: #121B26;
-  --ink: #EEF3F8;
-  --ink-soft: #C6D1DC;
-  --muted: #8496A6;
+  --ink: #F2EFE6;
+  --ink-soft: #B1B0AE;
+  --muted: #727478;
   --line: rgba(238, 243, 248, .10);
   --line-2: rgba(238, 243, 248, .20);
   --accent: #7E9BFF;

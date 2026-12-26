@@ -437,7 +437,7 @@
     c.fill();
 
     if (type === "obelisk") {
-      var col = opts.color || "#E3A857";
+      var col = opts.color || "#D9A55B";
       /* base */
       stone(c, -s * 0.33, s * 0.18, s * 0.66, s * 0.16, "#2C241A", "rgba(227,168,87,.4)");
       /* shaft */
@@ -615,7 +615,7 @@
     /* level pips */
     for (var p = 0; p < 4; p++) {
       var px = (p - 1.5) * s * 0.14;
-      c.fillStyle = p < level ? "#FFE0AE" : "rgba(244,241,234,.16)";
+      c.fillStyle = p < level ? "#EED6B5" : "rgba(244,241,234,.16)";
       c.beginPath();
       c.arc(px, s * 0.44, Math.max(1, s * 0.032), 0, Math.PI * 2);
       c.fill();
@@ -843,7 +843,7 @@
   }
 
   /* ---------------- fx ---------------- */
-  var typeCol = { obelisk: "#E3A857", pyramid: "#8FD6C4", eye: "#C9A6FF", nile: "#5FB6D9", storm: "#E8C15A", sun: "#FF9A4D" };
+  var typeCol = { obelisk: "#D9A55B", pyramid: "#8FD6C4", eye: "#C9A6FF", nile: "#5FB6D9", storm: "#E8C15A", sun: "#FF9A4D" };
   var sfxBudget = 0, sfxClock = 0;
 
   function sfx(fn) {
@@ -873,7 +873,7 @@
       } else if (f.k === "splash") {
         fx.push({ k: "ring", x: f.x, y: f.y, r0: 0.15, r1: f.r, col: "#C9A6FF", t: 0, ttl: 0.32 });
       } else if (f.k === "kill") {
-        fx.push({ k: "txt", x: f.x, y: f.y, txt: "+" + num(f.gold), col: "#FFE0AE", t: 0, ttl: 0.75 });
+        fx.push({ k: "txt", x: f.x, y: f.y, txt: "+" + num(f.gold), col: "#EED6B5", t: 0, ttl: 0.75 });
         fx.push({ k: "ring", x: f.x, y: f.y, r0: 0.05, r1: 0.3, col: "rgba(255,224,174,.7)", t: 0, ttl: 0.25 });
         sfx(function () { audio.kill(f.boss); });
       } else if (f.k === "leak") {
@@ -890,7 +890,7 @@
       } else if (f.k === "upgrade") {
         audio.up();
         fx.push({ k: "ring", x: f.c + 0.5, y: f.r + 0.5, r0: 0.2, r1: 0.8, col: "rgba(255,224,174,.9)", t: 0, ttl: 0.45 });
-        fx.push({ k: "txt", x: f.c + 0.5, y: f.r + 0.1, txt: "L" + num(f.level), col: "#FFE0AE", t: 0, ttl: 0.7 });
+        fx.push({ k: "txt", x: f.c + 0.5, y: f.r + 0.1, txt: "L" + num(f.level), col: "#EED6B5", t: 0, ttl: 0.7 });
       } else if (f.k === "sell") {
         audio.sell();
         fx.push({ k: "ring", x: f.c + 0.5, y: f.r + 0.5, r0: 0.4, r1: 0.1, col: "rgba(244,241,234,.5)", t: 0, ttl: 0.3 });
@@ -900,7 +900,7 @@
       } else if (f.k === "clear") {
         audio.clear();
         var w = DEF.waveDef(f.wave);
-        fx.push({ k: "txt", x: 3.4, y: 5.2, txt: "+" + num(w.bonus) + " " + TXT.gold, col: "#FFE0AE", t: 0, ttl: 1.4 });
+        fx.push({ k: "txt", x: 3.4, y: 5.2, txt: "+" + num(w.bonus) + " " + TXT.gold, col: "#EED6B5", t: 0, ttl: 1.4 });
         showCombo(TXT.waveClear + " · +" + num(w.bonus) + " " + TXT.gold);
         save();
         setBest(W.wave);
@@ -1211,12 +1211,12 @@
       $("ovTitle").textContent = TXT.helpTitle;
       $("ovSub").textContent = TXT.tagline;
       var rows = [
-        ['<svg viewBox="0 0 32 32" fill="none" stroke="#F4F1EA" stroke-width="1.6"><path d="M6 26V8h9"/><path d="m22 12 4 4-4 4"/></svg>', "الفكرة: حط أبراج جنب الطريق. أي عدو يوصل، تخسر روح."],
+        ['<svg viewBox="0 0 32 32" fill="none" stroke="#FFF3DE" stroke-width="1.6"><path d="M6 26V8h9"/><path d="m22 12 4 4-4 4"/></svg>', "الفكرة: حط أبراج جنب الطريق. أي عدو يوصل، تخسر روح."],
         ['<svg viewBox="0 0 32 32" fill="none"><path d="M16 6l11 21H5z" fill="#8FD6C4" opacity=".9"/><path d="M16 6l4 7h-8z" fill="#8FD6C4"/></svg>', "الأبراج: المسلة رخيصة سريعة للزحمة الخفيفة، الهرم ضربة تقيلة بتكسر الدرع، عين حورس ضرر مساحة على المجاميع."],
-        ['<svg viewBox="0 0 32 32" fill="none"><path d="M14 29h4l-1-19h-2z" fill="#E3A857"/><path d="M16 5l3.2 5h-6.4z" fill="#E3A857"/></svg>', "الدرع: المومياء والجعران بيقللوا الضربة السريعة، والهرم مش بيفرق معاهم."],
-        ['<svg viewBox="0 0 32 32" fill="none" stroke="#F4F1EA" stroke-width="1.6"><path d="M8 24V10h8"/><path d="m22 12 4 4-4 4"/></svg>', "الترتيب: الأبراج بتضرب اللي في المقدمة، فأبوفيس بياخد ضرب متأخر."],
+        ['<svg viewBox="0 0 32 32" fill="none"><path d="M14 29h4l-1-19h-2z" fill="#D9A55B"/><path d="M16 5l3.2 5h-6.4z" fill="#D9A55B"/></svg>', "الدرع: المومياء والجعران بيقللوا الضربة السريعة، والهرم مش بيفرق معاهم."],
+        ['<svg viewBox="0 0 32 32" fill="none" stroke="#FFF3DE" stroke-width="1.6"><path d="M8 24V10h8"/><path d="m22 12 4 4-4 4"/></svg>', "الترتيب: الأبراج بتضرب اللي في المقدمة، فأبوفيس بياخد ضرب متأخر."],
         ['<svg viewBox="0 0 32 32" fill="none"><path d="M4 16c4-6 8.5-9 12-9s8 3 12 9c-4 6-8.5 9-12 9S8 22 4 16z" stroke="#C9A6FF" stroke-width="2"/><circle cx="16" cy="16" r="4" fill="#C9A6FF"/></svg>', "التطوير: دوس على البرج، كل مستوى بيزوّد الضرر والمدى."],
-        ['<svg viewBox="0 0 32 32" fill="none" stroke="#F4F1EA" stroke-width="1.6"><rect x="6" y="6" width="20" height="20" rx="4"/><path d="M12 16h8"/></svg>', "البيع والحفظ: البيع بيرجّع ٦٠٪، وتقدمك بيتحفظ لوحده بعد كل موجة."]
+        ['<svg viewBox="0 0 32 32" fill="none" stroke="#FFF3DE" stroke-width="1.6"><rect x="6" y="6" width="20" height="20" rx="4"/><path d="M12 16h8"/></svg>', "البيع والحفظ: البيع بيرجّع ٦٠٪، وتقدمك بيتحفظ لوحده بعد كل موجة."]
       ];
       var html = "";
       rows.forEach(function (r) {
@@ -1269,7 +1269,7 @@
 
   function showWin() {
     openOverlay(function () {
-      $("ovIcon").innerHTML = '<svg viewBox="0 0 48 48" fill="none" stroke="#FFE0AE" stroke-width="2.2" stroke-linejoin="round"><path d="M24 5 30 17l13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2z" fill="rgba(255,224,174,.14)"/></svg>';
+      $("ovIcon").innerHTML = '<svg viewBox="0 0 48 48" fill="none" stroke="#EED6B5" stroke-width="2.2" stroke-linejoin="round"><path d="M24 5 30 17l13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2z" fill="rgba(255,224,174,.14)"/></svg>';
       $("ovTitle").textContent = TXT.won;
       $("ovSub").textContent = TXT.wonSub;
       $("ovStats").innerHTML = statBox(num(W.lives), TXT.lives) + statBox(num(W.stats.kills), TXT.kills) + statBox(num(bestWave()), "أحسن موجة");
@@ -1285,7 +1285,7 @@
 
   function confirmRestart() {
     openOverlay(function () {
-      $("ovIcon").innerHTML = '<svg viewBox="0 0 48 48" fill="none" stroke="#E3A857" stroke-width="2.4" stroke-linecap="round"><path d="M8 24a16 16 0 1 0 5-11.5"/><path d="M8 8v9h9"/></svg>';
+      $("ovIcon").innerHTML = '<svg viewBox="0 0 48 48" fill="none" stroke="#D9A55B" stroke-width="2.4" stroke-linecap="round"><path d="M8 24a16 16 0 1 0 5-11.5"/><path d="M8 8v9h9"/></svg>';
       $("ovTitle").textContent = "من الأول؟";
       $("ovSub").textContent = "هتبدأ من الموجة ١ وتخسر تقدمك الحالي.";
       $("ovActions").innerHTML =
@@ -1331,7 +1331,7 @@
   }
 
   var NEW_ICON = {
-    nile: '<svg viewBox="0 0 32 32" fill="none"><path d="M16 4c4 5.5 7 9.2 7 13a7 7 0 0 1-14 0c0-3.8 3-7.5 7-13z" fill="currentColor" opacity=".85"/><path d="M11 18c2 1.6 4 1.6 6 0s4-1.6 5 .2" stroke="#0A0A0B" stroke-width="1.6" stroke-linecap="round" opacity=".5"/></svg>',
+    nile: '<svg viewBox="0 0 32 32" fill="none"><path d="M16 4c4 5.5 7 9.2 7 13a7 7 0 0 1-14 0c0-3.8 3-7.5 7-13z" fill="currentColor" opacity=".85"/><path d="M11 18c2 1.6 4 1.6 6 0s4-1.6 5 .2" stroke="#1B1206" stroke-width="1.6" stroke-linecap="round" opacity=".5"/></svg>',
     storm: '<svg viewBox="0 0 32 32" fill="none"><path d="M18 3 9 18h6l-2 11 10-15h-6l3-11z" fill="currentColor"/></svg>',
     sun: '<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="6" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M25.2 6.8l-2.8 2.8M9.6 22.4l-2.8 2.8"/></g></svg>'
   };

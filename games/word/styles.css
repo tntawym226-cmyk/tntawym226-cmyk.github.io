@@ -3,18 +3,18 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 :root {
-  --bg: #0A0A0B;
-  --ink: #F4F1EA;
-  --ink-soft: #CFCBC2;
-  --muted: #9A968D;
+  --bg: #F5EFE0;
+  --ink: #14110E;
+  --ink-soft: #534F49;
+  --muted: #908B82;
   --line: rgba(244, 241, 234, .12);
   --line-2: rgba(244, 241, 234, .22);
-  --gold: #E3A857;
-  --gold-light: #FFE0AE;
+  --gold: #B3402A;
+  --gold-light: #DDA99F;
   --gold-dim: rgba(227, 168, 87, .55);
   --key: rgba(244, 241, 234, .08);
   --key-2: rgba(244, 241, 234, .14);
-  --correct: #E3A857;
+  --correct: #B3402A;
   --present: #6E5326;
   --absent: #17171B;
   --font: "Alexandria", "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -132,7 +132,7 @@ a { color: inherit; text-decoration: none; }
   margin: 0;
   padding: 8px 14px;
   border-radius: 10px;
-  background: #F4F1EA;
+  background: #14110E;
   color: #12100C;
   font-size: 12.5px;
   font-weight: 600;
@@ -271,7 +271,7 @@ a { color: inherit; text-decoration: none; }
   left: 50%; transform: translate(-50%, 12px);
   padding: 10px 16px;
   border-radius: 12px;
-  background: #F4F1EA;
+  background: #14110E;
   color: #12100C;
   font-size: 12.5px;
   font-weight: 600;
