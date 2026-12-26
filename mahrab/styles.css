@@ -419,3 +419,8 @@ html[data-digits="lat"]{--num:var(--num-ui)}
 .nmcard.nmhero{grid-column:1/-1;background:var(--accent-wash);border-color:var(--accent-line)}
 .nmhero .nmname{font-size:28px;color:var(--accent-2)}
 .nmhero .nmmean{color:var(--ink);opacity:.85;font-size:15px}
+
+/* تثبيت التطبيق */
+.installcard[hidden]{display:none}
+.installcard .btn[hidden]{display:none}
+.installcard .ah{margin-bottom:10px}

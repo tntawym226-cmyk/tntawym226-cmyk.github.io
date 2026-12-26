@@ -41,6 +41,7 @@
 <link rel="preload" href="cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css?v=72fe24ee">
 <script>(function(){try{var t=localStorage.getItem("mahrab-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<script>window.__ip=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__ip=e;try{document.documentElement.setAttribute("data-installable","1");}catch(x){}});window.addEventListener("appinstalled",function(){window.__ip=null;try{document.documentElement.removeAttribute("data-installable");}catch(x){}});</script>
 </head>
 <body>
 <header class="top"><div class="wrap top-in">
@@ -206,6 +207,15 @@
 </section>
 <section class="screen" id="screen-more" hidden>
   <h1>المزيد</h1>
+  <div class="card installcard" id="installCard" hidden>
+    <div class="ah">
+      <div>
+        <h2>ثبّت محراب</h2>
+        <p class="hint" id="installHint">خليه على الشاشة الرئيسية، ويفتح من غير نت.</p>
+      </div>
+    </div>
+    <button class="btn solid" id="installBtn" type="button" hidden>ثبّت التطبيق</button>
+  </div>
   <div class="morelist">
     <a class="mcard" href="#names"><span>أسماء الله الحسنى</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></a>
     <a class="mcard" href="#masbaha"><span>المسبحة</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></a>
@@ -1840,6 +1850,31 @@ function deep(h){
   }
   return false;
 }
+
+/* تثبيت التطبيق */
+(function(){
+  var card=document.getElementById("installCard"),btn=document.getElementById("installBtn"),hint=document.getElementById("installHint");
+  if(!card)return;
+  function standalone(){return (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;}
+  function isIOS(){var u=navigator.userAgent||"";return /iPad|iPhone|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);}
+  function paint(){
+    if(standalone()){card.hidden=true;return;}
+    if(window.__ip){card.hidden=false;btn.hidden=false;hint.textContent="خليه على الشاشة الرئيسية، ويفتح من غير نت.";return;}
+    if(isIOS()){card.hidden=false;btn.hidden=true;hint.textContent="من سفاري: زر المشاركة ← إضافة إلى الشاشة الرئيسية.";return;}
+    card.hidden=true;
+  }
+  btn.addEventListener("click",function(){
+    var e=window.__ip; if(!e)return;
+    try{e.prompt();}catch(x){}
+    if(e.userChoice&&e.userChoice.then){
+      e.userChoice.then(function(c){ if(c&&c.outcome==="accepted")card.hidden=true; window.__ip=null; paint(); }).catch(function(){window.__ip=null;paint();});
+    }else{window.__ip=null;paint();}
+  });
+  window.addEventListener("appinstalled",paint);
+  window.addEventListener("hashchange",paint);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)paint();});
+  paint();
+})();
 window.addEventListener("hashchange",function(){deep();});
 if(location.hash.indexOf("#adhkar")===0||location.hash.indexOf("#stories")===0){
   if(!deep()){ if(location.hash==="#adhkar")ensureAdhkar(); else ensureStories(); }
