@@ -154,6 +154,11 @@ TOOLS = [
      "ar": "حاسبة البنزين", "en": "Fuel cost",
      "d_ar": "استهلاك العربية وسعر اللتر: تكلفة المشوار والشهر، وكام قرش في الكيلومتر.",
      "d_en": "Your car's consumption and the price per litre: cost per trip, per month, per km.", "new": True},
+    # ---- money -------------------------------------------------------------
+    {"slug": "tools-electricity", "cat": "money",
+     "ar": "حاسبة فاتورة الكهرباء", "en": "Electricity bill",
+     "d_ar": "فاتورة البيت على شرائح تعريفة أبريل ٢٠٢٦: بالكيلووات أو بقراءة العدّاد، بتفصيل كل شريحة ورسم الخدمة.",
+     "d_en": "A household bill on the April 2026 tariff, by kWh or meter reading, broken down slab by slab.", "new": True},
     # ---- health ------------------------------------------------------------
     {"slug": "tools-bmi", "cat": "health",
      "ar": "حاسبة كتلة الجسم", "en": "BMI calculator",
