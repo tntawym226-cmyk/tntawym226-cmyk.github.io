@@ -115,6 +115,20 @@ def lang_of(url):
     return "en" if str(url).startswith("/en/") else "ar"
 
 
+def prefer_english_address(rows):
+    """When a page has its own English address (/en/...), English results point
+    there and the bilingual original keeps only its Arabic row. When it has no
+    English address, the original keeps its English row so nothing is lost."""
+    have = {canonical(r.get("u", "")) for r in rows}
+    out = []
+    for r in rows:
+        u = canonical(r.get("u", ""))
+        if r.get("l") == "en" and not u.startswith("/en/") and ("/en" + u) in have:
+            continue
+        out.append(r)
+    return out
+
+
 def dedupe(rows):
     """Every (page, language) appears once. The richest description wins."""
     best = {}
@@ -137,7 +151,7 @@ def dedupe(rows):
 
 def merge(rows, extra):
     """Add rows the index does not already carry, keeping the existing order."""
-    rows = dedupe(rows)
+    rows = prefer_english_address(dedupe(rows))
     have = {(r.get("u"), r.get("l")) for r in rows}
     for r in extra:
         u = canonical(r["u"])
@@ -316,7 +330,18 @@ if __name__ == "__main__":
         if wrong:
             problems.append("%d pages under /en/ are filed as another language" % len(wrong))
 
-        # 4. no page appears twice
+        # 4. an English address wins over the bilingual original
+        en_have = {r.get("u") for r in rows if str(r.get("u", "")).startswith("/en/")}
+        shadow = [r.get("u") for r in rows
+                  if r.get("l") == "en" and not str(r.get("u", "")).startswith("/en/")
+                  and ("/en" + str(r.get("u", ""))) in en_have]
+        print("english addresses: %d, %d originals still carry an English row" % (len(en_have), len(shadow)))
+        for u in shadow[:10]:
+            print("  duplicate english address:", u)
+        if shadow:
+            problems.append("%d pages are indexed in English twice" % len(shadow))
+
+        # 5. no page appears twice
         import collections
         dup = [k for k, v in collections.Counter((r.get("u"), r.get("l")) for r in rows).items() if v > 1]
         print("duplicates: %d" % len(dup))
