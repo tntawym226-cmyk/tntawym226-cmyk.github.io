@@ -1,10 +1,10 @@
 {
 "index.html": {
-"h": "568ff0d97a7cee5f63000406e94abc3646f5ff79",
+"h": "9d809f606dc94030654a957a7838e9eb4305c8c7",
 "d": "2026-12-26"
 },
 "games.html": {
-"h": "b05778f18da285ef14a643dc4dab7c7b7c48fdaf",
+"h": "1aa4b6c4a7d690ec87303dffa7c789fe1175ed1f",
 "d": "2026-12-26"
 },
 "software.html": {
@@ -188,7 +188,7 @@
 "d": "2026-12-26"
 },
 "tools-age.html": {
-"h": "3e3f18efd55441deb02e21a3e97fa7adf7ea815e",
+"h": "9f80854178b151c63191aa23b009c2b0276b6351",
 "d": "2026-12-26"
 },
 "tools-hijri.html": {
@@ -225,6 +225,10 @@
 },
 "software-center.html": {
 "h": "26adf60d0d00667e6c52b18af5ec37c3897dcd27",
+"d": "2026-12-26"
+},
+"games/mahatta/index.html": {
+"h": "cf34acc9bdf33c415c19f7194dece5f3465750d2",
 "d": "2026-12-26"
 }
 }

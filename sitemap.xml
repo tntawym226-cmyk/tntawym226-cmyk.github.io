@@ -9,7 +9,7 @@
   <url><loc>https://tantawe.pages.dev/about</loc><lastmod>2026-12-26</lastmod><priority>0.5</priority></url>
   <url><loc>https://tantawe.pages.dev/privacy</loc><lastmod>2026-12-26</lastmod><priority>0.4</priority></url>
   <url><loc>https://tantawe.pages.dev/search</loc><lastmod>2026-12-26</lastmod><priority>0.5</priority></url>
-  <url><loc>https://tantawe.pages.dev/games/mahatta/</loc><priority>0.7</priority></url>
+  <url><loc>https://tantawe.pages.dev/games/mahatta/</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
   <url><loc>https://tantawe.pages.dev/games/kanka/</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
   <url><loc>https://tantawe.pages.dev/games/mahafza/</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
   <url><loc>https://tantawe.pages.dev/games/fakka/</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
@@ -31,19 +31,19 @@
   <url><loc>https://tantawe.pages.dev/games/tuktuk/</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
   <url><loc>https://tantawe.pages.dev/games/quiz/</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
   <url><loc>https://tantawe.pages.dev/room/</loc><lastmod>2026-12-26</lastmod><priority>0.8</priority></url>
-  <url><loc>https://tantawe.pages.dev/pos/</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
-  <url><loc>https://tantawe.pages.dev/center/</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
-  <url><loc>https://tantawe.pages.dev/clinic/</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
-  <url><loc>https://tantawe.pages.dev/broiler/</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
-  <url><loc>https://tantawe.pages.dev/invoice/</loc><lastmod>2026-12-26</lastmod><priority>0.6</priority></url>
-  <url><loc>https://tantawe.pages.dev/cv/</loc><lastmod>2026-12-26</lastmod><priority>0.6</priority></url>
+  <url><loc>https://tantawe.pages.dev/pos/</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
+  <url><loc>https://tantawe.pages.dev/center/</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
+  <url><loc>https://tantawe.pages.dev/clinic/</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
+  <url><loc>https://tantawe.pages.dev/broiler/</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
+  <url><loc>https://tantawe.pages.dev/invoice/</loc><priority>0.6</priority></url>
+  <url><loc>https://tantawe.pages.dev/cv/</loc><priority>0.6</priority></url>
   <url><loc>https://tantawe.pages.dev/tools-loan</loc><lastmod>2026-12-26</lastmod><priority>0.6</priority></url>
   <url><loc>https://tantawe.pages.dev/tools-percent</loc><lastmod>2026-12-26</lastmod><priority>0.6</priority></url>
   <url><loc>https://tantawe.pages.dev/tools-savings</loc><lastmod>2026-12-26</lastmod><priority>0.6</priority></url>
   <url><loc>https://tantawe.pages.dev/tools-bill</loc><lastmod>2026-12-26</lastmod><priority>0.6</priority></url>
   <url><loc>https://tantawe.pages.dev/tools-gold</loc><lastmod>2026-12-26</lastmod><priority>0.6</priority></url>
   <url><loc>https://tantawe.pages.dev/tools-instalment</loc><lastmod>2026-12-26</lastmod><priority>0.6</priority></url>
-  <url><loc>https://tantawe.pages.dev/tools/files/</loc><lastmod>2026-12-26</lastmod><priority>0.6</priority></url>
+  <url><loc>https://tantawe.pages.dev/tools/files/</loc><priority>0.6</priority></url>
   <url><loc>https://tantawe.pages.dev/tools-currency</loc><lastmod>2026-12-26</lastmod><priority>0.6</priority></url>
   <url><loc>https://tantawe.pages.dev/tools-salary</loc><lastmod>2026-12-26</lastmod><priority>0.6</priority></url>
   <url><loc>https://tantawe.pages.dev/tools-gpa</loc><lastmod>2026-12-26</lastmod><priority>0.6</priority></url>
@@ -56,8 +56,8 @@
   <url><loc>https://tantawe.pages.dev/tools-password</loc><lastmod>2026-12-26</lastmod><priority>0.6</priority></url>
   <url><loc>https://tantawe.pages.dev/tools-fuel</loc><lastmod>2026-12-26</lastmod><priority>0.6</priority></url>
   <url><loc>https://tantawe.pages.dev/tools-bmi</loc><lastmod>2026-12-26</lastmod><priority>0.6</priority></url>
-  <url><loc>https://tantawe.pages.dev/mahrab/</loc><lastmod>2026-12-26</lastmod><priority>0.6</priority></url>
-  <url><loc>https://tantawe.pages.dev/tools/photo/</loc><lastmod>2026-12-26</lastmod><priority>0.6</priority></url>
+  <url><loc>https://tantawe.pages.dev/mahrab/</loc><priority>0.6</priority></url>
+  <url><loc>https://tantawe.pages.dev/tools/photo/</loc><priority>0.6</priority></url>
   <url><loc>https://tantawe.pages.dev/game-football</loc><lastmod>2026-12-26</lastmod><priority>0.8</priority></url>
   <url><loc>https://tantawe.pages.dev/game-candy</loc><lastmod>2026-12-26</lastmod><priority>0.8</priority></url>
   <url><loc>https://tantawe.pages.dev/game-shebin</loc><lastmod>2026-12-26</lastmod><priority>0.8</priority></url>
