@@ -7,8 +7,8 @@
    A wave that no policy can pass is a wall, and a wall in a live game is a
    broken level, not a hard one.
 
-   node scripts/gen_defense_waves.js
-   node scripts/gen_defense_waves.js --gold 2 600     (map index, starting gold)
+   node scripts/gen_hisn_waves.js
+   node scripts/gen_hisn_waves.js --gold 2 600     (map index, starting gold)
 */
 'use strict';
 const path = require('path');
