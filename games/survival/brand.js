@@ -23,7 +23,7 @@ window.SUMUD = (function () {
     name: { ar: "سَاحة", en: "SAHA" },
     sub: { ar: "آخر واحد واقف", en: "Arena survival" },
     desc: {
-      ar: "صمود — لعبة بقاء في ساحة: ١٤ موجة وخمس أنواع وحوش، أربع أسلحة، وترقية بين كل موجة بتغيّر طريقة لعبك.",
+      ar: "صمود — لعبة بقاء في ساحة: ٣٥ موجة وخمس أنواع وحوش، أربع أسلحة، وترقية بين كل موجة بتغيّر طريقة لعبك.",
       en: "SUMUD — an arena survival game: 12 waves, five enemy kinds, four weapons, and one upgrade between waves that changes how you play."
     },
     colors: { bg: bg, mint: mint, lime: lime, ink: ink },

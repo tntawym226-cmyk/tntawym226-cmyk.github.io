@@ -89,7 +89,7 @@ window.SURV = (function () {
   /* ---------------- stages ---------------- */
   /* Seven stages, three waves each. Every stage adds one rule and keeps it;
      the heart in stage five is the one rule that stays behind. */
-  var STAGE_WAVES = 3;
+  var STAGE_WAVES = 5;
   var STAGES = [
     { id: "field", name: "الميدان", rule: "الأساس", spawn: "edges", walls: [], vision: 0, doors: false, core: false,
       waves: [
@@ -158,9 +158,24 @@ window.SURV = (function () {
       waves: [
         { hp: 2.08, groups: [{ t: "crawler", n: 22, gap: 0.70 }, { t: "brute", n: 2, gap: 5.0, at: 2.0 }] },
         { hp: 2.14, groups: [{ t: "diver", n: 5, gap: 3.00 }, { t: "leaper", n: 5, gap: 2.50, at: 1.0 }, { t: "spitter", n: 5, gap: 2.40, at: 2.4 }, { t: "crawler", n: 20, gap: 0.70, at: 3.2 }] },
-        { hp: 2.20, boss: true, groups: [{ t: "crawler", n: 18, gap: 0.70, at: 1.0 }, { t: "spitter", n: 4, gap: 2.40, at: 4.0 }] }
+        { hp: 2.60, boss: true, groups: [{ t: "crawler", n: 18, gap: 0.70, at: 1.0 }, { t: "spitter", n: 4, gap: 2.40, at: 4.0 }] }
       ] }
   ];
+
+  /* ---- Run B: five waves per stage instead of three (21 -> 35) ---- */
+  (function () {
+    var EXTRA = {"field":["{ hp: 1.15, groups: [{ t: \"crawler\", n: 24, gap: 0.66 }, { t: \"leaper\", n: 3, gap: 2.90, at: 2.0 }] }","{ hp: 1.18, groups: [{ t: \"crawler\", n: 26, gap: 0.60 }, { t: \"spitter\", n: 4, gap: 2.60, at: 1.5 }] }"],"ring":["{ hp: 1.34, groups: [{ t: \"crawler\", n: 26, gap: 0.62 }, { t: \"diver\", n: 4, gap: 3.10, at: 2.0 }] }","{ hp: 1.38, groups: [{ t: \"spitter\", n: 6, gap: 2.40 }, { t: \"crawler\", n: 24, gap: 0.64, at: 1.0 }] }"],"walls":["{ hp: 1.52, groups: [{ t: \"leaper\", n: 8, gap: 2.20 }, { t: \"crawler\", n: 26, gap: 0.62, at: 1.4 }] }","{ hp: 1.56, groups: [{ t: \"brute\", n: 1, gap: 5.0 }, { t: \"diver\", n: 6, gap: 2.80, at: 2.0 }] }"],"night":["{ hp: 1.70, groups: [{ t: \"diver\", n: 6, gap: 2.80 }, { t: \"leaper\", n: 7, gap: 2.30, at: 1.6 }] }","{ hp: 1.74, groups: [{ t: \"crawler\", n: 30, gap: 0.55 }, { t: \"spitter\", n: 6, gap: 2.30, at: 1.0 }] }"],"heart":["{ hp: 2.00, groups: [{ t: \"brute\", n: 2, gap: 4.4 }, { t: \"leaper\", n: 10, gap: 2.00, at: 2.0 }] }","{ hp: 2.10, groups: [{ t: \"diver\", n: 10, gap: 2.20 }, { t: \"crawler\", n: 32, gap: 0.52, at: 1.2 }] }"],"doors":["{ hp: 2.20, groups: [{ t: \"brute\", n: 3, gap: 4.0 }, { t: \"spitter\", n: 9, gap: 2.00, at: 1.5 }] }","{ hp: 2.30, groups: [{ t: \"leaper\", n: 12, gap: 1.80 }, { t: \"diver\", n: 10, gap: 2.20, at: 2.0 }] }"],"boss":["{ hp: 2.50, groups: [{ t: \"brute\", n: 3, gap: 4.0 }, { t: \"diver\", n: 8, gap: 2.40, at: 1.4 }, { t: \"crawler\", n: 28, gap: 0.58, at: 3.0 }] }","{ hp: 2.70, groups: [{ t: \"leaper\", n: 12, gap: 1.80 }, { t: \"spitter\", n: 10, gap: 2.00, at: 1.2 }, { t: \"brute\", n: 2, gap: 4.6, at: 4.0 }] }"]};
+    for (var i = 0; i < STAGES.length; i++) {
+      var st = STAGES[i], add = [];
+      var raw = EXTRA[st.id] || [];
+      for (var r = 0; r < raw.length; r++) add.push(new Function("return (" + raw[r] + ");")());
+      if (!add.length) continue;
+      var bossAt = -1;
+      for (var j = 0; j < st.waves.length; j++) if (st.waves[j].boss) bossAt = j;
+      if (bossAt >= 0) st.waves.splice.apply(st.waves, [bossAt, 0].concat(add));
+      else st.waves = st.waves.concat(add);
+    }
+  })();
 
   var WAVES = [];
   for (var _s = 0; _s < STAGES.length; _s++) {
