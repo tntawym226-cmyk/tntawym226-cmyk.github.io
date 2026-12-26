@@ -146,16 +146,20 @@ export function buildCar(def, colorHex, lod) {
   body.add(roof);
   // body-colour B pillar and window-line trim
   const zc = (z(S.zRB) + z(S.zRF)) / 2;
-  // B pillar: the glass is squeezed 22% towards the roof, so a straight box pokes out of it at
-  // the top corner and shows as a red triangle through the rear screen - the pillar has to
-  // follow the same taper, sitting 0.8% proud of the glass so it still reads as painted metal
-  const pill = extrude([[zc - 0.085, bl], [zc - 0.085, S.roof - 0.05], [zc - 0.015, S.roof - 0.05], [zc - 0.015, bl]], W * 0.86, 0, paint, 0);
-  if (pill.geometry && pill.geometry.attributes.position) {
+  // B pillar: two posts at the sides of the cabin, NOT one band across it. A full-width slab
+  // sits behind the rear screen and reads as a red line cutting the glass from the chase camera,
+  // which is where the player looks all race. It also has to follow the glass's 22% squeeze:
+  // a straight post pokes out of the taper and shows as a red triangle at the top corner.
+  // Each post is 0.8% proud of the glass so it still reads as painted metal, not decal.
+  const pillW = W * 0.86, ptw = 0.075;
+  for (const sd of [-1, 1]) {
+    const pill = extrude([[zc - 0.085, bl], [zc - 0.085, S.roof - 0.05], [zc - 0.015, S.roof - 0.05], [zc - 0.015, bl]], ptw, 0, paint, 0);
+    pill.geometry.translate(sd * (pillW / 2 - ptw / 2), 0, 0);
     const pa = pill.geometry.attributes.position; const y0 = bl, y1 = Math.max(bl + 0.01, S.roof - 0.04);
     for (let i = 0; i < pa.count; i++) { const t = Math.min(1, Math.max(0, (pa.getY(i) - y0) / (y1 - y0))); pa.setX(i, pa.getX(i) * (1 - 0.22 * t) * (lod ? 1 : 1.008)); }
     pa.needsUpdate = true; pill.geometry.computeVertexNormals();
+    pill.name = 'pill'; body.add(pill);
   }
-  pill.name = 'pill'; body.add(pill);
   // window sill trim only along the doors, not a bright strip the length of the car
   if (!lod) for (const sd of [-1, 1]) body.add(box(0.02, 0.022, (z(S.zF) - z(S.zB)) * 0.86, chrome, sd * W * 0.435, bl + 0.012, (z(S.zF) + z(S.zB)) / 2));
 

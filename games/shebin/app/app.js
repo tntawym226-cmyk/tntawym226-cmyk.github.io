@@ -497,6 +497,7 @@ if (new URLSearchParams(location.search).has('test') || /_test\.html$/.test(loca
   setInp: (k, v) => { inp[k] = !!v; },
   hide: (name) => { if (!car) return 0; let n = 0; car.traverse((o) => { if (o.name === name) { o.visible = false; n++; } }); return n; },
   q: (n) => { qLevel = Math.max(0, Math.min(4, n | 0)); qApply(); return { qLevel, pr: renderer.getPixelRatio(), shadows: renderer.shadowMap.enabled, ring: qRing }; },
+  qinfo: () => ({ qLevel, pr: Math.round(renderer.getPixelRatio() * 100) / 100, base: Math.round(Q.dpr * 100) / 100, fps: Math.round(qFps * 10) / 10, shadows: renderer.shadowMap.enabled, ring: qRing }),
   qbench: (n) => { const out = []; const N = n || 10; for (let lv = 0; lv < Q_PR.length; lv++) { qLevel = lv; qApply();
     renderer.render(scene, camera); const t0 = performance.now();
     for (let i = 0; i < N; i++) renderer.render(scene, camera);
