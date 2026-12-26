@@ -1014,8 +1014,10 @@ def art_related(a, pool, lang):
                     '<span class="rel-title">' + e(art_title(x, lang)) + '</span>'
                     '<span class="rel-date">'
                     + e(date_ar(x["date"]) if lang == "ar" else date_en(x["date"])) + '</span></a>')
-    return ('<section class="art-related"><h2 class="art-related-title">'
-            + ("اقرا كمان" if lang == "ar" else "Read next") + '</h2>'
+    # A label over a list of links is not a section: an h2 here would sit in the
+    # article's heading outline as if it were a part of the piece.
+    return ('<section class="art-related"><h3 class="art-related-title">'
+            + ("اقرا كمان" if lang == "ar" else "Read next") + '</h3>'
             '<div class="rel-list">' + "".join(rows) + "</div></section>\n")
 
 
