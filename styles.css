@@ -882,6 +882,10 @@ html.reveal-all .reveal, html:not(.js) .reveal { opacity: 1 !important; transfor
 .icard:hover { border-color: var(--accent); }
 @media (min-width: 760px) { .igrid { grid-template-columns: repeat(3, 1fr); gap: 18px; } }
 
+/* games: covers are 1200x630 posters, so the card box takes the art's own ratio.
+   A 16/10 box cropped ~8% off each side and cut the names on the posters. */
+#games .card-cover--img { aspect-ratio: 1200 / 630; }
+
 /* games: a clean grid of cards, covers kept small */
 @media (min-width: 900px) {
   #games .cards { grid-template-columns: repeat(3, 1fr); gap: 20px; }
