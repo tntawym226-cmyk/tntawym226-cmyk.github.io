@@ -218,7 +218,7 @@ var LATIN = false;
     $('hudFuel').textContent = (Math.round(st.fuel * 10) / 10).toString();
     $('hudFuelSub').textContent = T('of') + ' ' + (Math.round(st.rules.tank * 10) / 10) + ' ' + T('litre');
     $('hudOrders').textContent = String(st.done);
-    $('hudOrdersSub').textContent = T('of') + ' ' + st.orders.length + ' · ' + T('fcOnTime') + ' ' + st.ontime;
+    $('hudOrdersSub').textContent = T('fcOnTime') + ' ' + st.ontime + ' ' + T('of') + ' ' + st.orders.length;
     drawHistory();
     var canFuel = SIM.canRefuel(st);
     $('fuelBtn').disabled = !canFuel;
