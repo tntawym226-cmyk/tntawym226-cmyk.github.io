@@ -25,6 +25,12 @@ root = Path(__file__).resolve().parents[1]
 W, H = 1200, 630
 CHROME = 'google-chrome'
 
+# Cards whose game draws its own title where the poster name lands.
+DEEP_SCRIM = {'taula', 'kanka', 'fakka'}
+
+# Cards whose game draws its own title where the poster name lands.
+DEEP_SCRIM = {'taula', 'kanka', 'fakka'}
+
 studio = json.loads((root / 'data' / 'studio.json').read_text(encoding='utf-8'))
 games = {g['id']: g for g in studio['games']}
 
@@ -73,10 +79,10 @@ def poster(gid, g):
     chip_html = ''.join(f'<span class="chip">{esc(c)}</span>' for c in chips)
     # Light-theme games (dark ink) get a light halo instead of a black one.
     bright = '.95' if lum(pal['ink']) > 0.3 else '1.02'
-    # One exception, not a rule: nard's own title sits where the poster name lands,
-    # so its scrim reaches further left to bury it.
+    # A few games draw their own title where the poster name lands, so their
+    # scrim reaches further left to bury it. Named, not a blanket rule.
     SCRIM = ("linear-gradient(270deg,{bg}b8 0%,{bg}73 30%,{bg}1a 52%,{bg}00 64%)"
-             if gid != 'taula' else
+             if gid not in DEEP_SCRIM else
              "linear-gradient(270deg,{bg}e6 0%,{bg}cc 34%,{bg}80 52%,{bg}00 66%)")
     scrim_css = SCRIM.format(bg=pal['bg'])
     halo = '#00000099' if lum(pal['ink']) > 0.3 else '#ffffffb3'
