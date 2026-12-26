@@ -1,4 +1,4 @@
-/* مقاليع — the 45 levels.
+/* مقاليع — the 60 levels.
    World: ground at y=800, slingshot at (150, 690), sky above.
    Jars sit on the ground unless a y is given; blocks are solid rectangles.
    `par` is the shot count for three stars (checked by dev/solve.js). */
@@ -76,6 +76,24 @@
   lv({ w: 1149, par: 1, ammo: 3, targets: [jar(713, { r: 26, move: { amp: 48, period: 2.6 } }), jar(848, { r: 26, move: { amp: 48, period: 3.4 } }), jar(965)], blocks: [] });
   lv({ w: 1203, par: 1, ammo: 3, targets: [jar(821), jar(920), jar(1019, { move: { amp: 45, period: 3.2 } })], blocks: [br(713, 555, 60, 245)], gaps: [[506, 627]] });
   lv({ w: 1304, par: 2, ammo: 4, targets: [jar(600, { y: 655 }), jar(770), jar(940, { y: 660 }), jar(1120)], blocks: [br(540, 689, 77, 111), br(650, 640, 60, 160), br(880, 694, 90, 106)] });
+
+
+  /* ---------------- 46–60 · the long field: motion, armour, tight ammo ---------------- */
+  lv({ w: 1159, par: 2, ammo: 4, targets: [jar(675, { y: 625, r: 26, move: { amp: 53, period: 3.6 } }), jar(806, { move: { amp: 55, period: 3.8 } }), jar(913, { y: 619, move: { amp: 38, period: 3.6 } })], blocks: [br(925, 567, 61, 233)] });
+  lv({ w: 1159, par: 2, ammo: 4, targets: [jar(641), jar(924, { r: 46, hp: 2, kind: "zir" })], blocks: [br(725, 701, 68, 99), br(787, 608, 88, 192)] });
+  lv({ w: 1169, par: 2, ammo: 4, targets: [jar(705, { r: 46, hp: 2, kind: "zir", move: { amp: 53, period: 3.8 } }), jar(903)], blocks: [br(800, 555, 77, 245), br(645, 695, 59, 105)] });
+  lv({ w: 1199, par: 2, ammo: 4, targets: [jar(870, { move: { amp: 38, period: 3.4 } }), jar(1010), jar(704, { y: 528, r: 26 })], blocks: [br(640, 548, 86, 252)] });
+  lv({ w: 1244, par: 1, ammo: 3, targets: [jar(1057, { y: 554, move: { amp: 31, period: 2.6 } }), jar(932, { move: { amp: 30, period: 2.8 } })], blocks: [br(680, 544, 97, 256)] });
+  lv({ w: 1184, par: 3, ammo: 5, targets: [jar(579, { y: 615, r: 46, hp: 2, kind: "zir" }), jar(805, { y: 554, r: 46, hp: 2, kind: "zir" }), jar(681, { y: 616 })], blocks: [br(854, 710, 76, 90)] });
+  lv({ w: 1215, par: 3, ammo: 5, targets: [jar(716, { y: 598, r: 46, hp: 2, kind: "zir" }), jar(1019, { r: 46, hp: 2, kind: "zir", move: { amp: 54, period: 3.7 } })], blocks: [br(721, 573, 70, 227)], gaps: [[501, 630]] });
+  lv({ w: 1293, par: 1, ammo: 2, targets: [jar(627), jar(1071, { move: { amp: 37, period: 3 } })], blocks: [br(1006, 556, 84, 244)] });
+  lv({ w: 1257, par: 2, ammo: 3, targets: [jar(718, { r: 26 }), jar(1100), jar(833)], blocks: [] });
+  lv({ w: 1291, par: 3, ammo: 5, targets: [jar(577, { r: 46, hp: 2, kind: "zir" }), jar(1045, { r: 26 }), jar(726), jar(842)], blocks: [br(822, 637, 64, 163)] });
+  lv({ w: 1325, par: 3, ammo: 4, targets: [jar(1060, { move: { amp: 41, period: 3.9 } }), jar(690, { r: 46, hp: 2, kind: "zir" }), jar(862, { move: { amp: 38, period: 3.1 } })], blocks: [br(818, 567, 60, 233)] });
+  lv({ w: 1336, par: 3, ammo: 4, targets: [jar(703, { move: { amp: 54, period: 2.8 } }), jar(600, { y: 645, r: 26, hp: 2, kind: "zir", move: { amp: 36, period: 3.1 } }), jar(1123, { y: 578, move: { amp: 38, period: 3.8 } })], blocks: [br(913, 653, 108, 147)] });
+  lv({ w: 1364, par: 1, ammo: 2, targets: [jar(645, { y: 662 }), jar(797)], blocks: [br(1003, 649, 61, 151), br(1185, 657, 64, 143)] });
+  lv({ w: 1424, par: 3, ammo: 4, targets: [jar(965, { r: 46, hp: 2, kind: "zir" }), jar(604, { y: 623 }), jar(1184, { y: 630 })], blocks: [br(909, 655, 87, 145)] });
+  lv({ w: 1406, par: 2, ammo: 3, targets: [jar(1223, { move: { amp: 32, period: 3.3 } }), jar(1066, { y: 594 }), jar(757, { y: 553 })], blocks: [br(938, 587, 90, 213)] });
 
   L.forEach(function (l, i) { l.n = i + 1; });
   return L;

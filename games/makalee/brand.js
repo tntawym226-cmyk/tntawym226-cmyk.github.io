@@ -23,8 +23,8 @@ window.MAKALEE = (function () {
     name: { ar: "قُلّة", en: "QULLA" },
     sub: { ar: "لعبة القُلّة", en: "The slingshot game" },
     desc: {
-      ar: "مقاليع — شد المقالاع وفلت: مسار حقيقي بجاذبية وارتداد، اكسر القُلَل على ضفة النيل. ٤٥ مرحلة، ٣ نجوم لكل مرحلة.",
-      en: "MAKALEE — pull the sling, let go, and follow a real gravity arc to break the jars on the Nile bank. 45 levels, three stars each."
+      ar: "مقاليع — شد المقالاع وفلت: مسار حقيقي بجاذبية وارتداد، اكسر القُلَل على ضفة النيل. ٦٠ مرحلة، ٣ نجوم لكل مرحلة.",
+      en: "MAKALEE — pull the sling, let go, and follow a real gravity arc to break the jars on the Nile bank. 60 levels, three stars each."
     },
     colors: { bg: bg, gold: gold, goldLight: goldLight, goldDark: goldDark },
     logo: logo
