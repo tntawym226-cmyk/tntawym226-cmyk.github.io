@@ -35,6 +35,18 @@
     return o1 !== o2 && o3 !== o4;
   }
 
+  /* السلة ممكن تتحرك: {dx, dy, period, phase} - عشان اللحظة اللي تقطع فيها تفرق */
+  function basketPos(lv, t) {
+    var g = lv.basket;
+    if (!g) return null;
+    var m = g.move;
+    if (!m) return { x: g.x, y: g.y };
+    var per = m.period || 2.6;
+    var ph = m.phase || 0;
+    var k = Math.sin(2 * Math.PI * (t / per + ph));
+    return { x: g.x + (m.dx || 0) * k, y: g.y + (m.dy || 0) * k };
+  }
+
   function World(level) {
     this.level = level;
     this.reset();
@@ -353,8 +365,8 @@
     }
 
     /* 7) السبت (الهدف) */
-    var g = lv.basket;
-    if (g && Math.abs(b.x - g.x) < g.w / 2 && b.y > g.y && b.y < g.y + 76) {
+    var g = basketPos(lv, this.t);
+    if (g && Math.abs(b.x - g.x) < lv.basket.w / 2 && b.y > g.y && b.y < g.y + 76) {
       this.status = "win";
       this.emit("win", g.x, g.y);
       return;
@@ -404,6 +416,7 @@
 
   return {
     World: World,
+    basketPos: basketPos,
     W: W, H: H, DT: DT, G: G, R: R,
     segsCross: segsCross,
     closest: closest

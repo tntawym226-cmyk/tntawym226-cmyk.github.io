@@ -35,8 +35,9 @@
   var store = load();
 
   /* ---------------- أرقام عربية ---------------- */
-  var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
-  function num(n) { return String(n).replace(/\d/g, function (d) { return AR[+d]; }); }
+  /* الأرقام لاتينية في شاشة اللعب: ٠ في عدّاد صغير بيتقري نقطة. النص عربي
+     زي ما هو، الأرقام بس. */
+  function num(n) { return String(n); }
 
   function starSVG(on) {
     return '<svg class="star' + (on ? " on" : "") + '" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg>';
@@ -470,8 +471,10 @@
   }
 
   function drawBasket(ts) {
-    var g = level().basket;
+    var lv = level();
+    var g = lv.basket && S.basketPos ? S.basketPos(lv, world ? world.t : 0) : lv.basket;
     if (!g) return;
+    g = { x: g.x, y: g.y, w: lv.basket.w };
     var near = world && Math.abs(world.body.x - g.x) < g.w * 0.9 && world.body.y > g.y - 420;
     var glow = near ? 0.5 + 0.2 * Math.sin(ts / 260) : 0.16;
     var rg = ctx.createRadialGradient(g.x, g.y + 26, 8, g.x, g.y + 26, g.w * 0.8);
@@ -920,7 +923,7 @@
       if (isLast) toast("خلّصت الأربعين مرحلة كلها");
     } else {
       store.streak = 0; save();
-      var bk = lv.basket;
+      var bk = (S.basketPos ? S.basketPos(lv, world ? world.t : 0) : lv.basket) || lv.basket;
       var d = Math.hypot(world.body.x - bk.x, world.body.y - bk.y);
       ghost = { n: cur, path: attempt.slice(), x: world.body.x, y: world.body.y, d: d };
       showCard(

@@ -25,6 +25,7 @@ const DATA = require(path.join(ROOT, 'games/puzzle/levels.js'));
 const WRITE = process.argv.includes('--write');
 const TIGHTEN = process.argv.includes('--tighten');
 const REORDER = process.argv.includes('--reorder');
+const MOVERS = process.argv.includes('--movers');
 const TIMES = [];
 for (let t = 0.2; t <= 4.01; t += 0.2) TIMES.push(+t.toFixed(2));
 
@@ -76,14 +77,65 @@ function tighten(lv) {
   return null;
 }
 
+/* A level where the object hangs still and the basket never moves is won by
+   any cut at any moment: the drop starts from the same place whatever the
+   clock says. Giving the basket a swing is what makes the moment matter. The
+   candidate is kept only if some cut still wins - and that winning moment
+   becomes the level's reference solution. */
+function swung(lv) {
+  const base = JSON.parse(JSON.stringify(lv));
+  let best = null;
+  for (const dx of [120, 160, 200, 240, 280, 320]) {
+    for (const period of [1.2, 1.5, 1.8, 2.2, 2.6, 3.0]) {
+      for (const phase of [0, 0.25, 0.5, 0.75]) {
+       for (const dy of [0, -80, -140]) {
+        for (const bx of [-90, 0, 90]) {
+        const cand = JSON.parse(JSON.stringify(base));
+        cand.basket = Object.assign({}, cand.basket, { x: base.basket.x + bx, y: base.basket.y + dy,
+          w: Math.min(base.basket.w, 150), move: { dx, dy: 0, period, phase } });
+        const acts = targets(cand);
+        if (!acts.length) continue;
+        const wins = [];
+        let total = 0;
+        for (const a of acts) {
+          for (const t of TIMES) {
+            total++;
+            const w = new SIM.World(cand);
+            if (w.run([{ t, a: a.a, i: a.i }], 16).status === 'win') wins.push({ a: a.a, i: a.i, t });
+          }
+        }
+        if (!wins.length) continue;
+        const rate = wins.length / total;
+        if (!best || rate < best.rate) best = { level: cand, dx, period, phase, dy, bx, rate, wins };
+        }
+       }
+      }
+    }
+  }
+  return best;
+}
+
 const rows = [];
 const tightened = [];
+const swungList = [];
 for (const lv of DATA.levels) {
   const ref = new SIM.World(lv);
   const rr = ref.run(lv.sol || [], 16);
   const f = forgiveness(lv);
   let measured = { id: lv.id, w: lv.w, n: lv.n, par: lv.par || (lv.sol || []).length,
     refWins: rr.status === 'win', refT: +rr.t.toFixed(2), moves: f.tries, wins: f.wins, rate: f.rate };
+  if (MOVERS && f.rate >= 0.9) {
+    const sw = swung(lv);
+    if (sw && sw.rate < 0.5) {
+      const pick = sw.wins[Math.floor(sw.wins.length / 2)];
+      sw.level.sol = [{ t: pick.t, a: pick.a, i: pick.i }];
+      measured.swing = { dx: sw.dx, period: sw.period, phase: sw.phase, dy: sw.dy, bx: sw.bx,
+        rate: +sw.rate.toFixed(2), at: sw.level.sol[0].t };
+      measured.rate = sw.rate;
+      measured.wins = sw.wins.length;
+      swungList.push({ id: lv.id, w: lv.w, ...measured.swing, level: sw.level });
+    }
+  }
   if (TIGHTEN && f.rate >= 0.9) {
     const t = tighten(lv);
     if (t) {
@@ -144,13 +196,22 @@ if (REORDER) {
   }
 }
 
+if (MOVERS) {
+  console.log('\ngave a swinging basket to ' + swungList.length + ' level(s) that anyone could win:');
+  for (const x of swungList) console.log('  level ' + x.id + ' (world ' + x.w + '): swing ' + x.dx +
+    ' every ' + x.period + 's, basket ' + (x.bx ? 'moved ' + x.bx + ' across ' : '') + (x.dy ? 'raised ' + (-x.dy) + ' ' : '') +
+    ', blind win rate now ' + (x.rate * 100).toFixed(0) + '% (touch at ' + x.at + 's)');
+}
+
 if (TIGHTEN) {
   console.log('\ntightened ' + tightened.length + ' level(s) that anyone could win:');
   for (const t of tightened) console.log('  level ' + t.id + ' (world ' + t.w + '): basket ' + t.from + ' -> ' + t.to +
     (t.dx ? ' moved ' + t.dx : '') + ', blind win rate now ' + (t.rate * 100).toFixed(0) + '%');
-  if (WRITE && (tightened.length || reordered.length)) {
+  if (WRITE && (tightened.length || reordered.length || swungList.length)) {
     let L = DATA.levels.map(lv => {
-      const t = tightened.find(x => x.id === lv.id);
+      const x = swungList.find(y => y.id === lv.id);
+      if (x) return x.level;
+      const t = tightened.find(y => y.id === lv.id);
       return t ? t.level : lv;
     });
     if (reordered.length) {
