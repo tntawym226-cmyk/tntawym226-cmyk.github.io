@@ -232,6 +232,7 @@ SECTION = {
     "articles": ("/articles.html", "المقالات", "Articles"),
     "books": ("/books/", "الكتب", "Books"),
     "software": ("/software.html", "البرامج", "Software"),
+    "erp": ("/erp.html", "ERP", "ERP"),
     "mahrab": ("/mahrab/", "محراب", "Mihrab"),
     "about": ("/about.html", "عن الموقع", "About"),
     "search": ("/search.html", "بحث", "Search"),
@@ -255,6 +256,8 @@ def section_for(page):
         return "mahrab"
     if page == "software.html":
         return "software"
+    if page == "erp.html":
+        return "erp"
     if page == "about.html":
         return "about"
     return ""
@@ -350,6 +353,9 @@ def nav_for(page, counts=None, titles=None):
             + '<div class="nav-sub">' + cats + '</div>'
             + item("/software.html", "software", "البرامج", "Software", "software")
             + software_sub
+            # the ERP was reachable only through /software, which is the "it is
+            # buried" complaint: it belongs in the rail, next to Software.
+            + item("/erp.html", "erp", "ERP", "ERP", "erp")
             + item("/mahrab/", "mahrab", "محراب", "Mihrab", "mahrab")
             + item("/articles.html", "articles", "المقالات", "Articles", "articles", total_articles or None)
             + '<div class="nav-sub">' + art_links + '</div>'
@@ -443,7 +449,10 @@ def page_name(ident):
 # helpers
 # --------------------------------------------------------------------------- #
 def read(p):
-    return io.open(os.path.join(ROOT, p), encoding="utf-8").read()
+    try:
+        return io.open(os.path.join(ROOT, p), encoding="utf-8").read()
+    except FileNotFoundError:
+        raise FileNotFoundError("site-shell could not read %r (it was listed a moment ago)" % p)
 
 
 def write(p, s):
