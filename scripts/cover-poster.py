@@ -84,12 +84,12 @@ html,body{{width:{W}px;height:{H}px;overflow:hidden;background:{pal['bg']};posit
   background:linear-gradient(270deg,{pal['bg']}f2 0%,{pal['bg']}c9 42%,{pal['bg2']}59 100%);}}
 .glow{{position:absolute;left:-90px;top:50%;transform:translateY(-50%);width:620px;height:620px;
   border-radius:50%;background:radial-gradient(circle,{pal['accent']}2e 0%,transparent 68%);}}
-.frame{{position:absolute;left:56px;top:50%;transform:translateY(-50%)}}
+.frame{{position:absolute;left:104px;top:50%;transform:translateY(-50%)}}
 .frame{{width:216px;height:216px;border-radius:60px;display:grid;place-items:center;
   background:{pal['bg2']}cc;border:2px solid {pal['accent']}88;
   box-shadow:0 24px 60px -18px {pal['accent']}66, inset 0 1px 0 #ffffff1f}}
 .logo{{width:184px;height:184px;display:block}}
-.text{{position:absolute;right:56px;top:50%;transform:translateY(-50%);width:800px;text-align:right;direction:rtl}}
+.text{{position:absolute;right:104px;top:50%;transform:translateY(-50%);width:700px;text-align:right;direction:rtl}}
 .genre{{font-family:AR;font-weight:700;font-size:21px;color:{pal['accent']};letter-spacing:.04em;margin-bottom:10px}}
 .name{{font-family:AR;font-weight:700;font-size:{size}px;line-height:1.04;color:{pal['ink']};
   text-shadow:0 10px 34px {halo},0 1px 0 #ffffff26}}
@@ -99,7 +99,7 @@ html,body{{width:{W}px;height:{H}px;overflow:hidden;background:{pal['bg']};posit
 .chips{{display:flex;gap:10px;justify-content:flex-start;margin-top:24px;flex-wrap:wrap;direction:rtl}}
 .chip{{font-family:AR;font-weight:400;font-size:20px;color:{pal['ink']}d9;padding:8px 16px;border-radius:999px;
   border:1px solid {pal['accent']}4d;background:{pal['bg']}a6}}
-.foot{{position:absolute;left:64px;bottom:34px;font-family:PL;font-size:15px;letter-spacing:.3em;
+.foot{{position:absolute;left:104px;bottom:30px;font-family:PL;font-size:15px;letter-spacing:.3em;
   color:{pal['ink']}59}}
 </style></head><body>
 <div class="art" style="background-image:url('{art_uri}')"></div>
