@@ -306,7 +306,7 @@ button{font-family:inherit;color:inherit}
 }
 .den:active{transform:scale(.97)}
 .den-val{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;color:#FFF6E7;text-shadow:0 1px 2px rgba(0,0,0,.5)}
-.den-unit{font-size:9.5px;color:rgba(255,246,231,.75);margin-inline-start:2px}
+.den-unit{font-size:10px;color:rgba(255,246,231,.8);margin-inline-start:2px}
 .den-count{
   position:absolute;top:2px;inset-inline-start:3px;
   min-width:17px;height:17px;padding:0 4px;

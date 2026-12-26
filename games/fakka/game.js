@@ -10,7 +10,8 @@
   var DEN = [25, 50, 100, 500, 1000, 2000, 5000, 10000, 20000];
   var COIN = { 25: 1, 50: 1, 100: 1 };
   var LABEL = { 25: "٢٥", 50: "٥٠", 100: "١", 500: "٥", 1000: "١٠", 2000: "٢٠", 5000: "٥٠", 10000: "١٠٠", 20000: "٢٠٠" };
-  var UNIT = { 25: "ق", 50: "ق" };
+  var UNIT = { 25: "ق", 50: "ق", 100: "ج", 500: "ج", 1000: "ج", 2000: "ج", 5000: "ج", 10000: "ج", 20000: "ج" };
+  function denomText(d) { return LABEL[d] + " " + UNIT[d]; }
   /* الفكّ: الورقة بتتفكّ لفئات أصغر منها مباشرة */
   var NEXT = {
     50: [25, 25],
@@ -152,11 +153,11 @@
     { name: "الصف", goal: 9, clock: 220, patience: 24, maxItems: 3, pay: "mixed",
       drawer: { 25: 5, 50: 6, 100: 6, 500: 4, 1000: 4, 2000: 3, 5000: 2, 10000: 1, 20000: 1 } },
     { name: "الفكة خلصت", goal: 9, clock: 210, patience: 22, maxItems: 2, pay: "mixed",
-      drawer: { 25: 5, 50: 8, 100: 8, 500: 3, 1000: 3, 2000: 2, 5000: 2, 10000: 2, 20000: 1 } },
+      drawer: { 25: 6, 50: 10, 100: 10, 500: 3, 1000: 3, 2000: 2, 5000: 2, 10000: 2, 20000: 1 } },
     { name: "خليها", goal: 10, clock: 220, patience: 21, maxItems: 3, pay: "mixed", tip: 0.18,
       drawer: { 25: 4, 50: 6, 100: 6, 500: 4, 1000: 4, 2000: 3, 5000: 2, 10000: 1, 20000: 1 } },
     { name: "مية وميتين", goal: 10, clock: 200, patience: 19, maxItems: 3, pay: "big",
-      drawer: { 25: 4, 50: 6, 100: 6, 500: 3, 1000: 2, 2000: 2, 5000: 2, 10000: 2, 20000: 1 } },
+      drawer: { 25: 6, 50: 10, 100: 10, 500: 3, 1000: 2, 2000: 2, 5000: 2, 10000: 2, 20000: 1 } },
     { name: "آخر الشيفت", goal: 12, clock: 210, patience: 17, maxItems: 3, pay: "mixed",
       drawer: { 25: 5, 50: 8, 100: 8, 500: 3, 1000: 2, 2000: 2, 5000: 1, 10000: 1, 20000: 1 } }
   ];
@@ -320,10 +321,11 @@
       el.trayDiff.className = "tray-diff";
     }
     if (!S.tray.length) {
-      el.trayChips.innerHTML = '<span class="tray-empty">اضغط على الفئات اللي تحت</span>';
+      var teach = (S.idx === 0 && S.served === 0);
+      el.trayChips.innerHTML = teach ? '<span class="tray-empty">اضغط على الفئات اللي تحت</span>' : '';
     } else {
       el.trayChips.innerHTML = S.tray.map(function (d, i) {
-        return '<button class="chip" type="button" data-chip="' + i + '">' + LABEL[d] + (UNIT[d] || "") + '</button>';
+        return '<button class="chip" type="button" data-chip="' + i + '">' + denomText(d) + '</button>';
       }).join("");
     }
     var ready = c && ((c.change === 0 && S.tray.length === 0) || (c.change > 0 && t === c.change));
@@ -347,7 +349,7 @@
       var prog = (S.breaking && S.breaking.d === d) ? Math.round(S.breaking.t / S.breaking.dur * 100) : 0;
       h += '<button class="' + cls + '" type="button" data-d="' + d + '" data-coin="' + (COIN[d] ? 1 : 0) + '"' +
         ' data-empty="' + (n ? 0 : 1) + '" style="--p:' + prog + '%" aria-label="' + money(d) + '، عندك ' + toAr(n) + '">' +
-        '<span class="den-val">' + LABEL[d] + (UNIT[d] ? '<span class="den-unit">' + UNIT[d] + '</span>' : '') + '</span>' +
+        '<span class="den-val">' + LABEL[d] + '<span class="den-unit">' + UNIT[d] + '</span></span>' +
         '<span class="den-count">' + toAr(n) + '</span></button>';
     });
     el.drawerGrid.innerHTML = h;
@@ -405,7 +407,7 @@
       total += it[1];
     }
     /* واحد من كل خمسة بيدفع «بالحتة» — بيدخّل فكة في الدرج بدل ما يطلّعها */
-    var exact = Math.random() < 0.2;
+    var exact = Math.random() < 0.25;
     var pieces = exact ? decompose(total) : [choosePay(total, sh)];
     var pay = pieces.reduce(function (a, b) { return a + b; }, 0);
     var due = pay - total;
@@ -804,7 +806,8 @@
       if (q.has("dev")) {
         window.__fk = {
           S: S, step: step, serve: serve, startShift: startShift, renderAll: renderAll,
-          combo: combo, money: money, drawerValue: drawerValue, SHIFTS: SHIFTS, tapDen: tapDen, NEXT: NEXT, DEN: DEN
+          combo: combo, money: money, drawerValue: drawerValue, denomText: denomText,
+          sumCheck: function () { var t = 0; for (var d in S.drawer) t += (+d) * (S.drawer[d] || 0); return t; }, SHIFTS: SHIFTS, tapDen: tapDen, NEXT: NEXT, DEN: DEN
         };
       }
     } catch (e) {}
