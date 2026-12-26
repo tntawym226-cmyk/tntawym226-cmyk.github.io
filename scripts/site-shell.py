@@ -1184,6 +1184,7 @@ function run(){
  document.getElementById('tax').textContent=n2(mt);
  document.getElementById('mar').textContent=n2(mar);
  document.getElementById('emg').textContent=n2(emg);
+ renderFunds(g);
  document.getElementById('ynet').textContent=n2(net*12);
 }
 document.getElementById('gross').addEventListener('input',run);
@@ -1210,16 +1211,19 @@ if(el){
  el.innerHTML='<span data-l="ar">'+a+' · <a href="'+src+'" target="_blank" rel="noopener noreferrer">المصدر</a></span>'+
               '<span data-l="en">'+en+' · <a href="'+src+'" target="_blank" rel="noopener noreferrer">source</a></span>';
 
+function renderFunds(g){
 var fl=document.getElementById('funds-line');
 if(fl&&S.emergency){
  var es=S.emergencySource||{};
- var fa='<b>صندوق إعانات الطوارئ ١٪</b> على أجر الاشتراك بيتحمّله <b>صاحب العمل</b> مش الموظف — '+pct(EMG,1)+'٪ من أجر الاشتراك ('+money(Math.min(Math.max(parseFloat(document.getElementById('gross').value)||0,MIN),MAX),1)+' جنيه في حالتك) وبتتضاف على تكلفة الشركة، مابتنقصش من الصافي. بعض حاسبات الرواتب بتخصمها من الموظف وده غلط: القانون بيحمّلها على المنشأة.';
- var fe='<b>Emergency fund 1%</b> of the insurable wage is paid by the <b>employer</b>, not deducted from the worker — '+pct(EMG,0)+'% ('+money(Math.min(Math.max(parseFloat(document.getElementById('gross').value)||0,MIN),MAX),0)+' EGP on your salary) and it adds to the company cost, it does not reduce the net. Some payroll calculators deduct it from the worker; that is wrong.';
+ var fa='<b>صندوق إعانات الطوارئ ١٪</b> على أجر الاشتراك بيتحمّله <b>صاحب العمل</b> مش الموظف — '+pct(EMG,1)+'٪ من أجر الاشتراك ('+money(Math.min(Math.max((g||0),MIN),MAX),1)+' جنيه في حالتك) وبتتضاف على تكلفة الشركة، مابتنقصش من الصافي. بعض حاسبات الرواتب بتخصمها من الموظف وده غلط: القانون بيحمّلها على المنشأة.';
+ var fe='<b>Emergency fund 1%</b> of the insurable wage is paid by the <b>employer</b>, not deducted from the worker — '+pct(EMG,0)+'% ('+money(Math.min(Math.max((g||0),MIN),MAX),0)+' EGP on your salary) and it adds to the company cost, it does not reduce the net. Some payroll calculators deduct it from the worker; that is wrong.';
  if(es.url){fa+=' <a href="'+es.url+'" target="_blank" rel="noopener noreferrer">المصدر</a>';fe+=' <a href="'+es.url+'" target="_blank" rel="noopener noreferrer">source</a>';}
  fa+=' ولو أجرك الأساسي أقل من إجمالي راتبك، الخصم الحقيقي أقل من كده — الحاسبة بتاخد رقم واحد ومابتسألش عن الأساسي، فالحساب على الإجمالي تقدير مش حقيقة.';
  fe+=' If your basic wage is lower than your gross, the real figure is lower: the calculator takes one number and does not ask for the basic wage, so this is an estimate.';
  fl.innerHTML='<span data-l="ar">'+fa+'</span><span data-l="en">'+fe+'</span>';
 }
+}
+renderFunds(parseFloat(document.getElementById('gross').value)||0);
 }
 })();
 """,
