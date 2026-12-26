@@ -3,6 +3,73 @@
  "note": "أخبار ورياضة وعالمي وأدوات - محدَّث 24 ديسمبر 2026 / News, sport, world and tools, updated 24 December 2026",
  "articles": [
   {
+   "id": "tv-prices-deflation",
+   "category": "news",
+   "date": "2026-12-26",
+   "title": {
+    "ar": "أسعار التلفزيونات بتنزل: ١٨٪ أرخص عالميًا في أربع سنين",
+    "en": "TV prices keep falling: 18% cheaper globally in four years"
+   },
+   "summary": {
+    "ar": "متوسط سعر التلفزيونات عالميًا نزل ١٨٪ بين ٢٠٢١ و٢٠٢٥، ومتوسط حجم الشاشة زاد ٨٪، وتجار بيقولوا الهامش بقى شبه صفر والجهاز بقى سلعة.",
+    "en": "Average global TV prices fell 18% between 2021 and 2025 while the average screen grew 8%, and retailers say the margin has all but gone."
+   },
+   "body": {
+    "ar": [
+     "متوسط أسعار التلفزيونات عالميًا نزل ١٨٪ بين ٢٠٢١ و٢٠٢٥، وفي نفس الفترة متوسط حجم الشاشة زاد ٨٪. الأرقام دي من ماتيو روبين، مدير أبحاث التلفزيونات في شركة أومديا، ونقلتها بي بي سي في تقرير عن القطاع.",
+     "توني راي، مدير محل Don's TV & Appliance في تايلر بولاية تكساس، بيبيع تلفزيونات من ٣٠ سنة، وافتكر الشاشات القديمة الضخمة وشاشات البلازما: «من ١٠ سنين، أغلب الناس مكانوش قادرين يجيبوا شاشة ١٠٠ بوصة. دلوقتي أي حد عنده مكان لشاشة كبيرة يقدر يجيبها».",
+     "السبب مش في التصنيع بس. موديل العمل نفسه اتغير: الشركات بقت بتكسب من بيانات عادات المشاهدة، مش من سعر الجهاز لوحده، وده اللي بيسمح لها تنزل بالسعر وتزود الحجم.",
+     "جيف مودي، المسؤول التجاري في اتحاد تجار التجزئة المستقلين في بريطانيا، وصف النتيجة بصراحة: «التلفزيونات بقت سلعة، والهوامش بتقل»، وأضاف إنه «القطاع الوحيد اللي أعرفه في التجزئة اللي الأسعار فيه رجعت لورا». وقال كمان إن الابتكار موجود، بس «ابتكار مش قابل للتحويل لفلوس»، لأن المشتري بيبص للسعر الأول.",
+     "عشان كده بعض تجار التجزئة المستقلين سابوا بيع التلفزيونات خالص، ومصنّعين بقوا بيفضلوا يتعاملوا مع السلاسل الكبيرة اللي تضمن حجم مبيعات. وراي لسه بيبيع تلفزيونات، بس وصفها كجزء من متجر شامل مش كمنتج بيكسب لوحده.",
+     "المعنى لمصر: الأرقام دي عالمية، وسعر الجهاز المستورد في مصر بيتحسب بسعر الصرف والجمارك والشحن، مش بمتوسط السعر العالمي. يعني انخفاض ١٨٪ في المتوسط العالمي مش معناه إن نفس الانخفاض بيوصل للمشتري المصري، لأن جزء كبير من السعر بيتحدد قبل ما الجهاز يوصل الرف. ولو عايز تعرف سعر جهاز بالجنيه من سعر بالدولار، /tools-currency بيحوّل بسعر الصرف اللي انت بتكتبه بنفسك."
+    ],
+    "en": [
+     "Average global TV prices fell 18% between 2021 and 2025, while the average screen size grew 8% over the same period, according to Matthew Rubin, research manager for TV Set Research at Omdia, in a BBC report on the sector.",
+     "Tony Ray, manager of Don's TV & Appliance in Tyler, Texas, has sold TVs for 30 years. \"Ten years ago most people couldn't afford a 100-inch TV,\" he said. Now, anyone with the space can buy one.",
+     "The reason is not only manufacturing. The business model changed: companies increasingly make money from data on viewing habits rather than from the set alone, which lets them cut prices and add size.",
+     "Jeff Moody of the British Independent Retailers Association described the result: \"TVs have become commoditised. The margins have dwindled.\" He called it the only retail sector he knows where prices have gone backwards, and said the innovation is real but \"not innovation you can monetise\".",
+     "Some independent retailers have left the TV business altogether, and manufacturers increasingly prefer big chains that guarantee volume.",
+     "For Egypt: those figures are global, and an imported set is priced off the exchange rate, customs and shipping rather than the world average. An 18% global fall does not by itself reach the Egyptian buyer. To turn a dollar price into pounds, /tools-currency converts at whatever rate you type in."
+    ]
+   }
+  },
+  {
+   "id": "units-converter",
+   "category": "tools",
+   "date": "2026-12-26",
+   "title": {
+    "ar": "تحويل الوحدات: البوصة والقدم والرطل بالمعاملات بالظبط",
+    "en": "Unit conversion: inches, feet and pounds by the exact factors"
+   },
+   "summary": {
+    "ar": "الشاشة بالبوصة، والمساحة بالقدم، والوزن بالرطل — التحويل بينهم معامل واحد بيتضرب ويتقسم. الحاسبة على الموقع بتستخدم المعاملات الرسمية، وهنا الأرقام.",
+    "en": "A screen in inches, an area in feet, a weight in pounds: conversion is one factor multiplied and divided. The site's calculator uses the standard factors, and here they are."
+   },
+   "body": {
+    "ar": [
+     "الوحدات بتتقاطع في كل حاجة عملية: مقاس شاشة بالبوصة، مساحة أوضة بالقدم، وزن شحنة بالرطل، درجة حرارة في وصفة أو مكيّف. حاسبة الوحدات على الموقع (/tools-units) بتحوّل بين الطول والوزن والحرارة، وطريقتها معامل واحد لكل وحدة.",
+     "الفكرة: كل وحدة ليها معامل بالنسبة لوحدة أساسية. الطول أساسه المتر، والوزن أساسه الكيلوجرام. التحويل = القيمة × معامل الوحدة الأصلية ÷ معامل الوحدة المطلوبة. عشان كده التحويل بيروح وييجي بنفس الدقة، مفيش تقريب في النص.",
+     "معاملات الطول بالمتر: المتر ١ · الكيلومتر ١٠٠٠ · السنتيمتر ٠٫٠١ · المليمتر ٠٫٠٠١ · الميل ١٦٠٩٫٣٤٤ · اليارد ٠٫٩١٤٤ · القدم ٠٫٣٠٤٨ · البوصة ٠٫٠٢٥٤.",
+     "أمثلة بالطول: شاشة ٥٥ بوصة = ١٣٩.٧٠ سم، لأن ٥٥ × ٠٫٠٢٥٤ = ١٫٣٩٧ متر. الميل = ١.٦١ كيلومتر. ٦ أقدام = ١٨٢.٨٨ سم. وأوضة ١٢ قدم × ١٠ قدم = ١٢٠ قدم مربع = ١١.١٥ متر مربع، لأن القدم المربع = ٠٫٣٠٤٨ × ٠٫٣٠٤٨ متر مربع.",
+     "معاملات الوزن بالكيلوجرام: الكيلوجرام ١ · الجرام ٠٫٠٠١ · الطن ١٠٠٠ · الرطل ٠٫٤٥٣٥٩٢٣٧ · الأونصة ٠٫٠٢٨٣٤٩٥٢٣١٢٥. لاحظ إن الرطل مش ٠٫٤٥ بالظبط ولا ٠٫٥؛ الرقم الرسمي هو اللي فوق.",
+     "أمثلة بالوزن: ٧٠ كيلوجرام = ١٥٤.٣٢ رطل. الطن = ٢,٢٠٤.٦٢ رطل. ٥٠٠ جرام = ١٧.٦٤ أونصة.",
+     "الحرارة ليها معادلات مش معامل: من مئوية لفهرنهايت = (C × ٩ ÷ ٥) + ٣٢، ومن فهرنهايت لمئوية = (F − ٣٢) × ٥ ÷ ٩، والكلفن = C + ٢٧٣٫١٥. مثال: ١٠٠ فهرنهايت = ٣٧.٧٨ مئوية، و٣٧ مئوية = ٩٨.٦٠ فهرنهايت.",
+     "الحاسبة بتقرّب الناتج لست خانات عشرية، فالأرقام الطويلة بتتقص شوية وده مش خطأ. ولو عايز تحوّل عملات مش وحدات، دي حاسبة تانية: /tools-currency بتحوّل بسعر الصرف اللي انت بتكتبه، لأن سعر الصرف بيتغير كل يوم ومفيش معامل ثابت ليه.",
+     "تقدر تفتح /tools-units وتختار النوع (طول أو وزن أو حرارة) والوحدة الأصلية والوحدة المطلوبة، وتكتب الرقم وتشوف الناتج على طول، وده أسرع من إنك تدوّر على المعامل كل مرة."
+    ],
+    "en": [
+     "Units cross every practical job: a screen measured in inches, a room in feet, a shipment in pounds, a temperature on a recipe or an air conditioner. The unit converter at /tools-units converts length, weight and temperature, and it works with one factor per unit.",
+     "Each unit carries a factor against a base unit: the metre for length, the kilogram for weight. The conversion is value x the source factor / the target factor, so it goes both ways at the same precision with no rounding in between.",
+     "Length factors in metres: metre 1, kilometre 1,000, centimetre 0.01, millimetre 0.001, mile 1,609.344, yard 0.9144, foot 0.3048, inch 0.0254.",
+     "Worked: a 55-inch screen is 139.7 cm. A mile is 1.609 km. Six feet is 182.88 cm. A 12 ft by 10 ft room is 120 square feet, or 11.15 square metres.",
+     "Weight factors in kilograms: kilogram 1, gram 0.001, tonne 1,000, pound 0.45359237, ounce 0.028349523125. The pound is not 0.45 or 0.5; the exact figure is the one above.",
+     "Worked: 70 kg is 154.32 lb. A tonne is 2204.62 lb. 500 g is 17.64 oz.",
+     "Temperature uses formulas rather than factors: C to F is (C x 9 / 5) + 32, F to C is (F - 32) x 5 / 9, and kelvin is C + 273.15. So 100 F is 37.78 C and 37 C is 98.6 F.",
+     "The calculator rounds to six decimals, so long results are trimmed. For money rather than units, /tools-currency converts at a rate you type in, because an exchange rate moves daily and has no fixed factor."
+    ]
+   }
+  },
+  {
    "id": "china-chip-law",
    "category": "news",
    "date": "2026-12-26",
