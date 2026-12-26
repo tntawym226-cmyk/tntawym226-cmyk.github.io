@@ -335,6 +335,7 @@
 </nav>
 </main>
 
+<script src="notify-core.js"></script>
 <script>
 (function(){
 "use strict";
@@ -833,20 +834,84 @@ function remRender(){
   if(a)a.textContent=hm(r.am);
   if(p2)p2.textContent=hm(r.pm);
   if(sw)sw.checked=remOn;
-  if(hint)hint.textContent=remOn?"التذكير شغال · للتقويم اضغط .ics":"بيظهر والتطبيق مفتوح · للتقويم اضغط .ics";
+  if(hint){
+    var perm=(window.Notification?Notification.permission:"none");
+    hint.textContent=!remOn?(perm==="denied"?"الإشعارات مرفوضة · اسمح بها من إعدادات الموقع":"بيظهر والتطبيق مفتوح · للتقويم اضغط .ics")
+      :(perm==="granted"?"إشعار في النظام صباح ومساء · ثبّت التطبيق عشان يفضل شغال وهو مقفول":"لازم تسمح بالإشعارات من المتصفح");
+  }
+  remPublish();remArm();
   var cur=remSlot(),ban=document.getElementById("remBanner"),txt=document.getElementById("remTxt");
   if(ban){
     ban.hidden=!cur;
     if(cur&&txt)txt.textContent=cur.slot==="am"?"وقت أذكار الصباح":"وقت أذكار المساء";
   }
 }
-function remNotify(slot,day){
-  if(!remOn)return;
-  if(!(window.Notification&&Notification.permission==="granted"))return;
-  var key="rem-notified-"+day+"-"+slot;
-  try{if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,"1");}catch(e){}
-  try{new Notification(slot==="am"?"وقت أذكار الصباح":"وقت أذكار المساء",{body:"من حصن المسلم — محراب",icon:"icon-192.png"});}catch(e){}
+/* إشعارات النظام: الصفحة بتحسب الجدول، والـservice worker بيعرض الإشعار */
+var NOTIF_DB="mahrab-notif",NOTIF_STORE="state",remSig="",remTimer=0;
+function notifIdb(){
+  return new Promise(function(res,rej){
+    if(!window.indexedDB)return rej("no idb");
+    var r=indexedDB.open(NOTIF_DB,1);
+    r.onupgradeneeded=function(){r.result.createObjectStore(NOTIF_STORE);};
+    r.onsuccess=function(){res(r.result);};
+    r.onerror=function(){rej(r.error);};
+  });
 }
+function notifPut(k,v){
+  notifIdb().then(function(db){
+    db.transaction(NOTIF_STORE,"readwrite").objectStore(NOTIF_STORE).put(v,k);
+  }).catch(function(){});
+}
+function remSlots(){
+  var out=[],base=new Date();
+  for(var i=0;i<8;i++){
+    var d=new Date(base.getFullYear(),base.getMonth(),base.getDate()+i);
+    var t=prayerMinutes(chosen[1],chosen[2],d.getFullYear(),d.getMonth()+1,d.getDate());
+    out.push({at:new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,Math.round(t.fajr)+30).getTime(),kind:"am"});
+    out.push({at:new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,Math.round(t.asr)+30).getTime(),kind:"pm"});
+  }
+  return out;
+}
+function remPublish(){
+  var slots=remSlots(),sig=JSON.stringify([remOn,chosen[1],chosen[2],slots.map(function(s){return s.at+s.kind;})]);
+  if(sig===remSig)return;
+  remSig=sig;
+  notifPut("sched",{on:!!remOn,slots:slots,updated:Date.now()});
+  if(!remOn)return;
+  if("serviceWorker" in navigator){
+    navigator.serviceWorker.ready.then(function(reg){
+      if(reg.periodicSync&&reg.periodicSync.register){
+        reg.periodicSync.register("adhkar-check",{minInterval:6*3600*1000}).catch(function(){});
+      }else if(reg.sync){
+        reg.sync.register("adhkar-check").catch(function(){});
+      }
+    }).catch(function(){});
+  }
+}
+function remShow(kind,day){
+  var title=kind==="am"?"وقت أذكار الصباح":"وقت أذكار المساء";
+  var key="rem-notified-"+day+"-"+kind;
+  try{if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,"1");}catch(e){}
+  if(!(window.Notification&&Notification.permission==="granted"))return;
+  var body="من حصن المسلم — محراب";
+  if(navigator.serviceWorker&&navigator.serviceWorker.controller){
+    navigator.serviceWorker.controller.postMessage({type:"notify",title:title,body:body,tag:"adhkar-"+key,url:"./#adhkar"});
+  }else{
+    try{new Notification(title,{body:body,icon:"icon-192.png"});}catch(e){}
+  }
+}
+function remNotify(slot,day){ if(remOn)remShow(slot,day); }
+function remArm(){
+  clearTimeout(remTimer);
+  if(!remOn)return;
+  var now=Date.now(),slots=remSlots(),next=null;
+  for(var i=0;i<slots.length;i++){if(slots[i].at>now){next=slots[i];break;}}
+  if(!next)return;
+  var delay=Math.min(next.at-now+1000,2147483000);
+  remTimer=setTimeout(function(){remShow(next.kind,fmtDate(new Date(next.at)));remArm();},delay);
+}
+document.addEventListener("visibilitychange",function(){if(!document.hidden){remTick();remArm();}});
+window.addEventListener("focus",function(){remArm();});
 function remTick(){
   remRender();
   var cur=remSlot();
@@ -857,7 +922,14 @@ if(remSw){
   remSw.addEventListener("change",function(){
     remOn=remSw.checked;
     try{localStorage.setItem(REM_ON,remOn?"1":"0");}catch(e){}
-    if(remOn&&window.Notification&&Notification.permission==="default")Notification.requestPermission();
+    if(!remOn){remTick();return;}
+    function off(){remOn=false;remSw.checked=false;try{localStorage.setItem(REM_ON,"0");}catch(e){}remTick();}
+    if(!window.Notification){off();return;}
+    if(Notification.permission==="default"){
+      Notification.requestPermission().then(function(pp){if(pp!=="granted")off();else remTick();}).catch(off);
+      return;
+    }
+    if(Notification.permission!=="granted"){off();return;}
     remTick();
   });
 }
@@ -1389,6 +1461,7 @@ if(location.hash)route(); else setScreen("prayer");
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id);};
+var N=window.__N||function(s){return String(s);};
 var TKEY="mahrab-theme";
 function eff(){
   var t=document.documentElement.getAttribute("data-theme");
