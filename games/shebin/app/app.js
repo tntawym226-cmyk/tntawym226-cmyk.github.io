@@ -401,13 +401,32 @@ function setupRace() {
     { id: 'suv', color: '#27323f', name: 'جيب' }
   ];
   race.rivalMeshes = [];
+  /* شبكة البداية: كل منافس على مسافة من اللي قبله وبإزاحة جانبية،
+     بدل ما الأربعة يقفوا على نفس النقطة (كانوا بيدخلوا فيك من أول متر). */
+  const segLen = [];
+  for (let i = 1; i < route.length; i++) segLen.push(Math.hypot(route[i][0] - route[i - 1][0], route[i][1] - route[i - 1][1]));
+  const posAt = (d, side) => {
+    let acc = 0;
+    for (let i = 1; i < route.length; i++) {
+      const L = segLen[i - 1];
+      if (acc + L >= d || i === route.length - 1) {
+        const t = L > 0 ? clamp((d - acc) / L, 0, 1) : 0;
+        const x0 = route[i - 1][0], z0 = route[i - 1][1], x1 = route[i][0], z1 = route[i][1];
+        const dx = x1 - x0, dz = z1 - z0, ll = Math.hypot(dx, dz) || 1;
+        return { x: x0 + dx * t + (-dz / ll) * side, z: z0 + dz * t + (dx / ll) * side, wp: i };
+      }
+      acc += L;
+    }
+    return { x: route[0][0], z: route[0][1], wp: 0 };
+  };
   race.rivals = RV.map((rv, k) => {
+    const g = posAt(9 + k * 7.5, (k % 2 ? 1.25 : -1.25));
     const mesh = buildCar(defWithParts(rv.id), rv.color);
     mesh.rotation.order = 'YXZ';
-    mesh.position.set(route[0][0], 0, route[0][1]);
+    mesh.position.set(g.x, 0, g.z);
     scene.add(mesh);
     race.rivalMeshes.push(mesh);
-    return { mesh, wp: 0, x: route[0][0], z: route[0][1], sp: base * (0.92 + k * 0.07) * (0.92 + Math.random() * 0.16), done: false, t: 0, name: rv.name, color: rv.color };
+    return { mesh, wp: g.wp, x: g.x, z: g.z, sp: base * (0.92 + k * 0.07) * (0.92 + Math.random() * 0.16), done: false, t: 0, name: rv.name, color: rv.color };
   });
 }
 
@@ -460,12 +479,13 @@ if (new URLSearchParams(location.search).has('test') || /_test\.html$/.test(loca
     race: race ? { i: race.i, n: race.pts.length, done: race.done, time: race.time, go: race.go,
       place: race.rivals ? raceProgress().findIndex((x) => x.me) + 1 : 0, rivals: race.rivals ? race.rivals.length : 0 } : null,
     tokens: Math.round(save.tokens), champ: save.champ ? { race: save.champ.race, pts: save.champ.pts } : null,
-    best: save.bestRace || 0
+    best: save.bestRace || 0, ex: exhaustN, gas: !!inp.gas, fuel: Math.round(P.fuel * 10) / 10, vf: Math.round(P.vf * 100) / 100, st: state
   }),
   warp: (k) => { if (!race) return false; const t = race.pts[k]; if (!t) return false; P.x = t[0]; P.z = t[1]; P.vx = 0; P.vz = 0; return true; },
   dbg: () => ({ state, hidden: document.hidden, vis: document.visibilityState, x: Math.round(P.x), z: Math.round(P.z), pts: race ? race.pts.map((p) => [Math.round(p[0]), Math.round(p[1])]) : null }),
   resume: () => { state = 'drive'; },
   tick: (n) => { for (let i = 0; i < (n || 1); i++) updateHud(0.2); },
+  step: (n, dt) => { const d = dt || 1 / 60; for (let i = 0; i < (n || 1); i++) { stepCar(d); updateRivals(d); updateSmoke(d); updateExhaust(d); } return true; },
   hud: () => { const e = $('raceLine'); return e ? e.textContent : ''; },
   toastText: () => { const e = $('toast'); return e ? e.textContent : ''; }
 };
@@ -664,6 +684,29 @@ function updateSmoke(dt) {
   const nfx = Math.sin(P.h), nfz = Math.cos(P.h);
   emit(PARTS.smoke, P.x + nfx * cdef.len * 0.42 + (Math.random() - 0.5) * 0.5, 0.85, P.z + nfz * cdef.len * 0.42 + (Math.random() - 0.5) * 0.5,
     (Math.random() - 0.5) * 0.7 + P.vx * 0.12, 1.1 + Math.random() * 0.9, (Math.random() - 0.5) * 0.7 + P.vz * 0.12, 1.2 + Math.random() * 0.9);
+}
+
+/* عادم: دخان خفيف من الشكمان عند الانطلاق والنيترو — بصري بس */
+let exhaustN = 0, exhaustAcc = 0;
+function updateExhaust(dt) {
+  if (!car || !race || race.done || !race.go) return;
+  initParts();
+  const thr = (inp.gas ? 1 : 0) + (inp.nitro && P.nitro > 0.02 ? 1.6 : 0);
+  if (thr <= 0) { exhaustAcc = 0; return; }
+  exhaustAcc += dt * thr;
+  if (exhaustAcc < 0.16) return;
+  exhaustAcc = 0;
+  const bx = -Math.sin(P.h), bz = -Math.cos(P.h);
+  const rx = Math.cos(P.h), rz = -Math.sin(P.h);
+  const side = (Math.random() < 0.5 ? -1 : 1) * cdef.wid * 0.26;
+  emit(PARTS.smoke,
+    P.x + bx * (cdef.len * 0.5 - 0.15) + rx * side, 0.3,
+    P.z + bz * (cdef.len * 0.5 - 0.15) + rz * side,
+    bx * (1.1 + Math.random()) + (Math.random() - 0.5) * 0.5,
+    0.5 + Math.random() * 0.4,
+    bz * (1.1 + Math.random()) + (Math.random() - 0.5) * 0.5,
+    0.55 + Math.random() * 0.35);
+  exhaustN++;
 }
 
 /* --------------------------------------------------------- daily task */
@@ -1437,7 +1480,7 @@ function frame(now) {
   if (state !== 'drive') return;
   if (race && race.t0 === 0 && race.go) race.t0 = performance.now();
   let rem = dt; while (rem > 0) { const s = Math.min(rem, 1 / 90); stepCar(s); rem -= s; }
-  updateTraffic(dt); updateRivals(dt); updateCarVisual(dt); updateCamera(dt); world.follow(camera.position, dt, car.position); world.tickPeople(dt, camera.position); qCullChunks(camera.position); updateParts(dt); updateSmoke(dt);
+  updateTraffic(dt); updateRivals(dt); updateSmoke(dt); updateExhaust(dt); updateCarVisual(dt); updateCamera(dt); world.follow(camera.position, dt, car.position); world.tickPeople(dt, camera.position); qCullChunks(camera.position); updateParts(dt); updateSmoke(dt);
   if (race) race.meshes.forEach((m, i) => { if (i % 2 === 1) m.rotation.z += dt * 2; });
   if (hornTick(inp.horn)) { }
   if (rain.visible) { const u = rain.material.uniforms; u.t.value = timeNow; u.c.value.copy(camera.position); u.w.value.set(-P.vx, 0, -P.vz); }
