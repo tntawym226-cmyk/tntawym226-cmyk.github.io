@@ -6,7 +6,39 @@
     <atom:link href="https://tantawe.pages.dev/en/feed.xml" rel="self" type="application/rss+xml"/>
     <description>TANTAWE articles in English: how-to pieces with numbers you can check, and world stories.</description>
     <language>en</language>
-    <lastBuildDate>Fri, 25 Dec 2026 09:00:00 +0200</lastBuildDate>
+    <lastBuildDate>Sat, 26 Dec 2026 09:00:00 +0200</lastBuildDate>
+    <item>
+      <title>China warns of supply chain chaos over US chip law</title>
+      <link>https://tantawe.pages.dev/en/article-china-chip-law</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-china-chip-law</guid>
+      <pubDate>Sat, 26 Dec 2026 09:00:00 +0200</pubDate>
+      <category>News</category>
+      <description>Washington passed a law tightening licences for chip exports and chipmaking equipment, and Trump said he will sign it. Beijing responded sharply, putting this week&#x27;s six-month truce extension in question.</description>
+    </item>
+    <item>
+      <title>Richarlison leaves Spurs for Trabzonspor in a deal worth up to 10m euros</title>
+      <link>https://tantawe.pages.dev/en/article-richarlison-trabzonspor</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-richarlison-trabzonspor</guid>
+      <pubDate>Sat, 26 Dec 2026 09:00:00 +0200</pubDate>
+      <category>Sport</category>
+      <description>The Brazil striker moves from Tottenham to the Turkish Super Lig on 1 January for 10m euros plus 2m in add-ons, after four years in London and a season outside the Premier League squad.</description>
+    </item>
+    <item>
+      <title>Discounts and VAT: three percentage sums and the common mistake</title>
+      <link>https://tantawe.pages.dev/en/article-vat-discount-percent</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-vat-discount-percent</guid>
+      <pubDate>Sat, 26 Dec 2026 09:00:00 +0200</pubDate>
+      <category>Tools</category>
+      <description>The site&#x27;s percentage calculator does three sums: a share of a number, a price after a discount, and 14% VAT both ways. Worked, with the mistake that repeats in the reverse direction.</description>
+    </item>
+    <item>
+      <title>Splitting a restaurant bill: service first, then the shares</title>
+      <link>https://tantawe.pages.dev/en/article-split-bill-service</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-split-bill-service</guid>
+      <pubDate>Sat, 26 Dec 2026 09:00:00 +0200</pubDate>
+      <category>Tools</category>
+      <description>A bill with 12% service is not divided by the number of people before the service is added. The site&#x27;s calculator runs the three steps, worked on 850 and 1,240 EGP.</description>
+    </item>
     <item>
       <title>Canada: cash demand jumps after cyber-attack warning</title>
       <link>https://tantawe.pages.dev/en/article-canada-cash-demand</link>
@@ -214,38 +246,6 @@
       <pubDate>Fri, 18 Dec 2026 09:00:00 +0200</pubDate>
       <category>World</category>
       <description>Amazon and Walmart are pushing faster delivery on a wider range of goods this holiday season, with Amazon first in US online retail at a 40% share and Walmart second at 9%.</description>
-    </item>
-    <item>
-      <title>Woolworths says its hacked websites will stay down until next year</title>
-      <link>https://tantawe.pages.dev/en/article-woolworths-sites-down</link>
-      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-woolworths-sites-down</guid>
-      <pubDate>Thu, 17 Dec 2026 09:00:00 +0200</pubDate>
-      <category>News</category>
-      <description>The Australian supermarket giant says its customer websites and supplier delivery systems will stay down until next year after the cyber-attack, with some stores short of stock.</description>
-    </item>
-    <item>
-      <title>Meta changes its teen settings in the US after an $18bn settlement</title>
-      <link>https://tantawe.pages.dev/en/article-meta-teen-changes</link>
-      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-meta-teen-changes</guid>
-      <pubDate>Thu, 17 Dec 2026 09:00:00 +0200</pubDate>
-      <category>News</category>
-      <description>Meta has begun rolling out its first set of teen measures in the US, including scroll reminders and a parental option to force a chronological feed, under an $18bn settlement.</description>
-    </item>
-    <item>
-      <title>South Korea launches AI for All, a free domestic alternative to ChatGPT</title>
-      <link>https://tantawe.pages.dev/en/article-south-korea-ai-for-all</link>
-      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-south-korea-ai-for-all</guid>
-      <pubDate>Thu, 17 Dec 2026 09:00:00 +0200</pubDate>
-      <category>World</category>
-      <description>South Korea has launched AI for All, offering three free services from domestic companies, as the country targets a place among the world&#x27;s top three AI powers by 2030.</description>
-    </item>
-    <item>
-      <title>Britain&#x27;s tap water is overwhelmingly safe, so why are some people still worried?</title>
-      <link>https://tantawe.pages.dev/en/article-uk-tap-water-worries</link>
-      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-uk-tap-water-worries</guid>
-      <pubDate>Thu, 17 Dec 2026 09:00:00 +0200</pubDate>
-      <category>World</category>
-      <description>BBC reporting says Britain&#x27;s tap water is overwhelmingly safe, but a contamination incident in Brixham, Devon, left 39,000 people boiling their water and shook confidence.</description>
     </item>
   </channel>
 </rss>
