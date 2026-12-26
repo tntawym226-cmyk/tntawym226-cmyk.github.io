@@ -43,6 +43,38 @@ def _shift(hexc, deg):
     return "#%02X%02X%02X" % (round((r1 + m) * 255), round((g1 + m) * 255), round((b1 + m) * 255))
 
 
+
+# One mark per section, drawn in the same 24-unit box as the site's icons so a
+# cover and its card speak the same language. No text on a cover: the mark and
+# the colour say the section, the title underneath says the story.
+GLYPHS = {
+    "news": ('<path d="M6 3.5h8L18 7v13.5H6z"/>'
+             '<path d="M9.5 9h6M9.5 12.6h6M9.5 16.2h4"/>'),
+    "sport": ('<circle cx="12" cy="12" r="8.4"/>'
+              '<path d="M12 6.4l4.7 3.4-1.8 5.5H9.1L7.3 9.8z"/>'
+              '<path d="M12 3.6v2.8M3.9 9.5l3.4 2.5M20.1 9.5l-3.4 2.5"/>'),
+    "world": ('<circle cx="12" cy="12" r="8.4"/><path d="M3.6 12h16.8"/>'
+              '<ellipse cx="12" cy="12" rx="3.9" ry="8.4"/>'),
+    "tools": ('<rect x="4.6" y="3" width="14.8" height="18" rx="2.8"/>'
+              '<path d="M8.4 7.4h7.2"/>'
+              '<path d="M8.7 12h2.1M13.2 12h2.1M8.7 16.2h2.1M13.2 16.2h2.1"/>'),
+}
+
+
+def _glyph(cat, cx, cy, size, ink):
+    """The section mark, sized in the cover's own units, on a quiet disc."""
+    k = size / 24.0
+    tx, ty = cx - size / 2.0, cy - size / 2.0
+    disc = ('<circle cx="{0:.1f}" cy="{1:.1f}" r="{2:.1f}" fill="#000" fill-opacity=".13"/>'
+            '<circle cx="{0:.1f}" cy="{1:.1f}" r="{2:.1f}" fill="none" stroke="{3}" '
+            'stroke-opacity=".34" stroke-width="1.2"/>'
+            .format(cx, cy, size * 0.78, ink))
+    mark = ('<g transform="translate({0:.1f},{1:.1f}) scale({2:.4f})" fill="none" stroke="{3}" '
+            'stroke-opacity=".92" stroke-width="{4:.2f}" stroke-linecap="round" '
+            'stroke-linejoin="round">{5}</g>'
+            .format(tx, ty, k, ink, 1.45, GLYPHS[cat]))
+    return disc + mark
+
 def art(a):
     """The <svg> for one article. Deterministic: same id, same art."""
     cat = a.get("category") if a.get("category") in PAL else "news"
@@ -116,6 +148,9 @@ def art(a):
                 g.append('<rect x="{0:.1f}" y="{1:.1f}" width="{2:.1f}" height="{2:.1f}" rx="3" '
                          'fill="{3}" fill-opacity="{4:.3f}" stroke="{3}" stroke-opacity="{5:.3f}" stroke-width="1.2"/>'
                          .format(x, y, cell, ink, crisp if filled else 0.0, crisp * 0.55))
+
+    # 1b. the section mark: the one thing that separates two covers at a glance
+    g.append(_glyph(cat, W / 2.0, H * 0.40, 122, ink))
 
     # 2b. the shared system line: one hairline across the field
     g.append('<rect x="0" y="{0}" width="{1}" height="1" fill="{2}" fill-opacity="{3:.3f}"/>'
@@ -204,6 +239,8 @@ def wide_art(a, W=1600, H=900):
                 g.append('<rect x="{0:.1f}" y="{1:.1f}" width="{2:.1f}" height="{2:.1f}" rx="3" '
                          'fill="{3}" fill-opacity="{4:.3f}" stroke="{3}" stroke-opacity="{5:.3f}" stroke-width="1.2"/>'
                          .format(x, y, cell, ink, crisp if filled else 0.0, crisp * 0.55))
+
+    g.append(_glyph(cat, W / 2.0, H * 0.42, int(H * 0.30), ink))
 
     g.append('<rect x="0" y="{0}" width="{1}" height="1" fill="{2}" fill-opacity="{3:.3f}"/>'
              .format(int(H * 0.62), W, ink, crisp * 0.45))
