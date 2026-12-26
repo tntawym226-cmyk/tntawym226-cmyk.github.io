@@ -495,7 +495,7 @@ if (new URLSearchParams(location.search).has('test') || /_test\.html$/.test(loca
     const want = Math.atan2(t[0] - P.x, t[1] - P.z); let e = want - P.h;
     while (e > Math.PI) e -= 2 * Math.PI; while (e < -Math.PI) e += 2 * Math.PI; return e; },
   setInp: (k, v) => { inp[k] = !!v; },
-  step: (n, dt) => { const d = dt || 1 / 60; for (let i = 0; i < (n || 1); i++) { stepCar(d); updateRivals(d); updateSmoke(d); updateExhaust(d); } return true; },
+  step: (n, dt) => { const d = dt || 1 / 60; for (let i = 0; i < (n || 1); i++) { stepCar(d); updateRivals(d); updateSmoke(d); updateExhaust(d); updateParts(d); } return true; },
   hud: () => { const e = $('raceLine'); return e ? e.textContent : ''; },
   toastText: () => { const e = $('toast'); return e ? e.textContent : ''; }
 };
@@ -1491,7 +1491,7 @@ function frame(now) {
   if (state !== 'drive') return;
   if (race && race.t0 === 0 && race.go) race.t0 = performance.now();
   let rem = dt; while (rem > 0) { const s = Math.min(rem, 1 / 90); stepCar(s); rem -= s; }
-  updateTraffic(dt); updateRivals(dt); updateSmoke(dt); updateExhaust(dt); updateCarVisual(dt); updateCamera(dt); world.follow(camera.position, dt, car.position); world.tickPeople(dt, camera.position); qCullChunks(camera.position); updateParts(dt); updateSmoke(dt);
+  updateTraffic(dt); updateRivals(dt); updateExhaust(dt); updateCarVisual(dt); updateCamera(dt); world.follow(camera.position, dt, car.position); world.tickPeople(dt, camera.position); qCullChunks(camera.position); updateParts(dt); updateSmoke(dt);
   if (race) race.meshes.forEach((m, i) => { if (i % 2 === 1) m.rotation.z += dt * 2; });
   if (hornTick(inp.horn)) { }
   if (rain.visible) { const u = rain.material.uniforms; u.t.value = timeNow; u.c.value.copy(camera.position); u.w.value.set(-P.vx, 0, -P.vz); }
