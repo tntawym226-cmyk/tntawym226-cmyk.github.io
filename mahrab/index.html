@@ -39,7 +39,7 @@
 <link rel="apple-touch-startup-image" href="splash-2048.png" media="(device-width:1024px) and (device-height:1366px) and (-webkit-device-pixel-ratio:2)">
 <link rel="manifest" href="mahrab.webmanifest">
 <link rel="preload" href="cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=72fe24ee">
+<link rel="stylesheet" href="styles.css?v=1b7c9d42">
 <script>(function(){try{var t=localStorage.getItem("mahrab-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <script>window.__ip=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__ip=e;try{document.documentElement.setAttribute("data-installable","1");}catch(x){}});window.addEventListener("appinstalled",function(){window.__ip=null;try{document.documentElement.removeAttribute("data-installable");}catch(x){}});</script>
 </head>
@@ -55,6 +55,11 @@
 </div></header>
 
 <main id="main" class="wrap">
+<div class="rembanner ibanner" id="ibBanner" hidden>
+  <span id="ibTxt">خلي محراب على شاشتك الرئيسية</span>
+  <button type="button" id="ibGo">ثبّت</button>
+  <button type="button" id="ibX" aria-label="إغلاق">×</button>
+</div>
 <section class="screen" id="screen-prayer">
   <div class="hero">
     <svg class="hero-pat" aria-hidden="true"><defs><pattern id="pat8" width="56" height="56" patternUnits="userSpaceOnUse"><g fill="none" stroke="#C9A227" stroke-width="1"><path d="M28 4 36 20 52 20 44 32 52 44 36 44 28 60 20 44 4 44 12 32 4 20 20 20Z"/><circle cx="28" cy="32" r="5"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#pat8)"/></svg>
@@ -165,6 +170,7 @@
     <div class="resume-s" id="qResumeTxt">—</div>
     <button class="btn solid" id="qResumeBtn" type="button">افتح</button>
   </div>
+  <div class="acts"><a class="btn solid" href="#recite" id="reciteLink">اسمع التلاوة — رعد الكردي</a></div>
   <div class="qsearch"><input id="qFind" type="search" placeholder="ابحث باسم السورة" autocomplete="off"></div>
   <div class="suras" id="suraList"><div class="ql">بيتحمّل…</div></div>
 </section>
@@ -205,6 +211,29 @@
   <div id="stList"><div class="ql">بيتحمّل…</div></div>
   <p class="hint">المصدر: <a href="https://ar.wikisource.org/wiki/%D9%82%D8%B5%D8%B5_%D8%A7%D9%84%D8%A3%D9%86%D8%A8%D9%8A%D8%A7%D8%A1_%D9%84%D8%A7%D8%A8%D9%86_%D9%83%D8%AB%D9%8A%D8%B1" target="_blank" rel="noopener">ويكي مصدر</a> — الكتاب في الملك العام.</p>
 </section>
+<section class="screen" id="screen-recite" hidden>
+  <a class="backrow" href="#quran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span>المصحف</span></a>
+  <h1>التلاوة</h1>
+  <p class="sub" id="rcSub">رعد محمد الكردي · حفص عن عاصم · ١١٤ سورة</p>
+  <div class="card rcard">
+    <div class="ah">
+      <div>
+        <h2 id="rcNowT">اختار سورة تسمعها</h2>
+        <p class="hint" id="rcHint">بيتشغّل من النت، ولو نزّلت السورة بتفضل على جهازك وتشتغل من غير نت.</p>
+      </div>
+    </div>
+    <audio id="rcAudio" controls preload="none" playsinline></audio>
+    <div class="racts">
+      <button class="btn solid" id="rcDl" type="button">نزّل السورة دي</button>
+      <button class="btn" id="rcStop" type="button">قف</button>
+    </div>
+    <div class="rcbar"><span id="rcState">—</span><span id="rcSize"></span></div>
+  </div>
+  <div class="qsearch"><input id="rcFind" type="search" placeholder="ابحث باسم السورة" autocomplete="off"></div>
+  <div class="suras" id="rcList"><div class="ql">بيتحمّل…</div></div>
+  <p class="hint">الصوت من <a href="https://mp3quran.net" target="_blank" rel="noopener">mp3quran.net</a> — القايمة وروابط السور بتتجيب من الـAPI بتاعهم، مش مكتوبة في الصفحة.</p>
+</section>
+
 <section class="screen" id="screen-more" hidden>
   <h1>المزيد</h1>
   <div class="card installcard" id="installCard" hidden>
@@ -214,9 +243,12 @@
         <p class="hint" id="installHint">خليه على الشاشة الرئيسية، ويفتح من غير نت.</p>
       </div>
     </div>
-    <button class="btn solid" id="installBtn" type="button" hidden>ثبّت التطبيق</button>
+    <button class="btn solid" id="installBtnMore" type="button" hidden>ثبّت التطبيق</button>
+    <p class="hint">كمبيوتر: من أيقونة التثبيت في شريط العنوان ← «تثبيت». آيفون: زر المشاركة ← «إضافة إلى الشاشة الرئيسية».</p>
   </div>
   <div class="morelist">
+    <a class="mcard" href="#recite"><span>التلاوة — رعد الكردي</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></a>
+    <a class="mcard" href="/downloads/mahrab.apk" download><span>نزّل نسخة أندرويد (APK)</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></a>
     <a class="mcard" href="#names"><span>أسماء الله الحسنى</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></a>
     <a class="mcard" href="#masbaha"><span>المسبحة</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></a>
     <a class="mcard" href="#duaa"><span>الأدعية</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></a>
@@ -300,6 +332,16 @@
   <div class="hcal-events" id="hcEvents"></div>
 </section>
 
+<div class="sheet" id="ibSheet" hidden>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-label="تثبيت محراب">
+      <h3>تثبيت محراب</h3>
+      <p><b>آيفون / آيباد (سفاري):</b> زر المشاركة ⤴ ← «إضافة إلى الشاشة الرئيسية» ← «إضافة».</p>
+      <p><b>أندرويد (كروم):</b> من قائمة ⋮ ← «تثبيت التطبيق» / «إضافة إلى الشاشة الرئيسية».</p>
+      <p><b>كمبيوتر (كروم أو إيدج):</b> أيقونة التثبيت ⊕ في شريط العنوان ← «تثبيت». البرنامج بيبقى في قائمة البرامج ويفتح في نافذته، من غير شريط عنوان.</p>
+      <p class="cred">أو نزّل ملف APK للأندرويد من <a href="/downloads/mahrab.apk" download>هنا</a>.</p>
+      <button class="btn solid" id="ibClose" type="button">تمام</button>
+    </div>
+  </div>
 <div class="sheet" id="aboutSheet" hidden>
     <div class="sheet-card" role="dialog" aria-modal="true" aria-label="عن محراب">
       <img class="about-cover" src="cover.jpg" alt="محراب" width="800" height="420">
@@ -582,21 +624,46 @@ sel.addEventListener("change",function(){
 day.addEventListener("change",renderDay);
 setInterval(updateNext,1000);
 
-/* install */
-var deferred=null;
-window.addEventListener("beforeinstallprompt",function(e){
-  e.preventDefault();deferred=e;
-  document.getElementById("installBtn").hidden=false;
+/* install: the browser's own prompt, and the steps for the phones that have none */
+var IBN="mahrab-install-hide";
+function standalone(){return (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;}
+function isIOS(){var u=navigator.userAgent||"";return /iPad|iPhone|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);}
+function ibHidden(){try{return localStorage.getItem(IBN)==="1";}catch(e){return false;}}
+function ibPaint(){
+  var ip=window.__ip,st=standalone(),ios=isIOS();
+  var btn=document.getElementById("installBtn"),more=document.getElementById("installBtnMore"),
+      ban=document.getElementById("ibBanner"),hint=document.getElementById("installHint"),
+      card=document.getElementById("installCard");
+  if(btn)btn.hidden=!ip;
+  if(more)more.hidden=!ip&&!ios;
+  if(ban)ban.hidden=st||ibHidden()||(!ip&&!ios);
+  if(card)card.hidden=st||!!ip;
+  if(hint){
+    if(ip)hint.textContent="دوس ثبّت، والتطبيق يتحط على الشاشة الرئيسية ويفتح من غير نت.";
+    else if(ios)hint.textContent="من سفاري: زر المشاركة ← إضافة إلى الشاشة الرئيسية.";
+    else hint.textContent="من قائمة المتصفح (⋮) ← تثبيت التطبيق، أو نزّل نسخة الأندرويد تحت.";
+  }
+}
+function ibGo(){
+  var e=window.__ip;
+  if(e&&e.prompt){
+    try{e.prompt();}catch(x){}
+    if(e.userChoice&&e.userChoice.then){e.userChoice.then(function(){window.__ip=null;ibPaint();}).catch(function(){ibPaint();});}
+    else{window.__ip=null;ibPaint();}
+    return;
+  }
+  var sh=document.getElementById("ibSheet"); if(sh)sh.hidden=false;
+}
+window.addEventListener("beforeinstallprompt",function(){setTimeout(ibPaint,0);});
+window.addEventListener("appinstalled",function(){window.__ip=null;ibPaint();});
+["installBtn","installBtnMore","ibGo"].forEach(function(id){
+  var el=document.getElementById(id); if(el)el.addEventListener("click",ibGo);
 });
-document.getElementById("installBtn").addEventListener("click",function(){
-  if(!deferred)return;
-  deferred.prompt();
-  deferred=null;
-  this.hidden=true;
-});
-window.addEventListener("appinstalled",function(){
-  document.getElementById("installBtn").hidden=true;
-});
+var ibx=document.getElementById("ibX");
+if(ibx)ibx.addEventListener("click",function(){try{localStorage.setItem(IBN,"1");}catch(e){}ibPaint();});
+var ibsh=document.getElementById("ibSheet");
+if(ibsh)ibsh.addEventListener("click",function(e){if(e.target===ibsh||e.target.id==="ibClose")ibsh.hidden=true;});
+ibPaint();
 
 /* print */
 document.getElementById("printBtn").addEventListener("click",function(){window.print();});
@@ -1059,8 +1126,8 @@ var qData=null,qLoading=false,qSura=1,pendingSura=null;
 var QKEY="mahrab-q",QSIZE="mahrab-qsize";
 function qStore(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 function qRead(k){try{return localStorage.getItem(k);}catch(e){return null;}}
-var SCREENS=["prayer","quran","adhkar","stories","more","names","masbaha","settings","duaa","hcal"];
-var TABOF={more:"more",names:"more",masbaha:"more",settings:"more",duaa:"more",hcal:"more"};
+var SCREENS=["prayer","quran","adhkar","stories","more","names","masbaha","settings","duaa","hcal","recite"];
+var TABOF={more:"more",names:"more",masbaha:"more",settings:"more",duaa:"more",hcal:"more",recite:"quran"};
 function setScreen(name){
   if(SCREENS.indexOf(name)<0)name="prayer";
   var tabName=TABOF[name]||name;
@@ -1077,6 +1144,7 @@ function setScreen(name){
   document.body.setAttribute("data-sec",tabName);
   if(name==="quran")loadQuran();
   if(name==="names")loadNames();
+  if(name==="recite"&&window.__recOpen)window.__recOpen();
   try{document.dispatchEvent(new CustomEvent("mahrab:screen",{detail:name}));}catch(e){}
 }
 window.__setScreen=setScreen;
@@ -1211,7 +1279,7 @@ window.addEventListener("hashchange",route);
 function route(){
   var h=location.hash.replace("#","");
   if(h.indexOf("quran/")===0){setScreen("quran");var n=parseInt(h.split("/")[1],10)||1;if(qData)openSura(n);else pendingSura=n;}
-  else if(h==="quran"||h==="adhkar"||h==="stories"||h==="more"||h==="names"||h==="masbaha"||h==="settings"||h==="duaa"||h==="hcal"||h.indexOf("adhkar/")===0||h.indexOf("stories/")===0){
+  else if(h==="quran"||h==="adhkar"||h==="stories"||h==="more"||h==="names"||h==="masbaha"||h==="settings"||h==="duaa"||h==="hcal"||h==="recite"||h.indexOf("adhkar/")===0||h.indexOf("stories/")===0){
     /* a tab link or a section link: the reading panel belongs to the screen we are leaving */
     if(window.__closePan)window.__closePan();
     var rd=document.getElementById("reader"); if(rd){rd.hidden=true;document.body.style.overflow="";}
@@ -1225,6 +1293,210 @@ function route(){
     setScreen("prayer");
   }
 }
+
+
+/* ---------------- التلاوة: رعد محمد الكردي (mp3quran) ----------------
+   القايمة والروابط بتتجيب من API mp3quran وقت الفتح، وبتتخزن على الجهاز
+   فبتفضل شغالة بعد كده من غير نت. السورة اللي بتتنزّل بتتخزن في Cache API
+   فبتتقرأ من الجهاز، مش من النت. */
+var REC_API="https://mp3quran.net/api/v3/reciters?language=ar";
+var REC_KEY="mahrab-reciter-v1",REC_CACHE="mahrab-audio-v1",REC_ARTIST="رعد محمد الكردي";
+var recData=null,recLoading=false,recCur=0,recSaved={},recSavedLoaded=false,recTried=false;
+var rcAudio=document.getElementById("rcAudio");
+function recPad(n){return ("00"+n).slice(-3);}
+function recUrl(n){return recData?recData.server+recPad(n)+".mp3":"";}
+function recRead(){try{return JSON.parse(localStorage.getItem(REC_KEY)||"null");}catch(e){return null;}}
+function recStore(d){try{localStorage.setItem(REC_KEY,JSON.stringify(d));}catch(e){}}
+function recState(t){var el=document.getElementById("rcState");if(el)el.textContent=t;}
+function recMB(b){return (b/1048576).toFixed(1)+" ميجا";}
+function recName(n){
+  if(qData&&qData.suras&&qData.suras[n-1])return qData.suras[n-1].name;
+  return "";
+}
+function recMeta(n){
+  if(qData&&qData.suras&&qData.suras[n-1]){
+    var x=qData.suras[n-1];
+    return x.type+" · "+N(x.ayat.length)+" آية";
+  }
+  return "";
+}
+function recFetch(force){
+  if(recLoading)return;
+  if(recTried&&!force)return;
+  recLoading=true;recTried=true;
+  fetch(REC_API,{cache:"no-store"}).then(function(r){return r.json();}).then(function(d){
+    var rs=(d&&d.reciters)||[],pick=null,i;
+    for(i=0;i<rs.length;i++){if(rs[i].name===REC_ARTIST){pick=rs[i];break;}}
+    if(!pick)for(i=0;i<rs.length;i++){if((rs[i].name||"").indexOf("رعد")===0){pick=rs[i];break;}}
+    var m=pick&&pick.moshaf&&pick.moshaf[0];
+    if(!m||!m.server)throw new Error("reciter not found");
+    var nums=(m.surah_list||"").split(",").map(function(x){return parseInt(x,10);}).filter(function(x){return x>=1&&x<=114;});
+    if(!nums.length)throw new Error("empty surah list");
+    recData={name:pick.name,rewaya:m.name,server:m.server,surahs:nums,at:Date.now()};
+    recStore(recData);recLoading=false;
+    document.getElementById("rcSub").textContent=recData.name+" · "+(recData.rewaya||"")+" · "+N(recData.surahs.length)+" سورة";
+    recRender(document.getElementById("rcFind").value);
+    recSize();
+  }).catch(function(e){
+    recLoading=false;
+    if(!recData){
+      var box=document.getElementById("rcList");
+      if(box)box.innerHTML='<div class="ql">محتاج نت أول مرة عشان يجيب قايمة السور من mp3quran.</div>';
+      recState("مفيش قايمة محفوظة على الجهاز");
+    }
+  });
+}
+function recRender(q){
+  var box=document.getElementById("rcList");
+  if(!box||!recData)return;
+  var out=[],i,n,nm,meta;
+  for(i=0;i<recData.surahs.length;i++){
+    n=recData.surahs[i];nm=recName(n)||("سورة "+n);meta=recMeta(n);
+    if(q&&nm.indexOf(q)<0&&String(n).indexOf(q)<0)continue;
+    out.push('<div class="sura rrow" data-n="'+n+'">'+
+      '<span class="sn">'+N(n)+'</span>'+
+      '<span class="sm"><b>سورة '+nm+'</b><span>'+meta+'</span></span>'+
+      '<button class="rbtn" type="button" data-act="play" aria-label="اسمع سورة '+nm+'">▶</button>'+
+      '<button class="rbtn" type="button" data-act="dl" aria-label="نزّل سورة '+nm+'">⤓</button>'+
+    '</div>');
+  }
+  box.innerHTML=out.length?out.join(""):'<div class="ql">مفيش سورة بالاسم ده.</div>';
+  recPaintSaved();
+}
+function recPaintSaved(){
+  var box=document.getElementById("rcList");if(!box)return;
+  var rows=box.querySelectorAll(".rrow");
+  for(var i=0;i<rows.length;i++){
+    var n=rows[i].getAttribute("data-n"),u=recUrl(parseInt(n,10));
+    var b=rows[i].querySelector('[data-act="dl"]');
+    if(b)b.setAttribute("data-saved",recSaved[u]?"1":"0");
+  }
+}
+function recLoadSaved(){
+  if(recSavedLoaded||!window.caches)return Promise.resolve();
+  return caches.open(REC_CACHE).then(function(c){return c.keys();}).then(function(keys){
+    keys.forEach(function(req){recSaved[req.url]=1;});
+    recSavedLoaded=true;recPaintSaved();
+  }).catch(function(){});
+}
+function recSize(){
+  var el=document.getElementById("rcSize");
+  if(!el||!navigator.storage||!navigator.storage.estimate)return;
+  navigator.storage.estimate().then(function(e){
+    var mb=(e&&e.usage)?(e.usage/1048576):0;
+    el.textContent=mb>0.1?("على الجهاز: "+mb.toFixed(1)+" ميجا"):"";
+  }).catch(function(){});
+}
+function recMedia(n){
+  try{
+    if("mediaSession" in navigator&&window.MediaMetadata){
+      navigator.mediaSession.metadata=new MediaMetadata({
+        title:"سورة "+(recName(n)||n),artist:REC_ARTIST+" — حفص عن عاصم",album:"محراب"});
+    }
+  }catch(e){}
+}
+function recTitle(n){
+  var t=document.getElementById("rcNowT");
+  if(t)t.textContent="سورة "+(recName(n)||n);
+}
+function recPlay(n){
+  if(!recData)return;
+  var u=recUrl(n);
+  if(!u)return;
+  recCur=n;recTitle(n);recMedia(n);
+  recState("بيتشغّل…");
+  var get=(window.caches?caches.open(REC_CACHE).then(function(c){return c.match(u);}).catch(function(){return null;}):Promise.resolve(null));
+  get.then(function(hit){
+    if(hit&&hit.blob)return hit.blob().then(function(b){return URL.createObjectURL(b);});
+    return u;
+  }).then(function(src){
+    try{if(rcAudio.getAttribute("data-obj"))URL.revokeObjectURL(rcAudio.getAttribute("data-obj"));}catch(e){}
+    if(src.indexOf("blob:")===0)rcAudio.setAttribute("data-obj",src);else rcAudio.removeAttribute("data-obj");
+    rcAudio.src=src;
+    var fromDevice=src.indexOf("blob:")===0;
+    var p=rcAudio.play();
+    if(p&&p.then){
+      p.then(function(){recState(fromDevice?"بيقرأ من الجهاز — من غير نت":"بيتشغّل من النت");})
+       .catch(function(){recState("المتصفح منع الصوت — دوس ▶ على المشغّل.");});
+    }else{
+      recState(fromDevice?"بيقرأ من الجهاز — من غير نت":"بيتشغّل من النت");
+    }
+  }).catch(function(){recState("مش عارف يشغّل السورة دي");});
+}
+function recDl(n){
+  if(!recData)return;
+  var u=recUrl(n);
+  if(!window.caches){
+    recState("المتصفح ده مش بيحفظ صوت أوفلاين — بنزّله من رابط مباشر");
+    try{window.open(u,"_blank","noopener");}catch(e){location.href=u;}
+    return;
+  }
+  recState("بينزّل سورة "+(recName(n)||n)+"…");
+  fetch(u,{mode:"cors"}).then(function(r){
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return r.blob();
+  }).then(function(b){
+    return caches.open(REC_CACHE).then(function(c){
+      return c.put(u,new Response(b,{headers:{"Content-Type":"audio/mpeg","Content-Length":String(b.size)}}));
+    }).then(function(){
+      recSaved[u]=1;recSavedLoaded=true;recPaintSaved();recSize();
+      recState("محفوظ على الجهاز · "+recMB(b.size)+" — بيشتغل من غير نت");
+    });
+  }).catch(function(e){recState("النزول فشل ("+((e&&e.message)||"خطأ")+") — جرّب تاني");});
+}
+function recDel(n){
+  var u=recUrl(n);
+  if(!window.caches)return;
+  caches.open(REC_CACHE).then(function(c){return c.delete(u);}).then(function(){
+    delete recSaved[u];recPaintSaved();recSize();
+    recState("اتشال من الجهاز");
+  }).catch(function(){});
+}
+function recNext(){
+  if(!recData||!recCur)return;
+  var i=recData.surahs.indexOf(recCur);
+  if(i>-1&&i+1<recData.surahs.length)recPlay(recData.surahs[i+1]);
+}
+window.__recOpen=function(){
+  if(!recData){
+    var c=recRead();
+    if(c&&c.server&&c.surahs&&c.surahs.length){
+      recData=c;
+      document.getElementById("rcSub").textContent=recData.name+" · "+(recData.rewaya||"")+" · "+N(recData.surahs.length)+" سورة";
+      recRender("");
+    }
+  }
+  loadQuran();
+  recFetch(false);
+  recLoadSaved().then(function(){recPaintSaved();recSize();});
+};
+if(rcAudio){
+  rcAudio.addEventListener("ended",recNext);
+  rcAudio.addEventListener("error",function(){
+    if(!recCur)return;
+    recState("السورة دي مش متاحة من غير نت — نزّلها الأول");
+  });
+}
+(function(){
+  var list=document.getElementById("rcList");
+  if(list)list.addEventListener("click",function(e){
+    var b=e.target.closest?e.target.closest(".rbtn"):null;
+    if(!b)return;
+    var row=b.closest(".rrow");if(!row)return;
+    var n=parseInt(row.getAttribute("data-n"),10);
+    if(b.getAttribute("data-act")==="play"){recPlay(n);}
+    else{
+      var u=recUrl(n);
+      if(recSaved[u])recDel(n);else recDl(n);
+    }
+  });
+  var f=document.getElementById("rcFind");
+  if(f)f.addEventListener("input",function(){recRender(f.value);});
+  var dl=document.getElementById("rcDl");
+  if(dl)dl.addEventListener("click",function(){if(recCur)recDl(recCur);});
+  var st=document.getElementById("rcStop");
+  if(st)st.addEventListener("click",function(){try{rcAudio.pause();}catch(e){}recState("وقف");});
+})();
 
 /* warm the cache with the story parts after the page is idle, so offline covers every tab */
 function warmOffline(){
@@ -1851,31 +2123,9 @@ function deep(h){
   return false;
 }
 
-/* تثبيت التطبيق */
-(function(){
-  var card=document.getElementById("installCard"),btn=document.getElementById("installBtn"),hint=document.getElementById("installHint");
-  if(!card)return;
-  function standalone(){return (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;}
-  function isIOS(){var u=navigator.userAgent||"";return /iPad|iPhone|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);}
-  function paint(){
-    if(standalone()){card.hidden=true;return;}
-    card.hidden=false;
-    if(window.__ip){btn.hidden=false;hint.textContent="خليه على الشاشة الرئيسية، ويفتح من غير نت.";return;}
-    btn.hidden=true;
-    hint.textContent=isIOS()?"من سفاري: زر المشاركة ← إضافة إلى الشاشة الرئيسية.":"من قائمة المتصفح (⋮) ← تثبيت التطبيق.";
-  }
-  btn.addEventListener("click",function(){
-    var e=window.__ip; if(!e)return;
-    try{e.prompt();}catch(x){}
-    if(e.userChoice&&e.userChoice.then){
-      e.userChoice.then(function(c){ if(c&&c.outcome==="accepted")card.hidden=true; window.__ip=null; paint(); }).catch(function(){window.__ip=null;paint();});
-    }else{window.__ip=null;paint();}
-  });
-  window.addEventListener("appinstalled",paint);
-  window.addEventListener("hashchange",paint);
-  document.addEventListener("visibilitychange",function(){if(!document.hidden)paint();});
-  paint();
-})();
+/* install repaints from the module above */
+window.addEventListener("hashchange",ibPaint);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)ibPaint();});
 window.addEventListener("hashchange",function(){deep();});
 if(location.hash.indexOf("#adhkar")===0||location.hash.indexOf("#stories")===0){
   if(!deep()){ if(location.hash==="#adhkar")ensureAdhkar(); else ensureStories(); }

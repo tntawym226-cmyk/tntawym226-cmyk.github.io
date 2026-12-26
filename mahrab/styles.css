@@ -424,3 +424,21 @@ html[data-digits="lat"]{--num:var(--num-ui)}
 .installcard[hidden]{display:none}
 .installcard .btn[hidden]{display:none}
 .installcard .ah{margin-bottom:10px}
+
+/* ---- التلاوة ---- */
+a.btn{text-decoration:none}
+.rcard .ah{display:flex;align-items:flex-start;gap:10px}
+#rcAudio{width:100%;margin-top:12px;height:38px;border-radius:999px}
+.racts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.racts .btn[hidden]{display:none}
+.rcbar{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted);margin-top:8px;min-height:16px}
+.rrow{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line)}
+.rrow:last-child{border-bottom:0}
+.rrow .sm b{font-size:14.5px}
+.rbtn{flex:0 0 auto;width:34px;height:34px;border-radius:10px;border:1px solid var(--accent-line);
+ background:var(--accent-wash);color:var(--accent-2);font:inherit;font-size:14px;line-height:1;
+ display:flex;align-items:center;justify-content:center;cursor:pointer}
+.rbtn:active{transform:translateY(1px)}
+.rbtn[data-act="dl"][data-saved="1"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.ibanner[hidden]{display:none}
+.ibanner #ibX{padding:4px 9px;font-size:15px;line-height:1}

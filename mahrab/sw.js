@@ -1,12 +1,12 @@
 importScripts("./notify-core.js");
 /* TANTAWE prayer times — offline worker for /mahrab/ only.
    Bump CACHE_VERSION when the page or its assets change. */
-var CACHE_VERSION = "mahrab-v18";
+var CACHE_VERSION = "mahrab-v19";
 var ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
-  "./manifest.webmanifest",
+  "./mahrab.webmanifest",
   "./cairo-arabic.woff2",
   "./cairo-latin.woff2",
   "./amiri-arabic-400.woff2",
@@ -15,13 +15,17 @@ var ASSETS = [
   "./icon-192.png",
   "./icon-512.png",
   "./icon-maskable-512.png",
+  "./apple-touch-icon.png",
   "./quran-font.ttf",
   "./quran.json",
   "./cover.jpg",
   "./adhkar.json",
+  "./adhkar-notes.json",
   "./names.json",
   "./notify-core.js",
-  "./stories-index.json"
+  "./stories-index.json",
+  "./stories-1.json",
+  "./stories-2.json"
 ];
 
 self.addEventListener("install", function (e) {
@@ -50,6 +54,17 @@ self.addEventListener("fetch", function (e) {
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.indexOf("/mahrab/") !== 0) return;
+  /* a deep link or a reload with no network still opens the app itself */
+  if (req.mode === "navigate") {
+    e.respondWith(
+      fetch(req).catch(function () {
+        return caches.match("./index.html").then(function (hit) {
+          return hit || caches.match("./");
+        });
+      })
+    );
+    return;
+  }
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then(function (hit) {
       var net = fetch(req).then(function (res) {

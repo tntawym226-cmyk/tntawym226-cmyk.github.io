@@ -1,0 +1,19 @@
+{
+  "note": "Standalone apps (not games) that ship the same offline WebView APK as the games. Read by scripts/build_apks.py.",
+  "apps": [
+    {
+      "id": "mahrab",
+      "dir": "mahrab",
+      "url": "https://tantawe.pages.dev/mahrab/",
+      "title": {
+        "ar": "محراب",
+        "en": "MAHRAB"
+      },
+      "subtitle": {
+        "ar": "مواقيت · مصحف · أذكار",
+        "en": "Prayer times · Quran · Adhkar"
+      },
+      "apk": "downloads/mahrab.apk"
+    }
+  ]
+}

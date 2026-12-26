@@ -58,6 +58,7 @@ PACKAGES = {
     "eldawry": ("com.tantawe.eldawry", "الدوري — EL DAWRY", "sensorLandscape"),
     "halwa": ("com.tantawe.halwa", "حلاوة — HALWA", "portrait"),
     "shebin-game": ("com.tantawe.shebingame", "سواقة شبين الكوم", "sensorLandscape"),
+    "mahrab": ("com.tantawe.mahrab", "محراب — MAHRAB", "portrait"),
 }
 
 MANIFEST = """<?xml version="1.0" encoding="utf-8"?>
@@ -765,6 +766,12 @@ def main():
 
     with open(os.path.join(ROOT, "data", "games.json"), encoding="utf-8") as f:
         games = json.load(f)["games"]
+    # standalone apps share this pipeline; they are listed apart so they never
+    # show up on the games pages
+    apps_path = os.path.join(ROOT, "data", "apps.json")
+    if os.path.exists(apps_path):
+        with open(apps_path, encoding="utf-8") as f:
+            games += json.load(f)["apps"]
     game = next((g for g in games if g["id"] == args.game), None)
     if game is None:
         raise SystemExit("unknown game: " + args.game)

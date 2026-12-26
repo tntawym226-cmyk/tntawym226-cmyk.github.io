@@ -89,6 +89,11 @@ def games_with_desktop():
 
 def source_dir(game):
     """Local games/<dir> for a path under /games/, else None (separate repo)."""
+    if game.get("dir"):
+        local = os.path.join(ROOT, game["dir"])
+        if not os.path.isdir(local):
+            raise SystemExit("missing app folder: " + local)
+        return local, None
     path = re.sub(r"^https?://[^/]+", "", game["url"]).strip("/")
     if path.startswith("games/"):
         local = os.path.join(ROOT, "games", path.split("/")[1])
