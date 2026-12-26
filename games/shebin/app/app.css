@@ -114,6 +114,7 @@ html[dir=rtl] .st i b{inset:0 0 0 auto}
 .h-top{position:absolute;top:calc(8px + var(--safe-t));left:calc(10px + var(--safe-l));right:calc(10px + var(--safe-r));display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .street{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(8px);font-size:14px;font-weight:700;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .info{flex:1;text-align:center;font-weight:800;font-size:15px;color:var(--gold2);text-shadow:0 1px 6px #000}
+.race-line{position:absolute;top:calc(98px + var(--safe-t));left:50%;transform:translateX(-50%);padding:7px 14px;border-radius:14px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(8px);font-weight:800;font-size:13.5px;color:var(--gold2);white-space:nowrap;text-shadow:0 1px 6px #000;z-index:5}
 .h-btns{display:flex;gap:8px;pointer-events:auto}
 .chip{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(8px);font-size:18px;display:grid;place-items:center}
 #mini{position:absolute;top:calc(58px + var(--safe-t));inset-inline-start:calc(10px + var(--safe-l));width:98px;height:98px;border-radius:50%;border:2px solid var(--line);background:rgba(8,10,16,.55);box-shadow:0 4px 18px rgba(0,0,0,.5)}

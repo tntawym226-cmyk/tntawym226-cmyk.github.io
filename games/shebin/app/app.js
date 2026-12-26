@@ -11,7 +11,7 @@ const Q = { dpr: Math.min(devicePixelRatio || 1, isTouch ? 1.35 : 2), shadow: is
 
 /* ------------------------------------------------------------------ save */
 const SAVE_KEY = 'shebin_save_v2';
-const save = { tokens: 600, owned: ['family'], sel: 'family', colors: {}, odo: 0 };
+const save = { tokens: 600, owned: ['family'], sel: 'family', colors: {}, odo: 0, champ: { race: 0, pts: 0 } };
 const hash = (e) => { let t = 7; for (let n = 0; n < e.length; n++) t = (t * 31 + e.charCodeAt(n)) >>> 0; return (t % 46656).toString(36); };
 const carIdx = (id) => CARS.findIndex((c) => c.id === id);
 function saveCode() {
@@ -361,7 +361,7 @@ function resetCar(onRoadOnly) {
 
 /* -------------------------------------------------------------- modes  */
 function setupRace() {
-  race = { pts: [], i: 0, t0: 0, done: false, time: 0, meshes: [] };
+  race = { pts: [], i: 0, t0: 0, done: false, time: 0, meshes: [], go: false };
   const cands = []; for (const p of world.polys) { if (p.cls > 2 || p.xz.length < 6) continue; const k = (Math.floor(p.xz.length / 4)) * 2; const x = p.xz[k], z = p.xz[k + 1]; if (Math.hypot(x - P.x, z - P.z) > 300 && Math.hypot(x - P.x, z - P.z) < 2300) cands.push([x, z]); }
   let cx = P.x, cz = P.z;
   for (let n = 0; n < 8 && cands.length; n++) {
@@ -372,10 +372,104 @@ function setupRace() {
   const mat = new THREE.MeshBasicMaterial({ color: 0xffc83a, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide });
   race.pts.forEach(([x, z], i) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 90, 24, 1, true), mat); m.position.set(x, 45, z); scene.add(m); const r = new THREE.Mesh(new THREE.TorusGeometry(6, 0.3, 8, 32), new THREE.MeshBasicMaterial({ color: 0xffe08a })); r.rotation.x = Math.PI / 2; r.position.set(x, 0.6, z); scene.add(r); race.meshes.push(m, r); });
   race.meshes.forEach((m, i) => (m.visible = Math.floor(i / 2) === 0));
+
+  /* ---------- المنافسين: تلات عربيات بتمشي نفس المسار ----------
+     مسار السباق بيتحسب مرة واحدة: من مكانك لكل نقطة، متقطّع كل ١٢ متر
+     ومتثبّت على أقرب شارع، فالمنافس بيمشي في الشارع ومابيعديش من عمارة. */
+  const route = [];
+  let rx = P.x, rz = P.z;
+  for (const [tx, tz] of race.pts) {
+    const n = Math.max(2, Math.round(Math.hypot(tx - rx, tz - rz) / 12));
+    for (let k = 1; k <= n; k++) {
+      let px = rx + (tx - rx) * k / n, pz = rz + (tz - rz) * k / n;
+      const ri = world.roadAt(px, pz);
+      if (ri.seg && ri.d < 6) {
+        const sg = ri.seg, dx = sg.x1 - sg.x0, dz = sg.z1 - sg.z0, l2 = dx * dx + dz * dz || 1;
+        let t = ((px - sg.x0) * dx + (pz - sg.z0) * dz) / l2; t = Math.max(0, Math.min(1, t));
+        px = sg.x0 + dx * t; pz = sg.z0 + dz * t;
+      }
+      route.push([px, pz]);
+    }
+    rx = tx; rz = tz;
+  }
+  race.route = route;
+
+  const base = clamp(cdef.top / 3.6 * 0.40, 8, 23);
+  const RV = [
+    { id: 'hatch', color: '#2f7fd9', name: 'هاتشباك' },
+    { id: 'sport', color: '#f2b705', name: 'سبورت' },
+    { id: 'suv', color: '#27323f', name: 'جيب' }
+  ];
+  race.rivalMeshes = [];
+  race.rivals = RV.map((rv, k) => {
+    const mesh = buildCar(defWithParts(rv.id), rv.color);
+    mesh.rotation.order = 'YXZ';
+    mesh.position.set(route[0][0], 0, route[0][1]);
+    scene.add(mesh);
+    race.rivalMeshes.push(mesh);
+    return { mesh, wp: 0, x: route[0][0], z: route[0][1], sp: base * (0.92 + k * 0.07) * (0.92 + Math.random() * 0.16), done: false, t: 0, name: rv.name, color: rv.color };
+  });
 }
-function clearRace() { if (race) race.meshes.forEach((m) => scene.remove(m)); race = null; }
+
+/* تقدّم كل متسابق من ٠ لـ١ — الأساس اللي بنديه المركز عليه */
+function raceProgress() {
+  if (!race) return [];
+  const list = race.rivals.map((r) => ({ me: false, name: r.name, p: r.done ? 1 : r.wp / Math.max(1, race.route.length) }));
+  const p = race.done ? 1 : (race.i + (1 - Math.min(1, Math.hypot(P.x - race.pts[Math.min(race.i, race.pts.length - 1)][0], P.z - race.pts[Math.min(race.i, race.pts.length - 1)][1]) / 400))) / race.pts.length;
+  list.push({ me: true, name: 'إنت', p });
+  list.sort((a, b) => b.p - a.p);
+  return list;
+}
+
+function updateRivals(dt) {
+  if (!race || !race.rivals || race.done) return;
+  /* المنافسين مابيتحركوش غير لما تتحرك: البداية عادلة، والوقت مايبدأش قبل كده. */
+  if (!race.go) {
+    if (Math.hypot(P.vx, P.vz) > 1.5) { race.go = true; race.t0 = performance.now(); toast('يلا! السباق بدأ', 1800); }
+    else return;
+  }
+  for (const r of race.rivals) {
+    if (r.done) continue;
+    let step = r.sp * dt;
+    while (step > 0 && r.wp < race.route.length) {
+      const [tx, tz] = race.route[r.wp];
+      const d = Math.hypot(tx - r.x, tz - r.z);
+      if (d <= step) { r.x = tx; r.z = tz; r.wp++; step -= d; }
+      else { r.x += (tx - r.x) / d * step; r.z += (tz - r.z) / d * step; step = 0; }
+    }
+    if (r.wp >= race.route.length) { r.done = true; r.t = race.time; }
+    const wp = race.route[Math.min(r.wp, race.route.length - 1)];
+    r.mesh.position.set(r.x, 0, r.z);
+    if (Math.hypot(wp[0] - r.x, wp[1] - r.z) > 0.01) r.mesh.rotation.y = Math.atan2(wp[0] - r.x, wp[1] - r.z);
+  }
+}
+function clearRace() {
+  if (race) {
+    race.meshes.forEach((m) => scene.remove(m));
+    (race.rivalMeshes || []).forEach((m) => scene.remove(m));
+  }
+  race = null;
+}
 
 let toastT = 0;
+/* ---------------- سطح اختبار آلي ----------------
+   بيقرا حالة السباق بس، وبيحوّل العربية لنقطة عشان الهارنس يقدر يمشي السباق
+   للآخر من غير شاشة. مفيش أي حاجة بتتنفّذ منه في اللعب العادي. */
+if (new URLSearchParams(location.search).has('test') || /_test\.html$/.test(location.pathname)) window.SD_TEST = {
+  state: () => ({
+    race: race ? { i: race.i, n: race.pts.length, done: race.done, time: race.time, go: race.go,
+      place: race.rivals ? raceProgress().findIndex((x) => x.me) + 1 : 0, rivals: race.rivals ? race.rivals.length : 0 } : null,
+    tokens: Math.round(save.tokens), champ: save.champ ? { race: save.champ.race, pts: save.champ.pts } : null,
+    best: save.bestRace || 0
+  }),
+  warp: (k) => { if (!race) return false; const t = race.pts[k]; if (!t) return false; P.x = t[0]; P.z = t[1]; P.vx = 0; P.vz = 0; return true; },
+  dbg: () => ({ state, hidden: document.hidden, vis: document.visibilityState, x: Math.round(P.x), z: Math.round(P.z), pts: race ? race.pts.map((p) => [Math.round(p[0]), Math.round(p[1])]) : null }),
+  resume: () => { state = 'drive'; },
+  tick: (n) => { for (let i = 0; i < (n || 1); i++) updateHud(0.2); },
+  hud: () => { const e = $('raceLine'); return e ? e.textContent : ''; },
+  toastText: () => { const e = $('toast'); return e ? e.textContent : ''; }
+};
+
 function toast(t, ms = 2200) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), ms); }
 
 /* ---------------------------------------------------------- start / stop */
@@ -925,6 +1019,7 @@ function drawMini() {
   else if (waypoint) { let [wx3, wy3] = tp(waypoint.x, waypoint.z); const dx3 = wx3 - cx, dy3 = wy3 - cy, d3 = Math.hypot(dx3, dy3) || 1; const cl3 = Math.min(d3, R - 11); c.save(); c.setLineDash([4, 4]); c.strokeStyle = 'rgba(95,178,255,.8)'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + dx3 / d3 * cl3, cy + dy3 / d3 * cl3); c.stroke(); c.restore(); }
   if (waypoint) { let [wx2, wy2] = tp(waypoint.x, waypoint.z); const dxw = wx2 - cx, dyw = wy2 - cy, dw = Math.hypot(dxw, dyw); if (dw > R - 12) { wx2 = cx + (dxw / dw) * (R - 12); wy2 = cy + (dyw / dw) * (R - 12); } c.fillStyle = '#ff5a4a'; c.beginPath(); c.moveTo(wx2, wy2 - 6); c.lineTo(wx2 + 5, wy2 + 4); c.lineTo(wx2 - 5, wy2 + 4); c.closePath(); c.fill(); }
   if (race && !race.done) { const t = race.pts[race.i]; let [sx, sy] = tp(t[0], t[1]); const dx = sx - cx, dy = sy - cy, d = Math.hypot(dx, dy); if (d > R - 12) { sx = cx + (dx / d) * (R - 12); sy = cy + (dy / d) * (R - 12); } c.fillStyle = '#ffc83a'; c.beginPath(); c.arc(sx, sy, 6, 0, 7); c.fill(); }
+  if (race && race.rivals) for (const r of race.rivals) { if (r.done) continue; let [sx, sy] = tp(r.x, r.z); const dx = sx - cx, dy = sy - cy, d = Math.hypot(dx, dy); if (d > R - 10) { sx = cx + (dx / d) * (R - 10); sy = cy + (dy / d) * (R - 10); } c.fillStyle = r.color || '#7ad0ff'; c.strokeStyle = 'rgba(0,0,0,.65)'; c.lineWidth = 1.4; c.beginPath(); c.arc(sx, sy, 5, 0, 7); c.fill(); c.stroke(); }
   for (const t of traffic) { if (!t.p) continue; const [sx, sy] = tp(t.m.position.x, t.m.position.z); c.fillStyle = 'rgba(255,255,255,.6)'; c.fillRect(sx - 1.5, sy - 1.5, 3, 3); }
   c.restore(); c.fillStyle = '#ffe08a'; c.beginPath(); c.moveTo(cx, cy - 9); c.lineTo(cx + 6, cy + 7); c.lineTo(cx, cy + 3); c.lineTo(cx - 6, cy + 7); c.closePath(); c.fill();
 }
@@ -944,14 +1039,34 @@ function updateHud(dt) {
   if (race) {
     if (!race.done) {
       race.time = (performance.now() - race.t0) / 1000; const tg = race.pts[race.i]; const d = Math.hypot(P.x - tg[0], P.z - tg[1]);
-      $('info').textContent = `نقطة ${race.i + 1}/${race.pts.length} · ${Math.floor(race.time / 60)}:${String(Math.floor(race.time % 60)).padStart(2, '0')} · ${Math.round(d)}م`;
-      if (d < 14) { race.i++; save.tokens += 40; blip(1040, 0.2, 'triangle', 0.4); if (race.i >= race.pts.length) { race.done = true; save.tokens += 120;
+      const rank = raceProgress();
+      const myPlace = rank.findIndex((x) => x.me) + 1;
+      const rl = $('raceLine');
+      if (rl) { rl.classList.remove('hidden'); const ch = save.champ || { race: 0, pts: 0 };
+        rl.textContent = `المركز ${myPlace}/${rank.length} · ${race.i + 1}/${race.pts.length} · ${Math.floor(race.time / 60)}:${String(Math.floor(race.time % 60)).padStart(2, '0')} · ${Math.round(d)}م` + (ch.race || ch.pts ? ` · البطولة ${ch.race + 1}/3 · ${ch.pts}ن` : ''); }
+      $('info').textContent = '';
+      if (d < 14) { race.i++; save.tokens += 40; blip(1040, 0.2, 'triangle', 0.4); if (race.i >= race.pts.length) { race.done = true; const myPlace = raceProgress().findIndex((x) => x.me) + 1;
+        /* ---------- البطولة: ٣ سباقات بنقاط ---------- */
+        if (!save.champ || typeof save.champ.race !== 'number') save.champ = { race: 0, pts: 0 };
+        const CH_RACES = 3, CH_PTS = [0, 5, 3, 2, 1];
+        const ptsWord = (n) => n === 1 ? 'نقطة' : n === 2 ? 'نقطتان' : n <= 10 ? 'نقاط' : 'نقطة';
+        save.champ.race += 1;
+        save.champ.pts += CH_PTS[Math.min(myPlace, CH_PTS.length - 1)] || 0;
+        if (save.champ.race >= CH_RACES) {
+          const bonus = save.champ.pts >= 12 ? 800 : save.champ.pts >= 8 ? 400 : 150;
+          save.tokens += bonus;
+          toast(`خلصت البطولة · ${save.champ.pts} ${ptsWord(save.champ.pts)} · مكافأة ${bonus} توكن`, 4200);
+          save.champ = { race: 0, pts: 0 };
+        } else {
+          toast(`البطولة: سباق ${save.champ.race}/${CH_RACES} · ${save.champ.pts} ${ptsWord(save.champ.pts)}`, 3400);
+        }
+        persist(); const prize = myPlace === 1 ? 300 : myPlace === 2 ? 160 : 80; save.tokens += prize; toast(myPlace === 1 ? 'جيت الأول! 🥇' : myPlace === 2 ? 'التاني — قريب أوي' : 'المركز ' + myPlace, 3200);
         const bt = race.time, prevBest = save.bestRace || 0;
         if (!prevBest || bt < prevBest) { save.bestRace = bt; persist(); toast('أسرع لفة لحد دلوقتي!', 2600); }
-        else { toast('أفضل وقت عندك ' + Math.floor(prevBest / 60) + ':' + String(Math.floor(prevBest % 60)).padStart(2, '0'), 2600); } toast(`خلصت السباق في ${Math.floor(race.time / 60)}:${String(Math.floor(race.time % 60)).padStart(2, '0')} · +${40 * race.pts.length + 120} توكن`, 4000); $('info').textContent = 'خلصت السباق!'; race.meshes.forEach((m) => (m.visible = false)); $('arrow').classList.add('hidden'); } else { race.meshes.forEach((m, i) => (m.visible = Math.floor(i / 2) === race.i)); toast('تمام! +40 توكن'); } }
+        else { toast('أفضل وقت عندك ' + Math.floor(prevBest / 60) + ':' + String(Math.floor(prevBest % 60)).padStart(2, '0'), 2600); } toast(`خلصت السباق في ${Math.floor(race.time / 60)}:${String(Math.floor(race.time % 60)).padStart(2, '0')} · +${40 * race.pts.length + prize} توكن`, 4000); $('info').textContent = 'خلصت السباق!'; race.meshes.forEach((m) => (m.visible = false)); $('arrow').classList.add('hidden'); } else { race.meshes.forEach((m, i) => (m.visible = Math.floor(i / 2) === race.i)); toast('تمام! +40 توكن'); } }
       if (!race.done) { const dx = tg[0] - P.x, dz = tg[1] - P.z; const ang = Math.atan2(dx, dz) - P.h; const ar = $('arrow'); ar.classList.remove('hidden'); ar.textContent = '▲'; ar.style.transform = `rotate(${(-ang * 180) / Math.PI}deg)`; }
     }
-  } else { $('info').textContent = ''; $('arrow').classList.add('hidden'); }
+  } else { $('info').textContent = ''; $('arrow').classList.add('hidden'); const rl0 = $('raceLine'); if (rl0) rl0.classList.add('hidden'); }
 }
 
 /* ------------------------------------------------------------ audio loop */
@@ -1320,9 +1435,9 @@ function frame(now) {
   if (state === 'loading') { renderer.render(show, showCam); return; }
   if (state === 'pause' || state === 'shop') { renderer.render(scene, camera); return; }
   if (state !== 'drive') return;
-  if (race && race.t0 === 0) race.t0 = performance.now();
+  if (race && race.t0 === 0 && race.go) race.t0 = performance.now();
   let rem = dt; while (rem > 0) { const s = Math.min(rem, 1 / 90); stepCar(s); rem -= s; }
-  updateTraffic(dt); updateCarVisual(dt); updateCamera(dt); world.follow(camera.position, dt, car.position); world.tickPeople(dt, camera.position); qCullChunks(camera.position); updateParts(dt); updateSmoke(dt);
+  updateTraffic(dt); updateRivals(dt); updateCarVisual(dt); updateCamera(dt); world.follow(camera.position, dt, car.position); world.tickPeople(dt, camera.position); qCullChunks(camera.position); updateParts(dt); updateSmoke(dt);
   if (race) race.meshes.forEach((m, i) => { if (i % 2 === 1) m.rotation.z += dt * 2; });
   if (hornTick(inp.horn)) { }
   if (rain.visible) { const u = rain.material.uniforms; u.t.value = timeNow; u.c.value.copy(camera.position); u.w.value.set(-P.vx, 0, -P.vz); }
