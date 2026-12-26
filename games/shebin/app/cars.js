@@ -203,7 +203,26 @@ export function buildCar(def, colorHex, lod) {
     fbox(gw + 0.06, 0.016, 0.08, chrome, 0, gy + gh / 2 + 0.014);
     fbox(gw + 0.06, 0.013, 0.08, chrome, 0, gy - gh / 2 - 0.014);
   }
-  fbox(W * 0.86, 0.13, 0.08, dark, 0, g + 0.2);                              // lower intake
+  // Front bumper. A single dark bar the width of the nose is what read as "a black rectangle
+  // stuck on the front": the intake is now an opening in a bumper instead. Body-colour wings
+  // close the corners, a body-colour bar with a chrome rub strip separates it from the grille,
+  // and two fog lamps sit in the wings.
+  if (!lod) {
+    // the intake is a narrow opening in the paint, not a bar the width of the nose; the fog
+    // lamps sit straight on the body either side of it (a body-colour "wing" box out here
+    // stood proud of the hull's front face and showed its own side as a red fin)
+    fbox(W * 0.52, 0.13, 0.075, dark, 0, g + 0.2);
+    for (const sd of [-1, 1]) {
+      fbox(0.14, 0.08, 0.09, dark, sd * W * 0.33, g + 0.2);                  // fog housing
+      fbox(0.09, 0.05, 0.098, head, sd * W * 0.33, g + 0.2);                 // fog lens
+    }
+    // the bar and its trim stay inside the hull's front face: at W*0.94 they overhung the
+    // bevel and the end of the bar showed as a step at the corner
+    fbox(W * 0.86, 0.075, 0.085, paint, 0, g + 0.28);                        // bumper bar
+    fbox(W * 0.8, 0.01, 0.092, smoke, 0, g + 0.318);                         // rubber rub strip
+  } else {
+    fbox(W * 0.86, 0.13, 0.08, dark, 0, g + 0.2);
+  }
   fbox(W * 0.9, 0.045, 0.07, paint, 0, g + 0.12);                            // splitter lip under it
   const hlW = def.body === 'super' ? 0.34 : 0.26;
   const pas = def.body === 'sedan' || def.body === 'hatch' || def.body === 'sport' || def.body === 'coupe' || def.body === 'super';
@@ -249,7 +268,9 @@ export function buildCar(def, colorHex, lod) {
   }
   const plateM = plateTexture();
   if (!lod) {
-    const pf = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.21), plateM); pf.position.set(0, g + 0.2, FZ + 0.05); body.add(pf);
+    // the plate used to sit 8 mm BEHIND the intake's front face, so only the strip under it
+    // showed. Smaller, and proud of the bumper face so the whole plate reads.
+    const pf = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.17), plateM); pf.position.set(0, g + 0.2, FZ + 0.072); body.add(pf);
     const pr = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.21), plateM); pr.position.set(0, g + 0.52, RZ - 0.06); pr.rotation.y = Math.PI; body.add(pr);
   }
 
