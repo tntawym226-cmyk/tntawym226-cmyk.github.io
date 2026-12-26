@@ -892,15 +892,115 @@ def art_summary(a, lang):
     return s.get(lang) or s.get("ar") or s.get("en") or ""
 
 
+# --------------------------------------------------------------------------- #
+# article body blocks
+# --------------------------------------------------------------------------- #
+# A body used to be two things: copy, and a '## ' heading. A piece can now also
+# carry a picture, a list, a table of figures and one callout for the number
+# that matters, written as plain lines in the same body array the desk already
+# writes:
+#
+#   ## a heading
+#   a paragraph, exactly as before
+#   ![alt text](/images/name.jpg "the caption")
+#   - a bullet          (or * a bullet)
+#   1. a numbered step  (any number, then '.' or ')')
+#   | head | head |
+#   | --- | --- |
+#   | cell | cell |
+#   > the key number, or one short fact worth a box
+#
+# Each marker is matched to the end of its shape before it becomes a block, so a
+# line that merely begins with a dash or a bar is still copy, and every article
+# written before these existed renders exactly as it did.
+IMAGE_BLOCK = re.compile(r'^!\[([^\]]*)\]\(\s*([^)\s]+)\s*(?:"([^"]*)")?\s*\)$')
+TABLE_RULE = re.compile(r'^\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)*\|?$')
+BULLET_ITEM = re.compile(r'^[-*]\s+(\S.*)$')
+NUMBER_ITEM = re.compile(r'^\d{1,3}[.)]\s+(\S.*)$')
+CALLOUT_LINE = re.compile(r'^>\s+(\S.*)$')
+
+
+def _table_cells(line):
+    t = line.strip()
+    if t.startswith("|"):
+        t = t[1:]
+    if t.endswith("|"):
+        t = t[:-1]
+    return [c.strip() for c in t.split("|")]
+
+
 def art_blocks(a, lang):
-    """The body as blocks. A paragraph starting with '## ' is a heading;
-    everything else is copy. That is how a piece declares its sections."""
+    """The body as blocks. Each line declares itself: a '## ' heading, a
+    picture, a list, a table, a callout, or copy. Consecutive items and rows
+    gather into one block, so the desk keeps writing one line per item the way
+    it writes one line per paragraph."""
+    raw = [str(p) for p in ((a.get("body") or {}).get(lang) or [])]
+    n = len(raw)
     out = []
-    for p in ((a.get("body") or {}).get(lang) or []):
-        t = str(p).strip()
+    i = 0
+    while i < n:
+        t = raw[i].strip()
         if not t:
+            i += 1
             continue
-        out.append(("h2", t[3:].strip()) if t.startswith("## ") else ("p", t))
+        if t.startswith("## "):
+            out.append(("h2", t[3:].strip()))
+            i += 1
+            continue
+        m = IMAGE_BLOCK.match(t)
+        if m:
+            alt = m.group(1).strip()
+            src = m.group(2)
+            cap = (m.group(3) or "").strip()
+            if not alt:
+                # A picture with no alt text is invisible to a screen reader and
+                # says nothing to a search engine. The caption stands in for it
+                # and the build names the article to fix.
+                print("article %s: image %s has no alt text" % (a.get("id"), src))
+                alt = cap
+            out.append(("figure", {"src": src, "alt": alt, "caption": cap}))
+            i += 1
+            continue
+        if t.startswith("|") and i + 1 < n and TABLE_RULE.match(raw[i + 1].strip()):
+            head = _table_cells(t)
+            if any(head):
+                rows = []
+                i += 2
+                while i < n and raw[i].strip().startswith("|"):
+                    cells = _table_cells(raw[i])
+                    if any(cells):
+                        rows.append(cells)
+                    i += 1
+                out.append(("table", {"head": head, "rows": rows}))
+                continue
+        bullet = BULLET_ITEM.match(t)
+        number = NUMBER_ITEM.match(t)
+        if bullet or number:
+            kind = "ul" if bullet else "ol"
+            pat = BULLET_ITEM if bullet else NUMBER_ITEM
+            items = []
+            while i < n:
+                mm = pat.match(raw[i].strip())
+                if not mm:
+                    break
+                items.append(mm.group(1).strip())
+                i += 1
+            out.append((kind, items))
+            continue
+        call = CALLOUT_LINE.match(t)
+        if call:
+            said = [call.group(1).strip()]
+            i += 1
+            while i < n:
+                mm = CALLOUT_LINE.match(raw[i].strip())
+                if not mm:
+                    break
+                said.append(mm.group(1).strip())
+                i += 1
+            out.append(("callout", " ".join(said)))
+            continue
+        out.append(("p", t))
+        i += 1
     return out
 
 
@@ -964,13 +1064,56 @@ def linkify(escaped_text):
     return re.sub("\x00(\d+)\x00", lambda m: saved[int(m.group(1))], t)
 
 
-def art_body(blocks, toc):
+def art_figure(block):
+    """One picture: lazy, never wider than the column, with its caption under
+    it. The caption is where the credit or the source line goes."""
+    img = ('<img src="' + e(block["src"]) + '" alt="' + e(block["alt"]) +
+           '" loading="lazy" decoding="async">')
+    cap = block.get("caption") or ""
+    return ('<figure class="art-figure">' + img +
+            ('<figcaption>' + linkify(e(cap)) + '</figcaption>' if cap else '') +
+            '</figure>')
+
+
+def art_table(block, lang):
+    """Figures in rows. The box scrolls sideways on a phone rather than pushing
+    the page, and the table keeps its own width so no number is squeezed."""
+    head = block["head"]
+    width = len(head)
+    head_html = "".join('<th scope="col">' + linkify(e(c)) + "</th>" for c in head)
+    rows = []
+    for r in block["rows"]:
+        cells = (list(r) + [""] * width)[:width]
+        rows.append("<tr>" + "".join("<td>" + linkify(e(c)) + "</td>" for c in cells) + "</tr>")
+    label = "جدول أرقام" if lang == "ar" else "Table of figures"
+    return ('<div class="art-table" role="region" tabindex="0" aria-label="' + label + '">'
+            '<table><thead><tr>' + head_html + '</tr></thead>'
+            '<tbody>' + "".join(rows) + '</tbody></table></div>')
+
+
+def art_list(kind, items):
+    return ('<' + kind + ' class="art-list">' +
+            "".join("<li>" + linkify(e(t)) + "</li>" for t in items) +
+            "</" + kind + ">")
+
+
+def art_body(blocks, toc, lang="ar"):
     """The copy, with an id on every block the contents list points at."""
     targets = {i: "s" + str(n + 1) for n, (i, _) in enumerate(toc)}
     out = []
-    for i, (kind, text) in enumerate(blocks):
+    for i, (kind, value) in enumerate(blocks):
         ident = (' id="' + targets[i] + '"') if i in targets else ""
-        out.append("<" + kind + ident + ">" + linkify(e(text)) + "</" + kind + ">")
+        if kind == "figure":
+            out.append(art_figure(value))
+        elif kind == "table":
+            out.append(art_table(value, lang))
+        elif kind in ("ul", "ol"):
+            out.append(art_list(kind, value))
+        elif kind == "callout":
+            out.append('<aside class="art-callout"' + ident + '><p>'
+                       + linkify(e(value)) + '</p></aside>')
+        else:
+            out.append("<" + kind + ident + ">" + linkify(e(value)) + "</" + kind + ">")
     return out
 
 
@@ -1028,7 +1171,7 @@ def article_main(a, lang, articles, en_ids, other_url, url):
     cat = art_cat(a)
     blocks = art_blocks(a, lang)
     toc = art_toc(blocks)
-    body = art_body(blocks, toc)
+    body = art_body(blocks, toc, lang)
     mins = reading_minutes([b[1] for b in blocks if b[0] == "p"])
     date_txt = date_ar(a["date"]) if ar else date_en(a["date"])
     mins_txt = ar_read(mins) if ar else ("1 min read" if mins <= 1 else "%d min read" % mins)

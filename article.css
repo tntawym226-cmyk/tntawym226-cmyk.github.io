@@ -356,6 +356,59 @@ html[dir="ltr"] .art-h1 { max-width: 24ch; letter-spacing: -.02em; line-height: 
   color:var(--ink-soft);
 }
 
+/* ---------------- pictures, lists, tables, callouts ----------------
+   The reading column is a fixed width on a phone, so every block below is
+   capped to it: a picture never wider than the column, and a table allowed to
+   scroll inside its own box instead of pushing the page sideways. */
+.art-figure{ margin:1.9em 0; }
+.art-figure img{
+  display:block; width:100%; max-width:100%; height:auto;
+  border-radius:14px; border:1px solid var(--line); background:var(--bg-soft);
+}
+.art-figure figcaption{
+  margin-block-start:10px; padding-inline-start:10px;
+  border-inline-start:2px solid var(--accent-line);
+  font-size:var(--fs-2xs); line-height:1.75; color:var(--muted);
+}
+
+.art-prose .art-list{ margin-block:0 1.3em; padding-inline-start:1.35em; }
+.art-prose .art-list li{ margin-block:.5em; }
+.art-prose .art-list li::marker{ color:var(--accent); font-weight:700; }
+
+.art-table{
+  margin:1.9em 0; max-width:100%;
+  overflow-x:auto; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch;
+  border:1px solid var(--line); border-radius:14px; background:var(--card);
+}
+.art-table table{
+  width:100%; border-collapse:collapse;
+  font-size:.94rem; font-variant-numeric:tabular-nums;
+}
+.art-table th, .art-table td{
+  padding:11px 14px; text-align:start; white-space:nowrap;
+  border-block-end:1px solid var(--line);
+}
+.art-table th{
+  background:var(--bg-soft); color:var(--ink); font-weight:800;
+  font-size:.82rem; letter-spacing:.02em;
+}
+.art-table th:first-child, .art-table td:first-child{
+  white-space:normal; min-width:9ch;
+}
+.art-table tbody tr:nth-child(even) td{ background:var(--bg-soft); }
+.art-table tbody tr:last-child td{ border-block-end:0; }
+
+.art-callout{
+  margin:1.9em 0; padding:18px 20px;
+  background:var(--accent-wash); border:1px solid var(--accent-line);
+  border-inline-start:4px solid var(--accent);
+  border-start-start-radius:0; border-end-start-radius:0;
+  border-start-end-radius:14px; border-end-end-radius:14px;
+}
+.art-callout p{
+  margin:0; font-size:1.14em; line-height:1.75; font-weight:700; color:var(--ink);
+}
+
 /* contents list: a quiet index, not a table */
 .art-toc{
   background:var(--bg-soft); border:1px solid var(--line);
