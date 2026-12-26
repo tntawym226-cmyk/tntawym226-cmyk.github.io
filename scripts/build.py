@@ -1799,7 +1799,25 @@ def main():
     if fixed_locs:
         print("sitemap: %d loc(s) percent-encoded" % fixed_locs)
 
+    # The last gate, inside the tool every deploy goes through. A page that lost
+    # an identifier must stop the build here, because every publishing path on
+    # this site runs this file: the batch, the books, the games, another agent.
+    # A pre-push hook only guards the clone that configured it, and this
+    # environment passes core.hooksPath=/dev/null on the git command line; the
+    # generator cannot be skipped that way.
+    guard = os.path.join(ROOT, "scripts", "page_guard.py")
+    proc = subprocess.run([sys.executable, guard, "--check"], capture_output=True, text=True)
+    sys.stdout.write(proc.stdout or "")
+    if proc.returncode != 0:
+        sys.stdout.write((proc.stderr or "")[-800:])
+        raise SystemExit("build stopped: page_guard found a page that lost an identifier")
+    pages = 0
+    m = re.search(r"page guard: (\d+) pages checked", proc.stdout or "")
+    if m:
+        pages = int(m.group(1))
+
     print("done")
+    print("build: ok - %d pages, 0 lost" % pages)
 
 
 if __name__ == "__main__":
