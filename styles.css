@@ -885,6 +885,9 @@ html.reveal-all .reveal, html:not(.js) .reveal { opacity: 1 !important; transfor
 /* games: covers are 1200x630 posters, so the card box takes the art's own ratio.
    A 16/10 box cropped ~8% off each side and cut the names on the posters. */
 #games .card-cover--img { aspect-ratio: 1200 / 630; }
+/* The shelf's cards are re-parented to <body> by the reveal script, so an
+   ancestor-scoped rule never matches them: scope to the page instead. */
+body.page-games .card-cover--img { aspect-ratio: 1200 / 630; }
 
 /* games: a clean grid of cards, covers kept small */
 @media (min-width: 900px) {
