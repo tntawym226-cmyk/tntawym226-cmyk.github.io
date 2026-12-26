@@ -211,6 +211,58 @@ def read(name):
 DRY = False          # --smoke sets this: the generator runs, nothing is written
 
 
+_FIGURES = {0x0660 + k: 0x30 + k for k in range(10)}
+_FIGURES.update({0x06F0 + k: 0x30 + k for k in range(10)})
+_AR_FIGURE_CHARS = "٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹"
+
+
+def latin_figures(html):
+    """Arabic-Indic figures in the text of a page become Latin ones.
+
+    Only text nodes are touched. Everything inside a tag is left exactly as it
+    is, so an href, an id, a class or a data attribute can never be rewritten,
+    and script and style bodies are copied through untouched because they are
+    code, not prose.
+    """
+    if not any(ch in html for ch in _AR_FIGURE_CHARS):
+        return html
+    out = []
+    i = 0
+    n = len(html)
+    lower = html.lower()
+    while i < n:
+        lt = html.find("<", i)
+        if lt < 0:
+            out.append(html[i:].translate(_FIGURES))
+            break
+        out.append(html[i:lt].translate(_FIGURES))
+        gt = html.find(">", lt)
+        if gt < 0:
+            out.append(html[lt:])
+            break
+        tag = html[lt:gt + 1]
+        out.append(tag)
+        i = gt + 1
+        m = re.match(r"<\s*(script|style)\b", tag, re.I)
+        if m:
+            close = "</" + m.group(1).lower()
+            end = lower.find(close, i)
+            if end < 0:
+                out.append(html[i:])
+                break
+            body = html[i:end]
+            if "ld+json" in tag.lower() or "text/template" in tag.lower():
+                body = body.translate(_FIGURES)
+            out.append(body)
+            gt2 = html.find(">", end)
+            if gt2 < 0:
+                out.append(html[end:])
+                break
+            out.append(html[end:gt2 + 1])
+            i = gt2 + 1
+    return "".join(out)
+
+
 def write(name, text):
     """Write a page, unless the file already says exactly this.
 
@@ -222,6 +274,8 @@ def write(name, text):
     """
     if DRY:
         return False
+    if name.endswith(".html"):
+        text = latin_figures(text)
     path = os.path.join(ROOT, name)
     d = os.path.dirname(name)
     if d:
