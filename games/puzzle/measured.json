@@ -1,0 +1,801 @@
+{
+ "generated": "2026-12-26",
+ "engine": "games/puzzle/sim.js",
+ "levels": [
+  {
+   "id": 1,
+   "w": 1,
+   "n": "أول حبل",
+   "par": 1,
+   "refWins": true,
+   "refT": 1.63,
+   "moves": 20,
+   "wins": 20,
+   "rate": 1
+  },
+  {
+   "id": 2,
+   "w": 1,
+   "n": "حبلين",
+   "par": 2,
+   "refWins": true,
+   "refT": 2.53,
+   "moves": 40,
+   "wins": 0,
+   "rate": 0
+  },
+  {
+   "id": 3,
+   "w": 1,
+   "n": "رمية الحبل",
+   "par": 1,
+   "refWins": true,
+   "refT": 2.07,
+   "moves": 20,
+   "wins": 8,
+   "rate": 0.4
+  },
+  {
+   "id": 4,
+   "w": 1,
+   "n": "الحبل الغلط",
+   "par": 2,
+   "refWins": true,
+   "refT": 2.53,
+   "moves": 40,
+   "wins": 0,
+   "rate": 0
+  },
+  {
+   "id": 5,
+   "w": 1,
+   "n": "حيطة في النص",
+   "par": 2,
+   "refWins": true,
+   "refT": 2.57,
+   "moves": 40,
+   "wins": 0,
+   "rate": 0
+  },
+  {
+   "id": 6,
+   "w": 1,
+   "n": "درج مايل",
+   "par": 2,
+   "refWins": true,
+   "refT": 2.51,
+   "moves": 40,
+   "wins": 0,
+   "rate": 0
+  },
+  {
+   "id": 7,
+   "w": 1,
+   "n": "تلات حبال",
+   "par": 3,
+   "refWins": true,
+   "refT": 2.63,
+   "moves": 60,
+   "wins": 0,
+   "rate": 0
+  },
+  {
+   "id": 8,
+   "w": 1,
+   "n": "قمع",
+   "par": 1,
+   "refWins": true,
+   "refT": 1.82,
+   "moves": 20,
+   "wins": 6,
+   "rate": 0.3
+  },
+  {
+   "id": 9,
+   "w": 1,
+   "n": "شوك على الشمال",
+   "par": 2,
+   "refWins": true,
+   "refT": 2.52,
+   "moves": 40,
+   "wins": 0,
+   "rate": 0
+  },
+  {
+   "id": 10,
+   "w": 1,
+   "n": "قفل العالم الأول",
+   "par": 2,
+   "refWins": true,
+   "refT": 4.46,
+   "moves": 40,
+   "wins": 0,
+   "rate": 0
+  },
+  {
+   "id": 11,
+   "w": 2,
+   "n": "أول فقاعة",
+   "par": 1,
+   "refWins": true,
+   "refT": 2.02,
+   "moves": 20,
+   "wins": 19,
+   "rate": 0.95
+  },
+  {
+   "id": 12,
+   "w": 2,
+   "n": "فقاعتين",
+   "par": 2,
+   "refWins": true,
+   "refT": 2.7,
+   "moves": 40,
+   "wins": 0,
+   "rate": 0
+  },
+  {
+   "id": 13,
+   "w": 2,
+   "n": "السقف",
+   "par": 1,
+   "refWins": true,
+   "refT": 2.59,
+   "moves": 20,
+   "wins": 20,
+   "rate": 1
+  },
+  {
+   "id": 14,
+   "w": 2,
+   "n": "سلم مايل",
+   "par": 1,
+   "refWins": true,
+   "refT": 1.92,
+   "moves": 20,
+   "wins": 11,
+   "rate": 0.55,
+   "tightened": {
+    "from": 190,
+    "to": 150,
+    "dx": -40,
+    "rate": 0.55
+   }
+  },
+  {
+   "id": 15,
+   "w": 2,
+   "n": "سلم وشوك",
+   "par": 1,
+   "refWins": true,
+   "refT": 2.18,
+   "moves": 20,
+   "wins": 8,
+   "rate": 0.4,
+   "tightened": {
+    "from": 180,
+    "to": 150,
+    "dx": -70,
+    "rate": 0.4
+   }
+  },
+  {
+   "id": 16,
+   "w": 2,
+   "n": "حبل وفقاعة",
+   "par": 2,
+   "refWins": true,
+   "refT": 3.49,
+   "moves": 40,
+   "wins": 0,
+   "rate": 0
+  },
+  {
+   "id": 17,
+   "w": 2,
+   "n": "سلم على الشمال",
+   "par": 1,
+   "refWins": true,
+   "refT": 1.92,
+   "moves": 20,
+   "wins": 11,
+   "rate": 0.55,
+   "tightened": {
+    "from": 190,
+    "to": 150,
+    "dx": 40,
+    "rate": 0.55
+   }
+  },
+  {
+   "id": 18,
+   "w": 2,
+   "n": "فقاعة وحبلين",
+   "par": 3,
+   "refWins": true,
+   "refT": 3.17,
+   "moves": 60,
+   "wins": 0,
+   "rate": 0
+  },
+  {
+   "id": 19,
+   "w": 2,
+   "n": "طالعة ببطء",
+   "par": 1,
+   "refWins": true,
+   "refT": 2.9,
+   "moves": 20,
+   "wins": 19,
+   "rate": 0.95
+  },
+  {
+   "id": 20,
+   "w": 2,
+   "n": "قفل الفقاعات",
+   "par": 4,
+   "refWins": true,
+   "refT": 2.52,
+   "moves": 80,
+   "wins": 0,
+   "rate": 0
+  },
+  {
+   "id": 21,
+   "w": 3,
+   "n": "تيار شمال",
+   "par": 1,
+   "refWins": true,
+   "refT": 1.71,
+   "moves": 20,
+   "wins": 20,
+   "rate": 1
+  },
+  {
+   "id": 22,
+   "w": 3,
+   "n": "مروحة",
+   "par": 1,
+   "refWins": true,
+   "refT": 2.87,
+   "moves": 20,
+   "wins": 5,
+   "rate": 0.25
+  },
+  {
+   "id": 23,
+   "w": 3,
+   "n": "مروحة وحيطة",
+   "par": 1,
+   "refWins": true,
+   "refT": 2.36,
+   "moves": 20,
+   "wins": 6,
+   "rate": 0.3
+  },
+  {
+   "id": 24,
+   "w": 3,
+   "n": "هوا على الشمال",
+   "par": 1,
+   "refWins": true,
+   "refT": 1.69,
+   "moves": 20,
+   "wins": 20,
+   "rate": 1
+  },
+  {
+   "id": 25,
+   "w": 3,
+   "n": "دوّارين",
+   "par": 1,
+   "refWins": true,
+   "refT": 1.47,
+   "moves": 20,
+   "wins": 20,
+   "rate": 1
+  },
+  {
+   "id": 26,
+   "w": 3,
+   "n": "تيارين",
+   "par": 1,
+   "refWins": true,
+   "refT": 1.59,
+   "moves": 20,
+   "wins": 20,
+   "rate": 1
+  },
+  {
+   "id": 27,
+   "w": 3,
+   "n": "سيب الريشة تقطع",
+   "par": 1,
+   "refWins": true,
+   "refT": 2.12,
+   "moves": 20,
+   "wins": 8,
+   "rate": 0.4
+  },
+  {
+   "id": 28,
+   "w": 3,
+   "n": "نفق الهوا",
+   "par": 1,
+   "refWins": true,
+   "refT": 4.47,
+   "moves": 20,
+   "wins": 20,
+   "rate": 1
+  },
+  {
+   "id": 29,
+   "w": 3,
+   "n": "مروحة وتيار",
+   "par": 1,
+   "refWins": true,
+   "refT": 2.12,
+   "moves": 20,
+   "wins": 7,
+   "rate": 0.35
+  },
+  {
+   "id": 30,
+   "w": 3,
+   "n": "قفل الهوا",
+   "par": 2,
+   "refWins": true,
+   "refT": 2.52,
+   "moves": 40,
+   "wins": 0,
+   "rate": 0
+  },
+  {
+   "id": 31,
+   "w": 4,
+   "n": "مغناطيس",
+   "par": 2,
+   "refWins": true,
+   "refT": 2.14,
+   "moves": 40,
+   "wins": 0,
+   "rate": 0
+  },
+  {
+   "id": 32,
+   "w": 4,
+   "n": "معلّقة",
+   "par": 1,
+   "refWins": true,
+   "refT": 2.18,
+   "moves": 20,
+   "wins": 20,
+   "rate": 1
+  },
+  {
+   "id": 33,
+   "w": 4,
+   "n": "بلحة وشوك",
+   "par": 2,
+   "refWins": true,
+   "refT": 2.47,
+   "moves": 40,
+   "wins": 6,
+   "rate": 0.15
+  },
+  {
+   "id": 34,
+   "w": 4,
+   "n": "باب",
+   "par": 1,
+   "refWins": true,
+   "refT": 1.87,
+   "moves": 20,
+   "wins": 20,
+   "rate": 1
+  },
+  {
+   "id": 35,
+   "w": 4,
+   "n": "بابين وحيطة",
+   "par": 1,
+   "refWins": true,
+   "refT": 1.84,
+   "moves": 20,
+   "wins": 20,
+   "rate": 1
+  },
+  {
+   "id": 36,
+   "w": 4,
+   "n": "مغناطيس وباب",
+   "par": 3,
+   "refWins": true,
+   "refT": 1.59,
+   "moves": 40,
+   "wins": 20,
+   "rate": 0.5
+  },
+  {
+   "id": 37,
+   "w": 4,
+   "n": "فقاعة ومغناطيس",
+   "par": 2,
+   "refWins": true,
+   "refT": 3.14,
+   "moves": 40,
+   "wins": 1,
+   "rate": 0.025
+  },
+  {
+   "id": 38,
+   "w": 4,
+   "n": "مغناطيسين",
+   "par": 4,
+   "refWins": true,
+   "refT": 3.64,
+   "moves": 60,
+   "wins": 0,
+   "rate": 0
+  },
+  {
+   "id": 39,
+   "w": 4,
+   "n": "الطريق الطويل",
+   "par": 1,
+   "refWins": true,
+   "refT": 1.77,
+   "moves": 20,
+   "wins": 20,
+   "rate": 1
+  },
+  {
+   "id": 40,
+   "w": 4,
+   "n": "آخر لغز",
+   "par": 2,
+   "refWins": true,
+   "refT": 2,
+   "moves": 40,
+   "wins": 20,
+   "rate": 0.5
+  },
+  {
+   "id": 41,
+   "w": 5,
+   "n": "أول نطة",
+   "par": 1,
+   "refWins": true,
+   "refT": 2.57,
+   "moves": 20,
+   "wins": 20,
+   "rate": 1
+  },
+  {
+   "id": 42,
+   "w": 5,
+   "n": "نطتين",
+   "par": 1,
+   "refWins": true,
+   "refT": 3.77,
+   "moves": 20,
+   "wins": 20,
+   "rate": 1
+  },
+  {
+   "id": 43,
+   "w": 5,
+   "n": "منصة مايلة",
+   "par": 1,
+   "refWins": true,
+   "refT": 2.47,
+   "moves": 20,
+   "wins": 20,
+   "rate": 1
+  },
+  {
+   "id": 44,
+   "w": 5,
+   "n": "فوق الشوك",
+   "par": 1,
+   "refWins": true,
+   "refT": 2.68,
+   "moves": 20,
+   "wins": 20,
+   "rate": 1
+  },
+  {
+   "id": 45,
+   "w": 5,
+   "n": "منصة بعيدة",
+   "par": 1,
+   "refWins": true,
+   "refT": 2.75,
+   "moves": 20,
+   "wins": 20,
+   "rate": 1
+  },
+  {
+   "id": 46,
+   "w": 5,
+   "n": "نطة جوّه باب",
+   "par": 1,
+   "refWins": true,
+   "refT": 2.19,
+   "moves": 20,
+   "wins": 20,
+   "rate": 1
+  },
+  {
+   "id": 47,
+   "w": 5,
+   "n": "سقف",
+   "par": 1,
+   "refWins": true,
+   "refT": 2.61,
+   "moves": 20,
+   "wins": 20,
+   "rate": 1
+  },
+  {
+   "id": 48,
+   "w": 5,
+   "n": "حيطة",
+   "par": 1,
+   "refWins": true,
+   "refT": 2.6,
+   "moves": 20,
+   "wins": 20,
+   "rate": 1
+  },
+  {
+   "id": 49,
+   "w": 5,
+   "n": "ممر ضيق",
+   "par": 1,
+   "refWins": true,
+   "refT": 2.61,
+   "moves": 20,
+   "wins": 20,
+   "rate": 1
+  },
+  {
+   "id": 50,
+   "w": 5,
+   "n": "قفل المطاط",
+   "par": 1,
+   "refWins": true,
+   "refT": 2.57,
+   "moves": 20,
+   "wins": 20,
+   "rate": 1
+  },
+  {
+   "id": 51,
+   "w": 6,
+   "n": "أول عكس",
+   "par": 1,
+   "refWins": true,
+   "refT": 1.69,
+   "moves": 20,
+   "wins": 20,
+   "rate": 1
+  },
+  {
+   "id": 52,
+   "w": 6,
+   "n": "منطقة على الشمال",
+   "par": 1,
+   "refWins": true,
+   "refT": 2.83,
+   "moves": 20,
+   "wins": 20,
+   "rate": 1
+  },
+  {
+   "id": 53,
+   "w": 6,
+   "n": "تحت الحبل",
+   "par": 1,
+   "refWins": true,
+   "refT": 2.21,
+   "moves": 20,
+   "wins": 20,
+   "rate": 1
+  },
+  {
+   "id": 54,
+   "w": 6,
+   "n": "عكس وشوك",
+   "par": 1,
+   "refWins": true,
+   "refT": 1.69,
+   "moves": 20,
+   "wins": 20,
+   "rate": 1
+  },
+  {
+   "id": 55,
+   "w": 6,
+   "n": "الدفعة المتأخرة",
+   "par": 1,
+   "refWins": true,
+   "refT": 2.12,
+   "moves": 20,
+   "wins": 20,
+   "rate": 1
+  },
+  {
+   "id": 56,
+   "w": 6,
+   "n": "حيطة قصيرة",
+   "par": 1,
+   "refWins": true,
+   "refT": 2.72,
+   "moves": 20,
+   "wins": 20,
+   "rate": 1
+  },
+  {
+   "id": 57,
+   "w": 6,
+   "n": "منطقة مايلة",
+   "par": 1,
+   "refWins": true,
+   "refT": 1.54,
+   "moves": 20,
+   "wins": 20,
+   "rate": 1
+  },
+  {
+   "id": 58,
+   "w": 6,
+   "n": "منطقتين",
+   "par": 1,
+   "refWins": true,
+   "refT": 2.97,
+   "moves": 20,
+   "wins": 20,
+   "rate": 1
+  },
+  {
+   "id": 59,
+   "w": 6,
+   "n": "دفعة قوية",
+   "par": 1,
+   "refWins": true,
+   "refT": 1.72,
+   "moves": 20,
+   "wins": 20,
+   "rate": 1
+  },
+  {
+   "id": 60,
+   "w": 6,
+   "n": "قفل العكس",
+   "par": 1,
+   "refWins": true,
+   "refT": 1.74,
+   "moves": 20,
+   "wins": 20,
+   "rate": 1
+  },
+  {
+   "id": 61,
+   "w": 7,
+   "n": "منصة أولى",
+   "par": 1,
+   "refWins": true,
+   "refT": 2.92,
+   "moves": 20,
+   "wins": 1,
+   "rate": 0.05
+  },
+  {
+   "id": 62,
+   "w": 7,
+   "n": "منصة أسرع",
+   "par": 1,
+   "refWins": true,
+   "refT": 2.91,
+   "moves": 20,
+   "wins": 2,
+   "rate": 0.1
+  },
+  {
+   "id": 63,
+   "w": 7,
+   "n": "منصة بعيدة",
+   "par": 1,
+   "refWins": true,
+   "refT": 3.22,
+   "moves": 20,
+   "wins": 4,
+   "rate": 0.2
+  },
+  {
+   "id": 64,
+   "w": 7,
+   "n": "منصة أوطى",
+   "par": 1,
+   "refWins": true,
+   "refT": 3.43,
+   "moves": 20,
+   "wins": 4,
+   "rate": 0.2
+  },
+  {
+   "id": 65,
+   "w": 7,
+   "n": "المنصة والشوك",
+   "par": 1,
+   "refWins": true,
+   "refT": 2.64,
+   "moves": 20,
+   "wins": 2,
+   "rate": 0.1
+  },
+  {
+   "id": 66,
+   "w": 7,
+   "n": "منصة بطيئة وشوك",
+   "par": 1,
+   "refWins": true,
+   "refT": 3.05,
+   "moves": 20,
+   "wins": 4,
+   "rate": 0.2
+  }
+ ],
+ "worlds": [
+  {
+   "w": 1,
+   "levels": 10,
+   "rate": 0.094,
+   "first": 1,
+   "last": 0
+  },
+  {
+   "w": 2,
+   "levels": 10,
+   "rate": 0.259,
+   "first": 0.95,
+   "last": 0
+  },
+  {
+   "w": 3,
+   "levels": 10,
+   "rate": 0.573,
+   "first": 1,
+   "last": 0
+  },
+  {
+   "w": 4,
+   "levels": 10,
+   "rate": 0.374,
+   "first": 0,
+   "last": 0.5
+  },
+  {
+   "w": 5,
+   "levels": 10,
+   "rate": 1,
+   "first": 1,
+   "last": 1
+  },
+  {
+   "w": 6,
+   "levels": 10,
+   "rate": 1,
+   "first": 1,
+   "last": 1
+  },
+  {
+   "w": 7,
+   "levels": 6,
+   "rate": 0.142,
+   "first": 0.05,
+   "last": 0.2
+  }
+ ]
+}
