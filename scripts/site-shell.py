@@ -20,6 +20,7 @@ import html
 import json
 import os
 import re
+import concurrent.futures
 import io
 import sys
 
@@ -746,8 +747,43 @@ TABBAR = ('<nav class="tabbar" aria-label="\u062a\u0646\u0642\u0644 \u0633\u0631
           '</nav>')
 
 
+def _rewrite_one(target, counts, titles, articles):
+    """One page of the shell pass. Returns its path when it changed."""
+    p, page_id = target
+    s = read(p)
+    before = s
+    s = re.sub(r'<body>.*?<main id="main"[^>]*>',
+               lambda m: '<body>\n' + shell_open(page_id, counts, titles)
+               + re.search(r'<main id="main"[^>]*>', m.group(0)).group(0),
+               s, count=1, flags=re.S)
+    if "</main>" in s:
+        cut = s.index("</main>") + len("</main>")
+        head, tail = s[:cut], s[cut:]
+        # drop whatever the previous pass left behind (old footer, the shell's
+        # closing divs) but keep the page's own scripts
+        tail = re.sub(r'^\s*(?:<footer class="foot">.*?</footer>\s*'
+                      r'|<nav class="tabbar".*?</nav>\s*'
+                      r'|</main>\s*'
+                      r'|</div>\s*)*',
+                      '', tail, count=1, flags=re.S)
+        s = (head + "\n" + footer_html(articles) + "\n" + TABBAR + "\n</div>\n</div>\n" + tail)
+    s = fix_head(s)
+    if "/site-config.js" not in s:
+        s = s.replace("</body>", ADS_SCRIPTS + "</body>", 1)
+    if s == before:
+        return None
+    write(p, s)
+    return p
+
+
 def rewrite_shell(articles):
-    """Put every page inside the one shell: rail, top bar, footer."""
+    """Put every page inside the one shell: rail, top bar, footer.
+
+    Each page is read, rewritten and written on its own and no page depends on
+    another, so the walk runs on threads. The work is almost entirely waiting on
+    the filesystem - about 35 ms per file - and doing one page at a time left
+    the build idle for a minute and a half. BUILD_JOBS=1 runs it serially.
+    """
     counts = {}
     for a in articles:
         if a.get("date") and a.get("category"):
@@ -761,34 +797,13 @@ def rewrite_shell(articles):
                    if f.endswith(".html") and f not in SHELL_EXCLUDE)
     # pages that live in a folder but carry the same shell; (path, nav id)
     targets = [(p, p) for p in pages] + SHELL_SUBPAGES
-    changed = []
-    for p, page_id in targets:
-        s = read(p)
-        before = s
-        s = re.sub(r'<body>.*?<main id="main"[^>]*>',
-                   lambda m: '<body>\n' + shell_open(page_id, counts, titles)
-                   + re.search(r'<main id="main"[^>]*>', m.group(0)).group(0),
-                   s, count=1, flags=re.S)
-        if "</main>" in s:
-            cut = s.index("</main>") + len("</main>")
-            head, tail = s[:cut], s[cut:]
-            # drop whatever the previous pass left behind (old footer, the
-            # shell's closing divs) but keep the page's own scripts
-            # drop the old footer, every tabbar a previous pass appended, and
-            # the shell's closing divs; otherwise each run stacks another one
-            tail = re.sub(r'^\s*(?:<footer class="foot">.*?</footer>\s*'
-                          r'|<nav class="tabbar".*?</nav>\s*'
-                          r'|</main>\s*'
-                          r'|</div>\s*)*',
-                          '', tail, count=1, flags=re.S)
-            s = (head + "\n" + footer_html(articles) + "\n" + TABBAR + "\n</div>\n</div>\n" + tail)
-        s = fix_head(s)
-        if "/site-config.js" not in s:
-            s = s.replace("</body>", ADS_SCRIPTS + "</body>", 1)
-        if s != before:
-            write(p, s)
-            changed.append(p)
-    return changed
+    jobs = int(os.environ.get("BUILD_JOBS") or 0) or min(16, (os.cpu_count() or 1) * 2)
+    if jobs <= 1 or len(targets) < 32:
+        results = [_rewrite_one(t, counts, titles, articles) for t in targets]
+    else:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
+            results = list(pool.map(lambda t: _rewrite_one(t, counts, titles, articles), targets))
+    return [r for r in results if r]
 
 
 # --------------------------------------------------------------------------- #
