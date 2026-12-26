@@ -192,6 +192,7 @@
     <button class="btn" id="remIcs" type="button">التذكير في التقويم (.ics)</button>
     <p class="hint" style="margin:10px 0 0">بيظهر والتطبيق مفتوح. للتقويم اضغط .ics</p>
   </div>
+  <div class="adh-quick" id="adQuick"></div>
   <div class="adsearch"><input id="adFind" type="search" placeholder="ابحث في الأذكار" autocomplete="off"></div>
   <div class="adlist" id="adList"><div class="ql">بيتحمّل…</div></div>
   <p class="hint">المصدر: <a href="https://islamhouse.com/ar/books/2522" target="_blank" rel="noopener">إسلام هاوس</a> — النص كما هو في الكتاب.</p>
@@ -1476,8 +1477,28 @@ function fmtQuran(t){
 function loadAdhkar(){
   if(adData||adLoading)return;
   adLoading=true;
-  fetch("adhkar.json").then(function(r){return r.json();}).then(function(d){adData=d;adLoading=false;renderAdList("");}).catch(function(){adLoading=false;$("adList").innerHTML='<div class="ql">محتاج نت أول مرة عشان ينزّل الأذكار.</div>';});
+  fetch("adhkar.json").then(function(r){return r.json();}).then(function(d){adData=d;adLoading=false;renderAdList("");renderAdQuick();}).catch(function(){adLoading=false;$("adList").innerHTML='<div class="ql">محتاج نت أول مرة عشان ينزّل الأذكار.</div>';});
 }
+var ADQ=[[27,"أذكار الصباح والمساء"],[28,"أذكار النوم"],[1,"أذكار الاستيقاظ"],[25,"أذكار بعد الصلاة"]];
+function renderAdQuick(){
+  var host=document.getElementById("adQuick");
+  if(!host||!adData)return;
+  var out=[];
+  for(var i=0;i<ADQ.length;i++){
+    var no=ADQ[i][0],idx=-1;
+    for(var k=0;k<adData.chapters.length;k++)if(adData.chapters[k].no===no){idx=k;break;}
+    if(idx<0)continue;
+    out.push('<button class="qcard" type="button" data-ch="'+idx+'"><span class="qt">'+esc(ADQ[i][1])+'</span><span class="qn">'+adData.chapters[idx].items.length+'</span></button>');
+  }
+  host.innerHTML=out.join("");
+  if(window.__sweep)window.__sweep();
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("#adQuick .qcard"):null;
+  if(!b)return;
+  var i=parseInt(b.getAttribute("data-ch"),10);
+  if(adData&&adData.chapters[i])openChapter(i);
+},true);
 function renderAdList(q){
   var host=$("adList"); if(!adData){return;}
   q=(q||"").trim();
