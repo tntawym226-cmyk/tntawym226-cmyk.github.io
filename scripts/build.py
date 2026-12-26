@@ -1203,31 +1203,18 @@ def build_search_index(articles, en_ids):
                          "s": t["d_en"], "c": "Tools", "d": ""})
     except Exception as e:
         print("search.json: tools skipped:", e)
-    # pages the nav carries that are neither articles nor tools
-    for path, cat_ar, cat_en in (("/room/", "أدوات", "Tools"),):
-        f = path.strip("/") + "/index.html"
-        if not os.path.exists(f):
-            continue
-        src = open(f, encoding="utf-8").read()
-
-        def grab(attr):
-            m = re.search(attr + r'="([^"]*)"', src)
-            return m.group(1) if m else ""
-
-        ta = grab("data-title-ar").split("—")[0].strip()
-        te = grab("data-title-en").split("—")[0].strip()
-        da, de = grab("data-desc-ar"), grab("data-desc-en")
-        rows.append({"u": path.rstrip("/"), "l": "ar", "t": ta or path, "s": da,
-                     "c": cat_ar, "d": ""})
-        if te or de:
-            rows.append({"u": path.rstrip("/"), "l": "en", "t": te or path, "s": de,
-                         "c": cat_en, "d": ""})
-    # every public page in the games and article folders, so a new game or
-    # article is searchable on its own without anyone editing a list
+    # anything the nav or the footer links to that is not in the index yet, so a
+    # page he adds later shows up in search on its own
     try:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import search_crawl
         rows = search_crawl.merge(rows, search_crawl.game_rows() + search_crawl.article_rows())
+        added, skipped = search_crawl.linked_rows(rows)
+        rows = search_crawl.merge(rows, added)
+        if added:
+            print("search.json: %d rows added from nav/footer links" % len(added))
+        if skipped:
+            print("search.json: left out on purpose (not public): " + ", ".join(sorted(set(skipped))))
     except Exception as e:
         print("search.json: crawl skipped:", e)
     write("search.json", json.dumps(rows, ensure_ascii=False, separators=(",", ":")))

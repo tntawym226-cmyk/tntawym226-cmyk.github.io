@@ -20,7 +20,9 @@ def _text(src, attr):
 
 
 def _clean_title(t):
-    t = re.sub(r"\s*[|—]\s*TANTAWE\s*$", "", t or "").strip()
+    t = (t or "").strip()
+    t = re.sub(r"\s*[|—]\s*TANTAWE\s*$", "", t).strip()   # "الأدوات — TANTAWE"
+    t = re.sub(r"^TANTAWE\s*[|—]\s*", "", t).strip()       # "TANTAWE — الأدوات"
     return t
 
 
@@ -100,3 +102,69 @@ def merge(rows, extra):
             rows.append(r)
             have.add((r["u"], r["l"]))
     return rows
+
+
+# Pages that must never be searchable even when something links to them:
+# error pages, review copies, the account and licence machinery, the ERP's own
+# screens, and anything behind a login.
+NEVER = (
+    "/404", "/account", "/tantawe-license", "/tantawe-erp", "/work", "/stats",
+    "/x/", "/_", "/api/", "/downloads/apps/",
+)
+
+
+def _resolve(href):
+    """The file a site path points at, or None."""
+    p = href.strip("/")
+    if not p:
+        return os.path.join(ROOT, "index.html")
+    for cand in (p + ".html", os.path.join(p, "index.html")):
+        full = os.path.join(ROOT, cand)
+        if os.path.isfile(full):
+            return full
+    return None
+
+
+def _clean_url(href):
+    h = "/" + href.strip("/")
+    return h if h == "/" else h.rstrip("/") + ("/" if href.endswith("/") else "")
+
+
+def linked_rows(rows):
+    """Pages the nav or the footer link to that the index does not carry yet.
+
+    The nav and footer are the site's own statement of what is public, so a page
+    someone adds there turns up in search without anyone remembering to list it.
+    Returns (new rows, names of pages found but deliberately left out).
+    """
+    src = _read(os.path.join(ROOT, "index.html"))
+    rail = src.split('<aside class="rail"')[1].split("</aside>")[0] if '<aside class="rail"' in src else ""
+    foot = src.split("<footer")[1].split("</footer>")[0] if "<footer" in src else ""
+    hrefs = re.findall(r'href="(/[^"#?]*)"', rail + foot)
+
+    have = {r.get("u") for r in rows}
+    seen_files = set()
+    new, skipped = [], []
+    for href in hrefs:
+        if any(href.startswith(x) for x in NEVER):
+            skipped.append(href)
+            continue
+        if href.rstrip("/") in {h.rstrip("/") for h in have}:
+            continue
+        path = _resolve(href)
+        if not path or path in seen_files:
+            continue
+        seen_files.add(path)
+        src = _read(path)
+        url = _clean_url(href)
+        ar_t = _clean_title(_text(src, "data-title-ar"))
+        ar_s = _text(src, "data-desc-ar") or _text(src, "description")
+        en_t = _clean_title(_text(src, "data-title-en"))
+        en_s = _text(src, "data-desc-en")
+        if not ar_t:
+            m = re.search(r"<title>([^<]*)</title>", src)
+            ar_t = _clean_title(m.group(1)) if m else url
+        new.append({"u": url, "l": "ar", "t": ar_t, "s": ar_s, "c": "الموقع", "d": ""})
+        if en_t or en_s:
+            new.append({"u": url, "l": "en", "t": en_t or ar_t, "s": en_s, "c": "Site", "d": ""})
+    return new, skipped
