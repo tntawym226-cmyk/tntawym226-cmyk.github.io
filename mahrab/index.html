@@ -208,6 +208,8 @@
   <h1>المزيد</h1>
   <div class="morelist">
     <a class="mcard" href="#masbaha"><span>المسبحة</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></a>
+    <a class="mcard" href="#duaa"><span>الأدعية</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></a>
+    <a class="mcard" href="#hcal"><span>التقويم الهجري</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></a>
     <a class="mcard" href="#settings"><span>الإعدادات</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></a>
   </div>
 </section>
@@ -219,7 +221,7 @@
     <div class="tb-phrase" id="tbPhrase">سبحان الله</div>
     <button class="tb-btn" id="tbBtn" type="button" aria-label="عدّ">
       <span class="tb-n" id="tbCount">٠</span>
-      <span class="tb-of" id="tbOf">من ٣٣</span>
+      <span class="tb-frac" id="tbOf">٠ / ٣٣</span>
     </button>
     <div class="tb-row">
       <button class="btn" id="tbReset" type="button">تصفير</button>
@@ -251,6 +253,25 @@
     </div>
     <div class="srow"><span>الأذان</span><label class="sw"><input type="checkbox" id="setAdhan" aria-label="الأذان"><i></i></label></div>
   </div>
+</section>
+
+<section class="screen" id="screen-duaa" hidden>
+  <a class="backrow" href="#more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span>المزيد</span></a>
+  <h1>الأدعية</h1>
+  <div class="catbar" id="duaCats"></div>
+  <div class="dualist" id="duaList"><div class="ql">بيتحمّل…</div></div>
+</section>
+
+<section class="screen" id="screen-hcal" hidden>
+  <a class="backrow" href="#more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span>المزيد</span></a>
+  <h1>التقويم الهجري</h1>
+  <div class="hcal-head">
+    <button class="hcbtn" id="hcPrev" type="button" aria-label="الشهر اللي فات">‹</button>
+    <div class="hcnow"><b id="hcMonth">—</b><span id="hcRange">—</span></div>
+    <button class="hcbtn" id="hcNext" type="button" aria-label="الشهر الجاي">›</button>
+  </div>
+  <div class="hcal" id="hcGrid"></div>
+  <div class="hcal-events" id="hcEvents"></div>
 </section>
 
 <div class="sheet" id="aboutSheet" hidden>
@@ -902,8 +923,8 @@ var qData=null,qLoading=false,qSura=1,pendingSura=null;
 var QKEY="mahrab-q",QSIZE="mahrab-qsize";
 function qStore(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 function qRead(k){try{return localStorage.getItem(k);}catch(e){return null;}}
-var SCREENS=["prayer","quran","adhkar","stories","more","masbaha","settings"];
-var TABOF={more:"more",masbaha:"more",settings:"more"};
+var SCREENS=["prayer","quran","adhkar","stories","more","masbaha","settings","duaa","hcal"];
+var TABOF={more:"more",masbaha:"more",settings:"more",duaa:"more",hcal:"more"};
 function setScreen(name){
   if(SCREENS.indexOf(name)<0)name="prayer";
   var tabName=TABOF[name]||name;
@@ -1014,7 +1035,7 @@ window.addEventListener("hashchange",route);
 function route(){
   var h=location.hash.replace("#","");
   if(h.indexOf("quran/")===0){setScreen("quran");var n=parseInt(h.split("/")[1],10)||1;if(qData)openSura(n);else pendingSura=n;}
-  else if(h==="quran"||h==="adhkar"||h==="stories"||h==="more"||h==="masbaha"||h==="settings"||h.indexOf("adhkar/")===0||h.indexOf("stories/")===0){
+  else if(h==="quran"||h==="adhkar"||h==="stories"||h==="more"||h==="masbaha"||h==="settings"||h==="duaa"||h==="hcal"||h.indexOf("adhkar/")===0||h.indexOf("stories/")===0){
     /* a tab link or a section link: the reading panel belongs to the screen we are leaving */
     if(window.__closePan)window.__closePan();
     var rd=document.getElementById("reader"); if(rd){rd.hidden=true;document.body.style.overflow="";}
@@ -1137,7 +1158,9 @@ function qibBind(){
   function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
   function paint(){
     nEl.textContent=toAr(st.c);
-    ofEl.textContent=st.target?("من "+toAr(st.target)):"من غير عدد";
+    ofEl.textContent=st.target?(toAr(st.c)+" / "+toAr(st.target)):"من غير عدد";
+    var btn=document.getElementById("tbBtn");
+    if(btn)btn.className="tb-btn"+((st.target&&st.c>=st.target)?" done":"");
     phEl.textContent=PHRASES[st.phrase]||PHRASES[0];
     if(tgEl)tgEl.value=String(st.target);
     if(box){
@@ -1151,7 +1174,16 @@ function qibBind(){
     if(st.target && st.c===st.target)buzz([12,45,12,45,26]); else buzz(8);
   }
   document.getElementById("tbBtn").addEventListener("click",tap);
-  document.getElementById("tbReset").addEventListener("click",function(){st.c=0;save();paint();buzz(14);});
+  var rb=document.getElementById("tbReset"),arm=null;
+  rb.addEventListener("click",function(){
+    if(!arm){
+      arm=setTimeout(function(){arm=null;rb.textContent="تصفير";rb.className="btn";},3000);
+      rb.textContent="متأكد؟";rb.className="btn solid";
+      return;
+    }
+    clearTimeout(arm);arm=null;rb.textContent="تصفير";rb.className="btn";
+    st.c=0;save();paint();buzz(14);
+  });
   if(tgEl)tgEl.addEventListener("change",function(){st.target=parseInt(tgEl.value,10)||0;save();paint();});
   if(box){
     PHRASES.forEach(function(p,i){
@@ -1273,6 +1305,157 @@ function closePan(){pan.hidden=true;panBody.innerHTML="";document.documentElemen
 window.__closePan=closePan;
 $("panBack").addEventListener("click",function(){ if(window.__panBack)window.__panBack(); else closePan(); });
 panFoot.hidden=true;
+
+
+/* ---------------- الأدعية: من حصن المسلم والقرآن بس ---------------- */
+(function(){
+  var box=document.getElementById("duaCats"), list=document.getElementById("duaList");
+  if(!box||!list)return;
+  var CATS=[["all","الكل"],["ham","همّ"],["rizq","رزق"],["safar","سفر"],["shifa","شفاء"],["walid","الوالدين"]];
+  var MAP={ham:[34,35],rizq:[41],safar:[95,96,102,103,105],shifa:[49,124]};
+  var QAYAT=[[14,41],[17,24],[71,28]];
+  var cur="all",qd=null,loaded=false;
+  function ar2(n){return String(n).replace(/[0-9]/g,function(x){return "٠١٢٣٤٥٦٧٨٩"[+x];});}
+  function chap(no){
+    if(!adData)return null;
+    for(var i=0;i<adData.chapters.length;i++)if(adData.chapters[i].no===no)return adData.chapters[i];
+    return null;
+  }
+  function sura(n){
+    if(!qd)return null;
+    for(var i=0;i<qd.suras.length;i++)if(qd.suras[i].n===n)return qd.suras[i];
+    return null;
+  }
+  function cats(){
+    box.innerHTML="";
+    CATS.forEach(function(c){
+      var b=document.createElement("button");
+      b.type="button";b.textContent=c[1];b.setAttribute("data-cat",c[0]);
+      b.className=(c[0]===cur?"on":"");
+      box.appendChild(b);
+    });
+  }
+  function render(){
+    var out=[];
+    CATS.forEach(function(c){
+      if(c[0]==="all")return;
+      if(cur!=="all"&&cur!==c[0])return;
+      (MAP[c[0]]||[]).forEach(function(no){
+        var ch=chap(no); if(!ch)return;
+        var h=['<div class="dua"><div class="dua-t">'+esc(ch.t)+'</div>'];
+        for(var k=0;k<ch.items.length;k++){
+          var it=ch.items[k];
+          h.push('<div class="x">'+fmtQuran(it.x)+'</div>');
+          if(it.n>1)h.push('<div class="rep">× '+ar2(it.n)+'</div>');
+        }
+        h.push('<div class="dua-s">حصن المسلم</div></div>');
+        out.push(h.join(""));
+      });
+      if(c[0]==="walid"){
+        QAYAT.forEach(function(q){
+          var su=sura(q[0]); if(!su)return;
+          var t=su.ayat[q[1]-1]; if(!t)return;
+          out.push('<div class="dua"><div class="x"><span class="q">﴿'+esc(t)+'﴾</span></div>'+
+                   '<div class="dua-s">'+esc(su.name)+' · آية '+ar2(q[1])+'</div></div>');
+        });
+      }
+    });
+    list.innerHTML=out.length?out.join(""):'<div class="ql">مفيش حاجة هنا.</div>';
+  }
+  function load(){
+    var needQ=(cur==="all"||cur==="walid");
+    var p1=(adData?Promise.resolve():fetch("adhkar.json").then(function(r){return r.json();}).then(function(d){adData=d;}));
+    var p2=(!needQ||qd?Promise.resolve():fetch("quran.json").then(function(r){return r.json();}).then(function(d){qd=d;}));
+    Promise.all([p1,p2]).then(function(){loaded=true;render();}).catch(function(){
+      list.innerHTML='<div class="ql">محتاج نت أول مرة عشان ينزّل الأدعية.</div>';
+    });
+  }
+  box.addEventListener("click",function(e){
+    var b=e.target.closest?e.target.closest("button"):null;if(!b)return;
+    cur=b.getAttribute("data-cat")||"all";
+    cats();
+    if(loaded)render(); else load();
+  });
+  cats();
+  document.addEventListener("mahrab:screen",function(e){
+    if(e.detail!=="duaa")return;
+    if(loaded)render(); else load();
+  });
+  var self=document.getElementById("screen-duaa");
+  if(self&&!self.hidden)load();
+})();
+
+/* ---------------- التقويم الهجري ---------------- */
+(function(){
+  var grid=document.getElementById("hcGrid");
+  if(!grid)return;
+  var HN=["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"];
+  var WD=["سبت","أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة"];
+  var EV={"1-1":"رأس السنة الهجرية","1-10":"عاشوراء","9-1":"أول رمضان","10-1":"عيد الفطر","12-9":"يوم عرفة","12-10":"عيد الأضحى"};
+  var hf=null;
+  try{hf=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"numeric",year:"numeric"});}catch(e){}
+  function hp(d){
+    if(!hf)return null;
+    var o={};
+    hf.formatToParts(d).forEach(function(p){o[p.type]=p.value;});
+    return {d:+o.day,m:+o.month,y:+o.year};
+  }
+  function ar(n){return String(n).replace(/[0-9]/g,function(x){return "٠١٢٣٤٥٦٧٨٩"[+x];});}
+  function addDays(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);return x;}
+  function firstOf(y,m){
+    var d=new Date();
+    var h=hp(d); if(!h)return null;
+    var guard=0;
+    while(!(h.y===y&&h.m===m&&h.d===1)&&guard<400){
+      if(h.y<y||(h.y===y&&h.m<m)){d=addDays(d,1);}
+      else if(h.y>y||(h.y===y&&h.m>m)){d=addDays(d,-1);}
+      else{d=addDays(d,-(h.d-1));}
+      h=hp(d);guard++;
+    }
+    return (h&&h.y===y&&h.m===m&&h.d===1)?d:null;
+  }
+  var today=new Date(), cur=hp(today)||{m:1,y:1448};
+  var view={y:cur.y,m:cur.m};
+  var MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  function render(){
+    var start=firstOf(view.y,view.m);
+    if(!start){grid.innerHTML='<div class="ql">التقويم مش متاح في المتصفح ده.</div>';return;}
+    var cells=[],d=start,h=hp(d),firstIdx=(d.getDay()+1)%7;
+    var head=[];
+    for(var w=0;w<7;w++)head.push('<div class="hcwd">'+WD[w]+'</div>');
+    var evs=[];
+    for(var i=0;i<firstIdx;i++)cells.push('<div class="hcc pad"></div>');
+    var guard=0;
+    while(h&&h.y===view.y&&h.m===view.m&&guard<40){
+      var isToday=(d.getFullYear()===today.getFullYear()&&d.getMonth()===today.getMonth()&&d.getDate()===today.getDate());
+      var key=view.m+"-"+h.d;
+      var ev=EV[key];
+      if(ev)evs.push(ev+" · "+ar(h.d)+" "+HN[view.m-1]);
+      cells.push('<div class="hcc'+(isToday?' today':'')+(ev?' ev':'')+'">'+
+        '<b>'+ar(h.d)+'</b><span>'+ar(d.getDate())+' '+MN[d.getMonth()]+'</span>'+
+        (ev?'<i></i>':'')+'</div>');
+      d=addDays(d,1);h=hp(d);guard++;
+    }
+    grid.innerHTML='<div class="hchead">'+head.join("")+'</div>'+cells.join("");
+    document.getElementById("hcMonth").textContent=HN[view.m-1]+" "+ar(view.y)+" هـ";
+    var end=addDays(d,-1);
+    document.getElementById("hcRange").textContent=ar(start.getDate())+" "+MN[start.getMonth()]+" — "+ar(end.getDate())+" "+MN[end.getMonth()]+" "+ar(end.getFullYear());
+    document.getElementById("hcEvents").innerHTML=evs.length?evs.map(function(t){return '<div class="hcev">'+t+'</div>';}).join(""):"";
+  }
+  function step(n){
+    var start=firstOf(view.y,view.m);
+    if(!start)return;
+    var d=addDays(start,n>0?32:-1);
+    var h=hp(d);
+    if(!h)return;
+    view={y:h.y,m:h.m};
+    render();
+  }
+  document.getElementById("hcPrev").addEventListener("click",function(){step(-1);});
+  document.getElementById("hcNext").addEventListener("click",function(){step(1);});
+  document.addEventListener("mahrab:screen",function(e){if(e.detail==="hcal")render();});
+  render();
+})();
 
 /* ---------- theme-color per section ---------- */
 document.addEventListener("mahrab:screen",function(e){

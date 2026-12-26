@@ -320,8 +320,15 @@ h1{font-size:clamp(24px,6vw,32px)}
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
  margin:14px auto;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
 .tb-btn:active{transform:scale(.985)}
-.tb-n{font-family:var(--font-head);font-size:58px;font-weight:700;color:var(--accent-2);line-height:1.1}
-.tb-of{font-size:12.5px;color:var(--muted)}
+.tb-n{font-family:var(--font-head);font-size:76px;font-weight:700;color:var(--accent-2);line-height:1;display:block}
+.tb-frac{font-family:var(--font-head);font-size:17px;color:var(--muted);display:block;margin-top:6px}
+.tb-btn.done{border-color:var(--accent);background:radial-gradient(circle at 50% 36%,var(--accent-wash),transparent 78%);
+ box-shadow:0 0 0 4px var(--accent-wash)}
+.tb-btn.done .tb-n{color:var(--accent)}
+.tb-btn.done .tb-frac{color:var(--accent-2)}
+@keyframes tbPulse{0%{box-shadow:0 0 0 0 var(--accent-wash)}60%{box-shadow:0 0 0 12px rgba(0,0,0,0)}100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}}
+.tb-btn.done{animation:tbPulse 1.6s ease-out 2}
+@media (prefers-reduced-motion:reduce){.tb-btn.done{animation:none}}
 .tb-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
 .tb-row select{font:inherit;font-size:14px;padding:9px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);flex:0 0 auto;max-width:186px}
 .tb-phrases{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-top:14px}
@@ -345,3 +352,38 @@ h1{font-size:clamp(24px,6vw,32px)}
 /* chevrons drawn, not typed: the bidi algorithm mirrors ‹ and › inside RTL */
 .mcard svg,.backrow svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
 .mcard svg{margin-inline-start:auto;color:var(--muted)}
+
+/* ---- الأدعية ---- */
+.catbar{display:flex;flex-wrap:wrap;gap:7px;padding:2px 0 12px}
+.catbar button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;
+ padding:8px 14px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.catbar button.on{border-color:var(--accent-line);background:var(--accent-wash);color:var(--accent-2)}
+.dualist{display:grid;gap:10px}
+.dua{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);padding:14px 15px}
+.dua-t{font-family:var(--font-head);font-size:16px;color:var(--accent-2);margin-bottom:8px}
+.dua .x{font-size:17px;line-height:2.05;color:var(--ink)}
+.dua .x .q{font-family:var(--quran,inherit);color:var(--ink)}
+.dua .rep{font-size:12px;color:var(--muted);margin-top:6px}
+.dua-s{font-size:11.5px;color:var(--muted);margin-top:9px}
+
+/* ---- التقويم الهجري ---- */
+.hcal-head{display:flex;align-items:center;gap:10px;margin:4px 0 12px}
+.hcbtn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);
+ color:var(--ink);font-size:20px;line-height:1;cursor:pointer;flex:0 0 auto}
+.hcnow{flex:1;text-align:center}
+.hcnow b{display:block;font-family:var(--font-head);font-size:19px;color:var(--accent-2)}
+.hcnow span{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+.hcal{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);padding:10px 8px;display:grid;
+ grid-template-columns:repeat(7,1fr);gap:4px}
+.hchead{display:contents}
+.hcwd{text-align:center;font-size:11px;color:var(--muted);padding-bottom:4px}
+.hcc{border-radius:10px;padding:6px 2px;text-align:center;min-height:52px}
+.hcc.pad{visibility:hidden}
+.hcc b{display:block;font-family:var(--font-head);font-size:16px;color:var(--ink);line-height:1.2}
+.hcc span{display:block;font-size:9px;color:var(--muted);margin-top:2px;line-height:1.2}
+.hcc.today{background:var(--accent-wash);box-shadow:inset 0 0 0 1px var(--accent-line)}
+.hcc.today b{color:var(--accent-2)}
+.hcc.ev i{display:block;width:4px;height:4px;border-radius:50%;background:var(--accent);margin:3px auto 0}
+.hcal-events{margin-top:12px;display:grid;gap:6px}
+.hcev{font-size:12.5px;color:var(--accent-2);background:var(--accent-wash);border:1px solid var(--accent-line);
+ border-radius:10px;padding:7px 11px}
