@@ -1753,8 +1753,29 @@ def build_lock():
             time.sleep(2)
 
 
+def _build_note(state, pages=0):
+    """Say on disk whether a build is running, and when one finishes.
+
+    A killed build leaves the note saying "running"; scripts/build_note_check.py
+    is what refuses to publish a tree in that state.
+    """
+    try:
+        head = subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD"],
+                              capture_output=True, text=True).stdout.strip()
+    except OSError:
+        head = ""
+    note = os.path.join(ROOT, ".build", "last-build-ok")
+    os.makedirs(os.path.dirname(note), exist_ok=True)
+    with open(note, "w", encoding="utf-8") as f:
+        json.dump({"state": state, "commit": head, "pages": pages,
+                   "at": datetime.datetime.now().isoformat(timespec="seconds")},
+                  f, ensure_ascii=False)
+        f.write("\n")
+
+
 def main():
     _lock = build_lock()
+    _build_note("running")
     stale_check()
     # games palettes: every game keeps its own colour world (idempotent)
     try:
@@ -2083,6 +2104,7 @@ def main():
     if m:
         pages = int(m.group(1))
 
+    _build_note("ok", pages)
     print("done")
     print("build: ok - %d pages, 0 lost" % pages)
 

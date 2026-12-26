@@ -20,4 +20,7 @@ python3 scripts/head_guard.py --check
 echo "== overtime_check: the sunset the overtime calculator pays on is still right =="
 python3 scripts/overtime_check.py
 
+echo "== build note: the last build finished, at this commit =="
+python3 scripts/build_note_check.py
+
 echo "deploy_check: ok"
