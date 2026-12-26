@@ -566,6 +566,30 @@ def sync_nav_counts(articles):
     print("nav counts:", ", ".join("%s %d" % (c, counts.get(c, 0)) for c in ("news", "sport", "world", "tools")),
           "| pages updated:", changed)
 
+def sync_search_counts(articles):
+    """The search page's shortcut cards print a count for three sections.
+    Derive them from the same data the nav uses, so a new tool or article can
+    never leave a wrong number sitting on the search page."""
+    try:
+        src = read("search.html")
+    except Exception:
+        return
+    live = [a for a in articles if a.get("date") and a["date"] <= TODAY and a.get("category")]
+    shell = _site_shell()
+    tools = len(shell.TOOLS)
+    games = shell.games_badge()
+    nums = {"articles": len(live), "tools": tools, "games": games}
+    new = src
+    for key, n in nums.items():
+        pat = re.compile(r'(<span class="ss-cnt" data-count="' + key + r'">)([^<]*)(</span>)')
+        if n is None:
+            new = pat.sub(lambda m: "", new)
+        else:
+            new = pat.sub(lambda m: m.group(1) + str(n) + m.group(3), new)
+    if new != src:
+        write("search.html", new)
+    print("search counts:", ", ".join("%s %s" % (k, "—" if v is None else v) for k, v in nums.items()))
+
 def build_feed(articles, en_ids=()):
     items = []
     for a in articles[:30]:
@@ -1708,6 +1732,7 @@ def main():
     # footer. Each one reports what it did; only the zips stop the build.
 
     sync_nav_counts(articles)
+    sync_search_counts(articles)
     # One shell for every page: nav, footer, light theme meta, ad slots, the tools
     # section and the sitemap. Runs last of the page work so nothing above can
     # undo it.
