@@ -321,11 +321,13 @@ html[dir="ltr"] .card-mark, html[dir="ltr"] .card-logo { transform: translate(-5
 .card-meta { font-size: var(--fs-xs); color: var(--muted); font-weight: 700; }
 .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: var(--s-1); }
 .card-tags span {
-  font-size: var(--fs-2xs); font-weight: 700; color: var(--ink-soft);
-  background: var(--paper); border: 1px solid var(--line);
+  font-size: var(--fs-2xs); font-weight: 700;
+  color: var(--card-accent, var(--ink-soft));
+  background: color-mix(in srgb, var(--card-accent, var(--paper)) 8%, var(--paper));
+  border: 1px solid color-mix(in srgb, var(--card-accent, var(--line)) 30%, var(--line));
   border-radius: var(--radius-pill); padding: 2px 9px;
 }
-.card-go { display: inline-flex; align-items: center; gap: 6px; margin-top: var(--s-2); font-size: var(--fs-xs); font-weight: 800; color: var(--accent-ink); }
+.card-go { display: inline-flex; align-items: center; gap: 6px; margin-top: var(--s-2); font-size: var(--fs-xs); font-weight: 800; color: var(--card-accent, var(--accent-ink)); }
 .card-go i { font-style: normal; transition: transform .25s var(--ease); }
 .card:hover .card-go i { transform: translateX(-3px); }
 html[dir="ltr"] .card-go i { transform: scaleX(-1); }
@@ -1675,13 +1677,13 @@ h1, h2, h3, h4, .sec-bar, .row-title, .card-title, .icard-k, .nav-item, .sec-mor
 .art-card .art-read { padding-inline: 4px; }
 
 /* ---------- motion: one layer, transforms and opacity only ---------- */
+/* الكروت ظاهرة من أول لحظة. الحركة تحسين اختياري بس: لو الجافاسكريبت
+   اتأخر أو ما اشتغلش، الصفحة تفضل كاملة ومفيش صندوق فاضي. */
 html.js .reveal {
-  opacity: 0; transform: translateY(10px);
-  transition: opacity .42s var(--ease) var(--d, 0ms), transform .42s var(--ease) var(--d, 0ms);
-  will-change: opacity, transform;
+  transform: translateY(10px);
+  transition: transform .42s var(--ease) var(--d, 0ms);
 }
-html.js .reveal.is-in { opacity: 1; transform: none; }
-html.js .reveal.is-in { will-change: auto; }
+html.js .reveal.is-in { transform: none; }
 
 /* the bar settles a little once the page moves, without changing its height */
 #head { transition: background-color .3s var(--ease), box-shadow .3s var(--ease), padding .3s var(--ease); }
