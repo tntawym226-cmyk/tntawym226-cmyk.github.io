@@ -59,7 +59,7 @@
     <svg class="hero-pat" aria-hidden="true"><defs><pattern id="pat8" width="56" height="56" patternUnits="userSpaceOnUse"><g fill="none" stroke="#C9A227" stroke-width="1"><path d="M28 4 36 20 52 20 44 32 52 44 36 44 28 60 20 44 4 44 12 32 4 20 20 20Z"/><circle cx="28" cy="32" r="5"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#pat8)"/></svg>
     <div class="hero-in">
       <div class="hl">الصلاة الجاية</div>
-      <div class="hr"><span class="tm" id="nextTime">—</span><span class="nm" id="nextName">—</span></div>
+      <div class="hr"><span class="nm" id="nextName">—</span><span class="hsep" aria-hidden="true">·</span><span class="tm" id="nextTime">—</span></div>
       <div class="cd" id="cd">—<span>باقي على الصلاة</span></div>
     </div>
   </div>
@@ -73,7 +73,10 @@
 
   <button class="setup-toggle" id="setupToggle" type="button" aria-expanded="false">
     <span class="st-city" id="setupCity">—</span>
+    <span class="st-sep" aria-hidden="true">·</span>
     <span class="st-day" id="setupDay">—</span>
+    <span class="st-sep" aria-hidden="true">·</span>
+    <span class="st-hij" id="setupHij">—</span>
     <span class="st-arrow" aria-hidden="true">⌄</span>
   </button>
 
@@ -103,21 +106,23 @@
     </div>
 
     <div class="qib" id="qibCard">
-      <svg class="compass" viewBox="0 0 84 84" aria-hidden="true">
-        <circle class="cdisc" cx="42" cy="42" r="38"/>
-        <circle class="cring" cx="42" cy="42" r="30" stroke-dasharray="2 4"/>
-        <text x="42" y="14" text-anchor="middle" font-size="9" font-family="Cairo,sans-serif">ش</text>
-        <text x="42" y="78" text-anchor="middle" font-size="9" font-family="Cairo,sans-serif">ج</text>
-        <text x="8" y="45" text-anchor="middle" font-size="9" font-family="Cairo,sans-serif">غ</text>
-        <text x="76" y="45" text-anchor="middle" font-size="9" font-family="Cairo,sans-serif">ق</text>
-        <g class="needle" id="needle">
-          <path class="cn" d="M42 18 L48 46 L42 41 L36 46 Z"/>
-          <circle class="chub" cx="42" cy="42" r="3"/>
+      <svg class="compass" viewBox="0 0 100 100" role="img" aria-label="بوصلة القبلة">
+        <circle class="cdisc" cx="50" cy="50" r="48"/>
+        <g id="rose">
+          <g id="ticks"></g>
+          <text class="cd maj" x="50" y="19" text-anchor="middle">شمال</text>
+          <text class="cd" x="50" y="85" text-anchor="middle">جنوب</text>
+          <text class="cd" x="19" y="52.6" text-anchor="middle">غرب</text>
+          <text class="cd" x="81" y="52.6" text-anchor="middle">شرق</text>
         </g>
+        <g id="kaaba"><g transform="translate(50 11)"><rect class="cb" x="-4.4" y="-4.4" width="8.8" height="8.8" rx="1.1"/><rect class="cb-band" x="-4.4" y="-1.3" width="8.8" height="1.9"/></g></g>
+        <g id="needle"><path class="cn" d="M50 22 L55.4 51 L50 46.6 L44.6 51 Z"/><circle class="chub" cx="50" cy="50" r="3.1"/></g>
       </svg>
-      <div>
+      <div class="cinfo">
         <div class="v" id="qibVal">—</div>
         <div class="l">القبلة من الشمال</div>
+        <div class="acc" id="qibAcc" hidden></div>
+        <button class="btn" id="compassBtn" type="button">تشغيل البوصلة</button>
       </div>
     </div>
 
@@ -185,7 +190,7 @@
     <div class="remrow"><span>أذكار الصباح</span><b id="remAM">—</b></div>
     <div class="remrow"><span>أذكار المساء</span><b id="remPM">—</b></div>
     <button class="btn" id="remIcs" type="button">التذكير في التقويم (.ics)</button>
-    <p class="hint" style="margin:10px 0 0">الإشعار بيظهر والتطبيق مفتوح. لو عايزه والتطبيق مقفول، حمّل ملف التقويم.</p>
+    <p class="hint" style="margin:10px 0 0">بيظهر والتطبيق مفتوح. للتقويم اضغط .ics</p>
   </div>
   <div class="adsearch"><input id="adFind" type="search" placeholder="ابحث في الأذكار" autocomplete="off"></div>
   <div class="adlist" id="adList"><div class="ql">بيتحمّل…</div></div>
@@ -199,6 +204,55 @@
   <div id="stList"><div class="ql">بيتحمّل…</div></div>
   <p class="hint">المصدر: <a href="https://ar.wikisource.org/wiki/%D9%82%D8%B5%D8%B5_%D8%A7%D9%84%D8%A3%D9%86%D8%A8%D9%8A%D8%A7%D8%A1_%D9%84%D8%A7%D8%A8%D9%86_%D9%83%D8%AB%D9%8A%D8%B1" target="_blank" rel="noopener">ويكي مصدر</a> — الكتاب في الملك العام.</p>
 </section>
+<section class="screen" id="screen-more" hidden>
+  <h1>المزيد</h1>
+  <div class="morelist">
+    <a class="mcard" href="#masbaha"><span>المسبحة</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></a>
+    <a class="mcard" href="#settings"><span>الإعدادات</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></a>
+  </div>
+</section>
+
+<section class="screen" id="screen-masbaha" hidden>
+  <a class="backrow" href="#more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span>المزيد</span></a>
+  <h1>المسبحة</h1>
+  <div class="card tasbih">
+    <div class="tb-phrase" id="tbPhrase">سبحان الله</div>
+    <button class="tb-btn" id="tbBtn" type="button" aria-label="عدّ">
+      <span class="tb-n" id="tbCount">٠</span>
+      <span class="tb-of" id="tbOf">من ٣٣</span>
+    </button>
+    <div class="tb-row">
+      <button class="btn" id="tbReset" type="button">تصفير</button>
+      <select id="tbTarget" aria-label="العدد">
+        <option value="33">٣٣</option>
+        <option value="99">٩٩</option>
+        <option value="0">من غير عدد</option>
+      </select>
+    </div>
+    <div class="tb-phrases" id="tbPhrases"></div>
+  </div>
+</section>
+
+<section class="screen" id="screen-settings" hidden>
+  <a class="backrow" href="#more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span>المزيد</span></a>
+  <h1>الإعدادات</h1>
+  <div class="card set">
+    <div class="srow"><label for="setCity">المدينة</label><select id="setCity"></select></div>
+    <div class="srow"><label for="setMuezzin">المؤذن</label><select id="setMuezzin"></select></div>
+    <div class="srow"><span>الوضع</span>
+      <div class="seg" id="setTheme">
+        <button type="button" data-th="light">نهاري</button>
+        <button type="button" data-th="dark">ليلي</button>
+        <button type="button" data-th="auto">تلقائي</button>
+      </div>
+    </div>
+    <div class="srow"><span>الخط</span>
+      <div class="seg" id="setFont"><button type="button" data-d="-2">أ−</button><span id="setFontVal">٢٦</span><button type="button" data-d="2">أ+</button></div>
+    </div>
+    <div class="srow"><span>الأذان</span><label class="sw"><input type="checkbox" id="setAdhan" aria-label="الأذان"><i></i></label></div>
+  </div>
+</section>
+
 <div class="sheet" id="aboutSheet" hidden>
     <div class="sheet-card" role="dialog" aria-modal="true" aria-label="عن محراب">
       <img class="about-cover" src="cover.jpg" alt="محراب" width="800" height="420">
@@ -237,6 +291,10 @@
   <a class="tab" href="#stories" data-screen="stories">
     <svg viewBox="0 0 24 24"><path d="M4.5 5.2h6.2a2.3 2.3 0 0 1 2.3 2.3v11.3a1.9 1.9 0 0 0-1.9-1.9H4.5z"/><path d="M19.5 5.2h-6.2a2.3 2.3 0 0 0-2.3 2.3v11.3a1.9 1.9 0 0 1 1.9-1.9h6.6z"/><path d="M12 7.5v11.3"/></svg>
     <span>القصص</span>
+  </a>
+  <a class="tab" href="#more" data-screen="more">
+    <svg viewBox="0 0 24 24"><rect x="3.6" y="3.6" width="6.8" height="6.8" rx="1.7"/><rect x="13.6" y="3.6" width="6.8" height="6.8" rx="1.7"/><rect x="3.6" y="13.6" width="6.8" height="6.8" rx="1.7"/><rect x="13.6" y="13.6" width="6.8" height="6.8" rx="1.7"/></svg>
+    <span>المزيد</span>
   </a>
 </nav>
 </main>
@@ -387,11 +445,12 @@ function renderDay(){
   }
   var q=qibla(chosen[1],chosen[2]);
   document.getElementById("qibVal").textContent=Math.round(q)+"°";
-  document.getElementById("needle").setAttribute("transform","rotate("+q+" 42 42)");
+  qibQ=q;qibPaint();
   document.getElementById("dline").textContent=arDate(d)+" · "+hijri(d);
-  var sc=document.getElementById("setupCity"),sd=document.getElementById("setupDay");
+  var sc=document.getElementById("setupCity"),sd=document.getElementById("setupDay"),sh=document.getElementById("setupHij");
   if(sc)sc.textContent=chosen[0];
   if(sd)sd.textContent=arDate(d);
+  if(sh)sh.textContent=hijri(d);
   document.getElementById("monthTitle").textContent="الشهر كله — "+chosen[0];
   renderMonth(d);
   updateNext();
@@ -819,6 +878,7 @@ setInterval(remTick,30000);
   if(q)q.addEventListener("click",function(){
     var el=document.getElementById("qibCard");
     if(el)el.scrollIntoView({behavior:"smooth",block:"center"});
+    if(window.__qibStart)window.__qibStart();
   });
   var a=document.getElementById("adhanJump");
   if(a)a.addEventListener("click",function(){
@@ -842,12 +902,14 @@ var qData=null,qLoading=false,qSura=1,pendingSura=null;
 var QKEY="mahrab-q",QSIZE="mahrab-qsize";
 function qStore(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 function qRead(k){try{return localStorage.getItem(k);}catch(e){return null;}}
-var SCREENS=["prayer","quran","adhkar","stories"];
+var SCREENS=["prayer","quran","adhkar","stories","more","masbaha","settings"];
+var TABOF={more:"more",masbaha:"more",settings:"more"};
 function setScreen(name){
   if(SCREENS.indexOf(name)<0)name="prayer";
+  var tabName=TABOF[name]||name;
   var tabs=document.querySelectorAll(".tab");
   for(var i=0;i<tabs.length;i++){
-    var on=tabs[i].getAttribute("data-screen")===name;
+    var on=tabs[i].getAttribute("data-screen")===tabName;
     tabs[i].className=on?"tab is-on":"tab";
     if(on)tabs[i].setAttribute("aria-current","page");else tabs[i].removeAttribute("aria-current");
   }
@@ -855,7 +917,7 @@ function setScreen(name){
     var el=document.getElementById("screen-"+SCREENS[j]);
     if(el)el.hidden=(SCREENS[j]!==name);
   }
-  document.body.setAttribute("data-sec",name);
+  document.body.setAttribute("data-sec",tabName);
   if(name==="quran")loadQuran();
   try{document.dispatchEvent(new CustomEvent("mahrab:screen",{detail:name}));}catch(e){}
 }
@@ -952,11 +1014,13 @@ window.addEventListener("hashchange",route);
 function route(){
   var h=location.hash.replace("#","");
   if(h.indexOf("quran/")===0){setScreen("quran");var n=parseInt(h.split("/")[1],10)||1;if(qData)openSura(n);else pendingSura=n;}
-  else if(h==="quran"||h==="adhkar"||h==="stories"||h.indexOf("adhkar/")===0||h.indexOf("stories/")===0){
+  else if(h==="quran"||h==="adhkar"||h==="stories"||h==="more"||h==="masbaha"||h==="settings"||h.indexOf("adhkar/")===0||h.indexOf("stories/")===0){
     /* a tab link or a section link: the reading panel belongs to the screen we are leaving */
     if(window.__closePan)window.__closePan();
     var rd=document.getElementById("reader"); if(rd){rd.hidden=true;document.body.style.overflow="";}
-    setScreen(h.indexOf("adhkar")===0?"adhkar":h.indexOf("stories")===0?"stories":h);
+    var nm=h.indexOf("adhkar")===0?"adhkar":h.indexOf("stories")===0?"stories":h;
+    if(SCREENS.indexOf(nm)<0)nm="prayer";
+    setScreen(nm);
   }
   else {
     if(window.__closePan)window.__closePan();
@@ -975,6 +1039,191 @@ if("requestIdleCallback" in window)requestIdleCallback(warmOffline,{timeout:6000
 if("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost" || location.hostname==="127.0.0.1")){
   navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){});
 }
+
+
+/* ---------------- القبلة: بوصلة حقيقية ---------------- */
+var qibQ=0,qibHead=null,qibAcc=null,qibLive=false;
+function qibPaint(){
+  var rose=document.getElementById("rose"),nd=document.getElementById("needle"),kb=document.getElementById("kaaba");
+  var h=(qibHead==null?0:qibHead);
+  if(rose)rose.style.transform="rotate("+(-h)+"deg)";
+  if(nd)nd.style.transform="rotate("+(qibQ-h)+"deg)";
+  if(kb)kb.style.transform="rotate("+(qibQ-h)+"deg)";
+}
+function qibAccText(){
+  var el=document.getElementById("qibAcc");
+  if(!el)return;
+  if(!qibLive){el.hidden=true;return;}
+  if(qibAcc!=null && qibAcc>=0 && qibAcc>25){el.hidden=false;el.textContent="دقة البوصلة ضعيفة — ابعد عن المعادن أو حرّك الموبايل على شكل ٨";}
+  else{el.hidden=true;}
+}
+function qibHeading(e){
+  var h=null,acc=null;
+  if(typeof e.webkitCompassHeading==="number" && !isNaN(e.webkitCompassHeading)){
+    h=e.webkitCompassHeading;acc=(typeof e.webkitCompassAccuracy==="number"?e.webkitCompassAccuracy:null);
+  }else if(typeof e.alpha==="number"){
+    h=(360-e.alpha)%360;
+  }
+  if(h==null)return;
+  qibHead=h;qibAcc=acc;qibLive=true;
+  qibPaint();qibAccText();
+  var b=document.getElementById("compassBtn");
+  if(b){b.textContent="البوصلة شغالة";b.disabled=true;}
+}
+var qibStarted=false;
+function qibStart(){
+  if(qibStarted)return;
+  var D=window.DeviceOrientationEvent;
+  if(!D){
+    var el0=document.getElementById("qibAcc");
+    if(el0){el0.hidden=false;el0.textContent="مفيش بوصلة في الجهاز — استخدم الزاوية من الشمال.";}
+    var b0=document.getElementById("compassBtn");
+    if(b0)b0.hidden=true;
+    return;
+  }
+  if(typeof D.requestPermission==="function"){
+    D.requestPermission().then(function(r){
+      if(r!=="granted"){
+        var el=document.getElementById("qibAcc");
+        if(el){el.hidden=false;el.textContent="مفيش صلاحية للبوصلة — الزاوية اللي فوق كافية.";}
+        return;
+      }
+      qibBind();
+    }).catch(function(){});
+  }else qibBind();
+}
+function qibBind(){
+  qibStarted=true;
+  var got=false;
+  function h(e){ if(e && (typeof e.alpha==="number"||typeof e.webkitCompassHeading==="number")){got=true;qibHeading(e);} }
+  if("ondeviceorientationabsolute" in window)window.addEventListener("deviceorientationabsolute",h,true);
+  window.addEventListener("deviceorientation",h,true);
+  setTimeout(function(){
+    if(!got){
+      var el=document.getElementById("qibAcc");
+      if(el){el.hidden=false;el.textContent="الجهاز مش بيبعت اتجاه — الزاوية من الشمال هي اللي تستخدمها.";}
+    }
+  },1600);
+}
+(function(){
+  var ticks=document.getElementById("ticks");
+  if(ticks){
+    var NS="http://www.w3.org/2000/svg";
+    for(var i=0;i<24;i++){
+      var a=i*15*Math.PI/180, maj=(i%6===0);
+      var r1=maj?42.5:44.4, r2=47.2;
+      var l=document.createElementNS(NS,"line");
+      l.setAttribute("x1",50+Math.sin(a)*r1);l.setAttribute("y1",50-Math.cos(a)*r1);
+      l.setAttribute("x2",50+Math.sin(a)*r2);l.setAttribute("y2",50-Math.cos(a)*r2);
+      l.setAttribute("class","ctick"+(maj?" maj":""));
+      ticks.appendChild(l);
+    }
+  }
+  window.__qibStart=qibStart;
+  var b=document.getElementById("compassBtn");
+  if(b)b.addEventListener("click",qibStart);
+})();
+
+/* ---------------- المسبحة ---------------- */
+(function(){
+  var TB="mahrab-tasbih";
+  var PHRASES=["سبحان الله","الحمد لله","الله أكبر","لا إله إلا الله","أستغفر الله"];
+  var st={c:0,target:33,phrase:0};
+  try{var raw=JSON.parse(localStorage.getItem(TB)||"null");if(raw&&typeof raw.c==="number"){st.c=raw.c|0;st.target=(raw.target===0?0:(raw.target||33));st.phrase=raw.phrase|0;}}catch(e){}
+  var nEl=document.getElementById("tbCount");
+  if(!nEl)return;
+  var ofEl=document.getElementById("tbOf"),phEl=document.getElementById("tbPhrase"),tgEl=document.getElementById("tbTarget"),box=document.getElementById("tbPhrases");
+  function save(){try{localStorage.setItem(TB,JSON.stringify(st));}catch(e){}}
+  function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
+  function paint(){
+    nEl.textContent=toAr(st.c);
+    ofEl.textContent=st.target?("من "+toAr(st.target)):"من غير عدد";
+    phEl.textContent=PHRASES[st.phrase]||PHRASES[0];
+    if(tgEl)tgEl.value=String(st.target);
+    if(box){
+      var bs=box.querySelectorAll("button");
+      for(var i=0;i<bs.length;i++)bs[i].className=(i===st.phrase?"on":"");
+    }
+  }
+  function tap(){
+    if(st.target && st.c>=st.target){st.c=0;}
+    st.c++;save();paint();
+    if(st.target && st.c===st.target)buzz([12,45,12,45,26]); else buzz(8);
+  }
+  document.getElementById("tbBtn").addEventListener("click",tap);
+  document.getElementById("tbReset").addEventListener("click",function(){st.c=0;save();paint();buzz(14);});
+  if(tgEl)tgEl.addEventListener("change",function(){st.target=parseInt(tgEl.value,10)||0;save();paint();});
+  if(box){
+    PHRASES.forEach(function(p,i){
+      var b=document.createElement("button");
+      b.type="button";b.textContent=p;
+      b.addEventListener("click",function(){st.phrase=i;save();paint();});
+      box.appendChild(b);
+    });
+  }
+  paint();
+})();
+
+/* ---------------- الإعدادات ---------------- */
+(function(){
+  var TKEY2="mahrab-theme";
+  function setThemeChoice(t){
+    if(t){document.documentElement.setAttribute("data-theme",t);try{localStorage.setItem(TKEY2,t);}catch(e){}}
+    else{document.documentElement.removeAttribute("data-theme");try{localStorage.removeItem(TKEY2);}catch(e){}}
+    var eff=t||((function(){try{return matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}catch(e){return "light";}})());
+    var m=document.getElementById("themeColor");if(m)m.setAttribute("content",eff==="dark"?"#0E1512":"#FBF9F4");
+    var b=document.getElementById("themeBtn");if(b)b.setAttribute("aria-label",eff==="dark"?"الوضع النهاري":"الوضع الليلي");
+    try{document.dispatchEvent(new CustomEvent("mahrab:theme",{detail:t||"auto"}));}catch(e){}
+  }
+  var sc=document.getElementById("setCity");
+  if(!sc)return;
+  CITIES.forEach(function(c,i){var o=document.createElement("option");o.value=i;o.textContent=c[0];sc.appendChild(o);});
+  sc.value=sel.value;
+  sc.addEventListener("change",function(){
+    sel.value=sc.value;
+    chosen=CITIES[+sel.value]||CITIES[0];
+    try{localStorage.setItem(KEY,sel.value);}catch(e){}
+    renderDay();
+  });
+  var sm=document.getElementById("setMuezzin");
+  MUEZZINS.forEach(function(m){var o=document.createElement("option");o.value=m.id;o.textContent=m.name;sm.appendChild(o);});
+  sm.value=mzId;
+  sm.addEventListener("change",function(){
+    mzId=sm.value;store(MZKEY,mzId);renderMz();warmVoice(mzId);
+    if(playingId)stopAdhan();
+  });
+  var seg=document.getElementById("setTheme");
+  function paintTheme(){
+    var t=document.documentElement.getAttribute("data-theme")||"auto";
+    var bs=seg.querySelectorAll("button");
+    for(var i=0;i<bs.length;i++)bs[i].className=(bs[i].getAttribute("data-th")===t?"on":"");
+  }
+  seg.addEventListener("click",function(e){
+    var b=e.target.closest?e.target.closest("button"):null;if(!b)return;
+    var t=b.getAttribute("data-th");
+    setThemeChoice(t==="auto"?null:t);
+    paintTheme();
+  });
+  paintTheme();
+  document.addEventListener("mahrab:theme",paintTheme);
+  var fv=document.getElementById("setFontVal");
+  function paintFont(){if(fv)fv.textContent=toAr(parseInt((qRead(QSIZE)||"26px"),10));}
+  document.getElementById("setFont").addEventListener("click",function(e){
+    var b=e.target.closest?e.target.closest("button"):null;if(!b)return;
+    setSize(parseInt(b.getAttribute("data-d"),10));paintFont();
+  });
+  paintFont();
+  var sa=document.getElementById("setAdhan");
+  if(sa){
+    sa.checked=adhanOn;
+    sa.addEventListener("change",function(){
+      adhanOn=sa.checked;store(AON,adhanOn?"1":"0");
+      if(adhanSw)adhanSw.checked=adhanOn;
+      if(!adhanOn && playingId)stopAdhan();
+    });
+    if(adhanSw)adhanSw.addEventListener("change",function(){sa.checked=adhanSw.checked;});
+  }
+})();
 
 /* test hook: the maths, without the DOM */
 if(typeof module!=="undefined" && module.exports){
@@ -1010,6 +1259,7 @@ function applyTheme(t){
   else{document.documentElement.removeAttribute("data-theme");try{localStorage.removeItem(TKEY);}catch(e){}}
   var m=$("themeColor"); if(m)m.setAttribute("content",eff()==="dark"?"#0E1512":"#FBF9F4");
   var b=$("themeBtn"); if(b)b.setAttribute("aria-label",eff()==="dark"?"الوضع النهاري":"الوضع الليلي");
+  try{document.dispatchEvent(new CustomEvent("mahrab:theme",{detail:document.documentElement.getAttribute("data-theme")||"auto"}));}catch(e){}
 }
 applyTheme(document.documentElement.getAttribute("data-theme"));
 var tb=$("themeBtn");
