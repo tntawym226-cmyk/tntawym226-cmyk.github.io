@@ -1900,6 +1900,14 @@ function saveState(st){
 }
 /* الحفظ في IndexedDB غير متزامن: آخر كتابة تكسب (الدفتر كله بيتكتب كل مرة)،
    والفشل بيظهر على المؤشر وبالمودال — مش بيتبلع */
+/* حفظ مجمّع: عمليات كتير في نفس اللحظة بتعمل كتابة واحدة بالحالة النهائية */
+let __saveSoonT=null;
+function saveSoon(){
+  try{
+    if(__saveSoonT)return;
+    __saveSoonT=setTimeout(()=>{ __saveSoonT=null; try{ if(typeof save==='function')save() }catch(e){} },0);
+  }catch(e){ try{ save() }catch(e2){} }
+}
 function saveQueued(key,json,onOk){
   /* ممنوع أي كتابة على القاعدة قبل ما القراءة تخلص.
      الدفتر بيتقرا من localStorage بشكل متزامن أول ما الملف يتحمّل، وأي حفظ
@@ -3129,7 +3137,11 @@ async function doImport(data){
   const negIn=(typeof negStockIn==='function')?negStockIn(data):[];
   const prev=db;
   const wanted=(data.docs||[]).length;
+  /* هوية الدفتر تفضل بعد الاستيراد — من غيرها الحفظ بيروح لمفتاح 'undefined' */
+  const __keepTk=(db&&db.tenantKey)||'', __keepOwner=(db&&db.ownerUserId)||'';
   db={...seed(),...data};
+  if(__keepTk)db.tenantKey=__keepTk;
+  if(__keepOwner)db.ownerUserId=__keepOwner;
   /* الإقفال مش جزء من النسخة اللي بترجع: الأشد بيفضل، والفتح فعل متعمد */
   let pc=null; try{ if(typeof periodCarryOver==='function')pc=periodCarryOver(prev) }catch(e){}
   db.__bookReplace=true;   /* استبدال دفتر، مش قيد جديد */
