@@ -16,7 +16,7 @@
   var NEXT = {
     50: [25, 25],
     100: [50, 50],
-    500: [100, 100, 100, 100, 100],
+    500: [100, 100, 100, 100, 50, 50],   /* ٥ ج ← ٤×١ ج + ٢×٥٠ ق: الفكّ بيجيب قروش على طول */
     1000: [500, 500],
     2000: [1000, 1000],
     5000: [1000, 1000, 1000, 1000, 1000],
@@ -36,7 +36,7 @@
     p = Math.round(p);
     var w = Math.floor(p / 100), f = p % 100;
     if (f === 0) return toAr(w);
-    return toAr(w) + "٫" + pad2(f);
+    return toAr(w) + "٫" + toAr(pad2(f));
   }
   function money(p) {
     if (p < 100) return toAr(Math.round(p)) + " ق";
@@ -115,23 +115,167 @@
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
   }
-  function unlocked() {
-    var i = 0;
-    while (i < SHIFTS.length && (store.stars[i] || 0) > 0) i++;
-    return Math.min(i, SHIFTS.length - 1);
+  /* أول شيفت مش مفتوح في المكان الحالي */
+  function unlocked(vi) {
+    if (vi == null) vi = S.venueIdx || 0;
+    var base = vi * 8, i = 0;
+    while (i < 8 && (store.stars[base + i] || 0) > 0) i++;
+    return base + Math.min(i, 7);
+  }
+  function venueStars(vi) {
+    var t = 0;
+    for (var i = 0; i < 8; i++) t += store.stars[vi * 8 + i] || 0;
+    return t;
   }
 
-  /* ---------- بضاعة الكشك ---------- */
-  var ITEMS = [
-    ["عيش", 500], ["لبن", 1800], ["مياه", 750], ["شاي", 2500], ["سكر", 3200],
-    ["بسكوت", 1250], ["شيبسي", 1000], ["بيض", 4500], ["جبنة", 6750], ["مشروب", 2000],
-    ["بطارية", 1500], ["مناديل", 750], ["حمص", 1250], ["شوكولاتة", 1750], ["قهوة", 4000],
-    ["مكرونة", 1500], ["تونة", 3750], ["ملح", 300], ["عصير", 950],
-    ["شيبسي كبير", 1250], ["بسكويت", 550], ["سكر صغير", 1050]
-  ];
+  /* ---------- الأماكن الخمسة ---------- */
+  function drawer(a, b, c, d, e, f, g, h, i) {
+    return { 25: a, 50: b, 100: c, 500: d, 1000: e, 2000: f, 5000: g, 10000: h, 20000: i };
+  }
 
-  var NAMES = ["عم صابر", "أم خالد", "محمد", "هدى", "أستاذ سمير", "الحاجة زينب", "الطفل", "أمينة", "سواق الميكروباص", "الشاب"];
-  var LINES = ["لو سمحت", "معلش، عندك فكة؟", "أنا مستعجل", "خد", "السلام عليكم", "بسرعة يا معلم", "عايز الباقي فكة"];
+  var VENUES = [
+    {
+      id: "kiosk", name: "الكشك", en: "KIOSK", accent: "#C98A4B",
+      items: [
+        ["عيش", 500], ["لبن", 1800], ["مياه", 750], ["شاي", 2500], ["سكر", 3200],
+        ["بسكوت", 1250], ["شيبسي", 1000], ["بيض", 4500], ["جبنة", 6750], ["مشروب", 2000],
+        ["بطارية", 1500], ["مناديل", 750], ["حمص", 1250], ["شوكولاتة", 1750], ["قهوة", 4000],
+        ["مكرونة", 1500], ["تونة", 3750], ["ملح", 300], ["عصير", 950], ["سكر صغير", 1050]
+      ],
+      names: ["عم صابر", "أم خالد", "محمد", "هدى", "أستاذ سمير", "الحاجة زينب", "الطفل", "أمينة", "سواق الميكروباص", "الشاب"],
+      lines: ["لو سمحت", "معلش، عندك فكة؟", "أنا مستعجل", "خد", "السلام عليكم", "بسرعة يا معلم", "عايز الباقي فكة"],
+      shifts: [
+        { name: "أول شيفت", goal: 5, clock: 200, patience: 38, maxItems: 1, pay: "small", teach: true,
+          drawer: drawer(10, 10, 12, 8, 6, 4, 2, 1, 0) },
+        { name: "بندين", goal: 7, clock: 210, patience: 32, maxItems: 2, pay: "small",
+          drawer: drawer(8, 8, 10, 6, 5, 3, 2, 1, 1) },
+        { name: "الورقة الكبيرة", goal: 7, clock: 200, patience: 28, maxItems: 2, pay: "big",
+          drawer: drawer(5, 8, 8, 3, 3, 2, 2, 1, 1) },
+        { name: "الصف", goal: 9, clock: 220, patience: 24, maxItems: 3, pay: "mixed",
+          drawer: drawer(5, 6, 6, 4, 4, 3, 2, 1, 1) },
+        { name: "الفكة خلصت", goal: 9, clock: 210, patience: 22, maxItems: 2, pay: "mixed",
+          drawer: drawer(8, 12, 12, 4, 3, 2, 2, 2, 1) },
+        { name: "خليها", goal: 10, clock: 220, patience: 21, maxItems: 3, pay: "mixed", tip: 0.18,
+          drawer: drawer(4, 6, 6, 4, 4, 3, 2, 1, 1) },
+        { name: "مية وميتين", goal: 10, clock: 200, patience: 19, maxItems: 3, pay: "big",
+          drawer: drawer(6, 10, 10, 3, 2, 2, 2, 2, 1) },
+        { name: "آخر الشيفت", goal: 12, clock: 210, patience: 17, maxItems: 3, pay: "mixed",
+          drawer: drawer(5, 8, 8, 3, 2, 2, 1, 1, 1) }
+      ]
+    },
+    {
+      id: "foul", name: "عربية الفول", en: "FOUL CART", accent: "#C2613A",
+      items: [
+        ["فول", 1500], ["طعمية", 750], ["بيض", 1250], ["عيش", 500], ["شاي", 500],
+        ["بطاطس", 1000], ["جبنة", 1750], ["مخلل", 500], ["سلطة", 1000], ["مياه", 750],
+        ["ساندوتش فول", 2000], ["ساندوتش طعمية", 1500], ["بيض مسلوق", 750], ["حلاوة", 1000],
+        ["شكشوكة", 2500], ["كوب شاي", 750]
+      ],
+      names: ["عم رجب", "أبو أحمد", "الشيف", "أم عادل", "سواق التوك توك", "الطالب", "الحاجة فاطمة", "الكمسري", "حد من الورشة", "الست أميرة"],
+      lines: ["فول وطعمية", "زي الفل", "معلش استعجلني", "خد", "السلام عليكم", "بدون شطة", "عايز شاي كمان"],
+      shifts: [
+        { name: "أول طلب", goal: 6, clock: 200, patience: 34, maxItems: 1, pay: "small",
+          drawer: drawer(10, 10, 12, 8, 6, 4, 2, 1, 0) },
+        { name: "الزحمة", goal: 8, clock: 210, patience: 28, maxItems: 2, pay: "small",
+          drawer: drawer(8, 8, 10, 6, 5, 3, 2, 1, 1) },
+        { name: "عيش سخن", goal: 8, clock: 200, patience: 26, maxItems: 2, pay: "mixed",
+          drawer: drawer(6, 8, 8, 4, 4, 2, 2, 1, 1) },
+        { name: "الصف", goal: 10, clock: 220, patience: 22, maxItems: 3, pay: "mixed",
+          drawer: drawer(5, 7, 7, 4, 3, 3, 2, 1, 1) },
+        { name: "فكة الصبح", goal: 10, clock: 210, patience: 20, maxItems: 2, pay: "mixed",
+          drawer: drawer(4, 8, 8, 3, 3, 2, 2, 2, 1) },
+        { name: "خليها", goal: 11, clock: 220, patience: 19, maxItems: 3, pay: "mixed", tip: 0.2,
+          drawer: drawer(5, 7, 7, 3, 3, 2, 2, 1, 1) },
+        { name: "الخمسين", goal: 11, clock: 200, patience: 18, maxItems: 3, pay: "big",
+          drawer: drawer(5, 8, 8, 3, 2, 2, 2, 1, 1) },
+        { name: "آخر الليل", goal: 13, clock: 210, patience: 16, maxItems: 3, pay: "mixed",
+          drawer: drawer(6, 10, 10, 4, 3, 2, 2, 2, 1) }
+      ]
+    },
+    {
+      id: "pharmacy", name: "الصيدلية", en: "PHARMACY", accent: "#3E9E74",
+      items: [
+        ["كمامات", 2500], ["بنادول", 3500], ["فيتامين", 12000], ["شراب كحة", 4500], ["مرهم", 6500],
+        ["ترمومتر", 18000], ["لاصق جروح", 1500], ["مطهر", 3000], ["قطرة عين", 5500], ["حفاضات", 22000],
+        ["لبن أطفال", 25000], ["شاش", 2000], ["سرنجة", 500], ["كحول", 4000], ["ماسك", 1200], ["مقوي شعر", 9000]
+      ],
+      names: ["أستاذ نبيل", "أم يوسف", "الدكتور", "الست سعاد", "شاب", "الحاجة منى", "المهندس", "الطفل وأمه", "سواق", "أستاذة هالة"],
+      lines: ["عندك الروشتة دي؟", "معلش، بديل أرخص؟", "أنا مستعجل", "خد", "السلام عليكم", "فيه خصم؟", "عايز فاتورة"],
+      shifts: [
+        { name: "أول روشتة", goal: 5, clock: 200, patience: 36, maxItems: 1, pay: "small",
+          drawer: drawer(10, 10, 12, 8, 6, 4, 2, 2, 1) },
+        { name: "الروشتة الطويلة", goal: 7, clock: 210, patience: 30, maxItems: 2, pay: "mixed",
+          drawer: drawer(8, 8, 10, 6, 5, 3, 2, 2, 1) },
+        { name: "العلبة الغالية", goal: 7, clock: 200, patience: 27, maxItems: 2, pay: "big",
+          drawer: drawer(5, 8, 8, 3, 3, 2, 2, 2, 1) },
+        { name: "الطابور", goal: 9, clock: 220, patience: 23, maxItems: 3, pay: "mixed",
+          drawer: drawer(5, 7, 7, 4, 4, 3, 2, 2, 1) },
+        { name: "الفكة", goal: 9, clock: 210, patience: 21, maxItems: 2, pay: "mixed",
+          drawer: drawer(4, 8, 8, 3, 3, 2, 2, 2, 1) },
+        { name: "التأمين", goal: 10, clock: 220, patience: 20, maxItems: 3, pay: "mixed", tip: 0.15,
+          drawer: drawer(5, 7, 7, 3, 3, 2, 2, 2, 1) },
+        { name: "الميتين", goal: 10, clock: 200, patience: 18, maxItems: 3, pay: "big",
+          drawer: drawer(5, 8, 8, 3, 2, 2, 2, 2, 1) },
+        { name: "آخر الوردية", goal: 12, clock: 210, patience: 16, maxItems: 3, pay: "mixed",
+          drawer: drawer(4, 7, 7, 3, 2, 2, 1, 1, 1) }
+      ]
+    },
+    {
+      id: "microbus", name: "الميكروباص", en: "MICROBUS", accent: "#4E86A8",
+      items: [
+        ["تذكرة", 1000], ["مشوار", 1500], ["شنطة", 500], ["تذكرة طالب", 750], ["مشوار طويل", 2500],
+        ["توصيلة", 3000], ["شنطة كبيرة", 1000], ["تذكرة طفل", 500], ["مشوارين", 3000], ["وقفة", 1500]
+      ],
+      names: ["الراكب", "الست", "الطالب", "الكبير", "أم الشنطة", "الشاب المستعجل", "الموظف", "الجدة", "الطفل", "راكب آخر"],
+      lines: ["على طول", "معلش نزّلني عند الإشارة", "أنا مستعجل", "خد", "السلام عليكم", "فيه مكان؟", "الباقي كام؟"],
+      shifts: [
+        { name: "أول مشوار", goal: 7, clock: 170, patience: 26, maxItems: 1, pay: "small",
+          drawer: drawer(10, 12, 12, 8, 6, 4, 2, 1, 0) },
+        { name: "الوقفة", goal: 9, clock: 175, patience: 22, maxItems: 2, pay: "small",
+          drawer: drawer(8, 10, 10, 6, 5, 3, 2, 1, 1) },
+        { name: "تلاتة ورا", goal: 9, clock: 170, patience: 20, maxItems: 2, pay: "mixed",
+          drawer: drawer(6, 9, 9, 4, 4, 2, 2, 1, 1) },
+        { name: "الزحمة", goal: 11, clock: 180, patience: 17, maxItems: 3, pay: "mixed",
+          drawer: drawer(5, 8, 8, 4, 3, 3, 2, 1, 1) },
+        { name: "فكة السواق", goal: 11, clock: 175, patience: 16, maxItems: 2, pay: "mixed",
+          drawer: drawer(4, 9, 9, 3, 3, 2, 2, 2, 1) },
+        { name: "الشنطة", goal: 12, clock: 180, patience: 15, maxItems: 3, pay: "mixed", tip: 0.12,
+          drawer: drawer(5, 8, 8, 3, 3, 2, 2, 1, 1) },
+        { name: "المية", goal: 12, clock: 175, patience: 14, maxItems: 3, pay: "big",
+          drawer: drawer(5, 9, 9, 3, 2, 2, 2, 1, 1) },
+        { name: "آخر الخط", goal: 14, clock: 185, patience: 13, maxItems: 3, pay: "mixed",
+          drawer: drawer(4, 8, 8, 3, 2, 2, 1, 1, 1) }
+      ]
+    },
+    {
+      id: "market", name: "السوبر ماركت", en: "SUPERMARKET", accent: "#8A6E9E",
+      items: [
+        ["أرز", 3500], ["زيت", 8000], ["سكر", 3200], ["مكرونة", 1500], ["شاي", 2500],
+        ["جبنة", 6750], ["لبن", 1800], ["بيض", 4500], ["دقيق", 4000], ["صابون", 3000],
+        ["مياه", 750], ["عصير", 950], ["بسكويت", 550], ["تونة", 3750], ["صلصة", 1250], ["مسحوق", 12000]
+      ],
+      names: ["الست", "أم الأولاد", "الطالب", "المهندس", "الحاجة", "الشاب", "الأسرة", "السواق", "المدرّسة", "الجار"],
+      lines: ["الحساب كام؟", "معلش، في كيس؟", "أنا مستعجل", "خد", "السلام عليكم", "في عرض؟", "عايز فاتورة"],
+      shifts: [
+        { name: "أول كارتونة", goal: 5, clock: 200, patience: 36, maxItems: 2, pay: "mixed",
+          drawer: drawer(10, 10, 12, 8, 6, 5, 3, 2, 1) },
+        { name: "الترولة", goal: 7, clock: 210, patience: 30, maxItems: 3, pay: "mixed",
+          drawer: drawer(8, 8, 10, 6, 5, 4, 3, 2, 1) },
+        { name: "العرض", goal: 7, clock: 200, patience: 27, maxItems: 3, pay: "big",
+          drawer: drawer(5, 8, 8, 4, 4, 3, 2, 2, 1) },
+        { name: "الصف الطويل", goal: 9, clock: 220, patience: 23, maxItems: 4, pay: "mixed",
+          drawer: drawer(5, 7, 8, 4, 4, 3, 2, 2, 1) },
+        { name: "الفاتورة", goal: 9, clock: 210, patience: 21, maxItems: 3, pay: "mixed",
+          drawer: drawer(6, 10, 10, 4, 4, 3, 3, 2, 2) },
+        { name: "الخصم", goal: 10, clock: 220, patience: 20, maxItems: 4, pay: "mixed", tip: 0.15,
+          drawer: drawer(6, 10, 10, 4, 4, 3, 3, 2, 2) },
+        { name: "الميتين", goal: 10, clock: 200, patience: 18, maxItems: 4, pay: "big",
+          drawer: drawer(6, 10, 10, 4, 3, 3, 3, 2, 2) },
+        { name: "آخر الوردية", goal: 12, clock: 210, patience: 16, maxItems: 3, pay: "mixed",
+          drawer: drawer(6, 10, 10, 4, 3, 3, 3, 2, 2) }
+      ]
+    }
+  ];
 
   var FACES = [
     '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#1B3A2C"/><circle cx="20" cy="17" r="7.6" fill="#D9A273"/><path d="M12.4 16a7.6 7.6 0 0 1 15.2 0z" fill="#2C2C2C"/><path d="M6 40c0-7.6 6.2-12 14-12s14 4.4 14 12z" fill="#3E9E74"/></svg>',
@@ -142,25 +286,20 @@
     '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#12261E"/><circle cx="20" cy="18" r="7.4" fill="#B98A64"/><path d="M11.6 15c2-3.6 5-5 8.4-5s6.4 1.4 8.4 5c-1.8.8-3.4-.4-5.4-.4h-6c-2 0-3.6 1.2-5.4.4z" fill="#4A4A4A"/><path d="M6 40c0-7.6 6.2-12 14-12s14 4.4 14 12z" fill="#3E9E74"/></svg>'
   ];
 
-  /* ---------- الشيفتات ---------- */
-  var SHIFTS = [
-    { name: "أول شيفت", goal: 5, clock: 200, patience: 38, maxItems: 1, pay: "small", teach: true,
-      drawer: { 25: 10, 50: 10, 100: 12, 500: 8, 1000: 6, 2000: 4, 5000: 2, 10000: 1, 20000: 0 } },
-    { name: "بندين", goal: 7, clock: 210, patience: 32, maxItems: 2, pay: "small",
-      drawer: { 25: 8, 50: 8, 100: 10, 500: 6, 1000: 5, 2000: 3, 5000: 2, 10000: 1, 20000: 1 } },
-    { name: "الورقة الكبيرة", goal: 7, clock: 200, patience: 28, maxItems: 2, pay: "big",
-      drawer: { 25: 5, 50: 8, 100: 8, 500: 3, 1000: 3, 2000: 2, 5000: 2, 10000: 1, 20000: 1 } },
-    { name: "الصف", goal: 9, clock: 220, patience: 24, maxItems: 3, pay: "mixed",
-      drawer: { 25: 5, 50: 6, 100: 6, 500: 4, 1000: 4, 2000: 3, 5000: 2, 10000: 1, 20000: 1 } },
-    { name: "الفكة خلصت", goal: 9, clock: 210, patience: 22, maxItems: 2, pay: "mixed",
-      drawer: { 25: 6, 50: 10, 100: 10, 500: 3, 1000: 3, 2000: 2, 5000: 2, 10000: 2, 20000: 1 } },
-    { name: "خليها", goal: 10, clock: 220, patience: 21, maxItems: 3, pay: "mixed", tip: 0.18,
-      drawer: { 25: 4, 50: 6, 100: 6, 500: 4, 1000: 4, 2000: 3, 5000: 2, 10000: 1, 20000: 1 } },
-    { name: "مية وميتين", goal: 10, clock: 200, patience: 19, maxItems: 3, pay: "big",
-      drawer: { 25: 6, 50: 10, 100: 10, 500: 3, 1000: 2, 2000: 2, 5000: 2, 10000: 2, 20000: 1 } },
-    { name: "آخر الشيفت", goal: 12, clock: 210, patience: 17, maxItems: 3, pay: "mixed",
-      drawer: { 25: 5, 50: 8, 100: 8, 500: 3, 1000: 2, 2000: 2, 5000: 1, 10000: 1, 20000: 1 } }
-  ];
+  /* الشيفتات بتتفرد في قايمة واحدة: ٥ أماكن × ٨ = ٤٠ */
+  var SHIFTS = [];
+  VENUES.forEach(function (v, vi) {
+    v.shifts.forEach(function (sh, si) {
+      var o = {};
+      for (var k in sh) o[k] = sh[k];
+      o.venue = vi;
+      o.vname = v.name;
+      o.vi = vi;
+      o.si = si;
+      o.idx = vi * 8 + si;
+      SHIFTS.push(o);
+    });
+  });
 
   /* ---------- الحالة ---------- */
   var S = {
@@ -174,7 +313,7 @@
   function $(id) { return document.getElementById(id); }
   var el = {};
   function grab() {
-    ["startScreen", "shiftScreen", "settleScreen", "shiftList", "openBtn", "resetBtn", "startNote",
+    ["startScreen", "shiftScreen", "settleScreen", "shiftList", "venueTabs", "openBtn", "resetBtn", "startNote",
       "backBtn", "soundBtn", "brandLogo", "startLogo", "hudShiftName", "clockBar", "clockVal",
       "servedVal", "goalVal", "missVal", "queueRow", "custFace", "custName", "custLine",
       "patienceBar", "orderList", "payVal", "changeVal", "tipTag", "trayTotal", "trayDiff",
@@ -240,22 +379,31 @@
   }
 
   function renderShifts() {
-    var un = unlocked(), h = "";
-    for (var i = 0; i < SHIFTS.length; i++) {
-      var st = store.stars[i] || 0;
-      h += '<button class="shift" type="button" data-i="' + i + '"' + (i > un ? " disabled" : "") + ' role="listitem">' +
+    var vi = S.venueIdx || 0, un = unlocked(vi), h = "";
+    /* تبويبات الأماكن */
+    var tabs = VENUES.map(function (v, i) {
+      return '<button class="venue" type="button" role="tab" data-v="' + i + '" aria-selected="' + (i === vi) + '">' +
+        v.name + '<span class="venue-st">' + toAr(venueStars(i)) + '/٢٤</span></button>';
+    }).join("");
+    if (el.venueTabs) el.venueTabs.innerHTML = tabs;
+
+    var base = vi * 8;
+    for (var i = 0; i < 8; i++) {
+      var gi = base + i, st = store.stars[gi] || 0;
+      h += '<button class="shift" type="button" data-i="' + gi + '"' + (gi > un ? " disabled" : "") + ' role="listitem">' +
         '<span class="shift-n">شيفت ' + toAr(i + 1) + '</span>' +
-        '<span class="shift-name">' + SHIFTS[i].name + '</span>' +
+        '<span class="shift-name">' + SHIFTS[gi].name + '</span>' +
         '<span class="shift-stars">' + starsHTML(st) + '</span></button>';
     }
     el.shiftList.innerHTML = h;
     var total = store.stars.reduce(function (a, b) { return a + (b || 0); }, 0);
-    el.startNote.textContent = "٨ شيفتات · " + toAr(total) + " من " + toAr(24) + " نجمة";
+    el.startNote.textContent = VENUES[vi].name + " · " + toAr(venueStars(vi)) + " من ٢٤ نجمة · المجموع " + toAr(total) + " من ١٢٠";
+    document.documentElement.style.setProperty("--venue", VENUES[vi].accent);
   }
 
   function renderHud() {
     var sh = S.shift;
-    el.hudShiftName.textContent = "شيفت " + toAr(S.idx + 1) + " · " + sh.name;
+    el.hudShiftName.textContent = sh.vname + " · شيفت " + toAr(sh.si + 1) + " · " + sh.name;
     el.servedVal.textContent = toAr(S.served);
     el.goalVal.textContent = toAr(S.goal);
     el.missVal.textContent = toAr(S.mistakes);
@@ -399,10 +547,11 @@
 
   function makeCustomer() {
     var sh = S.shift;
+    var v = VENUES[sh.venue] || VENUES[0];
     var n = 1 + rnd(sh.maxItems);
     var items = [], total = 0;
     for (var i = 0; i < n; i++) {
-      var it = pick(ITEMS);
+      var it = pick(v.items);
       items.push({ name: it[0], price: it[1] });
       total += it[1];
     }
@@ -416,8 +565,8 @@
       items: items, total: total, pay: pay, pieces: pieces, due: due,
       change: (tip || due === 0) ? 0 : due, tip: tip,
       patience: sh.patience, max: sh.patience,
-      name: pick(NAMES), face: rnd(FACES.length),
-      line: tip ? "خليها" : pick(LINES)
+      name: pick(v.names), face: rnd(FACES.length),
+      line: tip ? "خليها" : pick(v.lines)
     };
   }
 
@@ -586,6 +735,7 @@
     S.startValue = drawerValue();
     S.payTotal = 0; S.dueTotal = 0; S.givenTotal = 0; S.giftTotal = 0;
     S.queue = []; S.tray = []; S.breaking = null; S.breakMode = false; S.ended = false;
+    S.venueIdx = sh.venue;
     S.spawnIn = 0.15; S.teachLeft = sh.teach ? 1 : 0;
     S.running = true; S.lastTs = 0;
     showScreen("shift");
@@ -737,16 +887,22 @@
     el.brandLogo.innerHTML = BRAND.logo || "";
     el.startLogo.innerHTML = BRAND.logo || "";
 
-    el.openBtn.addEventListener("click", function () { startShift(unlocked()); });
+    el.openBtn.addEventListener("click", function () { startShift(unlocked(S.venueIdx || 0)); });
     el.shiftList.addEventListener("click", function (e) {
       var b = e.target.closest(".shift");
       if (!b || b.disabled) return;
       startShift(+b.dataset.i);
     });
+    if (el.venueTabs) el.venueTabs.addEventListener("click", function (e) {
+      var b = e.target.closest(".venue");
+      if (!b) return;
+      S.venueIdx = +b.dataset.v;
+      renderShifts();
+    });
     el.backBtn.addEventListener("click", goHome);
     el.homeBtn.addEventListener("click", goHome);
     el.retryBtn.addEventListener("click", function () { startShift(S.idx); });
-    el.nextBtn.addEventListener("click", function () { startShift(Math.min(S.idx + 1, SHIFTS.length - 1)); });
+    el.nextBtn.addEventListener("click", function () { startShift(Math.min(S.idx + 1, (S.shift.venue + 1) * 8 - 1)); });
 
     el.soundBtn.addEventListener("click", function () {
       setSound(el.soundBtn.getAttribute("aria-pressed") !== "true");
@@ -810,7 +966,11 @@
           sumCheck: function () { var t = 0; for (var d in S.drawer) t += (+d) * (S.drawer[d] || 0); return t; }, SHIFTS: SHIFTS, tapDen: tapDen, NEXT: NEXT, DEN: DEN
         };
       }
-    } catch (e) {}
+    } catch (e) { document.title = "INIT ERR: " + e.message; }
+    window.__fk = window.__fk || { S: S, step: step, serve: serve, startShift: startShift,
+      renderAll: renderAll, combo: combo, money: money, drawerValue: drawerValue, SHIFTS: SHIFTS,
+      tapDen: tapDen, NEXT: NEXT, DEN: DEN, denomText: denomText, VENUES: VENUES,
+      sumCheck: function () { var t = 0; for (var d in S.drawer) t += (+d) * (S.drawer[d] || 0); return t; } };
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
