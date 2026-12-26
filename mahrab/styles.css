@@ -381,8 +381,9 @@ h1{font-size:clamp(24px,6vw,32px)}
 .hcc.pad{visibility:hidden}
 .hcc b{display:block;font-family:var(--font-head);font-size:16px;color:var(--ink);line-height:1.2}
 .hcc span{display:block;font-size:9px;color:var(--muted);margin-top:2px;line-height:1.2}
-.hcc.today{background:var(--accent-wash);box-shadow:inset 0 0 0 1px var(--accent-line)}
-.hcc.today b{color:var(--accent-2)}
+.hcc.today{background:var(--accent-wash);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.hcc.today b{color:#fff;background:var(--accent);width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin:0 auto;font-size:15px;line-height:1}
+.hchint{margin:0 0 10px;text-align:center}
 .hcc.ev i{display:block;width:4px;height:4px;border-radius:50%;background:var(--accent);margin:3px auto 0}
 .hcal-events{margin-top:12px;display:grid;gap:6px}
 .hcev{font-size:12.5px;color:var(--accent-2);background:var(--accent-wash);border:1px solid var(--accent-line);
