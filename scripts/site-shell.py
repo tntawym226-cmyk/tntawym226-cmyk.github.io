@@ -1155,23 +1155,25 @@ TOOL_BODIES["tools-salary"] = {
            '            <div class="stat"><b id="ins">0</b><span data-l="ar">تأمينات الموظف</span><span data-l="en">employee insurance</span></div>\n'
            '            <div class="stat"><b id="tax">0</b><span data-l="ar">ضريبة المرتبات</span><span data-l="en">salary tax</span></div>\n'
            '            <div class="stat"><b id="mar">0</b><span data-l="ar">صندوق الشهداء</span><span data-l="en">martyrs fund</span></div>\n'
+           '            <div class="stat"><b id="emg">0</b><span data-l="ar">صندوق الطوارئ (على صاحب العمل)</span><span data-l="en">emergency fund (employer pays)</span></div>\n'
            '            <div class="stat"><b id="ynet">0</b><span data-l="ar">الصافي في السنة</span><span data-l="en">net per year</span></div>\n'
            '          </div>',
-    "note_ar": "الأرقام الرسمية بتتحدّث لوحدها بالتاريخ: أجر الاشتراك التأميني وحصة الموظف من الهيئة القومية للتأمين الاجتماعي، وشرائح الضريبة والإعفاء الشخصي من قانون ٧ لسنة ٢٠٢٤. الحاسبة بتقرأ سنة الجهاز بتوقيت القاهرة وبتستخدم أرقام السنة دي.",
-    "note_en": "The official figures update by date on their own: the insurable wage and employee share from the National Organization for Social Insurance, and the tax bands and personal exemption from Law 7 of 2024. The calculator reads the device year in Cairo time and uses that year's figures.",
-    "after_note": '      <p class="tool-note" id="rates-line"></p>\n',
+    "note_ar": "الصافي بعد التأمينات وضريبة المرتبات ورسم الشهداء. الأرقام الرسمية بتتحدّث لوحدها بالتاريخ: أجر الاشتراك التأميني وحصة الموظف من الهيئة القومية للتأمين الاجتماعي، وشرائح الضريبة والإعفاء الشخصي من قانون ٧ لسنة ٢٠٢٤ — والحاسبة بتقرأ سنة الجهاز بتوقيت القاهرة.",
+    "note_en": "Net is after insurance, salary tax and the martyrs fund. The official figures update by date on their own: the insurable wage and employee share from the National Organization for Social Insurance, and the tax bands and personal exemption from Law 7 of 2024 - the calculator reads the device year in Cairo time.",
+    "after_note": '      <p class="tool-note" id="funds-line"></p>\n      <p class="tool-note" id="rates-line"></p>\n',
     "prose_ar": "",
     "prose_en": "",
     "js": """
 (function(){
 var F=window.TANTAWE_RATES, S=F&&F.salary?F.salary():null;
 if(!S){return;}
-var INS=S.insurance, TAX=S.tax, MIN=INS.min, MAX=INS.max, RATE=INS.employee, EX=TAX.exemption, B=TAX.bands, MAR=TAX.martyrs;
+var INS=S.insurance, TAX=S.tax, MIN=INS.min, MAX=INS.max, RATE=INS.employee, EX=TAX.exemption, B=TAX.bands, MAR=TAX.martyrs, EMG=(S.emergency?S.emergency.rate:0.01);
 function tax(a){var t=0,p=0,i,cap,r;for(i=0;i<B.length;i++){cap=B[i][0];r=B[i][1];if(a>p){t+=(Math.min(a,cap)-p)*r;p=cap;}else break;}return t;}
 function n2(v){return (Math.round(v*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function run(){
  var g=parseFloat(document.getElementById('gross').value)||0;
  var ins=Math.min(Math.max(g,MIN),MAX)*RATE;
+ var emg=Math.min(Math.max(g,MIN),MAX)*EMG;
  var mar=g*MAR;
  var ann=Math.floor(((g-ins)*12-EX)/10)*10;
  var yr=ann>0?tax(ann):0;
@@ -1181,6 +1183,7 @@ function run(){
  document.getElementById('ins').textContent=n2(ins);
  document.getElementById('tax').textContent=n2(mt);
  document.getElementById('mar').textContent=n2(mar);
+ document.getElementById('emg').textContent=n2(emg);
  document.getElementById('ynet').textContent=n2(net*12);
 }
 document.getElementById('gross').addEventListener('input',run);
@@ -1206,6 +1209,17 @@ if(el){
  }
  el.innerHTML='<span data-l="ar">'+a+' · <a href="'+src+'" target="_blank" rel="noopener noreferrer">المصدر</a></span>'+
               '<span data-l="en">'+en+' · <a href="'+src+'" target="_blank" rel="noopener noreferrer">source</a></span>';
+
+var fl=document.getElementById('funds-line');
+if(fl&&S.emergency){
+ var es=S.emergencySource||{};
+ var fa='<b>صندوق إعانات الطوارئ ١٪</b> على أجر الاشتراك بيتحمّله <b>صاحب العمل</b> مش الموظف — '+pct(EMG,1)+'٪ من أجر الاشتراك ('+money(Math.min(Math.max(parseFloat(document.getElementById('gross').value)||0,MIN),MAX),1)+' جنيه في حالتك) وبتتضاف على تكلفة الشركة، مابتنقصش من الصافي. بعض حاسبات الرواتب بتخصمها من الموظف وده غلط: القانون بيحمّلها على المنشأة.';
+ var fe='<b>Emergency fund 1%</b> of the insurable wage is paid by the <b>employer</b>, not deducted from the worker — '+pct(EMG,0)+'% ('+money(Math.min(Math.max(parseFloat(document.getElementById('gross').value)||0,MIN),MAX),0)+' EGP on your salary) and it adds to the company cost, it does not reduce the net. Some payroll calculators deduct it from the worker; that is wrong.';
+ if(es.url){fa+=' <a href="'+es.url+'" target="_blank" rel="noopener noreferrer">المصدر</a>';fe+=' <a href="'+es.url+'" target="_blank" rel="noopener noreferrer">source</a>';}
+ fa+=' ولو أجرك الأساسي أقل من إجمالي راتبك، الخصم الحقيقي أقل من كده — الحاسبة بتاخد رقم واحد ومابتسألش عن الأساسي، فالحساب على الإجمالي تقدير مش حقيقة.';
+ fe+=' If your basic wage is lower than your gross, the real figure is lower: the calculator takes one number and does not ask for the basic wage, so this is an estimate.';
+ fl.innerHTML='<span data-l="ar">'+fa+'</span><span data-l="en">'+fe+'</span>';
+}
 }
 })();
 """,

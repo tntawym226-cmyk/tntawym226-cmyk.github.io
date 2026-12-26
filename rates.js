@@ -26,6 +26,13 @@ var R={
       2026:{exemption:20000,martyrs:0.0005,bands:BANDS},
       2027:{exemption:20000,martyrs:0.0005,bands:BANDS}
     },
+    emergency:{
+      2026:{rate:0.01,payer:"employer"},
+      2027:{rate:0.01,payer:"employer"}
+    },
+    emergencySource:{ar:"قانون ١٥٦ لسنة ٢٠٠٢، م٣ — الـ١٪ على المنشأة مش على العامل",
+      en:"Law 156/2002 art. 3 - the 1% is on the employer, not the worker",
+      url:"https://fahmqanon.com/laws/156-2002/3"},
     share:{
       2026:{ar:"٩٪ شيخوخة + ١٪ مكافأة + ١٪ مرض",en:"9% old age + 1% reward + 1% sickness"},
       2027:{ar:"٩٫٥٪ شيخوخة + ١٪ مكافأة + ١٪ مرض",en:"9.5% old age + 1% reward + 1% sickness"}
@@ -65,6 +72,8 @@ function salary(y){
   var year=Math.min(iy,ty);
   return {year:year,current:year===y,effectiveFrom:year+"-01-01",
           insurance:R.salary.insurance[iy],tax:R.salary.tax[ty],
+          emergency:R.salary.emergency[iy]||R.salary.emergency[ty],
+          emergencySource:R.salary.emergencySource,
           share:R.salary.share[year]||R.salary.share[iy],source:R.salary.source[year]||R.salary.source[iy]};
 }
 function elec(y,m){
