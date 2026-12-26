@@ -91,6 +91,9 @@ def poster(gid, g):
         SCRIM = "linear-gradient(270deg,{bg}b8 0%,{bg}73 30%,{bg}1a 52%,{bg}00 64%)"
 
     scrim_css = SCRIM.format(bg=pal['bg'])
+    # The card paints its "new" pill over the poster's top-right corner, so a
+    # tall name there gets bitten. These three drop their text column a little.
+    drop = 34 if gid in BURY_SCRIM else 0
     halo = '#00000099' if lum(pal['ink']) > 0.3 else '#ffffffb3'
     name = g['ar']
     size = 124 if len(name) <= 7 else 108 if len(name) <= 10 else 92
@@ -112,7 +115,7 @@ html,body{{width:{W}px;height:{H}px;overflow:hidden;background:{pal['bg']};posit
   background:{pal['bg2']}cc;border:2px solid {pal['accent']}88;
   box-shadow:0 24px 60px -18px {pal['accent']}66, inset 0 1px 0 #ffffff1f}}
 .logo{{width:184px;height:184px;display:block}}
-.text{{position:absolute;right:104px;top:50%;transform:translateY(-50%);width:700px;text-align:right;direction:rtl}}
+.text{{position:absolute;right:104px;top:calc(50% + {drop}px);transform:translateY(-50%);width:700px;text-align:right;direction:rtl}}
 .genre{{font-family:AR;font-weight:700;font-size:21px;color:{pal['accent']};letter-spacing:.04em;margin-bottom:10px}}
 .name{{font-family:AR;font-weight:700;font-size:{size}px;line-height:1.04;color:{pal['ink']};
   text-shadow:0 10px 34px {halo},0 1px 0 #ffffff26}}
