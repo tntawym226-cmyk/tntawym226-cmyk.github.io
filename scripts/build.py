@@ -1222,6 +1222,14 @@ def build_search_index(articles, en_ids):
         if te or de:
             rows.append({"u": path.rstrip("/"), "l": "en", "t": te or path, "s": de,
                          "c": cat_en, "d": ""})
+    # every public page in the games and article folders, so a new game or
+    # article is searchable on its own without anyone editing a list
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import search_crawl
+        rows = search_crawl.merge(rows, search_crawl.game_rows() + search_crawl.article_rows())
+    except Exception as e:
+        print("search.json: crawl skipped:", e)
     write("search.json", json.dumps(rows, ensure_ascii=False, separators=(",", ":")))
     print("search.json", len(rows), "pages")
     return len(rows)
