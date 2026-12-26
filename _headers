@@ -14,3 +14,8 @@
 # صفحات الكتب نفسها و/books/ مفتوحة للفهرسة زي ما هي.
 /books/:book/:chapter
   X-Robots-Tag: noindex, follow
+/books/:book/:chapter/
+  X-Robots-Tag: noindex, follow
+
+/books/*/*
+  X-Robots-Tag: noindex, follow
