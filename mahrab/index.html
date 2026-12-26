@@ -55,10 +55,29 @@
 
 <main id="main" class="wrap">
 <section class="screen" id="screen-prayer">
-  <h1>الصلاة</h1>
-  <p class="sub">مواقيت محافظتك، والقبلة، والشهر كله.</p>
+  <div class="hero">
+    <svg class="hero-pat" aria-hidden="true"><defs><pattern id="pat8" width="56" height="56" patternUnits="userSpaceOnUse"><g fill="none" stroke="#C9A227" stroke-width="1"><path d="M28 4 36 20 52 20 44 32 52 44 36 44 28 60 20 44 4 44 12 32 4 20 20 20Z"/><circle cx="28" cy="32" r="5"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#pat8)"/></svg>
+    <div class="hero-in">
+      <div class="hl">الصلاة الجاية</div>
+      <div class="hr"><span class="tm" id="nextTime">—</span><span class="nm" id="nextName">—</span></div>
+      <div class="cd" id="cd">—<span>باقي على الصلاة</span></div>
+    </div>
+  </div>
 
-  <div class="card">
+  <div class="chips">
+    <a class="chip" href="#quran">المصحف</a>
+    <a class="chip" href="#adhkar/26">أذكار الصباح</a>
+    <button class="chip" id="qibJump" type="button">القبلة</button>
+    <button class="chip" id="adhanJump" type="button">الأذان</button>
+  </div>
+
+  <button class="setup-toggle" id="setupToggle" type="button" aria-expanded="false">
+    <span class="st-city" id="setupCity">—</span>
+    <span class="st-day" id="setupDay">—</span>
+    <span class="st-arrow" aria-hidden="true">⌄</span>
+  </button>
+
+  <div class="card setup-card" id="setupCard" hidden>
     <div class="grid2">
       <div>
         <label for="city">المدينة</label>
@@ -70,14 +89,9 @@
         <div class="dline" id="dline">—</div>
       </div>
     </div>
+  </div>
 
-    <div class="next">
-      <div>
-        <div class="nm" id="nextName">—</div>
-        <div class="tm" id="nextTime">—</div>
-      </div>
-      <div class="cd" id="cd">—<span>باقي على الصلاة</span></div>
-    </div>
+  <div class="card">
 
     <div class="times" id="times">
       <div class="t" data-k="fajr"><b>—</b><span>الفجر</span></div>
@@ -88,7 +102,7 @@
       <div class="t" data-k="isha"><b>—</b><span>العشاء</span></div>
     </div>
 
-    <div class="qib">
+    <div class="qib" id="qibCard">
       <svg class="compass" viewBox="0 0 84 84" aria-hidden="true">
         <circle class="cdisc" cx="42" cy="42" r="38"/>
         <circle class="cring" cx="42" cy="42" r="30" stroke-dasharray="2 4"/>
@@ -375,6 +389,9 @@ function renderDay(){
   document.getElementById("qibVal").textContent=Math.round(q)+"°";
   document.getElementById("needle").setAttribute("transform","rotate("+q+" 42 42)");
   document.getElementById("dline").textContent=arDate(d)+" · "+hijri(d);
+  var sc=document.getElementById("setupCity"),sd=document.getElementById("setupDay");
+  if(sc)sc.textContent=chosen[0];
+  if(sd)sd.textContent=arDate(d);
   document.getElementById("monthTitle").textContent="الشهر كله — "+chosen[0];
   renderMonth(d);
   updateNext();
@@ -786,6 +803,29 @@ if(remIcs){
 }
 remRender();
 setInterval(remTick,30000);
+
+/* home screen: the setup row stays folded until it is asked for */
+(function(){
+  var tog=document.getElementById("setupToggle"),card=document.getElementById("setupCard");
+  if(tog&&card){
+    tog.addEventListener("click",function(){
+      var open=card.hidden;
+      card.hidden=!open;
+      tog.setAttribute("aria-expanded",open?"true":"false");
+      tog.className="setup-toggle"+(open?" is-open":"");
+    });
+  }
+  var q=document.getElementById("qibJump");
+  if(q)q.addEventListener("click",function(){
+    var el=document.getElementById("qibCard");
+    if(el)el.scrollIntoView({behavior:"smooth",block:"center"});
+  });
+  var a=document.getElementById("adhanJump");
+  if(a)a.addEventListener("click",function(){
+    var el=document.getElementById("mzList");
+    if(el)el.scrollIntoView({behavior:"smooth",block:"center"});
+  });
+})();
 
 /* about sheet */
 var sheet=document.getElementById("aboutSheet");

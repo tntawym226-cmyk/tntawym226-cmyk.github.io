@@ -1,10 +1,12 @@
+@font-face{font-family:"Amiri";src:url("amiri-arabic-400.woff2") format("woff2");font-weight:400;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E}
+@font-face{font-family:"Amiri";src:url("amiri-arabic-700.woff2") format("woff2");font-weight:700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E}
 @font-face{font-family:"Cairo";src:url("cairo-arabic.woff2") format("woff2");font-weight:200 1000;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF}
 @font-face{font-family:"Cairo";src:url("cairo-latin.woff2") format("woff2");font-weight:200 1000;font-display:swap}
 :root{
 --paper:#FBF9F4;--card:#fff;--ink:#191A15;--muted:#6C6F63;--line:#E5E2D8;--glass:rgba(251,249,244,.92);--gold:#C9A227;
 --accent:hsl(146 30% 34%);--accent-2:hsl(146 32% 27%);--accent-wash:hsl(146 34% 95%);--accent-line:hsl(146 26% 86%);
 --radius:16px;--radius-sm:12px;
---num:"Cairo","Alexandria",system-ui,sans-serif;
+--num:"Cairo","Alexandria",system-ui,sans-serif;--font-head:"Amiri","Cairo",serif;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -246,3 +248,43 @@ body[data-sec="stories"]{--accent:hsl(330 32% 42%);--accent-2:hsl(330 36% 31%);-
 .rembanner a{color:var(--accent-2);text-decoration:underline;text-underline-offset:3px}
 .rembanner button{margin-inline-start:auto;border:1px solid var(--accent-line);background:var(--card);color:var(--accent-2);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
 .rembanner[hidden]{display:none}
+
+/* ---- the app's own face: Amiri for headings, Cairo for the interface ---- */
+h1,h2,.brand,.hero .nm,.rtitle,.sheet-card h3{font-family:var(--font-head);font-weight:700;letter-spacing:0}
+h1{font-size:clamp(24px,6vw,32px)}
+.brand{font-size:19px}
+
+/* ---- home: the next prayer leads ---- */
+.hero{position:relative;overflow:hidden;border-radius:var(--radius);border:1px solid #2A4234;
+ background:linear-gradient(158deg,#123227 0%,#0C2018 58%,#08170F 100%);color:#F3E9D2;
+ padding:20px 18px 18px;margin:6px 0 12px;box-shadow:0 10px 26px rgba(8,23,15,.18)}
+.hero-pat{position:absolute;inset:0;width:100%;height:100%;opacity:.075}
+.hero-in{position:relative}
+.hero .hl{font-size:12px;letter-spacing:.05em;color:#C9A227}
+.hero .hr{display:flex;align-items:baseline;gap:12px;margin-top:4px;flex-wrap:wrap}
+.hero .tm{font-family:var(--num);font-size:46px;font-weight:700;color:#F6E9C8;line-height:1}
+.hero .nm{font-size:24px;color:#DCCBA4}
+.hero .cd{margin-top:8px;font-family:var(--num);font-size:15px;color:#BCCDC0}
+.hero .cd span{display:block;font-family:"Cairo",sans-serif;font-size:11px;color:#8CA294;margin-top:2px}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--accent-line);background:var(--card);color:var(--accent-2);
+ border-radius:999px;padding:8px 14px;font:inherit;font-size:13.5px;font-weight:600;text-decoration:none;cursor:pointer}
+.chip:hover{background:var(--accent-wash)}
+
+.setup-toggle{display:flex;align-items:center;gap:8px;width:100%;background:none;border:1px dashed var(--line);
+ border-radius:var(--radius-sm);padding:9px 12px;font:inherit;font-size:13px;color:var(--muted);cursor:pointer;margin:0 0 10px}
+.setup-toggle .st-city{color:var(--ink);font-weight:600}
+.setup-toggle .st-arrow{margin-inline-start:auto;transition:transform .18s ease}
+.setup-toggle.is-open .st-arrow{transform:rotate(180deg)}
+.setup-card{margin-bottom:12px}
+
+/* ---- calm transitions between screens ---- */
+@keyframes screenIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.screen:not([hidden]){animation:screenIn .18s ease-out both}
+@media (prefers-reduced-motion:reduce){
+  .screen:not([hidden]){animation:none}
+  .setup-toggle .st-arrow{transition:none}
+  html{scroll-behavior:auto}
+}
