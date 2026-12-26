@@ -83,6 +83,32 @@
 
     <p class="search-hint" id="hint"><span data-l="ar">بتدوّر على حاجة؟ اكتب كلمة من عنوان المقال أو من اللي بيتكلم عنه.</span><span data-l="en">Type a word from an article's title or subject.</span></p>
 
+    <section class="search-suggest" id="searchSuggest" aria-label="اختصارات / Shortcuts">
+      <p class="ss-label"><span data-l="ar">أو ابدأ من قسم</span><span data-l="en">Or start from a section</span></p>
+      <div class="ss-grid">
+        <a class="ss-card" href="/articles"><b><span data-l="ar">المقالات</span><span data-l="en">Articles</span></b><span class="ss-cnt">150</span></a>
+        <a class="ss-card" href="/tools"><b><span data-l="ar">الأدوات</span><span data-l="en">Tools</span></b><span class="ss-cnt">23</span></a>
+        <a class="ss-card" href="/games"><b><span data-l="ar">الألعاب</span><span data-l="en">Games</span></b><span class="ss-cnt">22</span></a>
+        <a class="ss-card" href="/books/"><b><span data-l="ar">الكتب</span><span data-l="en">Books</span></b></a>
+      </div>
+      <p class="ss-label"><span data-l="ar">أدوات بتفتح على طول</span><span data-l="en">Tools that open straight away</span></p>
+      <div class="ss-chips">
+        <a class="ss-chip" href="/tools-bmi"><span data-l="ar">حاسبة كتلة الجسم</span><span data-l="en">BMI</span></a>
+        <a class="ss-chip" href="/tools-loan"><span data-l="ar">حاسبة القرض</span><span data-l="en">Loan</span></a>
+        <a class="ss-chip" href="/tools-age"><span data-l="ar">حاسبة العمر</span><span data-l="en">Age</span></a>
+        <a class="ss-chip" href="/invoice/"><span data-l="ar">الفاتورة</span><span data-l="en">Invoice</span></a>
+        <a class="ss-chip" href="/games/mahatta/"><span data-l="ar">محطة</span><span data-l="en">Mahatta</span></a>
+      </div>
+    </section>
+    <script>
+    (function(){
+      var q = document.getElementById('q'), s = document.getElementById('searchSuggest');
+      if (!q || !s) return;
+      function sync(){ s.hidden = q.value.trim().length > 0; }
+      q.addEventListener('input', sync); sync();
+    })();
+    </script>
+
     <div class="search-results" id="results"></div>
 
     <noscript>
