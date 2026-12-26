@@ -1020,6 +1020,53 @@
         "Web browser"
       ],
       "alternate": "Koshk"
+    },
+    {
+      "id": "fakka",
+      "url": "https://tantawe.pages.dev/games/fakka/",
+      "kind": {
+        "ar": "لعبة كاشير",
+        "en": "Cashier game"
+      },
+      "status": {
+        "ar": "شغالة دلوقتي",
+        "en": "Live now"
+      },
+      "title": {
+        "ar": "فَكّة",
+        "en": "FAKKA"
+      },
+      "subtitle": {
+        "ar": "درج الكشك",
+        "en": "The kiosk drawer"
+      },
+      "nav": {
+        "ar": "فَكّة",
+        "en": "FAKKA"
+      },
+      "image": "images/fakka-cover.jpg",
+      "card": "og/fakka.jpg",
+      "logo": "games/fakka/logo.svg",
+      "summary": {
+        "ar": "درج الكشك: رجّع الباقي من الفكة اللي في إيدك… والفكة بتخلص. لمّا فئة تخلص، فكّ ورقة كبيرة واستحمل الصف. ٨ شيفتات في الكشك.",
+        "en": "The kiosk drawer: hand back change from the coins you have, and the coins run out. When a denomination empties, break a big note and hold the queue. 8 shifts."
+      },
+      "tags": {
+        "ar": [
+          "فلوس",
+          "حساب",
+          "كاشير"
+        ],
+        "en": [
+          "Money",
+          "Math",
+          "Cashier"
+        ]
+      },
+      "platforms": [
+        "Web browser"
+      ],
+      "alternate": "FAKKA"
     }
   ]
 }

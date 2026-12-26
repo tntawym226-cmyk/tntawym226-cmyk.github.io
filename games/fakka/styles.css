@@ -42,7 +42,7 @@ button{font-family:inherit;color:inherit}
   display:flex;
   flex-direction:column;
   height:100dvh;
-  max-width:520px;
+  max-width:470px;
   margin:0 auto;
   padding-bottom:env(safe-area-inset-bottom);
   overflow:hidden;
@@ -147,7 +147,7 @@ button{font-family:inherit;color:inherit}
   color:var(--copper-l);font-size:12px;
 }
 .how .k{color:var(--copper-l);font-weight:700}
-.venues{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.venues{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:2px}
 .venues::-webkit-scrollbar{display:none}
 .venue{
   flex:none;display:flex;align-items:center;gap:6px;
@@ -413,10 +413,10 @@ button{font-family:inherit;color:inherit}
 }
 
 /* شاشات أوسع: نفس الترتيب، مساحة أكبر للكاونتر */
+/* الديسكتوب نفس عمود الموبايل بالظبط: الدرج ٣ أعمدة دايمًا (٩ كروت = ٣×٣)،
+   ومفيش تمرير أفقي. الكادر بيتوسّع في الطول بس. */
 @media (min-width:560px){
-  .drawer-grid{grid-template-columns:repeat(5,1fr)}
   .den{height:58px}
-  .shifts{grid-template-columns:repeat(4,1fr)}
 }
 @media (max-height:700px){
   .den{height:46px}
