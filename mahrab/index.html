@@ -1497,6 +1497,12 @@ if(rcAudio){
   var st=document.getElementById("rcStop");
   if(st)st.addEventListener("click",function(){try{rcAudio.pause();}catch(e){}recState("وقف");});
 })();
+/* القايمة بتتجيب مرة وبتفضل على الجهاز: بعد أول زيارة بيفتح من غير نت */
+(function(){
+  var c=recRead();
+  var stale=!c||!c.at||(Date.now()-c.at>7*864e5);
+  if(stale&&navigator.onLine!==false)setTimeout(function(){recFetch(false);},2200);
+})();
 
 /* warm the cache with the story parts after the page is idle, so offline covers every tab */
 function warmOffline(){
