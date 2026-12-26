@@ -429,6 +429,7 @@ function N(s){
   return s.replace(/[0-9]/g,function(c){return ARD[+c];});
 }
 window.__N=N;
+try{document.documentElement.setAttribute("data-digits",DIGITS);}catch(e){}
 function hm(min){
   var t=Math.round(min);
   t=((t%1440)+1440)%1440;
@@ -1000,8 +1001,45 @@ function openSura(n){
   document.getElementById("reader").hidden=false;
   document.body.style.overflow="hidden";
   qStore(QKEY,n);
+  qRestore(n);
   updateResume();
 }
+/* ---- آخر موضع في المصحف: رقم الآية اللي وقفت عندها ---- */
+var QPOS="mahrab-qpos";
+function qposAll(){try{return JSON.parse(localStorage.getItem(QPOS)||"{}")||{};}catch(e){return {};}}
+function qposGet(n){var o=qposAll();return parseInt(o[n]||"1",10)||1;}
+function qposSet(n,a){var o=qposAll();if(o[n]===a)return;o[n]=a;try{localStorage.setItem(QPOS,JSON.stringify(o));}catch(e){}}
+function qRestore(n){
+  var rb=document.getElementById("rBody"),idx=qposGet(n);
+  var ays=rb.querySelectorAll(".ay");
+  for(var i=0;i<ays.length;i++)ays[i].className="ay";
+  if(idx>1&&ays[idx-1]){
+    var el=ays[idx-1];
+    el.className="ay here";
+    var top=el.getBoundingClientRect().top-rb.getBoundingClientRect().top+rb.scrollTop-64;
+    rb.scrollTop=Math.max(0,top);
+  }
+}
+function qMark(){
+  var rb=document.getElementById("rBody");
+  if(!rb||document.getElementById("reader").hidden)return;
+  var ays=rb.querySelectorAll(".ay");
+  if(!ays.length)return;
+  var top=rb.getBoundingClientRect().top+8,best=null;
+  for(var i=0;i<ays.length;i++){
+    if(ays[i].getBoundingClientRect().top>=top){best=i+1;break;}
+  }
+  if(best)qposSet(qSura,best);
+}
+(function(){
+  var rb=document.getElementById("rBody");
+  if(!rb)return;
+  var t=null;
+  rb.addEventListener("scroll",function(){
+    if(t)return;
+    t=setTimeout(function(){t=null;qMark();updateResume();},350);
+  });
+})();
 function closeReader(){
   document.getElementById("reader").hidden=true;
   document.body.style.overflow="";
@@ -1012,7 +1050,8 @@ function updateResume(){
   var box=document.getElementById("qResume");
   if(!last||!qData){box.hidden=true;return;}
   var s=qData.suras[last-1];
-  document.getElementById("qResumeTxt").textContent="سورة "+s.name;
+  var aya=qposGet(last);
+  document.getElementById("qResumeTxt").textContent="سورة "+s.name+(aya>1?" · آية "+N(aya):"");
   box.hidden=false;
 }
 function setSize(delta){
@@ -1262,6 +1301,7 @@ function qibBind(){
     var b=e.target.closest?e.target.closest("button"):null;if(!b)return;
     DIGITS=b.getAttribute("data-dg")==="lat"?"lat":"ar";
     try{localStorage.setItem(DKEY,DIGITS);}catch(e2){}
+    try{document.documentElement.setAttribute("data-digits",DIGITS);}catch(e3){}
     paintDigits();
     renderDay();
     remRender();

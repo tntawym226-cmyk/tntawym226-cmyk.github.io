@@ -6,7 +6,7 @@
 --paper:#FBF9F4;--card:#fff;--ink:#191A15;--muted:#6C6F63;--line:#E5E2D8;--glass:rgba(251,249,244,.92);--gold:#C9A227;
 --accent:hsl(146 30% 34%);--accent-2:hsl(146 32% 27%);--accent-wash:hsl(146 34% 95%);--accent-line:hsl(146 26% 86%);
 --radius:16px;--radius-sm:12px;
---num:"Cairo","Alexandria",system-ui,sans-serif;--font-head:"Amiri","Cairo",serif;
+--num:"Cairo","Alexandria",system-ui,sans-serif;--font-head:"Amiri","Cairo",serif;--num-ui:"Cairo","Alexandria",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -395,3 +395,10 @@ h1{font-size:clamp(24px,6vw,32px)}
 .qcard:hover{border-color:var(--accent-line);background:var(--accent-wash)}
 .qcard .qt{font-size:14px;font-weight:600;line-height:1.35}
 .qcard .qn{margin-inline-start:auto;font-family:var(--font-head);font-size:13px;color:var(--muted)}
+
+/* ---- آخر موضع في المصحف ---- */
+.ay.here{color:var(--accent-2);background:var(--accent-wash);border-radius:7px;box-shadow:0 0 0 2px var(--accent-wash)}
+
+/* Arabic-Indic digits need a font that draws them as Arabic: Cairo's ١١:٥٥ reads as 11:00. */
+html[data-digits="ar"]{--num:"Amiri","Cairo",serif}
+html[data-digits="lat"]{--num:var(--num-ui)}
