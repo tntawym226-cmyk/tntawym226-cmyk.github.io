@@ -12,10 +12,5 @@
 # صفحات فصول الكتب نصها موجود في الملك العام على مواقع أقدم مننا بسنين، فمش
 # عايزينها في الفهرس: بتاكل ميزانية الزحف اللي المقالات والأدوات محتاجاها.
 # صفحات الكتب نفسها و/books/ مفتوحة للفهرسة زي ما هي.
-/books/:book/:chapter
-  X-Robots-Tag: noindex, follow
 /books/:book/:chapter/
-  X-Robots-Tag: noindex, follow
-
-/books/*/*
   X-Robots-Tag: noindex, follow
