@@ -912,9 +912,32 @@ def art_toc(blocks):
 BARE_URL = re.compile(r"(https?://[^\s<]+[^\s<.,;:!?)\]»\u00bb])")
 
 
+INNER_PATH = re.compile(r'(?<![\w/])(/[a-z0-9][a-z0-9/\-]*)(?=[\s.,،؛:!?؟)"»]|$)')
+
+
+def _page_exists(path):
+    """True when a bare internal path in the copy points at a page we ship."""
+    p = path.split("#")[0].rstrip("/")
+    if not p.startswith("/"):
+        return False
+    return (os.path.exists(ROOT + p + ".html")
+            or os.path.exists(ROOT + p + "/index.html"))
+
+
 def linkify(escaped_text):
-    return BARE_URL.sub(lambda m: '<a href="' + m.group(1) + '" rel="noopener">' + m.group(1) + "</a>",
-                        escaped_text)
+    """Link what the copy points at: a full URL, and any bare internal path that
+    names a page we ship, so an article can send the reader to the tool or game
+    it is talking about."""
+    saved = []
+
+    def keep(m):
+        saved.append(m.group(0))
+        return "\x00%d\x00" % (len(saved) - 1)
+
+    t = BARE_URL.sub(keep, escaped_text)
+    t = INNER_PATH.sub(lambda m: ('<a href="' + m.group(1) + '">' + m.group(1) + "</a>")
+                       if _page_exists(m.group(1)) else m.group(1), t)
+    return re.sub("\x00(\d+)\x00", lambda m: saved[int(m.group(1))], t)
 
 
 def art_body(blocks, toc):
