@@ -108,7 +108,7 @@
     var done = 0;
     MISSIONS.forEach(function (m) { if (save.stars[m.id]) done++; });
     $('mapBar').style.width = (done / MISSIONS.length * 100) + '%';
-    $('mapProgress').textContent = fmt(done) + ' / ' + fmt(MISSIONS.length);
+    $('mapProgress').textContent = done + ' / ' + MISSIONS.length;
     var next = 0;
     for (var i = 0; i < MISSIONS.length; i++) { if (!save.stars[MISSIONS[i].id]) { next = i; break; } }
     DATA.chapters.forEach(function (ch) {
@@ -172,7 +172,9 @@
     var cs = SIM.compute(st), gs = SIM.goalState(st, cs);
     hudDay.textContent = fmt(st.day) + ' / ' + fmt(mission.days);
     hudCash.textContent = fmt(st.cash);
-    hudNet.textContent = (cs.costs ? '−' + fmt(cs.costs) + ' ' + t('perDay') : '');
+    /* the minus is a neutral character: isolated with LRI/PDI it stays on the
+       leading side of the number instead of jumping to its end in Arabic */
+    hudNet.textContent = (cs.costs ? '\u2066−' + fmt(cs.costs) + '\u2069 ' + t('perDay') : '');
     hudNet.className = 'hud-s ' + (cs.costs ? 'neg' : '');
     var p = st.taken ? PROD[st.taken.product] : null;
     hudOrder.textContent = p ? bi(p.name) : '—';
@@ -227,9 +229,9 @@
 
   function renderMoney(cs) {
     var chips = [];
-    chips.push('<span class="mchip neg">' + t('upkeep') + ' <b>−' + fmt(cs.upkeep) + '</b></span>');
-    chips.push('<span class="mchip neg">' + t('wages') + ' <b>−' + fmt(cs.wages) + '</b></span>');
-    if (st.taken) chips.push('<span class="mchip pos">' + t('advance') + ' <b>+' + fmt(Math.round(st.taken.price * (mission.dep == null ? 0.25 : mission.dep))) + '</b></span>');
+    chips.push('<span class="mchip neg">' + t('upkeep') + ' <b><bdi>−' + fmt(cs.upkeep) + '</bdi></b></span>');
+    chips.push('<span class="mchip neg">' + t('wages') + ' <b><bdi>−' + fmt(cs.wages) + '</bdi></b></span>');
+    if (st.taken) chips.push('<span class="mchip pos">' + t('advance') + ' <b><bdi>+' + fmt(Math.round(st.taken.price * (mission.dep == null ? 0.25 : mission.dep))) + '</bdi></b></span>');
     if (st.setup > 0) chips.push('<span class="mchip">' + t('setup') + ' <b>' + fmt(st.setup) + '</b></span>');
     else if (cs.rate > 0) chips.push('<span class="mchip pos">' + t('speed') + ' <b>' + fmt(Math.round(cs.rate * 10) / 10) + '</b> ' + t('rate') + '</span>');
     moneyEl.innerHTML = chips.join('');

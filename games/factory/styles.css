@@ -66,7 +66,7 @@ body.muted .bar-tools .ic-on { display: none; }
 .map-progress { display: flex; align-items: center; gap: 10px; margin: 16px auto 14px; max-width: 520px; }
 .map-progress-bar { flex: 1; height: 7px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
 .map-progress-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--gold-3), var(--gold), var(--gold-2)); border-radius: 99px; transition: width .4s ease; }
-.map-progress-txt { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.map-progress-txt { font-size: 15px; font-weight: 700; color: var(--fg); font-variant-numeric: tabular-nums; }
 .chapters { display: flex; flex-direction: column; gap: 12px; max-width: 760px; margin: 0 auto; }
 .chapter { background: linear-gradient(180deg, var(--panel), var(--bg-2)); border: 1px solid var(--line); border-radius: var(--r); padding: 11px 12px 12px; }
 .chapter-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 9px; }
