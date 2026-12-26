@@ -137,8 +137,11 @@ export function buildCar(def, colorHex, lod) {
     for (let i = 0; i < pa.count; i++) { const t = Math.min(1, Math.max(0, (pa.getY(i) - y0) / (y1 - y0))); pa.setX(i, pa.getX(i) * (1 - 0.22 * t)); }
     pa.needsUpdate = true; cabin.geometry.computeVertexNormals();
   }
-  const roof = extrude([[z(S.zRB) - 0.04, S.roof - 0.1], [z(S.zRB) - 0.02, S.roof + 0.0], [z(S.zRF) + 0.03, S.roof + 0.0], [z(S.zRF) + 0.06, S.roof - 0.1]], W * 0.86, 0, paint, 0.03);
-  if (!lod) roof.scale.x = 0.9;
+  // the roof panel sits ON the cabin top, not above it: the glass is squeezed 22% at the top,
+  // so a panel kept at the cabin's base width sticks out on every side and reads as a box
+  // glued on. Match the tapered width and drop the profile by the same 4 cm.
+  const roof = extrude([[z(S.zRB) - 0.04, S.roof - 0.14], [z(S.zRB) - 0.02, S.roof - 0.04], [z(S.zRF) + 0.03, S.roof - 0.04], [z(S.zRF) + 0.06, S.roof - 0.14]], W * 0.86, 0, paint, 0.03);
+  if (!lod) roof.scale.x = 0.78;
   roof.name = 'roof';
   body.add(roof);
   // body-colour B pillar and window-line trim
