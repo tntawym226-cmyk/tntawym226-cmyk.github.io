@@ -54,6 +54,16 @@
     return w.replace(/[\u0648\u064A]/g, "");
   }
 
+  /* «قرض» and «القروض» share their bones exactly. «فايدة» and «فوائد» differ
+     only by a final ة/ه. «كاش» and «كاشير» look like a prefix of each other but
+     are different words, so a longer bone tail that is not ة/ه refuses. */
+  function sameBones(a, b) {
+    if (a === b) return true;
+    if (b.indexOf(a) === 0) return /^[\u0647\u0629]*$/.test(b.slice(a.length));
+    if (a.indexOf(b) === 0) return /^[\u0647\u0629]*$/.test(a.slice(b.length));
+    return false;
+  }
+
   function words(q) {
     return fold(q).split(" ").filter(function (w) { return w.length > 0; }).map(strip);
   }
@@ -68,9 +78,7 @@
       if (w.indexOf(term) === 0) return true;
       if (term.length >= 3) {
         var wb = bones(w);
-        if (tb.length >= 3 && wb.length >= 3 &&
-            (wb.indexOf(tb) === 0 || tb.indexOf(wb) === 0) &&
-            w.slice(0, 2) === term.slice(0, 2)) return true;
+        if (tb.length >= 3 && wb.length >= 3 && w.slice(0, 2) === term.slice(0, 2) && sameBones(tb, wb)) return true;
       }
     }
     return false;
