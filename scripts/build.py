@@ -1515,7 +1515,48 @@ def encode_sitemap_locs():
     return count[0]
 
 
+def stale_check():
+    """Refuse to build from a worktree that is behind origin.
+
+    A build rewrites pages from the data in this worktree. When the worktree is
+    behind origin, the pages the last commits changed are rewritten from an
+    older copy of that data, and the push puts the old version back on the live
+    site. That is how data/articles.json lost a paragraph: a build ran from a
+    stale clone and pushed its output over a newer commit.
+
+    This runs before the first write, so a stale build stops before it can undo
+    anyone's work. Set BUILD_ALLOW_STALE=1 only when you know why you need it.
+    """
+    if os.environ.get("BUILD_ALLOW_STALE"):
+        print("stale check: skipped (BUILD_ALLOW_STALE is set)")
+        return
+    try:
+        subprocess.run(["git", "-C", ROOT, "fetch", "-q", "origin"], check=False,
+                       timeout=60, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        r = subprocess.run(["git", "-C", ROOT, "rev-list", "--count", "HEAD..origin/main"],
+                           check=False, timeout=30, capture_output=True, text=True)
+        behind = int((r.stdout or "").strip() or "0")
+    except Exception as exc:
+        print("stale check: skipped, git unavailable (%s)" % exc)
+        return
+    if behind <= 0:
+        print("stale check: up to date with origin/main")
+        return
+    print("BUILD REFUSED: this worktree is %d commit(s) behind origin/main." % behind)
+    print("Building now would rewrite pages from older data and put it back live.")
+    try:
+        log = subprocess.run(["git", "-C", ROOT, "log", "--oneline", "HEAD..origin/main"],
+                             check=False, timeout=30, capture_output=True, text=True).stdout
+        for line in (log or "").strip().splitlines()[:15]:
+            print("  missing: " + line)
+    except Exception:
+        pass
+    print("Fix: git fetch origin && git reset --hard origin/main, then build again.")
+    sys.exit(1)
+
+
 def main():
+    stale_check()
     # games palettes: every game keeps its own colour world (idempotent)
     try:
         subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "studio-retint.py")], check=False)

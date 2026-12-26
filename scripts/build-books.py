@@ -15,6 +15,14 @@ SITE = "https://tantawe.pages.dev"
 DATA = os.path.join(ROOT, "data", "books")
 PART_LIMIT = 24000          # characters of text on one page
 
+# Book chapter pages stay public for readers, but they are public-domain text
+# that also lives on a dozen older sites, so leaving them in the index spends
+# the crawl budget the articles, tools and games need. Off: every chapter page
+# carries noindex, follow and is left out of sitemap.xml. Book pages and the
+# shelf stay indexed. Flip this to True to put all of it back in one run.
+INDEX_BOOK_CHAPTERS = False
+CHAPTER_ROBOTS = "" if INDEX_BOOK_CHAPTERS else '<meta name="robots" content="noindex, follow">'
+
 def e(s):
     return html.escape(str(s), quote=True)
 
@@ -51,7 +59,7 @@ def write(name, text):
     if d: os.makedirs(d, exist_ok=True)
     with open(p, "w", encoding="utf-8") as f: f.write(text)
 
-def head(title, desc, path, jsonld=None, og="website", image=None):
+def head(title, desc, path, jsonld=None, og="website", image=None, robots=""):
     url = SITE + clean_url(path)
     ld = ""
     if jsonld:
@@ -79,14 +87,15 @@ def head(title, desc, path, jsonld=None, og="website", image=None):
         '<meta name="twitter:card" content="summary_large_image">\n'
         '<meta name="twitter:title" content="' + e(title) + '">\n'
         '<meta name="twitter:description" content="' + e(desc) + '">\n'
-        '<meta name="twitter:image" content="' + e(img) + '">' + ld)
+        '<meta name="twitter:image" content="' + e(img) + '">' + ld
+        + (robots + '\n' if robots else ''))
 
-def page_open(title, desc, path, jsonld=None, extra_class="", book_attrs="", image=None):
+def page_open(title, desc, path, jsonld=None, extra_class="", book_attrs="", image=None, robots=""):
     return ('<!DOCTYPE html>\n<html lang="ar" dir="rtl" data-title-ar="' + e(title)
             + '" data-title-en="' + e(title) + '" ' + book_attrs + '>\n<head>\n'
             '<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
-            + head(title, desc, path, jsonld, image=image) + '\n'
+            + head(title, desc, path, jsonld, image=image, robots=robots) + '\n'
             '<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n'
             '<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">\n'
             '<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n'
@@ -100,8 +109,8 @@ def page_open(title, desc, path, jsonld=None, extra_class="", book_attrs="", ima
 def page_close(scripts=""):
     return ('<script src="/app.js" defer></script>\n' + scripts + '</body>\n</html>\n')
 
-def wrap(page_id, body_html, title, desc, path, jsonld=None, scripts="", book_attrs="", extra_class="", image=None):
-    s = page_open(title, desc, path, jsonld, extra_class, book_attrs, image)
+def wrap(page_id, body_html, title, desc, path, jsonld=None, scripts="", book_attrs="", extra_class="", image=None, robots=""):
+    s = page_open(title, desc, path, jsonld, extra_class, book_attrs, image, robots)
     s += SHELL.shell_open(page_id) + "\n" + body_html + "\n" + SHELL.footer_html() + "\n" + SHELL.TABBAR
     s += "\n</div>\n</div>\n" + page_close(scripts)
     return SHELL.fix_head(s)
@@ -338,7 +347,7 @@ def chapter_page(b, units, i):
     return wrap("books.html", body, u["title"] + " — " + b["ws"] + " | TANTAWE", desc, path, ld,
                 scripts='<script src="/books.js?v=1" defer></script>\n',
                 book_attrs='data-book="%s" data-chapter="%d"' % (e(b["slug"]), u["n"]),
-                image=SITE + "/og/books/%s.jpg" % b["slug"])
+                image=SITE + "/og/books/%s.jpg" % b["slug"], robots=CHAPTER_ROBOTS)
 
 def index_page(books, units_by_slug):
     path = "/books/"
@@ -521,9 +530,12 @@ def main(only=None):
                        "s": (b.get("blurb") or "")[:160]})
         for i in range(len(units)):
             if only and b["slug"] not in only:
-                urls.append((SITE + "/books/%s/%s/" % (b["slug"], units[i]["slug"]), 0.6)); continue
+                if INDEX_BOOK_CHAPTERS:
+                    urls.append((SITE + "/books/%s/%s/" % (b["slug"], units[i]["slug"]), 0.6))
+                continue
             write("books/%s/%s/index.html" % (b["slug"], units[i]["slug"]), chapter_page(b, units, i))
-            urls.append((SITE + "/books/%s/%s/" % (b["slug"], units[i]["slug"]), 0.6))
+            if INDEX_BOOK_CHAPTERS:
+                urls.append((SITE + "/books/%s/%s/" % (b["slug"], units[i]["slug"]), 0.6))
             search.append({"u": "/books/%s/%s/" % (b["slug"], units[i]["slug"]), "l": "ar",
                            "t": units[i]["title"] + " — " + b["ws"], "s": b["ws"] + " · " + b["author"]})
     write("books/index.html", index_page(books, units_by_slug))

@@ -27,6 +27,19 @@ GET_ID = re.compile(r"getElementById\(\s*['\"]([A-Za-z][-\w:.]{1,60})['\"]")
 FUNC = re.compile(r"function\s+([A-Za-z_$][\w$]{2,40})\s*\(")
 DATA_ATTR = re.compile(r"\bdata-([a-z][-a-z]{2,30})=")
 
+# Article section ids (s1, s2, s3 ...) are numbered from the article's own
+# headings at build time, so the numbers move whenever a heading is added or
+# removed. Nothing hangs off them and no reader ever sees them, so a renumbered
+# section is not a feature that disappeared. This is the only exception, and it
+# is limited to article pages: every other id on those pages is still guarded,
+# and every id on every other page is guarded as before.
+SECTION_ID = re.compile(r"^s\d+$")
+ARTICLE_PAGE = re.compile(r"(^|/)article-[^/]+\.html$")
+
+
+def renumbered(rel, ident):
+    return bool(ARTICLE_PAGE.search(rel) and SECTION_ID.match(ident))
+
 
 def pages():
     for dirpath, dirnames, filenames in os.walk(ROOT):
@@ -77,7 +90,7 @@ def check():
             problems.append("%s disappeared" % rel)
             continue
         now = set(fingerprint(full))
-        gone = [x for x in old[rel] if x not in now]
+        gone = [x for x in old[rel] if x not in now and not renumbered(rel, x)]
         if gone:
             problems.append("%s lost %d identifier(s): %s"
                             % (rel, len(gone), ", ".join(gone[:6])))
