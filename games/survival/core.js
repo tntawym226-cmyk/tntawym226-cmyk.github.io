@@ -158,7 +158,7 @@ window.SURV = (function () {
       waves: [
         { hp: 2.08, groups: [{ t: "crawler", n: 22, gap: 0.70 }, { t: "brute", n: 2, gap: 5.0, at: 2.0 }] },
         { hp: 2.14, groups: [{ t: "diver", n: 5, gap: 3.00 }, { t: "leaper", n: 5, gap: 2.50, at: 1.0 }, { t: "spitter", n: 5, gap: 2.40, at: 2.4 }, { t: "crawler", n: 20, gap: 0.70, at: 3.2 }] },
-        { hp: 2.60, boss: true, groups: [{ t: "crawler", n: 18, gap: 0.70, at: 1.0 }, { t: "spitter", n: 4, gap: 2.40, at: 4.0 }] }
+        { hp: 2.20, boss: true, groups: [{ t: "crawler", n: 18, gap: 0.70, at: 1.0 }, { t: "spitter", n: 4, gap: 2.40, at: 4.0 }] }
       ] }
   ];
 
