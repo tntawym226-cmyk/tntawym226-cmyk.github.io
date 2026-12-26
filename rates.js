@@ -67,6 +67,18 @@ var R={
     decree:{ar:"قرار وزير العمل ٢٩١ لسنة ٢٠٢٥ — سجل التشغيل الإضافي وإخطار مديرية العمل في ٧ أيام",
       en:"Minister of Labour decree 291/2025 — the overtime register and the 7-day notice to the labour directorate",
       url:"https://lawhub.info/eg/?p=17302",date:"2025-12-30"}
+  },
+  gratuity:{
+    effective:"2025-09-01",
+    law:{ar:"قانون العمل ١٤ لسنة ٢٠٢٥",en:"Labour Law 14/2025"},
+    rates:{
+      fixedTerm:{monthsPerYear:1,art:154},
+      economic:{first5:1,after:1.5,art:241},
+      after60:{first5:0.5,after:1,art:172}
+    },
+    source:{ar:"قانون العمل ١٤ لسنة ٢٠٢٥ — م١٥٤ و٢٤١ و١٧٢ و٦. سارٍ من ١ سبتمبر ٢٠٢٥.",
+      en:"Labour Law 14/2025 — arts 154, 241, 172 and 6. In force 1 September 2025.",
+      url:"https://fahmqanon.com/laws/14-2025/154"}
   }
 };
 function cairoYear(){
@@ -100,5 +112,5 @@ function elec(y,m){
           slabs:d.slabs,reprice:d.reprice,fees:d.fees,codeRate:d.codeRate,codeFee:d.codeFee,
           label:d.label,source:d.source};
 }
-window.TANTAWE_RATES={data:R,year:cairoYear,pickYear:pickYear,salary:salary,electricity:elec,overtime:function(){return R.overtime;}};
+window.TANTAWE_RATES={data:R,year:cairoYear,pickYear:pickYear,salary:salary,electricity:elec,overtime:function(){return R.overtime;},gratuity:function(){return R.gratuity;}};
 })();

@@ -159,6 +159,10 @@ TOOLS = [
      "ar": "حاسبة فاتورة الكهرباء", "en": "Electricity bill",
      "d_ar": "فاتورة البيت على شرائح تعريفة أبريل ٢٠٢٦: بالكيلووات أو بقراءة العدّاد، بتفصيل كل شريحة ورسم الخدمة.",
      "d_en": "A household bill on the April 2026 tariff, by kWh or meter reading, broken down slab by slab.", "new": True},
+    {"slug": "tools-gratuity", "cat": "money",
+     "ar": "مكافأة نهاية الخدمة", "en": "End-of-service pay",
+     "d_ar": "لو الشغل خلص: تستحق مكافأة ولا لأ، وكام، وبنص المادة — م١٥٤ و٢٤١ و١٧٢ من قانون العمل ١٤ لسنة ٢٠٢٥.",
+     "d_en": "When a job ends: is a gratuity owed, how much, and under which article — 154, 241 and 172 of the 2025 labour law.", "new": True},
     {"slug": "tools-overtime", "cat": "money",
      "ar": "حاسبة الأوفر تايم", "en": "Overtime pay",
      "d_ar": "الساعة الإضافية على قانون العمل ١٤ لسنة ٢٠٢٥: ٣٥٪ نهارًا و٧٠٪ ليلًا، والليل من الغروب للشروق، وتفصيل ساعاتك بينهم.",
@@ -863,6 +867,8 @@ def bars_pass():
 # one line icon per tool and per product, 24px, 1.5 stroke
 # --------------------------------------------------------------------------- #
 TOOL_ICON = {
+    "tools-gratuity": ('<path d="M7 8.5h10M7 12h6"/><path d="M4.5 20.5V5a1.5 1.5 0 0 1 1.5-1.5h8.5L19 8v12.5z"/>'
+                        '<path d="M14 3.5V8h4.5"/><path d="M12 11.5v3.2l2 1.3"/>'),
     "tools-overtime": ('<circle cx="12" cy="12" r="4.1"/><path d="M12 2.4v2.1M12 19.5v2.1M2.4 12h2.1M19.5 12h2.1"/>'
                        '<path d="M5.2 5.2l1.5 1.5M17.3 17.3l1.5 1.5M18.8 5.2l-1.5 1.5M6.7 17.3l-1.5 1.5"/>'),
     "tools-duedate": ('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/>'
@@ -1267,6 +1273,142 @@ syncLang();setTimeout(function(){syncLang();run();},250);setTimeout(function(){s
   el(id).addEventListener("change",run);
 });
 document.addEventListener("click",function(e){ if(e.target.closest(".lang-btn")) setTimeout(function(){syncLang();run();},60); });
+run();
+})();
+""",
+}
+
+
+
+TOOL_BODIES["tools-gratuity"] = {
+    "style": """<style id="gr-style">
+.gr-warn{margin:14px 0 0;padding:11px 13px;border-radius:12px;background:var(--accent-wash);border:1px solid var(--accent-line);font-size:13.5px;line-height:1.75}
+.gr-warn b{color:var(--accent-ink)}
+.brk{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:7px}
+.brk li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;font-size:15px;line-height:1.65;padding-bottom:8px;border-bottom:1px dashed var(--accent-line)}
+.brk li:last-child{border:0;padding-bottom:0}
+.brk li span{flex:1 1 auto;min-width:0}
+.brk li b{flex:0 0 auto;font:inherit;font-size:16px;font-weight:700;line-height:1.5;color:var(--accent-2)}
+.brk li.tot{border-top:1.5px solid var(--accent-line);border-bottom:0;padding-top:10px;font-size:15.5px;font-weight:600}
+.lawbox{margin-top:20px;border:1px solid var(--accent-line);border-radius:14px;background:var(--accent-wash);padding:0 15px}
+.lawbox summary{cursor:pointer;padding:13px 0;font-weight:600;font-size:14.5px;line-height:1.6;list-style:none}
+.lawbox summary::-webkit-details-marker{display:none}
+.lawbox summary::before{content:"+";display:inline-block;width:18px;font-weight:700;color:var(--accent-2)}
+.lawbox details[open] summary::before{content:"−"}
+.lawtext{font-size:14px;line-height:1.95;padding-bottom:6px}
+.lawtext p{margin:0 0 11px}
+.lawtext b{color:var(--accent-ink)}
+.src{margin:10px 0 15px;font-size:12.5px;line-height:1.8;color:var(--muted)}
+.src a{color:var(--accent-2)}
+.reading{margin:12px 0 0;padding:11px 13px;border-radius:12px;border:1px solid var(--accent-line);background:#fff;font-size:13.5px;line-height:1.75}
+.reading b{color:var(--accent-ink)}
+@media(max-width:560px){.brk li{font-size:14.5px}}
+</style>""",
+    "fields": """
+          <div class="field"><label for="wage"><span data-l="ar">آخر أجر شهري (ج.م)</span><span data-l="en">Last monthly wage (EGP)</span></label><input id="wage" type="number" inputmode="decimal" min="0" step="100" value="10000"></div>
+          <div class="field"><label for="years"><span data-l="ar">سنوات الخدمة</span><span data-l="en">Years of service</span></label><input id="years" type="number" inputmode="decimal" min="0" max="60" step="0.5" value="7"></div>
+          <div class="field" style="grid-column:1/-1"><label for="why"><span data-l="ar">إزاي انتهت الخدمة؟</span><span data-l="en">How did the job end?</span></label>
+            <select id="why">
+              <option value="fixed" data-ar="صاحب العمل أنهى عقد محدد المدة" data-en="The employer ended a fixed-term contract">صاحب العمل أنهى عقد محدد المدة</option>
+              <option value="econ" data-ar="إغلاق أو تقليص لأسباب اقتصادية" data-en="Closure or downsizing for economic reasons">إغلاق أو تقليص لأسباب اقتصادية</option>
+              <option value="old" data-ar="شغل بعد سن الستين ومن غير حقوق تأمينية" data-en="Worked past 60 with no insurance rights for it">شغل بعد سن الستين ومن غير حقوق تأمينية</option>
+              <option value="none" data-ar="استقلت أو العقد انتهى بمدته" data-en="I resigned, or the contract simply ran out">استقلت أو العقد انتهى بمدته</option>
+            </select>
+          </div>""",
+    "out": '<span data-l="ar">المكافأة</span><span data-l="en">Gratuity</span> <strong id="total">—</strong>\n'
+           '          <div class="tool-stats">\n'
+           '            <div class="stat"><b id="months">—</b><span data-l="ar">عدد أشهر الأجر المستحقة</span><span data-l="en">months of wage owed</span></div>\n'
+           '            <div class="stat"><b id="article">—</b><span data-l="ar">المادة اللي بتحكم الحالة</span><span data-l="en">the article that governs</span></div>\n'
+           '          </div>\n'
+           '          <ul class="brk" id="brk"></ul>',
+    "note_ar": "الحساب على آخر أجر شهري، والقانون بيقول «أجر شهر» من غير ما يحدد هل هو الأساسي بس ولا الأساسي والمتغير — فخد الرقم ده تقدير وراجع عقدك. كسر السنة (٦ شهور مثلًا) مش منظم في النصوص، والحاسبة بتحسبه بنسبة السنة. ولو عقدك أو لائحة شركتك فيها مكافأة أفضل، اللي في العقد هو اللي يمشي (م٦).",
+    "note_en": "The sum uses your last monthly wage; the law says \"a month's wage\" without saying whether that is the basic wage alone or basic plus variable, so treat this as an estimate and check your contract. The articles do not say how to treat part of a year, and the calculator prorates it. If your contract or the company's rules give a better gratuity, the contract wins (article 6).",
+    "prose_ar": "كتير فاكرين إن أي حد بيسيب شغل ليه مكافأة نهاية خدمة. القانون ١٤ لسنة ٢٠٢٥ مش بيقول كده: المكافأة مربوطة بحالات معينة — إنهاء صاحب العمل لعقد محدد المدة (م١٥٤)، والإنهاء لأسباب اقتصادية (م٢٤١)، والعمل بعد الستين من غير حقوق تأمينية عن المدة دي (م١٧٢). الاستقالة أو انتهاء العقد بمدته مش من الحالات دي، إلا لو العقد نفسه وعد بأكتر. اختار حالتك من فوق والحاسبة تقولك المادة والمبلغ.",
+    "prose_en": "Many people assume anyone leaving a job is owed end-of-service pay. Law 14 of 2025 does not say that: the gratuity is tied to specific cases — the employer ending a fixed-term contract (art 154), termination for economic reasons (art 241), and work after 60 with no insurance rights covering that period (art 172). Resigning, or a contract simply running out, is not one of them, unless your own contract promises more. Pick your case above and the calculator names the article and the amount.",
+    "after_note": """
+      <div class="lawbox"><details>
+        <summary><span data-l="ar">نص المواد الأربع اللي بتحكم المكافأة — م١٥٤ و٢٤١ و١٧٢ و٦</span><span data-l="en">The four articles that govern this: 154, 241, 172 and 6</span></summary>
+        <div class="lawtext">
+          <p><b>م١٥٤ (الفقرة الأخيرة):</b> «فإذا كان الإنهاء من جانب صاحب العمل استحق العامل مكافأة تعادل أجر شهر عن كل سنة من سنوات الخدمة.»</p>
+          <p><b>م٢٤١ (الفقرة الأخيرة):</b> «وفى جميع الأحوال، يستحق العامل مكافأة تعادل أجر شهر عن كل سنة من السنوات الخمس الأولى من سنوات الخدمة وشهر ونصف الشهر عن كل سنة تجاوز ذلك.»</p>
+          <p><b>م١٧٢ (الفقرة الأولى):</b> «يستحق العامل عن مدة عمله بعد سن الستين، مكافأة بواقع أجر نصف شهر عن كل سنة من السنوات الخمس الأولى من الخدمة، وأجر شهر عن كل سنة من السنوات التالية لها، وذلك إذا لم تكن له حقوق عن هذه المدة، وفقا لأحكام تأمين الشيخوخة، والعجز، والوفاة المنصوص عليها فى قانون التأمينات الاجتماعية والمعاشات المشار إليه.»</p>
+          <p><b>م٦:</b> «ويستمر العمل بأية مزايا أو شروط أفضل تكون مقررة، أو تقرر فى عقود العمل الفردية، أو الجماعية أو الأنظمة الأساسية، أو غيرها من لوائح المنشأة، أو بمقتضى العرف.»</p>
+        </div>
+        <p class="reading"><b>فيه قراءتين، والاتنين معروضين:</b> م١٥٤ وردت بعد فقرتين عن عقد أُبرم أو جُدد لأكثر من خمس سنوات — فقراءة تحصرها في الحالة دي، وقراءة تمدها لكل عقد محدد المدة ينهيه صاحب العمل. وم٢٤١ وردت في باب الإنهاء لأسباب اقتصادية، وعبارة «في جميع الأحوال» فيها — فقراءة تحصرها في أسباب المادة نفسها، وقراءة تعمّمها على أي انتهاء خدمة. النصوص مابتحددش الحكم القضائي المستقر، فالأداة بتعرض المبلغ على كل قراءة ومابتختارش واحدة وتسكت.</p>
+        <p class="reading"><b>Two readings, both shown:</b> art 154 follows two paragraphs about contracts made or renewed for more than five years — one reading confines it to that case, another extends it to every fixed-term contract the employer ends. art 241 sits in the economic-termination chapter, and its "in all cases" phrase is read both ways: confined to that chapter's reasons, or covering any end of service. No settled court ruling is published under the new law, so the tool shows the amount under each reading instead of picking one and going quiet.</p>
+        <p class="src"><span data-l="ar">القانون رقم ١٤ لسنة ٢٠٢٥، الجريدة الرسمية العدد ١٨ (تابع) بتاريخ ٣ مايو ٢٠٢٥، سارٍ من ١ سبتمبر ٢٠٢٥. النص منقول حرفيًا من نص القانون المنشور على موقع الهيئة العامة للاستعلامات، والقانون مدرج في صفحة القوانين بموقع وزارة العمل. راجع النص الرسمي قبل الاعتماد عليه في مطالبة.</span><span data-l="en">Law 14 of 2025, Official Gazette No. 18 (supplement), 3 May 2025, in force 1 September 2025. Quoted from the law as published by the State Information Service; the law is listed on the Ministry of Labour's legislation page. Check the official text before relying on it in a claim.</span></p>
+        <p class="src"><a href="https://hrightsstudies.sis.gov.eg/%D9%82%D9%88%D8%A7%D9%86%D9%8A%D9%86/%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%B1%D9%82%D9%85-14-%D9%84%D8%B3%D9%86%D8%A9-2025-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5-%D8%A8%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%A7%D9%84%D8%B9%D9%85%D9%84/" target="_blank" rel="noopener">نص القانون ١٤ لسنة ٢٠٢٥ — الهيئة العامة للاستعلامات</a> · <a href="https://www.labour.gov.eg/ar/%D8%A7%D9%84%D9%82%D9%88%D8%A7%D9%86%D9%8A%D9%86-%D9%88%D8%A7%D9%84%D8%AA%D8%B4%D8%B1%D9%8A%D8%B9%D8%A7%D8%AA/" target="_blank" rel="noopener">وزارة العمل</a></p>
+      </details></div>
+      <p class="src"><span data-l="ar">آخر تحديث للأرقام: ١ سبتمبر ٢٠٢٥ (تاريخ سريان القانون) · روجعت الصفحة والمصادر: ٢٦ ديسمبر ٢٠٢٦ · المعدلات ثابتة في القانون، ولو اتعدلت الأداة بتتغير من rates.js بتاريخ السريان.</span><span data-l="en">Figures last updated: 1 September 2025 (when the law took effect) · page and sources reviewed: 26 December 2026 · the rates are fixed in the law; if they change, this tool changes from rates.js with the effective date.</span></p>""",
+    "js": """
+(function(){
+var RT=window.TANTAWE_RATES, G=RT&&RT.gratuity?RT.gratuity():null;
+function el(id){return document.getElementById(id);}
+function n(id){return parseFloat(el(id).value)||0;}
+function isEN(){return document.documentElement.lang==="en";}
+function yrs(v){
+  var k=Math.round(v*100)/100;
+  if(k===1)return "سنة";
+  if(k===2)return "سنتين";
+  return (k<=10?k+" سنوات":k+" سنة");
+}
+function N(v){return (Math.round(v*100)/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function run(){
+  var wage=n("wage"), years=n("years"), why=el("why").value;
+  var en=isEN();
+  var totEl=el("total"), moEl=el("months"), artEl=el("article"), brk=el("brk");
+  if(!G||!wage||!years){totEl.textContent="—";moEl.textContent="—";artEl.textContent="—";brk.innerHTML="";return;}
+  var rows=[], months=0, art="", title="";
+  if(why==="fixed"){
+    months=years*G.rates.fixedTerm.monthsPerYear; art="م١٥٤";
+    title=en?"One month's wage for every year of service":"أجر شهر عن كل سنة خدمة";
+  }else if(why==="econ"){
+    var a=Math.min(years,5), b=Math.max(years-5,0);
+    months=a*G.rates.economic.first5+b*G.rates.economic.after; art="م٢٤١";
+    rows.push([(en?"First 5 years: ":"أول ٥ سنين: ")+(en?a+" years × 1 month":" "+yrs(a)+" × شهر"),N(a*G.rates.economic.first5)+(en?" mo":" شهر")]);
+    if(b>0) rows.push([(en?"After that: ":"بعد كده: ")+(en?b+" years × 1.5 months":" "+yrs(b)+" × شهر ونص"),N(b*G.rates.economic.after)+(en?" mo":" شهر")]);
+    title=en?"One month a year for the first five, then a month and a half":"شهر لكل سنة في أول ٥ سنين، وشهر ونص بعدها";
+  }else if(why==="old"){
+    var c=Math.min(years,5), d=Math.max(years-5,0);
+    months=c*G.rates.after60.first5+d*G.rates.after60.after; art="م١٧٢";
+    rows.push([(en?"First 5 years: ":"أول ٥ سنين: ")+(en?c+" years × half a month":" "+yrs(c)+" × نص شهر"),N(c*G.rates.after60.first5)+(en?" mo":" شهر")]);
+    if(d>0) rows.push([(en?"After that: ":"بعد كده: ")+(en?d+" years × 1 month":" "+yrs(d)+" × شهر"),N(d*G.rates.after60.after)+(en?" mo":" شهر")]);
+    title=en?"Half a month a year for five years, then a month a year":"نص شهر لكل سنة في أول ٥ سنين، وشهر بعدها";
+  }else{
+    art=en?"no article":"مفيش مادة";
+    title=en?"Resigning or a contract running out is not one of the cases in the law":"الاستقالة أو انتهاء المدة مش من الحالات اللي في القانون";
+  }
+  var total=months*wage;
+  totEl.textContent=(months?N(total)+" "+(en?"EGP":"ج.م"):(en?"nothing owed":"مفيش مستحق"));
+  moEl.textContent=N(months); artEl.textContent=art;
+  var html="";
+  rows.forEach(function(r){html+='<li><span>'+r[0]+'</span><b>'+r[1]+'</b></li>';});
+  if(months){
+    html+='<li><span>'+(en?"Last wage × months owed":"آخر أجر × عدد الأشهر")+'</span><b>'+N(wage)+' × '+N(months)+'</b></li>';
+    html+='<li class="tot"><span>'+(en?"Gratuity":"المكافأة")+'</span><b>'+N(total)+' '+(en?"EGP":"ج.م")+'</b></li>';
+  }
+  brk.innerHTML=html;
+  var warn=document.getElementById("warnBox");
+  if(!warn){
+    warn=document.createElement("p");warn.id="warnBox";warn.className="gr-warn";
+    document.querySelector(".tool-card").parentNode.insertBefore(warn,document.querySelector(".tool-card").nextSibling);
+  }
+  var msgs=[];
+  msgs.push(en?title:title);
+  if(why==="fixed"){
+    msgs.push(en?"Reading one confines article 154 to a contract made or renewed for more than five years; reading two extends it to any fixed-term contract the employer ends. Both are shown because no court ruling under this law settles it.":"فيه قراءتين لم١٥٤: واحدة بتحصرها في عقد أُبرم أو اتجدد لأكتر من ٥ سنين، والتانية بتمدها لأي عقد محدد المدة ينهيه صاحب العمل. الاتنين معروضين لأن مفيش حكم قضائي مستقر تحت القانون ده.");
+  }else if(why==="econ"){
+    msgs.push(en?"Article 241 sits in the economic-termination chapter; its \\"in all cases\\" phrase is read as confined to those reasons by one reading and as covering any end of service by another.":"م٢٤١ واردة في باب الإنهاء لأسباب اقتصادية، وعبارة «في جميع الأحوال» فيها قراءتين: واحدة بتحصرها في أسباب المادة، والتانية بتعمّمها على أي انتهاء خدمة.");
+  }else if(why==="old"){
+    msgs.push(en?"Article 172 only applies if you have no pension rights covering that period. If you were insured, this gratuity is not owed on top.":"م١٧٢ مشروطة: لو ليك حقوق تأمينية عن المدة دي، المكافأة دي مش مستحقة فوقها.");
+  }else{
+    msgs.push(en?"Article 6 keeps anything better in your contract or the company's rules, so check those before giving up.":"م٦ بتقول إن الأفضل في عقدك أو لائحة الشركة بيفضل شغال — راجعهم قبل ما تسيب حقك.");
+  }
+  warn.innerHTML=msgs.join("<br>");
+}
+el("why").addEventListener("change",run);
+["wage","years"].forEach(function(id){el(id).addEventListener("input",run);});
+document.addEventListener("click",function(e){ if(e.target.closest(".lang-btn")) setTimeout(run,60); });
 run();
 })();
 """,
