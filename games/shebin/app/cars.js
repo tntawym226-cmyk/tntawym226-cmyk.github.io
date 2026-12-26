@@ -5,6 +5,7 @@ export const CARS = [
   { id: 'family', name: 'سيدان عائلية', price: 0, body: 'sedan', len: 4.5, wid: 1.85, accel: 5.2, top: 150, grip: 9, steer: 2.5, tank: 45, burn: 1, color: '#d93a2f', note: 'متوازنة وسهلة، عربيتك الأولى' },
   { id: 'hatch', name: 'هاتشباك صغيرة', price: 350, body: 'hatch', len: 3.9, wid: 1.7, accel: 4.6, top: 140, grip: 9.5, steer: 2.9, tank: 35, burn: 0.7, color: '#2f7fd9', note: 'اقتصادية وخفيفة في الزحمة' },
   { id: 'taxi', name: 'تاكسي', price: 700, body: 'sedan', taxi: true, len: 4.4, wid: 1.8, accel: 4.8, top: 145, grip: 9, steer: 2.5, tank: 45, burn: 0.9, color: '#f4f4f1', note: 'عربية الشغل، رخيصة في البنزين' },
+  { id: 'police', name: 'عربية شرطة', price: 2600, body: 'sedan', police: true, len: 4.5, wid: 1.85, accel: 6.2, top: 180, grip: 10, steer: 2.6, tank: 55, burn: 1.2, color: '#f4f4f1', note: 'شرطة: تسارع وسرعة عالية، وثابتة على الطريق' },
   { id: 'van', name: 'فان نقل', price: 900, body: 'van', len: 5.2, wid: 2, accel: 3.6, top: 110, grip: 7, steer: 2, tank: 70, burn: 1.5, color: '#f4f4f1', note: 'تقيل وكبير وتنكه كبير' },
   { id: 'pickup', name: 'بيك أب', price: 1300, body: 'pickup', len: 5.1, wid: 1.9, accel: 4.0, top: 120, grip: 8, steer: 2.2, tank: 65, burn: 1.4, color: '#d8d2c0', note: 'قوي وتتحمل الطرق الوعرة' },
   { id: 'sport', name: 'سبورت', price: 1900, body: 'sport', len: 4.4, wid: 1.9, accel: 7.4, top: 200, grip: 10.5, steer: 2.7, tank: 50, burn: 1.6, color: '#f2b705', note: 'سريعة ونيترو قوي' },
@@ -239,6 +240,19 @@ export function buildCar(def, colorHex, lod) {
     const st = box(0.34, 0.012, L * 0.84, new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.35, metalness: 0.2 }), 0, S.hood + 0.004, 0);
     st.position.z = 0.0; st.position.y = S.trunk > S.hood ? S.hood + 0.008 : S.hood + 0.008; body.add(st);
   }
+  let policeMats = null;
+  if (def.police) {
+    policeMats = [];
+    const mkLamp = (col, x) => {
+      const m = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.4, roughness: 0.3 });
+      policeMats.push(m);
+      body.add(box(0.34, 0.1, 0.22, m, x, S.roof + 0.08, zc - 0.05));
+      return m;
+    };
+    body.add(box(0.82, 0.05, 0.26, new THREE.MeshStandardMaterial({ color: 0x1b1d22, roughness: 0.6 }), 0, S.roof + 0.02, zc - 0.05));
+    mkLamp(0xff2020, -0.2);
+    mkLamp(0x2040ff, 0.2);
+  }
   if (def.taxi) {
     const sign = box(0.5, 0.17, 0.2, new THREE.MeshStandardMaterial({ color: 0xffc800, emissive: 0xffa800, emissiveIntensity: 0.5, roughness: 0.4 }), 0, S.roof + 0.1, zc);
     body.add(sign);
@@ -285,7 +299,7 @@ export function buildCar(def, colorHex, lod) {
     }
   }
   // Cockpit interior (for first-person view)
-  if (lod) { root.userData = { wheels, wheelR: wr, body, interior, len: L, wid: W, paint, tail, head, rev, steerWheel: new THREE.Group(), eye: new THREE.Vector3(), roofY: S.roof }; return root; }
+  if (lod) { root.userData = { wheels, wheelR: wr, body, interior, len: L, wid: W, paint, tail, head, rev, police: policeMats, steerWheel: new THREE.Group(), eye: new THREE.Vector3(), roofY: S.roof }; return root; }
   const dashMat = new THREE.MeshStandardMaterial({ color: 0x3b414a, roughness: 0.8, metalness: 0.12, emissive: 0x14181e, emissiveIntensity: 1 });
   const trimMat = new THREE.MeshStandardMaterial({ color: 0x5a6068, roughness: 0.45, metalness: 0.5, emissive: 0x0d1014, emissiveIntensity: 1 });
   const seatMat = new THREE.MeshStandardMaterial({ color: 0x2b2f36, roughness: 0.95, emissive: 0x0e1114, emissiveIntensity: 1 });
@@ -356,7 +370,7 @@ export function buildCar(def, colorHex, lod) {
     interior.add(box(0.14, 0.07, 0.01, new THREE.MeshBasicMaterial({ color: 0x8fa8bd }), sd * (W * 0.52), bl + 0.12, cowl - 0.1));
   }
   root.userData = {
-    paint, tail, head, rev, wheels, body, interior, steerWheel: wheelG,
+    paint, tail, head, rev, police: policeMats, wheels, body, interior, steerWheel: wheelG,
     eye: new THREE.Vector3(-W * 0.19, S.roof - 0.2, cz - 0.5), needles: [dialSpd, dialRpm],
     wheelR: wr, len: L, wid: W, roofY: S.roof, front: nz, back: -nz,
   };

@@ -1491,7 +1491,8 @@ function frame(now) {
   if (state !== 'drive') return;
   if (race && race.t0 === 0 && race.go) race.t0 = performance.now();
   let rem = dt; while (rem > 0) { const s = Math.min(rem, 1 / 90); stepCar(s); rem -= s; }
-  updateTraffic(dt); updateRivals(dt); updateExhaust(dt); updateCarVisual(dt); updateCamera(dt); world.follow(camera.position, dt, car.position); world.tickPeople(dt, camera.position); qCullChunks(camera.position); updateParts(dt); updateSmoke(dt);
+  updateTraffic(dt); updateRivals(dt); updateExhaust(dt); updateCarVisual(dt);
+  if (car && car.userData.police) { const bl = Math.sin(timeNow * 9) > 0 ? 1 : 0; car.userData.police[0].emissiveIntensity = bl ? 2.4 : 0.25; car.userData.police[1].emissiveIntensity = bl ? 0.25 : 2.4; } updateCamera(dt); world.follow(camera.position, dt, car.position); world.tickPeople(dt, camera.position); qCullChunks(camera.position); updateParts(dt); updateSmoke(dt);
   if (race) race.meshes.forEach((m, i) => { if (i % 2 === 1) m.rotation.z += dt * 2; });
   if (hornTick(inp.horn)) { }
   if (rain.visible) { const u = rain.material.uniforms; u.t.value = timeNow; u.c.value.copy(camera.position); u.w.value.set(-P.vx, 0, -P.vz); }
