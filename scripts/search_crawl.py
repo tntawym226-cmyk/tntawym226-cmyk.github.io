@@ -194,12 +194,12 @@ NAV_PAGES = {
 
 # pages that belong to the running app or the account machinery, never content
 APP_PREFIXES = (
-    "/account", "/broiler", "/center", "/clinic", "/pos", "/tantawe-erp",
+    "/account", "/broiler", "/center", "/clinic", "/pos", "/tantawe-erp", "/erp",
     "/tantawe-license", "/games/shebin/app", "/games/studio", "/stats",
     "/felfel", "/404", "/game-",
 )
 
-CONTENT_PREFIXES = ("/software-", "/article-", "/en/article-", "/tools-", "/books/", "/games/")
+CONTENT_PREFIXES = ("/software-", "/article-", "/en/article-", "/tools-", "/tools/", "/books/", "/games/")
 
 
 def _classify(url):
@@ -341,7 +341,24 @@ if __name__ == "__main__":
         if shadow:
             problems.append("%d pages are indexed in English twice" % len(shadow))
 
-        # 5. no page appears twice
+        # 5. the ERP stays out of the rail until he says otherwise
+        home = _read(os.path.join(here, "index.html"))
+        rail = home.split('<aside class="rail"')[1].split("</aside>")[0] if '<aside class="rail"' in home else ""
+        if 'href="/erp"' in rail:
+            problems.append("the rail links /erp again; he asked for it to stay out")
+            print("  rail: /erp is back")
+
+        # 6. no article may disappear from the data file
+        try:
+            data_n = len(json.load(open(os.path.join(here, "data", "articles.json"), encoding="utf-8"))["articles"])
+            pages_n = len([f for f in os.listdir(here) if re.match(r"^article-[a-z0-9-]+\.html$", f)])
+            print("articles: %d in data, %d pages" % (data_n, pages_n))
+            if data_n < pages_n:
+                problems.append("data/articles.json has %d articles but %d pages exist" % (data_n, pages_n))
+        except Exception as e:
+            problems.append("could not read data/articles.json: %s" % e)
+
+        # 7. no page appears twice
         import collections
         dup = [k for k, v in collections.Counter((r.get("u"), r.get("l")) for r in rows).items() if v > 1]
         print("duplicates: %d" % len(dup))

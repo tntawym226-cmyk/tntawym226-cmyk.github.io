@@ -342,7 +342,6 @@ def nav_for(page, counts=None, titles=None):
             + '<div class="nav-sub">' + cats + '</div>'
             + item("/software.html", "software", "البرامج", "Software", "software")
             + software_sub
-            + item("/erp", "erp", "TANTAWE ERP", "TANTAWE ERP", "erp")
             + item("/articles.html", "articles", "المقالات", "Articles", "articles", total_articles or None)
             + '<div class="nav-sub">' + art_links + '</div>'
             + '<p class="nav-sec nav-sec--discover">%s</p>' % _bi("اكتشف", "Discover")

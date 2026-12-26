@@ -1743,7 +1743,8 @@ html.js main { animation: pagein .28s var(--ease) both; }
    A single column of cards on /articles, and the same card inside the home
    grid: category, date, reading time, title. No cover, no per-category
    colour block. */
-.art-list { grid-template-columns: 1fr; gap: 10px; }
+/* (the one-column override that flattened /articles into a single giant card
+   is gone: the grid from the layout block above is the one that ships) */
 .home-grid .art {
   padding: 13px 13px 11px; gap: 6px;
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
