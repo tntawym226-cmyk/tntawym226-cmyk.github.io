@@ -1157,20 +1157,22 @@ TOOL_BODIES["tools-salary"] = {
            '            <div class="stat"><b id="mar">0</b><span data-l="ar">صندوق الشهداء</span><span data-l="en">martyrs fund</span></div>\n'
            '            <div class="stat"><b id="ynet">0</b><span data-l="ar">الصافي في السنة</span><span data-l="en">net per year</span></div>\n'
            '          </div>',
-    "note_ar": "الحساب على شرائح ضريبة المرتبات المنشورة، وتأمينات الموظف ١١٪ على أجر تأميني من ٢٧٠٠ لـ١٦٧٠٠ جنيه.",
-    "note_en": "Uses the published salary tax bands and the employee insurance share of 11% on an insurable wage of 2,700 to 16,700.",
+    "note_ar": "الأرقام الرسمية بتتحدّث لوحدها بالتاريخ: أجر الاشتراك التأميني وحصة الموظف من الهيئة القومية للتأمين الاجتماعي، وشرائح الضريبة والإعفاء الشخصي من قانون ٧ لسنة ٢٠٢٤. الحاسبة بتقرأ سنة الجهاز بتوقيت القاهرة وبتستخدم أرقام السنة دي.",
+    "note_en": "The official figures update by date on their own: the insurable wage and employee share from the National Organization for Social Insurance, and the tax bands and personal exemption from Law 7 of 2024. The calculator reads the device year in Cairo time and uses that year's figures.",
+    "after_note": '      <p class="tool-note" id="rates-line"></p>\n',
     "prose_ar": "",
     "prose_en": "",
     "js": """
 (function(){
-var MIN=2700,MAX=16700,EX=20000;
-var B=[[40000,0],[55000,.1],[70000,.15],[200000,.2],[400000,.225],[1200000,.25],[1e15,.275]];
+var F=window.TANTAWE_RATES, S=F&&F.salary?F.salary():null;
+if(!S){return;}
+var INS=S.insurance, TAX=S.tax, MIN=INS.min, MAX=INS.max, RATE=INS.employee, EX=TAX.exemption, B=TAX.bands, MAR=TAX.martyrs;
 function tax(a){var t=0,p=0,i,cap,r;for(i=0;i<B.length;i++){cap=B[i][0];r=B[i][1];if(a>p){t+=(Math.min(a,cap)-p)*r;p=cap;}else break;}return t;}
 function n2(v){return (Math.round(v*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function run(){
  var g=parseFloat(document.getElementById('gross').value)||0;
- var ins=Math.min(Math.max(g,MIN),MAX)*0.11;
- var mar=g*0.0005;
+ var ins=Math.min(Math.max(g,MIN),MAX)*RATE;
+ var mar=g*MAR;
  var ann=Math.floor(((g-ins)*12-EX)/10)*10;
  var yr=ann>0?tax(ann):0;
  var mt=yr/12;
@@ -1182,7 +1184,30 @@ function run(){
  document.getElementById('ynet').textContent=n2(net*12);
 }
 document.getElementById('gross').addEventListener('input',run);
-run();})();
+run();
+function dg(s){return String(s).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d];}).replace('.', '٫');}
+function money(n,ar){var s=n.toLocaleString('en-US');return ar?dg(s).replace(/,/g,'٬'):s;}
+function pct(r,ar){var s=Math.round(r*10000)/100;return ar?dg(String(s)):String(s);}
+function arDate(iso){var p=iso.split('-'),M=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+ return dg(+p[2])+' '+M[(+p[1])-1]+' '+dg(+p[0]);}
+function enDate(iso){var p=iso.split('-'),M=['January','February','March','April','May','June','July','August','September','October','November','December'];
+ return (+p[2])+' '+M[(+p[1])-1]+' '+p[0];}
+var el=document.getElementById('rates-line');
+if(el){
+ var ef=S.effectiveFrom, src=S.source.url;
+ var a,en;
+ if(S.current){
+  a='<b>أرقام '+dg(S.year)+'</b> · سارية من '+arDate(ef)+' — أجر الاشتراك من '+money(MIN,1)+' لـ'+money(MAX,1)+' جنيه · حصة الموظف '+pct(RATE,1)+'٪ ('+S.share.ar+') · رسم الشهداء '+pct(MAR,1)+'٪';
+  en='<b>'+S.year+' figures</b>, effective '+enDate(ef)+' — insurable wage '+money(MIN,0)+' to '+money(MAX,0)+' EGP · employee share '+pct(RATE,0)+'% ('+S.share.en+') · martyrs fund '+pct(MAR,0)+'%';
+ }else{
+  a='الأرقام اللي فوق لسنة '+dg(S.year)+' — أرقام '+dg(F.year())+' لسه ماتحدّثتش. راجع الهيئة القومية للتأمين الاجتماعي قبل ما تعتمد الرقم.';
+  en='These are the '+S.year+' figures — '+F.year()+' figures have not been added yet. Check the social insurance authority before relying on them.';
+  el.style.cssText='background:#fff6e0;border:1px solid #e6c56b;color:#6b4d00;border-radius:12px;padding:10px 12px;line-height:1.8';
+ }
+ el.innerHTML='<span data-l="ar">'+a+' · <a href="'+src+'" target="_blank" rel="noopener noreferrer">المصدر</a></span>'+
+              '<span data-l="en">'+en+' · <a href="'+src+'" target="_blank" rel="noopener noreferrer">source</a></span>';
+}
+})();
 """,
 }
 
@@ -1291,9 +1316,10 @@ def build_tool_pages():
                  '        </div>\n'
                  '      </div>\n'
                  '      <p class="tool-note"><span data-l="ar">%s</span><span data-l="en">%s</span></p>\n'
+                 '%s'
                  '      <div class="wrap">%s</div>\n'
                  % (ic, t["ar"], t["en"], t["d_ar"], t["d_en"], fields, b["out"],
-                    b["note_ar"], b["note_en"], slot("inarticle")))
+                    b["note_ar"], b["note_en"], b.get("after_note", ""), slot("inarticle")))
         part2 = ('      <div class="share" data-share data-share-url="%s" data-share-title-ar="%s"'
                  ' data-share-title-en="%s"></div>\n'
                  '    </div>\n  </section>\n</main>\n'
@@ -1301,7 +1327,7 @@ def build_tool_pages():
                     html.escape(t["ar"]), html.escape(t["en"])))
         main = part1 + prose + part2
         page = (head_for(t) + "<body>\n" + main + "\n" + footer_html(load_articles()) +
-                '<script src="/app.js" defer></script>\n' + ADS_SCRIPTS +
+                '<script src="/rates.js?v=2027a"></script>\n' + '<script src="/app.js" defer></script>\n' + ADS_SCRIPTS +
                 "<script>" + b["js"] + "</script>\n</body>\n</html>\n")
         write(t["slug"] + ".html", page)
         made.append(t["slug"] + ".html")
