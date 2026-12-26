@@ -126,7 +126,7 @@
       <p class="src" id="tariffLine">المصدر: <a href="https://egyptera.org/ar/TarrifApril2026.aspx" target="_blank" rel="noopener">تعريفة أبريل ٢٠٢٦ — جهاز تنظيم مرفق الكهرباء وحماية المستهلك</a> · آخر تحديث للتعريفة: أبريل ٢٠٢٦ · روجعت الصفحة: ٢٦ ديسمبر ٢٠٢٦ · الشرائح بتتغير بقرار وزاري، راجع فاتورتك الحقيقية قبل ما تعتمد الرقم.</p>
       <div class="wrap"><div class="ad-slot ad-slot--inarticle" data-ad="inarticle"><span data-l="ar">مساحة إعلان</span><span data-l="en">Ad space</span></div></div>
       <div class="prose art-prose" style="margin-top:34px">
-        <p>التعريفة المنزلية سبع شرائح: ٦٨ قرش للكيلووات في أول ٥٠، ٧٨ في ٥١ إلى ١٠٠، ٩٥ في ١٠١ إلى ٢٠٠، ١٥٥ في ٢٠١ إلى ٣٥٠، ١٩٥ في ٣٥١ إلى ٦٥٠. وفوق ٦٥٠ بيتغير الحساب كله: ٢١٠ قروش للكيلووات لحد ١٠٠٠، و٢٥٨ فوق ١٠٠٠. وفيه رسم خدمة عملاء شهري بيتحدد بالشريحة اللي وصلها استهلاكك.</p>
+        <p id="tariffProse">التعريفة المنزلية بتتقسم شرائح، وسعر الشريحة ورسوم الخدمة بيتحددوا من التعريفة السارية فوق.</p>
         <p>عشان كده الحاسبة بتطلعلك التفصيل سطر سطر: كل شريحة استهلكت منها كام، ورسم الخدمة، والإجمالي — وتقدر تدخل قراءة العدّاد بدل الكيلووات لو مش عارفها.</p>
       </div>
       <div class="share" data-share data-share-url="https://tantawe.pages.dev/tools-electricity" data-share-title-ar="حاسبة فاتورة الكهرباء" data-share-title-en="Electricity bill"></div>
@@ -149,6 +149,18 @@
   var FEES=T?T.fees:[[50,1],[100,2],[200,6],[350,11],[650,15],[1000,25],[Infinity,40]];
   var CODE_RATE=T?T.codeRate:274, CODE_FEE=T?T.codeFee:9;
   var MONTHS=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  var proseEl=document.getElementById("tariffProse");
+  if(proseEl&&T){
+    var SL=T.slabs, RP=T.reprice, parts=[], prev=0;
+    for(var i2=0;i2<SL.length;i2++){
+      var hi2=SL[i2][0], r2=SL[i2][1];
+      parts.push(N(r2)+" قرش للكيلووات في "+(prev===0?("أول "+N(hi2)):(N(prev+1)+" إلى "+N(hi2))));
+      prev=hi2;
+    }
+    var top=SL[SL.length-1][0];
+    var tail=" وفوق "+N(top)+" بيتغير الحساب كله: "+N(RP[0][1])+" قرش للكيلووات لحد "+N(RP[0][0])+((RP.length>1&&RP[1][0]<1e8)?("، و"+N(RP[1][1])+" فوق "+N(RP[0][0])):"")+".";
+    proseEl.textContent="التعريفة المنزلية "+N(SL.length)+" شرائح: "+parts.join("، ")+"."+tail+" وفيه رسم خدمة عملاء شهري بيتحدد بالشريحة اللي وصلها استهلاكك — الأرقام دي متولّدة من نفس بيانات التعريفة اللي الحاسبة بتستخدمها.";
+  }
   var tLine=document.getElementById("tariffLine");
   if(tLine&&T){
     tLine.innerHTML='التعريفة السارية: <b>'+T.label.ar+'</b> · المصدر: <a href="'+T.source.url+'" target="_blank" rel="noopener">'+T.source.ar+'</a> · آخر تحديث للتعريفة: '+MONTHS[T.month-1]+' '+T.year+' · الشرائح بتتغير بقرار وزاري، راجع فاتورتك الحقيقية قبل ما تعتمد الرقم.';
