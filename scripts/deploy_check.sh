@@ -23,4 +23,7 @@ python3 scripts/overtime_check.py
 echo "== build note: the last build finished, at this commit =="
 python3 scripts/build_note_check.py
 
+echo "== version: the app version and the served version agree =="
+python3 scripts/bump_version.py --check
+
 echo "deploy_check: ok"
