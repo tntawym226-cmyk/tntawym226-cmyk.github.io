@@ -312,7 +312,7 @@ button{font-family:inherit;color:inherit}
 }
 .drawer-head{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;color:var(--muted);margin-bottom:6px}
 .drawer-head b{color:var(--copper-l);font-size:13px;font-variant-numeric:tabular-nums}
-.drawer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:1;grid-auto-rows:1fr;padding-top:6px}
+.drawer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:0 0 auto;grid-auto-rows:auto;padding-top:6px}
 .den{
   position:relative;
   min-height:52px;border-radius:11px;
