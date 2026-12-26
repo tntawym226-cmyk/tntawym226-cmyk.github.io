@@ -21,7 +21,7 @@
 const path = require('path');
 const fs = require('fs');
 const ROOT = path.dirname(__dirname);
-const SIM = require(path.join(ROOT, 'games/fakka/sim.js'));
+const SIM = require(path.join(ROOT, 'scripts/fakka-sim.js'));
 
 
 /* Ten names per place, and no name twice anywhere in the game. They are things
@@ -46,8 +46,8 @@ const NAMES = [
 ];
 
 const WRITE = process.argv.includes('--write');
-/* in the order the tabs show them: easiest place first */
-const VENUES = ['kiosk', 'market', 'microbus', 'foul', 'pharmacy'];
+/* the order the game's tabs show them in */
+const VENUES = ['kiosk', 'foul', 'pharmacy', 'microbus', 'market'];
 const PER_VENUE = 10;
 const SEEDS = [11, 202, 3033, 40404, 555, 60607];
 
@@ -57,8 +57,8 @@ const SEEDS = [11, 202, 3033, 40404, 555, 60607];
    different numbers of people, so comparing them by head-count says nothing.
    The target rises inside a place, and the share of the ceiling rises from
    place to place. */
-const GOAL_START = 18;   /* the first shift of the kiosk */
-const GOAL_END = 36;     /* the last shift of the pharmacy */
+const SHARE = [0.26, 0.32, 0.38, 0.43, 0.46];
+const CREEP = 0.14;
 
 function drawerFor(k, vi) {
   /* the drawer gets leaner as the venue goes on: fewer coins, fewer small notes */
@@ -124,19 +124,20 @@ for (const m of measures) {
 }
 
 const rows = [];
-let lastGoal = 0;
+let target = 0;
+let lastVenue = -1;
+
 for (const { p, mean, runs } of measures) {
-  /* One curve for the whole game: the goal climbs on every shift from the
-     first of the kiosk to the last of the pharmacy, so the player never reads
-     the ladder as going backwards. Each place has its own ceiling, so what
-     that costs in effort still varies - the ratio below is the honest measure
-     and it rises too. */
-  const pos = (p.n - 1) / (measures.length - 1);
-  let goal = Math.round(GOAL_START + (GOAL_END - GOAL_START) * pos);
-  if (goal <= lastGoal) goal = lastGoal + 1;
-  lastGoal = goal;
-  p.goal = goal;
-  const target = goal;
+  if (p.venue !== lastVenue) { target = 0; lastVenue = p.venue; }
+  /* Each place is its own ladder: a pharmacy shift and a microbus shift serve
+     different numbers of people, so a shared head-count means nothing. Inside a
+     place the goal climbs on every shift, and the share of the ceiling climbs
+     from place to place. */
+  const share = Math.min(0.62, SHARE[p.venue] + CREEP * (p.k / (PER_VENUE - 1)));
+  let want = Math.max(1, Math.round(share * venueFloor[p.venue]));
+  if (want <= target) want = target + 1;
+  target = want;
+  p.goal = target;
 
   const clears = runs.filter(r => r.served >= target).length;
   const lazyRuns = SEEDS.map(s => SIM.lazy(p, s).served);
@@ -149,7 +150,7 @@ for (const { p, mean, runs } of measures) {
   if (idle.served >= target) problems.push('nobody behind the counter clears it');
   if (ratio > 0.62) problems.push('target is more than 62% of the ceiling');
 
-  rows.push({ ...p, share: +ratio.toFixed(3), floor: +venueFloor[p.venue].toFixed(1),
+  rows.push({ ...p, share: +share.toFixed(3), floor: +venueFloor[p.venue].toFixed(1),
     mean: +mean.toFixed(1), target, ratio: +ratio.toFixed(2),
     clears, lazy: +lazyMean.toFixed(1), idle: idle.served, broke: play.broke, refused: play.refused || 0,
     diff: play.diff, small: play.small, problems });
@@ -178,7 +179,7 @@ const ratios = rows.map(r => r.ratio);
    dip when a shift's orders get bigger, but how hard it is must not. */
 let dips = [];
 for (let i = 1; i < rows.length; i++) {
-  if (rows[i].target <= rows[i - 1].target) {
+  if (rows[i].venue === rows[i - 1].venue && rows[i].target <= rows[i - 1].target) {
     dips.push(rows[i].n + ' (' + rows[i - 1].target + ' -> ' + rows[i].target + ')');
   }
 }
@@ -190,7 +191,7 @@ console.log('  slow hand: ' + rows[0].lazy + ' -> ' + rows[rows.length - 1].lazy
   ' customers, never enough; nobody: 0 everywhere');
 console.log('  no two shifts share settings');
 if (dips.length) { console.error('REFUSED: the goal does not rise on ' + dips.length + ' step(s): ' + dips.join(', ')); process.exit(1); }
-console.log('  the goal rises on every shift, kiosk to pharmacy');
+console.log('  the goal climbs on every shift inside every place');
 
 if (WRITE) {
   const head = `/* فَكّة (FAKKA) — the ${rows.length} shifts.

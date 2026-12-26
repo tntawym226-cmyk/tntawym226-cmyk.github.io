@@ -1,7 +1,10 @@
-/* فَكّة (FAKKA) — the drawer engine, headless.
+/* فَكّة (FAKKA) — the drawer engine, headless, as a generator tool.
  *
- * The page renders this; the numbers in shifts.js come from here. Nothing in
- * this file touches the DOM.
+ * This is the model the shift generator measures against. It lives here and
+ * not in games/fakka/ because the page does not load it: the game has its own
+ * renderer and its own step loop, and shipping a second engine nobody calls
+ * invites the two to drift apart. If the game's rules change, change them
+ * here too and regenerate - the generator refuses a ladder that stops holding.
  *
  *   var SIM = require('./sim.js');
  *   var r = SIM.play(SIM.shift({venue:0, goal:5, clock:200, ...}, 7), 1234);

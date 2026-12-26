@@ -289,6 +289,14 @@
   /* الشيفتات بتتفرد في قايمة واحدة: 5 أماكن × 10 = 50. الجدول المتولّد في
      shifts.js هو الأصل؛ اللي مكتوب في VENUES تحت بيفضل كخطة بديلة لو الملف
      مالنزلش. */
+  /* ترتيب التبويبات بالأسهل: الكشك، عربية الفول، السوبر ماركت، الميكروباص،
+     الصيدلية - يعني حسب أول هدف في كل مكان (١٨ · ٢٨ · ٣٣ · ٣٤ · ٣٥). الجدول
+     المتولّد لسه بأرقام الأماكن الأصلية، فبنترجمها هنا بدل ما نعيد التوليد. */
+  var VENUE_ORDER = [0, 1, 4, 3, 2];
+  var OLD_TO_NEW = {};
+  VENUE_ORDER.forEach(function (old, pos) { OLD_TO_NEW[old] = pos; });
+  VENUES = VENUE_ORDER.map(function (old) { return VENUES[old]; });
+
   var PER_VENUE = 10;
   var SHIFTS = [];
   var GEN = (typeof window !== 'undefined' && window.FAKKA_SHIFTS) || [];
@@ -296,13 +304,17 @@
     GEN.forEach(function (sh, i) {
       var o = {};
       for (var k in sh) o[k] = sh[k];
-      o.venue = sh.venue;
+      o.venue = OLD_TO_NEW[sh.venue];
       o.vname = (VENUES[sh.venue] || VENUES[0]).name;
       o.vi = sh.venue;
       o.si = i % PER_VENUE;
       o.idx = i;
       SHIFTS.push(o);
     });
+    /* the list is read in blocks of ten per tab, so it has to follow the new
+       venue order, not the order the shifts were generated in */
+    SHIFTS.sort(function (a, b) { return a.venue - b.venue || a.n - b.n; });
+    SHIFTS.forEach(function (o, i) { o.idx = i; });
   } else VENUES.forEach(function (v, vi) {
     v.shifts.forEach(function (sh, si) {
       var o = {};
