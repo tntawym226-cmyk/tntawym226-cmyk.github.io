@@ -28,7 +28,7 @@ window.DEF = (function () {
     },
     {
       key: "temple", name: "المعبد الأخير", nameEn: "The last temple", sub: "أطول طريق وأصعب بوس", subEn: "Longest road, hardest boss",
-      gold: 450, lives: 18, tower: "sun", tint: "#7A5AA8",
+      gold: 750, lives: 18, tower: "sun", tint: "#7A5AA8",
       way: [
         { x: -1.1, y: 9.5 }, { x: 2.5, y: 9.5 }, { x: 2.5, y: 6.5 }, { x: 5.5, y: 6.5 },
         { x: 5.5, y: 3.5 }, { x: 2.5, y: 3.5 }, { x: 2.5, y: 1.5 }, { x: 8.6, y: 1.5 }
@@ -223,7 +223,7 @@ window.DEF = (function () {
     { hp: 1.80, bonus: 58, groups: [{ t: "mummy", n: 4, gap: 1.7 }, { t: "scorpion", n: 16, gap: 0.3, at: 1 }] },
     { hp: 1.90, bonus: 60, groups: [{ t: "golem", n: 2, gap: 2.6 }, { t: "mummy", n: 3, gap: 1.9, at: 2 }] },
     { hp: 2.00, bonus: 62, groups: [{ t: "jackal", n: 20, gap: 0.35 }, { t: "golem", n: 3, gap: 2.6, at: 3 }] },
-    { hp: 2.10, bonus: 64, groups: [{ t: "mummy", n: 7, gap: 1.4 }, { t: "golem", n: 3, gap: 2.6, at: 2 }] },
+    { hp: 2.00, bonus: 64, groups: [{ t: "mummy", n: 7, gap: 1.4 }, { t: "golem", n: 3, gap: 2.6, at: 2 }] },
     { hp: 2.20, bonus: 66, groups: [{ t: "scorpion", n: 30, gap: 0.2 }, { t: "jackal", n: 12, gap: 0.55, at: 1 }] },
     { hp: 2.35, bonus: 68, groups: [{ t: "golem", n: 4, gap: 2.2 }, { t: "mummy", n: 5, gap: 1.8, at: 2 }] },
     { hp: 2.50, bonus: 70, groups: [{ t: "jackal", n: 22, gap: 0.3 }, { t: "golem", n: 4, gap: 2.4, at: 2 }, { t: "mummy", n: 4, gap: 2.0, at: 4 }] },
