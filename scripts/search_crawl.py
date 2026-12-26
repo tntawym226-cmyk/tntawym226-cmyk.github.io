@@ -211,3 +211,21 @@ def discover_rows(rows):
             if not added:
                 unknown.append(url)
     return new, sorted(unknown)
+
+
+if __name__ == "__main__":
+    # python3 scripts/search_crawl.py --check
+    # Lists public pages that are not in search.json, so a page that was added
+    # without running the build can be spotted before it ships.
+    import sys
+    if "--check" in sys.argv:
+        here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        rows = json.load(open(os.path.join(here, "search.json"), encoding="utf-8"))
+        have = {r.get("u") for r in rows}
+        new, unknown = discover_rows(rows)
+        missing = sorted({r["u"] for r in new})
+        print("search.json: %d pages, %d public pages not indexed" % (len(have), len(missing)))
+        for u in missing[:40]:
+            print("  missing:", u)
+        for u in unknown[:40]:
+            print("  unclassifiable:", u)
