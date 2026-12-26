@@ -735,12 +735,12 @@ body.is-muted #soundBtn { color: var(--muted); }
 .prefbtn.is-on { background: linear-gradient(180deg, var(--gold, #E3A857), #C9A63F); color: #14122B; border-color: transparent; }
 
 /* ---- المسيرة: خمس درجات تحت كل لعبة ---- */
-.ladder { display: flex; gap: 6px; margin-top: 8px; }
+.ladder { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 8px; width: 100%; }
 .ladder .tier {
-  flex: 1 1 0; min-width: 0; height: 30px; border-radius: 9px;
+  width: 100%; min-width: 0; box-sizing: border-box; padding: 0; height: 30px; border-radius: 9px;
   border: 1px solid rgba(244,234,216,.22); background: rgba(244,234,216,.06);
   color: #F4EAD8; font: 600 13px/1 inherit; cursor: pointer;
 }
 .ladder .tier.is-on { background: #F2B33D; border-color: #F2B33D; color: #14122B; }
 .ladder .tier.is-done { border-color: rgba(95,211,180,.55); color: #5FD3B4; }
-.ladder .tier.is-locked { opacity: .45; cursor: not-allowed; font-size: 11px; }
+.ladder .tier.is-locked { opacity: .55; cursor: not-allowed; border-style: dashed; color: rgba(244,234,216,.55); }

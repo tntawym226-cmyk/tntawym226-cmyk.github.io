@@ -332,7 +332,7 @@ window.TAULA = (function () {
         if (n < u) cls += " is-done";
         html += '<button class="' + cls + '" type="button" data-tier="' + n + '" data-game="' + key + '"' +
           (n > u ? ' disabled aria-disabled="true"' : '') +
-          ' aria-label="' + list[i].name + '">' + (n > u ? "&#128274;" : num(n)) + "</button>";
+          ' aria-label="' + list[i].name + '">' + num(n) + "</button>";
       }
       box.innerHTML = html;
     });
