@@ -6,6 +6,7 @@ Run from the site root:  python3 scripts/build-books.py
 It reads data/books/*.json (the fetched, cleaned text) and writes only files it
 owns: /books/**, /books.css, /books.js. Nothing else in the site is touched.
 """
+import json
 import os, re, json, html, importlib.util, datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -379,14 +380,73 @@ def index_page(books, units_by_slug):
     return wrap("books.html", body, "الكتب — مكتبة عربية في الملك العام | TANTAWE", desc, path, ld,
                 scripts='<script src="/books.js?v=1" defer></script>\n')
 
+BOOK_CONTENT_STORE = os.path.join(ROOT, ".build", "books-content.json")
+
+
+def _book_content_store():
+    try:
+        return json.load(open(BOOK_CONTENT_STORE, encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _save_book_content_store(store):
+    try:
+        os.makedirs(os.path.dirname(BOOK_CONTENT_STORE), exist_ok=True)
+        json.dump(store, open(BOOK_CONTENT_STORE, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    except Exception:
+        pass
+
+
+def _book_lastmod(url, store, today):
+    """The date this book page's own content last changed."""
+    import hashlib
+    import subprocess
+    import re as _re
+    rel = url.split("tantawe.pages.dev/", 1)[-1]
+    if not rel.endswith("/"):
+        return today
+    path = rel + "index.html"
+    full = os.path.join(ROOT, path)
+    if not os.path.exists(full):
+        return today
+    try:
+        text = open(full, encoding="utf-8", errors="replace").read()
+    except Exception:
+        return today
+    m = _re.search(r"<main[^>]*>(.*?)</main>", text, _re.S)
+    h = hashlib.sha1((m.group(1) if m else text).encode("utf-8")).hexdigest()
+    entry = store.get(path)
+    if entry and entry.get("h") == h:
+        return entry.get("d")
+    try:
+        head = subprocess.run(["git", "show", "HEAD:" + path], cwd=ROOT,
+                              capture_output=True, text=True)
+        if head.returncode == 0 and head.stdout:
+            mh = _re.search(r"<main[^>]*>(.*?)</main>", head.stdout, _re.S)
+            if hashlib.sha1((mh.group(1) if mh else head.stdout).encode("utf-8")).hexdigest() == h:
+                cd = subprocess.run(["git", "log", "-1", "--format=%cs", "--", path],
+                                    cwd=ROOT, capture_output=True, text=True).stdout.strip()
+                d = cd or today
+                store[path] = {"h": h, "d": d}
+                return d
+    except Exception:
+        pass
+    store[path] = {"h": h, "d": today}
+    return today
+
+
 def patch_sitemap(urls):
     try: s = read("sitemap.xml")
     except FileNotFoundError: return 0
     s = re.sub(r"\n?<!-- books:start -->.*?<!-- books:end -->", "", s, flags=re.S)
     today = datetime.date.today().isoformat()
+    store = _book_content_store()
     block = ["\n<!-- books:start -->"]
     for u, pri in urls:
-        block.append("  <url><loc>%s</loc><lastmod>%s</lastmod><changefreq>monthly</changefreq><priority>%.1f</priority></url>" % (u, today, pri))
+        block.append("  <url><loc>%s</loc><lastmod>%s</lastmod><changefreq>monthly</changefreq><priority>%.1f</priority></url>"
+                     % (u, _book_lastmod(u, store, today), pri))
+    _save_book_content_store(store)
     block.append("<!-- books:end -->")
     s = s.replace("</urlset>", "\n".join(block) + "\n</urlset>")
     write("sitemap.xml", s)

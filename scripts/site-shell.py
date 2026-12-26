@@ -1329,7 +1329,7 @@ def _commit_date(path):
     return (r.stdout or "").strip() or None
 
 
-def _lastmod(path, store):
+def _lastmod(path, store=None):
     """The date this page's own content last changed.
 
     A nav change, a footer change or a new article elsewhere must not restamp
@@ -1339,6 +1339,8 @@ def _lastmod(path, store):
     .build/page-content.json so the next build can tell.
     """
     import datetime
+    if store is None:
+        store = _load_store()
     full = os.path.join(ROOT, path)
     if not os.path.exists(full):
         return None
