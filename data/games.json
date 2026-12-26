@@ -3,212 +3,51 @@
   "note": "Add a game by adding an object to this list. image / phone / screens are optional relative paths under images/.",
   "games": [
     {
-      "id": "quiz",
-      "url": "https://tantawe.pages.dev/games/quiz/",
+      "id": "kanka",
+      "url": "https://tantawe.pages.dev/games/kanka/",
       "kind": {
-        "ar": "لعبة أسئلة",
-        "en": "Quiz game"
+        "ar": "لعبة حكايات",
+        "en": "Story game"
       },
       "status": {
-        "ar": "شغالة دلوقتي",
-        "en": "Live now"
+        "ar": "جديدة",
+        "en": "New"
       },
       "title": {
-        "ar": "فِطنة",
-        "en": "FETNA"
+        "ar": "الكنكة",
+        "en": "ALKANKA"
       },
       "subtitle": {
-        "ar": "أسئلة مصرية كل يوم",
-        "en": "Egyptian questions, every day"
+        "ar": "حضّر · اقلب · اقرا",
+        "en": "Brew · Flip · Read"
       },
       "nav": {
-        "ar": "فِطنة",
-        "en": "FETNA"
+        "ar": "الكنكة",
+        "en": "ALKANKA"
       },
-      "image": "games/quiz/cover.jpg",
-      "logo": "games/quiz/logo.svg",
+      "image": "images/kanka-cover.jpg",
+      "card": "og/kanka.jpg",
+      "logo": "games/kanka/logo.svg",
       "summary": {
-        "ar": "خمس أسئلة مصرية كل يوم، سؤال من كل باب: مترو ومواصلات، أمثال، أفلام ومسلسلات، أكل، كورة، أماكن، وتاريخ، وباب تامن للغة العربية. نفس الأسئلة لكل الناس في نفس اليوم، وبتتغير ١٢ بالليل بتوقيت القاهرة، ونتيجتك بتطلع مربعات تتشير على واتساب من غير ما تحرق الإجابات. وفيه لعب حر من غير آخر، ٣ غلطات وبس.",
-        "en": "Five Egyptian questions a day, one from each section: metro and transport, proverbs, films and series, food, football, places, history, and an eighth for the Arabic language. The same questions for everyone on the same day, changing at midnight Cairo time, with a result you share to WhatsApp as squares without spoiling the answers. Plus an endless mode: three mistakes and you are out."
-      },
-      "highlights": {
-        "ar": [
-          "٤٦٣ سؤال في ٨ أبواب، كل سؤال بإجابة واحدة صح وسطر بيقول ليه",
-          "تحدي يومي واحد لكل الناس: ٥ أسئلة من ٥ أبواب، بتتغير ١٢ بالليل بتوقيت القاهرة",
-          "مفيش سؤال بيتكرر قبل ٨٩ يوم، والترتيب محسوب من التاريخ مش عشوائي",
-          "نتيجة بالمربعات جاهزة للواتساب، من غير ما تحرق الإجابات",
-          "لعب حر من غير آخر، ٣ غلطات وبس، وأحسن نتيجة محفوظة على جهازك",
-          "بتتثبت على الموبايل كتطبيق من المتصفح، وبتشتغل أوفلاين بعد أول زيارة"
-        ],
-        "en": [
-          "463 questions across 8 sections, each with one right answer and a line saying why",
-          "One daily set for everyone: five questions from five sections, changing at midnight Cairo time",
-          "No question repeats within 89 days, and the order comes from the date, not a random draw",
-          "A squares result built for WhatsApp that never spoils the answers",
-          "Endless mode: three mistakes and you are out, best score kept on your device",
-          "Installs from the browser as an app and works offline after the first visit"
-        ]
+        "ar": "قهوة على الرملة، فنجان مقلوب، ورموز بتقراها للزبون: حكاية عن حاله، مش معرفة للغيب. ١٠ زباين، ٤٠ وردية في خمسة أماكن.",
+        "en": "Coffee on the sand, a flipped cup, and symbols you read for your guest: a story about the state they are in, not a prediction. 10 regulars, 40 shifts in five places."
       },
       "tags": {
         "ar": [
-          "أسئلة",
-          "مصر",
-          "يومي"
+          "قهوة",
+          "قراءة",
+          "حكايات"
         ],
         "en": [
-          "Quiz",
-          "Egypt",
-          "Daily"
+          "Coffee",
+          "Reading",
+          "Stories"
         ]
       },
       "platforms": [
         "Web browser"
       ],
-      "alternate": "Tahaddy"
-    },
-    {
-      "id": "tuktuk",
-      "url": "https://tantawe.pages.dev/games/tuktuk/",
-      "kind": {
-        "ar": "لعبة تخطيط",
-        "en": "Planning game"
-      },
-      "status": {
-        "ar": "شغالة دلوقتي",
-        "en": "Live now"
-      },
-      "title": {
-        "ar": "شِمال يا معلّم",
-        "en": "SHIMAL"
-      },
-      "subtitle": {
-        "ar": "خطّط مشوارك في الحي",
-        "en": "Plan the trip"
-      },
-      "nav": {
-        "ar": "شِمال يا معلّم",
-        "en": "SHIMAL"
-      },
-      "image": "images/tuktuk-cover.jpg",
-      "summary": {
-        "ar": "إنت سواق توك توك في حي شعبي. كل مشوار فيه ٣–٥ طلبات على خريطة الحي، وتانك بنزين وساعة. إنت اللي بتختار الترتيب — القريب الأول ولا الغالي الأول ولا اللي في نفس الاتجاه — والشارع اللي بيزحم بعد شوية والكمين بيفرقوا في الحساب. الترتيب هو اللعبة: نفس الطلبات بترتيب تاني بتجيب فلوس أقل. ٤٠ مشوار في خمس أبواب.",
-        "en": "You drive a tuk-tuk in a Cairo neighbourhood. Every trip has 3 to 5 orders on the map, a tank of fuel and a clock. You pick the order: the near one, the rich one, or the one on the way, with a street that jams later and an alley with a checkpoint. The order is the game: the same orders in another order pay less. 40 trips in five chapters."
-      },
-      "screens": [
-        {
-          "src": "images/tuktuk-cover.jpg",
-          "caption": {
-            "ar": "خطة المشوار",
-            "en": "The plan"
-          }
-        }
-      ],
-      "highlights": {
-        "ar": [
-          "٤٠ مشوار في خمس أبواب، كل مشوار خريطة حي بطلبات وبنزين وساعة",
-          "الترتيب هو القرار: ٣–٥ طلبات، والفرق بين أحسن ترتيب وأوحشه بيوصل نص الفلوس",
-          "الخريطة هي اللعبة: الزحمة والكمين على الخريطة قبل ما تختار، مش أرقام في جدول",
-          "توقّع قبل ما تمشي: الفلوس والساعة والبنزين الفاضل وعدد اللي في وقته بيتحدّثوا مع كل تغيير في الترتيب",
-          "قواعد حقيقية: البنزين على البلوك، الكمين ٣ دقايق و٢٥ جنيه، والتأخير بينقص الأجرة ١٢٪ في الدقيقة",
-          "أهداف متحققة بالقياس: كل مشوار اتلعبت بالمخطط على نفس المحرك قبل ما يتنشر"
-        ],
-        "en": [
-          "40 trips in five chapters, each a neighbourhood map with orders, fuel and a clock",
-          "The order is the decision: 3 to 5 orders, and the gap between the best and the worst order reaches half the money",
-          "The map is the game: the jam and the checkpoint are on the map before you choose, not numbers in a table",
-          "A forecast before you drive: cash, clock, fuel left and how many arrive on time update with every reorder",
-          "Real rules: fuel per block, a checkpoint costs 3 minutes and 25 pounds, and lateness cuts the fare 12% a minute",
-          "Measured targets: every trip was played by the planner on the same engine before it shipped"
-        ]
-      },
-      "tags": {
-        "ar": [
-          "توك توك",
-          "تخطيط",
-          "مسارات"
-        ],
-        "en": [
-          "Tuk-tuk",
-          "Planning",
-          "Routes"
-        ]
-      },
-      "platforms": [
-        "Web browser"
-      ],
-      "alternate": "TUKTUK"
-    },
-    {
-      "id": "factory",
-      "url": "https://tantawe.pages.dev/games/factory/",
-      "kind": {
-        "ar": "لعبة مصنع",
-        "en": "Factory game"
-      },
-      "status": {
-        "ar": "شغالة دلوقتي",
-        "en": "Live now"
-      },
-      "title": {
-        "ar": "سَلسَلة",
-        "en": "SALSALA"
-      },
-      "subtitle": {
-        "ar": "خط إنتاج من أول ماكينة",
-        "en": "A line from the first machine"
-      },
-      "nav": {
-        "ar": "سَلسَلة",
-        "en": "SALSALA"
-      },
-      "image": "images/factory-cover.jpg",
-      "summary": {
-        "ar": "تبني خط إنتاج في ورشة صغيرة: تشتري الماكينات خطوة ورا خطوة، توظّف عمال، تمد كهربا قد اللي الماكينات بتاكله، وتستلم طلبيات. المنتج بيمشي من ماكينة لماكينة، وأبطأ ماكينة هي اللي بتحدد سرعة المصنع كله — والكراتين اللي بتتكدس قدامها هي اللي بتقولك مين هي. ٦٦ مرحلة في خمس أبواب.",
-        "en": "Build a production line in a small workshop: buy the machines step by step, hire the crew, supply the power they draw, and take orders. The product moves machine to machine, the slowest one sets the pace for the whole line, and the crates piling up in front of it tell you which one it is. 66 levels in five chapters."
-      },
-      "screens": [
-        {
-          "src": "images/factory-cover.jpg",
-          "caption": {
-            "ar": "الخط شغال",
-            "en": "The line running"
-          }
-        }
-      ],
-      "highlights": {
-        "ar": [
-          "٤٠ مرحلة في خمس أبواب: ورشة صغيرة، خط كامل، تجميع، تلميع، مصنع",
-          "٧ ماكينات و٦ منتجات، كل منتج بوصفة من ٣ لـ٥ خطوات",
-          "الاختناق بيتقاس: أبطأ ماكينة هي اللي بتحدد السرعة، وطابورها هو اللي بيكبر",
-          "قواعد حقيقية: الكهربا بتقلل السرعة بنسبة النقص، والطاقم الناقص بيوقف الماكينة، وتغيير المنتج بياخد وقت تجهيز",
-          "أهداف متحققة بالقياس: كل مرحلة اتلعبت بالبوت على نفس المحرك قبل ما تتنشر",
-          "بتتثبت على الموبايل كتطبيق من المتصفح، وتقدمك بيتحفظ على جهازك"
-        ],
-        "en": [
-          "40 levels in five chapters: small workshop, full line, assembly, finishing, the factory",
-          "7 machines and 6 products, each product a recipe of 3 to 5 steps",
-          "The bottleneck is measured: the slowest machine sets the pace and its queue is the one that grows",
-          "Real rules: a power shortfall slows the line by the shortfall, a missing crew stops the machine, changing product costs setup time",
-          "Measured targets: every level was played by the bot on the same engine before it shipped",
-          "Installs on your phone as an app from the browser, and your progress stays on your device"
-        ]
-      },
-      "tags": {
-        "ar": [
-          "مصنع",
-          "إدارة",
-          "خط إنتاج"
-        ],
-        "en": [
-          "Factory",
-          "Management",
-          "Production line"
-        ]
-      },
-      "platforms": [
-        "Web browser"
-      ],
-      "alternate": "Masna3"
+      "alternate": "ALKANKA"
     },
     {
       "id": "mahafza",
@@ -281,120 +120,545 @@
       "alternate": "Mahafza"
     },
     {
-      "id": "eldawry",
-      "url": "/games/football/",
-      "apk": "downloads/el-dawry.apk",
+      "id": "fakka",
+      "url": "https://tantawe.pages.dev/games/fakka/",
       "kind": {
-        "ar": "لعبة كورة",
-        "en": "Football game"
+        "ar": "لعبة كاشير",
+        "en": "Cashier game"
       },
       "status": {
         "ar": "شغالة دلوقتي",
         "en": "Live now"
       },
       "title": {
-        "ar": "دِيربي",
-        "en": "DERBY"
+        "ar": "فَكّة",
+        "en": "FAKKA"
       },
       "subtitle": {
-        "ar": "دوري الكورة المصرية",
-        "en": "The Egyptian league"
+        "ar": "درج الكشك",
+        "en": "The kiosk drawer"
       },
-      "logo": "images/logos/egyptian-league.svg",
+      "nav": {
+        "ar": "فَكّة",
+        "en": "FAKKA"
+      },
+      "image": "images/fakka-cover.jpg",
+      "card": "og/fakka.jpg",
+      "logo": "games/fakka/logo.svg",
       "summary": {
-        "ar": "لعبة كورة بالدوري المصري: العب بالأهلي والزمالك وبيراميدز وكل فرق الدوري، ماتش ١١ ضد ١١ أو ٧ ضد ٧، باللمس على الموبايل أو بالكيبورد على الكمبيوتر.",
-        "en": "Egyptian league football in your hand: pick your club, then pass, shoot and run through a full match in minutes. 11-a-side or 7-a-side, touch on the phone or keyboard on desktop, 18 clubs."
-      },
-      "image": "images/game-football-cover.jpg",
-      "screens": [
-        {
-          "src": "images/game-football-cover.jpg",
-          "caption": {
-            "ar": "ماتش شغال",
-            "en": "A match in play"
-          }
-        },
-        {
-          "src": "images/game-football-menu.jpg",
-          "caption": {
-            "ar": "اختار فريقك",
-            "en": "Pick your club"
-          }
-        }
-      ],
-      "highlights": {
-        "ar": [
-          "١٠ فرق مصرية بأسماء حقيقية وأطقم من تصميمنا",
-          "تمرير، تسديد بقوة، جري، والتحام، وحارس بيدف",
-          "شوطين بساعة ونتيجة، وموسم دوري بيتحفظ على جهازك",
-          "بتتثبت على الموبايل كتطبيق من المتصفح"
-        ],
-        "en": [
-          "10 Egyptian clubs, real names, our own kit designs",
-          "Pass, power shots, sprint, slide tackles, a keeper who dives",
-          "Two halves with a clock, and a league season saved on your device",
-          "Installs on your phone as an app, straight from the browser"
-        ]
+        "ar": "درج الكشك: رجّع الباقي من الفكة اللي في إيدك… والفكة بتخلص. لمّا فئة تخلص، فكّ ورقة كبيرة واستحمل الصف. ٨ شيفتات في الكشك.",
+        "en": "The kiosk drawer: hand back change from the coins you have, and the coins run out. When a denomination empties, break a big note and hold the queue. 8 shifts."
       },
       "tags": {
         "ar": [
-          "كورة",
-          "موبايل",
-          "دوري"
+          "فلوس",
+          "حساب",
+          "كاشير"
         ],
         "en": [
-          "Football",
-          "Mobile",
-          "League"
+          "Money",
+          "Math",
+          "Cashier"
         ]
       },
+      "platforms": [
+        "Web browser"
+      ],
+      "alternate": "FAKKA"
+    },
+    {
+      "id": "koshk",
+      "url": "https://tantawe.pages.dev/games/koshk/",
+      "kind": {
+        "ar": "لعبة محل",
+        "en": "Shop simulator"
+      },
+      "status": {
+        "ar": "شغالة دلوقتي",
+        "en": "Live now"
+      },
+      "title": {
+        "ar": "دُكّان",
+        "en": "DUKKAN"
+      },
+      "subtitle": {
+        "ar": "افتح كشك واشتغل",
+        "en": "Run the corner shop"
+      },
       "nav": {
-        "ar": "دِيربي",
-        "en": "DERBY"
+        "ar": "دُكّان",
+        "en": "DUKKAN"
+      },
+      "image": "images/koshk-cover.jpg",
+      "card": "og/koshk.jpg",
+      "summary": {
+        "ar": "افتح كشك: اشتري من الجملة، حدّد سعرك، وافتح الباب. الزباين بتيجي وتشتري أو تفوت، والإيجار والكهربا في آخر الشهر. سمعة الكشك هي رأس مالك.",
+        "en": "Open a kiosk: buy from the wholesaler, set your prices, and open the door. Customers buy or walk out, and the rent and the electricity land at the end of the month. Your reputation is your capital."
+      },
+      "tags": {
+        "ar": [
+          "محل",
+          "إدارة",
+          "فلوس"
+        ],
+        "en": [
+          "Shop",
+          "Management",
+          "Money"
+        ]
+      },
+      "platforms": [
+        "Web browser"
+      ],
+      "alternate": "Koshk"
+    },
+    {
+      "id": "basra",
+      "url": "https://tantawe.pages.dev/games/basra/",
+      "kind": {
+        "ar": "لعبة ورق",
+        "en": "Card game"
+      },
+      "status": {
+        "ar": "شغالة دلوقتي",
+        "en": "Live now"
+      },
+      "title": {
+        "ar": "شَطّ",
+        "en": "SHATT"
+      },
+      "subtitle": {
+        "ar": "بصرة بالكوتشينة",
+        "en": "Basra, the card game"
+      },
+      "nav": {
+        "ar": "شَطّ",
+        "en": "SHATT"
+      },
+      "image": "images/basra-cover.jpg",
+      "card": "og/basra.jpg",
+      "platforms": [
+        "Web browser"
+      ],
+      "summary": {
+        "ar": "بصرة بقواعد البيت: ٥٢ كارت، الجاك بياخد الطاولة كلها، والبصرة بـ١٠. ماتش لـ١٠٠ نقطة، ضد الكمبيوتر أو مع صديق على نفس الموبايل.",
+        "en": "Basra with the house rules: 52 cards, the jack takes the whole table, and a basra is worth 10. Match to 100 points, against the computer or pass-and-play on one phone."
+      },
+      "tags": {
+        "ar": [
+          "كوتشينة",
+          "بصرة",
+          "مع صديق"
+        ],
+        "en": [
+          "Cards",
+          "Basra",
+          "Pass and play"
+        ]
       }
     },
     {
-      "id": "halwa",
-      "url": "/games/candy/",
-      "apk": "downloads/halwa.apk",
+      "id": "runner",
+      "url": "https://tantawe.pages.dev/games/runner/",
       "kind": {
-        "ar": "لعبة ويب",
-        "en": "Web game"
+        "ar": "لعبة جري",
+        "en": "Runner"
       },
       "status": {
         "ar": "شغالة دلوقتي",
         "en": "Live now"
       },
       "title": {
-        "ar": "سُكّرية",
-        "en": "SUKKARIYA"
+        "ar": "فِرار",
+        "en": "FIRAR"
       },
       "subtitle": {
-        "ar": "مطابقة الحلويات",
-        "en": "Match the sweets"
+        "ar": "جري في شوارع المدينة",
+        "en": "Run the city"
       },
-      "logo": "images/logos/sugarfall.svg",
+      "nav": {
+        "ar": "فِرار",
+        "en": "FIRAR"
+      },
+      "image": "images/runner-cover.jpg",
+      "card": "og/runner.jpg",
+      "platforms": [
+        "Web browser"
+      ],
       "summary": {
-        "ar": "لعبة مطابقة الحلويات: اسحب حلويتين وطابق ٣ أو أكتر، واعمل قنابل ألوان وجيلي. ٦٦ مستوى بنجوم وحركات محدودة.",
-        "en": "A match-3 with an Egyptian sweet shop behind it: swipe two sweets, line up three or more, and build colour bombs and jelly. 66 levels, a move limit on each, and stars for the clean ones."
+        "ar": "عدّاء — ٤٢ مرحلة جري بإيد واحدة: دوس تنط، اسحب لتحت تتزحلق. شوارع وأسطح وصحرا وليل، والسرعة بتزيد مرحلة ورا مرحلة.",
+        "en": "Runner: 42 one-hand stages. Tap to jump, swipe down to slide. Streets, rooftops, desert and night, and the speed climbs stage after stage."
       },
       "tags": {
         "ar": [
-          "مطابقة ٣",
-          "موبايل",
-          "PWA"
+          "جري",
+          "مراحل",
+          "موبايل"
         ],
         "en": [
-          "Match 3",
-          "Mobile",
-          "PWA"
+          "Running",
+          "Stages",
+          "Mobile"
+        ]
+      }
+    },
+    {
+      "id": "survival",
+      "url": "https://tantawe.pages.dev/games/survival/",
+      "kind": {
+        "ar": "لعبة بقاء",
+        "en": "Survival game"
+      },
+      "status": {
+        "ar": "شغالة دلوقتي",
+        "en": "Live now"
+      },
+      "title": {
+        "ar": "سَاحة",
+        "en": "SAHA"
+      },
+      "subtitle": {
+        "ar": "آخر واحد واقف",
+        "en": "Last one standing"
+      },
+      "nav": {
+        "ar": "سَاحة",
+        "en": "SAHA"
+      },
+      "image": "images/survival-cover.jpg",
+      "card": "og/survival.jpg",
+      "platforms": [
+        "Web browser"
+      ],
+      "summary": {
+        "ar": "صمود — لعبة بقاء في ساحة: ٣٥ موجة وخمس أنواع وحوش، أربع أسلحة بتختلف في الإحساس، وترقية بين كل موجة بتغيّر طريقة لعبك. اسحب بإصبع واحد والعبه على الموبايل.",
+        "en": "Survival in one arena: 35 waves and five kinds of monsters, four weapons that each feel different, and an upgrade between waves that changes how you play. One-finger drag, built for the phone."
+      },
+      "tags": {
+        "ar": [
+          "بقاء",
+          "موجات",
+          "أسلحة"
+        ],
+        "en": [
+          "Survival",
+          "Waves",
+          "Weapons"
+        ]
+      }
+    },
+    {
+      "id": "taula",
+      "url": "https://tantawe.pages.dev/games/taula/",
+      "kind": {
+        "ar": "لعبة طاولة",
+        "en": "Table game"
+      },
+      "status": {
+        "ar": "شغالة دلوقتي",
+        "en": "Live now"
+      },
+      "title": {
+        "ar": "نَرد",
+        "en": "NARD"
+      },
+      "subtitle": {
+        "ar": "دومينو وطاولة",
+        "en": "Dominoes and backgammon"
+      },
+      "nav": {
+        "ar": "نَرد",
+        "en": "NARD"
+      },
+      "image": "images/taula-cover.jpg",
+      "card": "og/taula.jpg",
+      "platforms": [
+        "Web browser"
+      ],
+      "summary": {
+        "ar": "طاولة: دومينو بقواعد مصرية وطاولة زهر كاملة، الاتنين ضد الكمبيوتر على نفس الصفحة. كل لعبة ليها سجلها ولعبتها المحفوظة لوحدها.",
+        "en": "Taula: Egyptian-rules domino and full backgammon, both against the computer on one page. Each game keeps its own record and saved table."
+      },
+      "tags": {
+        "ar": [
+          "دومينو",
+          "زهر",
+          "كوتشينة"
+        ],
+        "en": [
+          "Domino",
+          "Backgammon",
+          "Cards"
+        ]
+      }
+    },
+    {
+      "id": "chess",
+      "url": "https://tantawe.pages.dev/games/chess/",
+      "kind": {
+        "ar": "لعبة شطرنج",
+        "en": "Chess game"
+      },
+      "status": {
+        "ar": "شغالة دلوقتي",
+        "en": "Live now"
+      },
+      "title": {
+        "ar": "تاج",
+        "en": "TAJ"
+      },
+      "subtitle": {
+        "ar": "شطرنج الملوك",
+        "en": "The royal game"
+      },
+      "nav": {
+        "ar": "تاج",
+        "en": "TAJ"
+      },
+      "image": "images/chess-cover.jpg",
+      "card": "og/chess.jpg",
+      "platforms": [
+        "Web browser"
+      ],
+      "summary": {
+        "ar": "شطرنج كامل القواعد ضد الكمبيوتر: تبييت، أخذ بالتجاوز، ترقية، كش مات، وتعادل بتكرار الحركة. خمس مستويات من المبتدئ للقوي، تراجع، قلب اللوح، وتعليم بالعربي.",
+        "en": "Full-rules chess against the computer: castling, en passant, promotion, checkmate and threefold repetition. Five levels from beginner to strong, undo, board flip, and Arabic coaching."
+      },
+      "tags": {
+        "ar": [
+          "شطرنج",
+          "ذكاء",
+          "مستويات"
+        ],
+        "en": [
+          "Chess",
+          "Strategy",
+          "Levels"
+        ]
+      }
+    },
+    {
+      "id": "puzzle",
+      "url": "https://tantawe.pages.dev/games/puzzle/",
+      "kind": {
+        "ar": "لعبة ألغاز",
+        "en": "Puzzle game"
+      },
+      "status": {
+        "ar": "شغالة دلوقتي",
+        "en": "Live now"
+      },
+      "title": {
+        "ar": "مِيزان",
+        "en": "MIZAN"
+      },
+      "subtitle": {
+        "ar": "ألغاز الجاذبية",
+        "en": "Gravity puzzles"
+      },
+      "nav": {
+        "ar": "مِيزان",
+        "en": "MIZAN"
+      },
+      "image": "images/puzzle-cover.jpg",
+      "card": "og/puzzle.jpg",
+      "platforms": [
+        "Web browser"
+      ],
+      "summary": {
+        "ar": "ألغاز فيزيائية: ٦٦ مرحلة. اقطع الحبل، سيب الجاذبية تشتغل، استغل الفقاعات والمراوح والتيارات والمغناطيس والبوابات، ووصّل البلحة للسبت.",
+        "en": "Physics puzzles: 66 levels. Cut the rope, let gravity do the work, use bubbles, fans, currents, magnets and gates, and get the seed to the basket."
+      },
+      "tags": {
+        "ar": [
+          "فيزيا",
+          "مراحل",
+          "جاذبية"
+        ],
+        "en": [
+          "Physics",
+          "Levels",
+          "Gravity"
+        ]
+      }
+    },
+    {
+      "id": "farm",
+      "url": "https://tantawe.pages.dev/games/farm/",
+      "kind": {
+        "ar": "لعبة زراعة",
+        "en": "Farming game"
+      },
+      "status": {
+        "ar": "شغالة دلوقتي",
+        "en": "Live now"
+      },
+      "title": {
+        "ar": "غِيط",
+        "en": "GHEIT"
+      },
+      "subtitle": {
+        "ar": "زرع وحصاد ومواسم",
+        "en": "Sow, harvest, seasons"
+      },
+      "nav": {
+        "ar": "غِيط",
+        "en": "GHEIT"
+      },
+      "image": "images/farm-cover.jpg",
+      "summary": {
+        "ar": "ازرع واسقي واحصد والمواسم بتتغيّر. كل محصول له وقته وسعره، وفلوس الحصاد تساعدك توسّع المزرعة.",
+        "en": "Plant, water and harvest as the seasons change. Every crop has its time and price, and the harvest money helps you grow the farm."
+      },
+      "tags": {
+        "ar": [
+          "زراعة",
+          "مواسم"
+        ],
+        "en": [
+          "Farming",
+          "Seasons"
         ]
       },
-      "image": "images/halwa-cover.jpg",
+      "card": "og/farm.jpg",
+      "platforms": [
+        "Web browser"
+      ],
+      "alternate": "Farm"
+    },
+    {
+      "id": "tarneeb",
+      "url": "https://tantawe.pages.dev/games/tarneeb/",
+      "kind": {
+        "ar": "لعبة كوتشينة",
+        "en": "Card game"
+      },
+      "status": {
+        "ar": "شغالة دلوقتي",
+        "en": "Live now"
+      },
+      "title": {
+        "ar": "سَهرة",
+        "en": "SAHRA"
+      },
+      "subtitle": {
+        "ar": "طرنيب بالفرق",
+        "en": "Partnership tarneeb"
+      },
       "nav": {
-        "ar": "سُكّرية",
-        "en": "SUKKARIYA"
-      }
+        "ar": "سَهرة",
+        "en": "SAHRA"
+      },
+      "image": "images/tarneeb-cover.jpg",
+      "summary": {
+        "ar": "إنت وشريكك ضد فريق تاني. زايدوا، اختاروا الطرنيب، والعبوا الكوتشينة.",
+        "en": "You and your partner against another team. Bid, pick the trump, and play the cards."
+      },
+      "tags": {
+        "ar": [
+          "كوتشينة",
+          "فرق"
+        ],
+        "en": [
+          "Cards",
+          "Teams"
+        ]
+      },
+      "card": "og/game-tarneeb.png",
+      "platforms": [
+        "Web browser"
+      ],
+      "alternate": "Tarneeb"
+    },
+    {
+      "id": "defense",
+      "url": "https://tantawe.pages.dev/games/defense/",
+      "kind": {
+        "ar": "لعبة أبراج",
+        "en": "Tower defense game"
+      },
+      "status": {
+        "ar": "شغالة دلوقتي",
+        "en": "Live now"
+      },
+      "title": {
+        "ar": "حِصن",
+        "en": "HISN"
+      },
+      "subtitle": {
+        "ar": "دفاع عن المعبد",
+        "en": "Hold the temple"
+      },
+      "nav": {
+        "ar": "حِصن",
+        "en": "HISN"
+      },
+      "image": "images/defense-cover.jpg",
+      "summary": {
+        "ar": "حط أبراج على طريق الأعداء، طوّرها، وامنع ٤٢ موجة توصل للمعبد. مسلة سريعة، هرم تقيل، وعين حورس بضرر مساحة.",
+        "en": "Put towers on the enemies' path, upgrade them, and stop 42 waves from reaching the temple. A fast obelisk, a heavy pyramid, and the eye of Horus for area damage."
+      },
+      "tags": {
+        "ar": [
+          "أبراج",
+          "دفاع",
+          "استراتيجية"
+        ],
+        "en": [
+          "Towers",
+          "Defense",
+          "Strategy"
+        ]
+      },
+      "card": "og/game-defense.png",
+      "platforms": [
+        "Web browser"
+      ]
+    },
+    {
+      "id": "makalee",
+      "url": "https://tantawe.pages.dev/games/makalee/",
+      "kind": {
+        "ar": "لعبة تسديد",
+        "en": "Slingshot game"
+      },
+      "status": {
+        "ar": "شغالة دلوقتي",
+        "en": "Live now"
+      },
+      "title": {
+        "ar": "قُلّة",
+        "en": "QULLA"
+      },
+      "subtitle": {
+        "ar": "تصويب المقالاع",
+        "en": "Slingshot"
+      },
+      "nav": {
+        "ar": "قُلّة",
+        "en": "QULLA"
+      },
+      "image": "images/makalee-cover.jpg",
+      "summary": {
+        "ar": "شد المقالاع وفلت: مسار حقيقي بجاذبية وارتداد، اكسر القُلَل على ضفة النيل. ٦٠ مرحلة، ٣ نجوم لكل مرحلة.",
+        "en": "Pull the slingshot and let go: a real arc with gravity and bounce, break the pots on the Nile bank. 60 levels, three stars each."
+      },
+      "tags": {
+        "ar": [
+          "تسديد",
+          "فيزيا",
+          "موبايل"
+        ],
+        "en": [
+          "Slingshot",
+          "Physics",
+          "Mobile"
+        ]
+      },
+      "card": "og/game-makalee.png",
+      "platforms": [
+        "Web browser"
+      ]
     },
     {
       "id": "shebin-game",
@@ -528,592 +792,328 @@
       }
     },
     {
-      "id": "makalee",
-      "url": "https://tantawe.pages.dev/games/makalee/",
+      "id": "halwa",
+      "url": "/games/candy/",
+      "apk": "downloads/halwa.apk",
       "kind": {
-        "ar": "لعبة تسديد",
-        "en": "Slingshot game"
+        "ar": "لعبة ويب",
+        "en": "Web game"
       },
       "status": {
         "ar": "شغالة دلوقتي",
         "en": "Live now"
       },
       "title": {
-        "ar": "قُلّة",
-        "en": "QULLA"
+        "ar": "سُكّرية",
+        "en": "SUKKARIYA"
       },
       "subtitle": {
-        "ar": "تصويب المقالاع",
-        "en": "Slingshot"
+        "ar": "مطابقة الحلويات",
+        "en": "Match the sweets"
       },
-      "nav": {
-        "ar": "قُلّة",
-        "en": "QULLA"
-      },
-      "image": "images/makalee-cover.jpg",
+      "logo": "images/logos/sugarfall.svg",
       "summary": {
-        "ar": "شد المقالاع وفلت: مسار حقيقي بجاذبية وارتداد، اكسر القُلَل على ضفة النيل. ٦٠ مرحلة، ٣ نجوم لكل مرحلة.",
-        "en": "Pull the slingshot and let go: a real arc with gravity and bounce, break the pots on the Nile bank. 60 levels, three stars each."
+        "ar": "لعبة مطابقة الحلويات: اسحب حلويتين وطابق ٣ أو أكتر، واعمل قنابل ألوان وجيلي. ٦٦ مستوى بنجوم وحركات محدودة.",
+        "en": "A match-3 with an Egyptian sweet shop behind it: swipe two sweets, line up three or more, and build colour bombs and jelly. 66 levels, a move limit on each, and stars for the clean ones."
       },
       "tags": {
         "ar": [
-          "تسديد",
-          "فيزيا",
-          "موبايل"
+          "مطابقة ٣",
+          "موبايل",
+          "PWA"
         ],
         "en": [
-          "Slingshot",
-          "Physics",
-          "Mobile"
+          "Match 3",
+          "Mobile",
+          "PWA"
         ]
       },
-      "card": "og/game-makalee.png",
-      "platforms": [
-        "Web browser"
-      ]
-    },
-    {
-      "id": "defense",
-      "url": "https://tantawe.pages.dev/games/defense/",
-      "kind": {
-        "ar": "لعبة أبراج",
-        "en": "Tower defense game"
-      },
-      "status": {
-        "ar": "شغالة دلوقتي",
-        "en": "Live now"
-      },
-      "title": {
-        "ar": "حِصن",
-        "en": "HISN"
-      },
-      "subtitle": {
-        "ar": "دفاع عن المعبد",
-        "en": "Hold the temple"
-      },
+      "image": "images/halwa-cover.jpg",
       "nav": {
-        "ar": "حِصن",
-        "en": "HISN"
-      },
-      "image": "images/defense-cover.jpg",
-      "summary": {
-        "ar": "حط أبراج على طريق الأعداء، طوّرها، وامنع ٤٢ موجة توصل للمعبد. مسلة سريعة، هرم تقيل، وعين حورس بضرر مساحة.",
-        "en": "Put towers on the enemies' path, upgrade them, and stop 42 waves from reaching the temple. A fast obelisk, a heavy pyramid, and the eye of Horus for area damage."
-      },
-      "tags": {
-        "ar": [
-          "أبراج",
-          "دفاع",
-          "استراتيجية"
-        ],
-        "en": [
-          "Towers",
-          "Defense",
-          "Strategy"
-        ]
-      },
-      "card": "og/game-defense.png",
-      "platforms": [
-        "Web browser"
-      ]
-    },
-    {
-      "id": "tarneeb",
-      "url": "https://tantawe.pages.dev/games/tarneeb/",
-      "kind": {
-        "ar": "لعبة كوتشينة",
-        "en": "Card game"
-      },
-      "status": {
-        "ar": "شغالة دلوقتي",
-        "en": "Live now"
-      },
-      "title": {
-        "ar": "سَهرة",
-        "en": "SAHRA"
-      },
-      "subtitle": {
-        "ar": "طرنيب بالفرق",
-        "en": "Partnership tarneeb"
-      },
-      "nav": {
-        "ar": "سَهرة",
-        "en": "SAHRA"
-      },
-      "image": "images/tarneeb-cover.jpg",
-      "summary": {
-        "ar": "إنت وشريكك ضد فريق تاني. زايدوا، اختاروا الطرنيب، والعبوا الكوتشينة.",
-        "en": "You and your partner against another team. Bid, pick the trump, and play the cards."
-      },
-      "tags": {
-        "ar": [
-          "كوتشينة",
-          "فرق"
-        ],
-        "en": [
-          "Cards",
-          "Teams"
-        ]
-      },
-      "card": "og/game-tarneeb.png",
-      "platforms": [
-        "Web browser"
-      ],
-      "alternate": "Tarneeb"
-    },
-    {
-      "id": "farm",
-      "url": "https://tantawe.pages.dev/games/farm/",
-      "kind": {
-        "ar": "لعبة زراعة",
-        "en": "Farming game"
-      },
-      "status": {
-        "ar": "شغالة دلوقتي",
-        "en": "Live now"
-      },
-      "title": {
-        "ar": "غِيط",
-        "en": "GHEIT"
-      },
-      "subtitle": {
-        "ar": "زرع وحصاد ومواسم",
-        "en": "Sow, harvest, seasons"
-      },
-      "nav": {
-        "ar": "غِيط",
-        "en": "GHEIT"
-      },
-      "image": "images/farm-cover.jpg",
-      "summary": {
-        "ar": "ازرع واسقي واحصد والمواسم بتتغيّر. كل محصول له وقته وسعره، وفلوس الحصاد تساعدك توسّع المزرعة.",
-        "en": "Plant, water and harvest as the seasons change. Every crop has its time and price, and the harvest money helps you grow the farm."
-      },
-      "tags": {
-        "ar": [
-          "زراعة",
-          "مواسم"
-        ],
-        "en": [
-          "Farming",
-          "Seasons"
-        ]
-      },
-      "card": "og/farm.jpg",
-      "platforms": [
-        "Web browser"
-      ],
-      "alternate": "Farm"
-    },
-    {
-      "id": "puzzle",
-      "url": "https://tantawe.pages.dev/games/puzzle/",
-      "kind": {
-        "ar": "لعبة ألغاز",
-        "en": "Puzzle game"
-      },
-      "status": {
-        "ar": "شغالة دلوقتي",
-        "en": "Live now"
-      },
-      "title": {
-        "ar": "مِيزان",
-        "en": "MIZAN"
-      },
-      "subtitle": {
-        "ar": "ألغاز الجاذبية",
-        "en": "Gravity puzzles"
-      },
-      "nav": {
-        "ar": "مِيزان",
-        "en": "MIZAN"
-      },
-      "image": "images/puzzle-cover.jpg",
-      "card": "og/puzzle.jpg",
-      "platforms": [
-        "Web browser"
-      ],
-      "summary": {
-        "ar": "ألغاز فيزيائية: ٦٦ مرحلة. اقطع الحبل، سيب الجاذبية تشتغل، استغل الفقاعات والمراوح والتيارات والمغناطيس والبوابات، ووصّل البلحة للسبت.",
-        "en": "Physics puzzles: 66 levels. Cut the rope, let gravity do the work, use bubbles, fans, currents, magnets and gates, and get the seed to the basket."
-      },
-      "tags": {
-        "ar": [
-          "فيزيا",
-          "مراحل",
-          "جاذبية"
-        ],
-        "en": [
-          "Physics",
-          "Levels",
-          "Gravity"
-        ]
+        "ar": "سُكّرية",
+        "en": "SUKKARIYA"
       }
     },
     {
-      "id": "chess",
-      "url": "https://tantawe.pages.dev/games/chess/",
+      "id": "eldawry",
+      "url": "/games/football/",
+      "apk": "downloads/el-dawry.apk",
       "kind": {
-        "ar": "لعبة شطرنج",
-        "en": "Chess game"
+        "ar": "لعبة كورة",
+        "en": "Football game"
       },
       "status": {
         "ar": "شغالة دلوقتي",
         "en": "Live now"
       },
       "title": {
-        "ar": "تاج",
-        "en": "TAJ"
+        "ar": "دِيربي",
+        "en": "DERBY"
       },
       "subtitle": {
-        "ar": "شطرنج الملوك",
-        "en": "The royal game"
+        "ar": "دوري الكورة المصرية",
+        "en": "The Egyptian league"
       },
-      "nav": {
-        "ar": "تاج",
-        "en": "TAJ"
-      },
-      "image": "images/chess-cover.jpg",
-      "card": "og/chess.jpg",
-      "platforms": [
-        "Web browser"
-      ],
+      "logo": "images/logos/egyptian-league.svg",
       "summary": {
-        "ar": "شطرنج كامل القواعد ضد الكمبيوتر: تبييت، أخذ بالتجاوز، ترقية، كش مات، وتعادل بتكرار الحركة. خمس مستويات من المبتدئ للقوي، تراجع، قلب اللوح، وتعليم بالعربي.",
-        "en": "Full-rules chess against the computer: castling, en passant, promotion, checkmate and threefold repetition. Five levels from beginner to strong, undo, board flip, and Arabic coaching."
+        "ar": "لعبة كورة بالدوري المصري: العب بالأهلي والزمالك وبيراميدز وكل فرق الدوري، ماتش ١١ ضد ١١ أو ٧ ضد ٧، باللمس على الموبايل أو بالكيبورد على الكمبيوتر.",
+        "en": "Egyptian league football in your hand: pick your club, then pass, shoot and run through a full match in minutes. 11-a-side or 7-a-side, touch on the phone or keyboard on desktop, 18 clubs."
+      },
+      "image": "images/game-football-cover.jpg",
+      "screens": [
+        {
+          "src": "images/game-football-cover.jpg",
+          "caption": {
+            "ar": "ماتش شغال",
+            "en": "A match in play"
+          }
+        },
+        {
+          "src": "images/game-football-menu.jpg",
+          "caption": {
+            "ar": "اختار فريقك",
+            "en": "Pick your club"
+          }
+        }
+      ],
+      "highlights": {
+        "ar": [
+          "١٠ فرق مصرية بأسماء حقيقية وأطقم من تصميمنا",
+          "تمرير، تسديد بقوة، جري، والتحام، وحارس بيدف",
+          "شوطين بساعة ونتيجة، وموسم دوري بيتحفظ على جهازك",
+          "بتتثبت على الموبايل كتطبيق من المتصفح"
+        ],
+        "en": [
+          "10 Egyptian clubs, real names, our own kit designs",
+          "Pass, power shots, sprint, slide tackles, a keeper who dives",
+          "Two halves with a clock, and a league season saved on your device",
+          "Installs on your phone as an app, straight from the browser"
+        ]
       },
       "tags": {
         "ar": [
-          "شطرنج",
-          "ذكاء",
-          "مستويات"
+          "كورة",
+          "موبايل",
+          "دوري"
         ],
         "en": [
-          "Chess",
-          "Strategy",
-          "Levels"
+          "Football",
+          "Mobile",
+          "League"
         ]
+      },
+      "nav": {
+        "ar": "دِيربي",
+        "en": "DERBY"
       }
     },
     {
-      "id": "taula",
-      "url": "https://tantawe.pages.dev/games/taula/",
+      "id": "factory",
+      "url": "https://tantawe.pages.dev/games/factory/",
       "kind": {
-        "ar": "لعبة طاولة",
-        "en": "Table game"
+        "ar": "لعبة مصنع",
+        "en": "Factory game"
       },
       "status": {
         "ar": "شغالة دلوقتي",
         "en": "Live now"
       },
       "title": {
-        "ar": "نَرد",
-        "en": "NARD"
+        "ar": "سَلسَلة",
+        "en": "SALSALA"
       },
       "subtitle": {
-        "ar": "دومينو وطاولة",
-        "en": "Dominoes and backgammon"
+        "ar": "خط إنتاج من أول ماكينة",
+        "en": "A line from the first machine"
       },
       "nav": {
-        "ar": "نَرد",
-        "en": "NARD"
+        "ar": "سَلسَلة",
+        "en": "SALSALA"
       },
-      "image": "images/taula-cover.jpg",
-      "card": "og/taula.jpg",
-      "platforms": [
-        "Web browser"
-      ],
+      "image": "images/factory-cover.jpg",
       "summary": {
-        "ar": "طاولة: دومينو بقواعد مصرية وطاولة زهر كاملة، الاتنين ضد الكمبيوتر على نفس الصفحة. كل لعبة ليها سجلها ولعبتها المحفوظة لوحدها.",
-        "en": "Taula: Egyptian-rules domino and full backgammon, both against the computer on one page. Each game keeps its own record and saved table."
+        "ar": "تبني خط إنتاج في ورشة صغيرة: تشتري الماكينات خطوة ورا خطوة، توظّف عمال، تمد كهربا قد اللي الماكينات بتاكله، وتستلم طلبيات. المنتج بيمشي من ماكينة لماكينة، وأبطأ ماكينة هي اللي بتحدد سرعة المصنع كله — والكراتين اللي بتتكدس قدامها هي اللي بتقولك مين هي. ٦٦ مرحلة في خمس أبواب.",
+        "en": "Build a production line in a small workshop: buy the machines step by step, hire the crew, supply the power they draw, and take orders. The product moves machine to machine, the slowest one sets the pace for the whole line, and the crates piling up in front of it tell you which one it is. 66 levels in five chapters."
       },
-      "tags": {
+      "screens": [
+        {
+          "src": "images/factory-cover.jpg",
+          "caption": {
+            "ar": "الخط شغال",
+            "en": "The line running"
+          }
+        }
+      ],
+      "highlights": {
         "ar": [
-          "دومينو",
-          "زهر",
-          "كوتشينة"
+          "٤٠ مرحلة في خمس أبواب: ورشة صغيرة، خط كامل، تجميع، تلميع، مصنع",
+          "٧ ماكينات و٦ منتجات، كل منتج بوصفة من ٣ لـ٥ خطوات",
+          "الاختناق بيتقاس: أبطأ ماكينة هي اللي بتحدد السرعة، وطابورها هو اللي بيكبر",
+          "قواعد حقيقية: الكهربا بتقلل السرعة بنسبة النقص، والطاقم الناقص بيوقف الماكينة، وتغيير المنتج بياخد وقت تجهيز",
+          "أهداف متحققة بالقياس: كل مرحلة اتلعبت بالبوت على نفس المحرك قبل ما تتنشر",
+          "بتتثبت على الموبايل كتطبيق من المتصفح، وتقدمك بيتحفظ على جهازك"
         ],
         "en": [
-          "Domino",
-          "Backgammon",
-          "Cards"
+          "40 levels in five chapters: small workshop, full line, assembly, finishing, the factory",
+          "7 machines and 6 products, each product a recipe of 3 to 5 steps",
+          "The bottleneck is measured: the slowest machine sets the pace and its queue is the one that grows",
+          "Real rules: a power shortfall slows the line by the shortfall, a missing crew stops the machine, changing product costs setup time",
+          "Measured targets: every level was played by the bot on the same engine before it shipped",
+          "Installs on your phone as an app from the browser, and your progress stays on your device"
         ]
-      }
-    },
-    {
-      "id": "survival",
-      "url": "https://tantawe.pages.dev/games/survival/",
-      "kind": {
-        "ar": "لعبة بقاء",
-        "en": "Survival game"
-      },
-      "status": {
-        "ar": "شغالة دلوقتي",
-        "en": "Live now"
-      },
-      "title": {
-        "ar": "سَاحة",
-        "en": "SAHA"
-      },
-      "subtitle": {
-        "ar": "آخر واحد واقف",
-        "en": "Last one standing"
-      },
-      "nav": {
-        "ar": "سَاحة",
-        "en": "SAHA"
-      },
-      "image": "images/survival-cover.jpg",
-      "card": "og/survival.jpg",
-      "platforms": [
-        "Web browser"
-      ],
-      "summary": {
-        "ar": "صمود — لعبة بقاء في ساحة: ٣٥ موجة وخمس أنواع وحوش، أربع أسلحة بتختلف في الإحساس، وترقية بين كل موجة بتغيّر طريقة لعبك. اسحب بإصبع واحد والعبه على الموبايل.",
-        "en": "Survival in one arena: 35 waves and five kinds of monsters, four weapons that each feel different, and an upgrade between waves that changes how you play. One-finger drag, built for the phone."
       },
       "tags": {
         "ar": [
-          "بقاء",
-          "موجات",
-          "أسلحة"
-        ],
-        "en": [
-          "Survival",
-          "Waves",
-          "Weapons"
-        ]
-      }
-    },
-    {
-      "id": "runner",
-      "url": "https://tantawe.pages.dev/games/runner/",
-      "kind": {
-        "ar": "لعبة جري",
-        "en": "Runner"
-      },
-      "status": {
-        "ar": "شغالة دلوقتي",
-        "en": "Live now"
-      },
-      "title": {
-        "ar": "فِرار",
-        "en": "FIRAR"
-      },
-      "subtitle": {
-        "ar": "جري في شوارع المدينة",
-        "en": "Run the city"
-      },
-      "nav": {
-        "ar": "فِرار",
-        "en": "FIRAR"
-      },
-      "image": "images/runner-cover.jpg",
-      "card": "og/runner.jpg",
-      "platforms": [
-        "Web browser"
-      ],
-      "summary": {
-        "ar": "عدّاء — ٤٢ مرحلة جري بإيد واحدة: دوس تنط، اسحب لتحت تتزحلق. شوارع وأسطح وصحرا وليل، والسرعة بتزيد مرحلة ورا مرحلة.",
-        "en": "Runner: 42 one-hand stages. Tap to jump, swipe down to slide. Streets, rooftops, desert and night, and the speed climbs stage after stage."
-      },
-      "tags": {
-        "ar": [
-          "جري",
-          "مراحل",
-          "موبايل"
-        ],
-        "en": [
-          "Running",
-          "Stages",
-          "Mobile"
-        ]
-      }
-    },
-    {
-      "id": "basra",
-      "url": "https://tantawe.pages.dev/games/basra/",
-      "kind": {
-        "ar": "لعبة ورق",
-        "en": "Card game"
-      },
-      "status": {
-        "ar": "شغالة دلوقتي",
-        "en": "Live now"
-      },
-      "title": {
-        "ar": "شَطّ",
-        "en": "SHATT"
-      },
-      "subtitle": {
-        "ar": "بصرة بالكوتشينة",
-        "en": "Basra, the card game"
-      },
-      "nav": {
-        "ar": "شَطّ",
-        "en": "SHATT"
-      },
-      "image": "images/basra-cover.jpg",
-      "card": "og/basra.jpg",
-      "platforms": [
-        "Web browser"
-      ],
-      "summary": {
-        "ar": "بصرة بقواعد البيت: ٥٢ كارت، الجاك بياخد الطاولة كلها، والبصرة بـ١٠. ماتش لـ١٠٠ نقطة، ضد الكمبيوتر أو مع صديق على نفس الموبايل.",
-        "en": "Basra with the house rules: 52 cards, the jack takes the whole table, and a basra is worth 10. Match to 100 points, against the computer or pass-and-play on one phone."
-      },
-      "tags": {
-        "ar": [
-          "كوتشينة",
-          "بصرة",
-          "مع صديق"
-        ],
-        "en": [
-          "Cards",
-          "Basra",
-          "Pass and play"
-        ]
-      }
-    },
-    {
-      "id": "koshk",
-      "url": "https://tantawe.pages.dev/games/koshk/",
-      "kind": {
-        "ar": "لعبة محل",
-        "en": "Shop simulator"
-      },
-      "status": {
-        "ar": "شغالة دلوقتي",
-        "en": "Live now"
-      },
-      "title": {
-        "ar": "دُكّان",
-        "en": "DUKKAN"
-      },
-      "subtitle": {
-        "ar": "افتح كشك واشتغل",
-        "en": "Run the corner shop"
-      },
-      "nav": {
-        "ar": "دُكّان",
-        "en": "DUKKAN"
-      },
-      "image": "images/koshk-cover.jpg",
-      "card": "og/koshk.jpg",
-      "summary": {
-        "ar": "افتح كشك: اشتري من الجملة، حدّد سعرك، وافتح الباب. الزباين بتيجي وتشتري أو تفوت، والإيجار والكهربا في آخر الشهر. سمعة الكشك هي رأس مالك.",
-        "en": "Open a kiosk: buy from the wholesaler, set your prices, and open the door. Customers buy or walk out, and the rent and the electricity land at the end of the month. Your reputation is your capital."
-      },
-      "tags": {
-        "ar": [
-          "محل",
+          "مصنع",
           "إدارة",
-          "فلوس"
+          "خط إنتاج"
         ],
         "en": [
-          "Shop",
+          "Factory",
           "Management",
-          "Money"
+          "Production line"
         ]
       },
       "platforms": [
         "Web browser"
       ],
-      "alternate": "Koshk"
+      "alternate": "Masna3"
     },
     {
-      "id": "fakka",
-      "url": "https://tantawe.pages.dev/games/fakka/",
+      "id": "tuktuk",
+      "url": "https://tantawe.pages.dev/games/tuktuk/",
       "kind": {
-        "ar": "لعبة كاشير",
-        "en": "Cashier game"
+        "ar": "لعبة تخطيط",
+        "en": "Planning game"
       },
       "status": {
         "ar": "شغالة دلوقتي",
         "en": "Live now"
       },
       "title": {
-        "ar": "فَكّة",
-        "en": "FAKKA"
+        "ar": "شِمال يا معلّم",
+        "en": "SHIMAL"
       },
       "subtitle": {
-        "ar": "درج الكشك",
-        "en": "The kiosk drawer"
+        "ar": "خطّط مشوارك في الحي",
+        "en": "Plan the trip"
       },
       "nav": {
-        "ar": "فَكّة",
-        "en": "FAKKA"
+        "ar": "شِمال يا معلّم",
+        "en": "SHIMAL"
       },
-      "image": "images/fakka-cover.jpg",
-      "card": "og/fakka.jpg",
-      "logo": "games/fakka/logo.svg",
+      "image": "images/tuktuk-cover.jpg",
       "summary": {
-        "ar": "درج الكشك: رجّع الباقي من الفكة اللي في إيدك… والفكة بتخلص. لمّا فئة تخلص، فكّ ورقة كبيرة واستحمل الصف. ٨ شيفتات في الكشك.",
-        "en": "The kiosk drawer: hand back change from the coins you have, and the coins run out. When a denomination empties, break a big note and hold the queue. 8 shifts."
+        "ar": "إنت سواق توك توك في حي شعبي. كل مشوار فيه ٣–٥ طلبات على خريطة الحي، وتانك بنزين وساعة. إنت اللي بتختار الترتيب — القريب الأول ولا الغالي الأول ولا اللي في نفس الاتجاه — والشارع اللي بيزحم بعد شوية والكمين بيفرقوا في الحساب. الترتيب هو اللعبة: نفس الطلبات بترتيب تاني بتجيب فلوس أقل. ٤٠ مشوار في خمس أبواب.",
+        "en": "You drive a tuk-tuk in a Cairo neighbourhood. Every trip has 3 to 5 orders on the map, a tank of fuel and a clock. You pick the order: the near one, the rich one, or the one on the way, with a street that jams later and an alley with a checkpoint. The order is the game: the same orders in another order pay less. 40 trips in five chapters."
+      },
+      "screens": [
+        {
+          "src": "images/tuktuk-cover.jpg",
+          "caption": {
+            "ar": "خطة المشوار",
+            "en": "The plan"
+          }
+        }
+      ],
+      "highlights": {
+        "ar": [
+          "٤٠ مشوار في خمس أبواب، كل مشوار خريطة حي بطلبات وبنزين وساعة",
+          "الترتيب هو القرار: ٣–٥ طلبات، والفرق بين أحسن ترتيب وأوحشه بيوصل نص الفلوس",
+          "الخريطة هي اللعبة: الزحمة والكمين على الخريطة قبل ما تختار، مش أرقام في جدول",
+          "توقّع قبل ما تمشي: الفلوس والساعة والبنزين الفاضل وعدد اللي في وقته بيتحدّثوا مع كل تغيير في الترتيب",
+          "قواعد حقيقية: البنزين على البلوك، الكمين ٣ دقايق و٢٥ جنيه، والتأخير بينقص الأجرة ١٢٪ في الدقيقة",
+          "أهداف متحققة بالقياس: كل مشوار اتلعبت بالمخطط على نفس المحرك قبل ما يتنشر"
+        ],
+        "en": [
+          "40 trips in five chapters, each a neighbourhood map with orders, fuel and a clock",
+          "The order is the decision: 3 to 5 orders, and the gap between the best and the worst order reaches half the money",
+          "The map is the game: the jam and the checkpoint are on the map before you choose, not numbers in a table",
+          "A forecast before you drive: cash, clock, fuel left and how many arrive on time update with every reorder",
+          "Real rules: fuel per block, a checkpoint costs 3 minutes and 25 pounds, and lateness cuts the fare 12% a minute",
+          "Measured targets: every trip was played by the planner on the same engine before it shipped"
+        ]
       },
       "tags": {
         "ar": [
-          "فلوس",
-          "حساب",
-          "كاشير"
+          "توك توك",
+          "تخطيط",
+          "مسارات"
         ],
         "en": [
-          "Money",
-          "Math",
-          "Cashier"
+          "Tuk-tuk",
+          "Planning",
+          "Routes"
         ]
       },
       "platforms": [
         "Web browser"
       ],
-      "alternate": "FAKKA"
+      "alternate": "TUKTUK"
     },
     {
-      "id": "kanka",
-      "url": "https://tantawe.pages.dev/games/kanka/",
+      "id": "quiz",
+      "url": "https://tantawe.pages.dev/games/quiz/",
       "kind": {
-        "ar": "لعبة حكايات",
-        "en": "Story game"
+        "ar": "لعبة أسئلة",
+        "en": "Quiz game"
       },
       "status": {
-        "ar": "جديدة",
-        "en": "New"
+        "ar": "شغالة دلوقتي",
+        "en": "Live now"
       },
       "title": {
-        "ar": "الكنكة",
-        "en": "ALKANKA"
+        "ar": "فِطنة",
+        "en": "FETNA"
       },
       "subtitle": {
-        "ar": "حضّر · اقلب · اقرا",
-        "en": "Brew · Flip · Read"
+        "ar": "أسئلة مصرية كل يوم",
+        "en": "Egyptian questions, every day"
       },
       "nav": {
-        "ar": "الكنكة",
-        "en": "ALKANKA"
+        "ar": "فِطنة",
+        "en": "FETNA"
       },
-      "image": "images/kanka-cover.jpg",
-      "card": "og/kanka.jpg",
-      "logo": "games/kanka/logo.svg",
+      "image": "games/quiz/cover.jpg",
+      "logo": "games/quiz/logo.svg",
       "summary": {
-        "ar": "قهوة على الرملة، فنجان مقلوب، ورموز بتقراها للزبون: حكاية عن حاله، مش معرفة للغيب. ١٠ زباين، ٤٠ وردية في خمسة أماكن.",
-        "en": "Coffee on the sand, a flipped cup, and symbols you read for your guest: a story about the state they are in, not a prediction. 10 regulars, 40 shifts in five places."
+        "ar": "خمس أسئلة مصرية كل يوم، سؤال من كل باب: مترو ومواصلات، أمثال، أفلام ومسلسلات، أكل، كورة، أماكن، وتاريخ، وباب تامن للغة العربية. نفس الأسئلة لكل الناس في نفس اليوم، وبتتغير ١٢ بالليل بتوقيت القاهرة، ونتيجتك بتطلع مربعات تتشير على واتساب من غير ما تحرق الإجابات. وفيه لعب حر من غير آخر، ٣ غلطات وبس.",
+        "en": "Five Egyptian questions a day, one from each section: metro and transport, proverbs, films and series, food, football, places, history, and an eighth for the Arabic language. The same questions for everyone on the same day, changing at midnight Cairo time, with a result you share to WhatsApp as squares without spoiling the answers. Plus an endless mode: three mistakes and you are out."
+      },
+      "highlights": {
+        "ar": [
+          "٤٦٣ سؤال في ٨ أبواب، كل سؤال بإجابة واحدة صح وسطر بيقول ليه",
+          "تحدي يومي واحد لكل الناس: ٥ أسئلة من ٥ أبواب، بتتغير ١٢ بالليل بتوقيت القاهرة",
+          "مفيش سؤال بيتكرر قبل ٨٩ يوم، والترتيب محسوب من التاريخ مش عشوائي",
+          "نتيجة بالمربعات جاهزة للواتساب، من غير ما تحرق الإجابات",
+          "لعب حر من غير آخر، ٣ غلطات وبس، وأحسن نتيجة محفوظة على جهازك",
+          "بتتثبت على الموبايل كتطبيق من المتصفح، وبتشتغل أوفلاين بعد أول زيارة"
+        ],
+        "en": [
+          "463 questions across 8 sections, each with one right answer and a line saying why",
+          "One daily set for everyone: five questions from five sections, changing at midnight Cairo time",
+          "No question repeats within 89 days, and the order comes from the date, not a random draw",
+          "A squares result built for WhatsApp that never spoils the answers",
+          "Endless mode: three mistakes and you are out, best score kept on your device",
+          "Installs from the browser as an app and works offline after the first visit"
+        ]
       },
       "tags": {
         "ar": [
-          "قهوة",
-          "قراءة",
-          "حكايات"
+          "أسئلة",
+          "مصر",
+          "يومي"
         ],
         "en": [
-          "Coffee",
-          "Reading",
-          "Stories"
+          "Quiz",
+          "Egypt",
+          "Daily"
         ]
       },
       "platforms": [
         "Web browser"
       ],
-      "alternate": "ALKANKA"
+      "alternate": "Tahaddy"
     }
   ]
 }

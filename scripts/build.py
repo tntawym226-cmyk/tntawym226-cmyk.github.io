@@ -661,12 +661,29 @@ def latest_cards(articles, n=6):
     return "".join(out)
 
 
+_ART = None
+
+
+def cover_art(a):
+    """The article's own cover art: an SVG composed from its id (scripts/cover-art.py).
+    Inline, so there is no image to load, nothing to license and nothing to go stale."""
+    global _ART
+    if _ART is None:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "coverart", os.path.join(ROOT, "scripts", "cover-art.py"))
+        _ART = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(_ART)
+    return _ART.art(a)
+
+
 def cover_html(a, cat, ta, te, sa=""):
     """A cover made from the article's own data. No image, so nothing to load,
     nothing to license and nothing to go stale; the 16:9 box is reserved by
     aspect-ratio in CSS, so it cannot shift the page when it paints."""
     cat_key = a.get("category") if a.get("category") in ("news", "sport", "world", "tools") else "news"
-    return ('<span class="cover cover--' + cat_key + '">'
+    return ('<span class="cover cover--' + cat_key + ' cover--art">'
+            + cover_art(a) +
             '<span class="cover-chip"><span data-l="ar">' + e(cat["ar"]) + '</span>'
             '<span data-l="en">' + e(cat["en"]) + '</span></span>'
             '<span class="cover-f"><span>TANTAWE</span>'
@@ -999,6 +1016,8 @@ def article_main(a, lang, articles, en_ids, other_url, url):
         '<article class="art">\n'
         '  <div class="art-progress" aria-hidden="true"><i></i></div>\n'
         '  <header class="art-hero art-hero--' + e(a.get("category") or "world") + '">\n'
+        '    <div class="wrap"><div class="art-hero-art cover cover--art" aria-hidden="true">'
+        + _ART.wide_art(a) + '</div></div>\n'
         '    <div class="wrap"><div class="art-col">\n'
         '      <a class="art-back" href="' + back_href + '"><i aria-hidden="true">' + back_arrow + '</i>'
         + e(back_txt) + '</a>\n'

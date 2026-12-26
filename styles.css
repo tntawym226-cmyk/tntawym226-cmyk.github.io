@@ -1644,6 +1644,12 @@ h1, h2, h3, h4, .sec-bar, .row-title, .card-title, .icard-k, .nav-item, .sec-mor
 .cover--tools::after {
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='none' stroke='%23F1CFA3' stroke-width='1.4'><path d='M20 78V34l30-16 30 16v44z'/><path d='M34 78V50h32v28'/><path d='M46 50v12h8V50'/></g></svg>");
 }
+.cover-art {
+  position: absolute; inset: 0; z-index: 0;
+  width: 100%; height: 100%; display: block;
+}
+/* a cover that carries its own art drops the shared category glyph */
+.cover--art::after { display: none; }
 .cover-chip {
   align-self: flex-start; font-size: .66rem; font-weight: 800; line-height: 1;
   color: #fff; background: rgba(0,0,0,.30);

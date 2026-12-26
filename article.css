@@ -36,6 +36,17 @@ html[dir="rtl"] .art-progress i { transform-origin: 100% 50%; }
   mask-image: linear-gradient(180deg, rgba(0,0,0,.9), rgba(0,0,0,0) 78%);
   -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.9), rgba(0,0,0,0) 78%);
 }
+.art-hero-art {
+  position: relative; z-index: 0;
+  aspect-ratio: 16 / 9; max-height: 55vh;
+  border-radius: 14px; overflow: hidden;
+  margin-block-end: clamp(14px, 2.6vw, 22px);
+  background: var(--bg-soft);
+}
+.art-hero-art .cover-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+@media (min-width: 900px) {
+  .art-hero-art { aspect-ratio: 21 / 9; max-height: none; }
+}
 .art-hero > .wrap { position: relative; z-index: 1; }
 
 .art-back {
