@@ -1,0 +1,20 @@
+#!/bin/sh
+# The gate that runs where the site is actually published.
+#
+# A pre-push hook only guards the clone that has it configured, and this
+# environment passes core.hooksPath=/dev/null on the git command line, so hooks
+# never fire at all. The guard therefore belongs in the deploy build: if it
+# fails, the deploy fails, and no clone, no agent and no setting can publish a
+# page that lost something.
+#
+# Cloudflare Pages build command:  bash scripts/deploy_check.sh
+set -e
+cd "$(dirname "$0")/.."
+
+echo "== page_guard: every page still carries its identifiers =="
+python3 scripts/page_guard.py --check
+
+echo "== head_guard: every page carries the shared head block =="
+python3 scripts/head_guard.py --check
+
+echo "deploy_check: ok"
