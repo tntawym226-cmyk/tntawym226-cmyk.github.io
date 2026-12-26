@@ -23,6 +23,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1716,7 +1717,44 @@ def stale_check():
     sys.exit(1)
 
 
+def build_lock():
+    """One build at a time, whoever starts it.
+
+    Several agents build this repo, and each of them builds from its own
+    worktree. Two builds running together write the same 2,651 pages from two
+    different trees: the one that started from older data finishes last and its
+    pages win, so it silently reverts whatever the other agent had just built -
+    a page, a stylesheet, a whole section. The lock is taken on the repo itself,
+    so it holds across worktrees. A build that cannot get it waits, and gives up
+    with a message instead of writing, rather than guessing.
+    """
+    import fcntl
+    try:
+        path = subprocess.run(["git", "-C", ROOT, "rev-parse", "--git-common-dir"],
+                              capture_output=True, text=True).stdout.strip() or ".git"
+    except OSError:
+        path = ".git"
+    if not os.path.isabs(path):
+        path = os.path.join(ROOT, path)
+    os.makedirs(path, exist_ok=True)
+    fh = open(os.path.join(path, "build.lock"), "a+")
+    deadline = time.time() + 600
+    announced = False
+    while True:
+        try:
+            fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return fh
+        except OSError:
+            if not announced:
+                print("another build holds the repo lock - waiting for it")
+                announced = True
+            if time.time() > deadline:
+                raise SystemExit("build stopped: another build has held the repo lock for 10 minutes")
+            time.sleep(2)
+
+
 def main():
+    _lock = build_lock()
     stale_check()
     # games palettes: every game keeps its own colour world (idempotent)
     try:
