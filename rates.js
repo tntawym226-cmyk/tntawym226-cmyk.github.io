@@ -36,6 +36,17 @@ var R={
       2027:{ar:"بيان الهيئة القومية للتأمين الاجتماعي ٢٢ ديسمبر ٢٠٢٦",en:"NOSI statement, 22 December 2026",
             url:"https://sis.gov.eg/ar/%D8%A7%D9%84%D9%85%D8%B1%D9%83%D8%B2-%D8%A7%D9%84%D8%A5%D8%B9%D9%84%D8%A7%D9%85%D9%8A/%D8%A7%D9%84%D8%A3%D8%AE%D8%A8%D8%A7%D8%B1-%D9%88%D8%A7%D9%84%D8%AA%D9%82%D8%A7%D8%B1%D9%8A%D8%B1/%D8%A7%D9%84%D8%AA%D8%A3%D9%85%D9%8A%D9%86%D8%A7%D8%AA-%D8%B1%D9%81%D8%B9-%D8%A7%D9%84%D8%AD%D8%AF%D9%8A%D9%86-%D8%A7%D9%84%D8%A3%D8%AF%D9%86%D9%89-%D9%88%D8%A7%D9%84%D8%A3%D9%82%D8%B5%D9%89-%D9%84%D8%A3%D8%AC%D8%B1-%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83-%D8%A7%D9%84%D8%AA%D8%A3%D9%85%D9%8A%D9%86%D9%8A-%D8%A8%D8%AF%D8%A1-%D8%A7-%D9%85%D9%86-%D8%A3%D9%88%D9%84-%D9%8A%D9%86%D8%A7%D9%8A%D8%B1-2027/"}
     }
+  },
+  electricity:{
+    tariff:{
+      "2026-04":{label:{ar:"تعريفة أبريل ٢٠٢٦",en:"April 2026 tariff"},
+        slabs:[[50,68],[100,78],[200,95],[350,155],[650,195]],
+        reprice:[[1000,210],[1e9,258]],
+        fees:[[50,1],[100,2],[200,6],[350,11],[650,15],[1000,25],[1e9,40]],
+        codeRate:274,codeFee:9,
+        source:{ar:"جهاز تنظيم مرفق الكهرباء وحماية المستهلك",en:"EgyptERA (the electricity regulator)",
+                url:"https://egyptera.org/ar/TarrifApril2026.aspx"}}
+    }
   }
 };
 function cairoYear(){
@@ -56,5 +67,16 @@ function salary(y){
           insurance:R.salary.insurance[iy],tax:R.salary.tax[ty],
           share:R.salary.share[year]||R.salary.share[iy],source:R.salary.source[year]||R.salary.source[iy]};
 }
-window.TANTAWE_RATES={data:R,year:cairoYear,pickYear:pickYear,salary:salary};
+function elec(y,m){
+  y=y||cairoYear();
+  var t=R.electricity.tariff,keys=Object.keys(t).sort(),pick=null;
+  var now=(y*100)+((m===undefined)?(new Date().getMonth()+1):m);
+  keys.forEach(function(k){var p=k.split("-");var v=(+p[0]*100)+(+p[1]);if(v<=now)pick=k;});
+  if(!pick)pick=keys[0];
+  var d=t[pick];
+  return {key:pick,year:+pick.split("-")[0],month:+pick.split("-")[1],current:pick===keys[keys.length-1],
+          slabs:d.slabs,reprice:d.reprice,fees:d.fees,codeRate:d.codeRate,codeFee:d.codeFee,
+          label:d.label,source:d.source};
+}
+window.TANTAWE_RATES={data:R,year:cairoYear,pickYear:pickYear,salary:salary,electricity:elec};
 })();

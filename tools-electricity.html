@@ -123,7 +123,7 @@
       </div>
       <p class="rule" id="ruleBox" hidden><b>قاعدة مهمة:</b> الشرائح تراكمية لحد ٦٥٠ ك.و.س. لو استهلاكك عدّى ٦٥٠، سعر الشريحة الأعلى بيتطبق على <b>الاستهلاك كله</b> مش على الزيادة بس — عشان كده الفاتورة بتقفزة مرة واحدة عند الرقم ده.</p>
       <p class="tool-note"><span data-l="ar">الحساب تقديري: الفاتورة الفعلية بتيجي من شركة التوزيع، وممكن تختلف لو فيه رسوم محلية أو متأخرات أو قراءة تقديرية. الأرقام من تعريفة جهاز تنظيم مرفق الكهرباء وحماية المستهلك.</span><span data-l="en">This is an estimate: the actual bill comes from your distribution company and can differ with local charges, arrears or an estimated reading. Figures come from EgyptERA's published tariff.</span></p>
-      <p class="src">المصدر: <a href="https://egyptera.org/ar/TarrifApril2026.aspx" target="_blank" rel="noopener">تعريفة أبريل ٢٠٢٦ — جهاز تنظيم مرفق الكهرباء وحماية المستهلك</a> · آخر تحديث للتعريفة: أبريل ٢٠٢٦ · روجعت الصفحة: ٢٦ ديسمبر ٢٠٢٦</p>
+      <p class="src" id="tariffLine">المصدر: <a href="https://egyptera.org/ar/TarrifApril2026.aspx" target="_blank" rel="noopener">تعريفة أبريل ٢٠٢٦ — جهاز تنظيم مرفق الكهرباء وحماية المستهلك</a> · آخر تحديث للتعريفة: أبريل ٢٠٢٦ · روجعت الصفحة: ٢٦ ديسمبر ٢٠٢٦ · الشرائح بتتغير بقرار وزاري، راجع فاتورتك الحقيقية قبل ما تعتمد الرقم.</p>
       <div class="wrap"><div class="ad-slot ad-slot--inarticle" data-ad="inarticle"><span data-l="ar">مساحة إعلان</span><span data-l="en">Ad space</span></div></div>
       <div class="prose art-prose" style="margin-top:34px">
         <p>التعريفة المنزلية سبع شرائح: ٦٨ قرش للكيلووات في أول ٥٠، ٧٨ في ٥١ إلى ١٠٠، ٩٥ في ١٠١ إلى ٢٠٠، ١٥٥ في ٢٠١ إلى ٣٥٠، ١٩٥ في ٣٥١ إلى ٦٥٠. وفوق ٦٥٠ بيتغير الحساب كله: ٢١٠ قروش للكيلووات لحد ١٠٠٠، و٢٥٨ فوق ١٠٠٠. وفيه رسم خدمة عملاء شهري بيتحدد بالشريحة اللي وصلها استهلاكك.</p>
@@ -137,15 +137,22 @@
 <nav class="tabbar" aria-label="تنقل سريع / Quick navigation"><a class="tab-item" href="/"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10.5V20h11v-9.5"/></svg><span class="tab-lb"><span data-l="ar">الرئيسية</span><span data-l="en">Home</span></span></a><a class="tab-item" href="/articles"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h8L18 7v13.5H6.5z"/><path d="M9.5 9h6M9.5 12.6h6M9.5 16.2h4"/></svg><span class="tab-lb"><span data-l="ar">المقالات</span><span data-l="en">Articles</span></span></a><a class="tab-item" href="/search"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.2"/><path d="M15.6 15.6 20 20"/></svg><span class="tab-lb"><span data-l="ar">البحث</span><span data-l="en">Search</span></span></a><button class="tab-item" type="button" data-open-menu><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5.2 20a6.8 6.8 0 0 1 13.6 0"/></svg><span class="tab-lb"><span data-l="ar">القائمة</span><span data-l="en">Menu</span></span></button></nav>
 </div>
 </div>
+<script src="/rates.js?v=2027a"></script>
 <script src="/app.js?v=9d572877" defer></script>
 <script src="/site-config.js?v=00d647a1"></script>
 <script src="/ads.js?v=b39be8ef" defer></script>
 <script>
 (function(){
-  var SLABS=[[50,68],[100,78],[200,95],[350,155],[650,195]];
-  var REPRICE=[[1000,210],[Infinity,258]];
-  var FEES=[[50,1],[100,2],[200,6],[350,11],[650,15],[1000,25],[Infinity,40]];
-  var CODE_RATE=274, CODE_FEE=9;
+  var T=(window.TANTAWE_RATES&&window.TANTAWE_RATES.electricity)?window.TANTAWE_RATES.electricity():null;
+  var SLABS=T?T.slabs:[[50,68],[100,78],[200,95],[350,155],[650,195]];
+  var REPRICE=T?T.reprice:[[1000,210],[Infinity,258]];
+  var FEES=T?T.fees:[[50,1],[100,2],[200,6],[350,11],[650,15],[1000,25],[Infinity,40]];
+  var CODE_RATE=T?T.codeRate:274, CODE_FEE=T?T.codeFee:9;
+  var MONTHS=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  var tLine=document.getElementById("tariffLine");
+  if(tLine&&T){
+    tLine.innerHTML='التعريفة السارية: <b>'+T.label.ar+'</b> · المصدر: <a href="'+T.source.url+'" target="_blank" rel="noopener">'+T.source.ar+'</a> · آخر تحديث للتعريفة: '+MONTHS[T.month-1]+' '+T.year+' · الشرائح بتتغير بقرار وزاري، راجع فاتورتك الحقيقية قبل ما تعتمد الرقم.';
+  }
   function N(x){
     var s=(Math.round(x*100)/100).toString();
     return s.replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d];}).replace(".","٫");
