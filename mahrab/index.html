@@ -207,11 +207,20 @@
 <section class="screen" id="screen-more" hidden>
   <h1>المزيد</h1>
   <div class="morelist">
+    <a class="mcard" href="#names"><span>أسماء الله الحسنى</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></a>
     <a class="mcard" href="#masbaha"><span>المسبحة</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></a>
     <a class="mcard" href="#duaa"><span>الأدعية</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></a>
     <a class="mcard" href="#hcal"><span>التقويم الهجري</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></a>
     <a class="mcard" href="#settings"><span>الإعدادات</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></a>
   </div>
+</section>
+
+<section class="screen" id="screen-names" hidden>
+  <a class="backrow" href="#more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span>المزيد</span></a>
+  <h1>أسماء الله الحسنى</h1>
+  <p class="sub">الأسماء التسعة والتسعون على رواية الترمذي عند الزجاج · العدد ثابت في الصحيحين، والتعداد رواية.</p>
+  <div class="adsearch"><input id="nmFind" type="search" placeholder="ابحث بالاسم" autocomplete="off"></div>
+  <div class="nameslist" id="namesList"><div class="ql">بيتحمّل…</div></div>
 </section>
 
 <section class="screen" id="screen-masbaha" hidden>
@@ -934,13 +943,41 @@ if(document.getElementById("tabs") && !document.getElementById("tabs").classList
 }
 
 
+/* ---------------- أسماء الله الحسنى ---------------- */
+var nmData=null,nmLoading=false;
+function loadNames(){
+  if(nmData||nmLoading)return;
+  nmLoading=true;
+  fetch("names.json").then(function(r){return r.json();}).then(function(d){
+    nmData=d;nmLoading=false;renderNames("");
+  }).catch(function(){
+    nmLoading=false;
+    var b=document.getElementById("namesList");
+    if(b)b.innerHTML='<div class="ql">محتاج نت أول مرة عشان تنزّل الأسماء.</div>';
+  });
+}
+function renderNames(q){
+  if(!nmData)return;
+  var box=document.getElementById("namesList");if(!box)return;
+  q=(q||"").trim();
+  var out=[];
+  if(!q)out.push('<article class="nmcard nmhero"><div class="nmhead"><span class="nmname">'+nmData.card.name+'</span></div><p class="nmmean">'+nmData.card.mean+'</p></article>');
+  for(var i=0;i<nmData.names.length;i++){
+    var it=nmData.names[i];
+    if(q && it.name.indexOf(q)<0 && N(it.n).indexOf(q)<0)continue;
+    var bare=!it.mean;
+    out.push('<article class="nmcard'+(bare?' is-bare':'')+'"><div class="nmhead"><span class="nmname">'+it.name+'</span><span class="nmnum">'+N(it.n)+'</span></div>'+(bare?'':'<p class="nmmean">'+it.mean+'</p>')+'</article>');
+  }
+  box.innerHTML=out.length?out.join(""):'<div class="ql">مفيش اسم بالبحث ده.</div>';
+}
+
 /* ---------------- المصحف ---------------- */
 var qData=null,qLoading=false,qSura=1,pendingSura=null;
 var QKEY="mahrab-q",QSIZE="mahrab-qsize";
 function qStore(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 function qRead(k){try{return localStorage.getItem(k);}catch(e){return null;}}
-var SCREENS=["prayer","quran","adhkar","stories","more","masbaha","settings","duaa","hcal"];
-var TABOF={more:"more",masbaha:"more",settings:"more",duaa:"more",hcal:"more"};
+var SCREENS=["prayer","quran","adhkar","stories","more","names","masbaha","settings","duaa","hcal"];
+var TABOF={more:"more",names:"more",masbaha:"more",settings:"more",duaa:"more",hcal:"more"};
 function setScreen(name){
   if(SCREENS.indexOf(name)<0)name="prayer";
   var tabName=TABOF[name]||name;
@@ -956,6 +993,7 @@ function setScreen(name){
   }
   document.body.setAttribute("data-sec",tabName);
   if(name==="quran")loadQuran();
+  if(name==="names")loadNames();
   try{document.dispatchEvent(new CustomEvent("mahrab:screen",{detail:name}));}catch(e){}
 }
 window.__setScreen=setScreen;
@@ -1061,6 +1099,7 @@ function setSize(delta){
   var el=document.querySelector("#rBody .txt");
   if(el)el.style.setProperty("--qfs",cur+"px");
 }
+document.getElementById("nmFind").addEventListener("input",function(){renderNames(this.value);});
 document.getElementById("qFind").addEventListener("input",function(){renderSuras(this.value.trim());});
 document.getElementById("suraList").addEventListener("click",function(e){
   var a=e.target.closest?e.target.closest("[data-sura]"):null;
@@ -1089,7 +1128,7 @@ window.addEventListener("hashchange",route);
 function route(){
   var h=location.hash.replace("#","");
   if(h.indexOf("quran/")===0){setScreen("quran");var n=parseInt(h.split("/")[1],10)||1;if(qData)openSura(n);else pendingSura=n;}
-  else if(h==="quran"||h==="adhkar"||h==="stories"||h==="more"||h==="masbaha"||h==="settings"||h==="duaa"||h==="hcal"||h.indexOf("adhkar/")===0||h.indexOf("stories/")===0){
+  else if(h==="quran"||h==="adhkar"||h==="stories"||h==="more"||h==="names"||h==="masbaha"||h==="settings"||h==="duaa"||h==="hcal"||h.indexOf("adhkar/")===0||h.indexOf("stories/")===0){
     /* a tab link or a section link: the reading panel belongs to the screen we are leaving */
     if(window.__closePan)window.__closePan();
     var rd=document.getElementById("reader"); if(rd){rd.hidden=true;document.body.style.overflow="";}
