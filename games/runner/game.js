@@ -16,14 +16,15 @@
   /* ---------------- أدوات ---------------- */
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function lerp(a, b, t) { return a + (b - a) * t; }
+  /* الأرقام لاتيني على شاشة اللعب: العدّادات والوقت وأرقام المراحل. النص عربي زي ما هو. */
   function num(n) {
-    return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; });
+    return String(n);
   }
   function fmt(t) {
     if (t == null || !isFinite(t)) return "—";
     var s = Math.max(0, t);
     var m = Math.floor(s / 60), r = s - m * 60;
-    var txt = (r < 10 ? "٠" : "") + num(r.toFixed(2));
+    var txt = (r < 10 ? "0" : "") + num(r.toFixed(2));
     return m > 0 ? num(m) + ":" + txt : txt;
   }
   function hash(n) { var x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
@@ -732,8 +733,8 @@
     var nEl = $("nextName"), sEl = $("nextSub");
     if (!nEl || !sEl) return;
     if (next) {
-      nEl.textContent = num(next.id) + " · " + next.name;
-      sEl.textContent = "لسه مفيش أسرع زمن · الهدف " + fmt(next.gold);
+      nEl.innerHTML = "<bdi>" + num(next.id) + "</bdi> · " + next.name;
+      sEl.textContent = "لسه مفيش زمن ليك، الهدف " + fmt(next.gold);
     } else {
       var total = 0;
       for (i = 0; i < LEVELS.length; i++) total += save.best[LEVELS[i].id] || 0;
@@ -746,8 +747,8 @@
     if (!run.lvl) return;
     var tEl = $("hudTime"), lEl = $("hudLevel"), bEl = $("hudBest");
     if (tEl) tEl.textContent = fmt(run.t);
-    if (lEl) lEl.textContent = num(run.lvl.id) + " · " + run.lvl.name;
-    if (bEl) bEl.textContent = run.best ? fmt(run.best) : "—";
+    if (lEl) lEl.innerHTML = "<bdi>" + num(run.lvl.id) + "</bdi> · " + run.lvl.name;
+    if (bEl) bEl.textContent = run.best ? fmt(run.best) : "لسه";
     var pr = clamp((p.x - 90) / (run.lvl.finish - 90), 0, 1);
     var bar = $("progBar"); if (bar) bar.style.width = (pr * 100).toFixed(1) + "%";
     var fl = $("flowBar"); if (fl) fl.style.width = (run.flow * 100).toFixed(0) + "%";

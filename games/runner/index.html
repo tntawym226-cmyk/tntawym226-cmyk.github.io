@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>فِرار — لعبة جري بمراحل | TANTAWE</title>
-<meta name="description" content="فِرار: ١٨ مرحلة جري بإيد واحدة. دوس عشان تنط، اسحب لتحت عشان تتزحلق. شوارع وأسطح وصحرا وليل، والسرعة بتزيد مرحلة ورا مرحلة.">
+<meta name="description" content="فِرار: ٤٢ مرحلة جري بإيد واحدة. دوس عشان تنط، اسحب لتحت عشان تتزحلق. شوارع وأسطح وصحرا وليل، والسرعة بتزيد مرحلة ورا مرحلة.">
 <meta name="author" content="TANTAWE">
 <link rel="canonical" href="https://tantawe.pages.dev/games/runner/">
 <meta name="theme-color" content="#171227">
@@ -13,7 +13,7 @@
 <meta property="og:site_name" content="TANTAWE">
 <meta property="og:locale" content="ar_EG">
 <meta property="og:title" content="فِرار — لعبة جري بمراحل">
-<meta property="og:description" content="١٨ مرحلة جري بإيد واحدة: دوس تنط، اسحب لتحت تتزحلق. شوارع وأسطح وصحرا وليل.">
+<meta property="og:description" content="٤٢ مرحلة جري بإيد واحدة: دوس تنط، اسحب لتحت تتزحلق. شوارع وأسطح وصحرا وليل.">
 <meta property="og:url" content="https://tantawe.pages.dev/games/runner/">
 <meta property="og:image" content="https://tantawe.pages.dev/og/runner.jpg?v=490e4fe6">
 <meta property="og:image:type" content="image/jpeg">
@@ -21,7 +21,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="فِرار — لعبة جري بمراحل">
-<meta name="twitter:description" content="١٨ مرحلة جري بإيد واحدة: دوس تنط، اسحب لتحت تتزحلق.">
+<meta name="twitter:description" content="٤٢ مرحلة جري بإيد واحدة: دوس تنط، اسحب لتحت تتزحلق.">
 <meta name="twitter:image" content="https://tantawe.pages.dev/og/runner.jpg?v=490e4fe6">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -31,9 +31,9 @@
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "فِرار", "alternateName": "FIRAR", "url": "https://tantawe.pages.dev/games/runner/", "description": "١٨ مرحلة جري بإيد واحدة: دوس تنط، اسحب لتحت تتزحلق. شوارع وأسطح وصحرا وليل.", "inLanguage": ["ar", "en"], "applicationCategory": "Game", "gamePlatform": "Web browser", "operatingSystem": "Any browser", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EGP"}, "image": "https://tantawe.pages.dev/og/runner.jpg?v=490e4fe6"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "فِرار", "alternateName": "FIRAR", "url": "https://tantawe.pages.dev/games/runner/", "description": "٤٢ مرحلة جري بإيد واحدة: دوس تنط، اسحب لتحت تتزحلق. شوارع وأسطح وصحرا وليل.", "inLanguage": ["ar", "en"], "applicationCategory": "Game", "gamePlatform": "Web browser", "operatingSystem": "Any browser", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EGP"}, "image": "https://tantawe.pages.dev/og/runner.jpg?v=490e4fe6"}</script>
 <link rel="stylesheet" href="../../fonts.css">
-<link rel="stylesheet" href="styles.css?v=da281e30">
+<link rel="stylesheet" href="styles.css?v=b0d1c2e3">
 <link rel="stylesheet" href="../share.css?v=3">
 </head>
 <body>
@@ -68,7 +68,7 @@
       <span class="map-logo" id="mapLogo" aria-hidden="true"></span>
       <h1 class="map-title">فِرار</h1>
       <p class="map-sub">جري في المدينة</p>
-      <p class="map-intro">١٨ مرحلة جري بإيد واحدة. دوس عشان تنط، اسحب لتحت عشان تتزحلق. كل مرحلة ليها تخطيطها، والسرعة بتزيد شوية كل مرة — من شارع الجيش لحد الطريق الصحراوي.</p>
+      <p class="map-intro">٤٢ مرحلة جري بإيد واحدة. دوس عشان تنط، اسحب لتحت عشان تتزحلق. كل مرحلة ليها تخطيطها، والسرعة بتزيد شوية كل مرة — من شارع الجيش لحد آخر الطريق.</p>
     </div>
 
     <div class="map-progress">
@@ -89,7 +89,7 @@
       </button>
       <div class="hud-cell hud-cell--lv"><span class="hud-k">المرحلة</span><span class="hud-v" id="hudLevel">١</span></div>
       <div class="hud-cell"><span class="hud-k">الوقت</span><span class="hud-v hud-v--time" id="hudTime">٠٫٠٠</span><span class="hud-pace" id="hudPace">—</span></div>
-      <div class="hud-cell"><span class="hud-k">أحسن</span><span class="hud-v" id="hudBest">—</span></div>
+      <div class="hud-cell"><span class="hud-k">أحسن</span><span class="hud-v" id="hudBest">لسه</span></div>
       <button class="hud-btn" id="backMap" type="button" aria-label="المراحل">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
@@ -140,8 +140,8 @@
 
 <script src="brand.js?v=2"></script>
 <script src="sim.js?v=1"></script>
-<script src="levels.js?v=7"></script>
-<script src="game.js?v=9"></script>
+<script src="levels.js?v=42a"></script>
+<script src="game.js?v=42a"></script>
 <script>if("serviceWorker" in navigator && location.protocol==="https:"){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});}</script>
 <script src="/account-config.js?v=c783a273"></script>
 <script src="/account.js?v=885d9eef" defer></script>

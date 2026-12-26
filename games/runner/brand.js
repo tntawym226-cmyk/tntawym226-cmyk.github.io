@@ -26,7 +26,7 @@ window.RUNNER = (function () {
     name: { ar: "فِرار", en: "FIRAR" },
     sub: { ar: "جري في المدينة", en: "Street runner" },
     desc: {
-      ar: "عدّاء — ١٨ مرحلة جري بإيد واحدة: دوس عشان تنط، اسحب لتحت عشان تتزحلق. شوارع وأسطح وصحرا وليل، والسرعة بتزيد مرحلة ورا مرحلة.",
+      ar: "عدّاء — ٤٢ مرحلة جري بإيد واحدة: دوس عشان تنط، اسحب لتحت عشان تتزحلق. شوارع وأسطح وصحرا وليل، والسرعة بتزيد مرحلة ورا مرحلة.",
       en: "RUNNER — 18 hand-built running levels, one thumb: tap to jump, swipe down to slide. Streets, rooftops, desert and night, faster every level."
     },
     colors: { ink: ink, coral: coral, coralLight: coralLight, teal: teal },
