@@ -53,7 +53,8 @@ def load_art():
     return mod.ART
 
 ART = load_art()
-AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
+# Latin digits, like every other figure on the site (see AR_DIGITS in build.py).
+AR_DIGITS = str.maketrans("0123456789", "0123456789")
 def ar(n): return str(n).translate(AR_DIGITS)
 
 def read(name):

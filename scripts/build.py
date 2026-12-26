@@ -175,7 +175,12 @@ MONTHS_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو",
              "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
 MONTHS_EN = ["January", "February", "March", "April", "May", "June",
              "July", "August", "September", "October", "November", "December"]
-AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
+# The site writes every figure in Latin digits and every word in Arabic: a date,
+# a reading time and a price read the same way as the figures in a table. Arabic
+# zero reads as a full stop at phone size, and a page that mixes the two systems
+# looks like it is speaking two languages on one line. This map is the one place
+# the choice is made; a translation to Arabic-Indic digits here would put it back.
+AR_DIGITS = str.maketrans("0123456789", "0123456789")
 
 
 def e(s):
