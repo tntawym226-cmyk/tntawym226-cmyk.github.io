@@ -6,6 +6,9 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var LANG = 'ar', SOUND = true, STORE = 'tuktuk.v1';
+/* Digits: the map screen keeps Arabic-Indic numerals, the play screen is all
+   latin, because half a screen in each looks like two screens stitched. */
+var LATIN = false;
   var stars = {}, runs = {}, st = null, plan = [], busy = false;
 
   /* ---------- words ---------- */
@@ -40,7 +43,7 @@
   var AR_DIGITS = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
   function fmt(n) {
     var s = String(n);
-    if (LANG !== 'ar') return s;
+    if (LANG !== 'ar' || LATIN) return s;
     return s.replace(/[0-9]/g, function (d) { return AR_DIGITS[+d]; });
   }
   function one(n) { return (Math.round(n * 10) / 10).toFixed(1); }
@@ -271,6 +274,7 @@
   function render() { drawHud(); drawMap(); drawPlan(); }
 
   function startMission(m) {
+    LATIN = true;
     st = SIM.newState(m);
     plan = nearestPlan(st);
     busy = false;
@@ -365,6 +369,7 @@
   }
 
   function drawChapters() {
+    LATIN = false;
     var wrap = $('chapters'), html = [], total = 0, got = 0;
     var byCh = {};
     MISSIONS.forEach(function (m, i) { (byCh[m.ch] = byCh[m.ch] || []).push({ m: m, i: i }); });
