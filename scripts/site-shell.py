@@ -94,14 +94,6 @@ TOOLS = [
      "ar": "تقسيم الفاتورة", "en": "Split the bill",
      "d_ar": "فاتورة مطعم أو مشوار مشترك: الخدمة والضريبة، والنصيب بالظبط لكل واحد.",
      "d_en": "A shared bill with service and tax, split exactly between the people at the table.", "new": True},
-    {"slug": "tools-gold", "cat": "money",
-     "ar": "حاسبة الدهب", "en": "Gold calculator",
-     "d_ar": "قيمة الدهب بأي عيار، والمصنعية، وسعر الاسترجاع، وسعر الجرام في كل عيار.",
-     "d_en": "Gold value by karat, the making charge, the buy-back price and the gram price in every karat."},
-    {"slug": "tools-instalment", "cat": "money",
-     "ar": "كاش ولا تقسيط", "en": "Cash or instalments",
-     "d_ar": "الفايدة الحقيقية اللي بتدفعها في التقسيط، مقارنة بسعر الكاش.",
-     "d_en": "The real interest an instalment plan costs, next to the cash price."},
     {"slug": "tools-files", "cat": "convert", "path": "tools/files/",
      "ar": "أدوات الملفات: دمج وتقسيم وضغط PDF والصور", "en": "File tools: merge, split, compress PDFs and images",
      "d_ar": "ادمج ملفات PDF ورتّبها، قسّمها أو خد منها صفحات، اضغطها، حوّل الصور لـ PDF والعكس، وصغّر صورك. كل ده جوه المتصفح: مفيش رفع ولا حساب، وملفاتك مش بتطلع من جهازك.",
@@ -160,7 +152,7 @@ TOOLS = [
      "d_ar": "كتلة الجسم والمدى الصحي لطولك، بالأرقام اللي بتتكتب في العيادة.",
      "d_en": "Body mass index and the healthy weight range for your height.", "new": True},
     # ---- photos ------------------------------------------------------------
-    {"slug": "mahrab", "cat": "apps", "path": "mahrab/",
+    {"slug": "mahrab", "cat": "apps", "path": "mahrab/", "own_tint": True,
      "ar": "محراب — تطبيق الصلاة", "en": "Mihrab — prayer app",
      "d_ar": "مواقيت الصلاة والقبلة والشهر كله، تطبيق بيتثبّت على الموبايل ويشتغل من غير نت.",
      "d_en": "Prayer times, qibla and the whole month, installable on your phone and offline.", "new": True},
@@ -186,7 +178,7 @@ def _bi(ar, en):
 
 
 
-SHEBIN_URL = "/games/shebin/"
+SHEBIN_URL = "https://tntawym226-cmyk.github.io/shebin-game/"
 
 IC = {
     "home": '<path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10.5V20h11v-9.5"/>',
@@ -224,7 +216,6 @@ SECTION = {
     "articles": ("/articles.html", "المقالات", "Articles"),
     "books": ("/books/", "الكتب", "Books"),
     "software": ("/software.html", "البرامج", "Software"),
-    "erp": ("/erp", "TANTAWE ERP", "TANTAWE ERP"),
     "about": ("/about.html", "عن الموقع", "About"),
     "search": ("/search.html", "بحث", "Search"),
     "privacy": ("/privacy.html", "الخصوصية", "Privacy"),
@@ -245,8 +236,6 @@ def section_for(page):
         return "games"
     if page == "software.html":
         return "software"
-    if page == "erp.html":
-        return "erp"
     if page == "about.html":
         return "about"
     return ""
@@ -410,6 +399,7 @@ def shell_open(page, counts=None, titles=None):
 def footer_html(articles=None):
     links = [("/index.html", "الرئيسية", "Home"), ("/games.html", "الألعاب", "Games"),
              ("/tools.html", "الأدوات", "Tools"), ("/articles.html", "المقالات", "Articles"),
+             ("/felfel.html", "فلفل", "Felfel"),
              ("/software.html", "البرامج", "Software"),
              ("/room/", "صمّم أوضتك", "Design your room"),
              ("/invoice/", "الفاتورة", "Invoice"), ("/cv/", "السيرة الذاتية", "CV"),
@@ -1329,6 +1319,7 @@ def build_sitemap(articles):
             ("/software.html", "software.html", "0.8"), ("/articles.html", "articles.html", "0.8"),
             ("/tools.html", "tools.html", "0.9"),
             ]
+    urls.append(("/felfel.html", "felfel.html", "0.7"))
     for page, prio in (("/about.html", "0.5"), ("/privacy.html", "0.4"), ("/search.html", "0.5")):
         if os.path.exists(os.path.join(ROOT, page.strip("/"))):
             urls.append((page, page.strip("/"), prio))
@@ -1445,7 +1436,7 @@ PRODUCTS = [
         "details": [("المنصة", "Platform", "متصفح · موبايل وكمبيوتر", "Browser, phone and desktop"),
                     ("اللغة", "Language", "عربي", "Arabic"),
                     ("التحكم", "Controls", "لمس · كيبورد", "Touch, keyboard")],
-        "app": "/games/shebin/", "app_ar": "العب دلوقتي", "app_en": "Play now",
+        "app": "https://tntawym226-cmyk.github.io/shebin-game/", "app_ar": "العب دلوقتي", "app_en": "Play now",
         "ext": True,
     },
     {
@@ -1538,6 +1529,10 @@ def tint_tool_pages():
         s = read(page)
         s = re.sub(r'\n*<style id="tool-tint">.*?</style>', '', s, flags=re.S)
         s = re.sub(r'\n{3,}(</head>)', r'\n\1', s)
+        if t.get("own_tint"):
+            # a standalone app with its own palette: the page keeps its colours
+            write(page, s)
+            continue
         if "</head>" in s:
             tint = tint_style(t) + "\n"
             acct = '<link rel="stylesheet" href="/account.css'

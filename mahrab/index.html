@@ -39,9 +39,8 @@
 <link rel="apple-touch-startup-image" href="splash-2048.png" media="(device-width:1024px) and (device-height:1366px) and (-webkit-device-pixel-ratio:2)">
 <link rel="manifest" href="mahrab.webmanifest">
 <link rel="preload" href="cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=da281e30">
+<link rel="stylesheet" href="styles.css?v=72fe24ee">
 <script>(function(){try{var t=localStorage.getItem("mahrab-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
-<style id="tool-tint">#main{--accent:hsl(8 52% 33%);--accent-2:hsl(8 54% 25%);--accent-ink:hsl(8 56% 23%);--accent-wash:hsl(8 52% 95%);--accent-line:hsl(8 38% 84%);--accent-dim:hsl(8 52% 95%)}</style>
 </head>
 <body>
 <header class="top"><div class="wrap top-in">
@@ -154,6 +153,26 @@
 <section class="screen" id="screen-adhkar" hidden>
   <h1>الأذكار</h1>
   <p class="sub">حصن المسلم من أذكار الكتاب والسنة · د. سعيد بن علي بن وهف القحطاني</p>
+
+  <div class="rembanner" id="remBanner" hidden>
+    <span id="remTxt">وقت أذكار الصباح</span>
+    <a href="#adhkar/26" id="remOpen">افتح الأذكار</a>
+    <button type="button" id="remDone">تمام</button>
+  </div>
+
+  <div class="card remcard">
+    <div class="ah">
+      <div>
+        <h2>تذكير الأذكار</h2>
+        <p class="hint" id="remHint">إشعار جوه التطبيق وقت ما تفتحه</p>
+      </div>
+      <label class="sw"><input type="checkbox" id="remOn" aria-label="تذكير الأذكار"><i></i></label>
+    </div>
+    <div class="remrow"><span>أذكار الصباح</span><b id="remAM">—</b></div>
+    <div class="remrow"><span>أذكار المساء</span><b id="remPM">—</b></div>
+    <button class="btn" id="remIcs" type="button">التذكير في التقويم (.ics)</button>
+    <p class="hint" style="margin:10px 0 0">الإشعار بيظهر والتطبيق مفتوح. لو عايزه والتطبيق مقفول، حمّل ملف التقويم.</p>
+  </div>
   <div class="adsearch"><input id="adFind" type="search" placeholder="ابحث في الأذكار" autocomplete="off"></div>
   <div class="adlist" id="adList"><div class="ql">بيتحمّل…</div></div>
   <p class="hint">المصدر: <a href="https://islamhouse.com/ar/books/2522" target="_blank" rel="noopener">إسلام هاوس</a> — النص كما هو في الكتاب.</p>
@@ -467,10 +486,19 @@ function store(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 function read(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function mzName(id){for(var i=0;i<MUEZZINS.length;i++)if(MUEZZINS[i].id===id)return MUEZZINS[i].name;return "";}
 function mzSrc(id){return "adhan/"+id+".mp3";}
+/* keep the chosen adhan on the device, so it still plays with no network */
+function warmVoice(id){
+  try{
+    fetch(mzSrc(id),{cache:"force-cache"}).then(function(r){
+      if(r&&r.ok)return r.blob();
+    }).catch(function(){});
+  }catch(e){}
+}
 
 mzId=read(MZKEY)||"sobhi";
 if(!mzName(mzId))mzId="sobhi";
 adhanOn=read(AON)==="1";
+if(adhanOn)setTimeout(function(){warmVoice(mzId);},1200);
 
 function renderMz(){
   if(!mzList)return;
@@ -506,16 +534,23 @@ function stopAdhan(){
   try{adhanEl.pause();}catch(e){}
   playingId=null;markPlaying();
 }
+function adhanFailed(why){
+  playingId=null;markPlaying();
+  document.body.setAttribute("data-adhan-fallback","chime");
+  try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
+  tone();
+  if(window.console)console.warn("adhan fallback to chime:",why);
+}
 function playAdhan(id,isPreview){
   try{adhanEl.pause();}catch(e){}
+  document.body.removeAttribute("data-adhan-fallback");
   adhanEl.src=mzSrc(id);
   adhanEl.currentTime=0;
   playingId=id;markPlaying();
   var p=adhanEl.play();
   if(p&&p.catch){
-    p.catch(function(){
-      playingId=null;markPlaying();
-      tone();
+    p.catch(function(err){
+      adhanFailed("play rejected");
       if(isPreview&&window.alert)window.alert("المتصفح منع الصوت. دوس على الصفحة الأول وبعدها جرّب تاني.");
     });
   }
@@ -531,7 +566,7 @@ if(mzList){
       else{playAdhan(id,true);}
       return;
     }
-    mzId=id;store(MZKEY,id);renderMz();
+    mzId=id;store(MZKEY,id);renderMz();warmVoice(id);
     if(playingId){stopAdhan();}
   });
 }
@@ -539,8 +574,7 @@ if(adhanEl){
   adhanEl.addEventListener("ended",function(){playingId=null;markPlaying();});
   adhanEl.addEventListener("error",function(){
     if(!playingId)return;
-    var bad=playingId;playingId=null;markPlaying();
-    if(window.console)console.warn("adhan failed to load:",bad);
+    adhanFailed("media error");
   });
 }
 if(adhanSw){
@@ -550,6 +584,7 @@ if(adhanSw){
     if(adhanOn){
       try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
       if(window.Notification&&Notification.permission==="default")Notification.requestPermission();
+      warmVoice(mzId);
       unlockAudio();
     } else { stopAdhan(); }
   });
@@ -585,6 +620,7 @@ function tick(){
   }
 }
 function tone(){
+  if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
   if(!ctx)return;
   var o=ctx.createOscillator(),g=ctx.createGain();
   o.type="sine";o.frequency.value=660;
@@ -597,6 +633,19 @@ function tone(){
 }
 renderMz();
 setInterval(tick,15000);
+/* test hook: run the prayer-time adhan path now and say what happened */
+window.__mahrabAdhan=function(id){
+  playAdhan(id||mzId,false);
+  return new Promise(function(res){
+    setTimeout(function(){
+      res({id:id||mzId,paused:adhanEl.paused,time:+adhanEl.currentTime.toFixed(2),
+           ready:adhanEl.readyState,dur:Math.round(adhanEl.duration||0),
+           src:(adhanEl.currentSrc||"").split("/").pop(),
+           fallback:document.body.getAttribute("data-adhan-fallback"),
+           err:adhanEl.error?adhanEl.error.code:0});
+    },2600);
+  });
+};
 
 /* .ics: the whole month as calendar events, alarms 10 minutes before */
 document.getElementById("icsBtn").addEventListener("click",function(){
@@ -637,6 +686,106 @@ document.getElementById("icsBtn").addEventListener("click",function(){
   document.body.appendChild(a);a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},2000);
 });
+
+/* adhkar reminders: morning after fajr, evening after asr */
+var REM_ON="mahrab-rem-on",REM_DONE="mahrab-rem-done",remOn=(function(){try{return localStorage.getItem(REM_ON)==="1";}catch(e){return false;}})();
+function remTimes(){
+  var d=selectedDate();
+  var t=prayerMinutes(chosen[1],chosen[2],d.getFullYear(),d.getMonth()+1,d.getDate());
+  return {am:Math.round(t.fajr)+30,pm:Math.round(t.asr)+30,amEnd:Math.round(t.dhuhr),pmEnd:Math.round(t.isha)};
+}
+function remDoneMap(){
+  try{return JSON.parse(localStorage.getItem(REM_DONE)||"{}")||{};}catch(e){return {};}
+}
+function remSaveDone(m){try{localStorage.setItem(REM_DONE,JSON.stringify(m));}catch(e){}}
+function remSlot(){
+  var r=remTimes(),now=new Date(),nowM=now.getHours()*60+now.getMinutes(),day=fmtDate(now);
+  var done=remDoneMap(),today=done[day]||{};
+  if(nowM>=r.am&&nowM<r.amEnd&&!today.am)return {slot:"am",day:day};
+  if(nowM>=r.pm&&nowM<r.pmEnd&&!today.pm)return {slot:"pm",day:day};
+  return null;
+}
+function remRender(){
+  var r=remTimes();
+  var a=document.getElementById("remAM"),p2=document.getElementById("remPM"),sw=document.getElementById("remOn"),hint=document.getElementById("remHint");
+  if(a)a.textContent=hm(r.am);
+  if(p2)p2.textContent=hm(r.pm);
+  if(sw)sw.checked=remOn;
+  if(hint)hint.textContent=remOn?"التذكير شغال":"إشعار جوه التطبيق وقت ما تفتحه";
+  var cur=remSlot(),ban=document.getElementById("remBanner"),txt=document.getElementById("remTxt");
+  if(ban){
+    ban.hidden=!cur;
+    if(cur&&txt)txt.textContent=cur.slot==="am"?"وقت أذكار الصباح":"وقت أذكار المساء";
+  }
+}
+function remNotify(slot,day){
+  if(!remOn)return;
+  if(!(window.Notification&&Notification.permission==="granted"))return;
+  var key="rem-notified-"+day+"-"+slot;
+  try{if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,"1");}catch(e){}
+  try{new Notification(slot==="am"?"وقت أذكار الصباح":"وقت أذكار المساء",{body:"من حصن المسلم — محراب",icon:"icon-192.png"});}catch(e){}
+}
+function remTick(){
+  remRender();
+  var cur=remSlot();
+  if(cur)remNotify(cur.slot,cur.day);
+}
+var remSw=document.getElementById("remOn");
+if(remSw){
+  remSw.addEventListener("change",function(){
+    remOn=remSw.checked;
+    try{localStorage.setItem(REM_ON,remOn?"1":"0");}catch(e){}
+    if(remOn&&window.Notification&&Notification.permission==="default")Notification.requestPermission();
+    remTick();
+  });
+}
+var remDoneBtn=document.getElementById("remDone");
+if(remDoneBtn){
+  remDoneBtn.addEventListener("click",function(){
+    var cur=remSlot(); if(!cur)return;
+    var m=remDoneMap(); m[cur.day]=m[cur.day]||{}; m[cur.day][cur.slot]=1; remSaveDone(m); remRender();
+  });
+}
+var remIcs=document.getElementById("remIcs");
+if(remIcs){
+  remIcs.addEventListener("click",function(){
+    var r=remTimes(),d=new Date(),y=d.getFullYear(),m=d.getMonth(),day=d.getDate(),off=tzOffset(y,m+1,day);
+    function stamp(mins){
+      var utc=mins-off*60,shift=Math.floor(utc/1440),u=((utc%1440)+1440)%1440;
+      var dt=new Date(Date.UTC(y,m,day+shift,Math.floor(u/60),u%60,0));
+      return dt.getUTCFullYear()+pad(dt.getUTCMonth()+1)+pad(dt.getUTCDate())+"T"+pad(dt.getUTCHours())+pad(dt.getUTCMinutes())+"00Z";
+    }
+    function ev(name,slug,mins,y2,m2,d2){
+      var off2=tzOffset(y2,m2+1,d2);
+      var utc=mins-off2*60,shift=Math.floor(utc/1440),u=((utc%1440)+1440)%1440;
+      var dt=new Date(Date.UTC(y2,m2,d2+shift,Math.floor(u/60),u%60,0));
+      var st=dt.getUTCFullYear()+pad(dt.getUTCMonth()+1)+pad(dt.getUTCDate())+"T"+pad(dt.getUTCHours())+pad(dt.getUTCMinutes())+"00Z";
+      return ["BEGIN:VEVENT","UID:adhkar-"+slug+"-"+st+"@tantawe.pages.dev",
+              "DTSTAMP:"+stamp(Math.round(d.getHours()*60+d.getMinutes())),
+              "DTSTART:"+st,"DURATION:PT10M",
+              "SUMMARY:"+name+" — محراب","DESCRIPTION:من حصن المسلم. المصدر: إسلام هاوس",
+              "BEGIN:VALARM","TRIGGER:PT0M","ACTION:DISPLAY","DESCRIPTION:"+name,"END:VALARM","END:VEVENT"];
+    }
+    var out=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//TANTAWE//Mahrab adhkar//AR","CALSCALE:GREGORIAN","METHOD:PUBLISH",
+             "X-WR-CALNAME:تذكير الأذكار — محراب"];
+    /* 90 days ahead, each day at that day's own times, so it never drifts */
+    for(var i=0;i<90;i++){
+      var dd=new Date(y,m,day+i);
+      var tt=prayerMinutes(chosen[1],chosen[2],dd.getFullYear(),dd.getMonth()+1,dd.getDate());
+      out=out.concat(ev("أذكار الصباح","am",Math.round(tt.fajr)+30,dd.getFullYear(),dd.getMonth(),dd.getDate()));
+      out=out.concat(ev("أذكار المساء","pm",Math.round(tt.asr)+30,dd.getFullYear(),dd.getMonth(),dd.getDate()));
+    }
+    out=out.concat(["END:VCALENDAR"]);
+    var blob=new Blob([out.join("\r\n")],{type:"text/calendar;charset=utf-8"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="تذكير-الأذكار-"+y+"-"+pad(m+1)+"-"+pad(day)+".ics";
+    document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},2000);
+  });
+}
+remRender();
+setInterval(remTick,30000);
 
 /* about sheet */
 var sheet=document.getElementById("aboutSheet");
@@ -1012,6 +1161,8 @@ if(location.hash.indexOf("#adhkar")===0||location.hash.indexOf("#stories")===0){
   if(!deep()){ if(location.hash==="#adhkar")ensureAdhkar(); else ensureStories(); }
 }
 })();
-</script><!-- Cloudflare Web Analytics --><script>window.addEventListener('load',function(){var s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "f78a8e7176c4497d8364e80ecf978dc9"}');document.head.appendChild(s);});</script><!-- End Cloudflare Web Analytics -->
+</script>
+
+<!-- Cloudflare Web Analytics --><script>window.addEventListener('load',function(){var s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "f78a8e7176c4497d8364e80ecf978dc9"}');document.head.appendChild(s);});</script><!-- End Cloudflare Web Analytics -->
 <script src="/assets/updater.js" defer></script></body>
 </html>
