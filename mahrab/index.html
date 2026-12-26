@@ -1153,6 +1153,8 @@ function loadQuran(){
   qLoading=true;
   fetch("quran.json").then(function(r){return r.json();}).then(function(d){
     qData=d;qLoading=false;renderSuras("");
+    /* the recitation list takes the surah names from here: draw it again now they exist */
+    if(recData)recRender(document.getElementById("rcFind").value);
     if(pendingSura){openSura(pendingSura);pendingSura=null;}
   }).catch(function(){
     qLoading=false;
@@ -1364,11 +1366,13 @@ function recRender(q){
   if(!box||!recData)return;
   var out=[],i,n,nm,meta;
   for(i=0;i<recData.surahs.length;i++){
-    n=recData.surahs[i];nm=recName(n)||("سورة "+n);meta=recMeta(n);
+    n=recData.surahs[i];nm=recName(n)||N(n);
+    if(nm.indexOf("سورة")!==0)nm="سورة "+nm;
+    meta=recMeta(n);
     if(q&&nm.indexOf(q)<0&&String(n).indexOf(q)<0)continue;
     out.push('<div class="sura rrow" data-n="'+n+'">'+
       '<span class="sn">'+N(n)+'</span>'+
-      '<span class="sm"><b>سورة '+nm+'</b><span>'+meta+'</span></span>'+
+      '<span class="sm"><b>'+nm+'</b><span>'+meta+'</span></span>'+
       '<button class="rbtn" type="button" data-act="play" aria-label="اسمع سورة '+nm+'">▶</button>'+
       '<button class="rbtn" type="button" data-act="dl" aria-label="نزّل سورة '+nm+'">⤓</button>'+
     '</div>');
