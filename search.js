@@ -32,8 +32,48 @@
       .trim();
   }
 
+  /* A typed word and the written one rarely match letter for letter: «قرض» is
+     written «القروض», «فايدة» is written «فوائد». So the definite article comes
+     off, و and ي drop out of both sides, and a word matches when it starts with
+     the term or when the two share their first two letters and the same bones.
+     That is a light stem, not a dictionary: the page copy stays a sentence
+     instead of carrying a list of keywords. */
+  var ARTICLE = ["\u0648\u0627\u0644", "\u0628\u0627\u0644", "\u0643\u0627\u0644",
+                 "\u0641\u0627\u0644", "\u0627\u0644", "\u0644\u0644"];
+
+  function strip(term) {
+    var w = fold(term);
+    for (var i = 0; i < ARTICLE.length; i++) {
+      var p = ARTICLE[i];
+      if (w.length > p.length + 1 && w.indexOf(p) === 0) return w.slice(p.length);
+    }
+    return w;
+  }
+
+  function bones(w) {
+    return w.replace(/[\u0648\u064A]/g, "");
+  }
+
   function words(q) {
-    return fold(q).split(" ").filter(function (w) { return w.length > 0; });
+    return fold(q).split(" ").filter(function (w) { return w.length > 0; }).map(strip);
+  }
+
+  function lands(text, term) {
+    if (!term) return false;
+    var parts = fold(text).split(/[^0-9A-Za-z\u0600-\u06FF]+/);
+    var tb = bones(term);
+    for (var i = 0; i < parts.length; i++) {
+      var w = strip(parts[i]);
+      if (!w) continue;
+      if (w.indexOf(term) === 0) return true;
+      if (term.length >= 3) {
+        var wb = bones(w);
+        if (tb.length >= 3 && wb.length >= 3 &&
+            (wb.indexOf(tb) === 0 || tb.indexOf(wb) === 0) &&
+            w.slice(0, 2) === term.slice(0, 2)) return true;
+      }
+    }
+    return false;
   }
 
   function score(row, terms) {
@@ -41,10 +81,9 @@
     var total = 0;
     for (var i = 0; i < terms.length; i++) {
       var w = terms[i], hit = 0;
-      if (t.indexOf(w) === 0) hit = 6;
-      else if (t.indexOf(w) > -1) hit = 4;
-      else if (c.indexOf(w) > -1) hit = 2;
-      if (s.indexOf(w) > -1) hit += 1;
+      if (lands(t, w)) hit = t.indexOf(w) === 0 ? 6 : 4;
+      else if (lands(c, w)) hit = 2;
+      if (lands(s, w)) hit += 1;
       if (!hit) return 0;          /* every word has to land somewhere */
       total += hit;
     }
