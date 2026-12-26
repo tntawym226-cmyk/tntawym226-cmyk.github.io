@@ -212,13 +212,31 @@ DRY = False          # --smoke sets this: the generator runs, nothing is written
 
 
 def write(name, text):
+    """Write a page, unless the file already says exactly this.
+
+    Every pass used to rewrite every file it walked, so a build that changed one
+    article still wrote 2,651 pages - and on this filesystem a single write costs
+    about 35 ms, which is where most of the build's three minutes went. A page
+    whose bytes are already right is left alone. BUILD_VERBOSE=1 prints each
+    write. Returns True when something was written.
+    """
     if DRY:
-        return
+        return False
     path = os.path.join(ROOT, name)
-    os.makedirs(os.path.dirname(path), exist_ok=True) if os.path.dirname(name) else None
+    d = os.path.dirname(name)
+    if d:
+        os.makedirs(os.path.join(ROOT, d), exist_ok=True)
+    try:
+        with open(path, encoding="utf-8") as f:
+            if f.read() == text:
+                return False
+    except OSError:
+        pass
     with open(path, "w", encoding="utf-8") as f:
         f.write(text)
-    print("wrote", name)
+    if os.environ.get("BUILD_VERBOSE"):
+        print("wrote", name)
+    return True
 
 
 def date_ar(iso):
