@@ -1203,18 +1203,19 @@ def build_search_index(articles, en_ids):
                          "s": t["d_en"], "c": "Tools", "d": ""})
     except Exception as e:
         print("search.json: tools skipped:", e)
-    # anything the nav or the footer links to that is not in the index yet, so a
-    # page he adds later shows up in search on its own
+    # every public page on the site: content and product pages go in, navigation
+    # and app pages stay out, and anything the classifier cannot place is printed
     try:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import search_crawl
         rows = search_crawl.merge(rows, search_crawl.game_rows() + search_crawl.article_rows())
-        added, skipped = search_crawl.linked_rows(rows)
+        added, unknown = search_crawl.discover_rows(rows)
         rows = search_crawl.merge(rows, added)
         if added:
-            print("search.json: %d rows added from nav/footer links" % len(added))
-        if skipped:
-            print("search.json: left out on purpose (not public): " + ", ".join(sorted(set(skipped))))
+            print("search.json: %d rows added for pages found on the site" % len(added))
+        if unknown:
+            print("search.json: saw but could not classify (add or exclude these): "
+                  + ", ".join(unknown))
     except Exception as e:
         print("search.json: crawl skipped:", e)
     write("search.json", json.dumps(rows, ensure_ascii=False, separators=(",", ":")))

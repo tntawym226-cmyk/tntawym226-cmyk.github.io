@@ -130,41 +130,84 @@ def _clean_url(href):
     return h if h == "/" else h.rstrip("/") + ("/" if href.endswith("/") else "")
 
 
-def linked_rows(rows):
-    """Pages the nav or the footer link to that the index does not carry yet.
+NAV_PAGES = {
+    "/", "/about", "/articles", "/games", "/tools", "/privacy", "/search",
+    "/software", "/books/", "/mahrab/",
+}
 
-    The nav and footer are the site's own statement of what is public, so a page
-    someone adds there turns up in search without anyone remembering to list it.
-    Returns (new rows, names of pages found but deliberately left out).
+# pages that belong to the running app or the account machinery, never content
+APP_PREFIXES = (
+    "/account", "/broiler", "/center", "/clinic", "/pos", "/tantawe-erp",
+    "/tantawe-license", "/games/shebin/app", "/games/studio", "/stats",
+    "/felfel", "/404", "/game-",
+)
+
+CONTENT_PREFIXES = ("/software-", "/article-", "/en/article-", "/tools-", "/books/", "/games/")
+
+
+def _is_content(url):
+    """Content and product pages go in the index; navigation and app pages do not."""
+    if url in NAV_PAGES:
+        return False
+    for p in APP_PREFIXES:
+        if url.startswith(p):
+            return False
+    if url in ("/room/", "/invoice/", "/cv/", "/work", "/work/", "/en/articles"):
+        return True
+    return url.startswith(CONTENT_PREFIXES)
+
+
+def discover_rows(rows):
+    """Every public page on the site, classified.
+
+    Content and product pages are added. Navigation, app and protected pages are
+    left out. Anything the classifier cannot place is returned so the build can
+    print it and a person can decide.
     """
-    src = _read(os.path.join(ROOT, "index.html"))
-    rail = src.split('<aside class="rail"')[1].split("</aside>")[0] if '<aside class="rail"' in src else ""
-    foot = src.split("<footer")[1].split("</footer>")[0] if "<footer" in src else ""
-    hrefs = re.findall(r'href="(/[^"#?]*)"', rail + foot)
-
     have = {r.get("u") for r in rows}
-    seen_files = set()
-    new, skipped = [], []
-    for href in hrefs:
-        if any(href.startswith(x) for x in NEVER):
-            skipped.append(href)
-            continue
-        if href.rstrip("/") in {h.rstrip("/") for h in have}:
-            continue
-        path = _resolve(href)
-        if not path or path in seen_files:
-            continue
-        seen_files.add(path)
-        src = _read(path)
-        url = _clean_url(href)
-        ar_t = _clean_title(_text(src, "data-title-ar"))
-        ar_s = _text(src, "data-desc-ar") or _text(src, "description")
-        en_t = _clean_title(_text(src, "data-title-en"))
-        en_s = _text(src, "data-desc-en")
-        if not ar_t:
-            m = re.search(r"<title>([^<]*)</title>", src)
-            ar_t = _clean_title(m.group(1)) if m else url
-        new.append({"u": url, "l": "ar", "t": ar_t, "s": ar_s, "c": "الموقع", "d": ""})
-        if en_t or en_s:
-            new.append({"u": url, "l": "en", "t": en_t or ar_t, "s": en_s, "c": "Site", "d": ""})
-    return new, skipped
+    seen, new, unknown = set(), [], []
+    for dirpath, dirnames, filenames in os.walk(ROOT):
+        dirnames[:] = [d for d in dirnames if d not in (".git", "node_modules", "scripts", "tests", "x")]
+        for fn in filenames:
+            if not fn.endswith(".html") or ".__" in fn:
+                continue
+            rel = os.path.relpath(os.path.join(dirpath, fn), ROOT).replace(os.sep, "/")
+            if rel.endswith("/index.html"):
+                url = "/" + rel[: -len("index.html")]
+            elif rel == "index.html":
+                url = "/"
+            else:
+                url = "/" + rel[:-5]
+                if rel.endswith("/index.html"):
+                    url += "/"
+            if url in seen:
+                continue
+            seen.add(url)
+            if url in have:
+                continue
+            if not _is_content(url):
+                continue
+            path = os.path.join(dirpath, fn)
+            src = _read(path)
+            ar_t = _clean_title(_text(src, "data-title-ar"))
+            ar_s = _text(src, "data-desc-ar") or _text(src, "description")
+            en_t = _clean_title(_text(src, "data-title-en"))
+            en_s = _text(src, "data-desc-en")
+            # English pages carry only <title>/description, with no data-title-*
+            if 'lang="en"' in src[:400]:
+                m = re.search(r"<title>([^<]*)</title>", src)
+                en_t = en_t or _clean_title(m.group(1) if m else "")
+                en_s = en_s or _text(src, "description")
+            if not ar_t:
+                m = re.search(r"<title>([^<]*)</title>", src)
+                ar_t = _clean_title(m.group(1)) if m else url
+            added = False
+            if ar_t or ar_s:
+                new.append({"u": url, "l": "ar", "t": ar_t or url, "s": ar_s, "c": "الموقع", "d": ""})
+                added = True
+            if en_t or en_s:
+                new.append({"u": url, "l": "en", "t": en_t or ar_t or url, "s": en_s, "c": "Site", "d": ""})
+                added = True
+            if not added:
+                unknown.append(url)
+    return new, sorted(unknown)
