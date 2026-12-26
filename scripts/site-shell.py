@@ -1330,7 +1330,6 @@ def build_sitemap(articles):
             ("/software.html", "software.html", "0.8"), ("/articles.html", "articles.html", "0.8"),
             ("/tools.html", "tools.html", "0.9"),
             ]
-    urls.append()
     for page, prio in (("/about.html", "0.5"), ("/privacy.html", "0.4"), ("/search.html", "0.5")):
         if os.path.exists(os.path.join(ROOT, page.strip("/"))):
             urls.append((page, page.strip("/"), prio))
