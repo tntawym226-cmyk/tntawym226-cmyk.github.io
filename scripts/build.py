@@ -181,7 +181,7 @@ MONTHS_EN = ["January", "February", "March", "April", "May", "June",
 # zero reads as a full stop at phone size, and a page that mixes the two systems
 # looks like it is speaking two languages on one line. This map is the one place
 # the choice is made; a translation to Arabic-Indic digits here would put it back.
-AR_DIGITS = str.maketrans("0123456789", "0123456789")
+AR_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 
 
 def e(s):
@@ -1449,6 +1449,7 @@ def build_search_index(articles, en_ids):
     # the tool pages come from the shell's TOOLS table, so index them here too:
     # a finished tool nobody can find is a tool that does not exist.
     try:
+        shell = _site_shell()
         for t in shell.TOOLS:
             rows.append({"u": shell.tool_href(t), "l": "ar", "t": t["ar"],
                          "s": t["d_ar"], "c": "أدوات", "d": ""})
