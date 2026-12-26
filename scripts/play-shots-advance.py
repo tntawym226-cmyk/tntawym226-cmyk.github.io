@@ -56,9 +56,10 @@ PLAYING = """
 def main(ids):
     out_dir = Path('/tmp/play2')
     out_dir.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory() as td:
+    td = '/tmp/adv-prof'
+    if True:
         proc = subprocess.Popen(['google-chrome', '--headless=new', '--no-sandbox', '--hide-scrollbars',
-                                 f'--user-data-dir={td}/prof', '--remote-debugging-port=9231',
+                                 f'--user-data-dir={td}', '--remote-debugging-port=9231',
                                  '--window-size=960,504', 'about:blank'],
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
@@ -72,7 +73,7 @@ def main(ids):
                     if not label:
                         break
                     labels.append(label)
-                    time.sleep(1.6)
+                    time.sleep(1.3)
                     if cdp.js(PLAYING):
                         labels.append('=play=')
                         break

@@ -73,6 +73,12 @@ def poster(gid, g):
     chip_html = ''.join(f'<span class="chip">{esc(c)}</span>' for c in chips)
     # Light-theme games (dark ink) get a light halo instead of a black one.
     bright = '.95' if lum(pal['ink']) > 0.3 else '1.02'
+    # One exception, not a rule: nard's own title sits where the poster name lands,
+    # so its scrim reaches further left to bury it.
+    SCRIM = ("linear-gradient(270deg,{bg}b8 0%,{bg}73 30%,{bg}1a 52%,{bg}00 64%)"
+             if gid != 'taula' else
+             "linear-gradient(270deg,{bg}e6 0%,{bg}cc 34%,{bg}80 52%,{bg}00 66%)")
+    scrim_css = SCRIM.format(bg=pal['bg'])
     halo = '#00000099' if lum(pal['ink']) > 0.3 else '#ffffffb3'
     name = g['ar']
     size = 124 if len(name) <= 7 else 108 if len(name) <= 10 else 92
@@ -86,7 +92,7 @@ html,body{{width:{W}px;height:{H}px;overflow:hidden;background:{pal['bg']};posit
 .art{{position:absolute;inset:0;background-size:cover;background-position:center;
   filter:saturate(1.06) brightness({bright});}}
 .scrim{{position:absolute;inset:0;
-  background:linear-gradient(270deg,{pal['bg']}b8 0%,{pal['bg']}73 30%,{pal['bg']}1a 52%,{pal['bg']}00 64%);}}
+  background:{scrim_css};}}
 .glow{{position:absolute;left:-90px;top:50%;transform:translateY(-50%);width:620px;height:620px;
   border-radius:50%;background:radial-gradient(circle,{pal['accent']}2e 0%,transparent 68%);}}
 .frame{{position:absolute;left:104px;top:50%;transform:translateY(-50%)}}
