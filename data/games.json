@@ -14,16 +14,16 @@
         "en": "Live now"
       },
       "title": {
-        "ar": "تحدي المعلومات",
-        "en": "TAHADDY"
+        "ar": "فِطنة",
+        "en": "FETNA"
       },
       "subtitle": {
-        "ar": "خمس أسئلة مصرية كل يوم",
-        "en": "Five Egyptian questions a day"
+        "ar": "أسئلة مصرية كل يوم",
+        "en": "Egyptian questions, every day"
       },
       "nav": {
-        "ar": "تحدي المعلومات",
-        "en": "Tahaddy"
+        "ar": "فِطنة",
+        "en": "FETNA"
       },
       "image": "games/quiz/cover.jpg",
       "logo": "games/quiz/logo.svg",
@@ -78,16 +78,16 @@
         "en": "Live now"
       },
       "title": {
-        "ar": "توك توك",
-        "en": "TUKTUK"
+        "ar": "شِمال يا معلّم",
+        "en": "SHIMAL"
       },
       "subtitle": {
-        "ar": "خطّط مشوارك",
+        "ar": "خطّط مشوارك في الحي",
         "en": "Plan the trip"
       },
       "nav": {
-        "ar": "توك توك",
-        "en": "Tuktuk"
+        "ar": "شِمال يا معلّم",
+        "en": "SHIMAL"
       },
       "image": "images/tuktuk-cover.jpg",
       "summary": {
@@ -150,21 +150,21 @@
         "en": "Live now"
       },
       "title": {
-        "ar": "مصنع",
-        "en": "MASNA3"
+        "ar": "سَلسَلة",
+        "en": "SALSALA"
       },
       "subtitle": {
-        "ar": "خط إنتاج من أول ماكينة لآخر واحدة",
-        "en": "A line from the saw to the crate"
+        "ar": "خط إنتاج من أول ماكينة",
+        "en": "A line from the first machine"
       },
       "nav": {
-        "ar": "مصنع",
-        "en": "Masna3"
+        "ar": "سَلسَلة",
+        "en": "SALSALA"
       },
       "image": "images/factory-cover.jpg",
       "summary": {
-        "ar": "تبني خط إنتاج في ورشة صغيرة: تشتري الماكينات خطوة ورا خطوة، توظّف عمال، تمد كهربا قد اللي الماكينات بتاكله، وتستلم طلبيات. المنتج بيمشي من ماكينة لماكينة، وأبطأ ماكينة هي اللي بتحدد سرعة المصنع كله — والكراتين اللي بتتكدس قدامها هي اللي بتقولك مين هي. ٤٠ مرحلة في خمس أبواب.",
-        "en": "Build a production line in a small workshop: buy the machines step by step, hire the crew, supply the power they draw, and take orders. The product moves machine to machine, the slowest one sets the pace for the whole line, and the crates piling up in front of it tell you which one it is. 40 levels in five chapters."
+        "ar": "تبني خط إنتاج في ورشة صغيرة: تشتري الماكينات خطوة ورا خطوة، توظّف عمال، تمد كهربا قد اللي الماكينات بتاكله، وتستلم طلبيات. المنتج بيمشي من ماكينة لماكينة، وأبطأ ماكينة هي اللي بتحدد سرعة المصنع كله — والكراتين اللي بتتكدس قدامها هي اللي بتقولك مين هي. ٦٦ مرحلة في خمس أبواب.",
+        "en": "Build a production line in a small workshop: buy the machines step by step, hire the crew, supply the power they draw, and take orders. The product moves machine to machine, the slowest one sets the pace for the whole line, and the crates piling up in front of it tell you which one it is. 66 levels in five chapters."
       },
       "screens": [
         {
@@ -222,16 +222,16 @@
         "en": "Live now"
       },
       "title": {
-        "ar": "محافظة",
-        "en": "MAHAFZA"
+        "ar": "عُمران",
+        "en": "OMRAN"
       },
       "subtitle": {
-        "ar": "ابني محافظتك",
-        "en": "Build your city"
+        "ar": "ابني محافظتك من أرض فاضية",
+        "en": "Build a governorate"
       },
       "nav": {
-        "ar": "محافظة",
-        "en": "Mahafza"
+        "ar": "عُمران",
+        "en": "OMRAN"
       },
       "image": "images/mahafza-cover.jpg",
       "summary": {
@@ -293,17 +293,17 @@
         "en": "Live now"
       },
       "title": {
-        "ar": "EGYPTIAN LEAGUE",
-        "en": "EGYPTIAN LEAGUE"
+        "ar": "دِيربي",
+        "en": "DERBY"
       },
       "subtitle": {
-        "ar": "الدوري المصري",
-        "en": "الدوري المصري"
+        "ar": "دوري الكورة المصرية",
+        "en": "The Egyptian league"
       },
       "logo": "images/logos/egyptian-league.svg",
       "summary": {
         "ar": "لعبة كورة بالدوري المصري: العب بالأهلي والزمالك وبيراميدز وكل فرق الدوري، ماتش ١١ ضد ١١ أو ٧ ضد ٧، باللمس على الموبايل أو بالكيبورد على الكمبيوتر.",
-        "en": "Egyptian league football: play as Al Ahly, Zamalek, Pyramids and the rest of the league, 11-a-side or 7-a-side, touch on your phone or keyboard on desktop."
+        "en": "Egyptian league football in your hand: pick your club, then pass, shoot and run through a full match in minutes. 11-a-side or 7-a-side, touch on the phone or keyboard on desktop, 18 clubs."
       },
       "image": "images/game-football-cover.jpg",
       "screens": [
@@ -349,8 +349,8 @@
         ]
       },
       "nav": {
-        "ar": "الدوري المصري",
-        "en": "Egyptian League"
+        "ar": "دِيربي",
+        "en": "DERBY"
       }
     },
     {
@@ -366,17 +366,17 @@
         "en": "Live now"
       },
       "title": {
-        "ar": "SUGARFALL",
-        "en": "SUGARFALL"
+        "ar": "سُكّرية",
+        "en": "SUKKARIYA"
       },
       "subtitle": {
-        "ar": "حلاوة",
-        "en": "حلاوة"
+        "ar": "مطابقة الحلويات",
+        "en": "Match the sweets"
       },
       "logo": "images/logos/sugarfall.svg",
       "summary": {
         "ar": "لعبة مطابقة الحلويات: اسحب حلويتين وطابق ٣ أو أكتر، واعمل قنابل ألوان وجيلي. ٦٦ مستوى بنجوم وحركات محدودة.",
-        "en": "A match-3 sweets game: swipe two sweets, match 3 or more, and build colour bombs and jelly. 66 levels with stars and a move limit."
+        "en": "A match-3 with an Egyptian sweet shop behind it: swipe two sweets, line up three or more, and build colour bombs and jelly. 66 levels, a move limit on each, and stars for the clean ones."
       },
       "tags": {
         "ar": [
@@ -392,8 +392,8 @@
       },
       "image": "images/halwa-cover.jpg",
       "nav": {
-        "ar": "حلوى",
-        "en": "Sugarfall"
+        "ar": "سُكّرية",
+        "en": "SUKKARIYA"
       }
     },
     {
@@ -409,12 +409,12 @@
         "en": "Live now"
       },
       "title": {
-        "ar": "SHEBIN DRIVE",
+        "ar": "سواقة شبين",
         "en": "SHEBIN DRIVE"
       },
       "subtitle": {
-        "ar": "سواقة شبين الكوم",
-        "en": "سواقة شبين الكوم"
+        "ar": "شوارع شبين الكوم الحقيقية",
+        "en": "The real streets of Shebin"
       },
       "logo": "images/logos/shebin-drive.svg",
       "summary": {
@@ -466,8 +466,8 @@
         ]
       },
       "nav": {
-        "ar": "سواقة شبين الكوم",
-        "en": "Shebin Drive"
+        "ar": "سواقة شبين",
+        "en": "SHEBIN DRIVE"
       },
       "ext": true
     },
@@ -483,8 +483,8 @@
         "en": "Live now"
       },
       "title": {
-        "ar": "كلمة اليوم",
-        "en": "KALIMA"
+        "ar": "مِداد",
+        "en": "MIDAD"
       },
       "subtitle": {
         "ar": "كلمة عربية كل يوم",
@@ -493,7 +493,7 @@
       "logo": "games/word/logo.svg",
       "summary": {
         "ar": "كلمة عربية واحدة كل يوم، ست محاولات وخمس حروف. نفس الكلمة لكل الناس، ونتيجتك تتشارك بالمربعات من غير ما تحرق الحل.",
-        "en": "One Arabic word a day, six guesses, five letters. The same word for everyone, and a result you can share as squares without giving the answer away."
+        "en": "One Arabic word a day, five letters, six guesses. Everyone gets the same word, and your result shares as squares without giving the answer away."
       },
       "image": "images/word-cover.jpg",
       "highlights": {
@@ -523,8 +523,8 @@
         ]
       },
       "nav": {
-        "ar": "كلمة اليوم",
-        "en": "Kalima"
+        "ar": "مِداد",
+        "en": "MIDAD"
       }
     },
     {
@@ -539,16 +539,16 @@
         "en": "Live now"
       },
       "title": {
-        "ar": "MAKALEE",
-        "en": "MAKALEE"
+        "ar": "قُلّة",
+        "en": "QULLA"
       },
       "subtitle": {
-        "ar": "مقاليع",
-        "en": "Makalee"
+        "ar": "تصويب المقالاع",
+        "en": "Slingshot"
       },
       "nav": {
-        "ar": "مقاليع",
-        "en": "Makalee"
+        "ar": "قُلّة",
+        "en": "QULLA"
       },
       "image": "images/makalee-cover.jpg",
       "summary": {
@@ -584,21 +584,21 @@
         "en": "Live now"
       },
       "title": {
-        "ar": "TOWER DEFENSE",
-        "en": "TOWER DEFENSE"
+        "ar": "حِصن",
+        "en": "HISN"
       },
       "subtitle": {
-        "ar": "برج الدفاع",
-        "en": "Tower Defense"
+        "ar": "دفاع عن المعبد",
+        "en": "Hold the temple"
       },
       "nav": {
-        "ar": "برج الدفاع",
-        "en": "Tower Defense"
+        "ar": "حِصن",
+        "en": "HISN"
       },
       "image": "images/defense-cover.jpg",
       "summary": {
-        "ar": "حط أبراج على طريق الأعداء، طوّرها، وامنع ٢٢ موجة توصل للمعبد. مسلة سريعة، هرم تقيل، وعين حورس بضرر مساحة.",
-        "en": "Put towers on the enemies' path, upgrade them, and stop 22 waves from reaching the temple. A fast obelisk, a heavy pyramid, and the eye of Horus for area damage."
+        "ar": "حط أبراج على طريق الأعداء، طوّرها، وامنع ٤٢ موجة توصل للمعبد. مسلة سريعة، هرم تقيل، وعين حورس بضرر مساحة.",
+        "en": "Put towers on the enemies' path, upgrade them, and stop 42 waves from reaching the temple. A fast obelisk, a heavy pyramid, and the eye of Horus for area damage."
       },
       "tags": {
         "ar": [
@@ -629,16 +629,16 @@
         "en": "Live now"
       },
       "title": {
-        "ar": "طرنيب",
-        "en": "TARNEEB"
+        "ar": "سَهرة",
+        "en": "SAHRA"
       },
       "subtitle": {
-        "ar": "أربعة على الطاولة",
-        "en": "Four at the table"
+        "ar": "طرنيب بالفرق",
+        "en": "Partnership tarneeb"
       },
       "nav": {
-        "ar": "طرنيب",
-        "en": "Tarneeb"
+        "ar": "سَهرة",
+        "en": "SAHRA"
       },
       "image": "images/tarneeb-cover.jpg",
       "summary": {
@@ -673,16 +673,16 @@
         "en": "Live now"
       },
       "title": {
-        "ar": "مزرعة",
-        "en": "FARM"
+        "ar": "غِيط",
+        "en": "GHEIT"
       },
       "subtitle": {
-        "ar": "أرض وحصاد",
-        "en": "Land and harvest"
+        "ar": "زرع وحصاد ومواسم",
+        "en": "Sow, harvest, seasons"
       },
       "nav": {
-        "ar": "مزرعة",
-        "en": "Farm"
+        "ar": "غِيط",
+        "en": "GHEIT"
       },
       "image": "images/farm-cover.jpg",
       "summary": {
@@ -717,16 +717,16 @@
         "en": "Live now"
       },
       "title": {
-        "ar": "ألغاز فيزيائية",
-        "en": "PHYSICS PUZZLES"
+        "ar": "مِيزان",
+        "en": "MIZAN"
       },
       "subtitle": {
-        "ar": "العب بالجاذبية",
-        "en": "Play with gravity"
+        "ar": "ألغاز الجاذبية",
+        "en": "Gravity puzzles"
       },
       "nav": {
-        "ar": "ألغاز فيزيائية",
-        "en": "Physics Puzzles"
+        "ar": "مِيزان",
+        "en": "MIZAN"
       },
       "image": "images/puzzle-cover.jpg",
       "card": "og/puzzle.jpg",
@@ -734,8 +734,8 @@
         "Web browser"
       ],
       "summary": {
-        "ar": "ألغاز فيزيائية: ٤٠ مرحلة. اقطع الحبل، سيب الجاذبية تشتغل، استغل الفقاعات والمراوح والتيارات والمغناطيس والبوابات، ووصّل البلحة للسبت.",
-        "en": "Physics puzzles: 40 levels. Cut the rope, let gravity do the work, use bubbles, fans, currents, magnets and gates, and get the seed to the basket."
+        "ar": "ألغاز فيزيائية: ٦٦ مرحلة. اقطع الحبل، سيب الجاذبية تشتغل، استغل الفقاعات والمراوح والتيارات والمغناطيس والبوابات، ووصّل البلحة للسبت.",
+        "en": "Physics puzzles: 66 levels. Cut the rope, let gravity do the work, use bubbles, fans, currents, magnets and gates, and get the seed to the basket."
       },
       "tags": {
         "ar": [
@@ -762,16 +762,16 @@
         "en": "Live now"
       },
       "title": {
-        "ar": "شطرنج",
-        "en": "CHESS"
+        "ar": "تاج",
+        "en": "TAJ"
       },
       "subtitle": {
-        "ar": "لعبة الملوك",
-        "en": "The game of kings"
+        "ar": "شطرنج الملوك",
+        "en": "The royal game"
       },
       "nav": {
-        "ar": "شطرنج",
-        "en": "Chess"
+        "ar": "تاج",
+        "en": "TAJ"
       },
       "image": "images/chess-cover.jpg",
       "card": "og/chess.jpg",
@@ -807,16 +807,16 @@
         "en": "Live now"
       },
       "title": {
-        "ar": "طاولة",
-        "en": "TAULA"
+        "ar": "نَرد",
+        "en": "NARD"
       },
       "subtitle": {
-        "ar": "دومينو وزهر",
-        "en": "Domino and backgammon"
+        "ar": "دومينو وطاولة",
+        "en": "Dominoes and backgammon"
       },
       "nav": {
-        "ar": "طاولة",
-        "en": "Taula"
+        "ar": "نَرد",
+        "en": "NARD"
       },
       "image": "images/taula-cover.jpg",
       "card": "og/taula.jpg",
@@ -852,16 +852,16 @@
         "en": "Live now"
       },
       "title": {
-        "ar": "صمود",
-        "en": "SURVIVAL"
+        "ar": "سَاحة",
+        "en": "SAHA"
       },
       "subtitle": {
         "ar": "آخر واحد واقف",
         "en": "Last one standing"
       },
       "nav": {
-        "ar": "صمود",
-        "en": "Survival"
+        "ar": "سَاحة",
+        "en": "SAHA"
       },
       "image": "images/survival-cover.jpg",
       "card": "og/survival.jpg",
@@ -869,8 +869,8 @@
         "Web browser"
       ],
       "summary": {
-        "ar": "صمود — لعبة بقاء في ساحة: ١٤ موجة وخمس أنواع وحوش، أربع أسلحة بتختلف في الإحساس، وترقية بين كل موجة بتغيّر طريقة لعبك. اسحب بإصبع واحد والعبه على الموبايل.",
-        "en": "Survival in one arena: 14 waves and five kinds of monsters, four weapons that each feel different, and an upgrade between waves that changes how you play. One-finger drag, built for the phone."
+        "ar": "صمود — لعبة بقاء في ساحة: ٢١ موجة وخمس أنواع وحوش، أربع أسلحة بتختلف في الإحساس، وترقية بين كل موجة بتغيّر طريقة لعبك. اسحب بإصبع واحد والعبه على الموبايل.",
+        "en": "Survival in one arena: 21 waves and five kinds of monsters, four weapons that each feel different, and an upgrade between waves that changes how you play. One-finger drag, built for the phone."
       },
       "tags": {
         "ar": [
@@ -897,16 +897,16 @@
         "en": "Live now"
       },
       "title": {
-        "ar": "عدّاء",
-        "en": "RUNNER"
+        "ar": "فِرار",
+        "en": "FIRAR"
       },
       "subtitle": {
-        "ar": "جري في المدينة",
-        "en": "City run"
+        "ar": "جري في شوارع المدينة",
+        "en": "Run the city"
       },
       "nav": {
-        "ar": "عدّاء",
-        "en": "Runner"
+        "ar": "فِرار",
+        "en": "FIRAR"
       },
       "image": "images/runner-cover.jpg",
       "card": "og/runner.jpg",
@@ -914,8 +914,8 @@
         "Web browser"
       ],
       "summary": {
-        "ar": "عدّاء — ١٨ مرحلة جري بإيد واحدة: دوس تنط، اسحب لتحت تتزحلق. شوارع وأسطح وصحرا وليل، والسرعة بتزيد مرحلة ورا مرحلة.",
-        "en": "Runner: 18 one-hand stages. Tap to jump, swipe down to slide. Streets, rooftops, desert and night, and the speed climbs stage after stage."
+        "ar": "عدّاء — ٤٢ مرحلة جري بإيد واحدة: دوس تنط، اسحب لتحت تتزحلق. شوارع وأسطح وصحرا وليل، والسرعة بتزيد مرحلة ورا مرحلة.",
+        "en": "Runner: 42 one-hand stages. Tap to jump, swipe down to slide. Streets, rooftops, desert and night, and the speed climbs stage after stage."
       },
       "tags": {
         "ar": [
@@ -942,16 +942,16 @@
         "en": "Live now"
       },
       "title": {
-        "ar": "بصرة",
-        "en": "BASRA"
+        "ar": "شَطّ",
+        "en": "SHATT"
       },
       "subtitle": {
-        "ar": "لعبة الورق",
-        "en": "Egyptian Basra"
+        "ar": "بصرة بالكوتشينة",
+        "en": "Basra, the card game"
       },
       "nav": {
-        "ar": "بصرة",
-        "en": "Basra"
+        "ar": "شَطّ",
+        "en": "SHATT"
       },
       "image": "images/basra-cover.jpg",
       "card": "og/basra.jpg",
@@ -987,16 +987,16 @@
         "en": "Live now"
       },
       "title": {
-        "ar": "كشك",
-        "en": "KOSHK"
+        "ar": "دُكّان",
+        "en": "DUKKAN"
       },
       "subtitle": {
-        "ar": "بضاعة وسعر وسمعة",
-        "en": "Stock, price, reputation"
+        "ar": "افتح كشك واشتغل",
+        "en": "Run the corner shop"
       },
       "nav": {
-        "ar": "كشك",
-        "en": "Koshk"
+        "ar": "دُكّان",
+        "en": "DUKKAN"
       },
       "image": "images/koshk-cover.jpg",
       "card": "og/koshk.jpg",
