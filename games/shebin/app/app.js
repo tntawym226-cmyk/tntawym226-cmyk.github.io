@@ -495,13 +495,14 @@ if (new URLSearchParams(location.search).has('test') || /_test\.html$/.test(loca
     const want = Math.atan2(t[0] - P.x, t[1] - P.z); let e = want - P.h;
     while (e > Math.PI) e -= 2 * Math.PI; while (e < -Math.PI) e += 2 * Math.PI; return e; },
   setInp: (k, v) => { inp[k] = !!v; },
+  hide: (name) => { if (!car) return 0; let n = 0; car.traverse((o) => { if (o.name === name) { o.visible = false; n++; } }); return n; },
   q: (n) => { qLevel = Math.max(0, Math.min(4, n | 0)); qApply(); return { qLevel, pr: renderer.getPixelRatio(), shadows: renderer.shadowMap.enabled, ring: qRing }; },
   qbench: (n) => { const out = []; const N = n || 10; for (let lv = 0; lv < Q_PR.length; lv++) { qLevel = lv; qApply();
     renderer.render(scene, camera); const t0 = performance.now();
     for (let i = 0; i < N; i++) renderer.render(scene, camera);
     out.push({ q: lv, pr: Math.round(renderer.getPixelRatio() * 100) / 100, ms: Math.round((performance.now() - t0) / N * 100) / 100, shadows: renderer.shadowMap.enabled }); }
     qLevel = 0; qApply(); return out; },
-  step: (n, dt) => { const d = dt || 1 / 60; for (let i = 0; i < (n || 1); i++) { stepCar(d); updateRivals(d); updateSmoke(d); updateExhaust(d); updateParts(d); } updateBlob(); return true; },
+  step: (n, dt) => { const d = dt || 1 / 60; for (let i = 0; i < (n || 1); i++) { stepCar(d); updateRivals(d); updateSmoke(d); updateExhaust(d); updateParts(d); } return true; },
   hud: () => { const e = $('raceLine'); return e ? e.textContent : ''; },
   toastText: () => { const e = $('toast'); return e ? e.textContent : ''; }
 };
@@ -700,34 +701,6 @@ function updateSmoke(dt) {
   const nfx = Math.sin(P.h), nfz = Math.cos(P.h);
   emit(PARTS.smoke, P.x + nfx * cdef.len * 0.42 + (Math.random() - 0.5) * 0.5, 0.85, P.z + nfz * cdef.len * 0.42 + (Math.random() - 0.5) * 0.5,
     (Math.random() - 0.5) * 0.7 + P.vx * 0.12, 1.1 + Math.random() * 0.9, (Math.random() - 0.5) * 0.7 + P.vz * 0.12, 1.2 + Math.random() * 0.9);
-}
-
-/* ظل أرضي تحت العربية — بيفضل شغال حتى لما الـgovernor يطفي الـshadow map
-   على الموبايل الضعيف، وده اللي بيمنع العربية إنها تبان طايرة/كتلة */
-let blobMesh = null;
-function ensureBlob() {
-  if (blobMesh) return blobMesh;
-  const cv = document.createElement('canvas'); cv.width = cv.height = 128;
-  const c = cv.getContext('2d');
-  const g = c.createRadialGradient(64, 64, 4, 64, 64, 62);
-  g.addColorStop(0, 'rgba(0,0,0,0.62)'); g.addColorStop(0.55, 'rgba(0,0,0,0.34)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-  c.fillStyle = g; c.fillRect(0, 0, 128, 128);
-  const tex = new THREE.CanvasTexture(cv); tex.needsUpdate = true;
-  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 1 });
-  const geo = new THREE.PlaneGeometry(1, 1); geo.rotateX(-Math.PI / 2);
-  blobMesh = new THREE.Mesh(geo, mat);
-  blobMesh.renderOrder = 2;
-  blobMesh.frustumCulled = false;
-  scene.add(blobMesh);
-  return blobMesh;
-}
-function updateBlob() {
-  if (!car) { if (blobMesh) blobMesh.visible = false; return; }
-  const b = ensureBlob();
-  b.visible = true;
-  b.position.set(P.x, 0.035, P.z);
-  b.rotation.y = P.h;
-  b.scale.set(cdef.wid * 1.55, 1, cdef.len * 1.18);
 }
 
 /* عادم: دخان خفيف من الشكمان عند الانطلاق والنيترو — بصري بس */
@@ -1537,7 +1510,7 @@ function frame(now) {
   if (state !== 'drive') return;
   if (race && race.t0 === 0 && race.go) race.t0 = performance.now();
   let rem = dt; while (rem > 0) { const s = Math.min(rem, 1 / 90); stepCar(s); rem -= s; }
-  updateTraffic(dt); updateRivals(dt); updateExhaust(dt); updateCarVisual(dt); updateBlob();
+  updateTraffic(dt); updateRivals(dt); updateExhaust(dt); updateCarVisual(dt);
   if (car && car.userData.police) { const bl = Math.sin(timeNow * 9) > 0 ? 1 : 0; car.userData.police[0].emissiveIntensity = bl ? 2.4 : 0.25; car.userData.police[1].emissiveIntensity = bl ? 0.25 : 2.4; } updateCamera(dt); world.follow(camera.position, dt, car.position); world.tickPeople(dt, camera.position); qCullChunks(camera.position); updateParts(dt); updateSmoke(dt);
   if (race) race.meshes.forEach((m, i) => { if (i % 2 === 1) m.rotation.z += dt * 2; });
   if (hornTick(inp.horn)) { }

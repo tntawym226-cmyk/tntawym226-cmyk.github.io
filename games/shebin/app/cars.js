@@ -122,11 +122,11 @@ export function buildCar(def, colorHex, lod) {
     hull.splice(2, 3, [-nz - 0.01, S.belt - 0.05], [-nz + 0.05, S.belt + 0.02], [z(S.zB), S.belt + 0.02]);
   }
   const hullMesh = extrude(hull, W * 0.99, 0, paint, 0.06 + S.round * 0.2);
-  body.add(hullMesh);
+  hullMesh.name = 'hull'; body.add(hullMesh);
 
   // Greenhouse (glass) + roof panel + pillars
   const cab = [[z(S.zB), bl], [z(S.zRB), S.roof - 0.04], [z(S.zRF), S.roof - 0.04], [z(S.zF), bl]];
-  const cabin = extrude(cab, W * 0.86, 0, glass, 0.025); cabin.castShadow = true; body.add(cabin);
+  const cabin = extrude(cab, W * 0.86, 0, glass, 0.025); cabin.castShadow = true; cabin.name = 'cabin'; body.add(cabin);
   if (!lod && cabin.geometry && cabin.geometry.attributes.position) {
     const pa = cabin.geometry.attributes.position; const y0 = bl, y1 = Math.max(bl + 0.01, S.roof - 0.04);
     for (let i = 0; i < pa.count; i++) { const t = Math.min(1, Math.max(0, (pa.getY(i) - y0) / (y1 - y0))); pa.setX(i, pa.getX(i) * (1 - 0.22 * t)); }
@@ -134,11 +134,12 @@ export function buildCar(def, colorHex, lod) {
   }
   const roof = extrude([[z(S.zRB) - 0.04, S.roof - 0.1], [z(S.zRB) - 0.02, S.roof + 0.0], [z(S.zRF) + 0.03, S.roof + 0.0], [z(S.zRF) + 0.06, S.roof - 0.1]], W * 0.86, 0, paint, 0.03);
   if (!lod) roof.scale.x = 0.9;
+  roof.name = 'roof';
   body.add(roof);
   // body-colour B pillar and window-line trim
   const zc = (z(S.zRB) + z(S.zRF)) / 2;
   const pill = box(W * (lod ? 0.875 : 0.79), S.roof - bl - 0.1, 0.07, paint, 0, (S.roof + bl) / 2 - 0.05, zc - 0.05);
-  pill.scale.x = 0.99; body.add(pill);
+  pill.scale.x = 0.99; pill.name = 'pill'; body.add(pill);
   // window sill trim only along the doors, not a bright strip the length of the car
   if (!lod) for (const sd of [-1, 1]) body.add(box(0.02, 0.022, (z(S.zF) - z(S.zB)) * 0.86, chrome, sd * W * 0.435, bl + 0.012, (z(S.zF) + z(S.zB)) / 2));
 
@@ -264,16 +265,17 @@ export function buildCar(def, colorHex, lod) {
 
   // Door seams + beltline crease: reads as a real body instead of one smooth block
   if (!lod) {
-    const seam = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.95, metalness: 0.05 });
+    // a panel gap is body paint in shadow, not black tape: same hue, two steps down
+    const seam = new THREE.MeshStandardMaterial({ color: paint.color.clone().multiplyScalar(0.46), roughness: 0.85, metalness: 0.1 });
     const y0 = S.g + 0.16, y1 = S.belt - 0.04, hh = Math.max(0.12, y1 - y0);
     const zDoor = (S.zRF + S.zRB) / 2;
     for (const sd of [-1, 1]) {
       for (const dz of [zDoor - 0.02, zDoor + 0.62]) {
         if (dz > S.zF - 0.1 || dz < S.zB + 0.1) continue;
-        body.add(box(0.014, hh, 0.022, seam, sd * (W / 2 + 0.006), y0 + hh / 2, dz));
+        body.add(box(0.010, hh, 0.016, seam, sd * (W / 2 + 0.003), y0 + hh / 2, dz));
       }
       // the beltline crease only spans the door: a full-length strip floats off the body where the nose tapers
-      body.add(box(0.012, 0.024, 0.60, seam, sd * (W / 2 + 0.004), S.belt - 0.02, zDoor + 0.30));
+      body.add(box(0.009, 0.020, 0.60, seam, sd * (W / 2 + 0.002), S.belt - 0.02, zDoor + 0.30));
     }
   }
 
