@@ -1,0 +1,12 @@
+#!/bin/sh
+# Every page must still carry its identifiers. A guard that runs when somebody
+# remembers is not a guard: this runs before anything reaches the remote.
+set -e
+root=$(git rev-parse --show-toplevel)
+python3 "$root/scripts/page_guard.py" --check || {
+  echo ""
+  echo "push blocked: page_guard found an identifier that vanished."
+  echo "If the removal was intended, re-record the page with:"
+  echo "  python3 scripts/page_guard.py --save"
+  exit 1
+}

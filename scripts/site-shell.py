@@ -1287,29 +1287,6 @@ def load_articles():
                   key=lambda a: a["date"], reverse=True)
 
 
-def _lastmod(path):
-    """The date this file really last changed.
-
-    Today if it has uncommitted changes (they go into the commit being built),
-    otherwise the date of the commit that last touched it. None when git cannot
-    answer, and then the URL carries no lastmod at all rather than a made-up one.
-    """
-    import datetime
-    import subprocess
-    if not os.path.exists(os.path.join(ROOT, path)):
-        return None
-    try:
-        dirty = subprocess.run(["git", "diff", "--quiet", "HEAD", "--", path],
-                               cwd=ROOT, capture_output=True).returncode
-        if dirty == 1:
-            return datetime.date.today().isoformat()
-        r = subprocess.run(["git", "log", "-1", "--format=%cs", "--", path],
-                           cwd=ROOT, capture_output=True, text=True)
-        return (r.stdout or "").strip() or None
-    except Exception:
-        return None
-
-
 def clean_url(path):
     """The address a page is served at: no .html, index.html folded away.
 
@@ -1320,6 +1297,82 @@ def clean_url(path):
     if path.endswith(".html"):
         return path[: -len(".html")]
     return path
+
+
+CONTENT_STORE = os.path.join(ROOT, ".build", "page-content.json")
+
+
+def _body_hash(text):
+    """What the page says, with the shared shell left out.
+
+    site-shell rewrites the nav, the footer and the head of every page on every
+    build, so the file bytes change even when the page itself has not. The part
+    that belongs to the page is <main>, and that is what a lastmod has to follow.
+    """
+    import hashlib
+    m = re.search(r"<main[^>]*>(.*?)</main>", text, re.S)
+    body = m.group(1) if m else text
+    return hashlib.sha1(body.encode("utf-8")).hexdigest()
+
+
+def _git_body(path):
+    import subprocess
+    r = subprocess.run(["git", "show", "HEAD:" + path], cwd=ROOT,
+                       capture_output=True, text=True)
+    return r.stdout if r.returncode == 0 else None
+
+
+def _commit_date(path):
+    import subprocess
+    r = subprocess.run(["git", "log", "-1", "--format=%cs", "--", path],
+                       cwd=ROOT, capture_output=True, text=True)
+    return (r.stdout or "").strip() or None
+
+
+def _lastmod(path, store):
+    """The date this page's own content last changed.
+
+    A nav change, a footer change or a new article elsewhere must not restamp
+    every page: Google reads a thousand pages "changed today" as churn and
+    spends the crawl budget it should spend on the new pieces. The date moves
+    only when the page's own <main> moves, and it is remembered in
+    .build/page-content.json so the next build can tell.
+    """
+    import datetime
+    full = os.path.join(ROOT, path)
+    if not os.path.exists(full):
+        return None
+    try:
+        text = open(full, encoding="utf-8", errors="replace").read()
+    except Exception:
+        return None
+    h = _body_hash(text)
+    entry = store.get(path)
+    if entry and entry.get("h") == h:
+        return entry.get("d")
+    today = datetime.date.today().isoformat()
+    head = _git_body(path)
+    if head is not None and _body_hash(head) == h:
+        d = _commit_date(path) or today
+    else:
+        d = today
+    store[path] = {"h": h, "d": d}
+    return d
+
+
+def _load_store():
+    try:
+        return json.load(open(CONTENT_STORE, encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _save_store(store):
+    try:
+        os.makedirs(os.path.dirname(CONTENT_STORE), exist_ok=True)
+        json.dump(store, open(CONTENT_STORE, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    except Exception:
+        pass
 
 
 def build_sitemap(articles):
@@ -1352,8 +1405,9 @@ def build_sitemap(articles):
         urls.append((product_href(p), product_href(p).lstrip("/"), "0.8"))
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    store = _load_store()
     for path, page, prio in urls:
-        lm = _lastmod(page) if page else None
+        lm = _lastmod(page, store) if page else None
         body = "<loc>" + (path if path.startswith("http") else SITE + clean_url(path)) + "</loc>"
         if lm:
             body += "<lastmod>" + lm + "</lastmod>"
@@ -1381,6 +1435,7 @@ def build_sitemap(articles):
                 body += "<lastmod>" + lm + "</lastmod>"
             out.append("  <url>" + body + "<priority>0.6</priority></url>")
     out.append("</urlset>")
+    _save_store(store)
     write("sitemap.xml", "\n".join(out) + "\n")
     return len(urls)
 
