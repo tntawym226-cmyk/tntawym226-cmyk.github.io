@@ -496,8 +496,8 @@ if (new URLSearchParams(location.search).has('test') || /_test\.html$/.test(loca
     while (e > Math.PI) e -= 2 * Math.PI; while (e < -Math.PI) e += 2 * Math.PI; return e; },
   setInp: (k, v) => { inp[k] = !!v; },
   hide: (name) => { if (!car) return 0; let n = 0; car.traverse((o) => { if (o.name === name) { o.visible = false; n++; } }); return n; },
-  q: (n) => { qLevel = Math.max(0, Math.min(4, n | 0)); qApply(); return { qLevel, pr: renderer.getPixelRatio(), shadows: renderer.shadowMap.enabled, ring: qRing }; },
-  qinfo: () => ({ qLevel, pr: Math.round(renderer.getPixelRatio() * 100) / 100, base: Math.round(Q.dpr * 100) / 100, fps: Math.round(qFps * 10) / 10, shadows: renderer.shadowMap.enabled, ring: qRing }),
+  q: (n) => { qLevel = Math.max(0, Math.min(Q_TOP, n | 0)); qApply(); return { qLevel, pr: Math.round(renderer.getPixelRatio() * 100) / 100, shadows: renderer.shadowMap.enabled, ring: qRing, parts: !!Q_PART[qLevel], smap: world && world.sun ? world.sun.shadow.mapSize.x : 0 }; },
+  qinfo: () => ({ qLevel, max: Q_TOP, pr: Math.round(renderer.getPixelRatio() * 100) / 100, base: Math.round(Q.dpr * 100) / 100, fps: Math.round(qFps * 10) / 10, shadows: renderer.shadowMap.enabled, smap: world && world.sun ? world.sun.shadow.mapSize.x : 0, ring: qRing, parts: !!Q_PART[qLevel] }),
   qbench: (n) => { const out = []; const N = n || 10; for (let lv = 0; lv < Q_PR.length; lv++) { qLevel = lv; qApply();
     renderer.render(scene, camera); const t0 = performance.now();
     for (let i = 0; i < N; i++) renderer.render(scene, camera);
@@ -1155,28 +1155,48 @@ addEventListener('resize', resize); addEventListener('orientationchange', () => 
 // enough to push the car through geometry. Quality is what moves instead.
 // the crowd is one instanced draw call with no shadow pass, so it is never cut: an
 // empty pavement is exactly what made the town feel dead on a weak phone
-// pixel ratio is the last thing to give up: 0.6 draws 2.8x fewer pixels and the whole
-// frame goes soft, which on a car game is the difference between "new" and "cheap".
-// q4 (0.6) is an emergency floor, not a mid-range phone level - see governor().
-const Q_PR = [1.0, 0.9, 0.85, 0.8, 0.6],
+// Sacrifice order, cheapest loss first. This ordering is the whole point: the thing the
+// player judges the graphics by is the LAST knob, not the first.
+//   1. particles (smoke, sparks, debris)  - nobody misses them mid-race
+//   2. far building ring 1300 -> 850      - not visible from the driving camera
+//   3. shadow map 2048 -> 1024            - half the shadow cost for half the crispness
+//   4. shadows off entirely               - changes the look, but far less than blur does
+//   5. pixel ratio 1.0 -> 0.9             - only after all of the above, and never lower
+// Pixel ratio used to drop to 0.6 (36% of the pixels, 2.78x less detail everywhere at
+// once) and that is exactly what made the game read as "old" on a mid-range phone.
+const Q_PR = [1.0, 1.0, 1.0, 1.0, 1.0, 0.9],
   // Q_PEDS is deliberately 9999 at every level: the crowd is one instanced draw call and
   // an empty pavement is what made the town feel dead, so the count is never cut. This
   // knob does nothing today - keep it that way, or wire a real reduction before trusting it.
-  Q_PEDS = [9999, 9999, 9999, 9999, 9999],
-  Q_RING = [1e9, 1e9, 1300, 850, 850];
+  Q_PEDS = [9999, 9999, 9999, 9999, 9999, 9999],
+  Q_RING = [1e9, 1e9, 850, 850, 850, 850],
+  Q_PART = [1, 0, 0, 0, 0, 0],
+  Q_SMAP = [1, 1, 1, 0, 0, 0],
+  Q_SHADOW = [1, 1, 1, 1, 0, 0];
+const Q_TOP = Q_PR.length - 1;   // the pixel-ratio step, the emergency floor
 let qLevel = 0, qFps = 0, qFrames = 0, qT = 0, qLast = performance.now(), qLow = 0, qHigh = 0, qSlow = 0, qRing = 1e9;
 function qApply() {
-  // shadows cost a whole extra pass every frame, so they go first when the device struggles
-  const wantShadows = qLevel < 2;
+  // 1. particles off: the cheapest visual loss in the game
+  const wantParts = !!Q_PART[qLevel];
+  for (const k of ['sparks', 'deb', 'smoke']) { const ps = PARTS[k]; if (ps && ps.pts) ps.pts.visible = wantParts; }
+  // 2. far building ring
+  qRing = Q_RING[qLevel];
+  if (qRing > 1e8 && world && world.chunkMeshes) for (const m of world.chunkMeshes) m.visible = true;
+  // 3. shadow map resolution - only has any effect while shadows are still on
+  if (world && world.sun && world.sun.shadow) {
+    const sm = world.sun.shadow, want = Math.round((Q.shadow || 2048) * (Q_SMAP[qLevel] ? 1 : 0.5));
+    if (sm.mapSize.x !== want) { sm.mapSize.set(want, want); if (sm.map) { sm.map.dispose(); sm.map = null; } }
+  }
+  // 4. shadows off - a whole extra pass every frame
+  const wantShadows = !!Q_SHADOW[qLevel];
   if (renderer.shadowMap.enabled !== wantShadows) {
     renderer.shadowMap.enabled = wantShadows;
     if (world && world.sun) world.sun.castShadow = wantShadows;
     if (scene) scene.traverse((o) => { if (o.material) { const ms = Array.isArray(o.material) ? o.material : [o.material]; for (const m of ms) m.needsUpdate = true; } });
   }
+  // 5. pixel ratio, last and never below 0.9
   const base = (Q && Q.dpr) || 1;
-  renderer.setPixelRatio(Math.max(0.6, Math.min(base, base * Q_PR[qLevel])));
-  qRing = Q_RING[qLevel];
-  if (qRing > 1e8 && world && world.chunkMeshes) for (const m of world.chunkMeshes) m.visible = true;
+  renderer.setPixelRatio(Math.max(0.9, Math.min(base, base * Q_PR[qLevel])));
   for (const pm of [world && world.peopleMesh, world && world.headMesh]) {
     if (!pm) continue;
     if (pm.userData.n0 === undefined) pm.userData.n0 = pm.count;
@@ -1187,11 +1207,11 @@ function qApply() {
 function governor() {
   if (state !== 'drive') return;
   if (qFps < 26) { qLow++; qHigh = 0; } else if (qFps > 45) { qHigh++; qLow = 0; } else { qLow = 0; qHigh = 0; }
-  // q4 is the emergency floor (0.6 px ratio). A mid-range phone must never land there: it
-  // needs the frame rate to stay under 28 for six straight seconds AFTER q3 already failed.
-  if (qLevel === 3 && qFps < 28) qSlow++; else qSlow = 0;
-  if (qLow >= 2 && qLevel < 3) { qLevel++; qLow = 0; qApply(); }
-  else if (qSlow >= 6 && qLevel === 3) { qLevel = 4; qSlow = 0; qLow = 0; qApply(); }
+  // The pixel-ratio step is the floor and has its own gate: the frame rate has to stay
+  // under 28 for six straight seconds AFTER every cheaper sacrifice has already been made.
+  if (qLevel === Q_TOP - 1 && qFps < 28) qSlow++; else qSlow = 0;
+  if (qLow >= 2 && qLevel < Q_TOP - 1) { qLevel++; qLow = 0; qApply(); }
+  else if (qSlow >= 6 && qLevel === Q_TOP - 1) { qLevel = Q_TOP; qSlow = 0; qLow = 0; qApply(); }
   else if (qHigh >= 6 && qLevel > 0) { qLevel--; qHigh = 0; qApply(); }
 }
 // far building rings are dropped on the low levels; the near ring always stays
