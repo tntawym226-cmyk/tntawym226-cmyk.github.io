@@ -145,16 +145,19 @@ APP_PREFIXES = (
 CONTENT_PREFIXES = ("/software-", "/article-", "/en/article-", "/tools-", "/books/", "/games/")
 
 
-def _is_content(url):
-    """Content and product pages go in the index; navigation and app pages do not."""
+def _classify(url):
+    """in: content or product, index it. out: navigation or app, never.
+    unknown: nobody has said, so the build prints it and the push stops."""
     if url in NAV_PAGES:
-        return False
+        return "out"
     for p in APP_PREFIXES:
         if url.startswith(p):
-            return False
+            return "out"
     if url in ("/room/", "/invoice/", "/cv/", "/work", "/work/", "/en/articles"):
-        return True
-    return url.startswith(CONTENT_PREFIXES)
+        return "in"
+    if url.startswith(CONTENT_PREFIXES):
+        return "in"
+    return "unknown"
 
 
 def discover_rows(rows):
@@ -185,7 +188,11 @@ def discover_rows(rows):
             seen.add(url)
             if url in have:
                 continue
-            if not _is_content(url):
+            kind = _classify(url)
+            if kind == "out":
+                continue
+            if kind == "unknown":
+                unknown.append(url)
                 continue
             path = os.path.join(dirpath, fn)
             src = _read(path)
@@ -220,6 +227,9 @@ if __name__ == "__main__":
     import sys
     if "--check" in sys.argv:
         here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        problems = []
+
+        # 1. every public page is in the index
         rows = json.load(open(os.path.join(here, "search.json"), encoding="utf-8"))
         have = {r.get("u") for r in rows}
         new, unknown = discover_rows(rows)
@@ -229,3 +239,34 @@ if __name__ == "__main__":
             print("  missing:", u)
         for u in unknown[:40]:
             print("  unclassifiable:", u)
+        if missing:
+            problems.append("%d public pages are not in search.json" % len(missing))
+        if unknown:
+            problems.append("%d pages could not be classified" % len(unknown))
+
+        # 2. the nav and the tool cards agree with the tools table
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("shell", os.path.join(here, "scripts", "site-shell.py"))
+        shell = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(shell)
+        tools_n = len(shell.TOOLS)
+
+        page = _read(os.path.join(here, "tools.html"))
+        m = re.search(r'<a class="nav-item[^"]*" href="/tools"[^>]*>(.*?)</a>', page, re.S)
+        badge = None
+        if m:
+            c = re.search(r'<span class="cnt">(\d+)</span>', m.group(1))
+            badge = int(c.group(1)) if c else None
+        cards = len(re.findall(r"tool-row", page))
+        print("tools: table %d · nav badge %s · cards %d" % (tools_n, badge, cards))
+        if badge != tools_n:
+            problems.append("the nav badge says %s but the tools table has %d" % (badge, tools_n))
+        if cards != tools_n:
+            problems.append("/tools shows %d cards but the tools table has %d" % (cards, tools_n))
+
+        if problems:
+            print("CHECK FAILED:")
+            for p in problems:
+                print("  -", p)
+            raise SystemExit(1)
+        print("check ok: search, nav badge and tool cards all agree")
