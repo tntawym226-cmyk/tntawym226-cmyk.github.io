@@ -49,3 +49,7 @@
 /tantawe-erp/supabase/*                 /404.html   302
 /tantawe-erp/stamp.sh                   /404.html   302
 /tantawe-erp/shebin-pwa-c6d832e2.zip    /404.html   302
+
+# the two tools that live in a folder also answer to the flat tools- name
+/tools-photo        /tools/photo/        301
+/tools-duedate      /tools-duedate/      301
