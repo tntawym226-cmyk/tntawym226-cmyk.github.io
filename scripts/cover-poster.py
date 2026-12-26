@@ -72,7 +72,7 @@ def poster(gid, g):
     chips = [c.strip() for c in g['stages']['ar'].split('·') if c.strip()]
     chip_html = ''.join(f'<span class="chip">{esc(c)}</span>' for c in chips)
     # Light-theme games (dark ink) get a light halo instead of a black one.
-    bright = '.72' if lum(pal['ink']) > 0.3 else '1.05'
+    bright = '.95' if lum(pal['ink']) > 0.3 else '1.02'
     halo = '#00000099' if lum(pal['ink']) > 0.3 else '#ffffffb3'
     name = g['ar']
     size = 124 if len(name) <= 7 else 108 if len(name) <= 10 else 92
@@ -84,9 +84,9 @@ def poster(gid, g):
 *{{margin:0;padding:0;box-sizing:border-box}}
 html,body{{width:{W}px;height:{H}px;overflow:hidden;background:{pal['bg']};position:relative}}
 .art{{position:absolute;inset:0;background-size:cover;background-position:center;
-  filter:blur(5px) saturate(1.08) brightness({bright});}}
+  filter:saturate(1.06) brightness({bright});}}
 .scrim{{position:absolute;inset:0;
-  background:linear-gradient(270deg,{pal['bg']}fa 0%,{pal['bg']}e0 40%,{pal['bg2']}80 78%,{pal['bg2']}59 100%);}}
+  background:linear-gradient(270deg,{pal['bg']}b8 0%,{pal['bg']}73 30%,{pal['bg']}1a 52%,{pal['bg']}00 64%);}}
 .glow{{position:absolute;left:-90px;top:50%;transform:translateY(-50%);width:620px;height:620px;
   border-radius:50%;background:radial-gradient(circle,{pal['accent']}2e 0%,transparent 68%);}}
 .frame{{position:absolute;left:104px;top:50%;transform:translateY(-50%)}}
