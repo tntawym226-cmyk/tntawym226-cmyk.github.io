@@ -54,6 +54,19 @@ var R={
         source:{ar:"جهاز تنظيم مرفق الكهرباء وحماية المستهلك",en:"EgyptERA (the electricity regulator)",
                 url:"https://egyptera.org/ar/TarrifApril2026.aspx"}}
     }
+  },
+  overtime:{
+    effective:"2025-09-01",
+    day:0.35,night:0.70,
+    maxPresence:12,dayHours:8,weekHours:48,noticeDays:7,
+    law:{ar:"قانون العمل ١٤ لسنة ٢٠٢٥",en:"Labour Law 14/2025"},
+    nightDef:{ar:"الليل: من غروب الشمس لشروقها (م١)",en:"Night runs from sunset to sunrise (art 1)"},
+    source:{ar:"قانون العمل ١٤ لسنة ٢٠٢٥ — م١ (تعريف الليل) وم١١٧ (٨ ساعات يوميًا / ٤٨ أسبوعيًا) وم١٢١ (٣٥٪ نهارًا و٧٠٪ ليلًا). سارٍ من ١ سبتمبر ٢٠٢٥.",
+      en:"Labour Law 14/2025 — art 1 (the definition of night), art 117 (8 hours a day / 48 a week) and art 121 (35% by day, 70% by night). In force 1 September 2025.",
+      url:"https://fahmqanon.com/laws/14-2025/121"},
+    decree:{ar:"قرار وزير العمل ٢٩١ لسنة ٢٠٢٥ — سجل التشغيل الإضافي وإخطار مديرية العمل في ٧ أيام",
+      en:"Minister of Labour decree 291/2025 — the overtime register and the 7-day notice to the labour directorate",
+      url:"https://lawhub.info/eg/?p=17302",date:"2025-12-30"}
   }
 };
 function cairoYear(){
@@ -87,5 +100,5 @@ function elec(y,m){
           slabs:d.slabs,reprice:d.reprice,fees:d.fees,codeRate:d.codeRate,codeFee:d.codeFee,
           label:d.label,source:d.source};
 }
-window.TANTAWE_RATES={data:R,year:cairoYear,pickYear:pickYear,salary:salary,electricity:elec};
+window.TANTAWE_RATES={data:R,year:cairoYear,pickYear:pickYear,salary:salary,electricity:elec,overtime:function(){return R.overtime;}};
 })();

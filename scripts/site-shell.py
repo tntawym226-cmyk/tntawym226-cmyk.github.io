@@ -159,6 +159,10 @@ TOOLS = [
      "ar": "حاسبة فاتورة الكهرباء", "en": "Electricity bill",
      "d_ar": "فاتورة البيت على شرائح تعريفة أبريل ٢٠٢٦: بالكيلووات أو بقراءة العدّاد، بتفصيل كل شريحة ورسم الخدمة.",
      "d_en": "A household bill on the April 2026 tariff, by kWh or meter reading, broken down slab by slab.", "new": True},
+    {"slug": "tools-overtime", "cat": "money",
+     "ar": "حاسبة الأوفر تايم", "en": "Overtime pay",
+     "d_ar": "الساعة الإضافية على قانون العمل ١٤ لسنة ٢٠٢٥: ٣٥٪ نهارًا و٧٠٪ ليلًا، والليل من الغروب للشروق، وتفصيل ساعاتك بينهم.",
+     "d_en": "The extra hour under Labour Law 14/2025: 35% by day and 70% by night, with night running from sunset to sunrise.", "new": True},
     # ---- health ------------------------------------------------------------
     {"slug": "tools-bmi", "cat": "health",
      "ar": "حاسبة كتلة الجسم", "en": "BMI calculator",
@@ -859,6 +863,8 @@ def bars_pass():
 # one line icon per tool and per product, 24px, 1.5 stroke
 # --------------------------------------------------------------------------- #
 TOOL_ICON = {
+    "tools-overtime": ('<circle cx="12" cy="12" r="4.1"/><path d="M12 2.4v2.1M12 19.5v2.1M2.4 12h2.1M19.5 12h2.1"/>'
+                       '<path d="M5.2 5.2l1.5 1.5M17.3 17.3l1.5 1.5M18.8 5.2l-1.5 1.5M6.7 17.3l-1.5 1.5"/>'),
     "tools-duedate": ('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/>'
                       '<path d="M3.5 10h17M8 3.5v3M16 3.5v3"/>'
                       '<path d="M12 17.4c-1.9-1.4-3-2.5-3-3.7a1.7 1.7 0 0 1 3-1.05 1.7 1.7 0 0 1 3 1.05c0 1.2-1.1 2.3-3 3.7z"/>'),
@@ -1093,6 +1099,169 @@ document.addEventListener("click",function(e){ if(e.target.closest(".lang-btn"))
 run();
 """,
 }
+
+
+TOOL_BODIES["tools-overtime"] = {
+    "style": """<style id="ot-style">
+.ot-warn{margin:14px 0 0;padding:11px 13px;border-radius:12px;background:var(--accent-wash);border:1px solid var(--accent-line);font-size:13.5px;line-height:1.75}
+.ot-warn b{color:var(--accent-ink)}
+.brk{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:7px}
+.brk li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;font-size:15px;line-height:1.65;padding-bottom:8px;border-bottom:1px dashed var(--accent-line)}
+.brk li:last-child{border:0;padding-bottom:0}
+.brk li span{flex:1 1 auto;min-width:0}
+.brk li b{flex:0 0 auto;font:inherit;font-size:16px;font-weight:700;line-height:1.5;color:var(--accent-2);letter-spacing:.5px}
+.brk li.tot{border-top:1.5px solid var(--accent-line);border-bottom:0;padding-top:10px;font-size:15.5px;font-weight:600}
+.brk li.tot b{font-size:17px}
+.lawbox{margin-top:20px;border:1px solid var(--accent-line);border-radius:14px;background:var(--accent-wash);padding:0 15px}
+.lawbox summary{cursor:pointer;padding:13px 0;font-weight:600;font-size:14.5px;line-height:1.6;list-style:none}
+.lawbox summary::-webkit-details-marker{display:none}
+.lawbox summary::before{content:"+";display:inline-block;width:18px;font-weight:700;color:var(--accent-2)}
+.lawbox details[open] summary::before{content:"−"}
+.lawtext{font-size:14px;line-height:1.95;padding-bottom:6px}
+.lawtext p{margin:0 0 11px}
+.lawtext b{color:var(--accent-ink)}
+.src{margin:10px 0 15px;font-size:12.5px;line-height:1.8;color:var(--muted)}
+.src a{color:var(--accent-2)}
+.ot-check{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:14.5px;line-height:1.5;padding:11px 13px;border:1px solid var(--accent-line);border-radius:12px;background:var(--accent-wash);cursor:pointer}
+.ot-check input{width:18px;height:18px;accent-color:var(--accent);flex:0 0 auto}
+@media(max-width:560px){.brk li{font-size:14.5px}}
+</style>""",
+    "fields": """
+          <div class="field"><label for="wage"><span data-l="ar">أجرك الشهري الأساسي (ج.م)</span><span data-l="en">Your monthly basic wage (EGP)</span></label><input id="wage" type="number" inputmode="decimal" min="0" step="100" value="8000"></div>
+          <div class="field"><label for="basis"><span data-l="ar">أجر الساعة بيتحسب على كام ساعة في الشهر؟</span><span data-l="en">Hourly rate based on how many hours a month?</span></label><select id="basis"><option value="240">٣٠ يوم × ٨ ساعات = ٢٤٠ ساعة</option><option value="208">٢٦ يوم × ٨ ساعات = ٢٠٨ ساعة</option><option value="176">٢٢ يوم × ٨ ساعات = ١٧٦ ساعة</option></select></div>
+          <div class="field"><label for="city"><span data-l="ar">المحافظة (لغروب الشمس)</span><span data-l="en">Governorate (for sunset)</span></label><select id="city"></select></div>
+          <div class="field"><label for="date"><span data-l="ar">يوم الشغل الإضافي</span><span data-l="en">The overtime day</span></label><input id="date" type="date"></div>
+          <div class="field"><label for="start"><span data-l="ar">بدأت الساعات الإضافية الساعة</span><span data-l="en">Extra hours started at</span></label><input id="start" type="time" value="16:00"></div>
+          <div class="field"><label for="hours"><span data-l="ar">عدد الساعات الإضافية</span><span data-l="en">Extra hours</span></label><input id="hours" type="number" inputmode="decimal" min="0" max="8" step="0.5" value="3"></div>
+          <label class="ot-check" for="rest"><input id="rest" type="checkbox"> <span><span data-l="ar">الشغل وقع في يوم الراحة الأسبوعية</span><span data-l="en">The work fell on the weekly rest day</span></span></label>""",
+    "out": '<span data-l="ar">الإضافي المستحق</span><span data-l="en">Overtime due</span> <strong id="total">—</strong>\n'
+           '          <div class="tool-stats">\n'
+           '            <div class="stat"><b id="hourly">—</b><span data-l="ar">أجر ساعتك الأصلية</span><span data-l="en">your normal hourly rate</span></div>\n'
+           '            <div class="stat"><b id="dayRate">—</b><span data-l="ar">الساعة الإضافية نهارًا (+٣٥٪)</span><span data-l="en">extra hour by day (+35%)</span></div>\n'
+           '            <div class="stat"><b id="nightRate">—</b><span data-l="ar">الساعة الإضافية ليلًا (+٧٠٪)</span><span data-l="en">extra hour by night (+70%)</span></div>\n'
+           '          </div>\n'
+           '          <ul class="brk" id="brk"></ul>',
+    "note_ar": "الحساب على أجر ساعتك الأصلي: القانون بيقول «أجر ساعة عمله الأصلية»، يعني الأساسي اللي في العقد، مش البدلات — لو بتاخد بدلات الرقم الحقيقي أعلى. والقانون مابيحددش تقسيم الشهر على كام ساعة، فإنت اللي بتختار (٢٤٠ أو ٢٠٨ أو ١٧٦)، ولو شركتك بتحسب بطريقة تانية النتيجة تختلف. ولو الشغل وقع في يوم راحة، القانون بيديك يوم بديل خلال الأسبوع اللي بعده — والحاسبة بتحسب فلوس اليوم، مابتحوّلش اليوم البديل لفلوس.",
+    "note_en": "The sum uses your original hourly wage: the law says the basic wage in the contract, not allowances, so if you get allowances the real figure is higher. The law does not say how to turn a monthly wage into an hourly one, so you pick the divisor (240, 208 or 176 hours); a company that does it differently gets a different number. Work on a rest day also earns a replacement day off within the following week; the sum here covers the money, not that day.",
+    "prose_ar": "قانون العمل ١٢ لسنة ٢٠٠٣ اتلغى من ٣١ أغسطس ٢٠٢٥، واللي سارٍ من ١ سبتمبر ٢٠٢٥ هو القانون ١٤ لسنة ٢٠٢٥. المادة ١٢١ بتقول إن ساعة التشغيل الإضافي ماتقلش عن أجر ساعتك مضافًا إليه ٣٥٪ نهارًا و٧٠٪ ليلًا، وإن الشغل في يوم الراحة معناه مثل أجر اليوم زيادة، ويوم بديل خلال الأسبوع اللي بعده. والمادة ١ من نفس القانون بتعرّف الليل بأنه الفترة بين غروب الشمس وشروقها — مش ٧ مساءً زي ما كتير فاكرين — عشان كده الحاسبة بتحسب غروب الشمس في محافظتك يوم الشغل، وتقسم ساعاتك لوحدها.",
+    "prose_en": "The 2003 labour law was repealed on 31 August 2025, and Law 14 of 2025 has applied since 1 September 2025. Article 121 says an extra hour may not be paid less than your normal hourly wage plus 35% by day and 70% by night, that work on the weekly rest day earns a further day's wage, and that a replacement day off follows within the next week. Article 1 of the same law defines night as the span between sunset and sunrise, not a fixed 7pm, so the calculator works out sunset in your governorate on the day you worked and splits your hours itself.",
+    "after_note": """
+      <div class="lawbox"><details>
+        <summary><span data-l="ar">نص المواد اللي الحساب مبني عليها — م١٢١ و١١٧ وم١ بند ١٢</span><span data-l="en">The articles this is built on: 121, 117 and art 1 (12)</span></summary>
+        <div class="lawtext">
+          <p><b>م١٢١:</b> «يجوز لصاحب العمل عدم التقيد بالأحكام الواردة بالمواد (١١٧، ١١٨، ١١٩، ١٢٠) من هذا القانون، إذا كان التشغيل بقصد مواجهة ضرورات عمل غير عادية، أو ظروف استثنائية، ويشترط في هذه الحالات إبلاغ الجهة الإدارية المختصة في خلال سبعة أيام من وقوع ظروف العمل غير العادية أو الظروف الاستثنائية بمبررات التشغيل الإضافي والمدة اللازمة لإتمام العمل. وفى هذه الحالة يستحق العامل بالإضافة إلى أجره عن ساعات العمل الأصلية، أجرا عن ساعات التشغيل الإضافية حسبما يتم الاتفاق عليه فى عقد العمل الفردى أو الجماعى، بحيث لا يقل عن الأجر الذى يستحقه العامل مضافا إليه (٣٥٪) عن ساعة العمل النهارية، و(٧٠٪) عن ساعة العمل الليلية تحسب على أساس أجر ساعة عمله الأصلية، فإذا وقع التشغيل فى يوم الراحة استحق العامل مثل أجره تعويضا عن هذا اليوم، ويمنحه صاحب العمل يوما آخر عوضا عنه خلال الأسبوع التالي. وفى جميع الأحوال، لا يجوز أن تزيد ساعات وجود العامل بالمنشأة على اثنتى عشرة ساعة.»</p>
+          <p><b>م١١٧:</b> «مع عدم الإخلال بأحكام القانون رقم ١٣٣ لسنة ١٩٦١ فى شأن تنظيم تشغيل العمال فى المنشآت الصناعية، لا يجوز تشغيل العامل تشغيلا فعليا أكثر من ثمانى ساعات فى اليوم، أو ثمان وأربعين ساعة فى الأسبوع، ولا تدخل فيها الفترات المخصصة لتناول الطعام والراحة.»</p>
+          <p><b>م١، بند ١٢:</b> «الليل: الفترة ما بين غروب الشمس وشروقها.»</p>
+        </div>
+        <p class="src"><span data-l="ar">القانون رقم ١٤ لسنة ٢٠٢٥، منشور في الجريدة الرسمية العدد ١٨ (تابع) بتاريخ ٣ مايو ٢٠٢٥، وسارٍ من ١ سبتمبر ٢٠٢٥. النص فوق منقول حرفيًا من نص القانون المنشور على موقع الهيئة العامة للاستعلامات، والقانون نفسه مدرج في صفحة القوانين بموقع وزارة العمل. الضوابط الإجرائية (السجل والإخطار) في قرار وزير العمل ٢٩١ لسنة ٢٠٢٥، المنشور في الوقائع المصرية العدد ٢٩٥ تابع (د) بتاريخ ٣٠ ديسمبر ٢٠٢٥. راجع النص الرسمي قبل الاعتماد عليه في مطالبة.</span><span data-l="en">Law 14 of 2025, published in the Official Gazette No. 18 (supplement) on 3 May 2025 and in force from 1 September 2025. The text above is quoted from the law as published by the State Information Service, and the law is listed on the Ministry of Labour's legislation page. The procedural rules on the register and the notice are in Minister of Labour decree 291/2025, Official Gazette No. 295 supplement (d), 30 December 2025. Check the official text before relying on it in a claim.</span></p>
+        <p class="src"><a href="https://hrightsstudies.sis.gov.eg/%D9%82%D9%88%D8%A7%D9%86%D9%8A%D9%86/%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%B1%D9%82%D9%85-14-%D9%84%D8%B3%D9%86%D8%A9-2025-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5-%D8%A8%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%A7%D9%84%D8%B9%D9%85%D9%84/" target="_blank" rel="noopener">نص القانون ١٤ لسنة ٢٠٢٥ — الهيئة العامة للاستعلامات</a> · <a href="https://www.labour.gov.eg/ar/%D8%A7%D9%84%D9%82%D9%88%D8%A7%D9%86%D9%8A%D9%86-%D9%88%D8%A7%D9%84%D8%AA%D8%B4%D8%B1%D9%8A%D8%B9%D8%A7%D8%AA/" target="_blank" rel="noopener">القوانين والتشريعات — وزارة العمل</a> · <a href="https://lawhub.info/eg/?p=17302" target="_blank" rel="noopener">قرار ٢٩١ لسنة ٢٠٢٥</a></p>
+      </details></div>
+      <p class="src" id="reviewed"><span data-l="ar">آخر تحديث للأرقام: ١ سبتمبر ٢٠٢٥ (تاريخ سريان القانون) · روجعت الصفحة والمصادر: ٢٦ ديسمبر ٢٠٢٦ · النسب ثابتة في القانون، ولو اتعدلت الأداة هتتغير من rates.js بتاريخ السريان.</span><span data-l="en">Figures last updated: 1 September 2025 (when the law took effect) · page and sources reviewed: 26 December 2026 · the percentages are fixed in the law; if they change, this tool changes from rates.js with the effective date.</span></p>""",
+    "js": """
+(function(){
+var RT=window.TANTAWE_RATES, OT=RT&&RT.overtime?RT.overtime():null;
+var CITIES=[["القاهرة",30.0444,31.2357],["الإسكندرية",31.2001,29.9187],["المنصورة",31.0409,31.3785],["طنطا",30.7865,31.0004],["بورسعيد",31.2653,32.3019],["الإسماعيلية",30.5965,32.2715],["أسيوط",27.1809,31.1837],["سوهاج",26.5591,31.6957],["أسوان",24.0889,32.8998],["مرسى مطروح",31.3543,27.2373]];
+function el(id){return document.getElementById(id);}
+function n(id){return parseFloat(el(id).value)||0;}
+function isEN(){return document.documentElement.lang==="en";}
+function N(v){return (Math.round(v*100)/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function pad(v){return (v<10?"0":"")+v;}
+function fillCities(){
+  var s=el("city");
+  for(var i=0;i<CITIES.length;i++){
+    var o=document.createElement("option");o.value=i;o.textContent=CITIES[i][0];s.appendChild(o);
+  }
+}
+function sunTimes(y,m,d,lat,lon){
+  var doy=Math.floor((Date.UTC(y,m-1,d)-Date.UTC(y,0,1))/86400000)+1;
+  var g=2*Math.PI/365*(doy-1+0.5);
+  var E=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+  var dec=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+  var la=lat*Math.PI/180;
+  var c=(Math.cos(90.833*Math.PI/180)-Math.sin(la)*Math.sin(dec))/(Math.cos(la)*Math.cos(dec));
+  if(c>1||c<-1) return null;
+  var H=Math.acos(c)*180/Math.PI;
+  var noon=720-4*lon-E;
+  var base=Date.UTC(y,m-1,d,0,0,0);
+  return {rise:new Date(base+(noon-4*H)*60000),set:new Date(base+(noon+4*H)*60000)};
+}
+function cairoHour(dt){
+  var p={};
+  new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",hour:"2-digit",minute:"2-digit",hour12:false})
+    .formatToParts(dt).forEach(function(x){p[x.type]=x.value;});
+  var h=parseInt(p.hour,10)%24, mi=parseInt(p.minute,10);
+  return {h:h+mi/60,t:pad(h)+":"+pad(mi)};
+}
+function todayValue(){
+  var d=new Date();
+  return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+}
+function run(){
+  var wage=n("wage"), basis=parseFloat(el("basis").value)||240, hours=n("hours");
+  var dv=el("date").value, st=el("start").value, rest=el("rest").checked;
+  var totEl=el("total"), hrEl=el("hourly"), drEl=el("dayRate"), nrEl=el("nightRate"), brk=el("brk");
+  var en=isEN();
+  if(!OT||!wage||!hours||!st||!dv){
+    totEl.textContent="—";hrEl.textContent="—";drEl.textContent="—";nrEl.textContent="—";brk.innerHTML="";return;
+  }
+  var city=CITIES[parseInt(el("city").value,10)||0];
+  var p=dv.split("-");
+  var s=sunTimes(+p[0],+p[1],+p[2],city[1],city[2]);
+  var hourly=wage/basis, dayRate=hourly*(1+OT.day), nightRate=hourly*(1+OT.night);
+  var startH=parseInt(st.split(":")[0],10)+parseInt(st.split(":")[1],10)/60;
+  var night=0, setH=0, riseH=0, setT="", riseT="";
+  if(s){
+    var ss=cairoHour(s.set), rr=cairoHour(s.rise);
+    setH=ss.h; riseH=rr.h; setT=ss.t; riseT=rr.t;
+    for(var t=0;t<hours-1e-9;t+=0.05){
+      var h=(startH+t)%24;
+      if(h>=setH||h<riseH) night+=Math.min(0.05,hours-t);
+    }
+  }
+  night=Math.round(night*100)/100;
+  var dayH=Math.round((hours-night)*100)/100;
+  var extra=dayH*dayRate+night*nightRate;
+  var restPay=rest?hourly*OT.dayHours:0;
+  var total=extra+restPay;
+  totEl.textContent=N(total)+" "+(en?"EGP":"ج.م");
+  hrEl.textContent=N(hourly); drEl.textContent=N(dayRate); nrEl.textContent=N(nightRate);
+  var rows=[];
+  rows.push([(en?"Day hours: ":"ساعات نهارًا: ")+dayH+" × "+N(dayRate),N(dayH*dayRate)]);
+  rows.push([(en?"Night hours: ":"ساعات ليلًا: ")+night+" × "+N(nightRate),N(night*nightRate)]);
+  if(s) rows.push([(en?"Sunset ":"الغروب ")+setT+" · "+(en?"sunrise ":"الشروق ")+riseT+" — "+(en?"night runs between them":"الليل بينهم"),""]);
+  if(rest) rows.push([(en?"Rest-day wage (art 121)":"أجر يوم الراحة (م١٢١)"),N(restPay)]);
+  var html="";
+  rows.forEach(function(r){html+='<li><span>'+r[0]+'</span>'+(r[1]!==""?'<b>'+r[1]+'</b>':'')+'</li>';});
+  html+='<li class="tot"><span>'+(en?"Overtime due":"الإضافي المستحق")+'</span><b>'+N(total)+' '+(en?"EGP":"ج.م")+'</b></li>';
+  brk.innerHTML=html;
+  var presence=OT.dayHours+hours;
+  var warn=document.getElementById("warnBox");
+  if(!warn){
+    warn=document.createElement("p");warn.id="warnBox";warn.className="ot-warn";
+    document.querySelector(".tool-card").parentNode.insertBefore(warn,document.querySelector(".tool-card").nextSibling);
+  }
+  var msgs=[];
+  if(presence>OT.maxPresence){
+    msgs.push(en?"You would be at work about "+presence+" hours, over the 12-hour limit in article 121. That is outside what the law allows, whatever is paid.":"تواجدك في الشغل بالحساب ده حوالي "+presence+" ساعة، وده فوق حد ١٢ ساعة اللي في المادة ١٢١ — يعني الوضع نفسه مخالف للقانون مهما كان الأجر.");
+  }
+  if(rest){
+    msgs.push(en?"Rest-day work also earns a replacement day off within the following week (art 121). That day is a right, not money.":"الشغل في يوم الراحة بيديك كمان يوم بديل خلال الأسبوع اللي بعده (م١٢١) — اليوم ده حق مش فلوس.");
+  }
+  msgs.push(en?"Overtime is not automatic: the law ties it to an unusual or exceptional need, a notice to the labour directorate within 7 days, and a written register (art 121 and decree 291/2025).":"الإضافي مش حق تلقائي: القانون بيربطه بظرف عمل غير عادي أو استثنائي، وإخطار مديرية العمل في ٧ أيام، وسجل مكتوب للساعات (م١٢١ وقرار ٢٩١ لسنة ٢٠٢٥).");
+  warn.innerHTML=msgs.join("<br>");
+}
+fillCities();
+if(!el("date").value) el("date").value=todayValue();
+["wage","basis","city","date","start","hours","rest"].forEach(function(id){
+  el(id).addEventListener("input",run);
+  el(id).addEventListener("change",run);
+});
+document.addEventListener("click",function(e){ if(e.target.closest(".lang-btn")) setTimeout(run,60); });
+run();
+})();
+""",
+}
+
 
 
 def head_for(t):
@@ -1344,8 +1513,11 @@ def build_tool_pages():
                  % (html.escape(SITE + "/" + t["slug"] + ".html"),
                     html.escape(t["ar"]), html.escape(t["en"])))
         main = part1 + prose + part2
-        page = (head_for(t) + "<body>\n" + main + "\n" + footer_html(load_articles()) +
-                '<script src="/rates.js?v=2027a"></script>\n' + '<script src="/app.js" defer></script>\n' + ADS_SCRIPTS +
+        head = head_for(t)
+        if b.get("style"):
+            head = head.replace("</head>", b["style"] + "</head>", 1)
+        page = (head + "<body>\n" + main + "\n" + footer_html(load_articles()) +
+                '<script src="/rates.js?v=0c2728b7"></script>\n' + '<script src="/app.js" defer></script>\n' + ADS_SCRIPTS +
                 "<script>" + b["js"] + "</script>\n</body>\n</html>\n")
         write(t["slug"] + ".html", page)
         made.append(t["slug"] + ".html")
