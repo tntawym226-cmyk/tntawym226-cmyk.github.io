@@ -94,6 +94,19 @@ var R={
       en:"Social Insurance and Pensions Law 148/2019 — arts 21 and 24 and Table 5. Retirement age and figures from NOSI.",
       url:"https://fahmqanon.com/laws/148-2019/24"}
   },
+  freelance:{
+    effective:"2019-08-20",
+    employerShare:0.21,
+    irregularShare:0.09,
+    treasuryShare:0.12,
+    raiseEveryYears:7,
+    raisePoints:0.01,
+    raiseCap:0.26,
+    retireAge:65,
+    source:{ar:"قانون التأمينات الاجتماعية والمعاشات ١٤٨ لسنة ٢٠١٩ — م١٩ (النسب) وم١ بند ١٠ (سن ٦٥). النص من الهيئة القومية للتأمين الاجتماعي.",
+      en:"Social Insurance and Pensions Law 148/2019 — art 19 (rates) and art 1 item 10 (age 65). Text from NOSI.",
+      url:"https://fahmqanon.com/laws/148-2019/19"}
+  },
   oldrent:{
     effective:"2025-08-05",
     annual:0.15,
@@ -140,5 +153,5 @@ function elec(y,m){
           slabs:d.slabs,reprice:d.reprice,fees:d.fees,codeRate:d.codeRate,codeFee:d.codeFee,
           label:d.label,source:d.source};
 }
-window.TANTAWE_RATES={data:R,year:cairoYear,pickYear:pickYear,salary:salary,electricity:elec,overtime:function(){return R.overtime;},gratuity:function(){return R.gratuity;},pension:function(){return R.pension;},oldrent:function(){return R.oldrent;}};
+window.TANTAWE_RATES={data:R,year:cairoYear,pickYear:pickYear,salary:salary,electricity:elec,overtime:function(){return R.overtime;},gratuity:function(){return R.gratuity;},pension:function(){return R.pension;},oldrent:function(){return R.oldrent;},freelance:function(){return R.freelance;}};
 })();

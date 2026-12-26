@@ -163,6 +163,11 @@ TOOLS = [
      "ar": "حاسبة الإيجار القديم", "en": "Old-rent calculator",
      "d_ar": "إيجارك القديم هيزيد كام؟ زيادة الإيجار بعد قانون ١٦٤ لسنة ٢٠٢٥: ٢٠ مثل في المناطق المتميزة و١٠ في المتوسطة والاقتصادية و٥ لغير السكني، وزيادة ١٥٪ كل سنة، والعقد بينتهي إمتى.",
      "d_en": "How much will your old rent rise? The increase under law 164/2025: 20 times in prime areas, 10 in medium and economic, 5 for non-residential, 15% a year, and when the contract ends.", "new": True},
+    {"slug": "tools-freelance", "cat": "money",
+     "ar": "تأمين الفريلانسر",
+     "en": "Freelancer insurance",
+     "d_ar": "أنا فريلانسر أو بشتغل لحسابي: أدفع تأمينات كام؟ ٢١٪ من دخل اشتراك تختاره لو انت صاحب عمل أو مهنة حرة، أو ٩٪ من الحد الأدنى لو شغلك عمالة غير منتظمة — والفرق بين المسارين، وسن التقاعد ٦٥.",
+     "d_en": "Working for yourself: what does social insurance cost? 21% of a contribution income you choose as a business owner or professional, or 9% of the minimum wage as irregular labour — the gap between the two, and the retirement age of 65.", "new": True},
     {"slug": "tools-pension", "cat": "money",
      "ar": "المعاش وسن التقاعد", "en": "Pension and retirement age",
      "d_ar": "معاشك الشهري من أجر التسوية وسنوات الاشتراك، وسن التقاعد، وشروط المعاش المبكر — قانون التأمينات ١٤٨ لسنة ٢٠١٩.",
@@ -877,6 +882,9 @@ def bars_pass():
 TOOL_ICON = {
     "tools-oldrent": ('<path d="M4 20.5h16"/><path d="M6.5 20.5V10.5L12 5.5l5.5 5v10"/><path d="M10 20.5v-5.2h4v5.2"/>'
                         '<path d="M8.6 12.6h1.6M13.8 12.6h1.6"/>'),
+    "tools-freelance": ('<path d="M4.5 20.5V9.2l7.5-4.7 7.5 4.7v11.3"/>'
+                        '<path d="M9.4 20.5v-5.6h5.2v5.6"/><path d="M12 4.5v3"/>'
+                        '<circle cx="12" cy="3.1" r="1.2"/>'),
     "tools-pension": ('<path d="M4 20.5h16"/><path d="M6.5 20.5v-6.2h11v6.2"/><path d="M6.5 14.3c1.2 1.1 2.4 1.1 3.6 0s2.4-1.1 3.6 0 2.4 1.1 3.4.4"/>'
                        '<path d="M12 11.2V8.2M12 5v1.4"/>'),
     "tools-gratuity": ('<path d="M7 8.5h10M7 12h6"/><path d="M4.5 20.5V5a1.5 1.5 0 0 1 1.5-1.5h8.5L19 8v12.5z"/>'
@@ -2575,3 +2583,113 @@ if __name__ == "__main__":
         print("pages given the update notice:", updater_pass())
     else:
         main()
+
+TOOL_BODIES["tools-freelance"] = {
+    "style": """<style id="fl-style">
+.fl-warn{margin:14px 0 0;padding:11px 13px;border-radius:12px;background:var(--accent-wash);border:1px solid var(--accent-line);font-size:13.5px;line-height:1.75}
+.fl-warn b{color:var(--accent-ink)}
+.brk{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:7px}
+.brk li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;font-size:15px;line-height:1.65;padding-bottom:8px;border-bottom:1px dashed var(--accent-line)}
+.brk li:last-child{border:0;padding-bottom:0}
+.brk li span{flex:1 1 auto;min-width:0}
+.brk li b{flex:0 0 auto;font:inherit;font-size:16px;font-weight:700;line-height:1.5;color:var(--accent-2)}
+.brk li.tot{border-top:1.5px solid var(--accent-line);border-bottom:0;padding-top:10px;font-size:15.5px;font-weight:600}
+.lawbox{margin-top:20px;border:1px solid var(--accent-line);border-radius:14px;background:var(--accent-wash);padding:0 15px}
+.lawbox summary{cursor:pointer;padding:13px 0;font-weight:600;font-size:14.5px;line-height:1.6;list-style:none}
+.lawbox summary::-webkit-details-marker{display:none}
+.lawbox summary::before{content:"+";display:inline-block;width:18px;font-weight:700;color:var(--accent-2)}
+.lawbox details[open] summary::before{content:"−"}
+.lawtext{font-size:14px;line-height:1.95;padding-bottom:6px}
+.lawtext p{margin:0 0 11px}
+.lawtext b{color:var(--accent-ink)}
+.src{margin:10px 0 15px;font-size:12.5px;line-height:1.8;color:var(--muted)}
+.src a{color:var(--accent-2)}
+@media(max-width:560px){.brk li{font-size:14.5px}}
+</style>""",
+    "fields": """
+          <div class="field"><label for="kind"><span data-l="ar">شغلك بيتصنف إيه؟</span><span data-l="en">How is your work classified?</span></label>
+            <select id="kind">
+              <option value="self" data-ar="بشتغل لحسابي — صاحب عمل أو مهنة حرة" data-en="I work for myself — a business owner or a profession">بشتغل لحسابي — صاحب عمل أو مهنة حرة</option>
+              <option value="irregular" data-ar="شغل يومي أو موسمي — عمالة غير منتظمة" data-en="Daily or seasonal work — irregular labour">شغل يومي أو موسمي — عمالة غير منتظمة</option>
+            </select>
+          </div>
+          <div class="field" id="incomeField"><label for="income"><span data-l="ar">دخل الاشتراك الشهري اللي تختاره (ج.م)</span><span data-l="en">The monthly contribution income you choose (EGP)</span></label><input id="income" type="number" inputmode="decimal" min="0" step="100" value="8000"></div>""",
+    "out": '<span data-l="ar">اشتراكك في الشهر</span><span data-l="en">Your monthly contribution</span> <strong id="total">—</strong>\n'
+           '          <div class="tool-stats">\n'
+           '            <div class="stat"><b id="rate">—</b><span data-l="ar">النسبة المطبقة</span><span data-l="en">rate applied</span></div>\n'
+           '            <div class="stat"><b id="year">—</b><span data-l="ar">في السنة</span><span data-l="en">a year</span></div>\n'
+           '          </div>\n'
+           '          <ul class="brk" id="brk"></ul>\n'
+           '          <div class="fl-warn" id="warnBox" hidden></div>',
+    "note_ar": "المعاش نفسه مش محسوب هنا: بيتحسب بأجر التسوية × سنوات الاشتراك ÷ معامل الجدول رقم ٥ لسن الاستحقاق (٦٥ للفئة دي)، والمعامل ده مش منشور على النت بشكل موثوق — راجع الهيئة. والحساب كله على دخل الاشتراك اللي بتكتبه، واللي بتختاره من جدول اللائحة التنفيذية (قرار رئيس الوزراء ٢٤٣٧ لسنة ٢٠٢١) — والجدول نفسه هو المرجع في الفئات المسموحة.",
+    "note_en": "The pension itself is not computed here: it follows the settlement income × years ÷ the Table 5 factor for the entitlement age (65 for this category), and that factor is not published online in a form I can verify, so ask NOSI. The sum uses the contribution income you type, chosen from the table in the Executive Regulations (Prime Minister's decree 2437/2021), which is the authority on the allowed brackets.",
+    "prose_ar": "لو بتشتغل لحسابك، القانون بيديك طريقين مش واحد: صاحب عمل أو مهنة حرة بيشترك بـ٢١٪ من دخل اشتراك بيختاره، والعمالة غير المنتظمة بتشترك بـ٩٪ من الحد الأدنى لأجر الاشتراك والتأمين بيدفع ١٢٪ كمان من الخزانة العامة. الاتنين بيدّوا معاش، بس الرقم اللي بتدفعه والرقم اللي بتاخده مختلفين تمامًا — والحاسبة دي بتوريك اللي بتدفعه في الحالتين عشان تشوف الفرق قبل ما تقرر.",
+    "prose_en": "If you work for yourself, the law gives you two routes, not one: a business owner or a professional pays 21% of a contribution income they choose, while irregular labour pays 9% of the minimum contribution wage, with the treasury adding another 12%. Both lead to a pension, but the amount you pay and the amount you get are very different, and this calculator shows both so you can see the gap before deciding.",
+    "after_note": """
+      <div class="lawbox"><details>
+        <summary><span data-l="ar">نص المادة اللي الحساب مبني عليها — م١٩ من قانون ١٤٨ لسنة ٢٠١٩</span><span data-l="en">The article behind this: art 19 of law 148/2019</span></summary>
+        <div class="lawtext">
+          <p><b>م١٩:</b> «تتحدد اشتراكات تأمين الشيخوخة والعجز والوفاة للفئات المشار إليها بالمادة (٢) من هذا القانون وفقا لما يأتي: ١- بالنسبة للفئات المشار إليها بالبند أولا: أ- الحصة التي يلتزم بها صاحب العمل بواقع (١٢٪) من أجور المؤمن عليهم العاملين لديه شهريا. ب- الحصة التي يلتزم بها المؤمن عليه بواقع (٩٪) من أجره شهريا. ٢- بالنسبة للفئات المشار إليها بالبندين ثانيا وثالثا: بواقع (٢١٪) من دخل الاشتراك الشهري الذي يختاره المؤمن عليه من الجدول المرفق باللائحة التنفيذية لهذا القانون. ٣- بالنسبة للفئات المشار إليها بالبند رابعا: أ. الحصة التي يلتزم بها المؤمن عليه بواقع (٩٪) من الحد الأدنى لأجر الاشتراك شهريا. ب. مساهمة الخزانة العامة بواقع (١٢٪) من الحد الأدنى لأجر الاشتراك شهريا. وتزاد نسبة الاشتراكات كل سبع سنوات اعتبارا من تاريخ العمل بهذا القانون بنسبة (١٪)، وتقسم مناصفة بين صاحب العمل والمؤمن عليه، على ألا تتجاوز إجمالي نسبة الاشتراكات (٢٦٪).»</p>
+          <p><b>م١ بند ١٠ (سن الشيخوخة):</b> «سن الخامسة والستين بالنسبة للمؤمن عليهم المشار إليهم بالبندين ثانياً ورابعاً».</p>
+        </div>
+        <p class="src"><span data-l="ar">قانون التأمينات الاجتماعية والمعاشات ١٤٨ لسنة ٢٠١٩، الجريدة الرسمية عدد ٢٣ مكرر (أ) ١٩ أغسطس ٢٠١٩. النص منقول من نص القانون المنشور على موقع الهيئة القومية للتأمين الاجتماعي (nosi.gov.eg). الحد الأدنى والأقصى لأجر الاشتراك لسنة ٢٠٢٦ من بيان الهيئة — نفس الأرقام اللي في rates.js.</span><span data-l="en">Social Insurance and Pensions Law 148/2019, Official Gazette No. 23 supplement (a), 19 August 2019. Quoted from the law as published by NOSI. The 2026 minimum and maximum contribution wages come from NOSI's statement — the same figures in rates.js.</span></p>
+        <p class="src"><a href="https://fahmqanon.com/laws/148-2019/19" target="_blank" rel="noopener">م١٩ — قانون ١٤٨ لسنة ٢٠١٩</a> · <a href="https://www.nosi.gov.eg/" target="_blank" rel="noopener">الهيئة القومية للتأمين الاجتماعي</a></p>
+      </details></div>
+      <p class="src"><span data-l="ar">آخر تحديث للأرقام: ١ يناير ٢٠٢٦ (الحد الأدنى والأقصى لأجر الاشتراك) · روجعت الصفحة والمصادر: ٢٦ ديسمبر ٢٠٢٦.</span><span data-l="en">Figures last updated: 1 January 2026 (minimum and maximum contribution wage) · page and sources reviewed: 26 December 2026.</span></p>""",
+    "js": """
+(function(){
+var RT=window.TANTAWE_RATES, F=RT&&RT.freelance?RT.freelance():null;
+function el(id){return document.getElementById(id);}
+function n(id){return parseFloat(el(id).value)||0;}
+function isEN(){return document.documentElement.lang==="en";}
+function N(v){return (Math.round(v*100)/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function run(){
+  var kind=el("kind").value, en=isEN();
+  var totEl=el("total"), rateEl=el("rate"), yearEl=el("year"), brk=el("brk");
+  var S=RT?RT.salary():null;
+  if(!F||!S){totEl.textContent="—";rateEl.textContent="—";yearEl.textContent="—";brk.innerHTML="";return;}
+  var minWage=S.insurance.min, rows=[], monthly=0, rate="";
+  if(kind==="irregular"){
+    monthly=minWage*F.irregularShare; rate="٩٪";
+    rows.push([(en?"Minimum contribution wage":"الحد الأدنى لأجر الاشتراك"),N(minWage)+(en?" EGP":" ج.م")]);
+    rows.push([(en?"Your share, 9% (art 19/3)":"حصتك ٩٪ (م١٩/٣)"),N(monthly)+(en?" EGP":" ج.م")]);
+    rows.push([(en?"The treasury adds 12%":"الخزانة العامة تضيف ١٢٪"),N(minWage*F.treasuryShare)+(en?" EGP":" ج.م")]);
+  }else{
+    var inc=n("income");
+    if(!inc){totEl.textContent="—";rateEl.textContent="—";yearEl.textContent="—";brk.innerHTML="";return;}
+    monthly=inc*F.employerShare; rate="٢١٪";
+    rows.push([(en?"Contribution income you chose":"دخل الاشتراك اللي اخترته"),N(inc)+(en?" EGP":" ج.م")]);
+    rows.push([(en?"Your share, 21% (art 19/2)":"حصتك ٢١٪ (م١٩/٢)"),N(monthly)+(en?" EGP":" ج.م")]);
+    rows.push([(en?"If the 7-year rise is already due, 22%":"لو الزيادة السبع سنوية بقت واجبة، ٢٢٪"),N(inc*(F.employerShare+F.raisePoints))+(en?" EGP":" ج.م")]);
+    if(inc<minWage) rows.push([(en?"Below the 2026 minimum":"أقل من الحد الأدنى ٢٠٢٦"),N(minWage)+(en?" EGP":" ج.م")]);
+  }
+  totEl.textContent=N(monthly)+" "+(en?"EGP":"ج.م");
+  rateEl.textContent=rate;
+  yearEl.textContent=N(monthly*12)+" "+(en?"EGP":"ج.م");
+  var html="";
+  rows.forEach(function(r){html+='<li><span>'+r[0]+'</span><b>'+r[1]+'</b></li>';});
+  html+='<li class="tot"><span>'+(en?"A year of contributions":"اشتراك سنة كاملة")+'</span><b>'+N(monthly*12)+' '+(en?"EGP":"ج.م")+'</b></li>';
+  brk.innerHTML=html;
+  var warn=document.getElementById("warnBox");
+  if(!warn)return;
+  warn.hidden=false;
+  var msgs=[];
+  if(kind==="irregular"){
+    msgs.push(en?"This route insures you on the minimum wage, so the pension it builds is the smallest one the law allows. It fits daily and seasonal work, not a trade you run yourself.":"المسار ده بيأمّنك على الحد الأدنى للأجر، فالمعاش اللي بيتبني هو أصغر معاش في القانون. ده يناسب الشغل اليومي والموسمي، مش نشاط بتديره لحسابك.");
+  }else{
+    msgs.push(en?"This route insures you on the income you choose, so the pension follows that income, and the retirement age is 65. It does not include the end-of-service gratuity, work-injury insurance or unemployment insurance.":"المسار ده بيأمّنك على الدخل اللي تختاره، فالمعاش بيتبع الدخل ده، وسن التقاعد ٦٥. ومابيشملش مكافأة نهاية الخدمة ولا تأمين إصابات العمل ولا تأمين البطالة.");
+  }
+  msgs.push(en?"Article 19 raises contribution rates 1% every seven years from 20 August 2019. The text does not say whether that applies to the flat 21% of this category, and reviewers read the first rise as landing on 1 January 2027 — so check with NOSI before budgeting the year.":"م١٩ بترفع النسب ١٪ كل سبع سنين من ٢٠ أغسطس ٢٠١٩. والنص مابيقولش هل ده يسري على الـ٢١٪ الثابتة بتاعة الفئة دي، وفيه قراءة إن أول زيادة بتقع في ١ يناير ٢٠٢٧ — راجع الهيئة قبل ما تحسب ميزانية السنة.");
+  warn.innerHTML=msgs.join("<br>");
+}
+try{var q=new URLSearchParams(location.search);if(q.get("kind")==="irregular")el("kind").value="irregular";if(q.get("income"))el("income").value=q.get("income");el("incomeField").style.display=(el("kind").value==="irregular")?"none":"";}catch(e){}
+el("kind").addEventListener("change",function(){
+  el("incomeField").style.display=(el("kind").value==="irregular")?"none":"";
+  run();
+});
+el("income").addEventListener("input",run);
+document.addEventListener("click",function(e){ if(e.target.closest(".lang-btn")) setTimeout(run,60); });
+run();
+})();
+""",
+}
