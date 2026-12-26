@@ -874,8 +874,8 @@
       "genre_ar": "كاشير وحساب",
       "genre_en": "Cashier",
       "stages": {
-        "ar": "٨ شيفتات",
-        "en": "8 shifts"
+        "ar": "٥ أماكن × ١٠ شيفتات",
+        "en": "5 places, 10 shifts each"
       },
       "palette": {
         "bg": "#12261E",

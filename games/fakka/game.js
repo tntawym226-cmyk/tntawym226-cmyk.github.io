@@ -9,14 +9,14 @@
   /* ---------- الفئات (كل الحساب بالقروش، أعداد صحيحة، مفيش كسور عشرية) ---------- */
   var DEN = [25, 50, 100, 500, 1000, 2000, 5000, 10000, 20000];
   var COIN = { 25: 1, 50: 1, 100: 1 };
-  var LABEL = { 25: "٢٥", 50: "٥٠", 100: "١", 500: "٥", 1000: "١٠", 2000: "٢٠", 5000: "٥٠", 10000: "١٠٠", 20000: "٢٠٠" };
+  var LABEL = { 25: "25", 50: "50", 100: "1", 500: "5", 1000: "10", 2000: "20", 5000: "50", 10000: "100", 20000: "200" };
   var UNIT = { 25: "ق", 50: "ق", 100: "ج", 500: "ج", 1000: "ج", 2000: "ج", 5000: "ج", 10000: "ج", 20000: "ج" };
   function denomText(d) { return LABEL[d] + " " + UNIT[d]; }
   /* الفكّ: الورقة بتتفكّ لفئات أصغر منها مباشرة */
   var NEXT = {
     50: [25, 25],
     100: [50, 50],
-    500: [100, 100, 100, 100, 50, 50],   /* ٥ ج ← ٤×١ ج + ٢×٥٠ ق: الفكّ بيجيب قروش على طول */
+    500: [100, 100, 100, 100, 50, 50],   /* 5 ج ← 4×1 ج + 2×50 ق: الفكّ بيجيب قروش على طول */
     1000: [500, 500],
     2000: [1000, 1000],
     5000: [1000, 1000, 1000, 1000, 1000],
@@ -26,17 +26,17 @@
   var SMALL = [25, 50, 100, 500];
 
   /* ---------- أدوات ---------- */
-  var AR = "٠١٢٣٤٥٦٧٨٩";
-  function toAr(s) {
-    return String(s).replace(/[0-9]/g, function (d) { return AR[+d]; });
-  }
+  var AR = "0123456789";
+  /* الأرقام لاتينية في اللعبة كلها: 0 في عدّاد صغير بيتقري نقطة. النص عربي
+     زي ما هو، الأرقام بس. */
+  function toAr(s) { return String(s); }
   function pad2(n) { return (n < 10 ? "0" : "") + n; }
-  /* 2750 -> ٢٧٫٥٠ · 2500 -> ٢٥ · 75 -> ٠٫٧٥ */
+  /* 2750 -> 27٫50 · 2500 -> 25 · 75 -> 0٫75 */
   function fmt(p) {
     p = Math.round(p);
     var w = Math.floor(p / 100), f = p % 100;
     if (f === 0) return toAr(w);
-    return toAr(w) + "٫" + toAr(pad2(f));
+    return toAr(w) + "." + toAr(pad2(f));
   }
   function money(p) {
     if (p < 100) return toAr(Math.round(p)) + " ق";
@@ -286,9 +286,24 @@
     '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#12261E"/><circle cx="20" cy="18" r="7.4" fill="#B98A64"/><path d="M11.6 15c2-3.6 5-5 8.4-5s6.4 1.4 8.4 5c-1.8.8-3.4-.4-5.4-.4h-6c-2 0-3.6 1.2-5.4.4z" fill="#4A4A4A"/><path d="M6 40c0-7.6 6.2-12 14-12s14 4.4 14 12z" fill="#3E9E74"/></svg>'
   ];
 
-  /* الشيفتات بتتفرد في قايمة واحدة: ٥ أماكن × ٨ = ٤٠ */
+  /* الشيفتات بتتفرد في قايمة واحدة: 5 أماكن × 10 = 50. الجدول المتولّد في
+     shifts.js هو الأصل؛ اللي مكتوب في VENUES تحت بيفضل كخطة بديلة لو الملف
+     مالنزلش. */
+  var PER_VENUE = 10;
   var SHIFTS = [];
-  VENUES.forEach(function (v, vi) {
+  var GEN = (typeof window !== 'undefined' && window.FAKKA_SHIFTS) || [];
+  if (GEN.length) {
+    GEN.forEach(function (sh, i) {
+      var o = {};
+      for (var k in sh) o[k] = sh[k];
+      o.venue = sh.venue;
+      o.vname = (VENUES[sh.venue] || VENUES[0]).name;
+      o.vi = sh.venue;
+      o.si = i % PER_VENUE;
+      o.idx = i;
+      SHIFTS.push(o);
+    });
+  } else VENUES.forEach(function (v, vi) {
     v.shifts.forEach(function (sh, si) {
       var o = {};
       for (var k in sh) o[k] = sh[k];
@@ -296,7 +311,7 @@
       o.vname = v.name;
       o.vi = vi;
       o.si = si;
-      o.idx = vi * 8 + si;
+      o.idx = vi * PER_VENUE + si;
       SHIFTS.push(o);
     });
   });
@@ -383,12 +398,12 @@
     /* تبويبات الأماكن */
     var tabs = VENUES.map(function (v, i) {
       return '<button class="venue" type="button" role="tab" data-v="' + i + '" aria-selected="' + (i === vi) + '">' +
-        v.name + '<span class="venue-st">' + toAr(venueStars(i)) + '/٢٤</span></button>';
+        v.name + '<span class="venue-st">' + toAr(venueStars(i)) + '/30</span></button>';
     }).join("");
     if (el.venueTabs) el.venueTabs.innerHTML = tabs;
 
-    var base = vi * 8;
-    for (var i = 0; i < 8; i++) {
+    var base = vi * PER_VENUE;
+    for (var i = 0; i < PER_VENUE; i++) {
       var gi = base + i, st = store.stars[gi] || 0;
       h += '<button class="shift" type="button" data-i="' + gi + '"' + (gi > un ? " disabled" : "") + ' role="listitem">' +
         '<span class="shift-n">شيفت ' + toAr(i + 1) + '</span>' +
@@ -397,7 +412,7 @@
     }
     el.shiftList.innerHTML = h;
     var total = store.stars.reduce(function (a, b) { return a + (b || 0); }, 0);
-    el.startNote.textContent = VENUES[vi].name + " · " + toAr(venueStars(vi)) + " من ٢٤ نجمة · المجموع " + toAr(total) + " من ١٢٠";
+    el.startNote.textContent = VENUES[vi].name + " · " + toAr(venueStars(vi)) + " من 30 نجمة · المجموع " + toAr(total) + " من 150";
     document.documentElement.style.setProperty("--venue", VENUES[vi].accent);
   }
 
@@ -533,7 +548,7 @@
     var cands = DEN.filter(function (d) { return d >= total; });
     if (!cands.length) return total;
     if (cands.indexOf(total) >= 0 && Math.random() < 0.12) return total;
-    /* مش بنقبل ورقة ميتين على حساب ٣٠ جنيه: الدفع قريب من الحساب، وده اللي بيخلّي
+    /* مش بنقبل ورقة ميتين على حساب 30 جنيه: الدفع قريب من الحساب، وده اللي بيخلّي
        الفكّ قرار مش كارثة. */
     cands = cands.slice(0, sh.pay === "big" ? 3 : 2);
     var weights = cands.map(function (d, i) {
@@ -772,6 +787,31 @@
     }
     if (S.spawnIn > 0) S.spawnIn -= dt;
     if (S.spawnIn <= 0 && S.queue.length < 2 && !S.ended) spawn();
+
+    /* الزبون اللي الدرج مش قادر يطلّع باقيه مابيقفش يستهلك صبره: بنقوله «معلش،
+       مش معايا فكة» وبيمشي في ٣.٥ ثانية. وقفة واحدة طويلة كانت بتاكل نص الشيفت
+       وتخلّي سقف الشيفت يعتمد على الحظ. */
+    var head = S.queue[0];
+    if (head && head.change > 0) {
+      head.chk = (head.chk || 0) - dt;
+      if (head.chk <= 0) {
+        head.chk = 0.3;
+        var can = !!combo(S.drawer, head.change);
+        if (!can) {
+          for (var tt = head.change + 25; tt <= head.change + 200; tt += 25) {
+            if (combo(S.drawer, tt)) { can = true; break; }
+          }
+        }
+        head.canServe = can;
+      }
+      if (head.canServe === false) {
+        head.stuck = (head.stuck || 0) + dt;
+        if (head.stuck >= 3.5) {
+          toast("«معلش، مش معايا فكة» — الزبون مشي");
+          leave(0);
+        }
+      } else head.stuck = 0;
+    }
 
     var c0 = S.queue[0];
     if (c0) {

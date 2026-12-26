@@ -31,7 +31,7 @@ window.FAKKA = (function () {
     name: { ar: "فَكّة", en: "FAKKA" },
     sub: { ar: "درج الكشك", en: "The kiosk drawer" },
     desc: {
-      ar: "فَكّة — إنت على درج الكشك: رجّع الباقي من الفكة اللي في الدرج، والفكة بتخلص. ٨ شيفتات.",
+      ar: "فَكّة — إنت على درج الكشك: رجّع الباقي من الفكة اللي في الدرج، والفكة بتخلص. ١٠ شيفتات في كل مكان، وخمسة أماكن.",
       en: "FAKKA — you are on the kiosk drawer: hand back change from the coins you have, and the coins run out. 8 shifts."
     },
     colors: {
