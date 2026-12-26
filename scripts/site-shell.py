@@ -159,6 +159,10 @@ TOOLS = [
      "ar": "حاسبة فاتورة الكهرباء", "en": "Electricity bill",
      "d_ar": "فاتورة البيت على شرائح تعريفة أبريل ٢٠٢٦: بالكيلووات أو بقراءة العدّاد، بتفصيل كل شريحة ورسم الخدمة.",
      "d_en": "A household bill on the April 2026 tariff, by kWh or meter reading, broken down slab by slab.", "new": True},
+    {"slug": "tools-oldrent", "cat": "money",
+     "ar": "حاسبة الإيجار القديم", "en": "Old-rent calculator",
+     "d_ar": "إيجارك القديم هيزيد كام؟ زيادة الإيجار بعد قانون ١٦٤ لسنة ٢٠٢٥: ٢٠ مثل في المناطق المتميزة و١٠ في المتوسطة والاقتصادية و٥ لغير السكني، وزيادة ١٥٪ كل سنة، والعقد بينتهي إمتى.",
+     "d_en": "How much will your old rent rise? The increase under law 164/2025: 20 times in prime areas, 10 in medium and economic, 5 for non-residential, 15% a year, and when the contract ends.", "new": True},
     {"slug": "tools-pension", "cat": "money",
      "ar": "المعاش وسن التقاعد", "en": "Pension and retirement age",
      "d_ar": "معاشك الشهري من أجر التسوية وسنوات الاشتراك، وسن التقاعد، وشروط المعاش المبكر — قانون التأمينات ١٤٨ لسنة ٢٠١٩.",
@@ -871,6 +875,8 @@ def bars_pass():
 # one line icon per tool and per product, 24px, 1.5 stroke
 # --------------------------------------------------------------------------- #
 TOOL_ICON = {
+    "tools-oldrent": ('<path d="M4 20.5h16"/><path d="M6.5 20.5V10.5L12 5.5l5.5 5v10"/><path d="M10 20.5v-5.2h4v5.2"/>'
+                        '<path d="M8.6 12.6h1.6M13.8 12.6h1.6"/>'),
     "tools-pension": ('<path d="M4 20.5h16"/><path d="M6.5 20.5v-6.2h11v6.2"/><path d="M6.5 14.3c1.2 1.1 2.4 1.1 3.6 0s2.4-1.1 3.6 0 2.4 1.1 3.4.4"/>'
                        '<path d="M12 11.2V8.2M12 5v1.4"/>'),
     "tools-gratuity": ('<path d="M7 8.5h10M7 12h6"/><path d="M4.5 20.5V5a1.5 1.5 0 0 1 1.5-1.5h8.5L19 8v12.5z"/>'
@@ -1522,6 +1528,157 @@ function run(){
   warn.innerHTML=msgs.join("<br>");
 }
 ["wage","years"].forEach(function(id){el(id).addEventListener("input",run);});
+document.addEventListener("click",function(e){ if(e.target.closest(".lang-btn")) setTimeout(run,60); });
+run();
+})();
+""",
+}
+
+
+
+TOOL_BODIES["tools-oldrent"] = {
+    "style": """<style id="or-style">
+.or-warn{margin:14px 0 0;padding:11px 13px;border-radius:12px;background:var(--accent-wash);border:1px solid var(--accent-line);font-size:13.5px;line-height:1.75}
+.or-warn b{color:var(--accent-ink)}
+.brk{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:7px}
+.brk li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;font-size:15px;line-height:1.65;padding-bottom:8px;border-bottom:1px dashed var(--accent-line)}
+.brk li:last-child{border:0;padding-bottom:0}
+.brk li span{flex:1 1 auto;min-width:0}
+.brk li b{flex:0 0 auto;font:inherit;font-size:16px;font-weight:700;line-height:1.5;color:var(--accent-2)}
+.brk li.tot{border-top:1.5px solid var(--accent-line);border-bottom:0;padding-top:10px;font-size:15.5px;font-weight:600}
+.yrs{width:100%;border-collapse:collapse;margin-top:12px;font-size:14.5px}
+.yrs th,.yrs td{padding:8px 6px;text-align:right;border-bottom:1px dashed var(--accent-line)}
+.yrs th{font-weight:600;color:var(--accent-ink);font-size:13px}
+.yrs td:last-child,.yrs th:last-child{text-align:left;font-variant-numeric:tabular-nums}
+.lawbox{margin-top:20px;border:1px solid var(--accent-line);border-radius:14px;background:var(--accent-wash);padding:0 15px}
+.lawbox summary{cursor:pointer;padding:13px 0;font-weight:600;font-size:14.5px;line-height:1.6;list-style:none}
+.lawbox summary::-webkit-details-marker{display:none}
+.lawbox summary::before{content:"+";display:inline-block;width:18px;font-weight:700;color:var(--accent-2)}
+.lawbox details[open] summary::before{content:"−"}
+.lawtext{font-size:14px;line-height:1.95;padding-bottom:6px}
+.lawtext p{margin:0 0 11px}
+.lawtext b{color:var(--accent-ink)}
+.src{margin:10px 0 15px;font-size:12.5px;line-height:1.8;color:var(--muted)}
+.src a{color:var(--accent-2)}
+.legal{margin:18px 0 0;padding:11px 13px;border-radius:12px;border:1px dashed var(--accent-line);font-size:13px;line-height:1.75;color:var(--muted)}
+@media(max-width:560px){.brk li,.yrs{font-size:14px}.yrs th,.yrs td{padding:7px 4px}}
+</style>""",
+    "fields": """
+          <div class="field"><label for="kind"><span data-l="ar">نوع المكان</span><span data-l="en">What kind of place</span></label>
+            <select id="kind">
+              <option value="home" data-ar="سكني" data-en="Residential">سكني</option>
+              <option value="biz" data-ar="غير سكني (شخص طبيعي)" data-en="Non-residential (a natural person)">غير سكني (شخص طبيعي)</option>
+            </select>
+          </div>
+          <div class="field"><label for="rent"><span data-l="ar">الإيجار الشهري الحالي (ج.م)</span><span data-l="en">Current monthly rent (EGP)</span></label><input id="rent" type="number" inputmode="decimal" min="0" step="10" value="200"></div>
+          <div class="field" id="zoneField" style="grid-column:1/-1"><label for="zone"><span data-l="ar">منطقتك اتقسمت على أنهي فئة؟</span><span data-l="en">Which class is your area?</span></label>
+            <select id="zone">
+              <option value="prime" data-ar="متميزة" data-en="Prime">متميزة</option>
+              <option value="mid" data-ar="متوسطة" data-en="Medium">متوسطة</option>
+              <option value="econ" data-ar="اقتصادية" data-en="Economic">اقتصادية</option>
+              <option value="unknown" data-ar="لسه ماتقسمتش أو مش عارف" data-en="Not classified yet, or I don't know">لسه ماتقسمتش أو مش عارف</option>
+            </select>
+          </div>""",
+    "out": '<span data-l="ar">الإيجار الجديد</span><span data-l="en">New rent</span> <strong id="total">—</strong>\n'
+           '          <div class="tool-stats">\n'
+           '            <div class="stat"><b id="mult">—</b><span data-l="ar">المضاعف المطبق</span><span data-l="en">multiplier applied</span></div>\n'
+           '            <div class="stat"><b id="ends">—</b><span data-l="ar">العقد بينتهي</span><span data-l="en">contract ends</span></div>\n'
+           '          </div>\n'
+           '          <ul class="brk" id="brk"></ul>\n'
+           '          <table class="yrs" id="yrs" hidden><thead><tr><th><span data-l="ar">بعد</span><span data-l="en">After</span></th><th><span data-l="ar">+١٥٪</span><span data-l="en">+15%</span></th><th><span data-l="ar">الإيجار</span><span data-l="en">Rent</span></th></tr></thead><tbody></tbody></table>',
+    "note_ar": "الحساب على القيمة الإيجارية القانونية السارية عندك، مش على أي مبلغ بتدفعه برّه العقد. ولو منطقتك لسه ماتقسمتش، القانون بيلزمك مؤقتًا بـ٢٥٠ جنيه في الشهر، والفروق تتقسم على أقساط بعد ما قرار المحافظ ينشر — والحاسبة بتعرض الرقمين. ومتنساش: المكان المقفول أكتر من سنة بدون مبرر، أو لو المستأجر يملك وحدة صالحة لنفس الغرض، من أسباب الإخلاء في م٧.",
+    "note_en": "The sum uses the legal rent in your contract, not anything you pay outside it. If your area has not been classified yet, the law has you pay 250 EGP a month in the meantime, with the difference settled in instalments once the governor's decision is published, and the tool shows both numbers. Two eviction grounds in article 7 are easy to miss: a place left closed for more than a year without excuse, and a tenant who owns a usable unit for the same purpose.",
+    "prose_ar": "قانون ١٦٤ لسنة ٢٠٢٥ غيّر قواعد الإيجار القديم من أول يوم: العقود السكنية بتنتهي بعد ٧ سنين من العمل بالقانون (٥ أغسطس ٢٠٣٢)، وغير السكنية للأشخاص الطبيعية بعد ٥ سنين (٥ أغسطس ٢٠٣٠). والإيجار الجديد مش زيادة صغيرة: ٢٠ مثل في المناطق المتميزة، و١٠ أمثال في المتوسطة والاقتصادية، و٥ أمثال لغير السكني، وبعدها زيادة ١٥٪ كل سنة. اختار حالتك فوق، والحاسبة تقولك الرقم وتواريخه.",
+    "prose_en": "Law 164 of 2025 changed the old-rent rules from day one: residential contracts end seven years after it took effect (5 August 2032), and non-residential ones held by natural persons after five (5 August 2030). The new rent is no small rise: 20 times in prime areas, 10 times in medium and economic ones, 5 times for non-residential, then 15% a year. Pick your case above and the calculator gives the figure and its dates.",
+    "after_note": """
+      <p class="or-warn"><b><span data-l="ar">مش أرقام — حالات بتغيّر الموقف كله (م٧):</span><span data-l="en">Not numbers — cases that change the whole position (art 7):</span></b><br><span data-l="ar">المكان مقفول أكتر من سنة بدون مبرر · المستأجر يملك وحدة صالحة لنفس الغرض · انتهاء المدة. أول اتنين بيدّوا للمالك حق يطلب الإخلاء حتى قبل ٢٠٣٢، ومش ليهم علاقة بالحساب اللي فوق.</span><span data-l="en">A place left closed for over a year without excuse · the tenant owning a usable unit for the same purpose · the term ending. The first two let the owner seek eviction before 2032, and they have nothing to do with the sum above.</span></p>
+      <div class="lawbox"><details>
+        <summary><span data-l="ar">نص المواد اللي الحساب مبني عليها — ٢ و٣ و٤ و٥ و٦ و٧ و١٠</span><span data-l="en">The articles behind this: 2, 3, 4, 5, 6, 7 and 10</span></summary>
+        <div class="lawtext">
+          <p><b>م٢:</b> «تنتهى عقود إيجار الأماكن الخاضعة لأحكام هذا القانون لغرض السكني بانتهاء مدة سبع سنوات من تاريخ العمل به، وتنتهى عقود إيجار الأماكن للأشخاص الطبيعية لغير غرض السكنى بانتهاء مدة خمس سنوات من تاريخ العمل به، وذلك كله ما لم يتم التراضي على الإنهاء قبل ذلك.»</p>
+          <p><b>م٤:</b> «اعتبارًا من موعد استحقاق الأجرة الشهرية التالية لتاريخ العمل بهذا القانون تكون القيمة الإيجارية القانونية للأماكن المؤجرة لغرض السكني ... والكائنة فى المناطق المتميزة بواقع عشرين مثل القيمة الإيجارية القانونية السارية وبحد أدنى مبلغ مقداره ألف جنيه، وبواقع عشرة أمثال القيمة الإيجارية السارية للأماكن الكائنة بالمنطقتين المتوسطة والاقتصادية وبحد أدنى مبلغ مقداره أربعمائة جنيه للأماكن الكائنة في المناطق المتوسطة، ومائتان وخمسون جنيهًا للأماكن الكائنة فى المناطق الاقتصادية. ويلتزم المستأجر ... لحين انتهاء لجان الحصر ... بسداد الأجرة الشهرية التالية لتاريخ العمل بهذا القانون بواقع مائتين وخمسين جنيهًا شهريًا ...»</p>
+          <p><b>م٥:</b> «اعتبارًا من موعد استحقاق الأجرة الشهرية التالية لتاريخ العمل بهذا القانون تكون القيمة الإيجارية القانونية للأماكن المؤجرة للأشخاص الطبيعية لغير غرض السكنى خمسة أمثال القيمة الإيجارية القانونية السارية.»</p>
+          <p><b>م٦:</b> «تزاد القيمة الإيجارية المحددة وفقاً للمادتين (٤، ٥) من هذا القانون سنويًا بصفة دورية بنسبة (١٥٪).»</p>
+          <p><b>م٧ (أسباب الإخلاء):</b> «... يلتزم المستأجر ... بإخلاء المكان المؤجر ورده إلى المالك ... في نهاية المدة المبينة في المادة (٢) ... أو حال تحقق أى من الحالتين الآتيتين: ١- إذا ثبت ترك المستأجر ... المكان المؤجر مغلقًا لمدة تزيد على سنة دون مبرر. ٢- إذا ثبت أن المستأجر ... يمتلك وحدة سكنية أو غير سكنية ... قابلة للاستخدام فى ذات الغرض المعد من أجله المكان المؤجر.»</p>
+          <p><b>م١٠:</b> «ينشر هذا القانون فى الجريدة الرسمية، ويعمل به اعتبارًا من اليوم التالي لتاريخ نشره.»</p>
+        </div>
+        <p class="src"><span data-l="ar">القانون رقم ١٦٤ لسنة ٢٠٢٥ بشأن بعض الأحكام المتعلقة بقوانين إيجار الأماكن وإعادة تنظيم العلاقة بين المؤجر والمستأجر، منشور في الجريدة الرسمية العدد ٣١ (مكرر) بتاريخ ٤ أغسطس ٢٠٢٥، وسارٍ من ٥ أغسطس ٢٠٢٥. النص منقول حرفيًا من نسخة الجريدة الرسمية المنشورة على موقع محافظة الشرقية. تقسيم المناطق بيصدر بقرار من كل محافظ وينشر في الوقائع المصرية — القاهرة نشرت قرارها ٩٧٨ لسنة ٢٠٢٦ في عدد ٢١ تابع بتاريخ ٢٦ يناير ٢٠٢٦، ومحافظات تانية لسه.</span><span data-l="en">Law 164 of 2025 on tenancy laws and the landlord-tenant relationship, published in the Official Gazette No. 31 (supplement) on 4 August 2025 and in force from 5 August 2025. Quoted from the Gazette copy published on Sharkia governorate's site. Each governor issues the area classification in the Official Gazette; Cairo published its decision 978/2026 on 26 January 2026, other governorates have not all done so.</span></p>
+        <p class="src"><a href="https://projects.sharkia.gov.eg/legislations/file/171" target="_blank" rel="noopener">نص القانون ١٦٤ لسنة ٢٠٢٥ — الجريدة الرسمية</a> · <a href="https://lawhub.info/eg/?p=16028" target="_blank" rel="noopener">قرار محافظ القاهرة ٩٧٨ لسنة ٢٠٢٦</a></p>
+      </details></div>
+      <p class="src"><span data-l="ar">آخر تحديث للأرقام: ٥ أغسطس ٢٠٢٥ (تاريخ العمل بالقانون) · روجعت الصفحة والمصادر: ٢٦ ديسمبر ٢٠٢٦ · المضاعفات والنسبة والحدود كلها في rates.js بتاريخ العمل، ولو اتعدلت الأداة بتتغير من هناك.</span><span data-l="en">Figures last updated: 5 August 2025 (when the law took effect) · page and sources reviewed: 26 December 2026 · the multipliers, the rate and the floors all live in rates.js with the effective date.</span></p>
+      <p class="legal"><span data-l="ar">ده حساب مش رأي قانوني. القيمة الإيجارية وحالة المكان وتقسيم المنطقة بتختلف من عقد لعقد، ولو فيه نزاع راجع اتحاد الشاغلين أو محامي قبل أي إجراء.</span><span data-l="en">This is a calculation, not legal advice. The legal rent, the state of the place and its area class differ from contract to contract; for a dispute, ask the tenants' association or a lawyer before acting.</span></p>""",
+    "js": """
+(function(){
+var RT=window.TANTAWE_RATES, OR=RT&&RT.oldrent?RT.oldrent():null;
+function el(id){return document.getElementById(id);}
+function n(id){return parseFloat(el(id).value)||0;}
+function isEN(){return document.documentElement.lang==="en";}
+function N(v){return (Math.round(v*100)/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function dateText(iso,en){
+  var AR=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  var EN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var p=iso.split("-"), d=parseInt(p[2],10), m=parseInt(p[1],10);
+  return en ? (d+" "+EN[m-1]+" "+p[0]) : (d+" "+AR[m-1]+" "+p[0]);
+}
+function run(){
+  var rent=n("rent"), kind=el("kind").value, zone=el("zone").value, en=isEN();
+  var totEl=el("total"), multEl=el("mult"), endsEl=el("ends"), brk=el("brk"), tbl=el("yrs");
+  if(!OR||!rent){totEl.textContent="—";multEl.textContent="—";endsEl.textContent="—";brk.innerHTML="";tbl.hidden=true;return;}
+  var rows=[], mult=0, floor=0, newRent=0, ends="", base=0;
+  if(kind==="biz"){
+    mult=OR.commercial.multiplier; ends=OR.commercial.endsOn;
+    newRent=rent*mult;
+    rows.push([(en?"Article 5: five times the legal rent":"م٥: خمسة أمثال القيمة الإيجارية"),"×"+mult]);
+  }else if(zone==="unknown"){
+    ends=OR.residential.endsOn;
+    newRent=Math.max(rent,OR.interim);
+    rows.push([(en?"Article 4: 250 EGP a month until the area is classified":"م٤: ٢٥٠ ج في الشهر لحد ما المنطقة تتقسم"),N(OR.interim)+(en?" EGP":" ج.م")]);
+  }else{
+    mult=OR.residential.multiplier[zone]; floor=OR.residential.floor[zone]; ends=OR.residential.endsOn;
+    base=rent*mult;
+    newRent=Math.max(base,floor);
+    rows.push([(en?"Article 4: multiplier":"م٤: المضاعف"),"×"+mult]);
+    if(newRent>base) rows.push([(en?"Floor for this class":"الحد الأدنى للفئة"),N(floor)+(en?" EGP":" ج.م")]);
+  }
+  totEl.textContent=N(newRent)+" "+(en?"EGP":"ج.م");
+  multEl.textContent=mult?("×"+mult):"—";
+  endsEl.textContent=dateText(ends,en);
+  rows.push([(en?"Ends seven years after 5 Aug 2025":"بينتهي بعد ٧ سنين من ٥ أغسطس ٢٠٢٥"),dateText(ends,en)]);
+  var html="";
+  rows.forEach(function(r){html+='<li><span>'+r[0]+'</span><b>'+r[1]+'</b></li>';});
+  html+='<li class="tot"><span>'+(en?"New monthly rent":"الإيجار الشهري الجديد")+'</span><b>'+N(newRent)+' '+(en?"EGP":"ج.م")+'</b></li>';
+  brk.innerHTML=html;
+  var body=tbl.tBodies[0], y=0;
+  body.innerHTML="";
+  for(var i=1;i<=5;i++){
+    var v=newRent*Math.pow(1+OR.annual,i);
+    var tr=document.createElement("tr");
+    tr.innerHTML="<td>"+(en?(i+(i===1?" year":" years")):(i+" سنة"))+"</td><td>"+(Math.round((Math.pow(1+OR.annual,i)-1)*1000)/10)+"%</td><td>"+N(v)+"</td>";
+    body.appendChild(tr);
+  }
+  tbl.hidden=false;
+  var warn=document.getElementById("warnBox");
+  if(!warn){
+    warn=document.createElement("p");warn.id="warnBox";warn.className="or-warn";
+    document.querySelector(".tool-card").parentNode.insertBefore(warn,document.querySelector(".tool-card").nextSibling);
+  }
+  var msgs=[];
+  if(kind==="biz"){
+    msgs.push(en?"Non-residential lets by a natural person take five times the rent with no area classification and no 250 EGP step; the contract ends five years after 5 August 2025.":"غير السكني للأشخاص الطبيعية بياخد ٥ أمثال من غير تقسيم مناطق ومن غير مرحلة الـ٢٥٠ ج، والعقد بينتهي بعد ٥ سنين من ٥ أغسطس ٢٠٢٥.");
+  }else if(zone==="unknown"){
+    msgs.push(en?"Until your governor publishes the area classes, article 4 has you pay 250 EGP a month, then the differences in instalments over a period equal to the one they accrued for. The figure above is the interim payment, not the final rent.":"لحد ما محافظك ينشر تقسيم المناطق، م٤ بتحمّلك ٢٥٠ ج في الشهر، وبعدها الفروق على أقساط على مدة مساوية للمدة اللي استحقت عنها. الرقم فوق هو المؤقت، مش الإيجار النهائي.");
+  }else{
+    msgs.push(en?"The multiplier depends on the class your governor published for your street: prime 20 times, medium and economic 10 times, each with a floor. If the class changes, the rent changes with it.":"المضاعف بيتوقف على الفئة اللي محافظك نشرها لشارعك: متميزة ٢٠ مثل، متوسطة واقتصادية ١٠ أمثال، وكل فئة ليها حد أدنى. لو الفئة اتغيرت الرقم بيتغير معاها.");
+  }
+  msgs.push(en?"Article 6 raises the rent 15% every year, so the table shows what the same place costs after one to five years.":"م٦ بترفع الإيجار ١٥٪ كل سنة، والجدول بيوريك المكان نفسه بيكلف كام بعد سنة لخمس سنين.");
+  warn.innerHTML=msgs.join("<br>");
+}
+el("kind").addEventListener("change",function(){
+  var biz=el("kind").value==="biz";
+  el("zoneField").style.display=biz?"none":"";
+  run();
+});
+["rent","zone"].forEach(function(id){el(id).addEventListener("input",run);el(id).addEventListener("change",run);});
 document.addEventListener("click",function(e){ if(e.target.closest(".lang-btn")) setTimeout(run,60); });
 run();
 })();

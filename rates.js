@@ -93,6 +93,20 @@ var R={
     source:{ar:"قانون التأمينات الاجتماعية والمعاشات ١٤٨ لسنة ٢٠١٩ — م٢١ و٢٤ والجدول ٥. سن التقاعد والأرقام من الهيئة القومية للتأمين الاجتماعي.",
       en:"Social Insurance and Pensions Law 148/2019 — arts 21 and 24 and Table 5. Retirement age and figures from NOSI.",
       url:"https://fahmqanon.com/laws/148-2019/24"}
+  },
+  oldrent:{
+    effective:"2025-08-05",
+    annual:0.15,
+    interim:250,
+    residential:{
+      years:7,endsOn:"2032-08-05",
+      multiplier:{prime:20,mid:10,econ:10},
+      floor:{prime:1000,mid:400,econ:250}
+    },
+    commercial:{years:5,endsOn:"2030-08-05",multiplier:5},
+    source:{ar:"قانون ١٦٤ لسنة ٢٠٢٥ — م٢ و٤ و٥ و٦ و١٠. الجريدة الرسمية عدد ٣١ (مكرر) ٤ أغسطس ٢٠٢٥، سارٍ من ٥ أغسطس ٢٠٢٥.",
+      en:"Law 164/2025 — arts 2, 4, 5, 6 and 10. Official Gazette No. 31 (supplement), 4 August 2025, in force 5 August 2025.",
+      url:"https://projects.sharkia.gov.eg/legislations/file/171"}
   }
 };
 function cairoYear(){
@@ -126,5 +140,5 @@ function elec(y,m){
           slabs:d.slabs,reprice:d.reprice,fees:d.fees,codeRate:d.codeRate,codeFee:d.codeFee,
           label:d.label,source:d.source};
 }
-window.TANTAWE_RATES={data:R,year:cairoYear,pickYear:pickYear,salary:salary,electricity:elec,overtime:function(){return R.overtime;},gratuity:function(){return R.gratuity;},pension:function(){return R.pension;}};
+window.TANTAWE_RATES={data:R,year:cairoYear,pickYear:pickYear,salary:salary,electricity:elec,overtime:function(){return R.overtime;},gratuity:function(){return R.gratuity;},pension:function(){return R.pension;},oldrent:function(){return R.oldrent;}};
 })();
