@@ -159,6 +159,10 @@ TOOLS = [
      "ar": "حاسبة فاتورة الكهرباء", "en": "Electricity bill",
      "d_ar": "فاتورة البيت على شرائح تعريفة أبريل ٢٠٢٦: بالكيلووات أو بقراءة العدّاد، بتفصيل كل شريحة ورسم الخدمة.",
      "d_en": "A household bill on the April 2026 tariff, by kWh or meter reading, broken down slab by slab.", "new": True},
+    {"slug": "tools-pension", "cat": "money",
+     "ar": "المعاش وسن التقاعد", "en": "Pension and retirement age",
+     "d_ar": "معاشك الشهري من أجر التسوية وسنوات الاشتراك، وسن التقاعد، وشروط المعاش المبكر — قانون التأمينات ١٤٨ لسنة ٢٠١٩.",
+     "d_en": "Your monthly pension from the settlement wage and years of contribution, the retirement age, and the early-pension conditions — Insurance Law 148/2019.", "new": True},
     {"slug": "tools-gratuity", "cat": "money",
      "ar": "مكافأة نهاية الخدمة", "en": "End-of-service pay",
      "d_ar": "لو الشغل خلص: تستحق مكافأة ولا لأ، وكام، وبنص المادة — م١٥٤ و٢٤١ و١٧٢ من قانون العمل ١٤ لسنة ٢٠٢٥.",
@@ -867,6 +871,8 @@ def bars_pass():
 # one line icon per tool and per product, 24px, 1.5 stroke
 # --------------------------------------------------------------------------- #
 TOOL_ICON = {
+    "tools-pension": ('<path d="M4 20.5h16"/><path d="M6.5 20.5v-6.2h11v6.2"/><path d="M6.5 14.3c1.2 1.1 2.4 1.1 3.6 0s2.4-1.1 3.6 0 2.4 1.1 3.4.4"/>'
+                       '<path d="M12 11.2V8.2M12 5v1.4"/>'),
     "tools-gratuity": ('<path d="M7 8.5h10M7 12h6"/><path d="M4.5 20.5V5a1.5 1.5 0 0 1 1.5-1.5h8.5L19 8v12.5z"/>'
                         '<path d="M14 3.5V8h4.5"/><path d="M12 11.5v3.2l2 1.3"/>'),
     "tools-overtime": ('<circle cx="12" cy="12" r="4.1"/><path d="M12 2.4v2.1M12 19.5v2.1M2.4 12h2.1M19.5 12h2.1"/>'
@@ -1407,6 +1413,114 @@ function run(){
   warn.innerHTML=msgs.join("<br>");
 }
 el("why").addEventListener("change",run);
+["wage","years"].forEach(function(id){el(id).addEventListener("input",run);});
+document.addEventListener("click",function(e){ if(e.target.closest(".lang-btn")) setTimeout(run,60); });
+run();
+})();
+""",
+}
+
+
+
+TOOL_BODIES["tools-pension"] = {
+    "style": """<style id="pn-style">
+.pn-warn{margin:14px 0 0;padding:11px 13px;border-radius:12px;background:var(--accent-wash);border:1px solid var(--accent-line);font-size:13.5px;line-height:1.75}
+.pn-warn b{color:var(--accent-ink)}
+.brk{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:7px}
+.brk li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;font-size:15px;line-height:1.65;padding-bottom:8px;border-bottom:1px dashed var(--accent-line)}
+.brk li:last-child{border:0;padding-bottom:0}
+.brk li span{flex:1 1 auto;min-width:0}
+.brk li b{flex:0 0 auto;font:inherit;font-size:16px;font-weight:700;line-height:1.5;color:var(--accent-2)}
+.brk li.tot{border-top:1.5px solid var(--accent-line);border-bottom:0;padding-top:10px;font-size:15.5px;font-weight:600}
+.lawbox{margin-top:20px;border:1px solid var(--accent-line);border-radius:14px;background:var(--accent-wash);padding:0 15px}
+.lawbox summary{cursor:pointer;padding:13px 0;font-weight:600;font-size:14.5px;line-height:1.6;list-style:none}
+.lawbox summary::-webkit-details-marker{display:none}
+.lawbox summary::before{content:"+";display:inline-block;width:18px;font-weight:700;color:var(--accent-2)}
+.lawbox details[open] summary::before{content:"−"}
+.lawtext{font-size:14px;line-height:1.95;padding-bottom:6px}
+.lawtext p{margin:0 0 11px}
+.lawtext b{color:var(--accent-ink)}
+.src{margin:10px 0 15px;font-size:12.5px;line-height:1.8;color:var(--muted)}
+.src a{color:var(--accent-2)}
+@media(max-width:560px){.brk li{font-size:14.5px}}
+</style>""",
+    "fields": """
+          <div class="field"><label for="wage"><span data-l="ar">متوسط أجر الاشتراك في الشهر (ج.م)</span><span data-l="en">Average contribution wage (EGP)</span></label><input id="wage" type="number" inputmode="decimal" min="0" step="100" value="8000"></div>
+          <div class="field"><label for="years"><span data-l="ar">سنوات الاشتراك</span><span data-l="en">Years of contribution</span></label><input id="years" type="number" inputmode="decimal" min="0" max="50" step="1" value="30"></div>""",
+    "out": '<span data-l="ar">المعاش الشهري</span><span data-l="en">Monthly pension</span> <strong id="total">—</strong>\n'
+           '          <div class="tool-stats">\n'
+           '            <div class="stat"><b id="pct">—</b><span data-l="ar">نسبة المعاش من أجر التسوية</span><span data-l="en">share of the settlement wage</span></div>\n'
+           '            <div class="stat"><b id="factor">—</b><span data-l="ar">المعامل المستخدم</span><span data-l="en">factor used</span></div>\n'
+           '          </div>\n'
+           '          <ul class="brk" id="brk"></ul>',
+    "note_ar": "الحساب على أجر التسوية اللي بتكتبه. القانون بيحسب أجر التسوية كمتوسط الأجور اللي اتدفعت عليها الاشتراكات، وبيزيده بمتوسط التضخم عن كل سنة (م٢٢) — فلو أجرك اتغير كتير، الرقم الحقيقي يختلف. والمعامل ٤٥ هو معامل سن الستين من الجدول رقم ٥؛ سن استحقاق تاني معناه معامل تاني، والأداة مابتحسبهوش.",
+    "note_en": "The sum uses the settlement wage you type. The law works that wage out as the monthly average of the wages contributions were paid on, raised by average inflation for each year (art 22), so if your wage moved a lot the real figure differs. The factor of 45 is the age-60 factor from Table 5; any other entitlement age has a different factor, and this tool does not guess it.",
+    "prose_ar": "المعاش مش نسبة ثابتة من آخر أجر: القانون ١٤٨ لسنة ٢٠١٩ بيحسبه بأجر التسوية × سنوات الاشتراك ÷ معامل السن، وبسقف ٨٠٪ من أجر التسوية، وبأرضية ٦٥٪ من الحد الأدنى لأجر الاشتراك (١٬٧٥٥ جنيه في ٢٠٢٦). والسن ٦٠ للعاملين لدى الغير و٦٥ لأصحاب الأعمال والعمالة غير المنتظمة، مع توحيد عند ٦٥ من ١ يوليو ٢٠٤٠ بقرار من رئيس الوزراء — والقرار ده لسه ماطلعش، فمفيش جدول مراحل منشور.",
+    "prose_en": "A pension is not a fixed share of your last wage: law 148 of 2019 works it out as the settlement wage × years of contribution ÷ the age factor, capped at 80% of the settlement wage and floored at 65% of the minimum contribution wage (1,755 EGP in 2026). The age is 60 for employees and 65 for the self-employed and informal workers, with a move to 65 from 1 July 2040 by a prime ministerial decree — that decree has not been issued, so no published schedule exists.",
+    "after_note": """
+      <div class="lawbox"><details>
+        <summary><span data-l="ar">نص المواد اللي الحساب مبني عليها — م٢١ و٢٤ وم٢٦ وم١ بند ١٠ وم٤١</span><span data-l="en">The articles behind this: 21, 24, 26, art 1(10) and art 41</span></summary>
+        <div class="lawtext">
+          <p><b>م٢١ بند ١:</b> «يستحق المعاش ... بلوغ سن الشيخوخة مع توافر مدة اشتراك في تأمين الشيخوخة والعجز والوفاة لا تقل عن ١٢٠ شهرا فعلية على الأقل، وتكون المدة ١٨٠ شهرا فعلية بعد خمس سنوات من تاريخ العمل بهذا القانون.»</p>
+          <p><b>م٢٤:</b> «يسوى المعاش عن مدة الاشتراك ... بواقع جزء واحد من المعامل المناظر لسن المؤمن عليه المحدد بالجدول رقم (٥) المرافق لهذا القانون عن كل سنة، بحد أقصى مقداره (٨٠٪) من أجر أو دخل التسوية ... وفى جميع الأحوال، يتعين ألا يزيد إجمالي المعاش على (٨٠٪) من الحد الأقصى لأجر الاشتراك في تاريخ الاستحقاق. وفى حالات استحقاق المعاش وفقا للبنود (١،٢،٣،٤،٥) من المادة (٢١) ... يجب ألا يقل إجمالي المعاش المستحق عن (٦٥٪) من الحد الأدنى لأجر الاشتراك في تاريخ استحقاق المعاش.»</p>
+          <p><b>م٢٦ (تعويض الدفعة الواحدة):</b> بيستحق لو المدة أقل من المطلوب، بواقع ١٥٪ من الأجر السنوي عن كل سنة اشتراك.</p>
+          <p><b>م١ بند ١٠:</b> سن الشيخوخة «سن الستين بالنسبة للبندين أولاً وثالثاً من المادة (٢)، وسن الخامسة والستين بالنسبة للمؤمن عليهم المشار إليهم بالبندين ثانياً ورابعاً».</p>
+          <p><b>م٤١:</b> «يصدر رئيس مجلس الوزراء بناءً على عرض الوزير المختص بالتأمينات قراراً بتوحيد سن الشيخوخة تدريجياً ليكون الخامسة والستين اعتباراً من أول يوليو ٢٠٤٠.»</p>
+        </div>
+        <p class="src"><span data-l="ar">قانون التأمينات الاجتماعية والمعاشات رقم ١٤٨ لسنة ٢٠١٩، منشور في الجريدة الرسمية ٢٠ أغسطس ٢٠١٩. النص منقول من نص القانون المنشور على موقع الهيئة القومية للتأمين الاجتماعي (nosi.gov.eg). المعامل ٤٥ عند سن الستين هو معامل الجدول رقم ٥، والحد الأدنى والأقصى لأجر الاشتراك لسنة ٢٠٢٦ من بيان الهيئة المنشور — نفس الأرقام اللي حاسبة الراتب بتقراها من rates.js.</span><span data-l="en">Social Insurance and Pensions Law 148 of 2019, published in the Official Gazette on 20 August 2019. Quoted from the law as published by the National Organization for Social Insurance (nosi.gov.eg). The factor of 45 at age 60 is Table 5's factor, and the 2026 minimum and maximum contribution wages come from NOSI's published statement — the same figures the salary calculator reads from rates.js.</span></p>
+        <p class="src"><a href="https://fahmqanon.com/laws/148-2019/24" target="_blank" rel="noopener">م٢٤ — قانون ١٤٨ لسنة ٢٠١٩</a> · <a href="https://www.nosi.gov.eg/" target="_blank" rel="noopener">الهيئة القومية للتأمين الاجتماعي</a></p>
+      </details></div>
+      <p class="src"><span data-l="ar">آخر تحديث للأرقام: ١ يناير ٢٠٢٦ (أجر الاشتراك الأدنى والأقصى) · روجعت الصفحة والمصادر: ٢٦ ديسمبر ٢٠٢٦ · الأرقام بتتغير سنويًا في rates.js بتاريخ السريان.</span><span data-l="en">Figures last updated: 1 January 2026 (minimum and maximum contribution wage) · page and sources reviewed: 26 December 2026 · the yearly figures change in rates.js with their effective date.</span></p>""",
+    "js": """
+(function(){
+var RT=window.TANTAWE_RATES;
+function el(id){return document.getElementById(id);}
+function n(id){return parseFloat(el(id).value)||0;}
+function isEN(){return document.documentElement.lang==="en";}
+function N(v){return (Math.round(v*100)/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function run(){
+  var wage=n("wage"), years=n("years"), en=isEN();
+  var totEl=el("total"), pctEl=el("pct"), facEl=el("factor"), brk=el("brk");
+  var S=RT?RT.salary():null;
+  if(!S||!wage||!years){totEl.textContent="—";pctEl.textContent="—";facEl.textContent="—";brk.innerHTML="";return;}
+  var factor=45, raw=wage*years/factor;
+  var capWage=Math.min(wage*0.8, S.insurance.max*0.8);
+  var floor=Math.round(S.insurance.min*0.65);
+  var pension=Math.max(Math.min(raw,capWage),floor);
+  var pct=pension/wage*100;
+  totEl.textContent=N(pension)+" "+(en?"EGP":"ج.م");
+  pctEl.textContent=(Math.round(pct*10)/10).toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:1})+"%";
+  facEl.textContent=factor;
+  var rows=[];
+  rows.push([(en?"Settlement wage × years ÷ factor":"أجر التسوية × السنوات ÷ المعامل"),N(wage)+" × "+years+" ÷ "+factor]);
+  rows.push([(en?"Before the limits":"قبل الحدود"),N(raw)+(en?" EGP":" ج.م")]);
+  if(raw>capWage) rows.push([(en?"80% cap applies":"سقف ٨٠٪"),N(capWage)+(en?" EGP":" ج.م")]);
+  if(raw<floor) rows.push([(en?"65% floor applies":"أرضية ٦٥٪ من أدنى أجر اشتراك"),N(floor)+(en?" EGP":" ج.م")]);
+  rows.push([(en?"Months of contribution":"عدد شهور الاشتراك"),Math.round(years*12)+(en?" months":" شهر")]);
+  var html="";
+  rows.forEach(function(r){html+='<li><span>'+r[0]+'</span><b>'+r[1]+'</b></li>';});
+  html+='<li class="tot"><span>'+(en?"Pension":"المعاش")+'</span><b>'+N(pension)+' '+(en?"EGP":"ج.م")+'</b></li>';
+  brk.innerHTML=html;
+  var warn=document.getElementById("warnBox");
+  if(!warn){
+    warn=document.createElement("p");warn.id="warnBox";warn.className="pn-warn";
+    document.querySelector(".tool-card").parentNode.insertBefore(warn,document.querySelector(".tool-card").nextSibling);
+  }
+  var msgs=[];
+  var months=Math.round(years*12);
+  if(months<180){
+    msgs.push(en?"Under 180 months of contribution the old-age pension is not due at 60; the law pays a lump sum of 15% of the yearly wage for each year of contribution (art 26). The figure above is only what the formula gives, not an entitlement."
+                :"أقل من ١٨٠ شهر اشتراك معناها إن معاش الشيخوخة مش مستحق عند الستين — القانون بيدّي تعويض دفعة واحدة بواقع ١٥٪ من الأجر السنوي عن كل سنة اشتراك (م٢٦). الرقم اللي فوق نتيجة المعادلة، مش استحقاق.");
+  }else{
+    msgs.push(en?"You have the 180 months article 21 asks for since 1 January 2025."
+                :"عندك الـ١٨٠ شهر اللي م٢١ بتشترطها من ١ يناير ٢٠٢٥.");
+  }
+  if(months>=300){
+    msgs.push(en?"You also clear the 300 months the early pension asks for, provided the pension is at least 50% of the settlement wage (art 21/6).":"وصلت كمان ٣٠٠ شهر اللي المعاش المبكر بيشترطها، بشرط ألا يقل المعاش عن ٥٠٪ من أجر التسوية (م٢١ بند ٦).");
+  }
+  msgs.push(en?"Age is 60 for employees and 65 for the self-employed; the move to 65 from 1 July 2040 still needs a prime ministerial decree that has not been issued, so there is no published schedule of steps.":"السن ٦٠ للعاملين لدى الغير و٦٥ لأصحاب الأعمال، والتوحيد عند ٦٥ من ١ يوليو ٢٠٤٠ محتاج قرار من رئيس الوزراء ولسه ماطلعش — فمفيش جدول مراحل منشور.");
+  warn.innerHTML=msgs.join("<br>");
+}
 ["wage","years"].forEach(function(id){el(id).addEventListener("input",run);});
 document.addEventListener("click",function(e){ if(e.target.closest(".lang-btn")) setTimeout(run,60); });
 run();

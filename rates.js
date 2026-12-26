@@ -79,6 +79,20 @@ var R={
     source:{ar:"قانون العمل ١٤ لسنة ٢٠٢٥ — م١٥٤ و٢٤١ و١٧٢ و٦. سارٍ من ١ سبتمبر ٢٠٢٥.",
       en:"Labour Law 14/2025 — arts 154, 241, 172 and 6. In force 1 September 2025.",
       url:"https://fahmqanon.com/laws/14-2025/154"}
+  },
+  pension:{
+    effective:"2019-08-22",
+    factorAt60:45,
+    capShare:0.8,
+    floorShare:0.65,
+    minMonths:180,
+    earlyMonths:300,
+    earlyMinShare:0.5,
+    retireAge:{employee:60,selfEmployed:65},
+    unify:{age:65,from:"2040-07-01"},
+    source:{ar:"قانون التأمينات الاجتماعية والمعاشات ١٤٨ لسنة ٢٠١٩ — م٢١ و٢٤ والجدول ٥. سن التقاعد والأرقام من الهيئة القومية للتأمين الاجتماعي.",
+      en:"Social Insurance and Pensions Law 148/2019 — arts 21 and 24 and Table 5. Retirement age and figures from NOSI.",
+      url:"https://fahmqanon.com/laws/148-2019/24"}
   }
 };
 function cairoYear(){
@@ -112,5 +126,5 @@ function elec(y,m){
           slabs:d.slabs,reprice:d.reprice,fees:d.fees,codeRate:d.codeRate,codeFee:d.codeFee,
           label:d.label,source:d.source};
 }
-window.TANTAWE_RATES={data:R,year:cairoYear,pickYear:pickYear,salary:salary,electricity:elec,overtime:function(){return R.overtime;},gratuity:function(){return R.gratuity;}};
+window.TANTAWE_RATES={data:R,year:cairoYear,pickYear:pickYear,salary:salary,electricity:elec,overtime:function(){return R.overtime;},gratuity:function(){return R.gratuity;},pension:function(){return R.pension;}};
 })();
