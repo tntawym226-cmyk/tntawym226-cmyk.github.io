@@ -96,6 +96,8 @@ window.FarmUI = (function () {
     var key = w + "x" + hh + "|" + Math.round(h * 4) + "|" + part;
     if (force || scene.dataset.key !== key) {
       scene.dataset.key = key;
+      /* counted for the ?fps=1 readout: every rebuild throws away the whole scene markup */
+      window.__farmSceneBuilds = (window.__farmSceneBuilds || 0) + 1;
       $("sceneArt").innerHTML = A.scene(h, w || 400, hh || 170);
     }
   }
