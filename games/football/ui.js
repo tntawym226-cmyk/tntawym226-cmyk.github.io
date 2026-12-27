@@ -2098,18 +2098,46 @@
         // the readout is written on its own timer so a stalled loop still says so
         var big = fpsBox.querySelector('#fpsBig'), det = fpsBox.querySelector('#fpsDet');
         var opsPrev = 0;
+        /* what the offline cache holds, and what this session has actually downloaded.
+           Read straight from CacheStorage: the page can open the same cache the worker fills,
+           so this needs no messaging and works even before the worker controls the page. */
+        var pc = null, pcAt = 0;
+        function readCache() {
+          if (Date.now() - pcAt < 5000) return;
+          pcAt = Date.now();
+          caches.keys().then(function (names) {
+            var n = names.filter(function (k) { return k.indexOf('eldawry-') === 0; })[0];
+            if (!n) return;
+            return caches.open(n).then(function (c) {
+              return c.keys().then(function (ks) {
+                return Promise.all(ks.map(function (k) {
+                  return c.match(k).then(function (r) {
+                    return r ? r.clone().arrayBuffer().then(function (b) { return b.byteLength; }).catch(function () { return 0; }) : 0;
+                  });
+                })).then(function (sizes) {
+                  pc = { precacheBytes: sizes.reduce(function (a, b) { return a + b; }, 0), precacheCount: sizes.length };
+                });
+              });
+            });
+          }).catch(function () {});
+        }
         setInterval(function () {
           if (!fpsBox) return;
+          readCache();
           if (!fpsN) { big.textContent = '- fps'; det.textContent = 'no frames yet'; return; }
           var avgMs = (fpsAcc / fpsN) * 1000;
           var ops = window.__fbOps || 0, opsFrame = Math.round((ops - opsPrev) / fpsN);
           opsPrev = ops;
+          var audioRs = performance.getEntriesByType('resource').filter(function (r) { return r.name.indexOf('/audio/') >= 0; });
+          var audioKB = Math.round(audioRs.reduce(function (a, r) { return a + (r.transferSize || r.encodedBodySize || 0); }, 0) / 1024);
           /* fpsLast is a duration in SECONDS: 1/dt is the frame rate. Dividing 1000 by it
              printed 10000 fps next to a 100 ms frame, which made the whole readout suspect. */
           big.textContent = (fpsLast > 0 ? (1 / fpsLast).toFixed(0) : '-') + ' fps';
           det.textContent = (fpsLast * 1000).toFixed(1) + ' ms   avg ' + avgMs.toFixed(1) + '   ' + fpsN + ' fr'
             + '\n' + opsFrame + ' calls   ' + (fpsUpd / fpsN).toFixed(1) + '/' + (fpsRnd / fpsN).toFixed(1) + ' ms u/r'
-            + '\nq ' + qNameOf(qLevel) + ' (' + qLevel + ')   dpr ' + (window.FB && FB.Renderer && FB.Renderer.quality ? FB.Renderer.quality().dpr : '-');
+            + '\nq ' + qNameOf(qLevel) + ' (' + qLevel + ')   dpr ' + (window.FB && FB.Renderer && FB.Renderer.quality ? FB.Renderer.quality().dpr : '-')
+            + '\n' + (pc ? 'cache ' + Math.round(pc.precacheBytes / 1024) + 'KB/' + pc.precacheCount : 'cache ...')
+            + '   audio ' + audioRs.length + ' (' + audioKB + 'KB)';
           fpsAcc = 0; fpsUpd = 0; fpsRnd = 0; fpsN = 0;
         }, 500);
       }
