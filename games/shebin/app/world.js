@@ -558,14 +558,39 @@ export class World {
 
   tickSea() { /* static: a flat sheet at ground level has nothing to animate */ }
 
-  /* distance from a point to the nearest canal centre line */
+  /* distance from a point to the nearest canal centre line.
+     This was the single biggest cost in the whole world build: 2.85 s of 8.0 s, because it walked
+     every canal segment for every building candidate and allocated an array iterator each time.
+     The segments are bucketed into 100 m cells once, so a query touches a handful of them. */
+  _waterIndex() {
+    if (this._wIdx) return this._wIdx;
+    const idx = new Map();
+    for (const w of this.waterSegs) {
+      const x0 = w[0], z0 = w[1], x1 = w[2], z1 = w[3];
+      const minx = Math.min(x0, x1), maxx = Math.max(x0, x1), minz = Math.min(z0, z1), maxz = Math.max(z0, z1);
+      const rec = [x0, z0, x1, z1, minx, minz, maxx, maxz];
+      for (let cx = Math.floor(minx / 100); cx <= Math.floor(maxx / 100); cx++) for (let cz = Math.floor(minz / 100); cz <= Math.floor(maxz / 100); cz++) {
+        const k = cx * 100003 + cz; let l = idx.get(k); if (!l) idx.set(k, l = []); l.push(rec);
+      }
+    }
+    this._wIdx = idx; return idx;
+  }
+
   distToWater(x, z) {
+    if (!this.waterSegs.length) return 1e9;
+    const idx = this._waterIndex();
+    const cx = Math.floor(x / 100), cz = Math.floor(z / 100);
     let best = 1e9;
-    for (const [x0, z0, x1, z1] of this.waterSegs) {
-      const dx = x1 - x0, dz = z1 - z0, L2 = dx * dx + dz * dz;
-      const t = L2 ? Math.max(0, Math.min(1, ((x - x0) * dx + (z - z0) * dz) / L2)) : 0;
-      const d = Math.hypot(x - (x0 + t * dx), z - (z0 + t * dz));
-      if (d < best) best = d;
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+      const l = idx.get((cx + i) * 100003 + (cz + j)); if (!l) continue;
+      for (const r of l) {
+        if (x < r[4] - best || x > r[6] + best || z < r[5] - best || z > r[7] + best) continue;
+        const dx = r[2] - r[0], dz = r[3] - r[1], L2 = dx * dx + dz * dz;
+        const t = L2 ? Math.max(0, Math.min(1, ((x - r[0]) * dx + (z - r[1]) * dz) / L2)) : 0;
+        const ddx = x - (r[0] + t * dx), ddz = z - (r[1] + t * dz);
+        const d = Math.sqrt(ddx * ddx + ddz * ddz);
+        if (d < best) best = d;
+      }
     }
     return best;
   }
