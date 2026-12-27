@@ -939,12 +939,17 @@ export class World {
     const geo = mergeGeos([
       cyl(0.145, 0.135, 0.20, 0, 0.80, 0),   // hips
       cyl(0.125, 0.145, 0.26, 0, 0.99, 0),   // waist, narrower than the chest
-      cyl(0.175, 0.13, 0.34, 0, 1.24, 0),    // chest, tapering up from the waist
-      cyl(0.20, 0.19, 0.10, 0, 1.40, 0),     // shoulders
-      cyl(0.05, 0.06, 0.10, 0, 1.49, 0),     // neck
+      cyl(0.165, 0.130, 0.30, 0, 1.20, 0),   // chest
+      cyl(0.190, 0.168, 0.09, 0, 1.36, 0),   // the shoulder mass itself
+      // the trapezius: wide at the shoulders, narrowing as it climbs to the neck. This is the
+      // surface that was missing - without it the shoulder ended in a hard edge and the head
+      // sat straight on the body, which is what read as a bowling pin.
+      cyl(0.070, 0.185, 0.11, 0, 1.42, 0),
+      cyl(0.047, 0.056, 0.12, 0, 1.50, 0),   // neck, and it is visible now
     ]);
-    const headGeo = sph(0.105, 0, 1.60, 0, 10, 8);
-    const hairGeo = sph(0.108, 0, 1.635, 0, 10, 6);
+    // A head is not a ball: slightly narrow across, clearly longer top to bottom, with a jaw.
+    const headGeo = (() => { const g = new THREE.SphereGeometry(0.105, 12, 10); g.scale(0.90, 1.18, 0.98); g.translate(0, 1.65, 0); return g; })();
+    const hairGeo = (() => { const g = new THREE.SphereGeometry(0.107, 12, 8); g.scale(0.94, 0.92, 1.01); g.translate(0, 1.70, -0.004); return g; })();
     // limbs are built with their origin at the joint, so a rotation about local X swings them
     const legGeo = mergeGeos([
       cyl(0.082, 0.058, 0.40, 0, -0.20, 0),  // thigh
@@ -1016,7 +1021,10 @@ export class World {
       const k = Math.floor(sp.x / 128) * 100003 + Math.floor(sp.z / 128);
       let l = this.spotGrid.get(k); if (!l) this.spotGrid.set(k, l = []); l.push(sp);
     }
-    this.scene.add(im); this.scene.add(hm);
+    // every limb mesh has to be in the scene or the walk has no legs and no arms: the body
+    // and head were added, the limbs were built, animated every frame and never drawn. That
+    // is why a pedestrian read as a bowling pin - it literally had no arms and no legs.
+    for (const m of this.pedMeshes) this.scene.add(m);
     this.tmpM = new THREE.Matrix4(); this.tmpQ = new THREE.Quaternion(); this.tmpV3 = new THREE.Vector3(); this.tmpS = new THREE.Vector3(); this.tmpUp = new THREE.Vector3(0, 1, 0);
     this.peopleT = 0;
   }
