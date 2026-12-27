@@ -87,6 +87,8 @@ html[dir=rtl] .st i b{inset:0 0 0 auto}
 .chip-car.lock:after{content:"🔒";position:absolute;top:2px;inset-inline-start:4px;font-size:11px}
 .cta{height:50px;border-radius:14px;font-weight:800;font-size:17px;color:#1a1305;background:linear-gradient(180deg,#fff0c0,#d9ac4b);box-shadow:0 6px 20px rgba(217,172,75,.28);width:100%}
 .cta:disabled{opacity:.45;box-shadow:none}
+/* الشراء زرار منفصل تحت الزرار الكبير — الزرار الكبير مش بيخصم حاجة أبدًا */
+.cta-buy{height:44px;font-size:15px;margin-top:8px;color:#ffd9a8;background:linear-gradient(180deg,#3a3f52,#2a2e3c);box-shadow:none}
 .cta:active{transform:scale(.98)}
 .ghost{height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-weight:600;width:100%}
 .link{color:var(--gold);font-size:12px;text-decoration:underline}

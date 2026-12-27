@@ -178,9 +178,19 @@ function refreshGarage(scroll) {
   STAT_DEFS.forEach(([, f], i) => (statBars[i].style.width = Math.round(clamp(f(cUp), 0.08, 1) * 100) + '%'));
   els.cSw.style.visibility = owned ? 'visible' : 'hidden';
   els.cSw.querySelectorAll('.sw').forEach((b) => b.classList.toggle('on', b.dataset.c.toLowerCase() === colorOf(c.id).toLowerCase()));
-  if (owned) { els.cBtn.disabled = false; els.cBtn.textContent = 'اركب العربية دي'; }
-  else if (save.tokens >= c.price) { els.cBtn.disabled = false; els.cBtn.textContent = 'اشتري بـ ' + c.price + ' توكن'; }
-  else { els.cBtn.disabled = true; els.cBtn.textContent = 'ناقصك ' + Math.ceil(c.price - save.tokens) + ' توكن'; }
+  /* الزرار الكبير = اركب. مش بيخصم توكنز أبدًا، حتى لو واقف على عربية مقفولة. */
+  const buyBtn = $('cBuy');
+  if (owned) {
+    els.cBtn.disabled = false; els.cBtn.textContent = 'اركب العربية دي';
+    buyBtn.hidden = true;
+  } else {
+    els.cBtn.disabled = true; els.cBtn.textContent = 'العربية دي مش ملكك';
+    buyBtn.hidden = false;
+    buyBtn.disabled = save.tokens < c.price;
+    buyBtn.textContent = save.tokens >= c.price
+      ? 'اشتري بـ ' + c.price + ' توكن'
+      : 'ناقصك ' + Math.ceil(c.price - save.tokens) + ' توكن';
+  }
   [...els.cList.children].forEach((b, i) => {
     const own = save.owned.includes(CARS[i].id); b.classList.toggle('on', i === browse); b.classList.toggle('lock', !own);
     b.querySelector('em').textContent = own ? 'عربيتك' : CARS[i].price + ' توكن';
@@ -193,8 +203,17 @@ $('prevCar').onclick = () => pickCar(browse - 1); $('nextCar').onclick = () => p
 els.cSw.addEventListener('click', (e) => { const b = e.target.closest('.sw'); if (!b) return; const id = CARS[browse].id; save.colors[id] = b.dataset.c; setCarColor(showCar, b.dataset.c); persist(); refreshGarage(); });
 els.cBtn.onclick = () => {
   const c = CARS[browse]; initAudio();
-  if (!save.owned.includes(c.id)) { if (save.tokens < c.price) return; save.tokens -= c.price; save.owned.push(c.id); save.sel = c.id; persist(); buildCarousel(); refreshGarage(true); blip(880, 0.25, 'triangle', 0.4); blip(1320, 0.35, 'triangle', 0.3); return; }
+  if (!save.owned.includes(c.id)) return;   /* الكبير مش بيشتري — الشراء زراره تحت */
   save.sel = c.id; persist(); $('garage').classList.add('hidden'); $('setup').classList.remove('hidden');
+};
+/* الشراء: زرار منفصل + تأكيد بالمبلغ قبل أي خصم */
+$('cBuy').onclick = () => {
+  const c = CARS[browse];
+  if (save.owned.includes(c.id) || save.tokens < c.price) return;
+  if (!confirm('هتخصم ' + c.price + ' توكن من ' + save.tokens + '. متأكد؟')) return;
+  save.tokens -= c.price; save.owned.push(c.id); save.sel = c.id; persist();
+  buildCarousel(); refreshGarage(true);
+  blip(880, 0.25, 'triangle', 0.4); blip(1320, 0.35, 'triangle', 0.3);
 };
 $('setupBack').onclick = () => { $('setup').classList.add('hidden'); $('garage').classList.remove('hidden'); refreshGarage(true); };
 document.querySelectorAll('.seg').forEach((seg) => seg.addEventListener('click', (e) => {
