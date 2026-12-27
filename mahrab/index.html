@@ -663,6 +663,8 @@ var ibx=document.getElementById("ibX");
 if(ibx)ibx.addEventListener("click",function(){try{localStorage.setItem(IBN,"1");}catch(e){}ibPaint();});
 var ibsh=document.getElementById("ibSheet");
 if(ibsh)ibsh.addEventListener("click",function(e){if(e.target===ibsh||e.target.id==="ibClose")ibsh.hidden=true;});
+window.addEventListener("hashchange",ibPaint);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)ibPaint();});
 ibPaint();
 
 /* print */
@@ -2146,9 +2148,6 @@ function deep(h){
   return false;
 }
 
-/* install repaints from the module above */
-window.addEventListener("hashchange",ibPaint);
-document.addEventListener("visibilitychange",function(){if(!document.hidden)ibPaint();});
 window.addEventListener("hashchange",function(){deep();});
 if(location.hash.indexOf("#adhkar")===0||location.hash.indexOf("#stories")===0){
   if(!deep()){ if(location.hash==="#adhkar")ensureAdhkar(); else ensureStories(); }
