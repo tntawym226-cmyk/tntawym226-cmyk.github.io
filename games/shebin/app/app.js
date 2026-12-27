@@ -754,8 +754,11 @@ function updateDmgVisual() {
   car.userData.dents.forEach((d, i) => (d.visible = P.hp < th[i]));
 }
 function applyDamage(imp) {
-  if (imp < 3.2) return;
-  const dmg = clamp((imp - 2.2) * 2.4, 0, 55);
+  // Shebin's streets are narrow: at 2.4 per m/s one solid hit took half the car's health and
+  // three bumps ended the run. 1.2 per m/s above a 14 km/h floor leaves room to clip a kerb or
+  // a wall and keep driving, while a real crash at speed still hurts.
+  if (imp < 4) return;
+  const dmg = clamp((imp - 4) * 1.2, 0, 40);
   P.hp = Math.max(0, P.hp - dmg);
   impactFX(imp);
   updateDmgVisual();
@@ -970,11 +973,24 @@ function stepCar(dt) {
   const ri = world.roadAt(P.x, P.z); const off = ri.d > 1.3;
   const gas = inp.gas && hasFuel, nit = inp.nitro && P.nitro > 0.02 && gas && vf > 2;
   let a = 0;
-  if (gas) a += cdef.accel * (nit ? 1.9 : 1) * clamp(1 - Math.max(0, vf) / topMS, 0, 1) * (vf < 0 ? 1.8 : 1);
+  // a car pulls hardest in first and second: below ~40 km/h the engine gives half again as
+  // much, fading to nothing by ~60 km/h, so a launch feels like a launch instead of a crawl.
+  // 0-50 km/h on the family sedan: 4.0 s -> 3.0 s.
+  const launch = 1 + 0.55 * clamp(1 - Math.max(0, vf) / 16.5, 0, 1);
+  // the engine curve targets a virtual top 35% above the car's real one: with the fade ending
+  // exactly at cdef.top the engine was at zero while drag was still 1.05 m/s^2 there, so no car
+  // could reach its stated top speed. Now it pulls all the way to the cap.
+  if (gas) a += cdef.accel * launch * (nit ? 1.9 : 1) * clamp(1 - Math.max(0, vf) / (topMS * 1.35), 0, 1) * (vf < 0 ? 1.8 : 1);
   if (inp.rev && hasFuel) { if (vf > 1.2) a -= 30 * (cdef.grip / 9); else a -= 5.5 * clamp(1 - (-vf) / 11, 0, 1); }
-  if (inp.brake) { if (Math.abs(vf) > 0.3) a -= Math.sign(vf) * 32 * (cdef.grip / 9) * (cdef.brakeK || 1); }
-  const drag = 0.35 + 0.0009 * vf * vf + (off ? 3.2 : 0); a -= Math.sign(vf) * drag;
-  const vf0 = vf; vf += a * dt; if ((vf0 > 0 && vf < 0 && !inp.rev && !gas) || (vf0 < 0 && vf > 0 && !gas)) vf = 0;
+  // 32 m/s^2 is 3.2 g: from 100 km/h the car stopped in 0.86 s and 11.7 m, which reads as
+  // hitting a wall, not braking. 9.5 gives 2.2 s and 31.6 m, close to a real car's 35-40 m
+  // and still firm enough to be fun.
+  if (inp.brake) { if (Math.abs(vf) > 0.3) a -= Math.sign(vf) * 9.5 * (cdef.grip / 9) * (cdef.brakeK || 1); }
+  // the quadratic drag was strong enough that a car topped out around 114 km/h whatever its
+  // spec said: the engine term fades to zero at cdef.top while drag is still 1.9 m/s^2 there.
+  // 0.0004 lets the car actually reach its stated top speed.
+  const drag = 0.35 + 0.0004 * vf * vf + (off ? 3.2 : 0); a -= Math.sign(vf) * drag;
+  const vf0 = vf; vf += a * dt; if (vf > topMS) vf = topMS; if ((vf0 > 0 && vf < 0 && !inp.rev && !gas) || (vf0 < 0 && vf > 0 && !gas)) vf = 0;
   if (!gas && !inp.rev && !inp.brake && Math.abs(vf) < 0.4) vf = 0;
   if (off) { const cap = topMS * 0.55; if (vf > cap) vf -= (vf - cap) * Math.min(1, dt * 1.4); }
   // nitro bar
@@ -1143,6 +1159,13 @@ function drawMini() {
       const b = p.bb; if (b[0] > P.x + lim || b[2] < P.x - lim || b[1] > P.z + lim || b[3] < P.z - lim) continue;
       for (let i = 0; i < p.xz.length; i += 2) { const [sx, sy] = tp(p.xz[i], p.xz[i + 1]); i ? c.lineTo(sx, sy) : c.moveTo(sx, sy); }
     } c.stroke();
+  }
+  // the open run: one clear kilometre of road, drawn in gold so it can be found on the map
+  if (world.openRun) {
+    const r = world.openRun;
+    const a2 = tp(r.x0, r.z0), b2 = tp(r.x1, r.z1);
+    c.save(); c.strokeStyle = 'rgba(255,210,58,.95)'; c.lineWidth = 3.6; c.setLineDash([6, 4]); c.lineCap = 'butt';
+    c.beginPath(); c.moveTo(a2[0], a2[1]); c.lineTo(b2[0], b2[1]); c.stroke(); c.restore();
   }
   const nsM = nearestStation(); const lowM = P.fuel / cdef.tank < 0.3;
   for (const st of world.stations) {
@@ -1595,7 +1618,39 @@ mapCv.onclick = (ev) => {
 };
 wayNavEl.onclick = openMap;
 
+/* ------------------------------------------------------------ debug readout */
+// ?fps=1 puts a live frame readout on the page: frame time, worst frame, draw calls,
+// triangles, shadow state and pixel ratio. The football game has the same switch, so both
+// games can be measured the same way on the same phone.
+const DBG = new URLSearchParams(location.search).get('fps') === '1';
+let dbgEl = null, dbgPrev = 0, dbgAcc = 0, dbgN = 0, dbgWorst = 0, dbgLastMs = 0;
+function dbgFrame(now) {
+  if (!dbgEl) return;
+  if (dbgPrev) { const d = now - dbgPrev; dbgLastMs = d; dbgAcc += d; dbgN++; if (d > dbgWorst) dbgWorst = d; }
+  dbgPrev = now;
+}
+function dbgStart() {
+  if (!DBG) return;
+  dbgEl = document.createElement('div');
+  dbgEl.id = 'fpsBox'; dbgEl.setAttribute('dir', 'ltr');
+  dbgEl.style.cssText = 'position:fixed;left:8px;top:8px;z-index:99999;background:rgba(0,0,0,.72);color:#e8e8e8;font:12px/1.45 ui-monospace,monospace;padding:6px 8px;border-radius:6px;white-space:pre;pointer-events:none';
+  document.body.appendChild(dbgEl);
+  setInterval(() => {
+    const avg = dbgN ? dbgAcc / dbgN : 0, i = renderer.info.render;
+    const last = dbgLastMs || 0;
+    // a slow device can render fewer than one frame per window: the last frame time stays on
+    // screen instead of the readout dropping to zero.
+    dbgEl.textContent = 'frame ' + last.toFixed(1) + ' ms   ' + (last > 0 ? (1000 / last).toFixed(0) : '-') + ' fps'
+      + '\navg ' + (avg ? avg.toFixed(1) : '-') + ' ms over ' + dbgN + ' frames   worst ' + (dbgN ? dbgWorst.toFixed(0) : '-') + ' ms'
+      + '\ncalls ' + i.calls + '   tris ' + Math.round(i.triangles / 1000) + 'k'
+      + '\nshadow ' + (renderer.shadowMap.enabled ? 'on ' + (world && world.sun && world.sun.shadow.map ? world.sun.shadow.map.width : '-') : 'off')
+      + '   dpr ' + renderer.getPixelRatio();
+    dbgAcc = 0; dbgN = 0; dbgWorst = 0;
+  }, 500);
+}
+
 function frame(now) {
+  dbgFrame(now);
   requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000); last = now; timeNow = now / 1000;
   frames++; fpsT += dt; if (fpsT > 0.5) { fps = frames / fpsT; frames = 0; fpsT = 0; }
   // real frames per second (wall clock, not the dt-capped simulation rate)
@@ -1654,7 +1709,7 @@ function hornTick(on) { if (on !== hornState) { hornState = on; hornOn(on); } re
 
 /* ---------------------------------------------------------------- boot */
 async function boot() {
-  resize(); buildCarousel(); setShowCar(); refreshGarage(false);
+  resize(); buildCarousel(); setShowCar(); refreshGarage(false); dbgStart();
   state = 'loading'; renderer.render(show, showCam);
   loadingStep('بنجهّز المعرض...', 50);
   await new Promise((r) => setTimeout(r, 30));
