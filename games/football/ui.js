@@ -1032,7 +1032,7 @@
     /* the ground is named before the whistle: a stadium the player can name is a stadium he
        notices changing */
     var st = FB.stadiumOf ? FB.stadiumOf(match) : null;
-    var groundName = st ? (S.lang === 'en' ? st.en : st.ar) : '';
+    var groundName = st ? (st.name || (S.lang === 'en' ? st.en : st.ar)) : '';
     overlay('kickoffMsg', teamName(0) + ' × ' + teamName(1), groundName, 1800);
     preMatchRead();
     if (FB.Audio) FB.Audio.init();

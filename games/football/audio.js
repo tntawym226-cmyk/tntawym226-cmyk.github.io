@@ -3,25 +3,6 @@
   'use strict';
   var FB = (window.FB = window.FB || {});
   var crowdBase = 0, nextClap = 0, nextChant = 0;
-  /* The stands are a real recording. Three cuts of the same tape - a France-USA friendly in
-     front of 58,241 people, CC0 on Wikimedia Commons (author Romainbehar, 2018-06-09):
-     the quiet bed, the roar when the ground reacts, and the whistling jeer at a foul. The
-     synthesised noise stays underneath as the fallback for the first tap before they load. */
-  var ambEl = null, roarEl = null, jeerEl = null;
-  function crowdFile(el, src, loop) {
-    if (!el) { try { el = new Audio(src); el.preload = 'auto'; el.loop = !!loop; } catch (e) { return null; } }
-    return el;
-  }
-  function playCrowd(el, level, restart) {
-    if (!el || muted) return false;
-    try {
-      el.volume = Math.max(0, Math.min(1, level * vol.crowd));
-      if (restart) el.currentTime = 0;
-      var pr = el.play();
-      if (pr && pr.catch) pr.catch(function () { });
-      return true;
-    } catch (e) { return false; }
-  }
   var ctx = null, master = null, crowdGain = null, crowdFilter = null, muted = false, ready = false;
   /* item 9: the mix is four buses, the way DLS exposes it, so each layer has its own level */
   var busCrowd = null, busSfx = null, busMusic = null;
@@ -76,10 +57,6 @@
     crowdGain.connect(busCrowd);
     src.start(0);
     ready = true;
-    /* the real bed under the synthesised one: it starts on the tap that starts the match, so
-       the browser's autoplay rule is already satisfied */
-    ambEl = crowdFile(ambEl, 'audio/crowd-ambience.mp3?v=2', true);
-    playCrowd(ambEl, 0.34, false);
     return ctx;
   }
 
@@ -118,7 +95,6 @@
     setMuted: function (v) {
       muted = !!v;
       if (master) master.gain.value = muted ? 0 : 0.85;
-      if (ambEl) { try { if (muted) ambEl.pause(); else playCrowd(ambEl, 0.34, false); } catch (e3) {} }
     },
     isMuted: function () { return muted; },
     kick: function (power) {
@@ -164,8 +140,6 @@
     },
     goal: function () {
       if (!ready || muted) return;
-      roarEl = crowdFile(roarEl, 'audio/crowd-roar.mp3', false);
-      playCrowd(roarEl, 0.95, true);
       if (crowdGain) {
         var t = ctx.currentTime;
         crowdGain.gain.cancelScheduledValues(t);
@@ -247,8 +221,6 @@
     /* a sending-off: the ground boos, low and long */
     redCard: function () {
       if (!ready || muted) return;
-      jeerEl = crowdFile(jeerEl, 'audio/crowd-jeer.mp3', false);
-      playCrowd(jeerEl, 0.8, true);
       noiseBurst(0.20, 1.5, 260, 0.5, busCrowd);
       noiseBurst(0.13, 1.1, 180, 0.6, busCrowd);
       if (crowdGain) {
@@ -284,17 +256,11 @@
       src.connect(f); f.connect(g); g.connect(busCrowd);
       src.start(t);
     },
-    /* playtest hook: what the three crowd files are doing right now */
-    crowdFiles: function () {
-      function st(el) { return el ? { paused: el.paused, vol: +el.volume.toFixed(2), t: +el.currentTime.toFixed(2) } : null; }
-      return { amb: st(ambEl), roar: st(roarEl), jeer: st(jeerEl) };
-    },
     setVolume: function (name, v) {
       if (!(name in vol)) return;
       vol[name] = Math.max(0, Math.min(1, +v || 0));
       var b = name === 'crowd' ? busCrowd : name === 'sfx' ? busSfx : busMusic;
       if (b && ctx) b.gain.setTargetAtTime(vol[name], ctx.currentTime, 0.05);
-      if (name === 'crowd' && ambEl) { try { ambEl.volume = Math.max(0, Math.min(1, 0.34 * vol.crowd)); } catch (e2) {} }
       try { localStorage.setItem('fb.vol', JSON.stringify(vol)); } catch (e) {}
     },
     volumes: function () { return { crowd: vol.crowd, sfx: vol.sfx, music: vol.music }; },

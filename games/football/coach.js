@@ -139,9 +139,7 @@
     if (cool > 0) cool -= dt;
     if (current) {
       var secs = (performance.now() - shownAt) / 1000;
-      /* five seconds, then it goes: the panel sits over the goal, and the goal is the one
-         thing on this screen the player has to see. It comes back from the ? button. */
-      if (current.done(m) || secs > 5 || (current.id === 'set' && m.state !== 'setpiece')) finish(current, m);
+      if (current.done(m) || secs > 12 || (current.id === 'set' && m.state !== 'setpiece')) finish(current, m);
       else if (current.id !== 'move' && !current.when(m) && secs > 1.2) { hide(); }
       return;
     }

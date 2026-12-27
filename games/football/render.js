@@ -111,7 +111,7 @@
   FB.stadiumOf = function (m) {
     if (!m || !m.pitch) return null;
     var V = venueOf(m);
-    return { id: V.id, ar: V.ar, en: V.en, kind: V.kind, rows: V.rows };
+    return { id: V.id, name: V.name, ar: V.ar, en: V.en, kind: V.kind, rows: V.rows };
   };
   function mixHex(a, b, t) {
     function px(c) { c = c.replace('#', ''); return [parseInt(c.substr(0, 2), 16), parseInt(c.substr(2, 2), 16), parseInt(c.substr(4, 2), 16)]; }

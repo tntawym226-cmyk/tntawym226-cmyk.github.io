@@ -11,7 +11,7 @@
   function norm(x, y) { var d = Math.hypot(x, y) || 1; return { x: x / d, y: y / d, d: d }; }
 
   FB.PITCH = {
-    11: { w: 84, l: 96, goalW: 8.0, goalD: 2.2, boxW: 42.32, boxD: 17.5, sixW: 18.32, sixD: 5.5, spot: 11, r: 9.15 },
+    11: { w: 80, l: 96, goalW: 8.0, goalD: 2.2, boxW: 42.32, boxD: 17.5, sixW: 18.32, sixD: 5.5, spot: 11, r: 9.15 },
     7: { w: 50, l: 74, goalW: 5.2, goalD: 1.8, boxW: 30, boxD: 12, sixW: 14, sixD: 4, spot: 8, r: 7 }
   };
 
@@ -262,24 +262,9 @@
     if (best) {
       // the ball stays on the centre spot and he stands over it: the whistle starts the
       // game, not the placement
-      best.x = 0; best.y = -best.attackY * 0.75; best.vx = best.vy = 0;
+      best.x = 0; best.y = -best.attackY * 0.6; best.vx = best.vy = 0;
       best.dir = best.attackY < 0 ? -Math.PI / 2 : Math.PI / 2;
       m.kickoffTaker = best;
-      /* And an opponent stands on the other side of the ball, facing him, the way a kickoff
-         is actually taken: two men and a ball on the spot, not one man alone in a circle. */
-      var opp = null, od = 1e9;
-      for (var oi = 0; oi < m.players.length; oi++) {
-        var op = m.players[oi];
-        if (op.team === team || op.isGK || op.off) continue;
-        var odx = op.x, ody = op.y;
-        var odist = Math.hypot(odx, ody - best.attackY * 0.75);
-        if (odist < od) { od = odist; opp = op; }
-      }
-      if (opp) {
-        opp.x = 0; opp.y = best.attackY * 0.75; opp.vx = opp.vy = 0;
-        opp.dir = best.attackY < 0 ? Math.PI / 2 : -Math.PI / 2;
-        m.kickoffOpp = opp;
-      } else m.kickoffOpp = null;
     }
     m.ball.owner = null;
     m.ball.x = 0; m.ball.y = 0;
@@ -414,11 +399,6 @@
       for (var k = 0; k < m.players.length; k++) {
         var kp = m.players[k];
         if (m.ball.owner === kp) continue;
-        if (kp === m.kickoffOpp) {
-          kp.x = 0; kp.y = (m.kickoffTaker ? m.kickoffTaker.attackY : 1) * 0.75;
-          kp.vx = kp.vy = 0;
-          continue;
-        }
         if (kp === m.kickoffTaker) {
           // the taker stays over the ball through the countdown, not walking back to shape
           kp.x = m.ball.x; kp.y = m.ball.y - (kp.attackY || 0) * 0.6;
