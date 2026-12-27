@@ -1683,12 +1683,12 @@
   }
 
   /* ------------------------------------------------------------ debug readout */
-  /* ?fps=1 puts the same live readout the driving game has on the page: one big frame
+  /* ?debug=1 puts the same live readout the driving game has on the page: one big frame
      number, then frame time, worst frame, canvas draw calls per frame and pixel ratio.
      The box sits under the header bar and its score cards: header bottom 58px + card row bottom 108px,
      measured on an 844x390 phone viewport. */
   var DBG = false;
-  try { DBG = new URLSearchParams(location.search).get("fps") === "1"; } catch (e) {}
+  try { DBG = new URLSearchParams(location.search).get("debug") === "1"; } catch (e) {}
   var dbgEl = null, dbgPrev = 0, dbgAcc = 0, dbgN = 0, dbgWorst = 0, dbgLastMs = 0;
   var dbgOps = 0, dbgOpsAcc = 0, dbgWrapped = false;
   var DBG_OPS = ["fill", "stroke", "fillRect", "strokeRect", "drawImage", "fillText", "strokeText", "clearRect"];
