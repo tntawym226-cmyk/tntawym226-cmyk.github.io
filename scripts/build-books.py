@@ -15,19 +15,19 @@ SITE = "https://tantawe.pages.dev"
 DATA = os.path.join(ROOT, "data", "books")
 PART_LIMIT = 24000          # characters of text on one page
 
-# Book chapter pages stay public for readers, but they are public-domain text
-# that also lives on a dozen older sites, so leaving them in the index spends
-# the crawl budget the articles, tools and games need. Off: chapters are left
-# out of sitemap.xml. Book pages and the shelf stay indexed. Flip this to True
-# to put the whole library back in the sitemap in one run.
+# Book chapter pages are the largest thing this site owns by page count: 2343
+# pages of Arabic text. They were taken out of the index on 2026-12-26 on a
+# crawl-budget argument nobody had measured, and put back the same night: the
+# default when nobody asked for a change is to leave the site as it was, and on
+# a 2651-page site the crawl budget is not the constraint it is on a site with
+# millions of URLs. On: every chapter is listed in sitemap.xml again.
 #
-# The noindex itself is not written into the pages. It is one rule in _headers
-# (/books/:book/:chapter/), which Cloudflare serves as an X-Robots-Tag. A meta
-# tag here would rewrite 2343 chapter pages on every build for a header the CDN
-# already sends, and that rewrite is what the 2026-12-26 build died on.
-# scripts/noindex_check.py proves the header is live; that check, not this
-# generator, is what keeps the noindex from disappearing quietly.
-INDEX_BOOK_CHAPTERS = False
+# The noindex is not written into the pages. It used to be one rule in _headers
+# (/books/:book/:chapter/), which Cloudflare served as an X-Robots-Tag; that
+# rule is gone with this switch, because a sitemap entry and a noindex header
+# for the same URL are two signals pulling against each other and the crawler
+# believes the header. scripts/noindex_check.py now proves the header is absent.
+INDEX_BOOK_CHAPTERS = True
 
 def e(s):
     return html.escape(str(s), quote=True)

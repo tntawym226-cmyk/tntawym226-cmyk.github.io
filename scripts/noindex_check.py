@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
-"""Prove the book chapters still say noindex on the live site.
+"""Prove the book chapters are open to the index on the live site.
 
-The rule lives in _headers, not in the pages: Cloudflare answers a chapter page
-with an X-Robots-Tag header, so no HTML changes. That is cheap, and it is also
-invisible - if the rule is dropped, or a placeholder stops matching, nothing in
-the repo shows it. This is the check that notices.
+The chapters were noindexed for six hours on 2026-12-26 by one rule in _headers,
+and taken back out the same night: the site's largest body of text belongs in
+the index unless its owner says otherwise. The rule is gone, and this is the
+check that keeps it gone. A header is invisible in the repo, so without this a
+stray X-Robots-Tag could take 2,343 pages out of Google and nothing would say so.
 
     python3 scripts/noindex_check.py
 
-Fails when a chapter page stops sending noindex, or when a book page or the
-shelf starts sending it (which would take the 25 book pages out of the index
-along with the chapters).
+Fails when a chapter page sends noindex, or when a book page or the shelf does.
 """
 import sys
 import urllib.request
@@ -41,8 +40,9 @@ def main():
     except Exception as exc:
         print("NOINDEX CHECK FAILED: could not reach the site (%s)" % exc)
         return 1
-    if "noindex" not in chapter:
-        bad.append("a chapter page is not noindex (X-Robots-Tag: %r)" % chapter)
+    if "noindex" in chapter:
+        bad.append("a chapter page is noindex again (X-Robots-Tag: %r) - "
+                   "2,343 pages would leave the index" % chapter)
     if "noindex" in book:
         bad.append("a book page is noindex (%r) - the rule matches too much" % book)
     if "noindex" in shelf:
@@ -51,7 +51,7 @@ def main():
         print("NOINDEX CHECK FAILED: " + b)
     if bad:
         return 1
-    print("noindex check ok: chapters noindex, book pages and shelf clean")
+    print("noindex check ok: chapters indexable, book pages and shelf clean")
     return 0
 
 
