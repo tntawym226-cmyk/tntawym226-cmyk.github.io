@@ -1243,7 +1243,10 @@
   var Q_STEPS = { high: 0, med: 1, low: 2 };
   var Q_KEY = 'derby_q';
   var qNames = ['high', 'med', 'low'];
-  var qCapFor = [2, 1.5, 1];
+  /* absolute pixel ratios, not a fraction of the device ratio: the phone was already capped
+     at 2 and still stuttered, so med has to mean 1.0 on a phone, not "2 x 0.75". */
+  var qTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
+  var qCapFor = qTouch ? [1.35, 1.0, 0.75] : [2, 1.5, 1];
   /* the stands are never cut: after the colour batching they cost ~89 of the ~1077 canvas
      ops a frame (~8%), and turning them off leaves the stadium visibly empty - the screenshot
      at ?q=low read as broken, not as "lower quality". The pixel ratio is the real lever. */
@@ -1266,11 +1269,10 @@
     if (want && Q_STEPS[want] !== undefined) return Q_STEPS[want];
     try { var s = parseInt(localStorage.getItem(Q_KEY), 10); if (s >= 0 && s <= 2) return s; } catch (e) {}
     // a phone never starts on high
-    var touch = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
-    return touch ? 1 : 0;
+    return qTouch ? 1 : 0;
   }
   function governor() {
-    if (!qMsN || !match || match.paused || match.done) return;
+    if (!qMsN) return;
     var med = qMedian(), now = performance.now();
     if (med > 45) { if (qLevel < 2) { qLevel = 2; qGoodSince = 0; qApply(); } return; }
     if (med > 28) { if (qLevel < 2) { qLevel++; qGoodSince = 0; qApply(); } return; }
@@ -1289,7 +1291,7 @@
     var dt = Math.min(0.1, (ts - lastTs) / 1000);
     lastTs = ts;
     qPush(dt * 1000);
-    if (!qGovT || ts - qGovT > 1000) { qGovT = ts; governor(); }
+    if (!qGovT || ts - qGovT > 1000) { qGovT = ts; if (match && !match.paused && !match.done) governor(); }
     if (match) {
       var tA = performance.now();
       if (!match.paused && !match.done) {
@@ -2076,6 +2078,16 @@
     load();
     qLevel = qInitial(); qApply();   // start on the level this phone settled on last time
     try {
+      /* debug-only: lets a test drive the governor without waiting for real slow frames */
+      if (location.search.indexOf('debug') >= 0) {
+        window.__qTest = {
+          fill: function (ms) { qMsN = 0; qMsI = 0; for (var i = 0; i < qMs.length; i++) qPush(ms); },
+          gov: function () { governor(); return qLevel; },
+          reset: function () { qMsN = 0; qMsI = 0; qGoodSince = 0; qLastUp = 0; },
+          get lvl() { return qLevel; }, set lvl(v) { qLevel = v; },
+          get med() { return qMedian(); }
+        };
+      }
       if (new URLSearchParams(location.search).get('debug') === '1') {
         fpsBox = document.createElement('div');
         fpsBox.id = 'fpsBox';
@@ -2092,7 +2104,9 @@
           var avgMs = (fpsAcc / fpsN) * 1000;
           var ops = window.__fbOps || 0, opsFrame = Math.round((ops - opsPrev) / fpsN);
           opsPrev = ops;
-          big.textContent = (fpsLast > 0 ? (1000 / fpsLast).toFixed(0) : '-') + ' fps';
+          /* fpsLast is a duration in SECONDS: 1/dt is the frame rate. Dividing 1000 by it
+             printed 10000 fps next to a 100 ms frame, which made the whole readout suspect. */
+          big.textContent = (fpsLast > 0 ? (1 / fpsLast).toFixed(0) : '-') + ' fps';
           det.textContent = (fpsLast * 1000).toFixed(1) + ' ms   avg ' + avgMs.toFixed(1) + '   ' + fpsN + ' fr'
             + '\n' + opsFrame + ' calls   ' + (fpsUpd / fpsN).toFixed(1) + '/' + (fpsRnd / fpsN).toFixed(1) + ' ms u/r'
             + '\nq ' + qNameOf(qLevel) + ' (' + qLevel + ')   dpr ' + (window.FB && FB.Renderer && FB.Renderer.quality ? FB.Renderer.quality().dpr : '-');
