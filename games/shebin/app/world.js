@@ -965,33 +965,35 @@ export class World {
     // rounded parts where the box silhouette was the giveaway: head, shoulders and limbs
     const cyl = (rt, rb, h, x, y, z, seg) => { const g = new THREE.CylinderGeometry(rt, rb, h, seg || 7); g.translate(x, y, z); return g; };
     const sph = (rad, x, y, z, ws, hs) => { const g = new THREE.SphereGeometry(rad, ws || 10, hs || 8); g.translate(x, y, z); return g; };
-    const HIP_Y = 0.86, SHO_Y = 1.40;
+    // One proportion table, taken off the total height, so nothing drifts: head 13%,
+    // neck 3%, trapezius 4%, hip-to-shoulder 31%, legs 48%, shoulders 23% of height wide,
+    // hips 16%, arm 44%. Measured on the old model the head was 18% and the legs 40%,
+    // which is what made adults read as children or robots.
+    const H = 1.75;
+    const HIP_Y = 0.48 * H;            // 0.840  hip joint
+    const SHO_Y = 0.79 * H;            // 1.383  shoulder line
     const geo = mergeGeos([
-      cyl(0.170, 0.145, 0.20, 0, 0.80, 0),   // pelvis, wide enough to sit over the legs
-      cyl(0.125, 0.145, 0.26, 0, 0.99, 0),   // waist, narrower than the chest
-      cyl(0.165, 0.130, 0.30, 0, 1.20, 0),   // chest
-      cyl(0.190, 0.168, 0.09, 0, 1.36, 0),   // the shoulder mass itself
-      // the trapezius: wide at the shoulders, narrowing as it climbs to the neck. This is the
-      // surface that was missing - without it the shoulder ended in a hard edge and the head
-      // sat straight on the body, which is what read as a bowling pin.
-      cyl(0.070, 0.185, 0.11, 0, 1.42, 0),
-      cyl(0.047, 0.056, 0.12, 0, 1.50, 0),   // neck, and it is visible now
+      cyl(0.140, 0.128, 0.26, 0, HIP_Y + 0.07, 0),   // pelvis, overlaps the torso above it
+      cyl(0.150, 0.140, 0.34, 0, HIP_Y + 0.30, 0),   // lower torso
+      cyl(0.185, 0.150, 0.14, 0, HIP_Y + 0.50, 0),   // chest
+      cyl(0.200, 0.185, 0.07, 0, SHO_Y - 0.02, 0),   // shoulder line, 23% of height wide
+      cyl(0.070, 0.200, 0.07, 0, SHO_Y + 0.035, 0),  // trapezius: shoulders up to the neck
+      cyl(0.047, 0.055, 0.06, 0, SHO_Y + 0.10, 0),   // neck, 3% of height
     ]);
-    // A head is not a ball: slightly narrow across, clearly longer top to bottom, with a jaw.
-    const headGeo = (() => { const g = new THREE.SphereGeometry(0.105, 12, 10); g.scale(0.90, 1.18, 0.98); g.translate(0, 1.65, 0); return g; })();
-    const hairGeo = (() => { const g = new THREE.SphereGeometry(0.107, 12, 8); g.scale(0.94, 0.92, 1.01); g.translate(0, 1.70, -0.004); return g; })();
+    const headGeo = (() => { const g = new THREE.SphereGeometry(0.100, 12, 10); g.scale(0.90, 1.14, 0.98); g.translate(0, SHO_Y + 0.244, 0); return g; })();
+    const hairGeo = (() => { const g = new THREE.SphereGeometry(0.102, 12, 8); g.scale(0.94, 0.90, 1.01); g.translate(0, SHO_Y + 0.283, -0.004); return g; })();
     // limbs are built with their origin at the joint, so a rotation about local X swings them
     const bent = (rt, rb, h, x, y, z, tilt) => { const g = new THREE.CylinderGeometry(rt, rb, h, 7); g.rotateX(tilt); g.translate(x, y, z); return g; };
     const legGeo = mergeGeos([
-      cyl(0.086, 0.060, 0.40, 0, -0.20, 0),           // thigh
-      sph(0.057, 0, -0.40, 0.006, 8, 6),               // knee joint, hides the seam
-      bent(0.058, 0.042, 0.38, 0, -0.588, 0.027, -0.14), // shin, knee bent forward
-      bx(0.105, 0.058, 0.21, 0, -0.80, 0.075),        // foot, under the bent ankle
+      cyl(0.076, 0.056, 0.42, 0, -0.21, 0),            // thigh
+      sph(0.054, 0, -0.42, 0.006, 8, 6),               // knee joint, hides the seam
+      bent(0.054, 0.040, 0.38, 0, -0.605, 0.026, -0.12), // shin, knee bent forward
+      bx(0.100, 0.056, 0.20, 0, -0.815, 0.070),        // foot, under the bent ankle
     ]);
     const armGeo = mergeGeos([
-      cyl(0.048, 0.040, 0.30, 0, -0.15, 0),  // upper arm
-      cyl(0.038, 0.032, 0.27, 0, -0.43, 0),  // forearm
-      sph(0.042, 0, -0.61, 0, 8, 6),         // hand
+      cyl(0.048, 0.040, 0.35, 0, -0.175, 0), // upper arm
+      cyl(0.038, 0.032, 0.31, 0, -0.505, 0), // forearm
+      sph(0.043, 0, -0.68, 0, 8, 6),         // hand: 0.77 m total, 44% of height
     ]);
     const spots = [];
     for (const p of this.polys) {
@@ -1092,7 +1094,7 @@ export class World {
     const { Qs, Qs2, V2, OFF } = this._pedTmp, XAX = this._pedTmp.XAX, ZAX = this._pedTmp.ZAX;
     this.peopleT += dt;
     const M = this.tmpM, Q = this.tmpQ, V = this.tmpV3, S = this.tmpS, up = this.tmpUp;
-    const HIP_Y = 0.86, SHO_Y = 1.40;
+    const HIP_Y = 0.84, SHO_Y = 1.3825;
     const shown = this.peopleMesh.count || this.people.length;
     let budget = 10;   // cap the reshuffles per frame so a fast drive never spikes
     // every pedestrian keeps walking even when the quality level only draws some of them,
@@ -1126,14 +1128,14 @@ export class World {
         const swing = s1 * 0.40 * sgn;
         // leg
         Qs.setFromAxisAngle(XAX, swing).premultiply(Q);
-        OFF.set(0.132 * sgn * p.sc, HIP_Y * p.sc, 0).applyQuaternion(Q);
+        OFF.set(0.105 * sgn * p.sc, HIP_Y * p.sc, 0).applyQuaternion(Q);
         V2.copy(V).add(OFF);
         M.compose(V2, Qs, S);
         this.legMesh.setMatrixAt(i * 2 + k, M);
         // arm, opposite phase, plus a little outward flare
         Qs.setFromAxisAngle(XAX, -swing * 0.8 - lean).premultiply(Q);
-        Qs2.setFromAxisAngle(ZAX, 0.15 * sgn).premultiply(Qs);
-        OFF.set(0.235 * sgn * p.sc, SHO_Y * p.sc, 0).applyQuaternion(Q);
+        Qs2.setFromAxisAngle(ZAX, 0.05 * sgn).premultiply(Qs);
+        OFF.set(0.155 * sgn * p.sc, (SHO_Y - 0.03) * p.sc, 0).applyQuaternion(Q);
         V2.copy(V).add(OFF);
         M.compose(V2, Qs2, S);
         this.armMesh.setMatrixAt(i * 2 + k, M);
