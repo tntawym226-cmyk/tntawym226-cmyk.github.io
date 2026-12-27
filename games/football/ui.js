@@ -1318,15 +1318,24 @@
   }
 
   /* the wide layout puts live numbers beside the pitch */
+  /* the rail is updated from the frame loop, but its numbers only change every few seconds:
+     writing the same string back to the DOM every frame forces a style recalculation each time
+     for nothing. Keep the last value and only touch the node when it actually differs. */
+  var railLast = {};
+  function railSet(id, val) {
+    if (railLast[id] === val) return;
+    var el = $(id); if (!el) return;
+    railLast[id] = val; el.textContent = val;
+  }
   function updateRail(m) {
     var r = $('matchRail');
     if (!r || !m || !m.stats) return;
     var st = m.stats, pf = st.possFrames[0] + st.possFrames[1];
     var poss = pf > 0 ? Math.round(st.possFrames[0] / pf * 100) : 50;
-    if ($('railShots')) $('railShots').textContent = st.shots[0] + ' - ' + st.shots[1];
-    if ($('railOn')) $('railOn').textContent = st.onTarget[0] + ' - ' + st.onTarget[1];
-    if ($('railSaves')) $('railSaves').textContent = st.saves[0] + ' - ' + st.saves[1];
-    if ($('railPoss')) $('railPoss').textContent = poss + '%';
+    railSet('railShots', st.shots[0] + ' - ' + st.shots[1]);
+    railSet('railOn', st.onTarget[0] + ' - ' + st.onTarget[1]);
+    railSet('railSaves', st.saves[0] + ' - ' + st.saves[1]);
+    railSet('railPoss', poss + '%');
   }
 
   function finish(res) {
