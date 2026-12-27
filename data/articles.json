@@ -3,6 +3,71 @@
  "note": "أخبار ورياضة وعالمي وأدوات - محدَّث 24 ديسمبر 2026 / News, sport, world and tools, updated 24 December 2026",
  "articles": [
   {
+   "id": "egypt-league-points-explainer",
+   "category": "sport",
+   "date": "2026-12-27",
+   "title": {
+    "ar": "إزاي جدول الدوري المصري بيتحسب: النقاط والتساوي وخصم النقاط بالأرقام",
+    "en": "How the Egyptian league table is actually calculated: points, ties and deductions"
+   },
+   "summary": {
+    "ar": "٢٠ فريق على مرحلتين، النقاط والأهداف بتتنقل بالكامل للمرحلة النهائية، ومعايير التساوي بتختلف من مرحلة لمرحلة. كل رقم هنا من لائحة المسابقة ٢٠٢٦-٢٠٢٧ نفسها.",
+    "en": "Twenty clubs over two stages, points and goals carried into the final stage in full, and tiebreak rules that change between stages. Every figure here comes from the competition's own 2026-27 regulations."
+   },
+   "body": {
+    "ar": [
+     "الجدول بيتحدد كل أسبوع، والخلاف عليه بيتكرر: ليه فريق فوق التاني وهما بنفس النقاط، وهل البطاقات بتنقص نقاط، وإمتى بيتخصم من رصيد فريق أصلًا. الإجابات كلها مكتوبة في لائحة مسابقة دوري أورا ٢٠٢٦-٢٠٢٧ اللي نشرتها رابطة الأندية المحترفة، وكل رقم في المقال ده متحسب من نصوصها.",
+     "## النظام: ٢٠ فريق و٣٢ مباراة لكل فريق",
+     "المسابقة بتتقسم مرحلتين. المرحلة الأولى بتلعب كل الفرق مع بعضها بنظام دوري من دور واحد، ١٩ جولة يعني ١٩ مباراة لكل فريق، و١٩٠ مباراة في المسابقة كلها. بعدها الفرق بتترتب بالنقاط، وأول ٦ فرق بتتنافس على اللقب والمراكز المؤهلة للمشاركات الخارجية، والفرق من السابع للعشرين (١٤ فريق) بتتنافس على عدم الهبوط.",
+     "المرحلة النهائية بتتلعب بنفس الطريقة جوه كل مجموعة: المجموعة الأولى ٦ فرق، يعني ٥ مباريات لكل فريق و١٥ مباراة إجمالًا، والمجموعة التانية ١٤ فريق، يعني ١٣ مباراة لكل فريق و٩١ مباراة إجمالًا. وأربع فرق من آخر جدول المجموعة التانية بتهبط لدوري المحترفين.",
+     "وأهم نقطة في النظام: مفيش تصفير. كل فريق بيصعد للمرحلة النهائية بنفس نقاطه وبنفس أهدافه (ماله وما عليه) من المرحلة الأولى. يعني اللي جمع ٣٥ نقطة في المرحلة الأولى بيكمل بالـ٣٥، ومجموع المباريات اللي بيلعبها في الموسم كله ٣٢ مباراة: ١٩ زائد ١٣ لفريق في المجموعة التانية، أو ١٩ زائد ٥ لفريق في الأولى.",
+     "والسقف النظري للنقاط بيختلف حسب المجموعة: ٥٧ نقطة كحد أقصى في المرحلة الأولى (١٩ × ٣)، ويوصل ٧٢ لفريق في المجموعة الأولى (زائد ١٥)، و٩٦ لفريق في المجموعة التانية (زائد ٣٩). الرقم ده هو اللي بيتقاس عليه أي «نسبة نقاط» بتتقال في التحليل.",
+     "## النقاط: ٣ للفوز و١ للتعادل وصفر للخسارة",
+     "النظام تقليدي: الفوز ٣ نقاط، والتعادل نقطة لكل فريق، والخسارة صفر. مثال: ١٠ انتصارات و٥ تعادلات و٤ خسائر = (١٠ × ٣) + ٥ = ٣٥ نقطة من ١٩ مباراة، يعني ٦١.٤٪ من الـ٥٧ نقطة المتاحة، والحساب ده بسيط على صفحة النسبة من رقم: ٣٥ ÷ ٥٧ × ١٠٠.",
+     "وفيه تفصيلة حسابية بتفسر ليه الجدول أحيانًا «بيبطأ»: المباراة اللي بتنتهي بفوز بتوزع ٣ نقاط على الفريقين، والمباراة اللي بتنتهي بتعادل بتوزع ٢ بس. يعني كل تعادل بيشيل نقطة من إجمالي النقاط اللي بتتوزع في المسابقة. الـ١٩٠ مباراة بتاعة المرحلة الأولى لو كلها انتهت بفوز كان مجموع نقاطها ٥٧٠، وكل تعادل بينقص الرقم ده نقطة.",
+     "و«نسبة النقاط» اللي بتتقال في الاستوديوهات مش نص في اللائحة، هي حساب على الهامش: النقاط مقسومة على السقف المتاح للفريق، مضروبة في ١٠٠. وحاجة زي دي بتتوضح أكتر لما السقف بيتغير من مرحلة لمرحلة.",
+     "## التساوي في المرحلة الأولى: فارق الأهداف قبل أي حاجة",
+     "لو اتنين أو أكتر اتساووا في النقاط في المرحلة الأولى، الترتيب بيتحدد بالترتيب ده: الأول فارق الأهداف في مباريات المرحلة، التاني عدد الأهداف المسجلة، التالت الأهداف المسجلة خارج الأرض، الرابع البطاقات، وأخيرًا القرعة لو لسه فيه تساوي.",
+     "يعني فريقين على ٣٥ نقطة، واحد فارق أهدافه +٨ والتاني +٥، الأول فوق ومش مهم مين سجل أكتر. لو الفارق اتساوى، اللي سجل أهداف أكتر يبقى فوق. لو ده كمان اتساوى، الأهداف خارج الأرض. ولو كله اتساوى، بيجي دور البطاقات.",
+     "والبطاقات هنا بتتحسب كأرقام اعتبارية، مش خصم من نقاط الجدول: نقطة واحدة عن كل بطاقة صفراء، و٣ نقاط عن كل بطاقة حمراء (سواء كانت حمراء مباشرة أو نتيجة إنذارين)، و٤ نقاط لو اللاعب أخد صفراء وبعدين حمراء مباشرة في نفس الموقف. الفريق اللي مجموعه أقل هو اللي بياخد الترتيب الأعلى.",
+     "والفرق بين النظامين بيبان في مثال: فريق عنده ٥٤ إنذار و٢ طرد، مجموعه ٥٤ + (٢ × ٣) = ٦٠ نقطة اعتبارية. وفريق تاني عنده ٥٨ إنذار ومفيش طرد، مجموعه ٥٨. التاني بياخد الترتيب الأعلى، رغم إن إنذاراته أكتر، لأن الطرد الواحد بيساوي ٣ إنذارات في الحساب ده.",
+     "## التساوي في المرحلة النهائية: المواجهات المباشرة الأول",
+     "في المرحلة النهائية الترتيب بيتغير تمامًا، لأن المعايير بتبدأ بالمواجهات المباشرة بين الفرق المتساوية: الأول نقاط المباريات اللي بينهم، التاني فارق الأهداف في المباريات دي، التالت الأهداف المسجلة فيها، الرابع الأهداف خارج الأرض فيها، وبعد كده فارق الأهداف العام، وبعده الأهداف المسجلة عمومًا، وبعده البطاقات في المرحلتين، وأخيرًا القرعة.",
+     "ومعنى كده إن «المواجهات المباشرة» اللي بتتقال في التحليل مش دايمًا بتحسم حاجة: لو فريقين اتقابلوا مرتين في المرحلة الأولى، واحدة ٢-١ وواحدة ٠-١، يبقى كل واحد أخد ٣ نقاط من المواجهتين، وفارق الأهداف فيهم صفر، والأهداف ٢-٢. المعايير التلاتة الأولى بتخلص على تساوي، والترتيب بيتحدد بفارق الأهداف العام — يعني بالمواجهات المباشرة ما اتحسمش حاجة.",
+     "## خصم النقاط: الحالة الوحيدة اللي بتنقص الرصيد",
+     "اللائحة بتفرق بين حاجتين بيتلخبطوا كتير: البطاقات، ودي بتتحسب كمعيار ترتيب بس ومش بتنقص نقاط، وخصم النقاط، وده بيحصل في حالات محددة.",
+     "أشهرها الانسحاب من مباراة: الفريق اللي بينسحب بتتحسب نتيجته مهزوم ٣-٠، وكمان بيتخصم من رصيده ٣ نقاط غير المباراة اللي اتحسب فيها مهزوم، والجدول بيتعاد ترتيبه فور إصدار العقوبة. يعني الانسحاب بيكلف ٦ نقاط فعليًا: ٣ ضاعت من المباراة نفسها و٣ بتتخصم من الرصيد.",
+     "وفيه حالات أشد: الانسحاب قبل بداية الموسم بأكتر من ٤٥ يوم معناه الهبوط للدرجة الأدنى، وقبل ٤٥ يوم أو أقل معناه الهبوط زائد غرامة ١٠ ملايين جنيه ومنع من المشاركة في الموسم التالي. والانسحاب أثناء المرحلة الأولى معناه الهبوط ومنع من المشاركة موسمين قادمين وغرامة ٢٠ مليون جنيه.",
+     "فالخلاصة الرقمية اللي تنفع في أي نقاش على الجدول: ١٩ مباراة في المرحلة الأولى و١٣ أو ٥ في النهائية، ٣ و١ وصفر للنقاط، فارق الأهداف أول معيار في المرحلة الأولى والمواجهات المباشرة أول معيار في النهائية، و−٣ نقاط مش بتتخصم غير في حالات زي الانسحاب. وأي حساب نسبة على الجدول، زي نسبة النقاط من السقف المتاح، بيتعمل على /tools-percent."
+    ],
+    "en": [
+     "The table is decided every week, and the same arguments come back: why is one club above another on the same points, do cards take points off, and when is a club actually docked. All of it is written in the 2026-27 competition regulations published by the clubs association, and every figure here is worked out from its text.",
+     "## The format: 20 clubs and 32 matches each",
+     "The competition runs in two stages. In the first stage every club plays every other once, a single round robin: 19 rounds, so 19 matches each and 190 matches in all. Clubs are then ordered by points; the top six compete for the title and the continental places, and the clubs from seventh to twentieth (14 clubs) compete to avoid relegation.",
+     "The final stage runs the same way inside each group: Group One has 6 clubs, so 5 matches each and 15 in total, and Group Two has 14 clubs, so 13 matches each and 91 in total. The bottom four of Group Two are relegated to the professional league.",
+     "The important part of the format is that nothing is reset. Every club carries its points and its goals (for and against) from the first stage into the final stage exactly as they stand. A club that collected 35 points in the first stage starts the final stage on 35, and its season totals 32 matches: 19 plus 13 for a Group Two club, or 19 plus 5 for a Group One club.",
+     "The theoretical ceiling differs by group: 57 points is the maximum in the first stage (19 x 3), rising to 72 for a Group One club (plus 15) and 96 for a Group Two club (plus 39). That number is what any \"points percentage\" in a TV studio is measured against.",
+     "## Points: 3 for a win, 1 for a draw, 0 for a loss",
+     "The system is the standard one: 3 points for a win, 1 each for a draw, nothing for a loss. An example: 10 wins, 5 draws and 4 losses is (10 x 3) + 5 = 35 points from 19 matches, which is 61.4% of the 57 available, and that is a single step on the percent-of-a-number tool: 35 / 57 x 100.",
+     "There is an arithmetic detail that explains why the table sometimes looks slow: a match that ends in a win hands out 3 points between the two clubs, while a draw hands out 2. Every draw therefore removes one point from the total the competition distributes. The 190 first-stage matches would hand out 570 points if every one were decided, and every draw takes one off that figure.",
+     "\"Points percentage\" is not a term in the regulations; it is a sideline calculation, points divided by the club's ceiling times 100. It gets clearer once the ceiling changes between stages.",
+     "## Ties in the first stage: goal difference comes first",
+     "If two or more clubs finish level on points in the first stage, the order is decided in this sequence: first goal difference in the stage, second goals scored, third goals scored away from home, fourth cards, and finally a drawing of lots.",
+     "So two clubs on 35 points, one with a goal difference of +8 and the other +5, put the first above regardless of who scored more. If the difference is level, the club that scored more goes above. If that is level too, away goals. If everything is level, the cards decide.",
+     "Cards here are counted as penalty points, not as a deduction from the table: one point for each yellow, three for each red (straight red or second yellow), and four for a yellow followed by a straight red in the same incident. The club with the lower total takes the higher place.",
+     "An example shows how much that matters: a club with 54 yellows and 2 reds carries 54 + (2 x 3) = 60 penalty points, while a club with 58 yellows and no reds carries 58. The second club ranks higher despite more yellows, because one red is worth three yellows in this count.",
+     "## Ties in the final stage: head-to-head comes first",
+     "The final stage changes the order completely, because it starts with the matches between the tied clubs: first the points won in those matches, second the goal difference in them, third the goals scored in them, fourth the away goals in them, then overall goal difference, then overall goals scored, then cards across both stages, and finally lots.",
+     "That means the head-to-head result people quote is often not decisive. If two clubs met twice in the first stage, 2-1 one way and 0-1 the other, each took 3 points from the two matches, the goal difference between them is zero and the goals are 2-2. The first three criteria all come out level, and the table is settled by overall goal difference, so head-to-head decided nothing.",
+     "## Point deductions: the only thing that lowers a balance",
+     "The regulations separate two things that get confused: cards, which are a tiebreak counter and take no points off, and deductions, which happen in defined cases.",
+     "The best known is walking off the pitch. The club that withdraws from a match is recorded as beaten 3-0, and 3 points are deducted from its balance on top of the match it forfeited, with the table re-ordered as soon as the decision is issued. Withdrawing therefore costs six points in practice: three lost in the match itself and three taken off the balance.",
+     "Other cases are heavier. Withdrawing more than 45 days before the season means relegation; 45 days or fewer means relegation plus a 10 million pound fine and a ban from the following season. Withdrawing during the first stage means relegation, a ban from the next two seasons and a 20 million pound fine.",
+     "So the numbers worth keeping for any argument about the table: 19 matches in the first stage and 13 or 5 in the final one, 3-1-0 for points, goal difference first in the first stage and head-to-head first in the final stage, and minus 3 points only in cases such as a withdrawal. Any percentage worked off the table, such as points as a share of the ceiling, is a job for /tools-percent."
+    ]
+   }
+  },
+  {
    "id": "egypt-inflation-november-2026",
    "category": "news",
    "date": "2026-12-26",

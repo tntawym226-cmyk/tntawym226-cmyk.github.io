@@ -6,7 +6,15 @@
     <atom:link href="https://tantawe.pages.dev/en/feed.xml" rel="self" type="application/rss+xml"/>
     <description>TANTAWE articles in English: how-to pieces with numbers you can check, and world stories.</description>
     <language>en</language>
-    <lastBuildDate>Sat, 26 Dec 2026 09:00:00 +0200</lastBuildDate>
+    <lastBuildDate>Sun, 27 Dec 2026 09:00:00 +0200</lastBuildDate>
+    <item>
+      <title>How the Egyptian league table is actually calculated: points, ties and deductions</title>
+      <link>https://tantawe.pages.dev/en/article-egypt-league-points-explainer</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-egypt-league-points-explainer</guid>
+      <pubDate>Sun, 27 Dec 2026 09:00:00 +0200</pubDate>
+      <category>Sport</category>
+      <description>Twenty clubs over two stages, points and goals carried into the final stage in full, and tiebreak rules that change between stages. Every figure here comes from the competition&#x27;s own 2026-27 regulations.</description>
+    </item>
     <item>
       <title>Egypt&#x27;s inflation reaches 14.3% in November, and food is what lifted it</title>
       <link>https://tantawe.pages.dev/en/article-egypt-inflation-november-2026</link>
@@ -238,14 +246,6 @@
       <pubDate>Sat, 19 Dec 2026 09:00:00 +0200</pubDate>
       <category>News</category>
       <description>The Bank of Japan raised its policy rate to 1.5% from 1.25%, the first time in 37 years it has raised borrowing costs three times in a single year.</description>
-    </item>
-    <item>
-      <title>TikTok fined €1.9bn and told to stop its &#x27;addictive features&#x27;</title>
-      <link>https://tantawe.pages.dev/en/article-tiktok-eu-fine</link>
-      <guid isPermaLink="true">https://tantawe.pages.dev/en/article-tiktok-eu-fine</guid>
-      <pubDate>Fri, 18 Dec 2026 09:00:00 +0200</pubDate>
-      <category>News</category>
-      <description>The European Commission has fined TikTok €1.9bn, its largest under its tech regulations, saying the company failed to address risks that harm users.</description>
     </item>
   </channel>
 </rss>
