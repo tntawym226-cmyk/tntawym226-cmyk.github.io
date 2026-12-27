@@ -708,7 +708,7 @@ export class World {
   }
 
   buildBuildings() {
-    const AWNINGS = false;
+    const AWNINGS = true;
     const r = rng(42);
     const [dayTex, litTex] = facadeTex();
     const palette = [0xd9c9a3, 0xcdb78f, 0xe2d6bd, 0xb9a98a, 0xc7a77a, 0xe8dcc6, 0xb48a6a, 0xa8a699, 0xd8b48a, 0xc9d1c4, 0xe5c9b0, 0x9fb0b8, 0xeae4d6, 0xa9a49a, 0x8f4b39, 0x9c5540, 0xb06a4c, 0xd6cfc0];
@@ -765,9 +765,16 @@ export class World {
       let shopFaces = 0;
       for (let f = 0; f < 4; f++) {
         const a = wp[f], b = wp[(f + 1) % 4];
-        const base = ch.pos.length / 3;
         const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-        const nx = (b[1] - a[1]) / len, nz = -(b[0] - a[0]) / len;
+        let nx = (b[1] - a[1]) / len, nz = -(b[0] - a[0]) / len;
+        // Point the face normal AWAY from the building centre, always, and remember whether the
+        // corner order had to be reversed. Half the facades came out wound the other way, so
+        // their wall quads were back-facing: invisible from the street, invisible to a raycast,
+        // and every balcony on them looked detached. The wall is emitted in the order that
+        // makes its front face point outward.
+        let flipW = false;
+        { const fcx0 = (a[0] + b[0]) / 2 - cx, fcz0 = (a[1] + b[1]) / 2 - cz;
+          if (nx * fcx0 + nz * fcz0 < 0) { nx = -nx; nz = -nz; flipW = true; } }
         // ground-floor shopfront if this side faces a road
         const mx = (a[0] + b[0]) / 2 + nx * 3.2, mz = (a[1] + b[1]) / 2 + nz * 3.2;
         const ri = this.roadAt(mx, mz);
@@ -790,16 +797,23 @@ export class World {
           shopQuads++;
 
           const awR = r();
-          if (AWNINGS && awR < 0.8) {
+          if (AWNINGS && awR < 0.85) {
+            // a real awning: a sloped cloth surface off the shopfront plus the valance hanging
+            // from its edge. Two quads, and from the driver's seat it is what says "shop"
+            // before the sign is readable.
             const ac = new THREE.Color(this.shop.awn[cell % this.shop.awn.length]);
-            const t0 = 0.03, t1 = 0.97, dep = 0.16, yTop = gh + 0.5, yBot = yTop - 0.42;
+            // one shop's width of cloth, not one sheet across a 15 m facade: a single awning
+            // the length of the building reads as a red marquee from above
+            const aw = Math.min(len, 3.6 + r() * 0.9);
+            const span = aw / len;
+            const tc0 = Math.max(0.02, Math.min(0.98 - span, 0.5 - span / 2 + (r() - 0.5) * (1 - span) * 0.7));
+            const t0 = tc0, t1 = tc0 + span, dep = 0.85 + r() * 0.3, drop = 0.28 + r() * 0.12;
+            const yTop = gh + 0.45;
             const Ax = a[0] + (b[0] - a[0]) * t0, Az = a[1] + (b[1] - a[1]) * t0;
             const Bx = a[0] + (b[0] - a[0]) * t1, Bz = a[1] + (b[1] - a[1]) * t1;
-            const cc = [ac.r * 0.92, ac.g * 0.92, ac.b * 0.92];
-            // canopy edge only: one vertical stripe of colour off the shopfront. A
-            // full awning surface reads as a flat board from the chase camera, and
-            // this costs a single quad.
-            dq([Ax + nx * dep, yTop, Az + nz * dep], [Bx + nx * dep, yTop, Bz + nz * dep], [Bx + nx * dep, yBot, Bz + nz * dep], [Ax + nx * dep, yBot, Az + nz * dep], cc);
+            const cc = [ac.r, ac.g, ac.b], cd = [ac.r * 0.78, ac.g * 0.78, ac.b * 0.78];
+            dq([Ax, yTop, Az], [Bx, yTop, Bz], [Bx + nx * dep, yTop - drop, Bz + nz * dep], [Ax + nx * dep, yTop - drop, Az + nz * dep], cc);
+            dq([Ax + nx * dep, yTop - drop, Az + nz * dep], [Bx + nx * dep, yTop - drop, Bz + nz * dep], [Bx + nx * dep, yTop - drop - 0.30, Bz + nz * dep], [Ax + nx * dep, yTop - drop - 0.30, Az + nz * dep], cd);
           }
 
           if (detail && floors >= 3 && r() < 0.55) {
@@ -810,9 +824,14 @@ export class World {
             const bc = [c.r * 0.98, c.g * 0.97, c.b * 0.94];
             const pc = [c.r * 1.02, c.g * 1.0, c.b * 0.96];
             for (let f = 1; f <= nb; f++) {
+              // not every floor carries one: a facade where they all line up is what makes a
+              // street read as a stack of identical boxes
+              if (r() < 0.4) continue;
               const y = 3.2 * f;
-              dbox(Ax, Az, Bx, Bz, nx, nz, y - 0.2, y + 0.02, 0, 0.95, bc);
-              dbox(Ax, Az, Bx, Bz, nx, nz, y + 0.02, y + 0.95, 0.8, 0.95, pc);
+              const proj = 0.30 + r() * 0.10;          // 30-40 cm, measured off a real facade
+              dbox(Ax, Az, Bx, Bz, nx, nz, y - 0.18, y + 0.02, 0, proj, bc);           // slab
+              (this.propPts = this.propPts || []).push([(Ax + Bx) / 2 + nx * proj * 0.5, y + 0.02, (Az + Bz) / 2 + nz * proj * 0.5, nx, nz]);
+              dbox(Ax, Az, Bx, Bz, nx, nz, y + 0.02, y + 0.92, proj - 0.05, proj, pc);  // railing
             }
           }
         } else if (ri.d < 34 && h > 3.6 && len > 5 && shopFaces < 3 && dwnB < 1400) {
@@ -834,11 +853,17 @@ export class World {
           sh.idx.push(base2, base2 + 1, base2 + 2, base2, base2 + 2, base2 + 3);
           shopQuads++;
         }
-        ch.pos.push(a[0], 0, a[1], b[0], 0, b[1], b[0], h, b[1], a[0], h, a[1]);
+        // the wall quad's index base has to be taken HERE, not at the top of the face loop:
+        // the balcony boxes above append vertices to this same chunk buffer, so a base read
+        // before them pointed at the balcony's vertices and the whole wall was indexed into
+        // garbage. That is why buildings with balconies had a roof and a balcony and no walls.
+        const wbase = ch.pos.length / 3;
+        if (flipW) ch.pos.push(b[0], 0, b[1], a[0], 0, a[1], a[0], h, a[1], b[0], h, b[1]);
+        else ch.pos.push(a[0], 0, a[1], b[0], 0, b[1], b[0], h, b[1], a[0], h, a[1]);
         const u1 = len / 12, v1 = floors / 2;
         ch.uv.push(0, 0, u1, 0, u1, v1, 0, v1);
         for (let q = 0; q < 4; q++) { ch.nrm.push(nx, 0, nz); ch.col.push(c.r, c.g, c.b); }
-        ch.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+        ch.idx.push(wbase, wbase + 1, wbase + 2, wbase, wbase + 2, wbase + 3);
       }
       const base = ch.pos.length / 3;
       for (const q of wp) { ch.pos.push(q[0], h, q[1]); ch.nrm.push(0, 1, 0); ch.uv.push(0.02, 0.02); ch.col.push(c.r * 0.55, c.g * 0.55, c.b * 0.55); }
@@ -868,11 +893,51 @@ export class World {
         const lx = (r() - 0.5) * 2 * inset, lz = (r() - 0.5) * 2 * inset;
         const tx = cx + lx * cs - lz * sn, tz = cz + lx * sn + lz * cs;
         const y0 = h + 0.12, y1 = h + 1.0 + r() * 0.3;
+        (this.propPts = this.propPts || []).push([tx, y0, tz]);
         const tc = r() < 0.45 ? [0.86, 0.86, 0.84] : r() < 0.7 ? [0.22, 0.30, 0.44] : [0.14, 0.14, 0.15];
         const sides = 8;
         const pt = (k) => { const an = (k / sides) * Math.PI * 2; const px2 = Math.cos(an) * rad, pz2 = Math.sin(an) * rad; return [tx + px2 * cs - pz2 * sn, tz + px2 * sn + pz2 * cs]; };
         for (let f = 0; f < sides; f++) { const A = pt(f), B = pt(f + 1); dq([A[0], y0, A[1]], [B[0], y0, B[1]], [B[0], y1, B[1]], [A[0], y1, A[1]], tc); }
         for (let f = 0; f < sides; f++) { const A = pt(f), B = pt(f + 1); dq([tx, y1, tz], [A[0], y1, A[1]], [B[0], y1, B[1]], [tx, y1, tz], tc); }
+      }
+      // the rest of a roof in this town: stair box, dish, washing on a line. Flat quads in the
+      // same chunk as the building, so they cost nothing and they are what a driver sees above
+      // the shopfronts. Every one of them is positioned in the building's own local frame.
+      if (detail && dwnB < 1500) {
+        const roofLocal = (lx, lz) => [cx + lx * cs - lz * sn, cz + lx * sn + lz * cs];
+        // a stair box on a narrow roof hangs off the edge: the roof has to be big enough to
+        // hold the box, and the box is clamped to what the roof can actually take
+        const roofWide = w >= 4.6 && d >= 4.6;
+        if (roofWide && r() < 0.6) {
+          const sw2 = Math.min(1.7 + r() * 0.8, w - 2.4), sd2 = Math.min(1.9 + r() * 0.9, d - 2.4), sh2 = 2.1 + r() * 0.5;
+          const sx = (r() - 0.5) * Math.max(0.4, w - 2.4 - sw2), sz = (r() - 0.5) * Math.max(0.4, d - 2.4 - sd2);
+          const c0 = roofLocal(sx - sw2 / 2, sz - sd2 / 2), c1 = roofLocal(sx + sw2 / 2, sz - sd2 / 2);
+          const c2 = roofLocal(sx + sw2 / 2, sz + sd2 / 2), c3 = roofLocal(sx - sw2 / 2, sz + sd2 / 2);
+          const wc = [c.r * 1.04, c.g * 1.02, c.b * 0.98];
+          (this.propPts = this.propPts || []).push([c0[0], h, c0[1]]);
+          for (const [p0, p1] of [[c0, c1], [c1, c2], [c2, c3], [c3, c0]]) dq([p0[0], h, p0[1]], [p1[0], h, p1[1]], [p1[0], h + sh2, p1[1]], [p0[0], h + sh2, p0[1]], wc);
+          dq([c0[0], h + sh2, c0[1]], [c1[0], h + sh2, c1[1]], [c2[0], h + sh2, c2[1]], [c3[0], h + sh2, c3[1]], [wc[0] * 0.8, wc[1] * 0.8, wc[2] * 0.8]);
+        }
+        if (w >= 3.4 && d >= 3.4 && r() < 0.7) {
+          const dx2 = (r() - 0.5) * Math.max(0.4, w - 2.6), dz2 = (r() - 0.5) * Math.max(0.4, d - 2.6);
+          const [px3, pz3] = roofLocal(dx2, dz2), yb = h + 0.9 + r() * 0.4, rr2 = 0.34;
+          const A = [px3 - rr2, yb + rr2 * 0.5, pz3 - rr2 * 0.2], B = [px3 + rr2, yb - rr2 * 0.2, pz3 + rr2 * 0.2];
+          (this.propPts = this.propPts || []).push([px3, yb, pz3]);
+          dq([A[0], yb - rr2, A[2]], [A[0], yb + rr2, A[2]], [B[0], yb + rr2 * 0.6, B[2]], [B[0], yb - rr2 * 0.6, B[2]], [0.86, 0.86, 0.84]);
+          dq([px3, h, pz3], [px3 + 0.06, h, pz3], [px3 + 0.06, yb, pz3], [px3, yb, pz3], [0.30, 0.30, 0.32]);
+        }
+        if (r() < 0.5) {
+          const lx0 = (r() - 0.5) * Math.max(1, w - 4), lz0 = (r() - 0.5) * Math.max(1, d - 3);
+          const a0 = roofLocal(lx0, lz0), a1 = roofLocal(lx0 + 2.2, lz0 + 0.6);
+          const cols = [[0.92, 0.92, 0.90], [0.85, 0.72, 0.70], [0.70, 0.78, 0.86], [0.90, 0.86, 0.70]];
+          for (let k = 0; k < 4; k++) {
+            const t = 0.15 + k * 0.22;
+            const bx2 = a0[0] + (a1[0] - a0[0]) * t, bz2 = a0[1] + (a1[1] - a0[1]) * t;
+            const cw = 0.34, ch2 = 0.55;
+            dq([bx2 - cw / 2, h + 1.6, bz2], [bx2 + cw / 2, h + 1.6, bz2], [bx2 + cw / 2, h + 1.6 - ch2, bz2], [bx2 - cw / 2, h + 1.6 - ch2, bz2], cols[k]);
+          }
+          dq([a0[0], h + 1.63, a0[1]], [a1[0], h + 1.63, a1[1]], [a1[0], h + 1.60, a1[1]], [a0[0], h + 1.60, a0[1]], [0.6, 0.6, 0.6]);
+        }
       }
     };
     const tooClose = (x, z, rad) => {
@@ -883,6 +948,19 @@ export class World {
         for (const bi of l) { const b = this.buildings[bi]; if (Math.hypot(b.x - x, b.z - z) < b.hw + b.hd * 0.0 + rad * 0.6 + Math.max(b.hw, b.hd) * 0.6) return true; }
       }
       return false;
+    };
+    // A building whose CENTRE is off the asphalt can still hang its footprint over the
+    // carriageway - that is what put boxes in the traffic lanes. Sample the rotated rectangle
+    // (corners, edge midpoints, centre) and require every one of them to be off the asphalt.
+    const footClear = (cx, cz, ang, bw, bd, margin) => {
+      const cs2 = Math.cos(ang), sn2 = Math.sin(ang);
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+        const lx = (i * bw) / 2, lz = (j * bd) / 2;
+        const px = cx + lx * cs2 - lz * sn2, pz = cz + lx * sn2 + lz * cs2;
+        const ri2 = this.roadAt(px, pz);
+        if (ri2.seg && ri2.d < margin) return false;
+      }
+      return true;
     };
     const skipBuild = (typeof location !== 'undefined' ? location.search : '').includes('nobuild');
     for (const p of this.polys) {
@@ -917,6 +995,11 @@ export class World {
               ok = !tooClose(cx, cz, Math.max(bw, bd) * 0.45);
             }
             if (!ok) continue;
+            // the footprint itself must clear the asphalt, not just its centre
+            if (!footClear(cx, cz, ang, bw, bd, 0.35)) {
+              bw *= 0.8; bd *= 0.8;
+              if (!footClear(cx, cz, ang, bw, bd, 0.35)) continue;
+            }
             // never build over the canal: the water is real geometry and a building on it buries it
             if (this.waterSegs.length && this.distToWater(cx, cz) < Math.max(bw, bd) * 0.55 + 7) continue;
             const dwn = Math.hypot(cx, cz);
@@ -929,7 +1012,7 @@ export class World {
               const boff = off + bd + 1.4 + r() * 3.4;
               const bx = x0 + tx * s + (-tz) * boff * side, bz = z0 + tz * s + tx * boff * side;
               const bw2 = 6 + r() * 7, bd2 = 7 + r() * 6;
-              if (!tooClose(bx, bz, Math.max(bw2, bd2) * 0.55 + 0.4) && (!this.waterSegs.length || this.distToWater(bx, bz) > Math.max(bw2, bd2) * 0.55 + 7)) {
+              if (!tooClose(bx, bz, Math.max(bw2, bd2) * 0.55 + 0.4) && footClear(bx, bz, ang, bw2, bd2, 0.35) && (!this.waterSegs.length || this.distToWater(bx, bz) > Math.max(bw2, bd2) * 0.55 + 7)) {
                 const fl2 = 2 + Math.floor(r() * 5 * tall);
                 place(bx, bz, ang + (r() - 0.5) * 0.25, bw2, bd2, fl2 * 3.2, palette[Math.floor(r() * palette.length)], true);
               }
