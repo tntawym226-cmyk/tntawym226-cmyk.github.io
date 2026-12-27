@@ -578,7 +578,10 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
   .hud { padding: calc(4px + var(--safe-t)) calc(12px + env(safe-area-inset-right, 0px)) 4px calc(12px + env(safe-area-inset-left, 0px)); }
   .hud-goals { font-size: 1.1rem; }
   .hud-name { max-width: 150px; font-size: .74rem; }
-  .radar-wrap { top: auto; bottom: calc(52px + var(--safe-b)); inset-inline-end: 50%; transform: translateX(50%); width: 132px; opacity: .96; }
+  /* the camera looks down the pitch now, so the bottom of the screen is where the man on the
+     ball stands: the radar goes to the top corner, out of the play, and it is smaller there */
+  .radar-wrap { top: calc(26px + var(--safe-t)); bottom: auto; left: 8px; right: auto;
+                transform: none; width: 96px; opacity: .8; }
   .controls { height: 100%; }
   .stick { left: calc(16px + env(safe-area-inset-left, 0px)); bottom: calc(10px + var(--safe-b)); width: 104px; height: 104px; }
   .knob { width: 42px; height: 42px; margin: -21px 0 0 -21px; }

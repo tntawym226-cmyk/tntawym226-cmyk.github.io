@@ -103,7 +103,25 @@
       tone(120 + p * 40, 0.16 * (0.5 + p), 0.004, 0.10, 'sine', 60);
       noiseBurst(0.10 + p * 0.10, 0.055, 1800 + p * 900, 1.2);
     },
+    /* A referee's whistle is a real object: a pea in a chamber, and the trill is the pea
+       bouncing, which no oscillator does. The sound is a CC0 recording (SpliceSound, via
+       Wikimedia Commons) trimmed to the blow; the synthesised version stays as the fallback
+       for the first tap before the file has loaded. */
+    whistleFile: function () {
+      try {
+        if (!whistleEl) {
+          whistleEl = new Audio('audio/whistle-1a.mp3');
+          whistleEl.preload = 'auto';
+          whistleEl.volume = Math.min(1, (vol.sfx == null ? 0.8 : vol.sfx) * 1.15);
+        }
+        whistleEl.currentTime = 0;
+        var pr = whistleEl.play();
+        if (pr && pr.catch) pr.catch(function () { });
+        return true;
+      } catch (e) { return false; }
+    },
     whistle: function () {
+      if (FB.Audio.whistleFile()) return;
       if (!ready) return;
       var t = ctx.currentTime;
       [2350, 2950].forEach(function (f, i) {

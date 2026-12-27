@@ -131,7 +131,13 @@
       autoSwitch: o.autoSwitch || 'full',
       switchSens: (o.switchSens == null ? 0.5 : o.switchSens),
       // item 14: seconds since each side last shot, so shots come on a rhythm
-      shotClock: [99, 99]
+      shotClock: [99, 99],
+      /* the referee. He is on the pitch, in black, and he follows the play the way a referee
+         does: wide of the ball and behind it, never in the passing lane. He is not a player -
+         he does not tackle, he is not in m.players, and nothing in the sim reads him. */
+      ref: { x: 0, y: -8, vx: 0, vy: 0, dir: 0, team: -1, i: 99, isGK: false, ref: true,
+             c1: '#141414', c2: '#0E0E0E', ink: '#F2C300', num: '',
+             name: { ar: 'الحكم', en: 'Ref' }, seed: 707 }
     };
 
     m.teams = [
@@ -185,7 +191,10 @@
     }
 
     placeFormation(m, true);
-    setKickoff(m, 0, true);
+    /* the match does not start playing the instant it is created: it starts with the whistle,
+       with both sides in their own halves and the ball on the spot. That was the first thing
+       Mohamed asked for and it was the one thing the opening never did. */
+    setKickoff(m, 0, false);
     // the bench: five men per side, clones of the shape with their own name and legs
     m.bench = [[], []];
     for (var bs = 0; bs < 2; bs++) {
@@ -260,7 +269,10 @@
     m.ball.owner = null;
     m.ball.x = 0; m.ball.y = 0;
     m.state = instant ? 'play' : 'kickoff';
-    m.timer = instant ? 0 : 1.9;   // long enough to see the ball back on the centre spot
+    /* Long enough that the restart is a moment and not a jump cut: the men are in their own
+       halves, the ball is on the spot, the whistle goes, and only then does the game start.
+       The clock is not running - it only ticks in live play. */
+    m.timer = instant ? 0 : 2.8;
     m.kickoffTeam = team;
     // every kickoff gets the whistle and the line, including the first one of the match
     m.onEvent('kickoff', { team: team, half: m.half || 1 });
@@ -433,6 +445,7 @@
     }
 
     /* ---- live play ---- */
+    moveRef(m, dt);
     // the match clock stops for a shootout: penalties are not match time
     if (!(m.shootout && m.shootout.active)) m.clock += dt;
     m.elapsed += dt;
@@ -1382,6 +1395,25 @@
     puff(m, b.x, b.y, 3);
     if (FB.Audio) FB.Audio.kick(Math.min(1, speed / 30));
   }
+
+  /* The referee keeps his distance from the ball on the side the play is not using, and he
+     drifts back towards the middle when the ball is dead. He is slower than the players: a
+     referee who arrives with the counter-attack reads as a third team. */
+  function moveRef(m, dt) {
+    var r = m.ref, b = m.ball;
+    if (!r) return;
+    var sideX = b.x >= 0 ? -1 : 1;          // the far side from the ball
+    var tx = b.x + sideX * 9.5;
+    var ty = b.y - (m.teams && m.teams[m.userTeam] ? m.teams[m.userTeam].attackY : 1) * 5.5;
+    tx = clamp(tx, -m.pitch.w / 2 + 2, m.pitch.w / 2 - 2);
+    ty = clamp(ty, -m.pitch.l / 2 + 2, m.pitch.l / 2 - 2);
+    var dx = tx - r.x, dy = ty - r.y, d = Math.hypot(dx, dy) || 1;
+    var sp = Math.min(6.4, d * 1.5);
+    r.vx = (dx / d) * sp; r.vy = (dy / d) * sp;
+    r.x += r.vx * dt; r.y += r.vy * dt;
+    if (Math.hypot(r.vx, r.vy) > 0.3) r.dir = Math.atan2(r.vy, r.vx);
+  }
+  FB.moveRef = moveRef;
 
   function laneRisk(m, p, q) {
     var risk = 0, dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1;

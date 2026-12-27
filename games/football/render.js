@@ -759,7 +759,7 @@
       g.beginPath(); g.ellipse(m.ctrl.x, m.ctrl.y, 1.45, 0.68, 0, 0, TAU);
       g.strokeStyle = 'rgba(230, 57, 70,.25)'; g.lineWidth = 0.2; g.stroke();
     }
-    var order = m.players.slice().sort(function (a, c) { return a.y - c.y; });
+    var order = (m.ref ? m.players.concat([m.ref]) : m.players.slice()).sort(function (a, c) { return a.y - c.y; });
     var ballDrawn = false;
     for (i = 0; i < order.length; i++) {
       if (!FB.shown(order[i])) continue;
@@ -1333,8 +1333,9 @@
        further back, and both change the angle that was signed off. */
     // the men, far ones first so a near man stands in front of a far one
     var list = [];
-    for (i = 0; i < m.players.length; i++) {
-      var p = m.players[i];
+    var ent = m.ref ? m.players.concat([m.ref]) : m.players;
+    for (i = 0; i < ent.length; i++) {
+      var p = ent[i];
       if (!FB.shown(p)) continue;
       var q = pr.pj(p.x, p.y, 0);
       if (!q) continue;
