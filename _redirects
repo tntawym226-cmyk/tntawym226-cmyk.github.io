@@ -53,3 +53,17 @@
 # the two tools that live in a folder also answer to the flat tools- name
 /tools-photo        /tools/photo/        301
 /tools-duedate      /tools-duedate/      301
+
+# the page templates the build reads (about, article). They are source, not
+# pages: nothing links to them and no page needs them at runtime, so the
+# published site answers 404 and they stay in the repo for the build.
+/scripts/about-template.html     /404.html   302
+/scripts/about-template          /404.html   302
+/scripts/article-template.html   /404.html   302
+/scripts/article-template        /404.html   302
+/scripts/en-article-template.html    /404.html   302
+/scripts/en-article-template         /404.html   302
+/scripts/en-articles-template.html   /404.html   302
+/scripts/en-articles-template        /404.html   302
+/scripts/privacy-template.html   /404.html   302
+/scripts/privacy-template        /404.html   302
