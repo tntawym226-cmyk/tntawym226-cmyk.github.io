@@ -53,7 +53,7 @@ var R={
         codeRate:274,codeFee:9,
         source:{ar:"جهاز تنظيم مرفق الكهرباء — تعريفة أبريل ٢٠٢٦ وقرارَي ٢٠٢٦",
                 en:"EgyptERA — April 2026 tariff plus the 2026 decisions",
-                url:"https://egyera.org/electricity-market/tariff",
+                url:"https://egyptera.org/en/TarrifApril2026.aspx",
                 note:{ar:"الشرائح الست الأولى (٦٨ / ٧٨ / ٩٥ / ١٥٥ / ١٩٥ قرش، وفوق ٦٥٠ بـ٢١٠) من جدول الجهاز المنشور. الشريحة السابعة (أكثر من ١٠٠٠ ك.و.س) بـ٢٥٨ قرش من قرار أبريل ٢٠٢٦، والعدّاد الكودي بـ٢٧٤ قرش من قرار أغسطس ٢٠٢٦ — مطبّقين على الفواتير. جدول الجهاز لسه بأرقام قديمة (٢٢٣)، وحاسبة الجهاز نفسها لسه على تعريفة ٢٠٢٤/٢٠٢٥.",
                      en:"The first six slabs (68 / 78 / 95 / 155 / 195 piasters, 210 above 650 kWh) come from EgyptERA's published table. The seventh slab (above 1,000 kWh) is 258 piasters under the April 2026 decision and coded meters are 274 under the August 2026 decision, both applied to bills. EgyptERA's table still shows the older 223 figure and its calculator still runs the 2024/2025 tariff."}}
     }
