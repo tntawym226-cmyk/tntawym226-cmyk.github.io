@@ -928,8 +928,8 @@ export class World {
     const hairGeo = sph(0.108, 0, 1.635, 0, 10, 6);
     // limbs are built with their origin at the joint, so a rotation about local X swings them
     const legGeo = mergeGeos([
-      cyl(0.072, 0.055, 0.40, 0, -0.20, 0),  // thigh
-      cyl(0.052, 0.042, 0.38, 0, -0.58, 0),  // shin
+      cyl(0.082, 0.058, 0.40, 0, -0.20, 0),  // thigh
+      cyl(0.046, 0.038, 0.38, 0, -0.58, 0),  // shin
       bx(0.11, 0.06, 0.22, 0, -0.79, 0.045), // foot
     ]);
     const armGeo = mergeGeos([
@@ -1023,6 +1023,7 @@ export class World {
     }
   }
 
+
   tickPeople(dt, camPos) {
     if (!this.people || !this.peopleMesh) return;
     if (!this._pedTmp) {
@@ -1066,14 +1067,14 @@ export class World {
         const swing = s1 * 0.52 * sgn;
         // leg
         Qs.setFromAxisAngle(XAX, swing).premultiply(Q);
-        OFF.set(0.085 * sgn * p.sc, HIP_Y * p.sc, 0).applyQuaternion(Q);
+        OFF.set(0.132 * sgn * p.sc, HIP_Y * p.sc, 0).applyQuaternion(Q);
         V2.copy(V).add(OFF);
         M.compose(V2, Qs, S);
         this.legMesh.setMatrixAt(i * 2 + k, M);
         // arm, opposite phase, plus a little outward flare
         Qs.setFromAxisAngle(XAX, -swing * 0.8 - lean).premultiply(Q);
-        Qs2.setFromAxisAngle(ZAX, 0.09 * sgn).premultiply(Qs);
-        OFF.set(0.205 * sgn * p.sc, SHO_Y * p.sc, 0).applyQuaternion(Q);
+        Qs2.setFromAxisAngle(ZAX, 0.15 * sgn).premultiply(Qs);
+        OFF.set(0.235 * sgn * p.sc, SHO_Y * p.sc, 0).applyQuaternion(Q);
         V2.copy(V).add(OFF);
         M.compose(V2, Qs2, S);
         this.armMesh.setMatrixAt(i * 2 + k, M);
