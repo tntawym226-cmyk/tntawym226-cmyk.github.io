@@ -371,11 +371,15 @@ export class World {
       `,
     });
     this.bankMat = new THREE.MeshStandardMaterial({ color: 0x8a877c, roughness: 0.95, metalness: 0.04, side: THREE.DoubleSide });
-    const wpos = [], wuv = [], widx = [], bpos = [], bidx = [];
+    // the inside of a culvert: near-black, so the mouth reads as a hole and not a wall
+    this.culvertMat = new THREE.MeshStandardMaterial({ color: 0x17170f, roughness: 1, metalness: 0, side: THREE.DoubleSide });
+    const wpos = [], wuv = [], widx = [], bpos = [], bidx = [], dpos = [], didx = [];
     const strip = (pos, idx, pts, inner, outer, y) => {
       const base = pos.length / 3;
+      const yAt = typeof y === 'function' ? y : () => y;
       for (const [x, z, nx, nz] of pts) {
-        pos.push(x + nx * inner, y, z + nz * inner, x + nx * outer, y, z + nz * outer);
+        const yy = yAt(x, z);
+        pos.push(x + nx * inner, yy, z + nz * inner, x + nx * outer, yy, z + nz * outer);
       }
       for (let i = 0; i < pts.length - 1; i++) { const a = base + i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
     };
@@ -395,25 +399,31 @@ export class World {
       // extract), and drawing water and asphalt at one level put a water sheet on top of the
       // traffic lanes. Wherever the ribbon would run over asphalt it stops, so at every
       // crossing the road wins and the water goes under it.
-      // Only a real crossing counts. A canal that runs beside a street is fine and stays:
-      // testing the ribbon edges instead of the centre line cut the water out of every
-      // street-side canal in the city, which is why the whole canal disappeared.
-      const clear = (x, z) => this.roadAt(x, z).d > 0.3;
-      const runs = [];
-      let cur = [], dropNext = false;
-      for (let i = 0; i < pts.length; i++) {
-        const [x, z] = pts[i];
-        if (!clear(x, z)) {
-          if (cur.length) cur.pop();              // stop the water short of the kerb
-          if (cur.length > 1) runs.push(cur);
-          cur = []; dropNext = true; skippedPts++;
-          continue;
-        }
-        if (dropNext) { dropNext = false; continue; }  // one point of margin past the road
-        cur.push(pts[i]);
-      }
-      if (cur.length > 1) runs.push(cur);
-      this._runLens = (this._runLens || []).concat(runs.map((q) => q.length));
+      // The canal does not stop at a road and it does not run over one: it dives. Near a
+      // crossing the water surface ramps down to 2.5 m below street level and passes under
+      // the asphalt, so the road stays clean and the canal reads as a culvert mouth.
+      const DROP = -2.5, LEVEL = Y;
+      // Dip by distance ALONG the canal from a crossing, not by distance to the nearest
+      // road: a canal that runs beside a street is 3 m from asphalt all day long and would
+      // have been dragged 1.7 m underground if the road distance drove the ramp.
+      const cum = [0];
+      for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+      const onRoad = pts.map(([x, z]) => this.roadAt(x, z).d <= 0.6);
+      const yByPt = pts.map((_, i) => {
+        let best = 1e9;
+        for (let j = 0; j < pts.length; j++) if (onRoad[j]) { const d = Math.abs(cum[j] - cum[i]); if (d < best) best = d; }
+        if (best === 1e9) return LEVEL;
+        if (best <= 0.5) return DROP;
+        if (best >= 5) return LEVEL;
+        const t = (best - 0.5) / 4.5;
+        return DROP + (LEVEL - DROP) * (t * t * (3 - 2 * t));
+      });
+      const yMap = new Map();
+      pts.forEach((q, i) => yMap.set(q[0].toFixed(2) + ',' + q[1].toFixed(2), yByPt[i]));
+      const yAt = (x, z) => { const v = yMap.get(x.toFixed(2) + ',' + z.toFixed(2)); return v === undefined ? LEVEL : v; };
+      this._canalYAt = yAt;
+      const runs = [pts];
+      let skippedPts = 0;
       for (const rp of runs) {
         const m = rp.length;
         const wb = wpos.length / 3;
@@ -422,21 +432,52 @@ export class World {
           const [x, z, nx, nz] = rp[i];
           if (i) dist += Math.hypot(x - rp[i - 1][0], z - rp[i - 1][1]);
           const v = dist / 1.5;
-          wpos.push(x + nx * W / 2, Y, z + nz * W / 2, x - nx * W / 2, Y, z - nz * W / 2);
+          const yy = yAt(x, z);
+          wpos.push(x + nx * W / 2, yy, z + nz * W / 2, x - nx * W / 2, yy, z - nz * W / 2);
           wuv.push(0, v, 3.5, v);
         }
         for (let i = 0; i < m - 1; i++) { const a = wb + i * 2; widx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
-        strip(bpos, bidx, rp, W / 2, W / 2 + BANK, BY);
-        strip(bpos, bidx, rp, -W / 2, -(W / 2 + BANK), BY);
+        // The concrete rim is capped 10 cm under the asphalt: where the canal dives the rim
+        // would otherwise climb back above the road and draw a light-grey band across the
+        // traffic lanes. Under the asphalt it is invisible and the road always wins.
+        const bankTop = (x, z) => Math.min(yAt(x, z) + 0.23, -0.10);
+        strip(bpos, bidx, rp, W / 2, W / 2 + BANK, bankTop);
+        strip(bpos, bidx, rp, -W / 2, -(W / 2 + BANK), bankTop);
         // the kerb face: a vertical step from the bank top down to the water line
         for (const sgn of [1, -1]) {
           const base = bpos.length / 3;
           for (const [x, z, nx, nz] of rp) {
             const ex = x + nx * sgn * W / 2, ez = z + nz * sgn * W / 2;
-            bpos.push(ex, TOP, ez, ex, Y, ez);
+            const yy = yAt(x, z);
+            bpos.push(ex, bankTop(x, z), ez, ex, yy, ez);
           }
           for (let i = 0; i < m - 1; i++) { const a2 = base + i * 2; bidx.push(a2, a2 + 1, a2 + 2, a2 + 1, a2 + 3, a2 + 2); }
         }
+      }
+      // Culvert mouths: the water does not just fade out under the asphalt. At each end of a
+      // dip the trench is closed by a concrete headwall with a dark opening at the waterline,
+      // so the canal visibly runs into a hole and the road above reads as a bridge slab.
+      const dipEnds = [];
+      for (let i = 1; i < pts.length; i++) {
+        const a = yByPt[i - 1] <= DROP + 0.06, b2 = yByPt[i] <= DROP + 0.06;
+        if (b2 && !a) dipEnds.push([i, -1]);
+        if (a && !b2) dipEnds.push([i - 1, 1]);
+      }
+      for (const [i, sgn] of dipEnds) {
+        const [x, z, nx, nz] = pts[i];
+        const top = -0.06, bottom = -3.6, open = Math.min(yByPt[i] + 0.45, top - 0.2);
+        const face = (arr, idxArr, u0, u1, y0, y1) => {
+          const base2 = arr.length / 3;
+          const P = (u, yy) => [x + nx * u, yy, z + nz * u];
+          arr.push(...P(u0, y1), ...P(u1, y1), ...P(u1, y0), ...P(u0, y0));
+          idxArr.push(base2, base2 + 1, base2 + 2, base2, base2 + 2, base2 + 3);
+        };
+        face(bpos, bidx, -(W / 2 + BANK), -W / 2, bottom, top);   // left jamb
+        face(bpos, bidx, W / 2, W / 2 + BANK, bottom, top);       // right jamb
+        face(bpos, bidx, -W / 2, W / 2, open, top);               // lintel above the opening
+        face(dpos, didx, -W / 2, W / 2, bottom, open);            // the dark hole itself
+        this.culvertCount = (this.culvertCount || 0) + 1;
+        (this.culvertMouths = this.culvertMouths || []).push([x, z, nz * sgn, -nx * sgn]);
       }
     }
     // Flat horizontal ribbons: normals are forced straight up so the surface never goes
@@ -456,6 +497,7 @@ export class World {
     this.waterSkipped = skippedPts;          // points dropped because a road runs there
     this.scene.add(mk(wpos, widx, this.waterMat, wuv));
     this.scene.add(mk(bpos, bidx, this.bankMat));
+    if (dpos.length) this.scene.add(mk(dpos, didx, this.culvertMat));
   }
 
   /* drift the ripple field so the reflections on the water keep moving */
