@@ -60,8 +60,13 @@
     var kinds = ['day', 'night', 'dusk', 'rain'];
     var mows = ['bands', 'length', 'checks', 'bands'];
     var kind = kinds[idx % kinds.length];
+    /* How big the ground is belongs to the club too: a club that fills a stadium plays in
+       front of a taller stand than a club that does not. The rows are the size, and the size
+       is what you see from the pitch. */
+    var str = (club && club.str) || 8;
+    var rows = str >= 9 ? 18 : (str >= 7 ? 14 : 11);
     return { kind: kind, def: VENUES[kind], mow: mows[(idx + (h >>> 7)) % mows.length],
-             tint: (club && club.c1) || '#6B6B6B' };
+             tint: (club && club.c1) || '#6B6B6B', rows: rows };
   }
   function mixHex(a, b, t) {
     function px(c) { c = c.replace('#', ''); return [parseInt(c.substr(0, 2), 16), parseInt(c.substr(2, 2), 16), parseInt(c.substr(4, 2), 16)]; }
@@ -108,7 +113,11 @@
     /* stands. The tiers are structure and go into the texture; the people on them are drawn
        live every frame, because a crowd that cannot move is a texture and reads as one. */
     var seats = [];
-    var ROWS = 14, D0 = 5.4, ROWD = 1.25, SEAT = 0.8;
+    var ROWS = V.rows || 14, D0 = 5.4, ROWD = 1.25, SEAT = 1.2;
+    /* how far each row climbs. A stand whose rows stay on the ground is a painted strip: the
+       crowd on it is a thin band at the horizon. At 0.34 m a row the back of an 18-row stand
+       is 6.1 m up, which is the height that makes it read as a stand from the pitch. */
+    var RAKE = 0.34;
     var CROWD_HOME = 0.55, CROWD_AWAY = 0.22;
     for (var side = 0; side < 4; side++) {
       var vertical = side >= 2;
@@ -134,14 +143,22 @@
       x.fillStyle = 'rgba(0,0,0,.45)';
       if (!vertical) x.fillRect(bx0, sgn < 0 ? by0 : by0 + bh - 0.5, bw, 0.5);
       else x.fillRect(sgn < 0 ? bx0 : bx0 + bw - 0.5, by0, 0.5, bh);
-      // a seat for every person, remembered in world coordinates
+      /* A stand is not a carpet of dots: it is blocks of seats with a concrete aisle between
+         them. Seats at 0.8 m packed 2160 people into the frame, each under a pixel wide, and
+         the result was confetti. At 1.2 m, with a 2 m aisle every 10 seats, the same stand
+         holds about a third as many people, each of them three or four pixels wide, and the
+         gaps are what the eye reads as a stand. */
+      var SEC = 10 * SEAT, AIS = 2.0, PITCH = SEC + AIS;
       for (row = 0; row < ROWS; row++) {
         d = D0 + row * ROWD + ROWD * 0.5;
         for (along = -runHalf; along < runHalf; along += SEAT) {
+          var rel = along + runHalf, secI = Math.floor(rel / PITCH);
+          if (rel - secI * PITCH > SEC) continue;      // the aisle: bare concrete, no seats
           var wx = vertical ? (sgn < 0 ? -P.w / 2 - d : P.w / 2 + d) : along;
           var wy = vertical ? along : (sgn < 0 ? -P.l / 2 - d : P.l / 2 + d);
           seats.push({ x: wx + (Math.random() - 0.5) * 0.3, y: wy + (Math.random() - 0.5) * 0.34,
-                       row: row, ph: Math.random() * 6.283, c: null, k: Math.random(),
+                       z: row * RAKE, row: row, sec: secI * 4 + side,
+                       ph: Math.random() * 6.283, c: null, k: Math.random(),
                        s: 0.34 + Math.random() * 0.1 });
         }
       }
@@ -1383,8 +1400,11 @@
       if (bot < -20 || top > H + 20) continue;
       var s0 = (y0 + texL / 2) * S, s1 = (y1 + texL / 2) * S;
       var sh = Math.max(1, Math.abs(s1 - s0));
+      /* strips overlap by half a pixel top and bottom: butted together, the boundary between
+         two of them lands on a whole pixel per strip and the far touchline comes out as a
+         staircase. The texture is continuous across the seam, so the overlap costs nothing. */
       g.drawImage(tex.canvas, 0, Math.min(s0, s1), tex.canvas.width, sh,
-                  W / 2 - w / 2, top, w, Math.max(1, bot - top));
+                  W / 2 - w / 2, top - 0.6, w, Math.max(1.2, bot - top + 1.2));
     }
     /* the ad boards: flat colour in the texture, so here they are drawn as standing panels
        on the goal line, with a frame and a light strip where a logo would be */
@@ -1411,6 +1431,8 @@
        the line, 5 m of ground below the bottom edge of the frame. Drawing it there paints
        off-screen. To put seats in this shot the camera has to look down harder or sit
        further back, and both change the angle that was signed off. */
+    drawStands3D(g, m, pr);
+    if (m.state !== 'replay') drawCrowd3D(g, m, lastDt || 0.016, pr);
     // the men, far ones first so a near man stands in front of a far one
     var list = [];
     var ent = m.ref ? m.players.concat([m.ref]) : m.players;
@@ -1455,17 +1477,193 @@
 
   function drawReplayScene(g, m) { drawScene3D(g, m, replayProjector(m)); }
 
+  /* ---------------- the stands, as steps ----------------
+     The stand used to live only in the pitch texture, flat on the ground: from behind the ball
+     that is a band 39 pixels tall at the top of the frame, and the people on it read as a
+     smear. A real stand climbs, so each row here is a tread at its own height and the block
+     behind the goal rises toward the horizon the way it does from a real touchline. */
+  function clipRect(poly) {
+    var edges = [[0, 0, 1], [0, W, -1], [1, 0, 1], [1, H, -1]];
+    for (var e = 0; e < edges.length; e++) {
+      if (!poly.length) return poly;
+      var ax = edges[e][0], val = edges[e][1], keep = edges[e][2], out = [];
+      for (var i = 0; i < poly.length; i++) {
+        var a = poly[i], b = poly[(i + 1) % poly.length];
+        var va = (a[ax] - val) * keep, vb = (b[ax] - val) * keep;
+        if (va >= 0) out.push(a);
+        if ((va >= 0) !== (vb >= 0)) {
+          var t = va / (va - vb);
+          out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+        }
+      }
+      poly = out;
+    }
+    return poly;
+  }
+  function polyArea(p) {
+    var s = 0;
+    for (var i = 0; i < p.length; i++) {
+      var a = p[i], b = p[(i + 1) % p.length];
+      s += a[0] * b[1] - b[0] * a[1];
+    }
+    return Math.abs(s) / 2;
+  }
+  function rowQuad(pr, P, vertical, sgn, d0, d1, z0, z1, a0, a1, wHalf, lHalf) {
+    var p0, p1, p2, p3;
+    if (!vertical) {
+      var ya = sgn * (P.l / 2 + d0), yb = sgn * (P.l / 2 + d1);
+      p0 = pr.pj(a0, ya, z0); p1 = pr.pj(a1, ya, z0);
+      p2 = pr.pj(a1, yb, z1); p3 = pr.pj(a0, yb, z1);
+    } else {
+      var xa = sgn * (P.w / 2 + d0), xb = sgn * (P.w / 2 + d1);
+      p0 = pr.pj(xa, a0, z0); p1 = pr.pj(xa, a1, z0);
+      p2 = pr.pj(xb, a1, z1); p3 = pr.pj(xb, a0, z1);
+    }
+    if (!p0 || !p1 || !p2 || !p3) return null;
+    return [p0, p1, p2, p3];
+  }
+  var standPx = 0, standQuads = 0;
+  function drawStands3D(g, m, pr) {
+    var P = m.pitch, V = venueOf(m), D = V.def;
+    var ROWS = V.rows || 14, D0 = 5.4, ROWD = 1.25, RAKE = 0.34, CH = 9;
+    var wHalf = P.w / 2 + 6, lHalf = P.l / 2 + 6;
+    var vis = 0, n = 0;
+    for (var side = 0; side < 4; side++) {
+      var vertical = side >= 2, sgn = (side % 2 === 0) ? -1 : 1;
+      var runHalf = vertical ? lHalf : wHalf;
+      for (var row = 0; row < ROWS; row++) {
+        var d0 = D0 + row * ROWD, d1 = d0 + ROWD;
+        var z0 = row * RAKE, z1 = (row + 1) * RAKE;
+        var tone = mixHex(D.step, V.tint, 0.10 + (row / ROWS) * 0.18);
+        /* one quad for the whole row when the row is in front of the lens; the row is only cut
+           into 9 m pieces when part of it runs past the camera, where a corner projects to
+           nothing. Cutting every row always cost more than the people standing on it. */
+        var whole = rowQuad(pr, P, vertical, sgn, d0, d1, z0, z1, -runHalf, runHalf, wHalf, lHalf);
+        var spans = whole ? [[-runHalf, runHalf]] : null;
+        for (var a0 = -runHalf; spans === null && a0 < runHalf - 0.01; a0 += CH) {
+          var a1 = Math.min(runHalf, a0 + CH);
+          var p0, p1, p2, p3;
+          if (!vertical) {
+            var ya = sgn * (P.l / 2 + d0), yb = sgn * (P.l / 2 + d1);
+            p0 = pr.pj(a0, ya, z0); p1 = pr.pj(a1, ya, z0);
+            p2 = pr.pj(a1, yb, z1); p3 = pr.pj(a0, yb, z1);
+          } else {
+            var xa = sgn * (P.w / 2 + d0), xb = sgn * (P.w / 2 + d1);
+            p0 = pr.pj(xa, a0, z0); p1 = pr.pj(xa, a1, z0);
+            p2 = pr.pj(xb, a1, z1); p3 = pr.pj(xb, a0, z1);
+          }
+          if (!p0 || !p1 || !p2 || !p3) continue;
+          var poly = [[p0.x, p0.y], [p1.x, p1.y], [p2.x, p2.y], [p3.x, p3.y]];
+          var cl = clipRect(poly);
+          if (cl.length >= 3) vis += polyArea(cl);
+          n++;
+          g.beginPath();
+          g.moveTo(p0.x, p0.y); g.lineTo(p1.x, p1.y); g.lineTo(p2.x, p2.y); g.lineTo(p3.x, p3.y);
+          g.closePath();
+          g.fillStyle = tone; g.fill();
+        }
+        if (whole) {
+          var wp = [[whole[0].x, whole[0].y], [whole[1].x, whole[1].y],
+                    [whole[2].x, whole[2].y], [whole[3].x, whole[3].y]];
+          var wc = clipRect(wp);
+          if (wc.length >= 3) vis += polyArea(wc);
+          n++;
+          g.beginPath();
+          g.moveTo(wp[0][0], wp[0][1]); g.lineTo(wp[1][0], wp[1][1]);
+          g.lineTo(wp[2][0], wp[2][1]); g.lineTo(wp[3][0], wp[3][1]);
+          g.closePath();
+          g.fillStyle = tone; g.fill();
+        }
+      }
+    }
+    /* the fence along the back of the stand: without it the crowd stops in mid air */
+    for (var fs = 0; fs < 4; fs++) {
+      var fvert = fs >= 2, fsgn = (fs % 2 === 0) ? -1 : 1;
+      var fz = ROWS * RAKE + 0.55, fd = D0 + ROWS * ROWD;
+      var f0, f1;
+      if (!fvert) { f0 = pr.pj(-wHalf, fsgn * (P.l / 2 + fd), fz); f1 = pr.pj(wHalf, fsgn * (P.l / 2 + fd), fz); }
+      else { f0 = pr.pj(fsgn * (P.w / 2 + fd), -lHalf, fz); f1 = pr.pj(fsgn * (P.w / 2 + fd), lHalf, fz); }
+      if (!f0 || !f1) continue;
+      g.strokeStyle = 'rgba(198,204,196,.55)';
+      g.lineWidth = 1.5;
+      g.beginPath(); g.moveTo(f0.x, f0.y); g.lineTo(f1.x, f1.y); g.stroke();
+    }
+    standPx = vis; standQuads = n;
+    window.__standPx = Math.round(vis);
+    window.__standShare = vis / (W * H);
+  }
+
+  /* The crowd, through the lens. Every seat is a person at a place in the stand, so it is
+     projected like anything else: a seat near the camera is a head, a seat at the far end is a
+     dot, and the rows that are too small to read are skipped instead of drawn. The movement is
+     the same wave the flat camera used - a slow swell, and a standing ovation on a goal. */
+  var crowdT2 = 0, crowdScore2 = -1, crowdWave2 = 0;
+  var crowdSkin2 = ['#8A5A3C', '#6E4630', '#C79A76', '#4E3324', '#A9764F'];
+  function drawCrowd3D(g, m, dt, pr) {
+    if (!pitchTex || !pitchTex.seats) return;
+    crowdT2 += dt;
+    var sc = (m.score ? m.score[0] + m.score[1] : 0);
+    if (crowdScore2 < 0) crowdScore2 = sc;
+    else if (sc !== crowdScore2) { crowdScore2 = sc; crowdWave2 = 1; }
+    if (crowdWave2 > 0) crowdWave2 = Math.max(0, crowdWave2 - dt * 0.11);
+    var home = (m.teams && m.teams[0] && m.teams[0].kit) ? m.teams[0].kit.c1 : '#C8102E';
+    var away = (m.teams && m.teams[1] && m.teams[1].kit) ? m.teams[1].kit.c1 : '#F2F0EA';
+    var seats = pitchTex.seats, drawn = 0;
+    for (var i = 0; i < seats.length; i++) {
+      var st = seats[i];
+      if (!st.c) {
+        /* colour belongs to the block, not to the seat: a real stand is a section of one
+           shirt colour next to a section of another, and a random shirt per seat is what
+           made the crowd look like static. Four blocks in five are one club's colour. */
+        var hb = ((st.sec || 0) * 2654435761) % 1000 / 1000;
+        var base = hb < 0.50 ? home
+                 : hb < 0.66 ? away
+                 : hb < 0.80 ? '#22262C'
+                 : hb < 0.90 ? '#DCD8CE'
+                 : '#4A4F57';
+        st.c = st.k < 0.84 ? base : (base === home ? away : home);
+        st.sk = crowdSkin2[(st.ph * 7 | 0) % crowdSkin2.length];
+      }
+      var jump = 0;
+      if (crowdWave2 > 0) jump = crowdWave2 * 0.30 * Math.max(0, Math.sin(crowdT2 * 5.2 + st.ph));
+      else jump = 0.05 * Math.sin(crowdT2 * 1.5 + st.ph * 3);
+      var q = pr.pj(st.x, st.y, (st.z || 0) + 0.35 + jump);
+      if (!q) continue;
+      if (q.x < -6 || q.x > W + 6 || q.y < -8 || q.y > H + 6) continue;
+      var r = Math.max(1.5, 0.20 * q.k);  // never under three pixels: a dot reads, a speck does not
+      if (q.k < 2.2) continue;            // a man this far away is inside the stand's own colour
+      g.fillStyle = st.sk;
+      /* a head two pixels wide is a dot, so it is drawn as one: an arc costs three times what
+         a rect costs and at this size nobody can tell them apart */
+      g.fillRect(q.x - r, q.y - r, r * 2, r * 2);
+      g.fillStyle = st.c;
+      g.fillRect(q.x - r * 0.85, q.y + r * 0.15, r * 1.7, r * 1.35);
+      drawn++;
+    }
+    window.__crowdDrawn = drawn;
+  }
+
   /* Names, over a projected scene. The label sits above the head, which is a point in the air,
      so it is projected at the man's height rather than on the ground: a name pinned to the
      grass slides away from the body as the body gets nearer the lens. */
   var frameStamp = 0;
+  var lastDt = 0.016;
   function drawNames3D(g, m, pr) {
     frameStamp++;
     var i, p, q, nm, isMine, onBall, dd;
     g.save();
     g.textAlign = 'center';
+    g.textBaseline = 'middle';
     g.direction = 'rtl';
-    g.font = '600 11px "IBM Plex Sans Arabic", system-ui, sans-serif';
+    /* a phone is 390 px wide: eight names at 12 px there is a screen of names, not a match.
+       On a small screen only the man you control and the man on the ball are named, and
+       those two get a size that can be read without leaning in. */
+    /* a phone in landscape is 844 x 390 CSS pixels, the same numbers as a small window on a
+       desk, so width alone cannot tell them apart. A coarse pointer can: a touch screen gets
+       two names at 13 px, a mouse gets eight at 12. */
+    var small = W < 480 || navigator.maxTouchPoints > 0 ||
+                (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    g.font = '600 ' + (small ? 13 : 12) + 'px "IBM Plex Sans Arabic", system-ui, sans-serif';
     var cands = [];
     for (i = 0; i < m.players.length; i++) {
       p = m.players[i];
@@ -1475,11 +1673,14 @@
       isMine = (p === m.ctrl);
       onBall = (m.ball.owner === p);
       dd = Math.hypot(p.x - m.ball.x, p.y - m.ball.y);
-      if (!isMine && !onBall && dd > 26) continue;
+      if (!isMine && !onBall && (small || dd > 26)) continue;
       q = pr.pj(p.x, p.y, 2.15);
       if (!q) continue;
-      if (q.x < -40 || q.x > W + 40 || q.y < 96 || q.y > H - 54) continue;
-      cands.push({ q: q, t: nm, pr: isMine ? 0 : (onBall ? 1 : 2), d: dd });
+      if (q.x < -40 || q.x > W + 40 || q.y < 92 || q.y > H - 54) continue;
+      var fq = pr.pj(p.x, p.y, 0);
+      if (!fq) continue;
+      cands.push({ q: q, f: fq, t: nm, pr: isMine ? 0 : (onBall ? 1 : 2), d: dd,
+                   tc: (m.teams && m.teams[p.team] && m.teams[p.team].kit) ? m.teams[p.team].kit.c1 : null });
     }
     cands.sort(function (a, b) { return a.pr - b.pr || a.d - b.d; });
     cands = cands.slice(0, 8);
@@ -1493,41 +1694,95 @@
        shoulder to shoulder. */
     if (!labelReserved || labelReservedFrame !== frameStamp) {
       labelReserved = [];
-      ['#s-match .btns', '#s-match .stick', '#comm', '#s-match .coach', '#s-match .hud'].forEach(function (sel) {
-        var el = document.querySelector(sel);
-        if (!el || el.offsetParent === null) return;
-        var r2 = el.getBoundingClientRect();
-        if (r2.width > 0 && r2.height > 0) labelReserved.push([r2.left, r2.top, r2.width, r2.height]);
+      /* every control on the pitch, not just the two big clusters: the substitute button is
+         its own element beside the stick, and a name landed on it because it was not on this
+         list. Circles are reserved one by one, so the empty gaps between them stay usable. */
+      ['#s-match .abtn', '#s-match .stick', '#s-match .btns', '#s-match .rail',
+       '#s-match .radar-wrap', '#comm', '#s-match .coach', '#s-match .hud'].forEach(function (sel) {
+        var els = document.querySelectorAll(sel);
+        for (var e2 = 0; e2 < els.length; e2++) {
+          var el = els[e2];
+          if (el.offsetParent === null) continue;
+          var r2 = el.getBoundingClientRect();
+          if (r2.width > 0 && r2.height > 0) labelReserved.push([r2.left, r2.top, r2.width, r2.height]);
+        }
       });
       labelReservedFrame = frameStamp;
     }
+    /* Every man on the pitch is an obstacle. The last version only kept labels off each
+       other and off the buttons, so a name sat on the head of the man in front of it: the
+       measure said 29 px of clearance and the screen showed a name over a shirt. A label now
+       goes above his head with a gap, then under his feet, then stepped aside, and if all
+       three are taken it is dropped rather than printed on a body. */
+    var bodies = [];
+    for (i = 0; i < m.players.length; i++) {
+      var bp = m.players[i];
+      if (!FB.onPitch(bp)) continue;
+      var bq2 = pr.pj(bp.x, bp.y, 0);
+      if (!bq2) continue;
+      bodies.push([bq2.x - 0.85 * bq2.k, bq2.y - 2.95 * bq2.k, 1.7 * bq2.k, 3.2 * bq2.k]);
+    }
     var placed = [];
-    var GAP = 6;
+    var GAP = 6, PAD = 2;
+    function hits(a, b, gap) {
+      return a[0] < b[0] + b[2] + gap && a[0] + a[2] + gap > b[0] &&
+             a[1] < b[1] + b[3] + gap && a[1] + a[3] + gap > b[1];
+    }
     function free(bx, by, bw2, bh2) {
-      var z;
-      for (z = 0; z < labelReserved.length; z++) {
-        var rv2 = labelReserved[z];
-        if (bx < rv2[0] + rv2[2] && bx + bw2 > rv2[0] && by < rv2[1] + rv2[3] && by + bh2 > rv2[1]) return false;
-      }
-      for (z = 0; z < placed.length; z++) {
-        var p2 = placed[z];
-        if (bx < p2[0] + p2[2] + GAP && bx + bw2 + GAP > p2[0] &&
-            by < p2[1] + p2[3] + GAP && by + bh2 + GAP > p2[1]) return false;
-      }
+      var box = [bx, by, bw2, bh2], z;
+      for (z = 0; z < labelReserved.length; z++) if (hits(box, labelReserved[z], 0)) return false;
+      for (z = 0; z < bodies.length; z++) if (hits(box, bodies[z], PAD)) return false;
+      for (z = 0; z < placed.length; z++) if (hits(box, placed[z], GAP)) return false;
       return true;
     }
-    var drawn = 0;
-    for (i = 0; i < cands.length && drawn < 8; i++) {
+    var drawn = 0, cap = small ? 2 : 8;
+    for (i = 0; i < cands.length && drawn < cap; i++) {
       var c = cands[i], tw = g.measureText(c.t).width;
-      var lx = c.q.x - tw / 2 - 4, ly = c.q.y - 13, lw = tw + 8, lh = 16;
-      if (c.pr !== 0 && !free(lx, ly, lw, lh)) continue;
-      placed.push([lx, ly, lw, lh]);
-      g.fillStyle = 'rgba(6,12,9,.62)';
-      g.fillRect(lx, ly, lw, lh);
-      g.fillStyle = c.pr === 0 ? '#F7C877' : 'rgba(246,243,236,.94)';
-      g.fillText(c.t, c.q.x, c.q.y - 1);
+      var bw = tw + 11, bh = 18;
+      var top = c.f.y - 2.95 * c.f.k;
+      var opts = [
+        [c.q.x - bw / 2, top - bh - 3],
+        [c.q.x - bw / 2, c.f.y + 0.3 * c.f.k + 2],
+        [c.q.x - bw / 2 - 0.95 * c.f.k, top - bh - 3],
+        [c.q.x - bw / 2 + 0.95 * c.f.k, top - bh - 3]
+      ];
+      var spot = null;
+      for (var oi = 0; oi < opts.length; oi++) if (free(opts[oi][0], opts[oi][1], bw, bh)) { spot = opts[oi]; break; }
+      if (!spot) {
+        if (c.pr !== 0) continue;
+        /* the man you control always gets a name; if every spot is taken, take the one that
+           covers the least of somebody */
+        var bestA = 1e9;
+        for (var oi2 = 0; oi2 < opts.length; oi2++) {
+          var cov = 0;
+          for (var bj = 0; bj < bodies.length; bj++) {
+            var bx3 = Math.max(0, Math.min(opts[oi2][0] + bw, bodies[bj][0] + bodies[bj][2]) -
+                                  Math.max(opts[oi2][0], bodies[bj][0]));
+            var by3 = Math.max(0, Math.min(opts[oi2][1] + bh, bodies[bj][1] + bodies[bj][3]) -
+                                  Math.max(opts[oi2][1], bodies[bj][1]));
+            cov += bx3 * by3;
+          }
+          if (cov < bestA) { bestA = cov; spot = opts[oi2]; }
+        }
+      }
+      placed.push([spot[0], spot[1], bw, bh]);
+      g.fillStyle = 'rgba(6,12,9,.82)';
+      g.fillRect(spot[0], spot[1], bw, bh);
+      g.lineWidth = 1;
+      g.strokeStyle = c.pr === 0 ? 'rgba(247,200,119,.95)' : (c.tc || 'rgba(246,243,236,.4)');
+      g.strokeRect(spot[0] + 0.5, spot[1] + 0.5, bw - 1, bh - 1);
+      g.fillStyle = c.pr === 0 ? '#FFD79A' : 'rgba(247,244,238,.96)';
+      g.fillText(c.t, spot[0] + bw / 2, spot[1] + bh / 2 + 0.5);
       drawn++;
     }
+    var bodyHits = 0;
+    for (i = 0; i < placed.length; i++) {
+      for (var bi = 0; bi < bodies.length; bi++) if (hits(placed[i], bodies[bi], 0)) bodyHits++;
+    }
+    window.__labelBodyHits = bodyHits;   // playtest hook: labels printed on a man
+    window.__labelBodyList = bodies;     // playtest hook: where the men are
+    window.__labelReserved = labelReserved;  // playtest hook: where the controls are
+    window.__labelN = placed.length;
     window.__labelBoxes = placed;   // playtest hook: lets a test measure the gaps it claims
     g.restore();
   }
