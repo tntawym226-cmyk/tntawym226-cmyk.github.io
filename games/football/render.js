@@ -46,6 +46,30 @@
     rain:  { g1: '#1A5B3A', g2: '#154D31', sky: 'rgba(200,225,255,.18)', shade: 'rgba(0,10,20,.34)',
              flood: 0.35, board: ['#182B3C', '#421620', '#1C2A26'], step: '#1A1F1D', line: 'rgba(236,248,255,.74)' }
   };
+  /* Six grounds, not one pitch under six filters. Each is a place: its own name, its own light,
+     its own cut of the grass, its own boards and its own seats. A club plays at its own ground,
+     so the ground changes when the fixture changes, and it is the same ground every time that
+     club is at home. */
+  var STADIUMS = [
+    { id: 'cairo',  ar: 'استاد القاهرة الدولي',  en: 'Cairo International Stadium',
+      kind: 'day',   mow: 'bands',    g1: '#22884B', g2: '#1B7440', tint: '#C8102E',
+      step: '#242A22', board: ['#123A5A', '#8C1D2E', '#1D4B2E', '#7A5A12'], cap: 1.0 },
+    { id: 'borg',   ar: 'استاد برج العرب',       en: 'Borg El Arab Stadium',
+      kind: 'dusk',  mow: 'checks',   g1: '#2C7A3F', g2: '#236B36', tint: '#E0B33A',
+      step: '#2A241C', board: ['#1E3A4C', '#6A5A18', '#2A2140', '#4A3A12'], cap: 1.15 },
+    { id: 'ismail', ar: 'استاد الإسماعيلية',     en: 'Ismailia Stadium',
+      kind: 'day',   mow: 'length',   g1: '#2A8A4E', g2: '#1F7541', tint: '#1E7A44',
+      step: '#1F2A20', board: ['#1D4B2E', '#14432A', '#25603A', '#0F3A24'], cap: 0.85 },
+    { id: 'suez',   ar: 'استاد السويس',          en: 'Suez Stadium',
+      kind: 'night', mow: 'bands',    g1: '#12603A', g2: '#0E5231', tint: '#E8E4DA',
+      step: '#161C18', board: ['#0B1826', '#1B3A5A', '#12263A', '#2E0B12'], cap: 0.8 },
+    { id: 'airdef', ar: 'استاد الدفاع الجوي',    en: 'Air Defence Stadium',
+      kind: 'night', mow: 'none',     g1: '#17673E', g2: '#15603A', tint: '#B3202C',
+      step: '#14180F', board: ['#2E0B12', '#0B1826', '#3A2C6B', '#101A16'], cap: 0.7 },
+    { id: 'aswan',  ar: 'استاد أسوان',           en: 'Aswan Stadium',
+      kind: 'dusk',  mow: 'diagonal', g1: '#3A7A42', g2: '#2E6B38', tint: '#D9722A',
+      step: '#2A2419', board: ['#7A5A12', '#4A3A12', '#2A2140', '#1D4B2E'], cap: 0.65 }
+  ];
   function hashStr(t) { var h = 2166136261, i; for (i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = (h * 16777619) >>> 0; } return h; }
   /* which ground this is: the home club decides, and it decides the same way every time, so
      Al Ahly at home is always the same night under the same lights. */
@@ -57,17 +81,38 @@
        the twenty clubs instead of piling on the two most common hashes */
     var idx = 0, i;
     if (FB.TEAMS) for (i = 0; i < FB.TEAMS.length; i++) if (FB.TEAMS[i].id === id) { idx = i; break; }
-    var kinds = ['day', 'night', 'dusk', 'rain'];
-    var mows = ['bands', 'length', 'checks', 'bands'];
-    var kind = kinds[idx % kinds.length];
+    /* Every match is played somewhere else. The ground, the light, the cut of the grass and
+       the colour of the seats are drawn once per match from a seed kept on the match itself:
+       the same match never changes its ground halfway through, and the next match is never
+       the same ground as this one. */
+    if (m && m.venueSeed == null) m.venueSeed = (Math.random() * 1e9) | 0;
+    var sd = (m && m.venueSeed) || h;
+    var st = STADIUMS[sd % STADIUMS.length];
+    var KINDS = ['day', 'night', 'dusk', 'rain'];
+    var MOWS = ['bands', 'length', 'checks', 'diagonal', 'none'];
+    var kind = KINDS[(sd >>> 4) % KINDS.length];
+    var mow = MOWS[(sd >>> 9) % MOWS.length];
     /* How big the ground is belongs to the club too: a club that fills a stadium plays in
        front of a taller stand than a club that does not. The rows are the size, and the size
        is what you see from the pitch. */
     var str = (club && club.str) || 8;
-    var rows = str >= 9 ? 18 : (str >= 7 ? 14 : 11);
-    return { kind: kind, def: VENUES[kind], mow: mows[(idx + (h >>> 7)) % mows.length],
-             tint: (club && club.c1) || '#6B6B6B', rows: rows };
+    var rows = Math.max(9, Math.round((str >= 9 ? 18 : (str >= 7 ? 14 : 11)) * st.cap));
+    var base = VENUES[kind];
+    /* the ground's own grass and boards replace the generic ones for its light */
+    var def = { g1: st.g1, g2: st.g2, sky: base.sky, shade: base.shade, flood: base.flood,
+                board: st.board, step: st.step, line: base.line };
+    var kindAr = { day: 'نهار', night: 'ليل', dusk: 'غروب', rain: 'مطر' };
+    var kindEn = { day: 'day', night: 'night', dusk: 'dusk', rain: 'rain' };
+    var name = FB.lang === 'en' ? (st.en + ' · ' + kindEn[kind]) : (st.ar + ' · ' + kindAr[kind]);
+    return { kind: kind, id: st.id, name: name, en: st.en, ar: st.ar, mow: mow, def: def,
+             tint: (club && club.c1) ? mixHex(st.tint, club.c1, 0.45) : st.tint, rows: rows };
   }
+  /* what ground this match is played on: the caption and the start screen name it */
+  FB.stadiumOf = function (m) {
+    if (!m || !m.pitch) return null;
+    var V = venueOf(m);
+    return { id: V.id, ar: V.ar, en: V.en, kind: V.kind, rows: V.rows };
+  };
   function mixHex(a, b, t) {
     function px(c) { c = c.replace('#', ''); return [parseInt(c.substr(0, 2), 16), parseInt(c.substr(2, 2), 16), parseInt(c.substr(4, 2), 16)]; }
     var A = px(a), B = px(b);
@@ -174,6 +219,24 @@
         x.fillStyle = i % 2 ? D.g1 : D.g2;
         x.fillRect(-P.w / 2 + i * (P.w / cols), -P.l / 2, P.w / cols + 0.02, P.l);
       }
+    } else if (V.mow === 'none') {
+      x.fillStyle = D.g1;
+      x.fillRect(-P.w / 2, -P.l / 2, P.w, P.l);
+    } else if (V.mow === 'diagonal') {
+      /* cut on the diagonal: wide bands running corner to corner, the way a groundskeeper
+         who wants to be noticed cuts it */
+      x.save();
+      x.beginPath(); x.rect(-P.w / 2, -P.l / 2, P.w, P.l); x.clip();
+      for (i = -18; i < 18; i++) {
+        x.fillStyle = i % 2 ? D.g1 : D.g2;
+        x.beginPath();
+        x.moveTo(-P.w / 2 + i * 5, -P.l / 2);
+        x.lineTo(-P.w / 2 + i * 5 + 5, -P.l / 2);
+        x.lineTo(-P.w / 2 + i * 5 + 5 + P.l, P.l / 2);
+        x.lineTo(-P.w / 2 + i * 5 + P.l, P.l / 2);
+        x.closePath(); x.fill();
+      }
+      x.restore();
     } else if (V.mow === 'checks') {
       var nx2 = 10, ny2 = 12;
       for (i = 0; i < nx2; i++) for (var j2 = 0; j2 < ny2; j2++) {
@@ -273,7 +336,7 @@
 
   function ensureTex(m) {
     var V = venueOf(m);
-    var key = m.fmt + ':' + m.pitch.w + 'x' + m.pitch.l + ':' + V.kind + ':' + V.mow + ':' + V.tint;
+    var key = m.fmt + ':' + m.pitch.w + 'x' + m.pitch.l + ':' + V.id + ':' + V.kind + ':' + V.mow + ':' + V.tint + ':' + V.rows + ':' + (m.venueSeed || 0);
     if (pitchKey !== key || !pitchTex) {
       pitchTex = buildPitch(m);
       pitchKey = key;
@@ -1390,7 +1453,7 @@
        the pitch keeps its own markings and the surround lands outside the lines, where the
        stand behind the goal belongs */
     var texL = L + 44, texW = PW + 44, S = tex.canvas.height / texL;
-    var N = 72, i;
+    var N = 132, i;
     for (i = 0; i < N; i++) {
       var y0 = -texL / 2 + (texL * i) / N, y1 = -texL / 2 + (texL * (i + 1)) / N;
       var a = pr.pj(0, y0, 0), b = pr.pj(0, y1, 0);
@@ -1609,6 +1672,7 @@
     var home = (m.teams && m.teams[0] && m.teams[0].kit) ? m.teams[0].kit.c1 : '#C8102E';
     var away = (m.teams && m.teams[1] && m.teams[1].kit) ? m.teams[1].kit.c1 : '#F2F0EA';
     var seats = pitchTex.seats, drawn = 0;
+    var dayLight = venueOf(m).kind === 'day';
     for (var i = 0; i < seats.length; i++) {
       var st = seats[i];
       if (!st.c) {
@@ -1622,6 +1686,9 @@
                  : hb < 0.90 ? '#DCD8CE'
                  : '#4A4F57';
         st.c = st.k < 0.84 ? base : (base === home ? away : home);
+        /* a stand in daylight is pale: shirts catch the sun, and a crowd that is the same
+           dark mass at noon as it is at midnight is the reason the day grounds looked wrong */
+        if (dayLight) st.c = mixHex(st.c, '#FFFFFF', 0.38);
         st.sk = crowdSkin2[(st.ph * 7 | 0) % crowdSkin2.length];
       }
       var jump = 0;

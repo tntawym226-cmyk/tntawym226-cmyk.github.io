@@ -1029,7 +1029,11 @@
     if (cm) { cm.hidden = true; cm.classList.remove('is-in'); }
     var htc = $('htCard');
     if (htc) htc.hidden = true;
-    overlay('kickoffMsg', teamName(0) + ' × ' + teamName(1), '', 1500);
+    /* the ground is named before the whistle: a stadium the player can name is a stadium he
+       notices changing */
+    var st = FB.stadiumOf ? FB.stadiumOf(match) : null;
+    var groundName = st ? (S.lang === 'en' ? st.en : st.ar) : '';
+    overlay('kickoffMsg', teamName(0) + ' × ' + teamName(1), groundName, 1800);
     preMatchRead();
     if (FB.Audio) FB.Audio.init();
     if (location.search.indexOf('debug') >= 0) FB.match = match;   // playtest hook
