@@ -1040,7 +1040,8 @@
     (function nameGround(tries) {
       if (!match) return;
       if (match.paused && (tries || 0) < 60) { setTimeout(function () { nameGround((tries || 0) + 1); }, 250); return; }
-      overlay('kickoffMsg', teamName(0) + ' × ' + teamName(1), '', 2200);
+      overlay('kickoffMsg', teamName(0) + ' × ' + teamName(1),
+              (S.lang === 'en' ? 'standing = feint · running = take-on' : 'واقف = فينت · جاري = مراوغة'), 2200);
       var gEl = $('ovGround');
       if (gEl) gEl.textContent = groundName;
     })(0);

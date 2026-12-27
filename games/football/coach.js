@@ -80,10 +80,10 @@
   /* ---- tips ---- */
   function keysHtml(id) {
     if (inputType() === 'touch') {
-      var map = { pass: 'btnPass', shoot: 'btnShoot', tackle: 'btnTackle', sprint: 'btnSprint' };
+      var map = { pass: 'btnPass', shoot: 'btnShoot', tackle: 'btnTackle', sprint: 'btnSprint', trick: 'btnTrick' };
       return map[id] ? tbtn(FB.t(map[id]), 'sm' + (id === 'shoot' ? ' gold' : '')) : '';
     }
-    var k = { pass: 'X', shoot: 'A', tackle: 'D', sprint: 'E' }[id];
+    var k = { pass: 'X', shoot: 'A', tackle: 'D', sprint: 'E', trick: 'F' }[id];
     if (id === 'move') return '<span class="arrowpad sm">' + cap('↑') + cap('←') + cap('↓') + cap('→') + '</span>';
     return k ? cap(k) : '';
   }
@@ -115,6 +115,24 @@
         }
         return false; },
       done: function (m) { return m.stats.passes[0] > (m._p0 || 0); } },
+    /* The feint is the same button as the take-on and the difference is speed, which makes it
+       a move nobody would ever find by accident. This line is shown once, the first time the
+       player is standing on the ball with a defender closing on him - the exact moment the
+       move is for. One line, three seconds. */
+    { id: 'feint', key: 'trick', text: 'hFeint', secs: 3, when: function (m) {
+        var b = m.ball.owner;
+        if (!b || b !== m.ctrl || m.state !== 'play') return false;
+        if (Math.hypot(b.vx, b.vy) > 2.0) return false;
+        for (var i = 0; i < m.players.length; i++) {
+          var o = m.players[i];
+          if (o.team === b.team || o.off || o.isGK) continue;
+          var dx = o.x - b.x, dy = o.y - b.y, d = Math.hypot(dx, dy);
+          if (d > 3.2 || d < 0.01) continue;
+          var closing = (o.vx * (-dx) + o.vy * (-dy)) / d;
+          if (closing > 1.2) return true;
+        }
+        return false; },
+      done: function (m) { return (m.stats.feints && m.stats.feints[0] + m.stats.feints[1]) > (m._f0 || 0); } },
     { id: 'set', key: 'shoot', text: 'hSet', when: function (m) { return m.state === 'setpiece'; }, done: function (m) { return m.state !== 'setpiece'; } },
     { id: 'low', key: 'sprint', text: 'hLow', when: function (m) { return m.state === 'play' && m.ctrl && m.ctrl.stamina < 0.2 && FB.input.sprint; }, done: function () { return !FB.input.sprint; } }
   ];
@@ -139,13 +157,16 @@
     if (cool > 0) cool -= dt;
     if (current) {
       var secs = (performance.now() - shownAt) / 1000;
-      if (current.done(m) || secs > 12 || (current.id === 'set' && m.state !== 'setpiece')) finish(current, m);
+      /* five seconds, then it goes: the panel sits over the goal, and the goal is the one
+         thing on this screen the player has to see. It comes back from the ? button. */
+      if (current.done(m) || secs > (current.secs || 5) || (current.id === 'set' && m.state !== 'setpiece')) finish(current, m);
       else if (current.id !== 'move' && !current.when(m) && secs > 1.2) { hide(); }
       return;
     }
     if (cool > 0) return;
     m._p0 = m._p0 == null ? m.stats.passes[0] : m._p0;
     m._s0 = m._s0 == null ? m.stats.shots[0] : m._s0;
+    m._f0 = m._f0 == null ? ((m.stats.feints && m.stats.feints[0] + m.stats.feints[1]) || 0) : m._f0;
     m._t0 = m._t0 == null ? m.stats.tackles[0] : m._t0;
     for (var i = 0; i < HINTS.length; i++) {
       var h = HINTS[i];
