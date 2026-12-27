@@ -280,13 +280,45 @@ function buildTraffic() {
   }
 }
 function polyLen(p) { if (p.cum) return p.cum; const a = p.xz, c = [0]; for (let i = 0; i < a.length / 2 - 1; i++) c.push(c[i] + Math.hypot(a[i * 2 + 2] - a[i * 2], a[i * 2 + 3] - a[i * 2 + 1])); p.cum = c; return c; }
+/* Is this point inside what the player can see right now? A car that appears inside the
+   camera frustum pops into existence in front of him, which is what makes the traffic read
+   as broken. Respawned cars must land outside it, not merely "far". */
+const _fr = new THREE.Frustum(), _fm = new THREE.Matrix4(), _fs = new THREE.Sphere();
+let SPAWN_GUARD = true, SPAWN_OLD = false;
+const spawnStats = { n: 0, inView: 0, nearView: 0, why: { road: 0, view: 0, poly: 0, blocked: 0 } };
+function pointInView(x, z, r) {
+  if (!camera) return false;
+  camera.updateMatrixWorld();
+  // matrixWorldInverse is only refreshed by the renderer, so build it here: a stale inverse
+  // puts the frustum somewhere else and the guard rejects every candidate point
+  _fm.copy(camera.matrixWorld).invert().premultiply(camera.projectionMatrix);
+  _fr.setFromProjectionMatrix(_fm);
+  _fs.center.set(x, 1.4, z); _fs.radius = r || 9;
+  return _fr.intersectsSphere(_fs);
+}
+const _cf = new THREE.Vector3();
+/* the direction the camera looks, turned around: where a car can be placed without the
+   player seeing it appear. Spread over +-63 degrees so cars do not all line up on one lane. */
+function behindAngle() {
+  camera.getWorldDirection(_cf);
+  return Math.atan2(_cf.x, _cf.z) + Math.PI + (Math.random() - 0.5) * 2.2;
+}
 function respawnTraffic(t, initial) {
   for (let tries = 0; tries < 30; tries++) {
-    const ang = Math.random() * 6.28, r = (initial ? 50 : 160) + Math.random() * 200; const x = P.x + Math.cos(ang) * r, z = P.z + Math.sin(ang) * r;
-    const ri = world.roadAt(x, z); if (!ri.seg || ri.d > 40 || ri.seg.cls > 2) continue;
-    const poly = world.polys[ri.seg.p]; const c = polyLen(poly); if (c[c.length - 1] < 25) continue;
-    { let blocked = false; for (const o of traffic) { if (o === t || !o.p || !o.m.visible) continue; if (Math.hypot(o.m.position.x - x, o.m.position.z - z) < 8) { blocked = true; break; } } if (blocked) continue; }
+    // respawn BEHIND the camera, not on a full ring around the player: a ring puts half its
+    // points in front of him, which is how cars used to appear out of nothing
+    // Respawn far out, never near: a car may appear ahead of the player only beyond the range
+    // where a car is a couple of pixels, and never inside the frustum close to him.
+    const ang = Math.random() * 6.28, r = SPAWN_OLD ? (initial ? 50 : 160) + Math.random() * 200 : (initial ? 50 : 260) + Math.random() * 260;
+    const x = P.x + Math.cos(ang) * r, z = P.z + Math.sin(ang) * r;
+    const ri = world.roadAt(x, z); if (!ri.seg || ri.d > 40 || ri.seg.cls > 2) { spawnStats.why.road++; continue; }
+    const dist0 = Math.hypot(x - P.x, z - P.z), vis0 = pointInView(x, z);
+    if (vis0) { spawnStats.inView++; if (dist0 < 250) spawnStats.nearView++; }
+    if (SPAWN_GUARD && vis0 && dist0 < 320) { spawnStats.why.view++; continue; }
+    const poly = world.polys[ri.seg.p]; const c = polyLen(poly); if (c[c.length - 1] < 25) { spawnStats.why.poly++; continue; }
+    { let blocked = false; for (const o of traffic) { if (o === t || !o.p || !o.m.visible) continue; if (Math.hypot(o.m.position.x - x, o.m.position.z - z) < 8) { blocked = true; break; } } if (blocked) { spawnStats.why.blocked++; continue; } }
     const s = ri.seg; const k = poly.xz.length; let idx = 0; for (let i = 0; i < c.length - 1; i++) { const a = poly.xz[i * 2], b = poly.xz[i * 2 + 1]; if (a === s.x0 && b === s.z0) { idx = i; break; } }
+    spawnStats.n++;
     t.p = poly; t.d = c[idx] + Math.random() * (c[idx + 1] - c[idx]); t.dir = Math.random() < 0.5 ? 1 : -1; t.v = 0; t.vt = (poly.cls === 0 ? 11 : 7) + Math.random() * 5; t.wait = 0; return;
   }
   t.p = null; t.m.visible = false;
@@ -507,6 +539,14 @@ if (new URLSearchParams(location.search).has('test') || /_test\.html$/.test(loca
     for (let i = 0; i < N; i++) renderer.render(scene, camera);
     out.push({ q: lv, pr: Math.round(renderer.getPixelRatio() * 100) / 100, ms: Math.round((performance.now() - t0) / N * 100) / 100, shadows: renderer.shadowMap.enabled }); }
     qLevel = 0; qApply(); return out; },
+  tprobe: () => { const out=[]; for(let i=0;i<20;i++){ const ang=behindAngle(), r=160+Math.random()*200;
+      const x=P.x+Math.cos(ang)*r, z=P.z+Math.sin(ang)*r; const ri=world.roadAt(x,z);
+      out.push({d: Math.round(ri.d), seg: !!ri.seg, cls: ri.seg?ri.seg.cls:-1, view: pointInView(x,z)}); }
+    return out; },
+  tset: (old, guard) => { SPAWN_OLD = !!old; SPAWN_GUARD = !!guard; spawnStats.n = 0; spawnStats.inView = 0; spawnStats.nearView = 0; spawnStats.why = { road: 0, view: 0, poly: 0, blocked: 0 }; return { old: SPAWN_OLD, guard: SPAWN_GUARD }; },
+  trun: (sec) => { const dt = 1 / 60, N = Math.round((sec || 60) / dt); const n0 = spawnStats.n, v0 = spawnStats.inView, w0 = spawnStats.nearView;
+    inp.gas = true; for (let i = 0; i < N; i++) { stepCar(dt); updateTraffic(dt); updateCamera(dt); } inp.gas = false;
+    return { spawns: spawnStats.n - n0, inView: spawnStats.inView - v0, nearView: spawnStats.nearView - w0, why: Object.assign({}, spawnStats.why), seconds: sec || 60 }; },
   step: (n, dt) => { const d = dt || 1 / 60; for (let i = 0; i < (n || 1); i++) { stepCar(d); updateRivals(d); updateSmoke(d); updateExhaust(d); updateParts(d); } return true; },
   hud: () => { const e = $('raceLine'); return e ? e.textContent : ''; },
   toastText: () => { const e = $('toast'); return e ? e.textContent : ''; }
