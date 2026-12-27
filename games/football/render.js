@@ -21,7 +21,8 @@
 
   /* ---------------- pitch + stadium texture ---------------- */
   function buildPitch(m) {
-    var P = m.pitch, S = 10, pad = 22;
+    var i, row, d, along;
+    var P = m.pitch, S = 10, pad = 26;
     var wm = P.w + pad * 2, lm = P.l + pad * 2;
     var c = mkCanvas(Math.round(wm * S), Math.round(lm * S));
     var x = c.getContext('2d');
@@ -32,12 +33,12 @@
     x.fillStyle = '#1A241F';
     x.fillRect(-wm / 2, -lm / 2, wm, lm);
     // running track around the pitch, with lane lines, so the ground does not stop at the line
-    x.fillStyle = '#3E2F28';
-    x.fillRect(-P.w / 2 - 7.5, -P.l / 2 - 7.5, P.w + 15, P.l + 15);
+    x.fillStyle = '#4A3A31';
+    x.fillRect(-P.w / 2 - 4.6, -P.l / 2 - 4.6, P.w + 9.2, P.l + 9.2);
     x.strokeStyle = 'rgba(255,255,255,.14)';
     x.lineWidth = 0.18;
     for (var ln = 1; ln <= 3; ln++) {
-      var off = 7.5 - ln * 1.9;
+      var off = 4.6 - ln * 1.2;
       x.strokeRect(-P.w / 2 - off, -P.l / 2 - off, P.w + off * 2, P.l + off * 2);
     }
     // ad boards hugging the touchline and the goal lines
@@ -54,26 +55,44 @@
       x.fillRect(P.w / 2 + 1.1, by2, 1.5, 3.7);
     }
 
-    // crowd rows
-    var i, j, row, d;
+    /* stands. The tiers are structure and go into the texture; the people on them are drawn
+       live every frame, because a crowd that cannot move is a texture and reads as one. */
+    var seats = [];
+    var ROWS = 14, D0 = 5.4, ROWD = 1.25, SEAT = 0.8;
+    var CROWD_HOME = 0.55, CROWD_AWAY = 0.22;
     for (var side = 0; side < 4; side++) {
-      for (row = 0; row < 9; row++) {
-        d = 7.5 + row * 1.55;
-        var step = 1.05;
-        if (side === 0 || side === 1) {
-          var yy = (side === 0 ? -1 : 1) * (P.l / 2 + d);
-          for (i = -P.w / 2 - 6; i < P.w / 2 + 6; i += step) {
-            x.fillStyle = crowdColors[(Math.random() * crowdColors.length) | 0];
-            x.globalAlpha = 0.22 + Math.random() * 0.26;
-            x.fillRect(i + Math.random() * 0.4, yy, 0.7, 0.7);
-          }
-        } else {
-          var xx = (side === 2 ? -1 : 1) * (P.w / 2 + d);
-          for (i = -P.l / 2 - 4; i < P.l / 2 + 4; i += step) {
-            x.fillStyle = crowdColors[(Math.random() * crowdColors.length) | 0];
-            x.globalAlpha = 0.22 + Math.random() * 0.26;
-            x.fillRect(xx, i + Math.random() * 0.4, 0.7, 0.7);
-          }
+      var vertical = side >= 2;
+      var runHalf = (vertical ? P.l : P.w) / 2 + 6;
+      // the block the seats stand on
+      var bx0, by0, bw, bh;
+      var sgn = (side % 2 === 0) ? -1 : 1;
+      if (!vertical) { bx0 = -P.w / 2 - 6; bw = P.w + 12; by0 = sgn < 0 ? -P.l / 2 - D0 : P.l / 2 + D0 - ROWD; bh = ROWS * ROWD; }
+      else { by0 = -P.l / 2 - 6; bh = P.l + 12; bx0 = sgn < 0 ? -P.w / 2 - D0 : P.w / 2 + D0 - ROWD; bw = ROWS * ROWD; }
+      if (by0 + bh < -P.l / 2 - D0) by0 = -P.l / 2 - D0;
+      x.fillStyle = '#20261F';
+      x.fillRect(bx0, by0, bw, bh);
+      // the steps between the rows
+      x.strokeStyle = 'rgba(0,0,0,.38)';
+      x.lineWidth = 0.12;
+      for (var st = 1; st < ROWS; st++) {
+        x.beginPath();
+        if (!vertical) { var yy2 = by0 + st * ROWD; x.moveTo(bx0, yy2); x.lineTo(bx0 + bw, yy2); }
+        else { var xx2 = bx0 + st * ROWD; x.moveTo(xx2, by0); x.lineTo(xx2, by0 + bh); }
+        x.stroke();
+      }
+      // the back wall, so the stand has a top edge instead of fading into the apron
+      x.fillStyle = 'rgba(0,0,0,.45)';
+      if (!vertical) x.fillRect(bx0, sgn < 0 ? by0 : by0 + bh - 0.5, bw, 0.5);
+      else x.fillRect(sgn < 0 ? bx0 : bx0 + bw - 0.5, by0, 0.5, bh);
+      // a seat for every person, remembered in world coordinates
+      for (row = 0; row < ROWS; row++) {
+        d = D0 + row * ROWD + ROWD * 0.5;
+        for (along = -runHalf; along < runHalf; along += SEAT) {
+          var wx = vertical ? (sgn < 0 ? -P.w / 2 - d : P.w / 2 + d) : along;
+          var wy = vertical ? along : (sgn < 0 ? -P.l / 2 - d : P.l / 2 + d);
+          seats.push({ x: wx + (Math.random() - 0.5) * 0.3, y: wy + (Math.random() - 0.5) * 0.34,
+                       row: row, ph: Math.random() * 6.283, c: null, k: Math.random(),
+                       s: 0.34 + Math.random() * 0.1 });
         }
       }
     }
@@ -140,7 +159,7 @@
       line(-P.goalW / 2, gl + sgn * depth, P.goalW / 2, gl + sgn * depth);
     });
 
-    return { canvas: c, wm: wm, lm: lm };
+    return { canvas: c, wm: wm, lm: lm, seats: seats };
   }
 
   /* ---------------- setup ---------------- */
@@ -218,8 +237,8 @@
       tx = b.x * 0.40;
       ty = b.y * 0.45 + (gy0 - atk0 * 9) * 0.55;
     }
-    var limX = Math.max(0, P.w / 2 + 8 - viewW / 2);
-    var limY = Math.max(0, P.l / 2 + 8 - viewH / 2);
+    var limX = Math.max(0, P.w / 2 + 14 - viewW / 2);
+    var limY = Math.max(0, P.l / 2 + 14 - viewH / 2);
     tx = clamp(tx, -limX, limX);
     ty = clamp(ty, -limY, limY);
     if (!m._camInit) { cam.x = tx; cam.y = ty; m._camInit = true; }
@@ -763,6 +782,57 @@
     }
   }
 
+  /* ---------------- the crowd ----------------
+     The people are drawn every frame, not baked into the pitch, because a crowd that cannot
+     move is a texture and reads as one. Only the seats inside the camera are touched, so the
+     cost is a few hundred rectangles at the edge of the frame and nothing in the middle. */
+  var crowdT = 0, crowdScore = -1, crowdWave = 0, crowdSkin = ['#C99B72', '#8C5A38', '#E0B48C', '#5E3A22'];
+  function drawCrowd(g, m, dt) {
+    if (!pitchTex || !pitchTex.seats) return;
+    crowdT += (dt || 0.016);
+    var sc = (m.score ? m.score[0] + m.score[1] : 0);
+    if (crowdScore < 0) crowdScore = sc;
+    else if (sc !== crowdScore) { crowdScore = sc; crowdWave = 1; }
+    if (crowdWave > 0) crowdWave = Math.max(0, crowdWave - (dt || 0.016) * 0.30);
+    var hw = W / (2 * scale) + 2, hh = H / (2 * scale) + 2;
+    var x0 = cam.x - hw, x1 = cam.x + hw, y0 = cam.y - hh, y1 = cam.y + hh;
+    var home = (m.teams && m.teams[0] && m.teams[0].kit) ? m.teams[0].kit.c1 : '#C8102E';
+    var away = (m.teams && m.teams[1] && m.teams[1].kit) ? m.teams[1].kit.c1 : '#F2F0EA';
+    var seats = pitchTex.seats, n = 0;
+    for (var i = 0; i < seats.length; i++) {
+      var st = seats[i];
+      if (st.x < x0 || st.x > x1 || st.y < y0 || st.y > y1) continue;
+      if (!st.c) {
+        var k = st.k;
+        st.c = k < 0.26 ? home
+             : k < 0.34 ? away
+             : k < 0.52 ? '#22262C'
+             : k < 0.66 ? '#2E3238'
+             : k < 0.76 ? '#3A2E28'
+             : k < 0.86 ? '#4A4F57'
+             : k < 0.94 ? '#DCD8CE'
+             : '#6B4A2E';
+        st.sk = crowdSkin[(st.ph * 7 | 0) % crowdSkin.length];
+      }
+      var bob = Math.sin(crowdT * 2.3 + st.ph) * 0.09;
+      var wave = 0;
+      if (crowdWave > 0) {
+        // the wave runs round the ground rather than lifting the whole stand at once
+        wave = Math.max(0, Math.sin(crowdT * 7.5 - (st.x + st.y) * 0.055)) * crowdWave * 0.5;
+      }
+      var yy = st.y - bob - wave;
+      var hw2 = (st.s || 0.4) * 0.5, hh2 = (st.s || 0.4) * 0.62;
+      g.fillStyle = 'rgba(0,0,0,.34)';
+      g.fillRect(st.x - hw2, st.y + 0.1, hw2 * 2, 0.12);
+      g.fillStyle = st.c;
+      g.fillRect(st.x - hw2, yy - hh2, hw2 * 2, hh2);
+      g.fillStyle = st.sk;
+      g.fillRect(st.x - hw2 * 0.44, yy - hh2 - 0.15, hw2 * 0.88, 0.16);
+      n++;
+    }
+    window.__crowdDrawn = n;
+  }
+
   function drawFx(g, m) {
     for (var i = 0; i < m.fx.length; i++) {
       var f = m.fx[i];
@@ -885,6 +955,7 @@
       g.scale(scale, scale);
       g.translate(-cam.x, -cam.y);
       g.drawImage(pitchTex.canvas, -pitchTex.wm / 2, -pitchTex.lm / 2, pitchTex.wm, pitchTex.lm);
+      drawCrowd(g, m, dt);
       drawFx(g, m);
       drawSetPiece(g, m);
       drawPenalty(g, m);
@@ -1109,4 +1180,19 @@
   FB.Renderer.frame = frame;
   FB.Renderer.camera = cam;
   FB.Renderer.metrics = function () { return { scale: scale, w: W, h: H, viewW: viewW }; };
+  /* what the crowd actually costs the frame: seats inside the camera, and the pixels they
+     cover. Used to state the change as a number instead of "it looks better now". */
+  FB.Renderer.crowdStats = function () {
+    if (!pitchTex || !pitchTex.seats) return null;
+    var hw = W / (2 * scale) + 2, hh = H / (2 * scale) + 2;
+    var x0 = cam.x - hw, x1 = cam.x + hw, y0 = cam.y - hh, y1 = cam.y + hh, n = 0;
+    for (var i = 0; i < pitchTex.seats.length; i++) {
+      var st = pitchTex.seats[i];
+      if (st.x >= x0 && st.x <= x1 && st.y >= y0 && st.y <= y1) n++;
+    }
+    var body = (0.5 * scale) * (0.42 * scale), head = (0.22 * scale) * (0.2 * scale);
+    var area = n * (body + head);
+    return { seats: pitchTex.seats.length, drawn: n, areaPx: Math.round(area),
+             share: +(area / (W * H) * 100).toFixed(2), w: W, h: H, scale: +scale.toFixed(2) };
+  };
 })();
