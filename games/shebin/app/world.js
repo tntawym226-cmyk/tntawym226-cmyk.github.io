@@ -908,14 +908,35 @@ export class World {
   buildPeople() {
     const r = rng(4242);
     const parts = [];
-    // legs, body, shoulders, arms, head: a silhouette that reads as a person and not a post
-    for (const sx of [-0.11, 0.11]) { const g = new THREE.BoxGeometry(0.15, 0.62, 0.19); g.translate(sx, 0.31, 0); parts.push(g); }
-    const g1 = new THREE.BoxGeometry(0.40, 0.50, 0.24); g1.translate(0, 0.87, 0); parts.push(g1);
-    const g2 = new THREE.BoxGeometry(0.46, 0.30, 0.26); g2.translate(0, 1.26, 0); parts.push(g2);
-    for (const sx of [-0.27, 0.27]) { const g = new THREE.BoxGeometry(0.11, 0.46, 0.13); g.translate(sx, 1.05, 0); parts.push(g); }
-    const geo = mergeGeos(parts);
-    // the head is its own instanced mesh so it can carry a skin tone instead of the shirt colour
-    const headGeo = new THREE.BoxGeometry(0.22, 0.24, 0.22); headGeo.translate(0, 1.58, 0);
+    // A person built from the parts that actually carry a silhouette at 10-20 m: hips, a
+    // waist narrower than the chest, shoulders, a neck, a head with hair, and limbs that are
+    // separate instances so they can swing. Boxes are still boxes, but the proportions and the
+    // swing are what make it read as a walking person instead of a post.
+    const bx = (w, h, d, x, y, z) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); return g; };
+    // rounded parts where the box silhouette was the giveaway: head, shoulders and limbs
+    const cyl = (rt, rb, h, x, y, z, seg) => { const g = new THREE.CylinderGeometry(rt, rb, h, seg || 7); g.translate(x, y, z); return g; };
+    const sph = (rad, x, y, z, ws, hs) => { const g = new THREE.SphereGeometry(rad, ws || 10, hs || 8); g.translate(x, y, z); return g; };
+    const HIP_Y = 0.86, SHO_Y = 1.40;
+    const geo = mergeGeos([
+      cyl(0.145, 0.135, 0.20, 0, 0.80, 0),   // hips
+      cyl(0.125, 0.145, 0.26, 0, 0.99, 0),   // waist, narrower than the chest
+      cyl(0.175, 0.13, 0.34, 0, 1.24, 0),    // chest, tapering up from the waist
+      cyl(0.20, 0.19, 0.10, 0, 1.40, 0),     // shoulders
+      cyl(0.05, 0.06, 0.10, 0, 1.49, 0),     // neck
+    ]);
+    const headGeo = sph(0.105, 0, 1.60, 0, 10, 8);
+    const hairGeo = sph(0.108, 0, 1.635, 0, 10, 6);
+    // limbs are built with their origin at the joint, so a rotation about local X swings them
+    const legGeo = mergeGeos([
+      cyl(0.072, 0.055, 0.40, 0, -0.20, 0),  // thigh
+      cyl(0.052, 0.042, 0.38, 0, -0.58, 0),  // shin
+      bx(0.11, 0.06, 0.22, 0, -0.79, 0.045), // foot
+    ]);
+    const armGeo = mergeGeos([
+      cyl(0.048, 0.040, 0.30, 0, -0.15, 0),  // upper arm
+      cyl(0.038, 0.032, 0.27, 0, -0.43, 0),  // forearm
+      sph(0.042, 0, -0.61, 0, 8, 6),         // hand
+    ]);
     const spots = [];
     for (const p of this.polys) {
       if (p.cls > 2 || p.det !== 0) continue;
@@ -940,12 +961,18 @@ export class World {
     if (!spots.length) return;
     const N = this.q && this.q.low ? 190 : 260;
     const mat = new THREE.MeshStandardMaterial({ roughness: 0.92, metalness: 0 });
-    const im = new THREE.InstancedMesh(geo, mat, N);
-    im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    im.castShadow = false; im.receiveShadow = false; im.frustumCulled = false;
-    const hm = new THREE.InstancedMesh(headGeo, mat.clone(), N);
-    hm.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    hm.castShadow = false; hm.receiveShadow = false; hm.frustumCulled = false;
+    const mk = (g, n, m) => {
+      const im = new THREE.InstancedMesh(g, m, n);
+      im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      im.castShadow = false; im.receiveShadow = false; im.frustumCulled = false;
+      return im;
+    };
+    const im = mk(geo, N, mat);
+    const hm = mk(headGeo, N, mat.clone());
+    const hairM = mk(hairGeo, N, new THREE.MeshStandardMaterial({ color: 0x1d1a17, roughness: 0.95, metalness: 0 }));
+    const legM = mk(legGeo, N * 2, mat.clone());
+    const armM = mk(armGeo, N * 2, mat.clone());
+    this.pedMeshes = [im, hm, hairM, legM, armM];
     const skin = [0xb08356, 0x8d5f3c, 0xd8b08a, 0x6f4a2f];
     const cloth = [0x2b3a55, 0x6d2f2f, 0x394b3a, 0x8a8f96, 0x1f2226, 0xc9c2b2, 0x4a3f6b, 0x8b6b3a];
     const col = new THREE.Color();
@@ -954,10 +981,17 @@ export class World {
       const sp = spots[Math.floor(r() * spots.length)];
       const pc = new THREE.Color(cloth[Math.floor(r() * cloth.length)]);
       col.setHex(skin[Math.floor(r() * skin.length)]);
-      im.setColorAt(i, pc); hm.setColorAt(i, col.clone().setHex(skin[Math.floor(r() * skin.length)]));
+      const sc = skin[Math.floor(r() * skin.length)];
+      im.setColorAt(i, pc);
+      hm.setColorAt(i, col.clone().setHex(sc));
+      const trouser = [0x2a2f38, 0x1e2228, 0x3a4050, 0x4a4136, 0x2b3a2f, 0x6b6257][Math.floor(r() * 6)];
+      legM.setColorAt(i * 2, col.clone().setHex(trouser)); legM.setColorAt(i * 2 + 1, col.clone().setHex(trouser));
+      armM.setColorAt(i * 2, pc); armM.setColorAt(i * 2 + 1, pc);
       this.people.push({ x: sp.x, z: sp.z, tx: sp.tx, tz: sp.tz, nx: sp.nx, nz: sp.nz, dir: r() < 0.5 ? 1 : -1, trav: 0, ph: r() * 6.28, spd: 0.85 + r() * 0.6, sc: 0.92 + r() * 0.16, pc });
     }
-    this.peopleMesh = im; this.headMesh = hm; this.peopleSpots = spots;
+    this.peopleMesh = im; this.headMesh = hm; this.legMesh = legM; this.armMesh = armM; this.hairMesh = hairM;
+    this.peopleSpots = spots;
+    for (const m of this.pedMeshes) if (m.instanceColor) m.instanceColor.needsUpdate = true;
     this.spotGrid = new Map(); this._cand = [];
     for (const sp of spots) {
       const k = Math.floor(sp.x / 128) * 100003 + Math.floor(sp.z / 128);
@@ -991,8 +1025,14 @@ export class World {
 
   tickPeople(dt, camPos) {
     if (!this.people || !this.peopleMesh) return;
+    if (!this._pedTmp) {
+      this._pedTmp = { Qs: new THREE.Quaternion(), Qs2: new THREE.Quaternion(), V2: new THREE.Vector3(), OFF: new THREE.Vector3() };
+      this._pedTmp.XAX = new THREE.Vector3(1, 0, 0); this._pedTmp.ZAX = new THREE.Vector3(0, 0, 1);
+    }
+    const { Qs, Qs2, V2, OFF } = this._pedTmp, XAX = this._pedTmp.XAX, ZAX = this._pedTmp.ZAX;
     this.peopleT += dt;
     const M = this.tmpM, Q = this.tmpQ, V = this.tmpV3, S = this.tmpS, up = this.tmpUp;
+    const HIP_Y = 0.86, SHO_Y = 1.40;
     const shown = this.peopleMesh.count || this.people.length;
     let budget = 10;   // cap the reshuffles per frame so a fast drive never spikes
     // every pedestrian keeps walking even when the quality level only draws some of them,
@@ -1007,16 +1047,39 @@ export class World {
       else if (p.chk > 0.8) { p.chk = 0; if (this.roadAt(p.x, p.z).d < 0.8 && budget > 0) { budget--; this.placePerson(p, camPos); } }
       else if (camPos) { const dx = p.x - camPos.x, dz = p.z - camPos.z; if (dx * dx + dz * dz > 125 * 125 && budget > 0) { budget--; this.placePerson(p, camPos); } }
       if (i >= shown) continue;
-      const bob = Math.abs(Math.sin(p.ph)) * 0.055;
-      const sway = Math.sin(p.ph * 0.5) * 0.05;
-      Q.setFromAxisAngle(up, Math.atan2(p.tx * p.dir, p.tz * p.dir));
+      // a walk with weight: the body rises on the passing leg, the shoulders roll, and the
+      // arms swing against the legs instead of with them
+      const s1 = Math.sin(p.ph), s2 = Math.sin(p.ph * 2);
+      const bob = Math.abs(s1) * 0.045;
+      const sway = Math.sin(p.ph * 0.5) * 0.045;
+      const yaw = Math.atan2(p.tx * p.dir, p.tz * p.dir);
+      Q.setFromAxisAngle(up, yaw);
       V.set(p.x + p.nx * sway, PAVE_Y + bob, p.z + p.nz * sway); S.set(p.sc, p.sc, p.sc);
       M.compose(V, Q, S);
       this.peopleMesh.setMatrixAt(i, M);
-      if (this.headMesh) this.headMesh.setMatrixAt(i, M);
+      this.headMesh.setMatrixAt(i, M);
+      this.hairMesh.setMatrixAt(i, M);
+      // limbs: each one is its own instance so it can rotate about its joint
+      const lean = 0.06 + s2 * 0.02;
+      for (let k = 0; k < 2; k++) {
+        const sgn = k ? 1 : -1;
+        const swing = s1 * 0.52 * sgn;
+        // leg
+        Qs.setFromAxisAngle(XAX, swing).premultiply(Q);
+        OFF.set(0.085 * sgn * p.sc, HIP_Y * p.sc, 0).applyQuaternion(Q);
+        V2.copy(V).add(OFF);
+        M.compose(V2, Qs, S);
+        this.legMesh.setMatrixAt(i * 2 + k, M);
+        // arm, opposite phase, plus a little outward flare
+        Qs.setFromAxisAngle(XAX, -swing * 0.8 - lean).premultiply(Q);
+        Qs2.setFromAxisAngle(ZAX, 0.09 * sgn).premultiply(Qs);
+        OFF.set(0.205 * sgn * p.sc, SHO_Y * p.sc, 0).applyQuaternion(Q);
+        V2.copy(V).add(OFF);
+        M.compose(V2, Qs2, S);
+        this.armMesh.setMatrixAt(i * 2 + k, M);
+      }
     }
-    this.peopleMesh.instanceMatrix.needsUpdate = true;
-    if (this.headMesh) this.headMesh.instanceMatrix.needsUpdate = true;
+    for (const m of this.pedMeshes) m.instanceMatrix.needsUpdate = true;
   }
 
   buildProps() {

@@ -1241,10 +1241,13 @@ function qApply() {
   // 5. pixel ratio, last and never below 0.9
   const base = (Q && Q.dpr) || 1;
   renderer.setPixelRatio(Math.max(0.9, Math.min(base, base * Q_PR[qLevel])));
-  for (const pm of [world && world.peopleMesh, world && world.headMesh]) {
+  // pedestrians are five instanced meshes now (body, head, hair, legs, arms); the limb meshes
+  // carry two instances per person, so their cap is twice the body's
+  for (const pm of (world && world.pedMeshes) || []) {
     if (!pm) continue;
     if (pm.userData.n0 === undefined) pm.userData.n0 = pm.count;
-    pm.count = Math.min(pm.userData.n0, Q_PEDS[qLevel]);
+    const per = pm === world.peopleMesh || pm === world.headMesh || pm === world.hairMesh ? 1 : 2;
+    pm.count = Math.min(pm.userData.n0, Q_PEDS[qLevel] * per);
   }
   resize();
 }
