@@ -532,6 +532,11 @@ def stamp_account_assets():
     pairs = [("account.css", _account_v("account.css")),
              ("account-config.js", _account_v("account-config.js")),
              ("account.js", _account_v("account.js"))]
+    # rates.js carries the money figures every calculator reads. Its ?v= must be
+    # the file's own hash, or a changed price keeps serving from a stale cache.
+    rh = _asset_hash(os.path.join(ROOT, "rates.js"))
+    if rh:
+        pairs.append(("rates.js", rh))
     done = 0
     for base, dirs, files in os.walk(ROOT):
         dirs[:] = [d for d in dirs if d not in (".git", "build", "scripts", "node_modules")]
