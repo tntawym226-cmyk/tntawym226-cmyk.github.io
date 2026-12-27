@@ -19,6 +19,7 @@
   var spriteY = 1;       // what a sprite is scaled by to cancel the squash
   var sprF = 0;          // per-sprite size, set by the caller from the man's depth
   var prCur = null;      // the live projector, when open play is drawn through the lens
+  var labelReserved = null, labelReservedFrame = -1;
   var pitchTex = null, pitchKey = '';
   /* a stand seen from a phone camera is a dark mass with faint heads in it, not a
      confetti of colours: three muted tones, low alpha, so it reads as background */
@@ -1457,7 +1458,9 @@
   /* Names, over a projected scene. The label sits above the head, which is a point in the air,
      so it is projected at the man's height rather than on the ground: a name pinned to the
      grass slides away from the body as the body gets nearer the lens. */
+  var frameStamp = 0;
   function drawNames3D(g, m, pr) {
+    frameStamp++;
     var i, p, q, nm, isMine, onBall, dd;
     g.save();
     g.textAlign = 'center';
@@ -1484,11 +1487,32 @@
        result was a smear that named nobody. A label is placed only if its box is free: the
        man you control always gets his, and after that the nearer a man is to the ball the
        earlier he is served, so the label that survives is the one that matters. */
+    /* The buttons are part of the screen, so they are part of the collision test: a name that
+       lands under the shoot button is a name nobody reads. Their boxes are read from the DOM
+       once a frame, and every placed label is given a 6 px margin so two names never sit
+       shoulder to shoulder. */
+    if (!labelReserved || labelReservedFrame !== frameStamp) {
+      labelReserved = [];
+      ['#s-match .btns', '#s-match .stick', '#comm', '#s-match .coach', '#s-match .hud'].forEach(function (sel) {
+        var el = document.querySelector(sel);
+        if (!el || el.offsetParent === null) return;
+        var r2 = el.getBoundingClientRect();
+        if (r2.width > 0 && r2.height > 0) labelReserved.push([r2.left, r2.top, r2.width, r2.height]);
+      });
+      labelReservedFrame = frameStamp;
+    }
     var placed = [];
+    var GAP = 6;
     function free(bx, by, bw2, bh2) {
-      for (var z = 0; z < placed.length; z++) {
+      var z;
+      for (z = 0; z < labelReserved.length; z++) {
+        var rv2 = labelReserved[z];
+        if (bx < rv2[0] + rv2[2] && bx + bw2 > rv2[0] && by < rv2[1] + rv2[3] && by + bh2 > rv2[1]) return false;
+      }
+      for (z = 0; z < placed.length; z++) {
         var p2 = placed[z];
-        if (bx < p2[0] + p2[2] && bx + bw2 > p2[0] && by < p2[1] + p2[3] && by + bh2 > p2[1]) return false;
+        if (bx < p2[0] + p2[2] + GAP && bx + bw2 + GAP > p2[0] &&
+            by < p2[1] + p2[3] + GAP && by + bh2 + GAP > p2[1]) return false;
       }
       return true;
     }
@@ -1504,6 +1528,7 @@
       g.fillText(c.t, c.q.x, c.q.y - 1);
       drawn++;
     }
+    window.__labelBoxes = placed;   // playtest hook: lets a test measure the gaps it claims
     g.restore();
   }
 
