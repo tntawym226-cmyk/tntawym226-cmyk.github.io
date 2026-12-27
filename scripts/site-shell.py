@@ -1791,8 +1791,8 @@ TOOL_BODIES["tools-salary"] = {
            '            <div class="stat"><b id="emg">0</b><span data-l="ar">صندوق الطوارئ (على صاحب العمل)</span><span data-l="en">emergency fund (employer pays)</span></div>\n'
            '            <div class="stat"><b id="ynet">0</b><span data-l="ar">الصافي في السنة</span><span data-l="en">net per year</span></div>\n'
            '          </div>',
-    "note_ar": "الصافي بعد التأمينات وضريبة المرتبات ورسم الشهداء. الأرقام الرسمية بتتحدّث لوحدها بالتاريخ: أجر الاشتراك التأميني وحصة الموظف من الهيئة القومية للتأمين الاجتماعي، وشرائح الضريبة والإعفاء الشخصي من قانون ٧ لسنة ٢٠٢٤ — والحاسبة بتقرأ سنة الجهاز بتوقيت القاهرة.",
-    "note_en": "Net is after insurance, salary tax and the martyrs fund. The official figures update by date on their own: the insurable wage and employee share from the National Organization for Social Insurance, and the tax bands and personal exemption from Law 7 of 2024 - the calculator reads the device year in Cairo time.",
+    "note_ar": "الصافي بعد التأمينات وضريبة المرتبات ورسم الشهداء. الأرقام الرسمية بتتحدّث لوحدها بالتاريخ: أجر الاشتراك التأميني وحصة الموظف من الهيئة القومية للتأمين الاجتماعي، وشرائح الضريبة والإعفاء الشخصي من قانون ٧ لسنة ٢٠٢٤ — والحاسبة بتقرأ سنة الجهاز بتوقيت القاهرة. وقاعدة مهمة: فوق ٦٠٠ ألف جنيه صافي دخل سنوي، القانون ٧ لسنة ٢٠٢٤ بيسقط الشرائح الأقل — يعني مفيش شريحة ٠٪، والحساب بيبدأ من الشريحة اللي عمود دخلك بيحددها. والقانون فيه قفزة على الحدود: عند ٦٠٠ ألف بالظبط الضريبة السنوية ١٢٤٬٧٥٠ جنيه، وبجنيه واحد أكتر بتبقى ١٢٨٬٧٥٠ — ونفس الحكاية عند ١٬٢٠٠٬٠٠٠ (فرق ١٠ آلاف). ده شكل القانون نفسه، مش خطأ في الحساب.",
+    "note_en": "Net is after insurance, salary tax and the martyrs fund. The official figures update by date on their own: the insurable wage and employee share from the National Organization for Social Insurance, and the tax bands and personal exemption from Law 7 of 2024 - the calculator reads the device year in Cairo time. One rule matters: above EGP 600,000 of annual net income, Law 7 of 2024 drops the lower bands - there is no 0% slice, and the calculation starts at the band your income column sets. The law also has a cliff at the boundaries: at exactly 600,000 the annual tax is 124,750 and one pound more makes it 128,750, and the same happens at 1,200,000 (a 10,000 jump). That is the shape of the law, not a calculation error.",
     "after_note": '      <p class="tool-note" id="funds-line"></p>\n      <p class="tool-note" id="rates-line"></p>\n',
     "prose_ar": "",
     "prose_en": "",
@@ -1801,7 +1801,7 @@ TOOL_BODIES["tools-salary"] = {
 var F=window.TANTAWE_RATES, S=F&&F.salary?F.salary():null;
 if(!S){return;}
 var INS=S.insurance, TAX=S.tax, MIN=INS.min, MAX=INS.max, RATE=INS.employee, EX=TAX.exemption, B=TAX.bands, MAR=TAX.martyrs, EMG=(S.emergency?S.emergency.rate:0.01);
-function tax(a){var t=0,p=0,i,cap,r;for(i=0;i<B.length;i++){cap=B[i][0];r=B[i][1];if(a>p){t+=(Math.min(a,cap)-p)*r;p=cap;}else break;}return t;}
+var COLS=[[600000,0],[700000,1],[800000,2],[900000,3],[1200000,4],[1e15,5]];function tax(a){if(!(a>0))return 0;var s=0,i;for(i=0;i<COLS.length;i++){if(a<=COLS[i][0]){s=COLS[i][1];break;}}var t=0,p=0;for(i=s;i<B.length;i++){var cap=B[i][0],r=B[i][1];if(a>p){t+=(Math.min(a,cap)-p)*r;p=cap;}else break;}return t;}
 function n2(v){return (Math.round(v*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function run(){
  var g=parseFloat(document.getElementById('gross').value)||0;
