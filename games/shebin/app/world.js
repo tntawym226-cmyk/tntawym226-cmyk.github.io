@@ -256,9 +256,17 @@ export class World {
     this.names = map.names;
     // convert to three coordinates: z = -y
     for (const p of this.polys) { const a = new Float32Array(p.pts.length); for (let i = 0; i < a.length; i += 2) { a[i] = p.pts[i]; a[i + 1] = -p.pts[i + 1]; } p.xz = a; }
+    // canal segments, so nothing is built on top of the water
+    this.waterSegs = [];
+    for (const poly of (map.water || [])) {
+      for (let i = 0; i + 3 < poly.length; i += 2) {
+        this.waterSegs.push([poly[i], -poly[i + 1], poly[i + 2], -poly[i + 3]]);
+      }
+    }
     this.indexRoads();
     this.buildGround();
     this.buildRoads();
+    this.buildWater(map.water || []);
     this.buildBuildings();
     this.buildProps();
     const qs = (typeof location !== 'undefined' ? location.search : '');
@@ -267,6 +275,68 @@ export class World {
     this.buildLights();
     this.buildStations();
     this.buildLandmarks();
+  }
+
+  /* Canals, from the same OSM extract as the roads: real geometry, not a decorative strip.
+     A ribbon of water between two concrete banks, drawn just below road level so a road that
+     crosses it reads as a bridge. */
+  buildWater(list) {
+    if (!list || !list.length) return;
+    const W = 9, BANK = 1.7, Y = 0.35, BY = 0.40;
+    this.waterMat = new THREE.MeshStandardMaterial({ color: 0x24505a, roughness: 0.06, metalness: 0.55, envMapIntensity: 1.15, transparent: true, opacity: 0.93, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -20, polygonOffsetUnits: -20 });
+    this.bankMat = new THREE.MeshStandardMaterial({ color: 0x8f8c83, roughness: 0.95, metalness: 0.05, side: THREE.DoubleSide });
+    const wpos = [], widx = [], bpos = [], bidx = [];
+    const strip = (pos, idx, pts, inner, outer, y) => {
+      const base = pos.length / 3;
+      for (const [x, z, nx, nz] of pts) {
+        pos.push(x + nx * inner, y, z + nz * inner, x + nx * outer, y, z + nz * outer);
+      }
+      for (let i = 0; i < pts.length - 1; i++) { const a = base + i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    };
+    for (const poly of list) {
+      const n = poly.length / 2;
+      if (n < 2) continue;
+      const pts = [];
+      for (let i = 0; i < n; i++) {
+        const x = poly[i * 2], z = -poly[i * 2 + 1];
+        const i0 = Math.max(0, i - 1), i1 = Math.min(n - 1, i + 1);
+        let tx = poly[i1 * 2] - poly[i0 * 2], tz = -(poly[i1 * 2 + 1] - poly[i0 * 2 + 1]);
+        const L = Math.hypot(tx, tz) || 1; tx /= L; tz /= L;
+        pts.push([x, z, -tz, tx]);            // point + unit normal
+      }
+      // water: one ribbon of width W
+      const wb = wpos.length / 3;
+      for (const [x, z, nx, nz] of pts) wpos.push(x + nx * W / 2, Y, z + nz * W / 2, x - nx * W / 2, Y, z - nz * W / 2);
+      for (let i = 0; i < n - 1; i++) { const a = wb + i * 2; widx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+      // banks: a strip on each side, from the water edge outwards
+      strip(bpos, bidx, pts, W / 2, W / 2 + BANK, BY);
+      strip(bpos, bidx, pts, -W / 2, -(W / 2 + BANK), BY);
+    }
+    // Flat horizontal ribbons: normals are forced straight up so the surface never goes
+    // dark or invisible because of the direction the source polyline happens to run.
+    const mk = (pos, idx, mat) => {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
+      g.setIndex(idx);
+      const nrm = new Float32Array(pos.length);
+      for (let i = 1; i < nrm.length; i += 3) nrm[i] = 1;
+      g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+      const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.frustumCulled = false; return m;
+    };
+    this.scene.add(mk(wpos, widx, this.waterMat));
+    this.scene.add(mk(bpos, bidx, this.bankMat));
+  }
+
+  /* distance from a point to the nearest canal centre line */
+  distToWater(x, z) {
+    let best = 1e9;
+    for (const [x0, z0, x1, z1] of this.waterSegs) {
+      const dx = x1 - x0, dz = z1 - z0, L2 = dx * dx + dz * dz;
+      const t = L2 ? Math.max(0, Math.min(1, ((x - x0) * dx + (z - z0) * dz) / L2)) : 0;
+      const d = Math.hypot(x - (x0 + t * dx), z - (z0 + t * dz));
+      if (d < best) best = d;
+    }
+    return best;
   }
 
   indexRoads() {
@@ -636,6 +706,8 @@ export class World {
               ok = !tooClose(cx, cz, Math.max(bw, bd) * 0.45);
             }
             if (!ok) continue;
+            // never build over the canal: the water is real geometry and a building on it buries it
+            if (this.waterSegs.length && this.distToWater(cx, cz) < Math.max(bw, bd) * 0.55 + 7) continue;
             const dwn = Math.hypot(cx, cz);
             const tall = dwn < 1800 ? 1 : dwn < 3500 ? 0.7 : 0.45;
             const floors = 2 + Math.floor(r() * 6 * tall + (r() < 0.12 ? 5 * tall : 0));
@@ -646,7 +718,7 @@ export class World {
               const boff = off + bd + 1.4 + r() * 3.4;
               const bx = x0 + tx * s + (-tz) * boff * side, bz = z0 + tz * s + tx * boff * side;
               const bw2 = 6 + r() * 7, bd2 = 7 + r() * 6;
-              if (!tooClose(bx, bz, Math.max(bw2, bd2) * 0.55 + 0.4)) {
+              if (!tooClose(bx, bz, Math.max(bw2, bd2) * 0.55 + 0.4) && (!this.waterSegs.length || this.distToWater(bx, bz) > Math.max(bw2, bd2) * 0.55 + 7)) {
                 const fl2 = 2 + Math.floor(r() * 5 * tall);
                 place(bx, bz, ang + (r() - 0.5) * 0.25, bw2, bd2, fl2 * 3.2, palette[Math.floor(r() * palette.length)], true);
               }
