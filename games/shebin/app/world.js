@@ -310,11 +310,65 @@ export class World {
       t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter;
       t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
     })();
-    this.waterMat = new THREE.MeshStandardMaterial({
-      color: 0x07222b, roughness: 0.3, metalness: 0.12, envMapIntensity: 0.55,
-      transparent: true, opacity: 0.97, side: THREE.DoubleSide,
-      normalMap: ripple, normalScale: new THREE.Vector2(0.22, 0.22),
-      polygonOffset: true, polygonOffsetFactor: -20, polygonOffsetUnits: -20,
+    // Canal water at street level. The level is not what makes water read as water from a
+    // car: the reflection is. A Fresnel term turns the surface into a mirror at grazing
+    // angles (which is every angle you see a canal at from a driver's seat) and into dark
+    // green when you look straight down. Sun glitter rides the ripples, and the ripples move
+    // with the car: stopped means still water.
+    this.waterMat = new THREE.ShaderMaterial({
+      side: THREE.DoubleSide,
+      uniforms: {
+        uTime: { value: 0 }, uSpeed: { value: 0 },
+        uSunDir: { value: new THREE.Vector3(0.45, 0.75, 0.3) },
+        uSkyTop: { value: new THREE.Color(0x3d7fd4) }, uSkyHor: { value: new THREE.Color(0xbfdcf5) },
+        uFogColor: { value: new THREE.Color(0xc6dcee) }, uFogNear: { value: 95 }, uFogFar: { value: 1300 },
+        uDeep: { value: new THREE.Color(0x0a2b2c) }, uShallow: { value: new THREE.Color(0x2c7d74) },
+      },
+      vertexShader: `
+        varying vec3 vW;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vW = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        precision highp float;
+        varying vec3 vW;
+        uniform float uTime, uSpeed, uFogNear, uFogFar;
+        uniform vec3 uSunDir, uSkyTop, uSkyHor, uFogColor, uDeep, uShallow;
+        float hsh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float n2(vec2 p) {
+          vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(hsh(i), hsh(i + vec2(1.0, 0.0)), f.x), mix(hsh(i + vec2(0.0, 1.0)), hsh(i + vec2(1.0, 1.0)), f.x), f.y);
+        }
+        vec2 slope(vec2 p) {
+          float e = 0.35;
+          vec2 o1 = vec2(0.0, uTime * 0.85), o2 = vec2(uTime * 0.55, 0.0);
+          float a = (n2(p * 1.7 + vec2(e, 0.0) + o1) - n2(p * 1.7 + o1)) / e;
+          float b = (n2(p * 1.7 + vec2(0.0, e) + o1) - n2(p * 1.7 + o1)) / e;
+          float c = (n2(p * 3.4 + vec2(e, 0.0) - o2) - n2(p * 3.4 - o2)) / e;
+          float d = (n2(p * 3.4 + vec2(0.0, e) - o2) - n2(p * 3.4 - o2)) / e;
+          return vec2(a + c, b + d) * 0.5;
+        }
+        void main() {
+          vec3 V = normalize(cameraPosition - vW);
+          float chop = 0.12 + 0.88 * clamp(uSpeed / 14.0, 0.0, 1.0);
+          vec2 sl = slope(vW.xz * 0.9) * chop;
+          vec3 N = normalize(vec3(-sl.x, 1.0, -sl.y));
+          float fres = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 4.0);
+          fres = clamp(0.04 + fres * 1.05, 0.0, 1.0);
+          vec3 R = reflect(-V, N);
+          vec3 sky = mix(uSkyHor, uSkyTop, clamp(R.y, 0.0, 1.0));
+          vec3 water = mix(uDeep, uShallow, clamp(0.30 + 0.55 * N.y, 0.0, 1.0));
+          vec3 col = mix(water, sky, fres);
+          float sp = pow(max(dot(R, normalize(uSunDir)), 0.0), 200.0);
+          col += vec3(1.0, 0.95, 0.84) * sp * (0.45 + 0.55 * clamp(uSpeed / 12.0, 0.0, 1.0));
+          float d = length(cameraPosition - vW);
+          col = mix(col, uFogColor, clamp((d - uFogNear) / (uFogFar - uFogNear), 0.0, 1.0));
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
     });
     this.bankMat = new THREE.MeshStandardMaterial({ color: 0x8a877c, roughness: 0.95, metalness: 0.04, side: THREE.DoubleSide });
     const wpos = [], wuv = [], widx = [], bpos = [], bidx = [];
@@ -375,12 +429,21 @@ export class World {
   }
 
   /* drift the ripple field so the reflections on the water keep moving */
-  tickWater(dt) {
-    const t = this.waterMat && this.waterMat.normalMap;
-    if (!t) return;
-    t.offset.y -= dt * 0.055; t.offset.x += dt * 0.012;
+  /* the canal surface: the ripples drift faster the faster the car moves, and the sky
+     colours follow the time of day, so the reflection never disagrees with the sky */
+  tickWater(dt, speed) {
+    const m = this.waterMat;
+    if (!m || !m.uniforms) return;
+    const u = m.uniforms;
+    const v = Math.max(0, Math.min(40, speed || 0));
+    u.uSpeed.value += (v - u.uSpeed.value) * Math.min(1, dt * 2.5);
+    u.uTime.value += dt * (0.45 + u.uSpeed.value * 0.06);
+    const sky = this.skyMat && this.skyMat.uniforms;
+    if (sky && sky.top) { u.uSkyTop.value.copy(sky.top.value); u.uSkyHor.value.copy(sky.hor.value); }
+    const fog = this.scene.fog;
+    if (fog) { u.uFogColor.value.copy(fog.color); u.uFogNear.value = fog.near; u.uFogFar.value = fog.far; }
+    if (sky && sky.sunDir) u.uSunDir.value.copy(sky.sunDir.value);
   }
-
 
   /* A sea on the horizon. There is no coastline in a 36 km inland town, so this is a horizon
      band that follows the camera: it is drawn over the ground plane and behind every building,
