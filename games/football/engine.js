@@ -1387,8 +1387,18 @@
     var d0 = Math.hypot(q.x - p.x, q.y - p.y);
     var speed0 = clamp(d0 * (through ? 1.95 : 1.75) + 7, 10, through ? 32 : 28);
     var flight = clamp(d0 / speed0, 0.1, 1.7);   // a long ball is in the air longer than 0.95 s, and the lead has to know it
-    var tx = q.x + q.vx * flight + (through ? 0 : 0);
-    var ty = q.y + q.vy * flight + (through ? p.attackY * 9 : 0) + (lift ? p.attackY * 7 : 0);
+    /* How far in front of the man the ball is put down. The lead used to be the full flight
+       for every pass: a ten-metre ball arrived in 0.4 s and was aimed 2.4 m in front of a man
+       running at 6 m/s, so the defender standing on that spot won it. Measured: on the passes
+       lost near the receiver the defender was 0.94 m from the ball and the receiver 2.16 m.
+       A short ball goes to his feet; only a long one needs to be put out in front. */
+    /* the lead follows the man, not the pass: a man standing still gets the ball at his feet
+       however long the pass, and only a man running into space is led. Distance still damps it,
+       because a long ball is in the air long enough for a short lead to be wrong. */
+    var qSpeed = Math.hypot(q.vx || 0, q.vy || 0);
+    var leadK = clamp((qSpeed - 0.8) / 5, 0, 1) * clamp(d0 / 26, 0.15, 1);
+    var tx = q.x + q.vx * flight * leadK;
+    var ty = q.y + q.vy * flight * leadK + (through ? p.attackY * 9 : 0) + (lift ? p.attackY * 7 : 0);
     var d = Math.hypot(tx - p.x, ty - p.y);
     var err = (1 - m.diff.pass) * rand(-0.11, 0.11);
     var a = Math.atan2(ty - p.y, tx - p.x) + err;
