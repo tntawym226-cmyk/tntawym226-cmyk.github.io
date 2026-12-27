@@ -690,6 +690,62 @@
     g.restore();
   }
 
+  /* The same set-piece marker, drawn through the lens. A straight line on the ground is a
+     straight line on the screen, so the guide is still two projected points; only the circles
+     need the local scale k, because a metre near the camera is worth more pixels than a metre
+     at the far end. */
+  function drawSetPiece3D(g, m, pr) {
+    var sp = m.setPiece;
+    if (!sp) return;
+    var b = m.ball, aim = sp.aim || b;
+    if (sp.type === 'corner' && sp.target) aim = { x: sp.target.x, y: sp.target.y };
+    var power = Math.max(0.18, sp.charge || 0.35);
+    var a1 = pr.pj(b.x, b.y, 0);
+    var a2 = pr.pj(aim.x, aim.y, 0);
+    if (!a2) return;
+    var sx2 = a2.x, sy2 = a2.y, offView = false;
+    var pad = 18;
+    if (sx2 < pad) { sx2 = pad; offView = true; }
+    if (sx2 > W - pad) { sx2 = W - pad; offView = true; }
+    if (sy2 < 96) { sy2 = 96; offView = true; }
+    if (sy2 > H - 54) { sy2 = H - 54; offView = true; }
+    g.save();
+    if (a1) {
+      g.setLineDash([6, 5]);
+      g.lineWidth = 2;
+      g.strokeStyle = 'rgba(230, 57, 70,' + (0.55 + power * 0.4).toFixed(2) + ')';
+      g.beginPath(); g.moveTo(a1.x, a1.y); g.lineTo(sx2, sy2); g.stroke();
+      g.setLineDash([]);
+    }
+    var kk = a2.k;
+    g.strokeStyle = 'rgba(230, 57, 70,.95)';
+    g.lineWidth = 2;
+    g.beginPath(); g.arc(sx2, sy2, Math.max(6, (1.1 + power * 0.9) * kk), 0, TAU); g.stroke();
+    g.beginPath(); g.arc(sx2, sy2, Math.max(2, 0.32 * kk), 0, TAU);
+    g.fillStyle = 'rgba(230, 57, 70,.95)'; g.fill();
+    if (offView) {
+      var ux2 = aim.x - b.x, uy2 = aim.y - b.y, ul = Math.hypot(ux2, uy2) || 1;
+      ux2 /= ul; uy2 /= ul;
+      var ang = Math.atan2(uy2, ux2);
+      g.save(); g.translate(sx2, sy2); g.rotate(ang);
+      g.beginPath(); g.moveTo(14, 0); g.lineTo(2, -7); g.lineTo(2, 7); g.closePath();
+      g.fillStyle = 'rgba(230, 57, 70,.95)'; g.fill(); g.restore();
+    }
+    if (sp.preview && sp.preview.length > 1) {
+      g.setLineDash([4, 4]);
+      g.lineWidth = 1.6;
+      g.strokeStyle = 'rgba(246,243,236,.45)';
+      g.beginPath();
+      for (var pi = 0; pi < sp.preview.length; pi++) {
+        var q = pr.pj(sp.preview[pi].x, sp.preview[pi].y, sp.preview[pi].z || 0);
+        if (!q) continue;
+        if (pi === 0) g.moveTo(q.x, q.y); else g.lineTo(q.x, q.y);
+      }
+      g.stroke(); g.setLineDash([]);
+    }
+    g.restore();
+  }
+
   /* item 15: the shootout needs its own scoreboard, because the match score does not
      move during it. Drawn on the canvas so it sits above the pitch, under the HUD. */
   function drawShootout(g, m) {
@@ -1181,6 +1237,10 @@
     var sx = shake ? (Math.random() - 0.5) * shake * 7 : 0;
     var sy = shake ? (Math.random() - 0.5) * shake * 7 : 0;
 
+    /* Set pieces stay on the flat camera for now. The pitch is drawn in strips along the pitch
+       axis, and a dead ball at a corner needs the lens off that axis; the strips then tile the
+       ground wrongly and the frame comes out empty. Doing it properly means drawing the pitch
+       as a warped quad, which is a piece of work of its own, not a number to turn. */
     var prLive = (m.state === 'play' || m.state === 'kickoff' || m.state === 'restart') ? liveProjector(m) : null;
     prCur = prLive;
     if (m.state === 'replay' && m.replay) {
@@ -1244,14 +1304,22 @@
     var f = spec.f;
     var camX = spec.camX, camY = spec.camY;
     var ct = Math.cos(tilt), st = Math.sin(tilt);
+    /* The lens does not have to look straight up the pitch. At a corner the ball is at the
+       flag and the goal is diagonally behind it: a camera on the pitch axis looks off the
+       ground and paints the stand. So the view direction is a unit vector, and a point is
+       projected onto it (depth) and across it (lateral). */
+    var vx = (spec.dirx == null ? 0 : spec.dirx), vy = (spec.diry == null ? gs : spec.diry);
+    var vl = Math.hypot(vx, vy) || 1; vx /= vl; vy /= vl;
     function pj(x, y, z) {
-      var d = gs > 0 ? (y - camY) : (camY - y);
+      var ox = x - camX, oy = y - camY;
+      var d = ox * vx + oy * vy;
       if (d < 0.4) return null;
+      var lat = ox * (-vy) + oy * vx;
       var D = d * ct + hgt * st;
       var below = (hgt * ct - d * st) - (z || 0);
-      return { x: W / 2 + ((x - camX) * f) / D, y: H / 2 + (below * f) / D, k: f / D };
+      return { x: W / 2 + (lat * f) / D, y: H / 2 + (below * f) / D, k: f / D, d: d };
     }
-    return { pj: pj, gs: gs, camX: camX, camY: camY, hgt: hgt, tilt: tilt, f: f };
+    return { pj: pj, gs: gs, camX: camX, camY: camY, hgt: hgt, tilt: tilt, f: f, vx: vx, vy: vy };
   }
 
   function replayProjector(m) {
@@ -1271,13 +1339,24 @@
      when the ball is on the halfway line, which is the hardest case. A man on the ball is 40
      pixels tall and a man beside the far goal is 19: that difference is the distance, not a
      number I painted on. */
-  var LIVE_CAM = { behind: 34, hgt: 20, tilt: 20 * Math.PI / 180, fk: 1.0 };
+  var LIVE_CAM = { behind: 34, hgt: 20, tilt: 20 * Math.PI / 180, fk: 1.0, side: 0.62 };
+  /* A dead ball is watched from closer and from higher: the camera is outside the touchline
+     at a corner, and the open-play numbers put the ground in a thin band across the frame. */
+  var SET_CAM = { behind: 22, hgt: 20, tilt: 22 * Math.PI / 180, fk: 1.0, side: 0.45 };
   function liveProjector(m) {
     var gy = m.teams && m.teams[m.userTeam] ? m.teams[m.userTeam].attackY : 1;
-    var b = m.ball;
+    var b = m.ball, P = m.pitch;
+    /* The camera looks at the goal being attacked, not up the pitch: from the corner flag
+       those are different directions, and the pitch axis pointed at the stand. */
+    /* The view stays up the pitch: the pitch texture is drawn in strips along that axis, and a
+       camera that turns away from it tiles the ground wrongly. What a corner needs is not a
+       turn but an offset: the lens moves towards the middle so the box and the goal are in the
+       frame while the ball stays at the near edge. */
+    var C = (m.state === 'setpiece') ? SET_CAM : LIVE_CAM;
     return makeProjector(m, {
-      gs: gy, behind: LIVE_CAM.behind, hgt: LIVE_CAM.hgt, tilt: LIVE_CAM.tilt,
-      f: LIVE_CAM.fk * W, camX: b.x * 0.62, camY: b.y - gy * LIVE_CAM.behind
+      gs: gy, behind: C.behind, hgt: C.hgt, tilt: C.tilt,
+      f: C.fk * W, dirx: 0, diry: gy,
+      camX: b.x * C.side, camY: b.y - gy * C.behind
     });
   }
 
@@ -1401,12 +1480,29 @@
     }
     cands.sort(function (a, b) { return a.pr - b.pr || a.d - b.d; });
     cands = cands.slice(0, 8);
-    for (i = 0; i < cands.length; i++) {
+    /* Two men standing near each other used to get two labels in the same place, and the
+       result was a smear that named nobody. A label is placed only if its box is free: the
+       man you control always gets his, and after that the nearer a man is to the ball the
+       earlier he is served, so the label that survives is the one that matters. */
+    var placed = [];
+    function free(bx, by, bw2, bh2) {
+      for (var z = 0; z < placed.length; z++) {
+        var p2 = placed[z];
+        if (bx < p2[0] + p2[2] && bx + bw2 > p2[0] && by < p2[1] + p2[3] && by + bh2 > p2[1]) return false;
+      }
+      return true;
+    }
+    var drawn = 0;
+    for (i = 0; i < cands.length && drawn < 8; i++) {
       var c = cands[i], tw = g.measureText(c.t).width;
+      var lx = c.q.x - tw / 2 - 4, ly = c.q.y - 13, lw = tw + 8, lh = 16;
+      if (c.pr !== 0 && !free(lx, ly, lw, lh)) continue;
+      placed.push([lx, ly, lw, lh]);
       g.fillStyle = 'rgba(6,12,9,.62)';
-      g.fillRect(c.q.x - tw / 2 - 4, c.q.y - 13, tw + 8, 16);
+      g.fillRect(lx, ly, lw, lh);
       g.fillStyle = c.pr === 0 ? '#F7C877' : 'rgba(246,243,236,.94)';
       g.fillText(c.t, c.q.x, c.q.y - 1);
+      drawn++;
     }
     g.restore();
   }

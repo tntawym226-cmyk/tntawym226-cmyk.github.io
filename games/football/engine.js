@@ -275,6 +275,7 @@
     m.timer = instant ? 0 : 2.8;
     m.kickoffTeam = team;
     // every kickoff gets the whistle and the line, including the first one of the match
+    if (m.ref) m.ref.hold = 2.0;
     m.onEvent('kickoff', { team: team, half: m.half || 1 });
   }
   FB.setKickoff = setKickoff;
@@ -384,7 +385,7 @@
     if (m.state === 'halftime') {
       m.timer -= dt;
       if (m.timer <= 0) {
-        m.half = m.half + 1; m.clock = 0; m.extra = 0; m.extraLeft = 0; m.state = 'kickoff'; m.timer = 1.0;
+        m.half = m.half + 1; m.clock = 0; m.extra = 0; m.extraLeft = 0; m.state = 'kickoff'; m.timer = 2.8;
         if (m.et && m.half === 3) m.halfLen = m.etHalfLen;
         setKickoff(m, 1, false);
         m.onEvent('secondHalf', { half: m.half, et: !!(m.et && m.half >= 3) });
@@ -1402,6 +1403,15 @@
   function moveRef(m, dt) {
     var r = m.ref, b = m.ball;
     if (!r) return;
+    /* At the whistle he stops. A referee who keeps strolling while the game is stopped is a
+       man walking around a football pitch for no reason; a referee who plants himself and
+       looks at the ball is the man who just blew. */
+    if (r.hold > 0) r.hold -= dt;
+    if (m.state !== 'play' || r.hold > 0) {
+      r.vx = r.vy = 0;
+      r.dir = Math.atan2(b.y - r.y, b.x - r.x);
+      return;
+    }
     var sideX = b.x >= 0 ? -1 : 1;          // the far side from the ball
     var tx = b.x + sideX * 9.5;
     var ty = b.y - (m.teams && m.teams[m.userTeam] ? m.teams[m.userTeam].attackY : 1) * 5.5;
