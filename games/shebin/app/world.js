@@ -142,16 +142,10 @@ function asphaltTex(marked) {
     band(0.20, 0.42, 0.20); band(0.58, 0.80, 0.20);
     // oil drips down the centre
     for (let i = 0; i < 7; i++) { const ox = w * (0.46 + r() * 0.08), oy = r() * h, rad = 3 + r() * 7; const g2 = x.createRadialGradient(ox, oy, 0, ox, oy, rad); g2.addColorStop(0, 'rgba(10,10,12,0.55)'); g2.addColorStop(1, 'rgba(10,10,12,0)'); x.fillStyle = g2; x.beginPath(); x.arc(ox, oy, rad, 0, 7); x.fill(); }
-    if (marked) {
-      // edge lines, worn in places
-      for (const u of [0.035, 0.965]) { for (let seg = 0; seg < 8; seg++) { if (r() < 0.12) continue; x.fillStyle = `rgba(236,234,224,${0.78 + r() * 0.2})`; x.fillRect(w * u - 3, (h / 8) * seg, 6, h / 8); } }
-      // centre dashes
-      for (let i = 0; i < 4; i++) { if (r() < 0.08) continue; x.fillStyle = `rgba(245,203,48,${0.82 + r() * 0.16})`; x.fillRect(w * 0.5 - 3, i * (h / 4) + 4, 6, h / 4 - 16); }
-      // scuffs over the paint
-      for (let i = 0; i < 14; i++) { x.fillStyle = `rgba(${50 + r() * 18},${50 + r() * 18},${52 + r() * 18},${0.12 + r() * 0.2})`; x.fillRect(w * (0.18 + r() * 0.64), r() * h, 5 + r() * 26, 4 + r() * 18); }
-    } else {
-      x.fillStyle = 'rgba(180,170,150,0.18)'; x.fillRect(0, 0, 6, h); x.fillRect(w - 6, 0, 6, h);
-    }
+    // NO painted lane markings in the asphalt any more: a texture that tiles along the way
+    // carries its centre line straight through every junction. The lines are real geometry now
+    // (buildLaneLines) so they can stop where a junction starts.
+    x.fillStyle = 'rgba(180,170,150,0.16)'; x.fillRect(0, 0, 6, h); x.fillRect(w - 6, 0, 6, h);
   }, true);
 }
 
@@ -169,7 +163,13 @@ function wearTex() {
       x.fillStyle = `rgba(${28 + r() * 12},${29 + r() * 12},${33 + r() * 12},${0.20 + r() * 0.22})`; x.fillRect(px, py, pw, ph);
       x.strokeStyle = 'rgba(12,12,14,0.28)'; x.lineWidth = 4; x.strokeRect(px, py, pw, ph);
     }
-    for (let i = 0; i < 26; i++) { const ox = r() * w, oy = r() * h, rad = 18 + r() * 60; const g = x.createRadialGradient(ox, oy, 0, ox, oy, rad); g.addColorStop(0, `rgba(14,14,16,${0.10 + r() * 0.16})`); g.addColorStop(1, 'rgba(14,14,16,0)'); x.fillStyle = g; x.beginPath(); x.arc(ox, oy, rad, 0, 7); x.fill(); }
+    // small, hard-edged oil drips instead of 26 big soft discs: a soft dark disc on the asphalt
+    // reads as a blob shadow with nothing above it casting one
+    for (let i = 0; i < 14; i++) {
+      const ox = r() * w, oy = r() * h, rad = 3 + r() * 7;
+      x.fillStyle = `rgba(12,11,13,${0.22 + r() * 0.2})`; x.beginPath(); x.ellipse(ox, oy, rad, rad * (0.5 + r() * 0.6), r() * 3, 0, 7); x.fill();
+      x.fillStyle = 'rgba(120,112,100,0.10)'; x.beginPath(); x.ellipse(ox, oy, rad + 2, rad * 0.9, 0, 0, 7); x.fill();
+    }
     // dust blown onto the edges
     for (const u of [0, 1]) { const g = x.createLinearGradient(w * u, 0, w * (u ? 0.82 : 0.18), 0); g.addColorStop(0, 'rgba(198,184,158,0.30)'); g.addColorStop(1, 'rgba(198,184,158,0)'); x.fillStyle = g; x.fillRect(u ? w * 0.82 : 0, 0, w * 0.18, h); }
   }, true);
@@ -201,7 +201,10 @@ function facadeTex() {
   const draw = (lit) => (x, w, h) => {
     x.fillStyle = lit ? '#000' : '#fff'; x.fillRect(0, 0, w, h);
     const r = rng(lit ? 11 : 5);
-    for (let cy = 0; cy < 2; cy++) for (let cx = 0; cx < 4; cx++) {
+    // 4x4 cells on a 512 atlas: one tile now covers 24 m of facade and 4 floors, so the same
+    // four windows no longer repeat twice across a 12 m wall - the repeat line the player could
+    // see down the middle of the building. Sixteen different windows per tile instead of eight.
+    for (let cy = 0; cy < 4; cy++) for (let cx = 0; cx < 8; cx++) {
       const px = cx * 64 + 14, py = cy * 128 + 30;
       if (lit) {
         const on = r();
@@ -223,6 +226,13 @@ function facadeTex() {
         x.fillStyle = '#6c7a86'; x.fillRect(px + 2, py + 25, 32, 29);
         x.fillStyle = 'rgba(255,255,255,0.22)'; x.fillRect(px + 4, py + 3, 12, 19);
         x.fillStyle = '#3f474f'; x.fillRect(px + 16, py, 3, 56);
+        // a 12 cm recess, painted: shadow under the lintel, a lit sill, jambs falling off toward
+        // the glass. The opening used to be flat paint on a flat wall, which is what made a near
+        // facade read as cardboard. This costs no vertices at all.
+        x.fillStyle = 'rgba(26,24,20,0.62)'; x.fillRect(px, py, 36, 7);
+        x.fillStyle = 'rgba(255,252,238,0.34)'; x.fillRect(px, py + 50, 36, 6);
+        x.fillStyle = 'rgba(38,36,32,0.38)'; x.fillRect(px, py, 3, 56); x.fillRect(px + 33, py, 3, 56);
+        x.fillStyle = 'rgba(18,16,14,0.5)'; x.fillRect(px + 3, py + 7, 30, 3);
         x.fillStyle = '#d3d6d9'; x.fillRect(px - 6, py + 55, 48, 5);
         x.fillStyle = 'rgba(60,55,45,0.16)'; x.fillRect(px - 4, py + 60, 44, 10 + r() * 18);
         // occasional closed shutter / mashrabiya screen
@@ -240,7 +250,10 @@ function facadeTex() {
       for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(70,64,54,${0.05 + r() * 0.09})`; x.fillRect(r() * w, r() * h, 2 + r() * 5, 20 + r() * 70); }
     }
   };
-  return [canvasTex(256, 256, draw(false), true), canvasTex(256, 256, draw(true), true)];
+  // 512x512 = 8 windows across 24 m and 4 floors of them: the tile repeats every 24 m, not
+  // every 12 m, and every one of the 32 windows in it is drawn with its own AC, laundry,
+  // shutter and glass tint. Two facades side by side no longer look like the same stamp.
+  return [canvasTex(512, 512, draw(false), true), canvasTex(512, 512, draw(true), true)];
 }
 
 export class World {
@@ -263,19 +276,26 @@ export class World {
         this.waterSegs.push([poly[i], -poly[i + 1], poly[i + 2], -poly[i + 3]]);
       }
     }
-    this.indexRoads();
-    this.buildGround();
-    this.buildRoads();
+    // world build timing, stage by stage: a load time is a player-facing number, so it is
+    // measured rather than guessed. Read it as world.timings.
+    const _t0 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    const _tm = [];
+    const mark = (nm) => _tm.push([nm, Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - _t0)]);
+    this.indexRoads(); mark('roads-indexed');
+    this.buildGround(); mark('ground');
+    this.buildRoads(); mark('roads');
+    this.buildLaneLines(); mark('lanes');
     this.buildWater(map.water || []);
-    this.buildSea();
-    this.buildBuildings();
-    this.buildProps();
+    this.buildSea(); mark('water');
+    this.buildBuildings(); mark('buildings');
+    this.buildProps(); mark('props');
     const qs = (typeof location !== 'undefined' ? location.search : '');
-    if (!qs.includes('nopeople')) this.buildPeople();
+    if (!qs.includes('nopeople')) this.buildPeople(); mark('people');
     this.buildSky();
     this.buildLights();
     this.buildStations();
-    this.buildLandmarks();
+    this.buildLandmarks(); mark('end');
+    this.timings = _tm;
   }
 
   /* Canals, from the same OSM extract as the roads: real geometry, not a decorative strip.
@@ -619,7 +639,7 @@ export class World {
       return g;
     };
     for (const p of this.polys) layers[p.cls].push(p);
-    const marked = asphaltTex(true), plain = asphaltTex(false);
+    const plain = asphaltTex(false);
     const curbTex = canvasTex(64, 64, (x, w, h) => { x.fillStyle = '#9d9788'; x.fillRect(0, 0, w, h); const r = rng(2); for (let i = 0; i < 300; i++) { x.fillStyle = `rgba(80,76,66,${r() * 0.3})`; x.fillRect(r() * w, r() * h, 2, 2); } }, true);
     const curbMat = new THREE.MeshStandardMaterial({ map: curbTex, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
     const corePolys = [...layers[0], ...layers[1], ...layers[2]].filter((p) => p.det === 0);
@@ -695,7 +715,7 @@ export class World {
     this.walkMesh = wm;
     const ys = [0.07, 0.06, 0.05, 0.04];
     for (let c = 0; c < 4; c++) {
-      const tex = c < 2 ? marked : plain;
+      const tex = plain;
       const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.82, metalness: 0.05, polygonOffset: true, polygonOffsetFactor: -2 - (3 - c), polygonOffsetUnits: -2 - (3 - c) });
       this.roadMats.push(mat);
       const g = mk(layers[c], 0, ys[c], c < 2 ? 12 : 9);
@@ -705,6 +725,53 @@ export class World {
     const wear = wearTex();
     const wearMat = new THREE.MeshStandardMaterial({ map: wear, transparent: true, depthWrite: false, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -9, polygonOffsetUnits: -9 });
     for (let c = 0; c < 4; c++) { const g2 = mk(layers[c], 0, ys[c] + 0.009, 46); const m2 = new THREE.Mesh(g2, wearMat); m2.renderOrder = 1; this.scene.add(m2); }
+  }
+
+  // lane markings as geometry, so they can STOP at a junction. Painted into the asphalt texture
+  // they tiled along the way and ran straight through every crossing.
+  buildLaneLines() {
+    const nodeUse = new Map();
+    const nk = (x, z) => Math.round(x / 2) * 100003 + Math.round(z / 2);
+    for (const p of this.polys) { const a = p.xz; for (let i = 0; i < a.length / 2; i++) { const k = nk(a[i * 2], a[i * 2 + 1]); nodeUse.set(k, (nodeUse.get(k) || 0) + 1); } }
+    const isJ = (x, z) => (nodeUse.get(nk(x, z)) || 0) > 1;
+    const yel = { pos: [], idx: [] }, wht = { pos: [], idx: [] };
+    const quad = (buf, ax, az, bx, bz, wd, y) => {
+      const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz) || 1;
+      const nx = (-dz / L) * wd / 2, nz = (dx / L) * wd / 2, b = buf.pos.length / 3;
+      buf.pos.push(ax + nx, y, az + nz, bx + nx, y, bz + nz, bx - nx, y, bz - nz, ax - nx, y, az - nz);
+      buf.idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
+    };
+    let dashes = 0, edges = 0;
+    for (const p of this.polys) {
+      if (p.cls > 2) continue;
+      const a = p.xz, w = ROAD_W[p.cls];
+      const jc = [7.5, 6, 4.5, 3][p.cls];
+      for (let i = 0; i < a.length / 2 - 1; i++) {
+        const x0 = a[i * 2], z0 = a[i * 2 + 1], x1 = a[i * 2 + 2], z1 = a[i * 2 + 3];
+        const L = Math.hypot(x1 - x0, z1 - z0); if (L < 4) continue;
+        const tx = (x1 - x0) / L, tz = (z1 - z0) / L, nx = -tz, nz = tx;
+        const s0 = isJ(x0, z0) ? Math.min(L * 0.45, jc) : 0.5;
+        const s1 = L - (isJ(x1, z1) ? Math.min(L * 0.45, jc) : 0.5);
+        if (s1 - s0 < 3) continue;
+        for (let s = s0; s < s1 - 3.2; s += 9) { quad(yel, x0 + tx * s, z0 + tz * s, x0 + tx * (s + 3.4), z0 + tz * (s + 3.4), 0.15, 0.092); dashes++; }
+        if (p.cls <= 1) for (const sd of [1, -1]) {
+          const o = w / 2 - 0.42;
+          quad(wht, x0 + nx * o * sd + tx * s0, z0 + nz * o * sd + tz * s0, x0 + nx * o * sd + tx * s1, z0 + nz * o * sd + tz * s1, 0.13, 0.09);
+          edges++;
+        }
+      }
+    }
+    const mk2 = (buf, col, f) => {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(buf.pos, 3));
+      g.setIndex(buf.idx); g.computeVertexNormals();
+      const n = g.attributes.normal; for (let i = 0; i < n.count; i++) { n.setXYZ(i, 0, 1, 0); }
+      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: col, roughness: 0.62, metalness: 0.02, polygonOffset: true, polygonOffsetFactor: f, polygonOffsetUnits: f }));
+      m.receiveShadow = true; this.scene.add(m); return m;
+    };
+    if (dashes) this.laneY = mk2(yel, 0xe8c53c, -11);
+    if (edges) this.laneW = mk2(wht, 0xe4e2d6, -11);
+    this.laneStats = { dashes, edges };
   }
 
   buildBuildings() {
@@ -719,17 +786,49 @@ export class World {
     // instead of every shopfront in Shebin riding in a single always-drawn mesh
     const shopChunks = new Map();
     const shopBuf = (cx, cz) => {
-      const key = Math.floor(cx / 400) * 1000 + Math.floor(cz / 400);
+      const key = Math.floor(cx / 900) * 1000 + Math.floor(cz / 900);
       let s = shopChunks.get(key);
       if (!s) shopChunks.set(key, s = { pos: [], uv: [], nrm: [], idx: [] });
       return s;
     };
-    let shopQuads = 0;
-    const place = (cx, cz, ang, w, d, h, col, simple) => {
+    let shopQuads = 0, shopMirrored = 0;
+    // balcony railings: one quad per balcony with the bars painted on it. A real baluster every
+    // 11 cm is 20 boxes a balcony, and every box is 10 vertices: this is the whole railing for
+    // four vertices. Its own small atlas, so it cannot borrow the facade or shop material.
+    const railTex = canvasTex(64, 64, (x, w, h) => {
+      x.fillStyle = '#20211f'; x.fillRect(0, 0, w, h);
+      x.fillStyle = '#e6e3da';
+      for (let i = 0; i < 8; i++) x.fillRect(i * 8 + 2, 6, 3, h - 8);   // a bar every 11 cm
+      x.fillRect(0, 0, w, 7);                                            // top rail
+      x.fillRect(0, h - 20, w, 20);                                      // 30 cm solid panel under the bars
+    }, true);
+    this.railMat = new THREE.MeshStandardMaterial({ map: railTex, roughness: 0.78, metalness: 0.15, side: THREE.DoubleSide, vertexColors: true });
+    const railChunks = new Map();
+    const railBuf = (cx, cz) => {
+      const key = Math.floor(cx / 900) * 1000 + Math.floor(cz / 900);
+      let s2 = railChunks.get(key);
+      if (!s2) railChunks.set(key, s2 = { pos: [], uv: [], nrm: [], col: [], idx: [] });
+      return s2;
+    };
+    let railQuads = 0;
+    // six facade archetypes. Two neighbours on the same street never get the same one, which is
+    // what a Shebin street actually looks like: a 5-storey shop block, a bare brick shell with
+    // rebar on the roof, a low villa, a new tower.
+    const BT = [
+      { nm: 'shopBlock', balc: 0.62, parapet: 0.35, shop: 1.00, tall: 1.00, wide: 1.00 },
+      { nm: 'tower',     balc: 0.20, parapet: 0.80, shop: 0.85, tall: 1.45, wide: 1.15 },
+      { nm: 'villa',     balc: 0.55, parapet: 0.90, shop: 0.25, tall: 0.55, wide: 1.00 },
+      { nm: 'unfinished',balc: 0.30, parapet: 0.15, shop: 0.60, tall: 0.90, wide: 0.90 },
+      { nm: 'newBuild',  balc: 0.50, parapet: 0.60, shop: 0.70, tall: 1.15, wide: 1.05 },
+      { nm: 'oldTown',   balc: 0.72, parapet: 0.20, shop: 0.95, tall: 0.80, wide: 0.85 },
+    ];
+    this.bTypes = BT;
+    const place = (cx, cz, ang, w, d, h, col, simple, bt) => {
+      bt = bt || BT[0];
       this.buildings.push({ x: cx, z: cz, a: ang, hw: w / 2, hd: d / 2, h });
       const bi = this.buildings.length - 1;
       const gx = Math.floor(cx / 60), gz = Math.floor(cz / 60); const k = gx * 100003 + gz; let l = this.bGrid.get(k); if (!l) this.bGrid.set(k, l = []); l.push(bi);
-      const key = Math.floor(cx / 400) * 1000 + Math.floor(cz / 400);
+      const key = Math.floor(cx / 900) * 1000 + Math.floor(cz / 900);
       let ch = chunks.get(key); if (!ch) chunks.set(key, ch = { pos: [], uv: [], col: [], idx: [], nrm: [] });
       const floors = Math.max(1, Math.round(h / 3.2));
       const cs = Math.cos(ang), sn = Math.sin(ang);
@@ -762,7 +861,7 @@ export class World {
       // 4 side faces + roof
       const corner = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]];
       const wp = corner.map(([x, z]) => [cx + x * cs - z * sn, cz + x * sn + z * cs]);
-      let shopFaces = 0;
+      let shopFaces = 0, balcFace = 0;
       for (let f = 0; f < 4; f++) {
         const a = wp[f], b = wp[(f + 1) % 4];
         const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -778,7 +877,7 @@ export class World {
         // ground-floor shopfront if this side faces a road
         const mx = (a[0] + b[0]) / 2 + nx * 3.2, mz = (a[1] + b[1]) / 2 + nz * 3.2;
         const ri = this.roadAt(mx, mz);
-        if (ri.d < 22 && h > 3.4 && len > 3.2 && shopFaces < 2) {
+        if (ri.d < 22 && h > 3.4 && len > 3.2 && shopFaces < 2 && r() < bt.shop) {
           shopFaces++;
           const fcx = (a[0] + b[0]) / 2 - cx, fcz = (a[1] + b[1]) / 2 - cz; const fl = Math.hypot(fcx, fcz) || 1;
           const gh = 3.5, ox = (fcx / fl) * 0.06, oz = (fcz / fl) * 0.06;
@@ -791,7 +890,10 @@ export class World {
           // U runs along the face direction, which is already left-to-right as seen from outside:
           // with nx=dz/len, nz=-dx/len the right-hand axis is always +d, so the old winding test
           // (always -len) flipped every sign and mirrored every shop name. No flip.
-          sh.uv.push(cu, 1 - cv - sv, cu + su * rep, 1 - cv - sv, cu + su * rep, 1 - cv, cu, 1 - cv);
+          const fdot = (b[0] - a[0]) * nz - (b[1] - a[1]) * nx;   // a->b against the outside right axis
+          const u0 = fdot < 0 ? cu + su * rep : cu, u1s = fdot < 0 ? cu : cu + su * rep;
+          if (fdot < 0) shopMirrored++;
+          sh.uv.push(u0, 1 - cv - sv, u1s, 1 - cv - sv, u1s, 1 - cv, u0, 1 - cv);
           for (let q = 0; q < 4; q++) sh.nrm.push(fcx / fl, 0, fcz / fl);
           sh.idx.push(base2, base2 + 1, base2 + 2, base2, base2 + 2, base2 + 3);
           shopQuads++;
@@ -816,42 +918,48 @@ export class World {
             dq([Ax + nx * dep, yTop - drop, Az + nz * dep], [Bx + nx * dep, yTop - drop, Bz + nz * dep], [Bx + nx * dep, yTop - drop - 0.30, Bz + nz * dep], [Ax + nx * dep, yTop - drop - 0.30, Az + nz * dep], cd);
           }
 
-          if (detail && floors >= 3 && r() < 0.55) {
-            const nb = Math.min(2, floors - 1);
-            const t0 = 0.08 + r() * 0.12, t1 = 0.92 - r() * 0.12;
-            const Ax = a[0] + (b[0] - a[0]) * t0, Az = a[1] + (b[1] - a[1]) * t0;
-            const Bx = a[0] + (b[0] - a[0]) * t1, Bz = a[1] + (b[1] - a[1]) * t1;
+          // One balcony per WINDOW, not one shelf across the whole facade. The facade texture
+          // puts a window every 3 m, so the bays are 3 m apart and a balcony sits on the bay
+          // centre at 1.5-2.5 m wide, 60-80 cm deep, 1.05 m of railing on top of it.
+          if (detail && floors >= 3 && balcFace < 1 && r() < bt.balc) {
+            balcFace++;
             const bc = [c.r * 0.98, c.g * 0.97, c.b * 0.94];
-            const pc = [c.r * 1.02, c.g * 1.0, c.b * 0.96];
-            for (let f = 1; f <= nb; f++) {
-              // not every floor carries one: a facade where they all line up is what makes a
-              // street read as a stack of identical boxes
-              if (r() < 0.4) continue;
+            // wall colour, dark iron, or a painted blue/green - never the dark red the first pass used
+            const rq = r();
+            const rc = rq < 0.5 ? [c.r * 0.92, c.g * 0.92, c.b * 0.92]
+              : rq < 0.78 ? [0.16, 0.16, 0.17]
+              : rq < 0.9 ? [0.20, 0.30, 0.40] : [0.22, 0.34, 0.28];
+            const bays = Math.max(1, Math.floor(len / 3));
+            const floorSkip = 0.18 + r() * 0.34;
+            const rb = railBuf(cx, cz);
+            for (let f = 1; f <= floors - 1; f++) {
+              // not every floor carries them: a building with a balcony on every floor is the
+              // thing that reads as machine-made
+              if (r() < floorSkip) continue;
               const y = 3.2 * f;
-              const proj = 0.30 + r() * 0.10;          // 30-40 cm, measured off a real facade
-              dbox(Ax, Az, Bx, Bz, nx, nz, y - 0.18, y + 0.02, 0, proj, bc);           // slab
-              (this.propPts = this.propPts || []).push([(Ax + Bx) / 2 + nx * proj * 0.5, y + 0.02, (Az + Bz) / 2 + nz * proj * 0.5, nx, nz]);
-              dbox(Ax, Az, Bx, Bz, nx, nz, y + 0.02, y + 0.92, proj - 0.05, proj, pc);  // railing
+              for (let bq = 0; bq < bays; bq++) {
+                if (r() < 0.55) continue;
+                const c0 = (bq * 3 + 1.5) / len;
+                const bw2 = Math.min(2.5, 1.5 + r() * 1.0);
+                const t0 = Math.max(0.03, c0 - bw2 / 2 / len), t1 = Math.min(0.97, c0 + bw2 / 2 / len);
+                if ((t1 - t0) * len < 1.2) continue;
+                const Ax = a[0] + (b[0] - a[0]) * t0, Az = a[1] + (b[1] - a[1]) * t0;
+                const Bx = a[0] + (b[0] - a[0]) * t1, Bz = a[1] + (b[1] - a[1]) * t1;
+                const proj = 0.60 + r() * 0.20;
+                dbox(Ax, Az, Bx, Bz, nx, nz, y - 0.14, y + 0.02, 0, proj, bc);            // slab
+                (this.propPts = this.propPts || []).push([(Ax + Bx) / 2 + nx * proj * 0.5, y + 0.02, (Az + Bz) / 2 + nz * proj * 0.5, nx, nz, bi]);
+                const q0x = Ax + nx * (proj - 0.02), q0z = Az + nz * (proj - 0.02);
+                const q1x = Bx + nx * (proj - 0.02), q1z = Bz + nz * (proj - 0.02);
+                const base3 = rb.pos.length / 3;
+                rb.pos.push(q0x, y + 0.02, q0z, q1x, y + 0.02, q1z, q1x, y + 1.07, q1z, q0x, y + 1.07, q0z);
+                const ru = ((t1 - t0) * len) / 0.9;
+                rb.uv.push(0, 0, ru, 0, ru, 1, 0, 1);
+                for (let qq = 0; qq < 4; qq++) { rb.nrm.push(nx, 0, nz); rb.col.push(rc[0], rc[1], rc[2]); }
+                rb.idx.push(base3, base3 + 1, base3 + 2, base3, base3 + 2, base3 + 3);
+                railQuads++;
+              }
             }
           }
-        } else if (ri.d < 34 && h > 3.6 && len > 5 && shopFaces < 3 && dwnB < 1400) {
-          // no shopfront on this side, but a road still runs past it: hang a sign band off the
-          // first floor so a near facade carries a name instead of reading as a blank rectangle.
-          // The shop atlas cell is a whole shopfront; only its top 29% is the name board.
-          shopFaces++;
-          const sh = shopBuf(cx, cz);
-          const base2 = sh.pos.length / 3;
-          const fcx = (a[0] + b[0]) / 2 - cx, fcz = (a[1] + b[1]) / 2 - cz; const fl = Math.hypot(fcx, fcz) || 1;
-          const ox = (fcx / fl) * 0.07, oz = (fcz / fl) * 0.07;
-          const y0 = 2.5, y1 = 3.35;
-          sh.pos.push(a[0] + ox, y0, a[1] + oz, b[0] + ox, y0, b[1] + oz, b[0] + ox, y1, b[1] + oz, a[0] + ox, y1, a[1] + oz);
-          const cell = Math.floor(r() * this.shop.count);
-          const cu = (cell % this.shop.cols) / this.shop.cols, cv = Math.floor(cell / this.shop.cols) / this.shop.rows;
-          const su = 1 / this.shop.cols, sv = 1 / this.shop.rows, board = sv * 0.29;
-          sh.uv.push(cu, 1 - cv - board, cu + su, 1 - cv - board, cu + su, 1 - cv, cu, 1 - cv);
-          for (let q = 0; q < 4; q++) sh.nrm.push(fcx / fl, 0, fcz / fl);
-          sh.idx.push(base2, base2 + 1, base2 + 2, base2, base2 + 2, base2 + 3);
-          shopQuads++;
         }
         // the wall quad's index base has to be taken HERE, not at the top of the face loop:
         // the balcony boxes above append vertices to this same chunk buffer, so a base read
@@ -860,7 +968,7 @@ export class World {
         const wbase = ch.pos.length / 3;
         if (flipW) ch.pos.push(b[0], 0, b[1], a[0], 0, a[1], a[0], h, a[1], b[0], h, b[1]);
         else ch.pos.push(a[0], 0, a[1], b[0], 0, b[1], b[0], h, b[1], a[0], h, a[1]);
-        const u1 = len / 12, v1 = floors / 2;
+        const u1 = len / 24, v1 = floors / 4;
         ch.uv.push(0, 0, u1, 0, u1, v1, 0, v1);
         for (let q = 0; q < 4; q++) { ch.nrm.push(nx, 0, nz); ch.col.push(c.r, c.g, c.b); }
         ch.idx.push(wbase, wbase + 1, wbase + 2, wbase, wbase + 2, wbase + 3);
@@ -868,6 +976,18 @@ export class World {
       const base = ch.pos.length / 3;
       for (const q of wp) { ch.pos.push(q[0], h, q[1]); ch.nrm.push(0, 1, 0); ch.uv.push(0.02, 0.02); ch.col.push(c.r * 0.55, c.g * 0.55, c.b * 0.55); }
       ch.idx.push(base, base + 3, base + 2, base, base + 2, base + 1);
+      // parapet: an 82-100 cm wall standing on the roof edge. It closes the silhouette from the
+      // street, and it is the thing the rebar and the washing line were missing - without it they
+      // read as posts and rails floating over a flat roof.
+      if (detail && bt.parapet > 0 && r() < bt.parapet) {   // near buildings only: 4 quads x 87k buildings is 700k tris nobody sees from the road
+        const ph = 0.82 + r() * 0.18, pc2 = [c.r * 1.06, c.g * 1.04, c.b * 1.0];
+        for (let f = 0; f < 4; f++) {
+          const a2 = wp[f], b2 = wp[(f + 1) % 4];
+          const fcx2 = (a2[0] + b2[0]) / 2 - cx, fcz2 = (a2[1] + b2[1]) / 2 - cz; const fl2 = Math.hypot(fcx2, fcz2) || 1;
+          const ox2 = (fcx2 / fl2) * 0.12, oz2 = (fcz2 / fl2) * 0.12;
+          dq([a2[0] + ox2, h, a2[1] + oz2], [b2[0] + ox2, h, b2[1] + oz2], [b2[0] + ox2, h + ph, b2[1] + oz2], [a2[0] + ox2, h + ph, a2[1] + oz2], pc2);
+        }
+      }
       if (plinth) {
         const tc2 = [c.r * 0.42, c.g * 0.40, c.b * 0.40];
         for (let f = 0; f < 4; f++) {
@@ -881,7 +1001,7 @@ export class World {
         const rc = [0.30, 0.19, 0.12];
         for (let f = 0; f < 4; f++) {
           const q2 = wp[f];
-          const hgt2 = 0.75 + r() * 0.5, wd = 0.055;
+          const hgt2 = 0.34 + r() * 0.3, wd = 0.07;
           dq([q2[0] - wd, h, q2[1]], [q2[0] + wd, h, q2[1]], [q2[0] + wd, h + hgt2, q2[1]], [q2[0] - wd, h + hgt2, q2[1]], rc);
           dq([q2[0], h, q2[1] - wd], [q2[0], h, q2[1] + wd], [q2[0], h + hgt2, q2[1] + wd], [q2[0], h + hgt2, q2[1] - wd], rc);
         }
@@ -893,7 +1013,7 @@ export class World {
         const lx = (r() - 0.5) * 2 * inset, lz = (r() - 0.5) * 2 * inset;
         const tx = cx + lx * cs - lz * sn, tz = cz + lx * sn + lz * cs;
         const y0 = h + 0.12, y1 = h + 1.0 + r() * 0.3;
-        (this.propPts = this.propPts || []).push([tx, y0, tz]);
+        (this.propPts = this.propPts || []).push([tx, y0, tz, bi]);
         const tc = r() < 0.45 ? [0.86, 0.86, 0.84] : r() < 0.7 ? [0.22, 0.30, 0.44] : [0.14, 0.14, 0.15];
         const sides = 8;
         const pt = (k) => { const an = (k / sides) * Math.PI * 2; const px2 = Math.cos(an) * rad, pz2 = Math.sin(an) * rad; return [tx + px2 * cs - pz2 * sn, tz + px2 * sn + pz2 * cs]; };
@@ -914,7 +1034,7 @@ export class World {
           const c0 = roofLocal(sx - sw2 / 2, sz - sd2 / 2), c1 = roofLocal(sx + sw2 / 2, sz - sd2 / 2);
           const c2 = roofLocal(sx + sw2 / 2, sz + sd2 / 2), c3 = roofLocal(sx - sw2 / 2, sz + sd2 / 2);
           const wc = [c.r * 1.04, c.g * 1.02, c.b * 0.98];
-          (this.propPts = this.propPts || []).push([c0[0], h, c0[1]]);
+          (this.propPts = this.propPts || []).push([c0[0], h, c0[1], bi]);
           for (const [p0, p1] of [[c0, c1], [c1, c2], [c2, c3], [c3, c0]]) dq([p0[0], h, p0[1]], [p1[0], h, p1[1]], [p1[0], h + sh2, p1[1]], [p0[0], h + sh2, p0[1]], wc);
           dq([c0[0], h + sh2, c0[1]], [c1[0], h + sh2, c1[1]], [c2[0], h + sh2, c2[1]], [c3[0], h + sh2, c3[1]], [wc[0] * 0.8, wc[1] * 0.8, wc[2] * 0.8]);
         }
@@ -922,7 +1042,7 @@ export class World {
           const dx2 = (r() - 0.5) * Math.max(0.4, w - 2.6), dz2 = (r() - 0.5) * Math.max(0.4, d - 2.6);
           const [px3, pz3] = roofLocal(dx2, dz2), yb = h + 0.9 + r() * 0.4, rr2 = 0.34;
           const A = [px3 - rr2, yb + rr2 * 0.5, pz3 - rr2 * 0.2], B = [px3 + rr2, yb - rr2 * 0.2, pz3 + rr2 * 0.2];
-          (this.propPts = this.propPts || []).push([px3, yb, pz3]);
+          (this.propPts = this.propPts || []).push([px3, yb, pz3, bi]);
           dq([A[0], yb - rr2, A[2]], [A[0], yb + rr2, A[2]], [B[0], yb + rr2 * 0.6, B[2]], [B[0], yb - rr2 * 0.6, B[2]], [0.86, 0.86, 0.84]);
           dq([px3, h, pz3], [px3 + 0.06, h, pz3], [px3 + 0.06, yb, pz3], [px3, yb, pz3], [0.30, 0.30, 0.32]);
         }
@@ -934,9 +1054,9 @@ export class World {
             const t = 0.15 + k * 0.22;
             const bx2 = a0[0] + (a1[0] - a0[0]) * t, bz2 = a0[1] + (a1[1] - a0[1]) * t;
             const cw = 0.34, ch2 = 0.55;
-            dq([bx2 - cw / 2, h + 1.6, bz2], [bx2 + cw / 2, h + 1.6, bz2], [bx2 + cw / 2, h + 1.6 - ch2, bz2], [bx2 - cw / 2, h + 1.6 - ch2, bz2], cols[k]);
+            dq([bx2 - cw / 2, h + 0.62, bz2], [bx2 + cw / 2, h + 0.62, bz2], [bx2 + cw / 2, h + 0.62 - ch2, bz2], [bx2 - cw / 2, h + 0.62 - ch2, bz2], cols[k]);
           }
-          dq([a0[0], h + 1.63, a0[1]], [a1[0], h + 1.63, a1[1]], [a1[0], h + 1.60, a1[1]], [a0[0], h + 1.60, a0[1]], [0.6, 0.6, 0.6]);
+          dq([a0[0], h + 0.65, a0[1]], [a1[0], h + 0.65, a1[1]], [a1[0], h + 0.62, a1[1]], [a0[0], h + 0.62, a0[1]], [0.6, 0.6, 0.6]);
         }
       }
     };
@@ -952,9 +1072,13 @@ export class World {
     // A building whose CENTRE is off the asphalt can still hang its footprint over the
     // carriageway - that is what put boxes in the traffic lanes. Sample the rotated rectangle
     // (corners, edge midpoints, centre) and require every one of them to be off the asphalt.
-    const footClear = (cx, cz, ang, bw, bd, margin) => {
+    const footClear = (cx, cz, ang, bw, bd, margin, coarse) => {
       const cs2 = Math.cos(ang), sn2 = Math.sin(ang);
-      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+      // far from the player the four corners and the centre are enough: the nine-point grid is
+      // for buildings the driver can walk up to. This is 4 fewer roadAt calls on every one of
+      // the ~80k buildings that are never seen close.
+      const grid = coarse ? [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]] : [[-1, -1], [0, -1], [1, -1], [-1, 0], [0, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
+      for (const [i, j] of grid) {
         const lx = (i * bw) / 2, lz = (j * bd) / 2;
         const px = cx + lx * cs2 - lz * sn2, pz = cz + lx * sn2 + lz * cs2;
         const ri2 = this.roadAt(px, pz);
@@ -963,6 +1087,7 @@ export class World {
       return true;
     };
     const skipBuild = (typeof location !== 'undefined' ? location.search : '').includes('nobuild');
+    const lastType = new Map();
     for (const p of this.polys) {
       if (skipBuild) break;
       if (p.det !== 0) continue;
@@ -996,25 +1121,31 @@ export class World {
             }
             if (!ok) continue;
             // the footprint itself must clear the asphalt, not just its centre
-            if (!footClear(cx, cz, ang, bw, bd, 0.35)) {
+            const coarse = Math.hypot(cx, cz) > 900;
+            if (!footClear(cx, cz, ang, bw, bd, 0.35, coarse)) {
               bw *= 0.8; bd *= 0.8;
-              if (!footClear(cx, cz, ang, bw, bd, 0.35)) continue;
+              if (!footClear(cx, cz, ang, bw, bd, 0.35, coarse)) continue;
             }
             // never build over the canal: the water is real geometry and a building on it buries it
             if (this.waterSegs.length && this.distToWater(cx, cz) < Math.max(bw, bd) * 0.55 + 7) continue;
             const dwn = Math.hypot(cx, cz);
             const tall = dwn < 1800 ? 1 : dwn < 3500 ? 0.7 : 0.45;
-            const floors = 2 + Math.floor(r() * 6 * tall + (r() < 0.12 ? 5 * tall : 0));
-            place(cx, cz, ang, bw, bd, floors * 3.2, palette[Math.floor(r() * palette.length)]);
+            const sideKey = p.i + ':' + side;
+            let ti = Math.floor(r() * BT.length);
+            if (lastType.get(sideKey) === ti) ti = (ti + 1 + Math.floor(r() * (BT.length - 1))) % BT.length;
+            lastType.set(sideKey, ti);
+            const bt = BT[ti];
+            const floors = Math.max(2, Math.round((2 + Math.floor(r() * 6 * tall + (r() < 0.12 ? 5 * tall : 0))) * bt.tall));
+            place(cx, cz, ang, bw * bt.wide, bd * bt.wide, floors * 3.2, palette[Math.floor(r() * palette.length)], false, bt);
             // back row: fills the middle of the block so streets do not read as a single wall
             const qs2 = (typeof location !== 'undefined' ? location.search : '');
             if (!qs2.includes('norow') && dwn < 2200 && r() < 0.78) {
               const boff = off + bd + 1.4 + r() * 3.4;
               const bx = x0 + tx * s + (-tz) * boff * side, bz = z0 + tz * s + tx * boff * side;
               const bw2 = 6 + r() * 7, bd2 = 7 + r() * 6;
-              if (!tooClose(bx, bz, Math.max(bw2, bd2) * 0.55 + 0.4) && footClear(bx, bz, ang, bw2, bd2, 0.35) && (!this.waterSegs.length || this.distToWater(bx, bz) > Math.max(bw2, bd2) * 0.55 + 7)) {
+              if (!tooClose(bx, bz, Math.max(bw2, bd2) * 0.55 + 0.4) && footClear(bx, bz, ang, bw2, bd2, 0.35, Math.hypot(bx, bz) > 900) && (!this.waterSegs.length || this.distToWater(bx, bz) > Math.max(bw2, bd2) * 0.55 + 7)) {
                 const fl2 = 2 + Math.floor(r() * 5 * tall);
-                place(bx, bz, ang + (r() - 0.5) * 0.25, bw2, bd2, fl2 * 3.2, palette[Math.floor(r() * palette.length)], true);
+                place(bx, bz, ang + (r() - 0.5) * 0.25, bw2, bd2, fl2 * 3.2, palette[Math.floor(r() * palette.length)], true, bt);
               }
             }
           }
@@ -1024,7 +1155,9 @@ export class World {
     }
     let _v = 0, _q = 0;
     for (const ch of chunks.values()) { _v += ch.pos.length / 3; _q += ch.idx.length / 3; }
-    this.stats = { buildings: this.buildings.length, verts: Math.round(_v), tris: Math.round(_q), chunks: chunks.size, shops: shopQuads, shopChunks: shopChunks.size };
+    let _rv = 0, _rq = 0;
+    for (const ch of railChunks.values()) { _rv += ch.pos.length / 3; _rq += ch.idx.length / 3; }
+    this.stats = { buildings: this.buildings.length, verts: Math.round(_v), tris: Math.round(_q), chunks: chunks.size, shops: shopQuads, shopChunks: shopChunks.size, shopMirrored, balconies: railQuads, railTris: Math.round(_rq) };
     this.chunkMeshes = [];
     this.shopMeshes = [];
     if (shopQuads) {
@@ -1039,6 +1172,18 @@ export class World {
         this.shopMeshes.push(sm); this.chunkMeshes.push(sm);
       }
       this.shopMesh = this.shopMeshes[0] || null;
+    }
+    this.railMeshes = [];
+    for (const ch of railChunks.values()) {
+      if (!ch.idx.length) continue;
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(ch.pos, 3));
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(ch.nrm, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(ch.uv, 2));
+      g.setAttribute('color', new THREE.Float32BufferAttribute(ch.col, 3));
+      g.setIndex(ch.idx); g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, this.railMat); m.castShadow = false; m.receiveShadow = true;
+      this.scene.add(m); this.railMeshes.push(m); this.chunkMeshes.push(m);
     }
     for (const ch of chunks.values()) {
       const g = new THREE.BufferGeometry();
@@ -1289,20 +1434,32 @@ export class World {
         acc += L;
       }
     }
+    // A tree goes on the pavement, never in the roadway: its centre must be further from the
+    // centreline than half the carriageway + the 2.6 m pavement + 1 m clear. Its base sits on
+    // whatever it stands on - the pavement ribbon is 7 m wide and 24 cm high - and never inside
+    // a building footprint or in the canal. Every tree is recorded so the two counts can be run.
+    this.treePts = [];
+    let treeOnRoad = 0, treeInBld = 0;
     for (const p of this.polys) {
       if (p.cls > 2 || p.det !== 0) continue; const a = p.xz; const w = ROAD_W[p.cls];
       for (let i = 0; i < a.length / 2 - 1; i++) {
         const x0 = a[i * 2], z0 = a[i * 2 + 1], x1 = a[i * 2 + 2], z1 = a[i * 2 + 3];
         const L = Math.hypot(x1 - x0, z1 - z0); if (L < 1) continue; const tx = (x1 - x0) / L, tz = (z1 - z0) / L;
         for (let s = r() * 14; s < L; s += 16 + r() * 22) {
-          const side = r() < 0.5 ? 1 : -1; const off = w / 2 + 3.2 + r() * 2;
+          const side = r() < 0.5 ? 1 : -1; const off = w / 2 + 3.7 + r() * 1.5;
           const x = x0 + tx * s + (-tz) * off * side, z = z0 + tz * s + tx * off * side;
-          if (this.collideCircle(x, z, 2.2)) continue;
-          if (this.roadAt(x, z).d < 1.8) continue;
-          (r() < 0.35 ? palmPos : treePos).push([x, z, r()]);
+          const ri2 = this.roadAt(x, z);
+          if (ri2.d < 3.6) { treeOnRoad++; continue; }
+          if (this.collideCircle(x, z, 1.9)) { treeInBld++; continue; }
+          if (this.waterSegs.length && this.distToWater(x, z) < 5) continue;
+          const gy = ri2.d < 7.0 ? PAVE_Y : 0;
+          const sp = r() < 0.28 ? 3 : Math.floor(r() * 3);
+          if (r() < 0.22) palmPos.push([x, z, r()]); else treePos.push([x, z, r(), sp, gy]);
+          this.treePts.push([x, z, gy, sp]);
         }
       }
     }
+    this.treeStats = { trees: treePos.length, palms: palmPos.length, onRoad: treeOnRoad, inBuilding: treeInBld };
     // lamps: pole + arm + head
     const lampGeos = [];
     // a pole thinner than a pixel at 100 m leaves the head floating in the sky, which reads as a
@@ -1318,18 +1475,19 @@ export class World {
     // street furniture is instanced per 500 m cell, which is thousands of tiny draw calls: the
     // far cells are kept here so the frame loop can drop the ones past the point of being a pixel
     this.propMeshes = []; this.glowMeshes = [];
+    const paG = mergeGeos([poleG, armG]);   // pole and arm share a material: one mesh, not two
     for (const grp of chunkBy(lampPos, 500)) {
-      const mp = new THREE.InstancedMesh(poleG, poleMat, grp.length), ma = new THREE.InstancedMesh(armG, poleMat, grp.length), mh = new THREE.InstancedMesh(headG, this.lampHeadMat, grp.length);
+      const mp = new THREE.InstancedMesh(paG, poleMat, grp.length), ma = null, mh = new THREE.InstancedMesh(headG, this.lampHeadMat, grp.length);
       const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), sc = new THREE.Vector3(1, 1, 1), ps = new THREE.Vector3();
       grp.forEach(([x, z, ang], i) => {
         q.setFromAxisAngle(up, Math.PI / 2 - ang); ps.set(x, 0, z); m4.compose(ps, q, sc);
-        const base = m4.clone(); mp.setMatrixAt(i, base); ma.setMatrixAt(i, base); mh.setMatrixAt(i, base);
+        const base = m4.clone(); mp.setMatrixAt(i, base); mh.setMatrixAt(i, base);
         const k = this.lampItems.length;
-        this.lampItems.push({ x, z, meshes: [mp, ma, mh], i, base });
+        this.lampItems.push({ x, z, meshes: [mp, mh], i, base });
         const gkey = Math.floor(x / 24) * 100003 + Math.floor(z / 24);
         let lg = this.lampGrid.get(gkey); if (!lg) this.lampGrid.set(gkey, lg = []); lg.push(k);
       });
-      for (const m of [mp, ma, mh]) { m.castShadow = false; m.computeBoundingSphere(); this.scene.add(m); this.propMeshes.push(m); }
+      for (const m of [mp, mh]) { m.castShadow = false; m.computeBoundingSphere(); this.scene.add(m); this.propMeshes.push(m); }
     }
     // ground light pools (night only)
     const glowTex = canvasTex(128, 128, (x, w, h) => { const g = x.createRadialGradient(64, 64, 2, 64, 64, 62); g.addColorStop(0, 'rgba(255,214,150,0.55)'); g.addColorStop(1, 'rgba(255,214,150,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
@@ -1340,17 +1498,55 @@ export class World {
       grp.forEach(([x, z, ang], i) => { m4.makeTranslation(x + Math.cos(ang) * 1.6, 0.12, z - Math.sin(ang) * 1.6); mg.setMatrixAt(i, m4); });
       mg.computeBoundingSphere(); this.scene.add(mg); this.glowMeshes.push(mg);
     }
-    // trees
-    const trunkG = new THREE.CylinderGeometry(0.30, 0.42, 3.0, 6); trunkG.translate(0, 1.5, 0);
-    const crownG = new THREE.IcosahedronGeometry(2.0, 1); crownG.scale(1, 0.82, 1); crownG.translate(0, 3.35, 0);
-    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5b4632, roughness: 1 });
-    const leafMat = new THREE.MeshStandardMaterial({ color: 0x4f7a3a, roughness: 0.9, flatShading: true });
-    for (const grp of chunkBy(treePos, 500)) {
-      const a = new THREE.InstancedMesh(trunkG, trunkMat, grp.length), b = new THREE.InstancedMesh(crownG, leafMat, grp.length);
-      const m4 = new THREE.Matrix4(), col = new THREE.Color();
-      grp.forEach(([x, z, k], i) => { const s = 0.8 + k * 0.7; m4.makeScale(s, s, s); m4.setPosition(x, 0, z); a.setMatrixAt(i, m4); b.setMatrixAt(i, m4); b.setColorAt(i, col.setHSL(0.26 + k * 0.05, 0.4, 0.28 + k * 0.1)); });
-      for (const m of [a, b]) { m.castShadow = true; m.computeBoundingSphere(); this.scene.add(m); this.propMeshes.push(m); }
+    // trees: four species, each one a trunk with branches and a crown of 3-4 clumps, 4-7 m tall.
+    // A single cylinder with one ball on top is what made the streets read as lollipops.
+    const mergeCol = (parts) => {
+      const pos = [], nrm = [], col = [], idx = []; let off = 0;
+      for (const pt of parts) {
+        const gg = pt.g; const pp = gg.attributes.position, nn = gg.attributes.normal;
+        for (let i = 0; i < pp.count; i++) { pos.push(pp.getX(i), pp.getY(i), pp.getZ(i)); nrm.push(nn.getX(i), nn.getY(i), nn.getZ(i)); col.push(pt.c[0], pt.c[1], pt.c[2]); }
+        if (gg.index) for (let i = 0; i < gg.index.count; i++) idx.push(gg.index.getX(i) + off); else for (let i = 0; i < pp.count; i++) idx.push(i + off);
+        off += pp.count;
+      }
+      const m = new THREE.BufferGeometry();
+      m.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      m.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+      m.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+      m.setIndex(idx); return m;
+    };
+    const BARK = [0.30, 0.22, 0.16], BARK2 = [0.25, 0.18, 0.13];
+    const hue = (h2, l2) => new THREE.Color().setHSL(h2, 0.34, l2).toArray();
+    const treeGeo = (kind) => {
+      const parts = [];
+      if (kind === 1) {           // casuarina: tall and narrow
+        const t = new THREE.CylinderGeometry(0.13, 0.24, 4.4, 6); t.translate(0, 2.2, 0); parts.push({ g: t, c: BARK });
+        for (let i = 0; i < 2; i++) { const br = new THREE.CylinderGeometry(0.05, 0.09, 1.2, 5); br.rotateZ(0.5); br.rotateY(i * 3.1); br.translate(Math.cos(i * 3.1) * 0.35, 4.1, Math.sin(i * 3.1) * 0.35); parts.push({ g: br, c: BARK2 }); }
+        for (const [x, y, z, r2] of [[0, 5.1, 0, 1.05], [0.55, 4.4, 0.3, 0.8], [-0.5, 4.5, -0.35, 0.75]]) { const c = new THREE.IcosahedronGeometry(r2, 1); c.scale(1, 1.25, 1); c.translate(x, y, z); parts.push({ g: c, c: hue(0.28, 0.24) }); }
+      } else if (kind === 2) {    // jacaranda: wide, low, a violet flush in the crown
+        const t = new THREE.CylinderGeometry(0.17, 0.28, 2.3, 6); t.translate(0, 1.15, 0); parts.push({ g: t, c: BARK });
+        for (let i = 0; i < 3; i++) { const br = new THREE.CylinderGeometry(0.06, 0.11, 1.4, 5); br.rotateZ(0.85); br.rotateY(i * 2.09); br.translate(Math.cos(i * 2.09) * 0.5, 2.7, Math.sin(i * 2.09) * 0.5); parts.push({ g: br, c: BARK2 }); }
+        for (const [x, y, z, r2] of [[0, 3.6, 0, 1.35], [1.1, 3.3, 0.4, 0.95], [-1.0, 3.35, -0.45, 0.9], [0.15, 4.1, -0.5, 0.8]]) { const c = new THREE.IcosahedronGeometry(r2, 1); c.scale(1.15, 0.8, 1.15); c.translate(x, y, z); parts.push({ g: c, c: hue(0.72, 0.30) }); }
+      } else {                    // ficus: the big round street tree
+        const t = new THREE.CylinderGeometry(0.19, 0.32, 2.6, 6); t.translate(0, 1.3, 0); parts.push({ g: t, c: BARK });
+        for (let i = 0; i < 3; i++) { const br = new THREE.CylinderGeometry(0.07, 0.13, 1.6, 5); br.rotateZ(0.62); br.rotateY(i * 2.09); br.translate(Math.cos(i * 2.09) * 0.5, 3.0, Math.sin(i * 2.09) * 0.5); parts.push({ g: br, c: BARK2 }); }
+        for (const [x, y, z, r2] of [[0, 3.95, 0, 1.5], [1.0, 3.55, 0.35, 1.1], [-0.9, 3.6, -0.5, 1.15], [0.2, 4.4, -0.7, 0.95]]) { const c = new THREE.IcosahedronGeometry(r2, 1); c.scale(1, 0.85, 1); c.translate(x, y, z); parts.push({ g: c, c: hue(0.27, 0.25) }); }
+      }
+      return mergeCol(parts);
+    };
+    const treeMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, flatShading: true });
+    const treeGeos = [treeGeo(0), treeGeo(1), treeGeo(2)];
+    for (let sp = 0; sp < 3; sp++) {
+      const list = treePos.filter((t) => t[3] === sp);
+      if (!list.length) continue;
+      for (const grp of chunkBy(list, 500)) {
+        const im = new THREE.InstancedMesh(treeGeos[sp], treeMat, grp.length);
+        const m4 = new THREE.Matrix4(), col = new THREE.Color();
+        grp.forEach(([x, z, k, s3, gy], i) => { const sc = 0.82 + k * 0.38; m4.makeScale(sc, sc, sc); m4.setPosition(x, gy, z); im.setMatrixAt(i, m4); im.setColorAt(i, col.setHSL(0.5 + k * 0.02, 0.05, 0.92 + k * 0.08)); });
+        im.castShadow = true; im.computeBoundingSphere(); this.scene.add(im); this.propMeshes.push(im);
+      }
     }
+    // palms share the tree bark material
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5b4632, roughness: 1 });
     // palms
     const ptrunk = new THREE.CylinderGeometry(0.26, 0.40, 7, 6); ptrunk.translate(0, 3.5, 0);
     const frond = new THREE.ConeGeometry(0.35, 3.2, 4); frond.rotateZ(Math.PI / 2); frond.translate(1.6, 0, 0);
@@ -1359,8 +1555,53 @@ export class World {
     const frondMat = new THREE.MeshStandardMaterial({ color: 0x3f7a35, roughness: 0.9, flatShading: true, side: THREE.DoubleSide });
     for (const grp of chunkBy(palmPos, 500)) {
       const a = new THREE.InstancedMesh(ptrunk, trunkMat, grp.length), b = new THREE.InstancedMesh(pcG, frondMat, grp.length); const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), sc = new THREE.Vector3(), ps = new THREE.Vector3();
-      grp.forEach(([x, z, k], i) => { const s = 0.8 + k * 0.5; q.setFromAxisAngle(up, k * 6.28); sc.set(s, s, s); ps.set(x, 0, z); m4.compose(ps, q, sc); a.setMatrixAt(i, m4); b.setMatrixAt(i, m4); });
+      grp.forEach(([x, z, k], i) => { const s = 0.8 + k * 0.5; q.setFromAxisAngle(up, k * 6.28); sc.set(s, s, s); ps.set(x, this.roadAt(x, z).d < 7.0 && this.roadAt(x, z).d > 0.2 ? PAVE_Y : 0, z); m4.compose(ps, q, sc); a.setMatrixAt(i, m4); b.setMatrixAt(i, m4); });
       for (const m of [a, b]) { m.castShadow = true; m.computeBoundingSphere(); this.scene.add(m); this.propMeshes.push(m); }
+    }
+    // ---- kiosks (كبازي): a lit box on the pavement, awning, goods hanging off the front ----
+    this.kioskPts = [];
+    const kioskPos = [];
+    let kioskOnRoad = 0, kioskInBld = 0;
+    for (const p of this.polys) {
+      if (p.cls > 1 || p.det !== 0) continue;
+      const a = p.xz, w = ROAD_W[p.cls];
+      for (let i = 0; i < a.length / 2 - 1; i++) {
+        const x0 = a[i * 2], z0 = a[i * 2 + 1], x1 = a[i * 2 + 2], z1 = a[i * 2 + 3];
+        const L = Math.hypot(x1 - x0, z1 - z0); if (L < 40) continue;
+        const tx = (x1 - x0) / L, tz = (z1 - z0) / L;
+        for (let s2 = 18 + r() * 40; s2 < L - 12; s2 += 70 + r() * 60) {
+          if (r() < 0.35) continue;
+          const side = r() < 0.5 ? 1 : -1;
+          const off = w / 2 + 3.4 + r() * 1.0;
+          const x = x0 + tx * s2 + (-tz) * off * side, z = z0 + tz * s2 + tx * off * side;
+          const ri3 = this.roadAt(x, z);
+          if (ri3.d < 2.9) { kioskOnRoad++; continue; }
+          if (this.collideCircle(x, z, 2.0)) { kioskInBld++; continue; }
+          if (this.waterSegs.length && this.distToWater(x, z) < 5) continue;
+          // the front faces the road
+          kioskPos.push([x, z, Math.atan2(-(-tz) * side, -(-tx) * side), ri3.d < 7.0 ? PAVE_Y : 0]);
+          this.kioskPts.push([x, z]);
+        }
+      }
+    }
+    this.kioskStats = { kiosks: kioskPos.length, onRoad: kioskOnRoad, inBuilding: kioskInBld };
+    const kp = [];
+    const kb = new THREE.BoxGeometry(1.9, 2.1, 1.7); kb.translate(0, 1.05, 0); kp.push({ g: kb, c: [0.88, 0.88, 0.85] });
+    const kr = new THREE.BoxGeometry(2.35, 0.12, 2.05); kr.translate(0, 2.16, 0.06); kp.push({ g: kr, c: [0.16, 0.30, 0.46] });
+    const kg = new THREE.BoxGeometry(1.5, 0.8, 0.06); kg.translate(0, 1.5, 0.87); kp.push({ g: kg, c: [0.26, 0.33, 0.38] });
+    const kc = new THREE.BoxGeometry(1.7, 0.1, 0.4); kc.translate(0, 1.02, 0.98); kp.push({ g: kc, c: [0.52, 0.40, 0.28] });
+    const ks = new THREE.BoxGeometry(2.2, 0.40, 0.09); ks.translate(0, 2.44, 0.82); kp.push({ g: ks, c: [0.93, 0.90, 0.82] });
+    for (let i = 0; i < 3; i++) {
+      const g = new THREE.BoxGeometry(0.30, 0.52, 0.04); g.translate(-0.62 + i * 0.62, 1.95, 1.04);
+      kp.push({ g, c: [[0.76, 0.19, 0.15], [0.90, 0.70, 0.16], [0.18, 0.48, 0.30]][i] });
+    }
+    const kioskG = mergeCol(kp);
+    const kioskMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.05 });
+    for (const grp of chunkBy(kioskPos, 500)) {
+      const im = new THREE.InstancedMesh(kioskG, kioskMat, grp.length);
+      const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), sc = new THREE.Vector3(1, 1, 1), ps = new THREE.Vector3();
+      grp.forEach(([x, z, ang, gy], i) => { q.setFromAxisAngle(up, ang); ps.set(x, gy, z); m4.compose(ps, q, sc); im.setMatrixAt(i, m4); });
+      im.castShadow = true; im.computeBoundingSphere(); this.scene.add(im); this.propMeshes.push(im);
     }
   }
 
