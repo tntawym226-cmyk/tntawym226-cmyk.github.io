@@ -268,6 +268,8 @@ export class World {
     this.scene = scene; this.q = quality; this.map = map;
     this.segs = new Map(); this.bGrid = new Map(); this.buildings = [];
     this.lampMeshes = []; this.glowMeshes = [];
+    // the open run: 1 km of the east road, no buildings within 26 m of the centreline
+    this.openRun = { x0: 3400, z0: -911, x1: 2400, z1: -1020, half: 26 };
     this.shop = shopTex();
     this.polys = map.roads.map(([cls, nm, br, det, pts], i) => ({ i, cls, nm, br, det, pts }));
     // map data uses y = north; the world uses z = south, so flip the sign on everything
@@ -900,6 +902,8 @@ export class World {
     ];
     this.bTypes = BT;
     const place = (cx, cz, ang, w, d, h, col, simple, bt) => {
+      // the open run stays empty: this is the only stretch of Shebin with no buildings beside it
+      if (this.inOpenRun(cx, cz)) return;
       bt = bt || BT[0];
       this.buildings.push({ x: cx, z: cz, a: ang, hw: w / 2, hd: d / 2, h });
       const bi = this.buildings.length - 1;
@@ -1692,6 +1696,17 @@ export class World {
       grp.forEach(([x, z, ang, gy], i) => { q.setFromAxisAngle(up, ang); ps.set(x, gy, z); m4.compose(ps, q, sc); im.setMatrixAt(i, m4); });
       im.castShadow = true; im.computeBoundingSphere(); this.scene.add(im); this.propMeshes.push(im);
     }
+  }
+
+  /* One kilometre of the east road out of town, kept clear of buildings. The city streets are
+     narrow by design, and a car that tops out at 150 km/h never gets to use its top half: this is
+     the stretch where it does. World coordinates, so z is the map's y with the sign flipped. */
+  inOpenRun(x, z) {
+    const r = this.openRun; if (!r) return false;
+    const dx = r.x1 - r.x0, dz = r.z1 - r.z0, L2 = dx * dx + dz * dz || 1;
+    let t = ((x - r.x0) * dx + (z - r.z0) * dz) / L2; t = Math.max(0, Math.min(1, t));
+    const px = r.x0 + dx * t, pz = r.z0 + dz * t;
+    return Math.hypot(x - px, z - pz) < r.half;
   }
 
   spawnPoint() {
