@@ -207,10 +207,19 @@ els.cBtn.onclick = () => {
   save.sel = c.id; persist(); $('garage').classList.add('hidden'); $('setup').classList.remove('hidden');
 };
 /* الشراء: زرار منفصل + تأكيد بالمبلغ قبل أي خصم */
+/* الشراء: زرار منفصل + تأكيد جوه الصفحة قبل أي خصم.
+   confirm() مش موجود جوه الـiframe، فبنستخدم طبقة من عندنا. */
 $('cBuy').onclick = () => {
   const c = CARS[browse];
   if (save.owned.includes(c.id) || save.tokens < c.price) return;
-  if (!confirm('هتخصم ' + c.price + ' توكن من ' + save.tokens + '. متأكد؟')) return;
+  $('cConfirmMsg').textContent = 'هتخصم ' + c.price + ' توكن من ' + save.tokens + '. متأكد؟';
+  $('cConfirm').classList.remove('hidden');
+};
+$('cNo').onclick = () => $('cConfirm').classList.add('hidden');
+$('cYes').onclick = () => {
+  $('cConfirm').classList.add('hidden');
+  const c = CARS[browse];
+  if (save.owned.includes(c.id) || save.tokens < c.price) return;
   save.tokens -= c.price; save.owned.push(c.id); save.sel = c.id; persist();
   buildCarousel(); refreshGarage(true);
   blip(880, 0.25, 'triangle', 0.4); blip(1320, 0.35, 'triangle', 0.3);
