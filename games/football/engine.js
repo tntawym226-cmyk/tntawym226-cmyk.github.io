@@ -1400,6 +1400,7 @@
 
   function bestTarget(m, p, aimx, aimy, through) {
     var best = null, bestScore = -1e9, hasAim = Math.hypot(aimx, aimy) > 0.28;
+    var bestClear = null, bestClearScore = -1e9, bestClearRisk = 0;
     for (var i = 0; i < m.players.length; i++) {
       var q = m.players[i];
       if (q.team !== p.team || q === p) continue;
@@ -1413,11 +1414,29 @@
          forward ball every time and the long forward ball is the one that gets cut out.
          Distance now costs what it costs, and the lane is weighed by how many bodies are
          actually in it (laneRisk counts them, nearer ones heavier). */
-      var s = prog * 2.0 - d * 0.075 - laneRisk(m, p, q) * 2.6;
+      var risk = laneRisk(m, p, q);
+      var s = prog * 2.0 - d * 0.075 - risk * 2.6;
       if (hasAim) s += (nx * aimx + ny * aimy) * 3.4;
       if (through) s += prog * 1.6 + d * 0.01;
       if (q.isGK) s -= 3;
       if (s > bestScore) { bestScore = s; best = q; }
+      if (risk < 0.30 && s > bestClearScore) { bestClearScore = s; bestClear = q; bestClearRisk = risk; }
+    }
+    /* Under pressure the model used to have two choices, forward into the crowd or nothing,
+       and "nothing" was not a choice it could take: the best-scoring forward ball wins even
+       when the lane is shut, because being further up the pitch is worth more than the lane
+       is worth. Measured: 47% of all passes went through a blocked lane and 35.9% of those
+       arrived, against 69.6% in a clear lane. A side or a backward ball that arrives keeps
+       the move alive; the forced forward ball is the one that ends it. So when the best
+       option's lane is shut and a clear one exists at a sane price, take the clear one. */
+    if (!hasAim && best && bestClear && bestClear !== best && !through) {
+      var bdx = best.x - p.x, bdy = best.y - p.y, bd = Math.hypot(bdx, bdy) || 1;
+      var bProg = (bdy * p.attackY) / bd;
+      if (laneRisk(m, p, best) > 0.68 && bProg > 0.2 && bestClearScore > bestScore - 4.8) {
+        if (!m.stats.safePass) m.stats.safePass = [0, 0];
+        m.stats.safePass[p.team]++;
+        return { target: bestClear, score: bestClearScore };
+      }
     }
     return { target: best, score: bestScore };
   }

@@ -325,7 +325,7 @@
     /* your side carries a mark at his feet. Which shirt is yours is answered before the eye
        has read a colour at all, and it answers at phone size where a kit is eight pixels of
        shirt. The opponent never gets one. */
-    if (m && p.team === m.userTeam) {
+    if (m && p.team === m.userTeam && m.state !== 'ceremony') {
       g.beginPath();
       g.moveTo(0, 0.74); g.lineTo(-0.4, 0.24); g.lineTo(0.4, 0.24); g.closePath();
       g.fillStyle = 'rgba(43,227,196,.96)'; g.fill();
