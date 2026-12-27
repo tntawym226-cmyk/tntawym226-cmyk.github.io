@@ -267,6 +267,7 @@ export class World {
     this.buildGround();
     this.buildRoads();
     this.buildWater(map.water || []);
+    this.buildSea();
     this.buildBuildings();
     this.buildProps();
     const qs = (typeof location !== 'undefined' ? location.search : '');
@@ -284,7 +285,7 @@ export class World {
     if (!list || !list.length) return;
     // Water sits a few centimetres above the ground plane (there is no terrain mesh to dig
     // into) but below pavement height, so from a car it reads as a channel between kerbs.
-    const W = 6.5, BANK = 1.3, Y = -1.75, BY = 0.24, TOP = 0.24;
+    const W = 6.5, BANK = 1.3, Y = 0.09, BY = 0.32, TOP = 0.32;
     // Small tileable ripple normal map, generated once: it breaks the sky reflection into
     // moving glints, which is what makes a flat strip read as water from the driver's seat.
     const ripple = (() => {
@@ -369,10 +370,8 @@ export class World {
       g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
       const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.frustumCulled = false; return m;
     };
-    const wmesh = mk(wpos, widx, this.waterMat, wuv); wmesh.renderOrder = 2;
-    const bmesh = mk(bpos, bidx, this.bankMat); bmesh.renderOrder = 1;
-    this.scene.add(wmesh);
-    this.scene.add(bmesh);
+    this.scene.add(mk(wpos, widx, this.waterMat, wuv));
+    this.scene.add(mk(bpos, bidx, this.bankMat));
   }
 
   /* drift the ripple field so the reflections on the water keep moving */
@@ -380,6 +379,72 @@ export class World {
     const t = this.waterMat && this.waterMat.normalMap;
     if (!t) return;
     t.offset.y -= dt * 0.055; t.offset.x += dt * 0.012;
+  }
+
+
+  /* A sea on the horizon. There is no coastline in a 36 km inland town, so this is a horizon
+     band that follows the camera: it is drawn over the ground plane and behind every building,
+     and it fades into the sky at the top and into the haze at the bottom. */
+  buildSea() {
+    const R = 900, H = 70;
+    const geo = new THREE.CylinderGeometry(R, R, H, 96, 1, true);
+    this.seaMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, depthTest: false, side: THREE.BackSide, fog: false,
+      uniforms: {
+        uTime: { value: 0 }, uSunAz: { value: 0.0 },
+        uSkyTop: { value: new THREE.Color(0x3d7fd4) }, uSkyHor: { value: new THREE.Color(0xbfdcf5) },
+        uFog: { value: new THREE.Color(0xc6dcee) }, uDeep: { value: new THREE.Color(0x0f4652) },
+        uCamY: { value: 1.7 },
+      },
+      vertexShader: `
+        varying vec2 vUv; varying vec3 vP;
+        void main() { vUv = uv; vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+      `,
+      fragmentShader: `
+        precision highp float;
+        varying vec2 vUv; varying vec3 vP;
+        uniform float uTime, uSunAz, uCamY;
+        uniform vec3 uSkyTop, uSkyHor, uFog, uDeep;
+        float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float noise(vec2 p) {
+          vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+        }
+        void main() {
+          // height above the horizon line, in metres (the band is centred on the eye)
+          float h = vP.y;
+          float above = clamp(h / 20.0, 0.0, 1.0);          // 0 at the horizon, 1 at the top edge
+          float below = clamp(-h / 30.0, 0.0, 1.0);        // 0 at the horizon, 1 at the bottom edge
+          float az = vUv.x * 6.2831853;
+          float w = noise(vec2(az * 14.0, uTime * 0.06)) * 0.6 + noise(vec2(az * 41.0, uTime * 0.11)) * 0.4;
+          vec3 sea = mix(uDeep, uSkyHor, 0.22 + 0.16 * w);
+          // sun glitter: a brighter column around the sun's azimuth
+          float d = abs(mod(az - uSunAz + 3.14159265, 6.2831853) - 3.14159265);
+          sea += vec3(0.06, 0.055, 0.04) * exp(-d * d * 26.0) * (0.3 + 0.7 * w);
+          sea = mix(sea, uFog, below * 0.55);              // the near part of the water dissolves into haze
+          sea = mix(sea, uSkyHor, smoothstep(0.62, 1.0, above));
+          float alpha = smoothstep(1.0, 0.45, below) * smoothstep(1.0, 0.7, above) * 0.95;
+          gl_FragColor = vec4(sea, alpha);
+        }
+      `,
+    });
+    const mesh = new THREE.Mesh(geo, this.seaMat);
+    mesh.renderOrder = -20; mesh.frustumCulled = false; mesh.position.y = 1.7;
+    this.scene.add(mesh); this.sea = mesh;
+  }
+
+  tickSea(dt, cam, sunDir) {
+    const m = this.sea;
+    if (!m) return;
+    m.position.x = cam.x; m.position.z = cam.z; m.position.y = cam.y;
+    const u = this.seaMat.uniforms;
+    u.uTime.value += dt;
+    const sky = this.skyMat && this.skyMat.uniforms;
+    if (sky) { u.uSkyTop.value.copy(sky.top.value); u.uSkyHor.value.copy(sky.hor.value); }
+    const fog = this.scene.fog;
+    if (fog) u.uFog.value.copy(fog.color);
+    const sd = sunDir || (sky && sky.sunDir.value);
+    if (sd) u.uSunAz.value = Math.atan2(sd.x, sd.z);
   }
 
   /* distance from a point to the nearest canal centre line */
@@ -426,10 +491,7 @@ export class World {
   buildGround() {
     const tex = groundTex(); tex.repeat.set(260, 260);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(26000, 26000), new THREE.MeshStandardMaterial({ map: tex, roughness: 1, metalness: 0, color: 0xffffff, polygonOffset: true, polygonOffsetFactor: 8, polygonOffsetUnits: 8 }));
-    // The canals are dug below street level and there is no terrain mesh to cut a hole in,
-    // so the ground plane must not write depth: it is drawn first, the trench paints over it.
-    m.material.depthWrite = false; m.renderOrder = -10;
-    m.rotation.x = -Math.PI / 2; m.receiveShadow = true; this.scene.add(m); this.ground = m;
+    m.rotation.x = -Math.PI / 2; m.receiveShadow = true; m.renderOrder = -30; this.scene.add(m); this.ground = m;
   }
 
   buildRoads() {
@@ -1223,7 +1285,7 @@ export class World {
   }
 
   buildSky() {
-    const mat = new THREE.ShaderMaterial({
+    const mat = this.skyMat = new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
       uniforms: { top: { value: new THREE.Color(0x3d7fd4) }, hor: { value: new THREE.Color(0xbfdcf5) }, sunDir: { value: new THREE.Vector3(0.4, 0.8, 0.3) }, sunCol: { value: new THREE.Color(0xfff0c0) }, dust: { value: new THREE.Color(0xd8c9a8) }, haze: { value: 0.35 }, stars: { value: 0 }, cover: { value: 0.55 }, tm: { value: 0 } },
       vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
