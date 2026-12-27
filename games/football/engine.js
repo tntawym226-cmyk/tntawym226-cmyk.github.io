@@ -11,7 +11,7 @@
   function norm(x, y) { var d = Math.hypot(x, y) || 1; return { x: x / d, y: y / d, d: d }; }
 
   FB.PITCH = {
-    11: { w: 80, l: 96, goalW: 8.0, goalD: 2.2, boxW: 42.32, boxD: 17.5, sixW: 18.32, sixD: 5.5, spot: 11, r: 9.15 },
+    11: { w: 84, l: 96, goalW: 8.0, goalD: 2.2, boxW: 42.32, boxD: 17.5, sixW: 18.32, sixD: 5.5, spot: 11, r: 9.15 },
     7: { w: 50, l: 74, goalW: 5.2, goalD: 1.8, boxW: 30, boxD: 12, sixW: 14, sixD: 4, spot: 8, r: 7 }
   };
 
@@ -262,9 +262,24 @@
     if (best) {
       // the ball stays on the centre spot and he stands over it: the whistle starts the
       // game, not the placement
-      best.x = 0; best.y = -best.attackY * 0.6; best.vx = best.vy = 0;
+      best.x = 0; best.y = -best.attackY * 0.75; best.vx = best.vy = 0;
       best.dir = best.attackY < 0 ? -Math.PI / 2 : Math.PI / 2;
       m.kickoffTaker = best;
+      /* And an opponent stands on the other side of the ball, facing him, the way a kickoff
+         is actually taken: two men and a ball on the spot, not one man alone in a circle. */
+      var opp = null, od = 1e9;
+      for (var oi = 0; oi < m.players.length; oi++) {
+        var op = m.players[oi];
+        if (op.team === team || op.isGK || op.off) continue;
+        var odx = op.x, ody = op.y;
+        var odist = Math.hypot(odx, ody - best.attackY * 0.75);
+        if (odist < od) { od = odist; opp = op; }
+      }
+      if (opp) {
+        opp.x = 0; opp.y = best.attackY * 0.75; opp.vx = opp.vy = 0;
+        opp.dir = best.attackY < 0 ? Math.PI / 2 : -Math.PI / 2;
+        m.kickoffOpp = opp;
+      } else m.kickoffOpp = null;
     }
     m.ball.owner = null;
     m.ball.x = 0; m.ball.y = 0;
@@ -399,6 +414,11 @@
       for (var k = 0; k < m.players.length; k++) {
         var kp = m.players[k];
         if (m.ball.owner === kp) continue;
+        if (kp === m.kickoffOpp) {
+          kp.x = 0; kp.y = (m.kickoffTaker ? m.kickoffTaker.attackY : 1) * 0.75;
+          kp.vx = kp.vy = 0;
+          continue;
+        }
         if (kp === m.kickoffTaker) {
           // the taker stays over the ball through the countdown, not walking back to shape
           kp.x = m.ball.x; kp.y = m.ball.y - (kp.attackY || 0) * 0.6;
@@ -476,6 +496,7 @@
       p.touchLock = Math.max(0, p.touchLock - dt);
       p.shield = Math.max(0, (p.shield || 0) - dt);
       p.trick = Math.max(0, (p.trick || 0) - dt);
+      p.feintCd = Math.max(0, (p.feintCd || 0) - dt);
       p.trickCd = Math.max(0, (p.trickCd || 0) - dt);
       p.tricked = Math.max(0, (p.tricked || 0) - dt);
       p.slide = Math.max(0, p.slide - dt);
@@ -938,7 +959,55 @@
     puff(m, b.x, b.y, 4);
     m.onEvent('trick', { team: p.team, num: p.num });
   }
+  /* The feint is the same button as the take-on, and the difference is speed: running at a
+     defender is a take-on, standing still with the ball is a feint. A feint is not a dodge you
+     can always use - it is a bet that he is coming. If he is coming, he goes past you and the
+     ball goes the other way. If he is set, he keeps you, you have stopped the ball for nothing,
+     and if he is close enough he takes it. That is the decision the button buys. */
+  function tryFeint(m, p) {
+    var b = m.ball;
+    if (b.owner !== p || (p.feintCd || 0) > 0) return;
+    var sp = Math.hypot(p.vx, p.vy);
+    if (sp > 2.6) return;                        // moving: that is a take-on, not a feint
+    p.feintCd = 0.85;
+    var best = null, bd = 1e9;
+    for (var i = 0; i < m.players.length; i++) {
+      var o = m.players[i];
+      if (o.team === p.team || o.off || o.isGK) continue;
+      var dx = o.x - p.x, dy = o.y - p.y, d = Math.hypot(dx, dy);
+      if (d > 3.4 || d < 0.01) continue;
+      var ahead = (dx * Math.cos(p.dir) + dy * Math.sin(p.dir)) / d;
+      if (ahead < 0.15) continue;
+      if (d < bd) { bd = d; best = o; }
+    }
+    m.stats.feints = m.stats.feints || [0, 0, 0, 0];
+    if (!best) { m.onEvent('feintEmpty', {}); return; }
+    var ux = p.x - best.x, uy = p.y - best.y, un = Math.hypot(ux, uy) || 1;
+    ux /= un; uy /= un;
+    /* is he coming, or is he set? closing speed into me is the whole read */
+    var commit = best.vx * ux + best.vy * uy;
+    var rx = Math.cos(p.dir), ry = Math.sin(p.dir);
+    var sx = -ry, sy = rx;
+    var latPos = (best.x - p.x) * sx + (best.y - p.y) * sy;
+    var side = latPos > 0 ? -1 : 1;
+    if (commit > 2.0) {
+      // sold: he is already travelling, so the ball goes where he came from
+      b.x += sx * side * 0.85; b.y += sy * side * 0.85;
+      p.x += sx * side * 0.55; p.y += sy * side * 0.55;
+      best.tricked = 0.75; best.touchLock = 0.75;
+      p.touchLock = 0.10;
+      m.stats.feints[0]++;
+      m.onEvent('feint', { team: p.team });
+      return;
+    }
+    // he holds: the move costs you the stride, and a man on top of you takes the ball
+    p.touchLock = 0.30;
+    m.stats.feints[1]++;
+    if (bd < 1.3) { takeBall(m, best); m.onEvent('feintLost', { team: p.team }); }
+    else m.onEvent('feintHeld', { team: p.team });
+  }
   FB.tryTrick = tryTrick;
+  FB.tryFeint = tryFeint;
 
   function controlledMove(m, p, dt) {
     if (p.off) return;
@@ -988,7 +1057,8 @@
     }
     if (inp.trick) {
       inp.trick = false;
-      tryTrick(m, p);
+      if (Math.hypot(p.vx, p.vy) < 2.6) tryFeint(m, p);
+      else tryTrick(m, p);
     }
     if (inp.tackle) {
       inp.tackle = false;
