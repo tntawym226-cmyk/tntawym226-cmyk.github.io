@@ -20,8 +20,46 @@
   }
 
   /* ---------------- pitch + stadium texture ---------------- */
+  /* A stadium is not one picture. Every ground has its own light, its own cut of the grass,
+     its own boards and its own seats, and all of that is data, not geometry: the pitch is the
+     same size and the same lines everywhere, because a football pitch is. What changes is what
+     the eye reads before the ball moves. */
+  var VENUES = {
+    day:   { g1: '#1E7A44', g2: '#19693B', sky: 'rgba(255,255,255,.08)', shade: 'rgba(0,0,0,.12)',
+             flood: 0,   board: ['#16304A', '#5E1A24', '#1B3B2A'], step: '#20261F', line: 'rgba(242,255,248,.66)' },
+    night: { g1: '#0F4A28', g2: '#0B3D21', sky: 'rgba(170,210,255,.06)', shade: 'rgba(0,0,0,.46)',
+             flood: 1,   board: ['#0B1826', '#2E0B12', '#101A16'], step: '#12160F', line: 'rgba(226,240,255,.80)' },
+    dusk:  { g1: '#2A6B39', g2: '#215A2F', sky: 'rgba(255,150,70,.20)', shade: 'rgba(30,0,20,.34)',
+             flood: 0.5, board: ['#2A2140', '#4A1A22', '#242E3A'], step: '#231E19', line: 'rgba(255,244,226,.72)' },
+    rain:  { g1: '#1A5B3A', g2: '#154D31', sky: 'rgba(200,225,255,.18)', shade: 'rgba(0,10,20,.34)',
+             flood: 0.35, board: ['#182B3C', '#421620', '#1C2A26'], step: '#1A1F1D', line: 'rgba(236,248,255,.74)' }
+  };
+  function hashStr(t) { var h = 2166136261, i; for (i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = (h * 16777619) >>> 0; } return h; }
+  /* which ground this is: the home club decides, and it decides the same way every time, so
+     Al Ahly at home is always the same night under the same lights. */
+  function venueOf(m) {
+    var club = m && m.teams && m.teams[0] ? m.teams[0].club : null;
+    var id = (club && club.id) || 'neutral';
+    var h = hashStr(id);
+    /* the club's place in the league decides its ground, so the six grounds are spread across
+       the twenty clubs instead of piling on the two most common hashes */
+    var idx = 0, i;
+    if (FB.TEAMS) for (i = 0; i < FB.TEAMS.length; i++) if (FB.TEAMS[i].id === id) { idx = i; break; }
+    var kinds = ['day', 'night', 'dusk', 'rain'];
+    var mows = ['bands', 'length', 'checks', 'bands'];
+    var kind = kinds[idx % kinds.length];
+    return { kind: kind, def: VENUES[kind], mow: mows[(idx + (h >>> 7)) % mows.length],
+             tint: (club && club.c1) || '#6B6B6B' };
+  }
+  function mixHex(a, b, t) {
+    function px(c) { c = c.replace('#', ''); return [parseInt(c.substr(0, 2), 16), parseInt(c.substr(2, 2), 16), parseInt(c.substr(4, 2), 16)]; }
+    var A = px(a), B = px(b);
+    return 'rgb(' + Math.round(A[0] + (B[0] - A[0]) * t) + ',' + Math.round(A[1] + (B[1] - A[1]) * t) + ',' + Math.round(A[2] + (B[2] - A[2]) * t) + ')';
+  }
+
   function buildPitch(m) {
     var i, row, d, along;
+    var V = venueOf(m), D = V.def;
     var P = m.pitch, S = 10, pad = 26;
     var wm = P.w + pad * 2, lm = P.l + pad * 2;
     var c = mkCanvas(Math.round(wm * S), Math.round(lm * S));
@@ -42,7 +80,7 @@
       x.strokeRect(-P.w / 2 - off, -P.l / 2 - off, P.w + off * 2, P.l + off * 2);
     }
     // ad boards hugging the touchline and the goal lines
-    var boardCols = ['#16304A', '#5E1A24'];
+    var boardCols = D.board;
     var bd = 0;
     for (var bx = -P.w / 2 - 6; bx < P.w / 2 + 6; bx += 4) {
       x.fillStyle = boardCols[(bd++) % boardCols.length];
@@ -69,7 +107,7 @@
       if (!vertical) { bx0 = -P.w / 2 - 6; bw = P.w + 12; by0 = sgn < 0 ? -P.l / 2 - D0 : P.l / 2 + D0 - ROWD; bh = ROWS * ROWD; }
       else { by0 = -P.l / 2 - 6; bh = P.l + 12; bx0 = sgn < 0 ? -P.w / 2 - D0 : P.w / 2 + D0 - ROWD; bw = ROWS * ROWD; }
       if (by0 + bh < -P.l / 2 - D0) by0 = -P.l / 2 - D0;
-      x.fillStyle = '#20261F';
+      x.fillStyle = mixHex(D.step, V.tint, 0.16);
       x.fillRect(bx0, by0, bw, bh);
       // the steps between the rows
       x.strokeStyle = 'rgba(0,0,0,.38)';
@@ -98,18 +136,45 @@
     }
     x.globalAlpha = 1;
 
-    // grass
+    /* the cut of the grass. A ground is recognised from the air by its mowing, and a pitch
+       that is banded the same way at every ground is the reason every match looked alike. */
     var stripes = 14;
-    for (i = 0; i < stripes; i++) {
-      x.fillStyle = i % 2 ? '#1D6E3E' : '#1A6337';
-      x.fillRect(-P.w / 2, -P.l / 2 + i * (P.l / stripes), P.w, P.l / stripes + 0.02);
+    if (V.mow === 'length') {
+      var cols = 16;
+      for (i = 0; i < cols; i++) {
+        x.fillStyle = i % 2 ? D.g1 : D.g2;
+        x.fillRect(-P.w / 2 + i * (P.w / cols), -P.l / 2, P.w / cols + 0.02, P.l);
+      }
+    } else if (V.mow === 'checks') {
+      var nx2 = 10, ny2 = 12;
+      for (i = 0; i < nx2; i++) for (var j2 = 0; j2 < ny2; j2++) {
+        x.fillStyle = (i + j2) % 2 ? D.g1 : D.g2;
+        x.fillRect(-P.w / 2 + i * (P.w / nx2), -P.l / 2 + j2 * (P.l / ny2), P.w / nx2 + 0.02, P.l / ny2 + 0.02);
+      }
+    } else {
+      for (i = 0; i < stripes; i++) {
+        x.fillStyle = i % 2 ? D.g1 : D.g2;
+        x.fillRect(-P.w / 2, -P.l / 2 + i * (P.l / stripes), P.w, P.l / stripes + 0.02);
+      }
     }
     var grd = x.createLinearGradient(0, -P.l / 2, 0, P.l / 2);
-    grd.addColorStop(0, 'rgba(255,255,255,.07)');
+    grd.addColorStop(0, D.sky);
     grd.addColorStop(0.45, 'rgba(255,255,255,0)');
-    grd.addColorStop(1, 'rgba(0,0,0,.12)');
+    grd.addColorStop(1, D.shade);
     x.fillStyle = grd;
     x.fillRect(-P.w / 2, -P.l / 2, P.w, P.l);
+    /* under lights the pitch is not evenly lit: four pools, one per corner, and the middle
+       of the ground is the brightest place on it. */
+    if (D.flood > 0) {
+      var pools = [[-P.w * 0.42, -P.l * 0.32], [P.w * 0.42, -P.l * 0.32], [-P.w * 0.42, P.l * 0.32], [P.w * 0.42, P.l * 0.32]];
+      for (i = 0; i < pools.length; i++) {
+        var pg = x.createRadialGradient(pools[i][0], pools[i][1], 2, pools[i][0], pools[i][1], P.l * 0.52);
+        pg.addColorStop(0, 'rgba(226,238,255,' + (0.14 * D.flood).toFixed(3) + ')');
+        pg.addColorStop(1, 'rgba(226,238,255,0)');
+        x.fillStyle = pg;
+        x.fillRect(-P.w / 2, -P.l / 2, P.w, P.l);
+      }
+    }
 
     // markings
     x.strokeStyle = 'rgba(242, 255, 248,.66)';
@@ -178,7 +243,8 @@
   }
 
   function ensureTex(m) {
-    var key = m.fmt + ':' + m.pitch.w + 'x' + m.pitch.l;
+    var V = venueOf(m);
+    var key = m.fmt + ':' + m.pitch.w + 'x' + m.pitch.l + ':' + V.kind + ':' + V.mow + ':' + V.tint;
     if (pitchKey !== key || !pitchTex) {
       pitchTex = buildPitch(m);
       pitchKey = key;
