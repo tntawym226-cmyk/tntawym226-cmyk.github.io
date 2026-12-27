@@ -385,67 +385,23 @@ export class World {
   /* A sea on the horizon. There is no coastline in a 36 km inland town, so this is a horizon
      band that follows the camera: it is drawn over the ground plane and behind every building,
      and it fades into the sky at the top and into the haze at the bottom. */
+  /* The sea, placed honestly. Shebin El Kom sits in the middle of the Delta and the nearest
+     coast is ~60 km away, so a wide band on the horizon is a lie: it reads as an island.
+     What is here is a flat sheet at exactly ground level, 15-18 km out, past the 26 km
+     ground plane. With fog far at 1.3 km and the camera far plane at 3.2 km it never
+     reaches the eye, which is the point: better no sea than a wrong one. */
   buildSea() {
-    const R = 900, H = 70;
-    const geo = new THREE.CylinderGeometry(R, R, H, 96, 1, true);
-    this.seaMat = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, depthTest: false, side: THREE.BackSide, fog: false,
-      uniforms: {
-        uTime: { value: 0 }, uSunAz: { value: 0.0 },
-        uSkyTop: { value: new THREE.Color(0x3d7fd4) }, uSkyHor: { value: new THREE.Color(0xbfdcf5) },
-        uFog: { value: new THREE.Color(0xc6dcee) }, uDeep: { value: new THREE.Color(0x0f4652) },
-        uCamY: { value: 1.7 },
-      },
-      vertexShader: `
-        varying vec2 vUv; varying vec3 vP;
-        void main() { vUv = uv; vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
-      `,
-      fragmentShader: `
-        precision highp float;
-        varying vec2 vUv; varying vec3 vP;
-        uniform float uTime, uSunAz, uCamY;
-        uniform vec3 uSkyTop, uSkyHor, uFog, uDeep;
-        float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-        float noise(vec2 p) {
-          vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-          return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
-        }
-        void main() {
-          // height above the horizon line, in metres (the band is centred on the eye)
-          float h = vP.y;
-          float above = clamp(h / 20.0, 0.0, 1.0);          // 0 at the horizon, 1 at the top edge
-          float below = clamp(-h / 30.0, 0.0, 1.0);        // 0 at the horizon, 1 at the bottom edge
-          float az = vUv.x * 6.2831853;
-          float w = noise(vec2(az * 14.0, uTime * 0.06)) * 0.6 + noise(vec2(az * 41.0, uTime * 0.11)) * 0.4;
-          vec3 sea = mix(uDeep, uSkyHor, 0.22 + 0.16 * w);
-          // sun glitter: a brighter column around the sun's azimuth
-          float d = abs(mod(az - uSunAz + 3.14159265, 6.2831853) - 3.14159265);
-          sea += vec3(0.06, 0.055, 0.04) * exp(-d * d * 26.0) * (0.3 + 0.7 * w);
-          sea = mix(sea, uFog, below * 0.55);              // the near part of the water dissolves into haze
-          sea = mix(sea, uSkyHor, smoothstep(0.62, 1.0, above));
-          float alpha = smoothstep(1.0, 0.45, below) * smoothstep(1.0, 0.7, above) * 0.95;
-          gl_FragColor = vec4(sea, alpha);
-        }
-      `,
-    });
+    const geo = new THREE.RingGeometry(15000, 18000, 64, 1);
+    this.seaMat = new THREE.MeshBasicMaterial({ color: 0x8fb6cf, fog: true, depthWrite: false, side: THREE.DoubleSide });
     const mesh = new THREE.Mesh(geo, this.seaMat);
-    mesh.renderOrder = -20; mesh.frustumCulled = false; mesh.position.y = 1.7;
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.y = 0;            // ground level: no wall above the horizon, so no band
+    mesh.frustumCulled = false;
+    mesh.renderOrder = -20;
     this.scene.add(mesh); this.sea = mesh;
   }
 
-  tickSea(dt, cam, sunDir) {
-    const m = this.sea;
-    if (!m) return;
-    m.position.x = cam.x; m.position.z = cam.z; m.position.y = cam.y;
-    const u = this.seaMat.uniforms;
-    u.uTime.value += dt;
-    const sky = this.skyMat && this.skyMat.uniforms;
-    if (sky) { u.uSkyTop.value.copy(sky.top.value); u.uSkyHor.value.copy(sky.hor.value); }
-    const fog = this.scene.fog;
-    if (fog) u.uFog.value.copy(fog.color);
-    const sd = sunDir || (sky && sky.sunDir.value);
-    if (sd) u.uSunAz.value = Math.atan2(sd.x, sd.z);
-  }
+  tickSea() { /* static: a flat sheet at ground level has nothing to animate */ }
 
   /* distance from a point to the nearest canal centre line */
   distToWater(x, z) {
