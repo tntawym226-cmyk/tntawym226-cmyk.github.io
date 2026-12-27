@@ -1,16 +1,45 @@
 /* EGYPTIAN LEAGUE · الدوري المصري · offline cache.
    Network-first inside the game folder so a new build lands on the next load;
    the cache is the fallback when the phone is offline. */
-var CACHE = 'eldawry-v66';
-var ASSETS = [
-  './', './index.html', './game.css', './data.js', './audio.js',
-  './engine.js', './render.js', './coach.js', './market.js', './ui.js', './manifest.webmanifest',
-  './icon-192.png', './icon-512.png', './favicon.svg', './league-crest.svg',
-  './audio/att-1a.mp3', './audio/att-2a.mp3', './audio/att-3a.mp3', './audio/att-4a.mp3', './audio/att-5a.mp3', './audio/att-6a.mp3', './audio/block-1a.mp3', './audio/box-1a.mp3', './audio/box-2a.mp3', './audio/box-3a.mp3', './audio/box-4a.mp3', './audio/corner-1a.mp3', './audio/corner-2a.mp3', './audio/foul-1a.mp3', './audio/foul-2a.mp3', './audio/full-1a.mp3', './audio/whistle-1a.mp3', './audio/crowd-ambience.mp3', './audio/crowd-roar.mp3', './audio/crowd-jeer.mp3', './audio/full-2a.mp3', './audio/goal-1a.mp3', './audio/goal-2a.mp3', './audio/goal-3a.mp3', './audio/goalkick-1a.mp3', './audio/goalkick-2a.mp3', './audio/half-1a.mp3', './audio/half-2a.mp3', './audio/kickoff-1a.mp3', './audio/kickoff-2a.mp3', './audio/kickoff-3a.mp3', './audio/late-1a.mp3', './audio/late-2a.mp3', './audio/mid-1a.mp3', './audio/mid-2a.mp3', './audio/mid-3a.mp3', './audio/mid-4a.mp3', './audio/mid-5a.mp3', './audio/mid-6a.mp3', './audio/miss-1a.mp3', './audio/miss-2a.mp3', './audio/miss-3a.mp3', './audio/name-ahly-01.mp3', './audio/name-ahly-02.mp3', './audio/name-ahly-03.mp3', './audio/name-ahly-04.mp3', './audio/name-ahly-05.mp3', './audio/name-ahly-06.mp3', './audio/name-ahly-07.mp3', './audio/name-ahly-08.mp3', './audio/name-ahly-09.mp3', './audio/name-ahly-10.mp3', './audio/name-ahly-11.mp3', './audio/name-ahly-12.mp3', './audio/name-ahly-13.mp3', './audio/name-ahly-14.mp3', './audio/name-ahly-15.mp3', './audio/name-ahly-16.mp3', './audio/name-bank-01.mp3', './audio/name-bank-02.mp3', './audio/name-bank-03.mp3', './audio/name-bank-04.mp3', './audio/name-bank-05.mp3', './audio/name-bank-06.mp3', './audio/name-bank-07.mp3', './audio/name-bank-08.mp3', './audio/name-bank-09.mp3', './audio/name-bank-10.mp3', './audio/name-bank-11.mp3', './audio/name-bank-12.mp3', './audio/name-bank-13.mp3', './audio/name-bank-14.mp3', './audio/name-bank-15.mp3', './audio/name-bank-16.mp3', './audio/name-ceramica-01.mp3', './audio/name-ceramica-02.mp3', './audio/name-ceramica-03.mp3', './audio/name-ceramica-04.mp3', './audio/name-ceramica-05.mp3', './audio/name-ceramica-06.mp3', './audio/name-ceramica-07.mp3', './audio/name-ceramica-08.mp3', './audio/name-ceramica-09.mp3', './audio/name-ceramica-10.mp3', './audio/name-ceramica-11.mp3', './audio/name-ceramica-12.mp3', './audio/name-ceramica-13.mp3', './audio/name-ceramica-14.mp3', './audio/name-ceramica-15.mp3', './audio/name-ceramica-16.mp3', './audio/name-enppi-01.mp3', './audio/name-enppi-02.mp3', './audio/name-enppi-03.mp3', './audio/name-enppi-04.mp3', './audio/name-enppi-05.mp3', './audio/name-enppi-06.mp3', './audio/name-enppi-07.mp3', './audio/name-enppi-08.mp3', './audio/name-enppi-09.mp3', './audio/name-enppi-10.mp3', './audio/name-enppi-11.mp3', './audio/name-enppi-12.mp3', './audio/name-enppi-13.mp3', './audio/name-enppi-14.mp3', './audio/name-enppi-15.mp3', './audio/name-enppi-16.mp3', './audio/name-farco-01.mp3', './audio/name-farco-02.mp3', './audio/name-farco-03.mp3', './audio/name-farco-04.mp3', './audio/name-farco-05.mp3', './audio/name-farco-06.mp3', './audio/name-farco-07.mp3', './audio/name-farco-08.mp3', './audio/name-farco-09.mp3', './audio/name-farco-10.mp3', './audio/name-farco-11.mp3', './audio/name-farco-12.mp3', './audio/name-farco-13.mp3', './audio/name-farco-14.mp3', './audio/name-farco-15.mp3', './audio/name-farco-16.mp3', './audio/name-ismaily-01.mp3', './audio/name-ismaily-02.mp3', './audio/name-ismaily-03.mp3', './audio/name-ismaily-04.mp3', './audio/name-ismaily-05.mp3', './audio/name-ismaily-06.mp3', './audio/name-ismaily-07.mp3', './audio/name-ismaily-08.mp3', './audio/name-ismaily-09.mp3', './audio/name-ismaily-10.mp3', './audio/name-ismaily-11.mp3', './audio/name-ismaily-12.mp3', './audio/name-ismaily-13.mp3', './audio/name-ismaily-14.mp3', './audio/name-ismaily-15.mp3', './audio/name-ismaily-16.mp3', './audio/name-ittihad-01.mp3', './audio/name-ittihad-02.mp3', './audio/name-ittihad-03.mp3', './audio/name-ittihad-04.mp3', './audio/name-ittihad-05.mp3', './audio/name-ittihad-06.mp3', './audio/name-ittihad-07.mp3', './audio/name-ittihad-08.mp3', './audio/name-ittihad-09.mp3', './audio/name-ittihad-10.mp3', './audio/name-ittihad-11.mp3', './audio/name-ittihad-12.mp3', './audio/name-ittihad-13.mp3', './audio/name-ittihad-14.mp3', './audio/name-ittihad-15.mp3', './audio/name-ittihad-16.mp3', './audio/name-masry-01.mp3', './audio/name-masry-02.mp3', './audio/name-masry-03.mp3', './audio/name-masry-04.mp3', './audio/name-masry-05.mp3', './audio/name-masry-06.mp3', './audio/name-masry-07.mp3', './audio/name-masry-08.mp3', './audio/name-masry-09.mp3', './audio/name-masry-10.mp3', './audio/name-masry-11.mp3', './audio/name-masry-12.mp3', './audio/name-masry-13.mp3', './audio/name-masry-14.mp3', './audio/name-masry-15.mp3', './audio/name-masry-16.mp3', './audio/name-pyramids-01.mp3', './audio/name-pyramids-02.mp3', './audio/name-pyramids-03.mp3', './audio/name-pyramids-04.mp3', './audio/name-pyramids-05.mp3', './audio/name-pyramids-06.mp3', './audio/name-pyramids-07.mp3', './audio/name-pyramids-08.mp3', './audio/name-pyramids-09.mp3', './audio/name-pyramids-10.mp3', './audio/name-pyramids-11.mp3', './audio/name-pyramids-12.mp3', './audio/name-pyramids-13.mp3', './audio/name-pyramids-14.mp3', './audio/name-pyramids-15.mp3', './audio/name-pyramids-16.mp3', './audio/name-zamalek-01.mp3', './audio/name-zamalek-02.mp3', './audio/name-zamalek-03.mp3', './audio/name-zamalek-04.mp3', './audio/name-zamalek-05.mp3', './audio/name-zamalek-06.mp3', './audio/name-zamalek-07.mp3', './audio/name-zamalek-08.mp3', './audio/name-zamalek-09.mp3', './audio/name-zamalek-10.mp3', './audio/name-zamalek-11.mp3', './audio/name-zamalek-12.mp3', './audio/name-zamalek-13.mp3', './audio/name-zamalek-14.mp3', './audio/name-zamalek-15.mp3', './audio/name-zamalek-16.mp3', './audio/own-1a.mp3', './audio/own-2a.mp3', './audio/own-3a.mp3', './audio/own-4a.mp3', './audio/own-5a.mp3', './audio/pass-1a.mp3', './audio/pass-2a.mp3', './audio/pass-3a.mp3', './audio/pen-1a.mp3', './audio/poss-1a.mp3', './audio/poss-2a.mp3', './audio/poss-3a.mp3', './audio/post-1a.mp3', './audio/post-2a.mp3', './audio/red-1a.mp3', './audio/run-1a.mp3', './audio/run-2a.mp3', './audio/save-1a.mp3', './audio/save-2a.mp3', './audio/save-3a.mp3', './audio/tackle-1a.mp3', './audio/tackle-2a.mp3', './audio/tackle-3a.mp3', './audio/tense-1a.mp3', './audio/tense-2a.mp3', './audio/tense-3a.mp3', './audio/throw-1a.mp3', './audio/throw-2a.mp3', './audio/yellow-1a.mp3', './audio/yellow-2a.mp3', './audio/commentary.json'
+var CACHE = 'eldawry-v68';
+var CORE = [
+  './', './index.html', './game.css', './data.js', './audio.js', './engine.js', './render.js', './coach.js', './market.js', './ui.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './favicon.svg', './league-crest.svg'
 ];
+/* The 233 voice clips add up to 7.0 MB. Precaching all of them at install kept the phone
+   busy downloading for minutes right after the first visit - which is exactly when a player
+   is in a match. Only the sounds of the first seconds of a match are precached (573 KB);
+   every other clip is fetched the first time it is played and kept by the fetch handler
+   below, so a second play of the same line still comes from the cache. */
+var ESSENTIAL = [
+  './audio/whistle-1a.mp3', './audio/kickoff-1a.mp3', './audio/kickoff-2a.mp3', './audio/pass-1a.mp3', './audio/pass-2a.mp3', './audio/tackle-1a.mp3', './audio/tackle-2a.mp3', './audio/block-1a.mp3', './audio/throw-1a.mp3', './audio/goal-1a.mp3', './audio/save-1a.mp3', './audio/crowd-ambience.mp3', './audio/crowd-roar.mp3'
+];
+var ASSETS = CORE.concat(ESSENTIAL);
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
+});
+
+/* the ?debug=1 readout asks how much the offline cache actually holds */
+self.addEventListener('message', function (e) {
+  if (e.data !== 'precache') return;
+  var src = e.source, port = e.ports && e.ports[0];
+  caches.open(CACHE).then(function (c) { return c.keys(); }).then(function (keys) {
+    return Promise.all(keys.map(function (k) {
+      return c.match(k).then(function (r) {
+        if (!r) return 0;
+        return r.clone().arrayBuffer().then(function (b) { return b.byteLength; }).catch(function () { return 0; });
+      });
+    }));
+  }).then(function (sizes) {
+    var msg = { precacheBytes: sizes.reduce(function (a, b) { return a + b; }, 0), precacheCount: sizes.length };
+    if (src) src.postMessage(msg);
+    if (port) port.postMessage(msg);
+    /* also answer every open client: on a first visit the page may not be controlled yet,
+       and then e.source is the only channel that exists */
+    self.clients.matchAll({ includeUncontrolled: true }).then(function (cs) {
+      cs.forEach(function (c) { try { c.postMessage(msg); } catch (err) {} });
+    }).catch(function () {});
+  });
 });
 
 self.addEventListener('activate', function (e) {
