@@ -3,7 +3,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 :root {
-  --ink: #1F1833;
+  --ink: #FFEFD6;
   --ink-2: #1F1833;
   --ink-3: #2A2040;
   --cream: #FFEFD6;
@@ -13,7 +13,7 @@
   --coral-dk: #C9432A;
   --teal: #12C4B4;
   --teal-2: #0E9E92;
-  --muted: #A09696;
+  --muted: #7F7576;
   --line: rgba(255, 239, 214, .12);
   --line-2: rgba(255, 239, 214, .22);
   --gold: #FF6B4A;

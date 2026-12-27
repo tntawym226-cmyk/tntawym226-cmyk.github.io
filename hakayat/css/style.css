@@ -116,6 +116,7 @@ body{
   font-family:inherit;font-size:13.5px;font-weight:700;padding:8px 18px;border-radius:999px;cursor:pointer;
 }
 .install[hidden]{display:none}
+.apk{font-size:12.5px;color:#6B5232;text-decoration:underline;text-underline-offset:3px;font-weight:700}
 .ioshint{font-size:11.5px;line-height:1.7;color:#6B5232;opacity:.8;max-width:280px;text-align:center}
 .ioshint[hidden]{display:none}
 

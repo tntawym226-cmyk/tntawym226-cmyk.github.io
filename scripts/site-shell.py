@@ -201,6 +201,42 @@ TOOLS = [
      "d_en": "A portrait at an official size: Egypt passport 40×60, Schengen 35×45, US 2×2, and 20×30 / 30×40. Crop, white background, then a photo or a print-ready A4 sheet — all in your browser.", "new": True},
 ]
 
+
+def _apps_from_json():
+    """The shipped apps, read from data/apps.json.
+
+    That file is the one place an app is declared: the APK builder reads it, and
+    so does this shell. An app listed there but missing from TOOLS is a page
+    nobody can reach — no card in the apps section of /tools, no line in
+    sitemap.xml, nothing in the search index — so anything new in the file
+    joins the apps section here.
+    """
+    try:
+        with open(os.path.join(ROOT, "data", "apps.json"), encoding="utf-8") as fh:
+            data = json.load(fh)
+    except Exception:
+        return []
+    have = {t["slug"] for t in TOOLS}
+    out = []
+    for app in data.get("apps", []):
+        slug = app.get("id")
+        if not slug or slug in have:
+            continue
+        out.append({
+            "slug": slug,
+            "cat": "apps",
+            "path": (app.get("dir") or slug) + "/",
+            "own_tint": True,   # an app page keeps its own palette, like mahrab
+            "ar": app["title"]["ar"], "en": app["title"]["en"],
+            "d_ar": app["subtitle"]["ar"], "d_en": app["subtitle"]["en"],
+            "new": True,
+        })
+        have.add(slug)
+    return out
+
+
+TOOLS.extend(_apps_from_json())
+
 def tool_href(t):
     """Where a tool lives: /<slug>.html by default, or its own path when it is
     a standalone page that this script does not generate."""
@@ -522,6 +558,8 @@ CF_BEACON_SKIP = {
     "tools-gpa.html",           # "مفيش حاجة بتتبعت لأي سيرفر"
     "invoice/index.html",       # "مفيش رفع ولا سيرفر"
     "broiler/index.html",       # برنامج العنبر: البيانات على الجهاز ومفيش سيرفر
+    "hakayat/index.html",       # «تُقرأ بلا إنترنت» — التطبيق بيوعد إنه مش بيجمع حاجة
+    "hadith/index.html",        # «لا يجمع شيئًا عنك» — نفس الوعد
 }
 
 

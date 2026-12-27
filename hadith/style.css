@@ -140,6 +140,7 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px}
 .about-card h2{font-size:17px;margin-bottom:12px}
 .about-card p{font-size:14px;line-height:2;color:var(--ink-2);margin-bottom:10px}
 .about-card p:last-child{margin-bottom:0}
+.about-card a.apk{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 
 /* ===== tabbar ===== */
 .tabbar{

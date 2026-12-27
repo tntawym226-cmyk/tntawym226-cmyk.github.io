@@ -79,7 +79,7 @@
       kind: 'day',   mow: 'bands',    g1: '#1F7F48', g2: '#186B3C', tint: '#1B5FA8',
       step: '#20281F', board: ['#123A5A', '#1D4B2E', '#8C1D2E', '#3A2C6B'], cap: 0.9 },
     { id: 'portsaid', ar: 'استاد بورسعيد',       en: 'Port Said Stadium',
-      kind: 'dusk',  mow: 'checks',   g1: '#2F7440', g2: '#256237', tint: '#C9A227',
+      kind: 'dusk',  mow: 'checks',   g1: '#2F7440', g2: '#256237', tint: '#E63946',
       step: '#282218', board: ['#4A3A12', '#2E0B12', '#1E3A4C', '#25603A'], cap: 0.8 },
     { id: 'mansoura', ar: 'استاد المنصورة',      en: 'Mansoura Stadium',
       kind: 'day',   mow: 'length',   g1: '#2B8B50', g2: '#217544', tint: '#1E7A44',
