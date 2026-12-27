@@ -2031,17 +2031,23 @@
         fpsBox = document.createElement('div');
         fpsBox.id = 'fpsBox';
         fpsBox.setAttribute('dir', 'ltr');
+        /* same shape as the driving game's readout: one big frame number, then the details */
+        fpsBox.innerHTML = '<b id="fpsBig">-</b><span id="fpsDet"></span>';
         document.body.appendChild(fpsBox);
         // the readout is written on its own timer so a stalled loop still says so
+        var big = fpsBox.querySelector('#fpsBig'), det = fpsBox.querySelector('#fpsDet');
+        var opsPrev = 0;
         setInterval(function () {
           if (!fpsBox) return;
-          if (!fpsN) { fpsBox.textContent = 'frame -   (no frames yet)'; return; }
+          if (!fpsN) { big.textContent = '- fps'; det.textContent = 'no frames yet'; return; }
           var avgMs = (fpsAcc / fpsN) * 1000;
-          fpsBox.textContent = 'frame ' + (fpsLast * 1000).toFixed(1) + ' ms   ' + (avgMs > 0 ? (1000 / avgMs).toFixed(0) : '-') + ' fps\n' +
-            'avg   ' + avgMs.toFixed(1) + ' ms over ' + fpsN + ' frames\n' +
-            'update ' + (fpsUpd / fpsN).toFixed(1) + ' ms   render ' + (fpsRnd / fpsN).toFixed(1) + ' ms';
+          var ops = window.__fbOps || 0, opsFrame = Math.round((ops - opsPrev) / fpsN);
+          opsPrev = ops;
+          big.textContent = (fpsLast > 0 ? (1000 / fpsLast).toFixed(0) : '-') + ' fps';
+          det.textContent = (fpsLast * 1000).toFixed(1) + ' ms   avg ' + avgMs.toFixed(1) + '   ' + fpsN + ' fr'
+            + '\n' + opsFrame + ' calls   ' + (fpsUpd / fpsN).toFixed(1) + '/' + (fpsRnd / fpsN).toFixed(1) + ' ms u/r';
           fpsAcc = 0; fpsUpd = 0; fpsRnd = 0; fpsN = 0;
-        }, 250);
+        }, 500);
       }
     } catch (e) {}
     try {
