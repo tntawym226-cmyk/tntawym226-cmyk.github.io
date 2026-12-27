@@ -265,8 +265,9 @@
   /* ---------- share ---------- */
   const actions = $('#actions'), mask = $('#sheetMask');
 
-  function openActions(){ actions.classList.add('open'); mask.classList.add('open'); }
-  function closeActions(){ actions.classList.remove('open'); mask.classList.remove('open'); }
+  function openActions(){ actions.classList.add('open'); actions.setAttribute('aria-hidden','false'); mask.classList.add('open'); }
+  function closeActions(){ actions.classList.remove('open'); actions.setAttribute('aria-hidden','true'); mask.classList.remove('open'); }
+  actions.setAttribute('aria-hidden','true');
 
   $('#shareBtn').addEventListener('click', openActions);
   mask.addEventListener('click', closeActions);
@@ -453,6 +454,18 @@
     const i = DATA.findIndex(d => d.n === n);
     if (i >= 0) openReader(i);
   }
+
+  window.addEventListener('hashchange', () => {
+    const h = location.hash;
+    if (h === '#saved' || h === '#about') {
+      const t = document.querySelector('.tab[data-view="' + h.slice(1) + '"]');
+      if (t) t.click();
+      return;
+    }
+    const n = parseInt(h.slice(1), 10);
+    const i = DATA.findIndex(d => d.n === n);
+    if (i >= 0 && !reader.classList.contains('open')) openReader(i);
+  });
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
