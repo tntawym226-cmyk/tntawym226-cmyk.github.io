@@ -1095,14 +1095,28 @@ export class World {
   buildSky() {
     const mat = new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
-      uniforms: { top: { value: new THREE.Color(0x3d7fd4) }, hor: { value: new THREE.Color(0xbfdcf5) }, sunDir: { value: new THREE.Vector3(0.4, 0.8, 0.3) }, sunCol: { value: new THREE.Color(0xfff0c0) }, dust: { value: new THREE.Color(0xd8c9a8) }, haze: { value: 0.35 }, stars: { value: 0 }, tm: { value: 0 } },
+      uniforms: { top: { value: new THREE.Color(0x3d7fd4) }, hor: { value: new THREE.Color(0xbfdcf5) }, sunDir: { value: new THREE.Vector3(0.4, 0.8, 0.3) }, sunCol: { value: new THREE.Color(0xfff0c0) }, dust: { value: new THREE.Color(0xd8c9a8) }, haze: { value: 0.35 }, stars: { value: 0 }, cover: { value: 0.55 }, tm: { value: 0 } },
       vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: `varying vec3 vP; uniform vec3 top,hor,sunDir,sunCol,dust; uniform float stars,tm,haze;
+      fragmentShader: `varying vec3 vP; uniform vec3 top,hor,sunDir,sunCol,dust; uniform float stars,tm,haze,cover;
       float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
       float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
+      float fbm(vec2 p){ float a=0.5,s=0.; for(int i=0;i<5;i++){ s+=a*n(p); p=p*2.03+vec2(3.1,7.7); a*=0.5; } return s; }
       void main(){ vec3 d=normalize(vP); float t=pow(clamp(d.y,0.,1.),0.55); vec3 c=mix(hor,top,t);
-        float s=max(dot(d,normalize(sunDir)),0.); c+=sunCol*(pow(s,600.)*3.+pow(s,24.)*0.35+pow(s,4.)*0.12);
-        if(d.y>0.02){ vec2 q=d.xz/(d.y+0.25)*3.3+vec2(tm*0.004,0.); float cl=n(q*1.1)*0.5+n(q*2.6)*0.3+n(q*5.9)*0.2; cl=smoothstep(0.54,0.9,cl); c=mix(c,mix(hor,vec3(1.),0.65)*(0.55+0.45*clamp(sunDir.y*2.+0.3,0.,1.)),cl*0.55*smoothstep(0.02,0.25,d.y)); }
+        vec3 sd=normalize(sunDir); float s=max(dot(d,sd),0.);
+        c+=sunCol*(pow(s,600.)*3.+pow(s,24.)*0.35+pow(s,4.)*0.12);
+        if(d.y>0.0){
+          // clouds: a warped fbm field, lit from the sun side and darker underneath, so they
+          // read as volumes rather than a flat noise wash. cover comes from the time of day.
+          vec2 q=d.xz/(d.y+0.18)*1.55+vec2(tm*0.0035,tm*0.0013);
+          q+=vec2(fbm(q*0.65),fbm(q*0.65+13.7))*1.25;
+          float cl=fbm(q*1.3);
+          float dens=smoothstep(0.54-cover*0.20,0.88,cl);
+          float lit=clamp(dot(normalize(vec3(d.x,0.30,d.z)),sd)*0.5+0.5,0.,1.);
+          vec3 body=mix(mix(hor,vec3(0.66,0.70,0.76),0.5),sunCol*1.1,pow(s,3.)*0.75);
+          body=mix(body*0.70,body,lit);
+          float fade=smoothstep(0.0,0.16,d.y)*(1.0-smoothstep(0.70,1.0,d.y)*0.45);
+          c=mix(c,body,dens*fade*(0.70+0.30*cover));
+        }
         float band=smoothstep(0.34,0.0,d.y); c=mix(c,dust,band*haze);
         if(stars>0.0 && d.y>0.05){ vec2 q=d.xz/(d.y+0.35)*260.; vec2 g=floor(q); vec2 f=fract(q)-0.5;
           float st=step(0.9965,h(g))*smoothstep(0.42,0.02,length(f)); c+=vec3(st)*stars*(0.55+0.45*h(g+7.)); }
@@ -1123,12 +1137,12 @@ export class World {
   // phase: 'day' | 'evening' | 'night'
   setTime(phase) {
     const P = {
-      day: { top: 0x2f6ec6, hor: 0xd7dfe4, fog: 0xccd6d8, sun: [0.58, 0.46, 0.36], sunCol: 0xfff0cf, sunI: 2.25, hemi: 0.82, hemiSky: 0xa9c8f2, hemiGr: 0x8a7a5a, exp: 1.02, night: 0, stars: 0, dust: 0xd9cbac, haze: 0.40 },
-      evening: { top: 0x3a4f8f, hor: 0xffa560, fog: 0xe0a070, sun: [0.85, 0.22, 0.3], sunCol: 0xffa050, sunI: 2.2, hemi: 0.55, hemiSky: 0xffc9a0, hemiGr: 0x5a4a45, exp: 0.95, night: 0.35, stars: 0.0, dust: 0xe0a878, haze: 0.44 },
-      night: { top: 0x040a1e, hor: 0x121c34, fog: 0x0b1226, sun: [-0.3, 0.55, -0.4], sunCol: 0x8fa8ff, sunI: 0.35, hemi: 0.22, hemiSky: 0x45609a, hemiGr: 0x12121c, exp: 0.9, night: 1, stars: 1, dust: 0x1b2438, haze: 0.22 },
+      day: { top: 0x2f6ec6, hor: 0xd7dfe4, fog: 0xccd6d8, sun: [0.58, 0.46, 0.36], sunCol: 0xfff0cf, sunI: 2.25, hemi: 0.82, hemiSky: 0xa9c8f2, hemiGr: 0x8a7a5a, exp: 1.02, night: 0, stars: 0, dust: 0xd9cbac, haze: 0.38, cover: 0.66 },
+      evening: { top: 0x2b3a70, hor: 0xffa560, fog: 0xe0a070, sun: [0.85, 0.22, 0.3], sunCol: 0xffa050, sunI: 2.2, hemi: 0.55, hemiSky: 0xffc9a0, hemiGr: 0x5a4a45, exp: 0.95, night: 0.35, stars: 0.0, dust: 0xe0a878, haze: 0.30, cover: 0.72 },
+      night: { top: 0x040a1e, hor: 0x121c34, fog: 0x0b1226, sun: [-0.3, 0.55, -0.4], sunCol: 0x8fa8ff, sunI: 0.35, hemi: 0.22, hemiSky: 0x45609a, hemiGr: 0x12121c, exp: 0.9, night: 1, stars: 1, dust: 0x1b2438, haze: 0.22, cover: 0.30 },
     }[phase];
     this.phase = phase; this.P = P;
-    const u = this.sky.material.uniforms; u.top.value.set(P.top); u.hor.value.set(P.hor); u.sunDir.value.set(...P.sun); u.sunCol.value.set(P.sunCol); u.stars.value = P.stars;
+    const u = this.sky.material.uniforms; u.top.value.set(P.top); u.hor.value.set(P.hor); u.sunDir.value.set(...P.sun); u.sunCol.value.set(P.sunCol); u.stars.value = P.stars; u.cover.value = P.cover;
     if (u.dust) { u.dust.value.set(P.dust); u.haze.value = P.haze; }
     this.sun.color.set(P.sunCol); this.sun.intensity = P.sunI; this.hemi.color.set(P.hemiSky); this.hemi.groundColor.set(P.hemiGr); this.hemi.intensity = P.hemi;
     this.fill.intensity = P.night * 0.85;
