@@ -898,6 +898,33 @@
        up behind you only 37.3% of the time, at 1.46 m away. That is a shuffle, not a take-on.
        The ball now goes further past him and the body goes with it, so the move ends with the
        defender behind you rather than beside you. */
+    /* A defender who is already moving into the side you are going to has shut that door,
+       and going through it anyway is not a take-on, it is a giveaway. This is the difference
+       between a move that works on anyone and a move that works on a defender who has been
+       sold: the man who reads it keeps the ball. */
+    var exx = sx * side, exy = sy * side;
+    var cover = best.vx * exx + best.vy * exy;          // metres per second into the exit
+    /* And a second man standing in the door shuts it whatever the first one is doing: beating
+       one defender is a take-on, walking into two is a wall. */
+    var second = 1e9;
+    for (var si = 0; si < m.players.length; si++) {
+      var so = m.players[si];
+      if (so.team === p.team || so.off || so.isGK || so === best) continue;
+      var sdx = so.x - p.x, sdy = so.y - p.y, sd = Math.hypot(sdx, sdy);
+      if (sd < second) second = sd;
+    }
+    if (second < 2.95) {
+      takeBall(m, best);
+      best.tricked = 0; p.trick = 0;
+      m.onEvent('trickLost', {});
+      return;
+    }
+    if (bd < 2.0 && cover > 0.85) {
+      takeBall(m, best);
+      best.tricked = 0; p.trick = 0; p.trickCd = 0.8;
+      m.onEvent('trickLost', {});
+      return;
+    }
     var push = 9.8 + Math.min(3.0, bd * 1.3);
     b.owner = null; b.last = p; b.lastTeam = p.team;
     b.vx = (rx * 0.72 + sx * side * 0.95) * push;
