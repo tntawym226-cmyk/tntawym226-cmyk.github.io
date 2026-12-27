@@ -1633,16 +1633,17 @@ function dbgStart() {
   if (!DBG) return;
   dbgEl = document.createElement('div');
   dbgEl.id = 'fpsBox'; dbgEl.setAttribute('dir', 'ltr');
-  dbgEl.style.cssText = 'position:fixed;left:8px;top:8px;z-index:99999;background:rgba(0,0,0,.72);color:#e8e8e8;font:12px/1.45 ui-monospace,monospace;padding:6px 8px;border-radius:6px;white-space:pre;pointer-events:none';
+  dbgEl.style.cssText = 'position:fixed;left:8px;top:64px;z-index:99999;background:rgba(0,0,0,.62);color:#fff;padding:6px 10px 7px;border-radius:8px;pointer-events:none;text-align:left;text-shadow:0 1px 3px #000;min-width:104px';
+  dbgEl.innerHTML = '<div id="fpsBig" style="font:800 26px/1.05 ui-monospace,monospace;color:#fff">-</div>'
+    + '<div id="fpsDet" style="font:600 11px/1.35 ui-monospace,monospace;color:#d8d8d8;white-space:pre"></div>';
   document.body.appendChild(dbgEl);
+  const big = dbgEl.querySelector('#fpsBig'), det = dbgEl.querySelector('#fpsDet');
   setInterval(() => {
-    const avg = dbgN ? dbgAcc / dbgN : 0, i = renderer.info.render;
-    const last = dbgLastMs || 0;
-    // a slow device can render fewer than one frame per window: the last frame time stays on
-    // screen instead of the readout dropping to zero.
-    dbgEl.textContent = 'frame ' + last.toFixed(1) + ' ms   ' + (last > 0 ? (1000 / last).toFixed(0) : '-') + ' fps'
-      + '\navg ' + (avg ? avg.toFixed(1) : '-') + ' ms over ' + dbgN + ' frames   worst ' + (dbgN ? dbgWorst.toFixed(0) : '-') + ' ms'
-      + '\ncalls ' + i.calls + '   tris ' + Math.round(i.triangles / 1000) + 'k'
+    // the fps is the number someone reads off a phone at arm's length, so it gets its own big line
+    const avg = dbgN ? dbgAcc / dbgN : 0, last = dbgLastMs || 0, i = renderer.info.render;
+    big.textContent = (last > 0 ? (1000 / last).toFixed(0) : '-') + ' fps';
+    det.textContent = last.toFixed(1) + ' ms   avg ' + (avg ? avg.toFixed(1) : '-') + '   worst ' + (dbgN ? dbgWorst.toFixed(0) : '-')
+      + '\n' + i.calls + ' calls   ' + Math.round(i.triangles / 1000) + 'k tris'
       + '\nshadow ' + (renderer.shadowMap.enabled ? 'on ' + (world && world.sun && world.sun.shadow.map ? world.sun.shadow.map.width : '-') : 'off')
       + '   dpr ' + renderer.getPixelRatio();
     dbgAcc = 0; dbgN = 0; dbgWorst = 0;
