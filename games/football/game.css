@@ -350,11 +350,21 @@ html[lang="ar"] .ov-kicker { letter-spacing: .02em; font-size: .8rem; }
 .ov-title {
   unicode-bidi: isolate;
   font-variant-numeric: tabular-nums;
-  font-family: var(--display); font-size: clamp(2.2rem, 14vw, 3.2rem); font-weight: 400; line-height: 1.05;
+  /* the fixture was set at 14vw, which on a wide screen ran over the men behind it. A start
+     card is a caption, not a poster: it is read once, over a pitch that has to stay visible. */
+  font-family: var(--display); font-size: clamp(1.6rem, 6vw, 2.4rem); font-weight: 400; line-height: 1.05;
   background: linear-gradient(180deg, #FFF8EC, #E63946 80%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .ov-sub { color: var(--ink-soft); font-size: .82rem; margin-top: 8px; }
+/* the ground is the thing the player is meant to notice, so it gets a plate of its own: small
+   grey text on grass is a thing you find, not a thing you see */
+.ov-ground {
+  display: inline-block; margin-top: 9px; padding: 5px 14px; border-radius: 999px;
+  background: rgba(6, 10, 8, .82); border: 1px solid rgba(247, 200, 119, .55);
+  color: #FFE3B0; font-size: 1rem; font-weight: 700; letter-spacing: .01em;
+}
+.ov-ground:empty { display: none; }
 
 /* ---------- pause ---------- */
 .pause {
@@ -484,7 +494,10 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
 /* ---------- coach, controls panel ---------- */
 .icon-btn--help { font-weight: 700; font-size: .95rem; margin-inline-end: 6px; }
 .coach {
-  position: absolute; inset-inline: 12px; top: 126px; z-index: 6;
+  /* half the width and out of the middle of the goal: this panel used to run the whole width
+     of the screen at the height of the net, which is the worst place on the pitch for it */
+  position: absolute; left: 50%; right: auto; transform: translateX(-50%);
+  max-width: min(58vw, 420px); top: 126px; z-index: 6;
   display: flex; align-items: center; gap: 10px; padding: 9px 12px;
   border-radius: 14px; border: 1px solid var(--gold-dim);
   background: rgba(10, 12, 11, .86); backdrop-filter: blur(6px);
@@ -591,7 +604,8 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
   .cp-card { width: min(560px, 100%); max-height: 96vh; padding: 12px 14px; }
   .cp-row { padding: 5px 0; }
   .cp-touch-art { display: none; }
-  .ov-title { font-size: clamp(1.8rem, 9vh, 2.6rem); }
+  .ov-title { font-size: clamp(1.4rem, 6vh, 1.9rem); }
+  .ov-ground { font-size: .9rem; padding: 4px 11px; }
   .pause-card { padding: 14px 16px; gap: 7px; }
   .setpiece-hint { top: 46px; bottom: auto; }
 }

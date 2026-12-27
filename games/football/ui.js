@@ -794,6 +794,7 @@
     $('ovKicker').textContent = kickerKey ? FB.t(kickerKey) : '';
     $('ovTitle').textContent = title || '';
     $('ovSub').textContent = sub || '';
+    if ($('ovGround') && kickerKey !== 'kickoffMsg') { var gg = $('ovGround'); if (gg) gg.textContent = ''; }
     ov.hidden = false;
     clearTimeout(ovTimer);
     ovTimer = setTimeout(function () { ov.hidden = true; }, ms || 1500);
@@ -1039,7 +1040,9 @@
     (function nameGround(tries) {
       if (!match) return;
       if (match.paused && (tries || 0) < 60) { setTimeout(function () { nameGround((tries || 0) + 1); }, 250); return; }
-      overlay('kickoffMsg', teamName(0) + ' × ' + teamName(1), groundName, 2200);
+      overlay('kickoffMsg', teamName(0) + ' × ' + teamName(1), '', 2200);
+      var gEl = $('ovGround');
+      if (gEl) gEl.textContent = groundName;
     })(0);
     preMatchRead();
     if (FB.Audio) FB.Audio.init();

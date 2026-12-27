@@ -1815,6 +1815,15 @@
       ];
       var spot = null;
       for (var oi = 0; oi < opts.length; oi++) if (free(opts[oi][0], opts[oi][1], bw, bh)) { spot = opts[oi]; break; }
+      if (spot) {
+        /* a name that runs off the side of the screen is half a name: the box is pulled back
+           inside the frame, and if it no longer fits cleanly it is dropped like any other */
+        var cx0 = Math.max(4, Math.min(W - bw - 4, spot[0]));
+        if (cx0 !== spot[0]) {
+          spot = [cx0, spot[1]];
+          if (c.pr !== 0 && !free(spot[0], spot[1], bw, bh)) continue;
+        }
+      }
       if (!spot) {
         if (c.pr !== 0) continue;
         /* the man you control always gets a name; if every spot is taken, take the one that
