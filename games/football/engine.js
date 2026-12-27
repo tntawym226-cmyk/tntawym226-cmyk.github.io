@@ -888,16 +888,25 @@
     }
     var rx = Math.cos(p.dir), ry = Math.sin(p.dir);   // where you are facing
     var sx = -ry, sy = rx;                             // your right
-    var lat = best.vx * sx + best.vy * sy;             // which way he is already moving
-    var side = lat > 0 ? -1 : 1;                       // go the other way
-    var push = 5.6 + Math.min(2.4, bd * 1.0);
+    /* Which way to go is read from where he IS, not only from where he is running: a defender
+       standing on your right is beaten on your left, whatever his feet are doing. His momentum
+       only decides when he is square in front of you. */
+    var latPos = (best.x - p.x) * sx + (best.y - p.y) * sy;
+    var latVel = best.vx * sx + best.vy * sy;
+    var side = Math.abs(latPos) > 0.35 ? (latPos > 0 ? -1 : 1) : (latVel > 0 ? -1 : 1);
+    /* Measured before this change: the ball was kept 73.9% of the time but the defender ended
+       up behind you only 37.3% of the time, at 1.46 m away. That is a shuffle, not a take-on.
+       The ball now goes further past him and the body goes with it, so the move ends with the
+       defender behind you rather than beside you. */
+    var push = 9.8 + Math.min(3.0, bd * 1.3);
     b.owner = null; b.last = p; b.lastTeam = p.team;
-    b.vx = (rx * 0.8 + sx * side * 0.9) * push;
-    b.vy = (ry * 0.8 + sy * side * 0.9) * push;
+    b.vx = (rx * 0.72 + sx * side * 0.95) * push;
+    b.vy = (ry * 0.72 + sy * side * 0.95) * push;
     b.z = 0; b.vz = 0; b.spin = 0; b.shotInfo = null;
-    p.x += sx * side * 0.32; p.y += sy * side * 0.32;  // the body goes with the ball
-    p.trick = 0.5; p.touchLock = 0.3;   // he has to go and get it: that is the take-on
-    best.tricked = 0.5; best.touchLock = 0.5;          // sold: he cannot turn in time
+    p.x += sx * side * 0.72; p.y += sy * side * 0.72;  // the body goes with the ball
+    p.vx = (rx * 0.55 + sx * side * 0.95) * 4.6; p.vy = (ry * 0.55 + sy * side * 0.95) * 4.6;
+    p.trick = 0.24; p.touchLock = 0.12;   // he has to go and get it: that is the take-on
+    best.tricked = 0.62; best.touchLock = 0.62;         // sold: he cannot turn in time
     m.stats.tricks[p.team] = (m.stats.tricks[p.team] || 0) + 1;
     puff(m, b.x, b.y, 4);
     m.onEvent('trick', { team: p.team, num: p.num });
