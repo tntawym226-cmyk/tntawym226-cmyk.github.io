@@ -1019,7 +1019,7 @@
       var limY = m.pitch.l / 2 - 0.5, limX = m.pitch.w / 2 - 0.4;
       if (ty > limY) ty = limY; else if (ty < -limY) ty = -limY;
       if (tx > limX) tx = limX; else if (tx < -limX) tx = -limX;
-      var k = Math.min(1, dt * 15);
+      var k = Math.min(1, dt * 8.5);
       b.x += (tx - b.x) * k; b.y += (ty - b.y) * k;
       b.z = 0; b.vz = 0; b.vx = p.vx; b.vy = p.vy;
       b.spin += sp * dt * 2.4;
@@ -1218,13 +1218,24 @@
       best.touchLock = 0.35;
       return;
     }
-    if (!best.isGK && speed > 16 && b.z < 1.2 && !(best.teamHeavy)) {
-      // a hard ball is not glued to the foot: first touch can run away from you
-      var touch = humanDriven(m, best) ? 0.22 : 0.34;
-      if (Math.random() < touch * (speed - 14) / 14) {
-        b.vx *= 0.38; b.vy *= 0.38; b.last = best; b.lastTeam = best.team;
-        best.touchLock = 0.3; m.poss = best.team;
+    if (!best.isGK && speed > 11 && b.z < 1.2) {
+      /* A hard ball is not glued to the foot: the first touch kills most of the pace and
+         sometimes fails to kill it. The threshold used to sit at 16 m/s, which is faster than
+         most passes in this game travel, so almost every reception was a clean trap. It now
+         starts where passes actually arrive, and the man's own control decides the rest:
+         the one you are driving traps better than a stranger, and a better passer traps
+         better than a worse one. */
+      var skillT = (best === m.ctrl && m.human) ? 0.85 : (0.6 + (m.diff.pass || 0.7) * 0.3);
+      var touch = (1 - skillT) * (humanDriven(m, best) ? 0.9 : 1.15);
+      if (Math.random() < touch * (speed - 9) / 15) {
+        var keep2 = 0.34 + (1 - Math.min(1, (speed - 9) / 16)) * 0.2;
+        b.vx *= keep2; b.vy *= keep2;
+        b.last = best; b.lastTeam = best.team;
+        best.touchLock = 0.26; m.poss = best.team;
+        if (!m.stats.firstTouch) m.stats.firstTouch = [0, 0];
+        m.stats.firstTouch[best.team]++;
         puff(m, b.x, b.y, 3);
+        if (FB.Audio && FB.Audio.thud) FB.Audio.thud();
         return;
       }
     }
