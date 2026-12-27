@@ -26,4 +26,7 @@ python3 scripts/build_note_check.py
 echo "== version: the app version and the served version agree =="
 python3 scripts/bump_version.py --check
 
+echo "== sitemap: whole, and listing every chapter the catalog has =="
+python3 scripts/sitemap_check.py
+
 echo "deploy_check: ok"

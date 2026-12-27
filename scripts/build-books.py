@@ -61,10 +61,13 @@ def read(name):
     with open(os.path.join(ROOT, name), encoding="utf-8") as f: return f.read()
 
 def write(name, text):
+    """Write the whole file or none of it: see the same function in site-shell."""
     p = os.path.join(ROOT, name)
     d = os.path.dirname(p)
     if d: os.makedirs(d, exist_ok=True)
-    with open(p, "w", encoding="utf-8") as f: f.write(text)
+    tmp = os.path.join(d or ROOT, "." + os.path.basename(p) + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as f: f.write(text)
+    os.replace(tmp, p)
 
 def head(title, desc, path, jsonld=None, og="website", image=None, robots=""):
     url = SITE + clean_url(path)

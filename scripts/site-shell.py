@@ -476,7 +476,20 @@ def read(p):
 
 
 def write(p, s):
-    io.open(os.path.join(ROOT, p), "w", encoding="utf-8").write(s)
+    """Write the whole file or none of it.
+
+    Several passes and several scripts write sitemap.xml in one build, and a
+    reader - a check, an editor, another agent's grep - can land in the middle
+    of a plain open(..., "w"). The file is written beside its destination and
+    moved into place, so nobody ever sees a half a sitemap.
+    """
+    path = os.path.join(ROOT, p)
+    d = os.path.dirname(path)
+    if d:
+        os.makedirs(d, exist_ok=True)
+    tmp = os.path.join(d or ROOT, "." + os.path.basename(path) + ".tmp")
+    io.open(tmp, "w", encoding="utf-8").write(s)
+    os.replace(tmp, path)
 
 
 def account_pass():

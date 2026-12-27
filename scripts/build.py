@@ -1746,7 +1746,9 @@ def encode_sitemap_locs():
 
     out = re.sub(r"<loc>([^<]+)</loc>", fix, src)
     if out != src and not DRY:
-        io.open(path, "w", encoding="utf-8").write(out)
+        tmp = os.path.join(os.path.dirname(path), "." + os.path.basename(path) + ".tmp")
+        io.open(tmp, "w", encoding="utf-8").write(out)
+        os.replace(tmp, path)
     return count[0]
 
 
