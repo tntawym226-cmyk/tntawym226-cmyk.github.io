@@ -293,12 +293,31 @@
     g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
   }
 
-  /* an upright figure seen from a high three-quarter angle: feet at (p.x, p.y) */
+  /* an upright figure seen from a high three-quarter angle: feet at (p.x, p.y).
+     The proportions are a footballer's, not a mascot's: 1 unit is about 0.62 m, so the head
+     is a seventh of the body instead of a quarter, the shoulders are 0.72 units wide and the
+     legs are nearly half the height. Every man on the pitch is built from the same skeleton
+     but not from the same body: height, build, skin, hair, boots and sleeve length all vary
+     by his index, so a squad does not look like eleven copies. */
+  var SKINS = ['#E8B98F', '#DCA97E', '#C9926A', '#B57A4F', '#8F5A34', '#6E4526'];
+  var HAIRS = ['#15100D', '#241A12', '#3A2416', '#4C3220'];
+  var BOOTS = ['#141414', '#EFEFEF', '#E63946', '#1E7FC2', '#F2C300'];
+  function hsh(n, m) { return Math.abs((n * 2654435761) >>> 0) % m; }
+
   function drawPlayer(g, p, m) {
-    var skin = SKINS[p.i % SKINS.length];
-    var HAIR = HAIRS[p.i % HAIRS.length];
+    var seed = (p.i || 0) + 1;
+    var skin = SKINS[hsh(seed + 3, SKINS.length)];
+    var hairCol = HAIRS[hsh(seed + 11, HAIRS.length)];
+    var hairStyle = hsh(seed + 7, 5);          // 0 buzz, 1 short, 2 curly, 3 bald, 4 afro
+    var bootCol = BOOTS[hsh(seed + 19, BOOTS.length)];
+    var longSleeve = hsh(seed + 23, 7) === 0;
+    var H = 0.94 + hsh(seed + 29, 13) * 0.01;  // 0.94 .. 1.06 of the drawn height
+    var BW = 0.93 + hsh(seed + 31, 15) * 0.01; // 0.93 .. 1.07 of the drawn build
     var sp = Math.hypot(p.vx, p.vy);
     var cd = Math.cos(p.dir), sd = Math.sin(p.dir);
+    var sockCol = p.c1;
+    var shorts = p.isGK ? '#101010' : p.c2;
+
     g.save();
     g.translate(p.x, p.y);
     /* your side carries a mark at his feet. Which shirt is yours is answered before the eye
@@ -312,141 +331,184 @@
     }
     // contact shadow, so the player stands on the grass instead of floating over it
     g.beginPath();
-    g.ellipse(0, 0.08, 0.82, 0.36, 0, 0, TAU);
+    g.ellipse(0, 0.07, 0.62, 0.27, 0, 0, TAU);
     g.fillStyle = 'rgba(0,0,0,.26)';
     g.fill();
     // the man on the ball carries a ring at his feet, so two players in a heap still read as two
     if (m && m.ball && m.ball.owner === p) {
-      g.beginPath(); g.ellipse(0, 0.1, 1.02, 0.46, 0, 0, TAU);
-      g.strokeStyle = 'rgba(255,255,255,.62)'; g.lineWidth = 0.15; g.stroke();
+      g.beginPath(); g.ellipse(0, 0.09, 0.9, 0.4, 0, 0, TAU);
+      g.strokeStyle = 'rgba(255,255,255,.62)'; g.lineWidth = 0.13; g.stroke();
     }
-    /* item 13: a jumping man leaves the ground, and his shadow stays on the grass */
     if (p.hopH) g.translate(0, -p.hopH);
+
+    /* a sliding man, a keeper going down, a celebration slide: the body is horizontal and
+       none of the standing geometry applies */
     var celSlide = p.celeb && p.celeb.type === 'slide';
     if (p.slide > 0 || celSlide || (p.isGK && p.dive > 0)) {
       var ang = celSlide ? p.dir : (p.slide > 0 ? p.dir : (p.diveX >= p.x ? 0 : Math.PI));
       g.rotate(ang);
-      limb(g, -0.9, -0.12, 0.2, -0.12, 0.34, p.c2 === '#101010' ? '#101010' : p.c2);
-      limb(g, -0.9, 0.16, 0.25, 0.16, 0.34, p.c2 === '#101010' ? '#101010' : p.c2);
-      rr(g, -0.55, -0.42, 1.1, 0.84, 0.3); g.fillStyle = p.c1; g.fill();
+      limb(g, -0.85, -0.14, 0.16, -0.14, 0.32, skin);
+      limb(g, -0.85, 0.14, 0.2, 0.14, 0.32, skin);
+      rr(g, -0.5, -0.4, 1.0, 0.8, 0.28); g.fillStyle = p.c1; g.fill();
       g.lineWidth = 0.07; g.strokeStyle = 'rgba(0,0,0,.4)'; g.stroke();
-      g.beginPath(); g.arc(0.78, 0, 0.3, 0, TAU); g.fillStyle = skin; g.fill();
-      g.beginPath(); g.arc(0.7, 0, 0.3, Math.PI * 0.55, Math.PI * 1.45); g.fillStyle = HAIR; g.fill();
-      if (p.isGK) { g.beginPath(); g.arc(1.15, -0.42, 0.2, 0, TAU); g.arc(1.15, 0.42, 0.2, 0, TAU); g.fillStyle = '#F2C300'; g.fill(); }
+      rr(g, -0.5, -0.4, 0.5, 0.8, 0.24); g.fillStyle = shorts; g.fill();
+      g.beginPath(); g.arc(0.72, 0, 0.24, 0, TAU); g.fillStyle = skin; g.fill();
+      g.beginPath(); g.arc(0.62, 0, 0.25, Math.PI * 0.55, Math.PI * 1.45); g.fillStyle = hairCol; g.fill();
+      if (p.isGK) { g.beginPath(); g.arc(1.05, -0.38, 0.18, 0, TAU); g.arc(1.05, 0.38, 0.18, 0, TAU); g.fillStyle = '#F2C300'; g.fill(); }
       g.restore();
       return;
     }
-    var k = 1.08;   // the figure is drawn a touch larger than the collision circle so it reads on a phone
-    g.scale(k, k);
+
+    var k = 1.12;
+    g.scale(k * H, k * H);
     var ph = p.run || 0;
     var amp = Math.min(1, sp / 4.2);
-    // lean into the run, and a small bob on every stride so the body is not rigid
-    var lean = Math.min(0.10, sp * 0.016) * (cd >= 0 ? 1 : -1);
-    g.rotate(lean * 0.55);
-    var idle = Math.sin((m.clock || 0) * 2.6 + (p.i || 0)) * 0.025 * (1 - amp);
-    g.translate(0, -Math.abs(Math.sin(ph)) * 0.06 * amp - idle);
-    // a goal celebration: he jumps, or throws his arms up
+    var lean = Math.min(0.09, sp * 0.014) * (cd >= 0 ? 1 : -1);
+    g.rotate(lean * 0.5);
+    var idle = Math.sin((m.clock || 0) * 2.6 + (p.i || 0)) * 0.02 * (1 - amp);
+    g.translate(0, -Math.abs(Math.sin(ph)) * 0.05 * amp - idle);
+
     var celJump = p.celeb && p.celeb.type === 'jump';
     var celArms = p.celeb && p.celeb.type === 'arms';
-    if (celJump) g.translate(0, -Math.abs(Math.sin((m.clock || 0) * 7)) * 0.34);
-    var sw = Math.sin(ph) * 0.52 * amp;
-    var lift = Math.max(0, Math.sin(ph)) * 0.3 * amp, lift2 = Math.max(0, -Math.sin(ph)) * 0.3 * amp;
-    var shorts = p.isGK ? '#101010' : p.c2;
-    var sock = p.c1;
-    // legs: swing runs along the direction of travel
-    var lx = -0.2, rx = 0.2;
-    var fx1 = lx + cd * sw, fy1 = -lift + sd * sw * 0.55;
-    var fx2 = rx - cd * sw, fy2 = -lift2 - sd * sw * 0.55;
-    limb(g, lx, -1.0, fx1, fy1 - 0.1, 0.46, 'rgba(0,0,0,.45)');
-    limb(g, rx, -1.0, fx2, fy2 - 0.1, 0.46, 'rgba(0,0,0,.45)');
-    limb(g, lx, -1.0, fx1, fy1 - 0.1, 0.37, skin);
-    limb(g, rx, -1.0, fx2, fy2 - 0.1, 0.37, skin);
-    limb(g, fx1, fy1 - 0.5, fx1 - cd * 0.1 * amp, fy1 - 0.1, 0.42, sock);
-    limb(g, fx2, fy2 - 0.5, fx2 - cd * 0.1 * amp, fy2 - 0.1, 0.42, sock);
-    // sock band, so the leg reads as boot, sock, calf
-    limb(g, fx1, fy1 - 0.5, fx1, fy1 - 0.4, 0.44, p.c2);
-    limb(g, fx2, fy2 - 0.5, fx2, fy2 - 0.4, 0.44, p.c2);
-    g.fillStyle = '#121212';
-    g.beginPath(); g.ellipse(fx1 + cd * 0.08, fy1, 0.22, 0.14, 0, 0, TAU); g.fill();
-    g.beginPath(); g.ellipse(fx2 + cd * 0.08, fy2, 0.22, 0.14, 0, 0, TAU); g.fill();
-    // shorts
-    rr(g, -0.46, -1.34, 0.92, 0.5, 0.18); g.fillStyle = shorts; g.fill();
-    // arms swing opposite to the legs
-    var asw = -Math.sin(ph) * 0.5 * amp;
-    var armCol = p.isGK ? p.c1 : skin;
-    var lhx = -0.62 + cd * asw, lhy = -1.18 + sd * asw * 0.4;
-    var rhx = 0.62 - cd * asw, rhy = -1.18 - sd * asw * 0.4;
-    if (celArms) {
-      var swing = Math.sin((m.clock || 0) * 8) * 0.12;
-      lhx = -0.72 + swing; lhy = -2.72;
-      rhx = 0.72 + swing; rhy = -2.72;
+    if (celJump) g.translate(0, -Math.abs(Math.sin((m.clock || 0) * 7)) * 0.3);
+
+    // skeleton: feet at 0, hip at -1.42, shoulder at -2.28, head centre at -2.58
+    var HIP = -1.42, KNEE = -0.74, ANKLE = -0.1, WAIST = -1.56, SHO = -2.28, HEADC = -2.58, HR = 0.185;
+    var shoX = 0.38 * BW, waistX = 0.25 * BW, hipX = 0.2 * BW;
+
+    var sw = Math.sin(ph) * 0.40 * amp;
+    var lift = Math.max(0, Math.sin(ph)) * 0.2 * amp, lift2 = Math.max(0, -Math.sin(ph)) * 0.2 * amp;
+
+    // ---- legs: thigh in skin, sock from the knee, boot at the foot
+    for (var s = -1; s <= 1; s += 2) {
+      var swing = s > 0 ? sw : -sw;
+      var hx = s * hipX, hy = HIP;
+      var fx = hx + cd * swing * 1.5, fy = ANKLE - (s > 0 ? lift : lift2);
+      var kx = (hx + fx) * 0.5 + cd * 0.04, ky = (hy + fy) * 0.5;
+      limb(g, hx, hy, kx, ky, 0.225, skin);
+      limb(g, kx, ky, fx, fy, 0.195, sockCol);
+      limb(g, kx, ky + 0.02, kx, ky + 0.1, 0.19, p.c2);       // sock band
+      g.fillStyle = bootCol;
+      g.beginPath(); g.ellipse(fx + cd * 0.05, fy, 0.135, 0.085, 0, 0, TAU); g.fill();
     }
-    limb(g, -0.5, -1.95, lhx, lhy, 0.4, 'rgba(0,0,0,.4)');
-    limb(g, 0.5, -1.95, rhx, rhy, 0.4, 'rgba(0,0,0,.4)');
-    limb(g, -0.5, -1.95, lhx, lhy, 0.31, armCol);
-    limb(g, 0.5, -1.95, rhx, rhy, 0.31, armCol);
-    g.fillStyle = p.isGK ? '#F2C300' : skin;
-    g.beginPath(); g.arc(lhx, lhy + 0.06, 0.15, 0, TAU); g.fill();
-    g.beginPath(); g.arc(rhx, rhy + 0.06, 0.15, 0, TAU); g.fill();
-    // torso with a trim stripe
-    rr(g, -0.58, -2.12, 1.16, 1.0, 0.3); g.fillStyle = p.c1; g.fill();
-    g.save(); rr(g, -0.58, -2.12, 1.16, 1.0, 0.3); g.clip();
-    var sh = g.createLinearGradient(-0.58, -2.12, 0.58, -1.12);
-    sh.addColorStop(0, 'rgba(255,255,255,.18)');
-    sh.addColorStop(0.55, 'rgba(255,255,255,0)');
-    sh.addColorStop(1, 'rgba(0,0,0,.22)');
-    g.fillStyle = sh; g.fillRect(-0.58, -2.12, 1.16, 1.0);
-    g.restore();
-    g.lineWidth = 0.07; g.strokeStyle = 'rgba(0,0,0,.42)'; g.stroke();
-    // short sleeves over the shoulders, so the shirt reads as a shirt and not a barrel
-    rr(g, -0.78, -2.14, 0.34, 0.46, 0.17); g.fillStyle = p.c1; g.fill(); g.stroke();
-    rr(g, 0.44, -2.14, 0.34, 0.46, 0.17); g.fillStyle = p.c1; g.fill(); g.stroke();
-    g.save(); rr(g, -0.58, -2.12, 1.16, 1.0, 0.3); g.clip();
-    g.fillStyle = p.c2; g.globalAlpha = p.isGK ? 0.0 : 0.95;
-    g.fillRect(-0.58, -2.12, 1.16, 0.2);
-    g.globalAlpha = 1; g.restore();
-    // squad number on the shirt. Item 7: not for a man who has been sent off, not even in the
-    // two seconds where the card is held up over him, because a number on the pitch is a label
-    // like any other and his has to be gone the moment the card is.
-    if (p.num && !p.off) {
-      g.font = '700 0.78px system-ui, -apple-system, Segoe UI, sans-serif';
-      g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillStyle = p.ink || '#FFFFFF';
-      g.globalAlpha = 0.9;
-      g.fillText(String(p.num), 0, -1.62);
-      g.globalAlpha = 1;
-    }
-    // head: face shows when looking down the pitch, hair when looking away
-    var hx = cd * 0.07, hy = -2.5 + sd * 0.05;
-    // neck, so the head sits on the shoulders instead of floating above the shirt
-    rr(g, hx - 0.17, hy + 0.2, 0.34, 0.34, 0.12); g.fillStyle = skin; g.fill();
-    g.beginPath(); g.arc(hx, hy, 0.42, 0, TAU); g.fillStyle = skin; g.fill();
+
+    // ---- shorts
+    g.fillStyle = shorts;
+    rr(g, -0.24 * BW, WAIST - 0.02, 0.48 * BW, 0.42, 0.1); g.fill();
     g.lineWidth = 0.05; g.strokeStyle = 'rgba(0,0,0,.35)'; g.stroke();
-    // ears, the cheapest cue that says "head" and not "dot"
-    g.fillStyle = skin;
-    g.beginPath(); g.arc(hx - 0.4, hy + 0.04, 0.12, 0, TAU); g.fill();
-    g.beginPath(); g.arc(hx + 0.4, hy + 0.04, 0.12, 0, TAU); g.fill();
-    g.fillStyle = HAIR;
+    g.fillStyle = shorts;
+    g.fillRect(-0.02, WAIST + 0.22, 0.04, 0.2);
+
+    // ---- torso: tapered from the shoulders to the waist, with a soft shoulder line
     g.beginPath();
-    if (sd < -0.35) { g.arc(hx, hy + 0.03, 0.45, Math.PI * 1.02, Math.PI * 1.98); g.closePath(); }
-    else if (sd > 0.35) { g.arc(hx, hy - 0.04, 0.44, Math.PI * 1.02, Math.PI * 1.98); g.closePath(); }
-    else { g.arc(hx - cd * 0.1, hy - 0.02, 0.43, cd > 0 ? Math.PI * 0.5 : -Math.PI * 0.5, cd > 0 ? Math.PI * 1.5 : Math.PI * 0.5); g.closePath(); }
-    g.fill();
-    // a rim of light across the crown, so the hair reads as a rounded head in the phone's small pixels
-    g.beginPath(); g.arc(hx, hy, 0.38, Math.PI * 1.05, Math.PI * 1.75);
-    g.lineWidth = 0.09; g.strokeStyle = 'rgba(255,255,255,.16)'; g.stroke();
+    g.moveTo(-shoX, SHO + 0.06);
+    g.quadraticCurveTo(0, SHO - 0.06, shoX, SHO + 0.06);
+    g.quadraticCurveTo(shoX * 0.85, WAIST - 0.3, waistX, WAIST);
+    g.quadraticCurveTo(0, WAIST + 0.04, -waistX, WAIST);
+    g.quadraticCurveTo(-shoX * 0.85, WAIST - 0.3, -shoX, SHO + 0.06);
+    g.closePath();
+    g.fillStyle = p.c1; g.fill();
+    g.save(); g.clip();
+    var sh = g.createLinearGradient(-shoX, SHO, shoX, WAIST);
+    sh.addColorStop(0, 'rgba(255,255,255,.16)');
+    sh.addColorStop(0.5, 'rgba(255,255,255,0)');
+    sh.addColorStop(1, 'rgba(0,0,0,.24)');
+    g.fillStyle = sh; g.fillRect(-shoX, SHO - 0.1, shoX * 2, WAIST - SHO + 0.2);
+    // the trim colour runs down one side, the way most of these shirts are made
+    g.fillStyle = p.c2; g.globalAlpha = p.isGK ? 0 : 0.9;
+    g.fillRect(shoX * 0.55, SHO - 0.1, shoX * 0.45, WAIST - SHO + 0.2);
+    g.globalAlpha = 1;
+    g.restore();
+    g.lineWidth = 0.055; g.strokeStyle = 'rgba(0,0,0,.4)'; g.stroke();
+
+    // ---- collar
+    g.beginPath(); g.arc(0, SHO + 0.04, 0.13, 0, TAU);
+    g.fillStyle = p.c2; g.fill();
+
+    // ---- arms: short sleeve on the shoulder, skin below, hands swinging opposite the legs
+    for (var a = -1; a <= 1; a += 2) {
+      var ax = a * (shoX - 0.04), ay = SHO + 0.1;
+      var asw = -sw * a;
+      var hx2, hy2;
+      if (celArms) { hx2 = a * 0.52 + Math.sin((m.clock || 0) * 8) * 0.08; hy2 = SHO - 0.66; }
+      else { hx2 = ax + a * 0.07 + cd * asw * 1.05; hy2 = ay + 0.78 - Math.abs(asw) * 0.18; }
+      limb(g, ax, ay, hx2, hy2, 0.14, skin);
+      if (!longSleeve) {
+        var sx2 = ax + (hx2 - ax) * 0.34, sy2 = ay + (hy2 - ay) * 0.34;
+        limb(g, ax, ay, sx2, sy2, 0.155, p.c1);
+      } else {
+        var sx3 = ax + (hx2 - ax) * 0.86, sy3 = ay + (hy2 - ay) * 0.86;
+        limb(g, ax, ay, sx3, sy3, 0.135, p.c1);
+      }
+      g.beginPath(); g.arc(hx2, hy2, 0.072, 0, TAU);
+      g.fillStyle = p.isGK ? '#F2C300' : skin; g.fill();
+    }
+
+    // ---- neck and head
+    limb(g, 0, SHO - 0.02, 0, HEADC + HR * 0.6, 0.17, skin);
+    var hdx = cd * 0.035, hdy = HEADC;
+    g.beginPath(); g.arc(hdx, hdy, HR, 0, TAU);
+    g.fillStyle = skin; g.fill();
+    g.lineWidth = 0.03; g.strokeStyle = 'rgba(0,0,0,.28)'; g.stroke();
+    // ears
+    g.fillStyle = skin;
+    g.beginPath(); g.arc(hdx - HR * 0.96, hdy + 0.02, 0.052, 0, TAU); g.fill();
+    g.beginPath(); g.arc(hdx + HR * 0.96, hdy + 0.02, 0.052, 0, TAU); g.fill();
+
+    /* hair: five styles, and a man facing away is all hair because that is what you see */
+    if (hairStyle !== 3) {
+      g.fillStyle = hairCol;
+      var back = sd < -0.15;
+      g.beginPath();
+      if (back) {
+        g.arc(hdx, hdy + 0.005, HR * 1.02, 0, TAU);
+      } else if (hairStyle === 4) {
+        g.arc(hdx, hdy - 0.02, HR * 1.12, Math.PI * 1.02, Math.PI * 1.98);
+        g.closePath();
+      } else if (hairStyle === 2) {
+        g.arc(hdx, hdy - 0.01, HR * 1.06, Math.PI * 1.0, Math.PI * 2.0);
+        g.closePath();
+      } else if (hairStyle === 0) {
+        g.arc(hdx, hdy + 0.02, HR * 0.98, Math.PI * 1.15, Math.PI * 1.85);
+        g.closePath();
+      } else {
+        g.arc(hdx, hdy - 0.005, HR * 1.02, Math.PI * 1.05, Math.PI * 1.95);
+        g.closePath();
+      }
+      g.fill();
+      if (hairStyle === 2 && !back) {
+        for (var cu = -1; cu <= 1; cu++) {
+          g.beginPath(); g.arc(hdx + cu * HR * 0.55, hdy - HR * 0.72, HR * 0.42, 0, TAU); g.fill();
+        }
+      }
+      g.beginPath(); g.arc(hdx, hdy - HR * 0.2, HR * 0.9, Math.PI * 1.15, Math.PI * 1.75);
+      g.lineWidth = 0.045; g.strokeStyle = 'rgba(255,255,255,.13)'; g.stroke();
+    }
+
+    /* the face, only when the head is big enough on screen to hold it: at gameplay zoom a
+       head is seven pixels and eyes would be a smudge, in a close-up it is a face */
+    if (sd > 0.15 && HR * k * H * scale > 4.2) {
+      g.fillStyle = '#20160F';
+      g.beginPath(); g.arc(hdx - HR * 0.36, hdy - HR * 0.06, 0.022, 0, TAU); g.fill();
+      g.beginPath(); g.arc(hdx + HR * 0.36, hdy - HR * 0.06, 0.022, 0, TAU); g.fill();
+      g.strokeStyle = 'rgba(40,26,16,.75)'; g.lineWidth = 0.018; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(hdx - HR * 0.5, hdy - HR * 0.36); g.lineTo(hdx - HR * 0.2, hdy - HR * 0.4); g.stroke();
+      g.beginPath(); g.moveTo(hdx + HR * 0.2, hdy - HR * 0.4); g.lineTo(hdx + HR * 0.5, hdy - HR * 0.36); g.stroke();
+      g.beginPath(); g.moveTo(hdx, hdy + HR * 0.1); g.lineTo(hdx + HR * 0.06, hdy + HR * 0.34); g.stroke();
+      g.beginPath(); g.moveTo(hdx - HR * 0.24, hdy + HR * 0.52); g.quadraticCurveTo(hdx, hdy + HR * 0.66, hdx + HR * 0.24, hdy + HR * 0.52); g.stroke();
+    }
     g.restore();
 
     // the referee's card, held up beside his head
     if (p.cardShow) {
       g.save();
-      g.translate(1.05, -4.15);
+      g.translate(0.95, -3.5);
       g.rotate(0.22);
       g.fillStyle = 'rgba(0,0,0,.28)';
-      rr(g, -0.52, -0.78, 1.08, 1.62, 0.1); g.fill();
+      rr(g, -0.46, -0.68, 0.95, 1.42, 0.09); g.fill();
       g.fillStyle = p.cardShow.color === 'red' ? '#E23A2E' : '#F5CE1B';
-      g.strokeStyle = '#fff'; g.lineWidth = 0.1;
-      rr(g, -0.48, -0.72, 0.96, 1.44, 0.09); g.fill(); g.stroke();
+      g.strokeStyle = '#fff'; g.lineWidth = 0.09;
+      rr(g, -0.42, -0.62, 0.84, 1.26, 0.08); g.fill(); g.stroke();
       g.restore();
     }
   }
@@ -793,7 +855,7 @@
     var sc = (m.score ? m.score[0] + m.score[1] : 0);
     if (crowdScore < 0) crowdScore = sc;
     else if (sc !== crowdScore) { crowdScore = sc; crowdWave = 1; }
-    if (crowdWave > 0) crowdWave = Math.max(0, crowdWave - (dt || 0.016) * 0.30);
+    if (crowdWave > 0) crowdWave = Math.max(0, crowdWave - (dt || 0.016) * 0.11);
     var hw = W / (2 * scale) + 2, hh = H / (2 * scale) + 2;
     var x0 = cam.x - hw, x1 = cam.x + hw, y0 = cam.y - hh, y1 = cam.y + hh;
     var home = (m.teams && m.teams[0] && m.teams[0].kit) ? m.teams[0].kit.c1 : '#C8102E';
@@ -818,16 +880,25 @@
       var wave = 0;
       if (crowdWave > 0) {
         // the wave runs round the ground rather than lifting the whole stand at once
-        wave = Math.max(0, Math.sin(crowdT * 7.5 - (st.x + st.y) * 0.055)) * crowdWave * 0.5;
+        /* one wave takes about three seconds to pass a point, and it runs round the ground
+           rather than shaking the whole stand at once */
+        wave = Math.max(0, Math.sin(crowdT * 2.1 - (st.x + st.y) * 0.028)) * crowdWave * 0.42;
       }
+      /* the stand recedes: a row further from the pitch is a smaller man in deeper shade,
+         which is what stops the block of seats reading as wallpaper */
+      var depth = 1 - st.row * 0.032;
       var yy = st.y - bob - wave;
-      var hw2 = (st.s || 0.4) * 0.5, hh2 = (st.s || 0.4) * 0.62;
+      var hw2 = (st.s || 0.4) * 0.5 * depth, hh2 = (st.s || 0.4) * 0.62 * depth;
       g.fillStyle = 'rgba(0,0,0,.34)';
       g.fillRect(st.x - hw2, st.y + 0.1, hw2 * 2, 0.12);
       g.fillStyle = st.c;
       g.fillRect(st.x - hw2, yy - hh2, hw2 * 2, hh2);
       g.fillStyle = st.sk;
-      g.fillRect(st.x - hw2 * 0.44, yy - hh2 - 0.15, hw2 * 0.88, 0.16);
+      g.fillRect(st.x - hw2 * 0.44, yy - hh2 - 0.15 * depth, hw2 * 0.88, 0.16 * depth);
+      if (st.row > 2) {
+        g.fillStyle = 'rgba(6,10,8,' + Math.min(0.42, (st.row - 2) * 0.035).toFixed(3) + ')';
+        g.fillRect(st.x - hw2 - 0.02, yy - hh2 - 0.18, hw2 * 2 + 0.04, hh2 + 0.3);
+      }
       n++;
     }
     window.__crowdDrawn = n;
@@ -851,7 +922,7 @@
       var p = m.players[i];
       if (!FB.onPitch(p)) continue;   // item 7: no number over a man who is not there, card or no card
       var sx = (p.x - cam.x) * scale + W / 2;
-      var sy = (p.y - cam.y) * scale + H / 2 - (p.slide > 0 ? 0 : 1.6 * 0.88 * scale);
+      var sy = (p.y - cam.y) * scale + H / 2 - (p.slide > 0 ? 0 : 1.98 * 0.88 * scale);
       if (sx < -20 || sx > W + 20 || sy < -20 || sy > H + 20) continue;
       g.fillStyle = 'rgba(0,0,0,.45)';
       g.fillText(p.num, sx + 1, sy + 1);
