@@ -918,7 +918,9 @@
     void el.offsetWidth;
     el.classList.add('is-in');
     clearTimeout(commTimer);
-    commTimer = setTimeout(function () { el.hidden = true; el.classList.remove('is-in'); }, 3400);
+    /* three seconds, not three and a half: the strip sits over the pitch and every tenth of a
+       second it holds is grass the player cannot see */
+    commTimer = setTimeout(function () { el.hidden = true; el.classList.remove('is-in'); }, 3000);
     loadCommAudio();
     if (commAudio && commAudio[key]) {
       try {

@@ -671,7 +671,7 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
 @media (orientation: landscape) and (max-height: 520px) {
   /* under the HUD: the commentator caption first, the broadcast ticker under it,
      and the set-piece hint moved down so nothing stacks on the scoreboard */
-  .comm { top: calc(44px + var(--safe-t, 0px)); font-size: .72rem; padding: 5px 11px; max-width: min(70vw, 460px); }
+  .comm { top: calc(40px + var(--safe-t, 0px)); font-size: .7rem; padding: 4px 10px; max-width: min(70vw, 460px); }
   .ticker { top: calc(80px + var(--safe-t, 0px)); font-size: .68rem; padding: 4px 12px; }
   .setpiece-hint { top: auto; bottom: calc(6px + var(--safe-b)); font-size: .74rem; max-width: 62%; }
   .rotate-inner { max-width: 420px; }

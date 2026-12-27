@@ -1532,8 +1532,13 @@
     }
     var sideX = b.x >= 0 ? -1 : 1;          // the far side from the ball
     var tx = b.x + sideX * 9.5;
-    var ty = b.y - (m.teams && m.teams[m.userTeam] ? m.teams[m.userTeam].attackY : 1) * 5.5;
-    tx = clamp(tx, -m.pitch.w / 2 + 2, m.pitch.w / 2 - 2);
+    /* he leads the play a couple of metres rather than trailing it: a referee behind the ball
+       is drawn at the bottom of the frame, which is where the thumbs are */
+    var ty = b.y + (m.teams && m.teams[m.userTeam] ? m.teams[m.userTeam].attackY : 1) * 2.5;
+    /* the bottom corners of the frame are where the thumbs are: a referee who stands under
+       the shoot button is a body in the one part of the screen the player is staring at */
+    var limX = m.pitch.w * 0.30;
+    tx = clamp(tx, -limX, limX);
     ty = clamp(ty, -m.pitch.l / 2 + 2, m.pitch.l / 2 - 2);
     var dx = tx - r.x, dy = ty - r.y, d = Math.hypot(dx, dy) || 1;
     var sp = Math.min(6.4, d * 1.5);
