@@ -1682,7 +1682,58 @@
     if (shake > 0) shake = Math.max(0, shake - dt * 42);
   }
 
+  /* ------------------------------------------------------------ debug readout */
+  /* ?fps=1 puts the same live readout the driving game has on the page: one big frame
+     number, then frame time, worst frame, canvas draw calls per frame and pixel ratio.
+     The box sits under the header bar and its score cards: header bottom 58px + card row bottom 108px,
+     measured on an 844x390 phone viewport. */
+  var DBG = false;
+  try { DBG = new URLSearchParams(location.search).get("fps") === "1"; } catch (e) {}
+  var dbgEl = null, dbgPrev = 0, dbgAcc = 0, dbgN = 0, dbgWorst = 0, dbgLastMs = 0;
+  var dbgOps = 0, dbgOpsAcc = 0, dbgWrapped = false;
+  var DBG_OPS = ["fill", "stroke", "fillRect", "strokeRect", "drawImage", "fillText", "strokeText", "clearRect"];
+  function dbgWrap() {
+    if (!DBG || dbgWrapped || !ctx) return;
+    dbgWrapped = true;
+    for (var i = 0; i < DBG_OPS.length; i++) {
+      (function (name) {
+        var orig = ctx[name];
+        if (typeof orig !== "function") return;
+        /* count the calls, do not time them: a per-call timer here would cost more than
+           the drawing it measures */
+        ctx[name] = function () { dbgOps++; return orig.apply(this, arguments); };
+      })(DBG_OPS[i]);
+    }
+  }
+  function dbgFrame(now) {
+    if (!dbgEl) return;
+    if (dbgPrev) { var d = now - dbgPrev; dbgLastMs = d; dbgAcc += d; dbgN++; if (d > dbgWorst) dbgWorst = d; }
+    dbgPrev = now; dbgOpsAcc += dbgOps; dbgOps = 0;
+  }
+  function dbgStart() {
+    if (!DBG || dbgEl) return;
+    dbgWrap();
+    dbgEl = document.createElement("div");
+    dbgEl.id = "fpsBox";
+    dbgEl.setAttribute("dir", "ltr");
+    dbgEl.style.cssText = "position:fixed;left:8px;top:116px;z-index:99999;background:rgba(0,0,0,.62);color:#fff;padding:6px 10px 7px;border-radius:8px;pointer-events:none;text-align:left;text-shadow:0 1px 3px #000;min-width:104px";
+    dbgEl.innerHTML = '<div id="fpsBig" style="font:800 26px/1.05 ui-monospace,monospace;color:#fff">-</div>'
+      + '<div id="fpsDet" style="font:600 11px/1.35 ui-monospace,monospace;color:#d8d8d8;white-space:pre"></div>';
+    document.body.appendChild(dbgEl);
+    var big = dbgEl.querySelector("#fpsBig"), det = dbgEl.querySelector("#fpsDet");
+    setInterval(function () {
+      if (!dbgN) { big.textContent = "- fps"; det.textContent = "no frames yet"; return; }
+      var avg = dbgAcc / dbgN, last = dbgLastMs || 0;
+      big.textContent = (last > 0 ? (1000 / last).toFixed(0) : "-") + " fps";
+      det.textContent = last.toFixed(1) + " ms   avg " + avg.toFixed(1) + "   worst " + dbgWorst.toFixed(0)
+        + "\n" + Math.round(dbgOpsAcc / dbgN) + " calls   " + BW + "x" + BH
+        + "\n" + ROWS + "x" + COLS + "   dpr " + dpr;
+      dbgAcc = 0; dbgN = 0; dbgWorst = 0; dbgOpsAcc = 0;
+    }, 500);
+  }
+
   function loop(ts) {
+    dbgFrame(ts);
     rafId = requestAnimationFrame(loop);
     if (!last) last = ts;
     var dt = Math.min(0.05, (ts - last) / 1000);
@@ -1693,6 +1744,7 @@
 
   function startLoop() {
     if (!rafId) { last = 0; rafId = requestAnimationFrame(loop); }
+    dbgStart();
   }
 
   /* ============================ layout ============================ */
@@ -2282,6 +2334,7 @@
     canvas = $("board");
     if (!canvas) return;
     ctx = canvas.getContext("2d");
+    dbgStart();
 
     if (BRAND.logo) {
       if ($("brandLogo")) $("brandLogo").innerHTML = BRAND.logo;
