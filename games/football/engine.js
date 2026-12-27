@@ -1336,11 +1336,23 @@
         // handicapped just because its challengers are never the controlled man
         var driven = humanDriven(m, p);
         var rate = p.isGK ? 2.4 : (p.slide > 0 ? 2.6 : (facing > 0 ? (driven ? 2.7 : 0.75) : (driven ? 1.3 : 0.22)));
+        /* A defender arriving at speed used to run straight past the man on the ball, so the
+           feint was a margin on top of a move that already worked on its own. A man who
+           arrives at speed now challenges, and if he does not win it he checks his run
+           instead of overrunning: the feint becomes the way past him, not a bonus. */
+        var clCar = b.owner, clD = 99, clV = 0;
+        if (clCar) {
+          var clx = clCar.x - p.x, cly = clCar.y - p.y;
+          clD = Math.hypot(clx, cly) || 1;
+          clV = (p.vx * clx + p.vy * cly) / clD;
+          if (clV > 2.2 && clD < 1.5) rate += 2.6;
+        }
         if (Math.random() < rate * dt) {
           if (p.slide > 0) { b.owner = null; b.vx = Math.cos(p.dir) * 6; b.vy = Math.sin(p.dir) * 6; b.last = p; b.lastTeam = p.team; puff(m, b.x, b.y, 4); }
           else { takeBall(m, p); wonIt(m, p); }
           return;
         }
+        if (clV > 2.2 && clD < 1.5) { p.vx *= 0.5; p.vy *= 0.5; }   // he checks the run, he does not fly past
       }
       return;
     }
