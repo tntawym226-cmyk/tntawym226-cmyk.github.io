@@ -29,7 +29,7 @@ window.SURV = (function () {
     crawler: { key: "crawler", name: "زاحف", hp: 20, speed: 56, r: 19, dmg: 7, pts: 10, color: "#FF4D6D" },
     spitter: { key: "spitter", name: "رامي", hp: 26, speed: 38, r: 21, dmg: 6, pts: 18, color: "#FFC24B" },
     leaper:  { key: "leaper",  name: "نطّاط", hp: 30, speed: 45, r: 20, dmg: 13, pts: 22, color: "#FF8A3D" },
-    brute:   { key: "brute",   name: "حجري", hp: 150, speed: 29, r: 34, dmg: 17, pts: 45, color: "#8492B4" },
+    brute:   { key: "brute",   name: "حجري", hp: 150, speed: 70, r: 34, dmg: 17, pts: 45, color: "#8492B4" },
     diver:   { key: "diver",   name: "خطّاف", hp: 34, speed: 102, r: 19, dmg: 11, pts: 26, color: "#B36BFF" },
     king:    { key: "king",    name: "الزعيم", hp: 1450, speed: 31, r: 56, dmg: 24, pts: 600, color: "#FF2D55" }
   };
@@ -94,7 +94,7 @@ window.SURV = (function () {
     { id: "field", name: "الميدان", rule: "الأساس", spawn: "edges", walls: [], vision: 0, doors: false, core: false,
       waves: [
         { hp: 1.00, groups: [{ t: "crawler", n: 16, gap: 0.92 }] },
-        { hp: 1.06, groups: [{ t: "crawler", n: 20, gap: 0.80 }, { t: "spitter", n: 3, gap: 3.00, at: 2.6 }] },
+        { hp: 1.06, groups: [{ t: "crawler", n: 16, gap: 0.92 }, { t: "spitter", n: 2, gap: 3.20, at: 2.6 }] },
         { hp: 1.12, groups: [{ t: "crawler", n: 22, gap: 0.74 }, { t: "leaper", n: 4, gap: 2.80, at: 2.0 }] }
       ] },
     { id: "ring", name: "الطوق", rule: "دايرة حواليك", spawn: "ring", walls: [], vision: 0, doors: false, core: false,
@@ -317,6 +317,7 @@ window.SURV = (function () {
     if (world.wave >= WAVES.length) return false;
     setStage(world, world.wave);
     world.spawnQ = queueFor(world.wave);
+    world.healedWave = 0;
     world.waveLen = world.spawnQ.length;
     world.surged = false;
     world.waveClock = 0;
@@ -366,11 +367,14 @@ window.SURV = (function () {
 
   function spawnEnemy(world, type, hpMul, at) {
     var d = ENEMY[type];
-    var hp = Math.round(d.hp * hpMul);
+    /* صحة العدو بتطلع هندسياً مع الموجة: ترقيات اللاعب بتضرب في بعضها
+       (4 أسلحة + mods) فخط 5% لكل موجة مش بيلحقها، والعدو بيموت قبل ما يوصل. */
+    var waveMul = Math.min(6, Math.pow(1.10, Math.max(0, world.wave - 2)));
+    var hp = Math.round(d.hp * hpMul * waveMul);
     var sp = at || spawnPoint(world);
     var e = {
       id: world.nextId++, type: type, x: sp.x, y: sp.y, r: d.r,
-      hp: hp, maxHp: hp, speed: d.speed * (0.94 + world.rnd() * 0.12),
+      hp: hp, maxHp: hp, speed: d.speed * (0.94 + world.rnd() * 0.12) * (1 + 0.06 * Math.max(0, world.wave - 2)),
       dmg: d.dmg, pts: d.pts, hurt: 0, hitCd: 0,
       state: "walk", st: 0, dirX: 0, dirY: 0, ang: 0, seed: world.rnd() * 6.28,
       slow: 0, burn: 0, born: 0
@@ -385,6 +389,9 @@ window.SURV = (function () {
   /* ---------------- damage ---------------- */
   function hurtEnemy(world, e, dmg, kind, kx, ky) {
     if (e.dead) return;
+    /* ضرر اللاعب بيطلع مع ترقيات الضرر اللي بياخدها، مش مع الموجة: لو طلع
+       مع الموجة زي العدو، كل البيلدات بتبقى زي بعض والاختيار مبيبقاش بيفرق. */
+    dmg = dmg * (1 + 0.18 * (world.dmgPicks || 0));
     e.hp -= dmg;
     e.hurt = 0.16;
     if (kx || ky) { e.kx = (e.kx || 0) + kx; e.ky = (e.ky || 0) + ky; }
@@ -407,7 +414,7 @@ window.SURV = (function () {
     }
     world.fx.push({ k: "burst", x: e.x, y: e.y, color: ENEMY[e.type].color, r: e.r, big: e.r > 26 });
     world.fx.push({ k: "bits", x: e.x, y: e.y, color: ENEMY[e.type].color, r: e.r, a0: world.rnd() * 6.283 });
-    if (world.mods.leech) heal(world, 2);
+    if (world.mods.leech) heal(world, 1);
     if (world.mods.chain) {
       world.fx.push({ k: "ring", x: e.x, y: e.y, r: 58, color: "#C8FF4D", life: 0.35, max: 0.35 });
       for (var i = 0; i < world.enemies.length; i++) {
@@ -430,14 +437,26 @@ window.SURV = (function () {
     return Math.min(3, 1 + 0.15 * (c - 1));
   }
 
+  /* الشفاء الكلي في الموجة الواحدة مسقوف بـ40% من الصحة القصوى: من غير السقف
+     ده hp_up + الامتصاص + شفاء نهاية الموجة بيرجّعوا الصحة كاملة كل موجة،
+     فالمنحنى بيفضل مسطح مهما طلعت صعوبة الأعداء. */
   function heal(world, n) {
     var p = world.player;
+    if (!(n > 0)) return;
+    var cap = p.maxHp * 0.2;
+    var left = cap - (world.healedWave || 0);
+    if (left <= 0) return;
+    if (n > left) n = left;
+    world.healedWave = (world.healedWave || 0) + n;
     p.hp = Math.min(p.maxHp, p.hp + n);
   }
 
   function hurtPlayer(world, dmg) {
     var p = world.player;
     if (p.inv > 0 || world.phase !== "fight") return;
+    /* الضرر بيطلع مع رقم الموجة: من غير كده كل ضربة بتفضل 7 من موجة 1
+       لموجة 35، والصحة بترجع لـ120 فالمؤخرة بتبقى مسطحة. */
+    dmg = Math.round(dmg * (1 + 0.12 * Math.max(0, world.wave - 2)));
     if (p.shield > 0) {
       p.shield = 0; p.shieldCd = 7;
       p.inv = 0.55;
@@ -458,6 +477,10 @@ window.SURV = (function () {
   }
 
   /* ---------------- upgrades ---------------- */
+  /* الترقيات اللي بتزود قوة الضرب — كل واحدة +18% ضرر لكل الأسلحة. */
+  var DAMAGE_IDS = ["w_pulse", "w_orbs", "w_beam", "bolt_chain", "orbs_more",
+                    "pulse_wide", "beam_burn", "chain", "gravity"];
+
   function applyUpgrade(world, id) {
     var up = null;
     for (var i = 0; i < UPGRADES.length; i++) if (UPGRADES[i].id === id) up = UPGRADES[i];
@@ -466,13 +489,14 @@ window.SURV = (function () {
       world.weapons[up.w].on = true;
       world.weapons[up.w].cd = 0.25;
     } else if (up.kind === "stat") {
-      if (up.id === "hp_up") { world.player.maxHp += 30; heal(world, 30); }
+      if (up.id === "hp_up") { world.player.maxHp += 30; heal(world, 15); }
       if (up.id === "speed_up") { world.player.speed *= 1.07; }
     } else {
       world.mods[up.id] = true;
       if (up.id === "shield") { world.player.shield = 1; world.player.shieldCd = 7; }
       if (up.id === "orbs_more" && world.weapons.orbs.on) world.weapons.orbs.cd = 0;
     }
+    if (DAMAGE_IDS.indexOf(up.id) >= 0) world.dmgPicks = (world.dmgPicks || 0) + 1;
     world.upgradeTaken.push(id);
     return true;
   }
@@ -635,7 +659,7 @@ window.SURV = (function () {
     /* ---- wave clear ---- */
     if (!world.spawnQ.length && !world.enemies.length) {
       world.score += 100 + world.wave * 40;
-      heal(world, 10);
+      heal(world, world.wave < 5 ? 10 - world.wave : 0);
       if (world.wave >= WAVES.length - 1) {
         world.phase = "won";
       } else {
