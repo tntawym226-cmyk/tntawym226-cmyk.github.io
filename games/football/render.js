@@ -1694,6 +1694,9 @@
     var away = (m.teams && m.teams[1] && m.teams[1].kit) ? m.teams[1].kit.c1 : '#F2F0EA';
     var seats = pitchTex.seats, drawn = 0;
     var dayLight = venueOf(m).kind === 'day';
+    /* one path per colour instead of two canvas calls per man. The same rectangles come out;
+       what disappears is the per-call overhead, which is most of the cost at this size. */
+    var skinRects = {}, shirtRects = {};
     for (var i = 0; i < seats.length; i++) {
       var st = seats[i];
       if (!st.c) {
@@ -1723,11 +1726,19 @@
       g.fillStyle = st.sk;
       /* a head two pixels wide is a dot, so it is drawn as one: an arc costs three times what
          a rect costs and at this size nobody can tell them apart */
-      g.fillRect(q.x - r, q.y - r, r * 2, r * 2);
-      g.fillStyle = st.c;
-      g.fillRect(q.x - r * 0.85, q.y + r * 0.15, r * 1.7, r * 1.35);
+      (skinRects[st.sk] || (skinRects[st.sk] = [])).push(q.x - r, q.y - r, r * 2, r * 2);
+      (shirtRects[st.c] || (shirtRects[st.c] = [])).push(q.x - r * 0.85, q.y + r * 0.15, r * 1.7, r * 1.35);
       drawn++;
     }
+    var flushRects = function (groups) {
+      for (var key in groups) {
+        var a = groups[key];
+        g.fillStyle = key; g.beginPath();
+        for (var j = 0; j < a.length; j += 4) g.rect(a[j], a[j + 1], a[j + 2], a[j + 3]);
+        g.fill();
+      }
+    };
+    flushRects(skinRects); flushRects(shirtRects);
     window.__crowdDrawn = drawn;
   }
 
