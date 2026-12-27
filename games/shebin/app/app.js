@@ -561,7 +561,7 @@ if (new URLSearchParams(location.search).has('test') || /_test\.html$/.test(loca
   setInp: (k, v) => { inp[k] = !!v; },
   hide: (name) => { if (!car) return 0; let n = 0; car.traverse((o) => { if (o.name === name) { o.visible = false; n++; } }); return n; },
   q: (n) => { qLevel = Math.max(0, Math.min(Q_TOP, n | 0)); qApply(); return { qLevel, pr: Math.round(renderer.getPixelRatio() * 100) / 100, shadows: renderer.shadowMap.enabled, ring: qRing, parts: !!Q_PART[qLevel], smap: world && world.sun ? world.sun.shadow.mapSize.x : 0 }; },
-  qinfo: () => ({ qLevel, max: Q_TOP, pr: Math.round(renderer.getPixelRatio() * 100) / 100, base: Math.round(Q.dpr * 100) / 100, fps: Math.round(qFps * 10) / 10, shadows: renderer.shadowMap.enabled, smap: world && world.sun ? world.sun.shadow.mapSize.x : 0, ring: qRing, parts: !!Q_PART[qLevel] }),
+  qinfo: () => ({ q: qNameOf(qLevel), qLevel, med: Math.round(qMedian() * 10) / 10, max: Q_TOP, pr: Math.round(renderer.getPixelRatio() * 100) / 100, base: Math.round(Q.dpr * 100) / 100, fps: Math.round(qFps * 10) / 10, shadows: renderer.shadowMap.enabled, smap: world && world.sun ? world.sun.shadow.mapSize.x : 0, ring: qRing, parts: !!Q_PART[qLevel] }),
   qbench: (n) => { const out = []; const N = n || 10; for (let lv = 0; lv < Q_PR.length; lv++) { qLevel = lv; qApply();
     renderer.render(scene, camera); const t0 = performance.now();
     for (let i = 0; i < N; i++) renderer.render(scene, camera);
@@ -1273,7 +1273,29 @@ const Q_PR = [1.0, 1.0, 1.0, 1.0, 1.0, 0.9],
   Q_SMAP = [1, 1, 1, 0, 0, 0],
   Q_SHADOW = [1, 1, 1, 1, 0, 0];
 const Q_TOP = Q_PR.length - 1;   // the pixel-ratio step, the emergency floor
-let qLevel = 0, qFps = 0, qFrames = 0, qT = 0, qLast = performance.now(), qLow = 0, qHigh = 0, qSlow = 0, qRing = 1e9;
+/* quality governor: three named levels, and the phone picks its own.
+   high = everything on, med = the sacrifices nobody notices mid-race, low = the rest off.
+   The decision is made on the MEDIAN frame time of the last 120 frames, not the average:
+   one garbage collection or one texture upload must not knock the game down a level. */
+const Q_LEVELS = { high: 0, med: 2, low: Q_TOP };
+const Q_KEY = 'shebin_q';
+const qNameOf = (n) => (n <= 1 ? 'high' : (n >= Q_TOP ? 'low' : 'med'));
+function qInitial() {
+  let want = null;
+  try { want = new URLSearchParams(location.search).get('q'); } catch (e) {}
+  if (want && Q_LEVELS[want] !== undefined) return Q_LEVELS[want];   // ?q=low|med|high overrides everything
+  try { const s = parseInt(localStorage.getItem(Q_KEY), 10); if (s >= 0 && s <= Q_TOP) return s; } catch (e) {}
+  // a phone never starts on high: the first frames of a heavy scene are exactly where it dies
+  return isTouch ? Q_LEVELS.med : Q_LEVELS.high;
+}
+let qLevel = qInitial(), qFps = 0, qFrames = 0, qT = 0, qLast = performance.now(), qRing = 1e9;
+const qMs = new Float32Array(120); let qMsN = 0, qMsI = 0, qGoodSince = 0, qLastUp = 0;
+function qPush(ms) { qMs[qMsI] = ms; qMsI = (qMsI + 1) % qMs.length; if (qMsN < qMs.length) qMsN++; }
+function qMedian() {
+  if (!qMsN) return 0;
+  const a = Array.prototype.slice.call(qMs, 0, qMsN).sort((x, y) => x - y);
+  return a[a.length >> 1];
+}
 function qApply() {
   // 1. particles off: the cheapest visual loss in the game
   const wantParts = !!Q_PART[qLevel];
@@ -1305,16 +1327,23 @@ function qApply() {
     pm.count = Math.min(pm.userData.n0, Q_PEDS[qLevel] * per);
   }
   resize();
+  // remember the level: the next session starts where this one settled
+  try { localStorage.setItem(Q_KEY, String(qLevel)); } catch (e) {}
 }
 function governor() {
-  if (state !== 'drive') return;
-  if (qFps < 26) { qLow++; qHigh = 0; } else if (qFps > 45) { qHigh++; qLow = 0; } else { qLow = 0; qHigh = 0; }
-  // The pixel-ratio step is the floor and has its own gate: the frame rate has to stay
-  // under 28 for six straight seconds AFTER every cheaper sacrifice has already been made.
-  if (qLevel === Q_TOP - 1 && qFps < 28) qSlow++; else qSlow = 0;
-  if (qLow >= 2 && qLevel < Q_TOP - 1) { qLevel++; qLow = 0; qApply(); }
-  else if (qSlow >= 6 && qLevel === Q_TOP - 1) { qLevel = Q_TOP; qSlow = 0; qLow = 0; qApply(); }
-  else if (qHigh >= 6 && qLevel > 0) { qLevel--; qHigh = 0; qApply(); }
+  if (state !== 'drive' || !qMsN) return;
+  const med = qMedian(), now = performance.now();
+  // under 22 fps there is nothing to lose by jumping straight to the floor
+  if (med > 45) { if (qLevel < Q_TOP) { qLevel = Q_TOP; qGoodSince = 0; qApply(); } return; }
+  if (med > 28) { if (qLevel < Q_TOP) { qLevel++; qGoodSince = 0; qApply(); } return; }
+  if (med < 18) {
+    if (!qGoodSince) qGoodSince = now;
+    // ten straight seconds of headroom, and never two promotions inside fifteen seconds,
+    // so a scene that sits right on the line cannot bounce up and down
+    if (now - qGoodSince > 10000 && now - qLastUp > 15000 && qLevel > 0) {
+      qLevel--; qLastUp = now; qGoodSince = 0; qApply();
+    }
+  } else qGoodSince = 0;
 }
 // far building rings are dropped on the low levels; the near ring always stays
 function qCullChunks(camPos) {
@@ -1645,7 +1674,7 @@ function dbgStart() {
     big.textContent = (last > 0 ? (1000 / last).toFixed(0) : '-') + ' fps';
     det.textContent = last.toFixed(1) + ' ms   avg ' + (avg ? avg.toFixed(1) : '-') + '   worst ' + (dbgN ? dbgWorst.toFixed(0) : '-')
       + '\n' + i.calls + ' calls   ' + Math.round(i.triangles / 1000) + 'k tris'
-      + '\nshadow ' + (renderer.shadowMap.enabled ? 'on ' + (world && world.sun && world.sun.shadow.map ? world.sun.shadow.map.width : '-') : 'off')
+      + '\nq ' + qNameOf(qLevel) + ' (' + qLevel + ')   shadow ' + (renderer.shadowMap.enabled ? 'on ' + (world && world.sun && world.sun.shadow.map ? world.sun.shadow.map.width : '-') : 'off')
       + '   dpr ' + renderer.getPixelRatio();
     dbgAcc = 0; dbgN = 0; dbgWorst = 0;
   }, 500);
@@ -1656,7 +1685,7 @@ function frame(now) {
   requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000); last = now; timeNow = now / 1000;
   frames++; fpsT += dt; if (fpsT > 0.5) { fps = frames / fpsT; frames = 0; fpsT = 0; }
   // real frames per second (wall clock, not the dt-capped simulation rate)
-  qFrames++; const rdt = Math.min(1, (now - qLast) / 1000); qLast = now; qT += rdt;
+  qFrames++; const rdt = Math.min(1, (now - qLast) / 1000); qLast = now; qT += rdt; qPush(rdt * 1000);
   if (qT >= 1) { qFps = qFrames / qT; qFrames = 0; qT = 0; governor(); }
   if (state === 'menu') {
     if (!showDrag) showRot += dt * 0.35; if (showCar) { showCar.rotation.y = showRot; const d = showCam.userData.dist || 12; showCam.position.set(Math.sin(0.62) * d, d * 0.30 + 0.5, Math.cos(0.62) * d); showCam.lookAt(0, 0.78, 0); showCar.userData.wheels.forEach((w) => (w.spin.rotation.x += dt * 2)); }
