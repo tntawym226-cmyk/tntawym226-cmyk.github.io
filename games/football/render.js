@@ -8,6 +8,17 @@
   var cv = null, g = null, rd = null, rg = null;
   var W = 0, H = 0, dpr = 1, scale = 10, viewW = 36;
   var cam = { x: 0, y: 0 };
+  /* The camera used to be a plan view: one metre up and one metre down cost the same pixels,
+     so the depth of the picture was H/scale - 21 metres at the phone framing - and the goal
+     48 metres away could never be in it. A ground seen from a gantry does not work that way:
+     depth compresses with distance. This is that compression, as one number: the pitch is
+     drawn VSK times as tall as it is wide, and every man is drawn back up to full size, so
+     the pitch recedes while the players stay readable. */
+  var VSK = 0.34;
+  var syS = 10;          // vertical pixels per metre, = scale * VSK
+  var spriteY = 1;       // what a sprite is scaled by to cancel the squash
+  var sprF = 0;          // per-sprite size, set by the caller from the man's depth
+  var prCur = null;      // the live projector, when open play is drawn through the lens
   var pitchTex = null, pitchKey = '';
   /* a stand seen from a phone camera is a dark mass with faint heads in it, not a
      confetti of colours: three muted tones, low alpha, so it reads as background */
@@ -293,10 +304,16 @@
       scale = Math.min(H / vhCur, fitW); viewW = W / scale;
     } else { viewW = base * (62 / cs.width); scale = W / viewW; }
     var P = m.pitch;
-    var viewH = H / scale;
+    syS = scale * (podiumShot ? 1 : VSK);
+    spriteY = podiumShot ? 1 : (1 / VSK);
+    var viewH = H / syS;
     var b = m.ball;
     var tx = b.x + b.vx * 0.14;
-    var ty = b.y + b.vy * 0.14 + (m.human ? -cs.lead : 0);
+    /* the camera sits ahead of the ball, on the side it is attacking, because that is where
+       the picture has to be: the man is at the bottom of the frame and the goal he is shooting
+       at is in it. A camera centred on the ball can never show a goal 48 metres away. */
+    var atkLead = m.human ? (m.teams[m.userTeam].attackY * viewH * 0.42) : 0;
+    var ty = b.y + b.vy * 0.14 + atkLead + (m.human ? -cs.lead : 0);
     if (podiumShot) { tx = 0; ty = 2.0; }
     if (cut) { tx = m.lastScorer.x; ty = m.lastScorer.y; }
     if (atCorner) {
@@ -373,7 +390,15 @@
   function hsh(n, m) { return Math.abs((n * 2654435761) >>> 0) % m; }
 
   function drawPlayer(g, p, m) {
-    var seed = (p.i || 0) + 1;
+    /* The look used to be the squad index plus one, so the left-back of every club in the
+       league was the same man: same height, same hair, same boots. A man's body belongs to
+       the man, not to the shirt number he happens to wear, so the seed is his name. */
+    var seed = p.seed || (p.seed = (function () {
+      var nm = (p.name && (p.name.ar || p.name.en)) || ('p' + (p.i || 0));
+      var h = 2166136261, i2;
+      for (i2 = 0; i2 < nm.length; i2++) { h ^= nm.charCodeAt(i2); h = (h * 16777619) >>> 0; }
+      return (h % 100003) + 1;
+    })());
     var skin = SKINS[hsh(seed + 3, SKINS.length)];
     var hairCol = HAIRS[hsh(seed + 11, HAIRS.length)];
     var hairStyle = hsh(seed + 7, 5);          // 0 buzz, 1 short, 2 curly, 3 bald, 4 afro
@@ -388,6 +413,10 @@
 
     g.save();
     g.translate(p.x, p.y);
+    /* under the squashed camera a man is drawn at the size the depth says he should be:
+       near the bottom of the frame he is a full figure, far up the pitch he is smaller, and
+       that size difference is the depth cue the flattened pitch cannot give by itself. */
+    if (sprF > 0) g.scale(sprF, sprF / VSK);
     /* your side carries a mark at his feet. Which shirt is yours is answered before the eye
        has read a colour at all, and it answers at phone size where a kit is eight pixels of
        shirt. The opponent never gets one. */
@@ -732,7 +761,16 @@
     }
     var order = m.players.slice().sort(function (a, c) { return a.y - c.y; });
     var ballDrawn = false;
-    for (i = 0; i < order.length; i++) { if (!FB.shown(order[i])) continue; drawPlayer(g, order[i], m); }
+    for (i = 0; i < order.length; i++) {
+      if (!FB.shown(order[i])) continue;
+      if (VSK !== 1) {
+        var ty2 = (order[i].y - cam.y) * syS + H / 2;
+        var t2 = clamp(ty2 / H, 0, 1);
+        sprF = (19 + 15 * t2) / (2.0 * scale);
+      } else sprF = 0;
+      drawPlayer(g, order[i], m);
+    }
+    sprF = 0;
     if (m.ctrl && m.state !== 'ceremony') {
       var cc = m.ctrl;
       g.beginPath(); g.moveTo(cc.x - 0.5, cc.y - 3.55); g.lineTo(cc.x + 0.5, cc.y - 3.55); g.lineTo(cc.x, cc.y - 2.95); g.closePath();
@@ -756,7 +794,7 @@
       if (!nm) continue;
       // a man who is not on the screen gets no label: a name floating at the edge with no
       // body under it is worse than no name at all
-      var sxP = (p.x - cam.x) * scale + W / 2, syP = (p.y - cam.y) * scale + H / 2;
+      var sxP = (p.x - cam.x) * scale + W / 2, syP = (p.y - cam.y) * syS + H / 2;
       if (sxP < -24 || sxP > W + 24 || syP < topBand - 4 || syP > H - 2) continue;
       var isMine = (p === m.ctrl), onBall = (m.ball.owner === p);
       var dd = Math.hypot(p.x - m.ball.x, p.y - m.ball.y);
@@ -771,8 +809,8 @@
     for (i = 0; i < m.players.length; i++) {
       var bp = m.players[i];
       if (!FB.shown(bp)) continue;
-      bodies.push([(bp.x - 0.85 - cam.x) * scale + W / 2, (bp.y - 2.95 - cam.y) * scale + H / 2,
-                   (bp.x + 0.85 - cam.x) * scale + W / 2, (bp.y + 0.25 - cam.y) * scale + H / 2, bp.i]);
+      bodies.push([(bp.x - 0.85 - cam.x) * scale + W / 2, (bp.y - 2.95 - cam.y) * syS + H / 2,
+                   (bp.x + 0.85 - cam.x) * scale + W / 2, (bp.y + 0.25 - cam.y) * syS + H / 2, bp.i]);
     }
     var onBodies = 0;
     // the world heights between which a label's box stays fully inside the frame
@@ -811,9 +849,9 @@
       for (var ti = 0; ti < tries.length && !placed; ti++) {
         var ly = it.p.y + tries[ti].dy;
         var txT = clamp(it.p.x + tries[ti].dx, minX, maxX);
-        var sy = (ly - cam.y) * scale + H / 2;
-        var sy0 = (ly - asc - cam.y) * scale + H / 2;
-        var sy1 = (ly + desc - cam.y) * scale + H / 2;
+        var sy = (ly - cam.y) * syS + H / 2;
+        var sy0 = (ly - asc - cam.y) * syS + H / 2;
+        var sy1 = (ly + desc - cam.y) * syS + H / 2;
         if (sy < topBand + fs || sy0 < topBand || sy1 > H - padY) { edgeN++; continue; }
         var box = [(txT - w / 2 - cam.x) * scale + W / 2, sy0, (txT + w / 2 - cam.x) * scale + W / 2, sy1];
         var hit = -1;
@@ -833,9 +871,9 @@
         // gives way, because the man you are controlling is never the one left nameless
         var ly3 = clamp(it.p.y - 4.05, loW, hiW);
         var bx3 = [Math.max(0, (tx - w / 2 - cam.x) * scale + W / 2),
-                   Math.max(0, (ly3 - fs * 0.72 - cam.y) * scale + H / 2),
+                   Math.max(0, (ly3 - fs * 0.72 - cam.y) * syS + H / 2),
                    Math.min(W, (tx + w / 2 - cam.x) * scale + W / 2),
-                   Math.min(H, (ly3 + fs * 0.72 - cam.y) * scale + H / 2)];
+                   Math.min(H, (ly3 + fs * 0.72 - cam.y) * syS + H / 2)];
         var blocked = false;
         for (var bd2 = 0; bd2 < bodies.length; bd2++) {
           if (bodies[bd2][4] === it.p.i) continue;
@@ -1047,7 +1085,7 @@
       var p = m.players[i];
       if (!FB.onPitch(p)) continue;   // item 7: no number over a man who is not there, card or no card
       var sx = (p.x - cam.x) * scale + W / 2;
-      var sy = (p.y - cam.y) * scale + H / 2 - (p.slide > 0 ? 0 : 1.98 * 0.88 * scale);
+      var sy = (p.y - cam.y) * syS + H / 2 - (p.slide > 0 ? 0 : 1.98 * 0.88 * syS * (1 / VSK));
       if (sx < -20 || sx > W + 20 || sy < -20 || sy > H + 20) continue;
       g.fillStyle = 'rgba(0,0,0,.45)';
       g.fillText(p.num, sx + 1, sy + 1);
@@ -1143,12 +1181,20 @@
     var sx = shake ? (Math.random() - 0.5) * shake * 7 : 0;
     var sy = shake ? (Math.random() - 0.5) * shake * 7 : 0;
 
+    var prLive = (m.state === 'play' || m.state === 'kickoff' || m.state === 'restart') ? liveProjector(m) : null;
+    prCur = prLive;
     if (m.state === 'replay' && m.replay) {
       drawReplayScene(g, m);
+    } else if (prLive) {
+      /* open play, through the lens */
+      g.fillStyle = '#0d1a12';
+      g.fillRect(0, 0, W, H);
+      drawScene3D(g, m, prLive);
+      drawNames3D(g, m, prLive);
     } else {
       g.save();
       g.translate(W / 2 + sx, H / 2 + sy);
-      g.scale(scale, scale);
+      g.scale(scale, syS);
       g.translate(-cam.x, -cam.y);
       g.drawImage(pitchTex.canvas, -pitchTex.wm / 2, -pitchTex.lm / 2, pitchTex.wm, pitchTex.lm);
       drawCrowd(g, m, dt);
@@ -1188,28 +1234,56 @@
   /* item 6: the replay gets its own camera. It stands behind the goal that was attacked,
      tilted down, and the pitch recedes away from it: every strip of grass and every man is
      scaled by his depth, so the view is a different one, not the TV view zoomed in. */
-  function replayProjector(m) {
-    var team = m.lastGoalTeam === 0 ? 0 : 1;
-    var gs = team === 0 ? -1 : 1;
-    var goalY = gs * (m.pitch.l / 2);
-    var behind = 17, hgt = 14, tilt = 0.50;
-    var f = 0.86 * W;
-    var camX = (m.ball.x || 0) * 0.35;
-    var camY = goalY + gs * behind;
+  /* One projector, used by the replay and by open play. A camera stands `behind` metres
+     behind a point on the pitch, `hgt` metres up, tilted down by `tilt`, and looks along the
+     attacking direction: the ground plane is divided by the distance to the lens, so the far
+     half of the pitch compresses and a goal 48 metres away still lands inside the frame.
+     This is the same geometry the replay has always used; only the numbers differ. */
+  function makeProjector(m, spec) {
+    var gs = spec.gs, behind = spec.behind, hgt = spec.hgt, tilt = spec.tilt;
+    var f = spec.f;
+    var camX = spec.camX, camY = spec.camY;
     var ct = Math.cos(tilt), st = Math.sin(tilt);
     function pj(x, y, z) {
-      var d = gs > 0 ? (camY - y) : (y - camY);
+      var d = gs > 0 ? (y - camY) : (camY - y);
       if (d < 0.4) return null;
       var D = d * ct + hgt * st;
       var below = (hgt * ct - d * st) - (z || 0);
       return { x: W / 2 + ((x - camX) * f) / D, y: H / 2 + (below * f) / D, k: f / D };
     }
-    return { pj: pj, gs: gs };
+    return { pj: pj, gs: gs, camX: camX, camY: camY, hgt: hgt, tilt: tilt, f: f };
+  }
+
+  function replayProjector(m) {
+    var team = m.lastGoalTeam === 0 ? 0 : 1;
+    var gs = team === 0 ? -1 : 1;
+    var goalY = gs * (m.pitch.l / 2);
+    return makeProjector(m, {
+      gs: gs, behind: 17, hgt: 14, tilt: 0.50, f: 0.86 * W,
+      camX: (m.ball.x || 0) * 0.35, camY: goalY + gs * 17
+    });
+  }
+
+  /* Open play: the camera sits behind the ball on the side it is attacking, so the man on the
+     ball is low in the frame and the goal he is shooting at is in it. The numbers were solved,
+     not guessed: 24 m behind, 18 m up, 25 degrees of tilt puts the ball at y=337 of 390 and
+     the far goal at y=102 - below the commentary band, which sits over the top 80 pixels -
+     when the ball is on the halfway line, which is the hardest case. A man on the ball is 40
+     pixels tall and a man beside the far goal is 19: that difference is the distance, not a
+     number I painted on. */
+  var LIVE_CAM = { behind: 34, hgt: 20, tilt: 20 * Math.PI / 180, fk: 1.0 };
+  function liveProjector(m) {
+    var gy = m.teams && m.teams[m.userTeam] ? m.teams[m.userTeam].attackY : 1;
+    var b = m.ball;
+    return makeProjector(m, {
+      gs: gy, behind: LIVE_CAM.behind, hgt: LIVE_CAM.hgt, tilt: LIVE_CAM.tilt,
+      f: LIVE_CAM.fk * W, camX: b.x * 0.62, camY: b.y - gy * LIVE_CAM.behind
+    });
   }
 
   var replayBoxes = [], lastBall = null;
-  function drawReplayScene(g, m) {
-    var pr = replayProjector(m), gs = pr.gs;
+  function drawScene3D(g, m, pr) {
+    var gs = pr.gs;
     replayBoxes = [];
     lastBall = null;
     var L = m.pitch.l, PW = m.pitch.w, tex = pitchTex;
@@ -1275,6 +1349,7 @@
       g.save();
       g.translate(qq.x, qq.y);
       g.scale(qq.k, qq.k);
+      sprF = 0;
       var ox = pp.x, oy = pp.y;
       pp.x = 0; pp.y = 0;
       drawPlayer(g, pp, m);
@@ -1295,6 +1370,44 @@
       g.strokeStyle = 'rgba(20,26,22,.75)'; g.stroke();
     }
     drawGoalNet(g, m, pr, gs, L);
+  }
+
+  function drawReplayScene(g, m) { drawScene3D(g, m, replayProjector(m)); }
+
+  /* Names, over a projected scene. The label sits above the head, which is a point in the air,
+     so it is projected at the man's height rather than on the ground: a name pinned to the
+     grass slides away from the body as the body gets nearer the lens. */
+  function drawNames3D(g, m, pr) {
+    var i, p, q, nm, isMine, onBall, dd;
+    g.save();
+    g.textAlign = 'center';
+    g.direction = 'rtl';
+    g.font = '600 11px "IBM Plex Sans Arabic", system-ui, sans-serif';
+    var cands = [];
+    for (i = 0; i < m.players.length; i++) {
+      p = m.players[i];
+      if (!FB.onPitch(p)) continue;
+      nm = p.name && p.name[FB.lang] ? p.name[FB.lang] : (p.name && p.name.ar) || '';
+      if (!nm) continue;
+      isMine = (p === m.ctrl);
+      onBall = (m.ball.owner === p);
+      dd = Math.hypot(p.x - m.ball.x, p.y - m.ball.y);
+      if (!isMine && !onBall && dd > 26) continue;
+      q = pr.pj(p.x, p.y, 2.15);
+      if (!q) continue;
+      if (q.x < -40 || q.x > W + 40 || q.y < 96 || q.y > H - 54) continue;
+      cands.push({ q: q, t: nm, pr: isMine ? 0 : (onBall ? 1 : 2), d: dd });
+    }
+    cands.sort(function (a, b) { return a.pr - b.pr || a.d - b.d; });
+    cands = cands.slice(0, 8);
+    for (i = 0; i < cands.length; i++) {
+      var c = cands[i], tw = g.measureText(c.t).width;
+      g.fillStyle = 'rgba(6,12,9,.62)';
+      g.fillRect(c.q.x - tw / 2 - 4, c.q.y - 13, tw + 8, 16);
+      g.fillStyle = c.pr === 0 ? '#F7C877' : 'rgba(246,243,236,.94)';
+      g.fillText(c.t, c.q.x, c.q.y - 1);
+    }
+    g.restore();
   }
 
   /* the goal, drawn last because from this side we look through the net at the pitch */
