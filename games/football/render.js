@@ -68,7 +68,28 @@
       step: '#14180F', board: ['#2E0B12', '#0B1826', '#3A2C6B', '#101A16'], cap: 0.7 },
     { id: 'aswan',  ar: 'استاد أسوان',           en: 'Aswan Stadium',
       kind: 'dusk',  mow: 'diagonal', g1: '#3A7A42', g2: '#2E6B38', tint: '#D9722A',
-      step: '#2A2419', board: ['#7A5A12', '#4A3A12', '#2A2140', '#1D4B2E'], cap: 0.65 }
+      step: '#2A2419', board: ['#7A5A12', '#4A3A12', '#2A2140', '#1D4B2E'], cap: 0.65 },
+    /* the next six are the same kind of data: a ground is a name, a light, a cut of grass, a
+       board palette, a seat colour and a size. Adding one costs six lines, which is why the
+       league can have twelve grounds instead of six. */
+    { id: 'alex',   ar: 'استاد الإسكندرية',      en: 'Alexandria Stadium',
+      kind: 'day',   mow: 'bands',    g1: '#1F7F48', g2: '#186B3C', tint: '#1B5FA8',
+      step: '#20281F', board: ['#123A5A', '#1D4B2E', '#8C1D2E', '#3A2C6B'], cap: 0.9 },
+    { id: 'portsaid', ar: 'استاد بورسعيد',       en: 'Port Said Stadium',
+      kind: 'dusk',  mow: 'checks',   g1: '#2F7440', g2: '#256237', tint: '#C9A227',
+      step: '#282218', board: ['#4A3A12', '#2E0B12', '#1E3A4C', '#25603A'], cap: 0.8 },
+    { id: 'mansoura', ar: 'استاد المنصورة',      en: 'Mansoura Stadium',
+      kind: 'day',   mow: 'length',   g1: '#2B8B50', g2: '#217544', tint: '#1E7A44',
+      step: '#1D2A21', board: ['#1D4B2E', '#25603A', '#14432A', '#0F3A24'], cap: 0.72 },
+    { id: 'tanta',  ar: 'استاد طنطا',            en: 'Tanta Stadium',
+      kind: 'night', mow: 'bands',    g1: '#13613C', g2: '#0F5332', tint: '#E4572E',
+      step: '#181D16', board: ['#2E0B12', '#101A16', '#0B1826', '#421620'], cap: 0.75 },
+    { id: 'luxor',  ar: 'استاد الأقصر',          en: 'Luxor Stadium',
+      kind: 'dusk',  mow: 'diagonal', g1: '#38713F', g2: '#2C6035', tint: '#B8873A',
+      step: '#2A2318', board: ['#7A5A12', '#1D4B2E', '#2A2140', '#4A3A12'], cap: 0.62 },
+    { id: 'gouna',  ar: 'استاد الجونة',          en: 'El Gouna Stadium',
+      kind: 'rain',  mow: 'none',     g1: '#1C6B44', g2: '#175C3A', tint: '#2E8B57',
+      step: '#18221E', board: ['#1B3B2A', '#123A5A', '#3A2C6B', '#101A16'], cap: 0.6 }
   ];
   function hashStr(t) { var h = 2166136261, i; for (i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = (h * 16777619) >>> 0; } return h; }
   /* which ground this is: the home club decides, and it decides the same way every time, so
