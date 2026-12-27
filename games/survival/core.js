@@ -61,6 +61,23 @@ window.SURV = (function () {
       text: "كورتين بيلفّوا حواليك وبيقطعوا أي حد بيلمسهم. لازم تروح انت ليهم." },
     { id: "w_beam", kind: "weapon", w: "beam", name: "الشعاع", tag: "سلاح جديد",
       text: "شعاع ثابت على أقرب عدو، وبيقطع كل اللي وراه في نفس الخط. اقف صح." },
+    /* مستويات الأسلحة: نفس السلاح بس أقوى. المستوى 1 هو الكارت اللي فوق. */
+    { id: "w_bolt_2", kind: "level", w: "bolt", lvl: 2, name: "النبلة · 2", tag: "ترقية سلاح",
+      text: "النبلة بقت بتضرب أقوى. نفس الطلقة، ضرر أكبر." },
+    { id: "w_bolt_3", kind: "level", w: "bolt", lvl: 3, name: "النبلة · 3", tag: "ترقية سلاح",
+      text: "النبلة في أقصى قوتها. أقوى طلقة في اللعبة." },
+    { id: "w_pulse_2", kind: "level", w: "pulse", lvl: 2, name: "النبضة · 2", tag: "ترقية سلاح",
+      text: "النبضة بقت بتضرب أقوى في نفس الدايرة." },
+    { id: "w_pulse_3", kind: "level", w: "pulse", lvl: 3, name: "النبضة · 3", tag: "ترقية سلاح",
+      text: "النبضة في أقصى قوتها." },
+    { id: "w_orbs_2", kind: "level", w: "orbs", lvl: 2, name: "الأقمار · 2", tag: "ترقية سلاح",
+      text: "الكور بتقطع أقوى لما تلمسها." },
+    { id: "w_orbs_3", kind: "level", w: "orbs", lvl: 3, name: "الأقمار · 3", tag: "ترقية سلاح",
+      text: "الأقمار في أقصى قوتها." },
+    { id: "w_beam_2", kind: "level", w: "beam", lvl: 2, name: "الشعاع · 2", tag: "ترقية سلاح",
+      text: "الشعاع بيقطع أقوى في نفس الخط." },
+    { id: "w_beam_3", kind: "level", w: "beam", lvl: 3, name: "الشعاع · 3", tag: "ترقية سلاح",
+      text: "الشعاع في أقصى قوته." },
     { id: "dash_bomb", kind: "mod", name: "دش ناري", tag: "حركة",
       text: "الدش بينفجر في مكانه ويولّع اللي حواليه. الدش بقى سلاح مش هروب بس." },
     { id: "gravity", kind: "mod", name: "جاذبية", tag: "تحكّم",
@@ -265,6 +282,7 @@ window.SURV = (function () {
         shield: 0, shieldCd: 0, hurt: 0
       },
       weapons: { bolt: { on: true, cd: 0 }, pulse: { on: false, cd: 0 }, orbs: { on: false, cd: 0 }, beam: { on: false, cd: 0 } },
+      wl: { bolt: 1, pulse: 1, orbs: 1, beam: 1 },   /* مستوى كل سلاح: 1..3 */
       mods: {},
       orbAng: 0,
       beam: null,
@@ -485,7 +503,9 @@ window.SURV = (function () {
     var up = null;
     for (var i = 0; i < UPGRADES.length; i++) if (UPGRADES[i].id === id) up = UPGRADES[i];
     if (!up) return false;
-    if (up.kind === "weapon") {
+    if (up.kind === "level") {
+      world.wl[up.w] = up.lvl;
+    } else if (up.kind === "weapon") {
       world.weapons[up.w].on = true;
       world.weapons[up.w].cd = 0.25;
     } else if (up.kind === "stat") {
@@ -513,6 +533,10 @@ window.SURV = (function () {
       var u = UPGRADES[i];
       if (u.repeat) { repeats.push(u); continue; }
       if (hasUpgrade(world, u.id)) continue;
+      if (u.kind === "level") {
+        if (!world.weapons[u.w] || !world.weapons[u.w].on) continue;
+        if ((world.wl[u.w] || 1) !== u.lvl - 1) continue;
+      }
       if (u.kind === "mod") {
         var need = u.id === "pulse_wide" ? "pulse" : u.id === "orbs_more" ? "orbs" : u.id === "beam_burn" ? "beam" : u.id === "bolt_chain" ? "bolt" : null;
         if (need && !world.weapons[need].on) continue;
@@ -670,6 +694,9 @@ window.SURV = (function () {
     }
   }
 
+  /* مضاعف قوة السلاح حسب مستواه: 1 = 1.0، 2 = 2.25، 3 = 3.5 */
+  function wlMul(world, w) { return 1 + 1.25 * ((world.wl[w] || 1) - 1); }
+
   function stepWeapons(world, dt) {
     var p = world.player, ws = world.weapons;
 
@@ -679,7 +706,7 @@ window.SURV = (function () {
         var tgt = nearestEnemy(world, p.x, p.y, BOLT.range);
         if (tgt) {
           var ang = Math.atan2(tgt.y - p.y, tgt.x - p.x);
-          world.bolts.push({ x: p.x + Math.cos(ang) * 18, y: p.y + Math.sin(ang) * 18, vx: Math.cos(ang) * BOLT.speed, vy: Math.sin(ang) * BOLT.speed, life: BOLT.life, dmg: BOLT.dmg, r: BOLT.r, bounce: world.mods.bolt_chain ? 1 : 0, hit: null });
+          world.bolts.push({ x: p.x + Math.cos(ang) * 18, y: p.y + Math.sin(ang) * 18, vx: Math.cos(ang) * BOLT.speed, vy: Math.sin(ang) * BOLT.speed, life: BOLT.life, dmg: BOLT.dmg * wlMul(world, "bolt"), r: BOLT.r, bounce: world.mods.bolt_chain ? 1 : 0, hit: null });
           ws.bolt.cd = BOLT.rate;
           world.fx.push({ k: "muzzle", x: p.x + Math.cos(ang) * 16, y: p.y + Math.sin(ang) * 16, ang: ang });
         } else ws.bolt.cd = 0;
@@ -698,7 +725,7 @@ window.SURV = (function () {
             if (e.dead) continue;
             var d = Math.hypot(e.x - p.x, e.y - p.y);
             if (d < rad + e.r) {
-              hurtEnemy(world, e, PULSE.dmg, "pulse", (e.x - p.x) * 2.4, (e.y - p.y) * 2.4);
+              hurtEnemy(world, e, PULSE.dmg * wlMul(world, "pulse"), "pulse", (e.x - p.x) * 2.4, (e.y - p.y) * 2.4);
               if (world.mods.pulse_wide) e.slow = Math.max(e.slow, 1.6);
             }
           }
@@ -718,7 +745,7 @@ window.SURV = (function () {
           var en = world.enemies[j];
           if (en.dead || en.hitCd > 0) continue;
           if (Math.hypot(en.x - ox, en.y - oy) < en.r + 11) {
-            hurtEnemy(world, en, ORBS.dmg, "orbs");
+            hurtEnemy(world, en, ORBS.dmg * wlMul(world, "orbs"), "orbs");
             en.hitCd = ORBS.hitCd;
             world.fx.push({ k: "spark", x: ox, y: oy, color: WEAPON.orbs.color });
           }
@@ -734,7 +761,7 @@ window.SURV = (function () {
         ws.beam.cd -= dt;
         if (ws.beam.cd <= 0) {
           ws.beam.cd = STEP_BEAM_TICK;
-          var tickDmg = BEAM.dmg * STEP_BEAM_TICK;
+          var tickDmg = BEAM.dmg * STEP_BEAM_TICK * wlMul(world, "beam");
           for (var m = 0; m < world.enemies.length; m++) {
             var ee = world.enemies[m];
             if (ee.dead) continue;
