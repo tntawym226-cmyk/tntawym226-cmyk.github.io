@@ -780,7 +780,8 @@
         "ar": "سواقة شبين",
         "en": "SHEBIN DRIVE"
       },
-      "ext": true
+      "ext": true,
+      "dir": "games/shebin/app"
     },
     {
       "id": "kalima",

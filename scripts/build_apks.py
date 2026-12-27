@@ -525,6 +525,40 @@ def inject_update_prompt(www):
                 f.write(html)
 
 
+BOOT_IMPORT = re.compile(
+    r"<script type=\"module\">(?:(?!</script>).)*?import\('\./app\.js'\)"
+    r"(?:(?!</script>).)*?</script>", re.S)
+
+
+def wire_deferred_boot(www, has_map):
+    """A page that boots the game with import('./app.js') needs a plain-script loader.
+
+    file:// blocks ES modules, so the bundled IIFE is loaded as a classic script
+    after the same two frames the page already waited for.
+    """
+    path = os.path.join(www, "index.html")
+    with open(path, encoding="utf-8") as f:
+        html = f.read()
+    if "app.bundle.js" in html or "import('./app.js')" not in html:
+        return
+    loader = ('<script src="map-inline.js"></script>\n' if has_map else '') + (
+        "<script>\n"
+        "  requestAnimationFrame(function () {\n"
+        "    requestAnimationFrame(function () {\n"
+        "      var s = document.createElement('script');\n"
+        "      s.src = 'app.bundle.js';\n"
+        "      s.onerror = function (e) { console.error(e); };\n"
+        "      document.body.appendChild(s);\n"
+        "    });\n"
+        "  });\n"
+        "</script>")
+    html2 = BOOT_IMPORT.sub(loader, html, count=1)
+    if html2 == html:
+        raise SystemExit("game boot block changed shape; update wire_deferred_boot")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(html2)
+
+
 def stage_assets(game, www):
     """The same files the desktop zip ships, laid out for the app's assets."""
     os.makedirs(www, exist_ok=True)
@@ -552,6 +586,7 @@ def stage_assets(game, www):
             shutil.copytree(os.path.join(ROOT, "fonts"), os.path.join(www, "fonts"),
                             dirs_exist_ok=True)
         bdz.prepare_page(www, needs_fonts, has_map)
+        wire_deferred_boot(www, has_map)
         inline_fonts(www)
         # the site and the download links stay absolute, so they open in the browser
         for base, _dirs, files in os.walk(www):
@@ -621,7 +656,8 @@ def build(game, ks, alias, storepass, keypass, keep=False, version_code=None):
         # (API 26+) whose foreground is the maskable art, so every launcher shape works
         maskable = None
         for name in ("icon-maskable-512.png", "icons/icon-maskable-512.png",
-                     "icon-maskable-192.png", "maskable-512.png"):
+                     "icon-maskable-192.png", "maskable-512.png",
+                     "icons/maskable-512.png"):
             path = os.path.join(proj, "assets", "www", name)
             if os.path.exists(path):
                 maskable = path
