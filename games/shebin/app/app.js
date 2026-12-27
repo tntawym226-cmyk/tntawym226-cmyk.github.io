@@ -1,5 +1,5 @@
 import * as THREE from './three.module.min.js';
-import { CARS, COLORS, buildCar, setCarColor } from './cars.js';
+import { CARS, COLORS, buildCar, setCarColor, disposeCar } from './cars.js';
 import { World } from './world.js';
 
 const $ = (id) => document.getElementById(id);
@@ -247,7 +247,7 @@ function loadThumbs() {
     renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(sc, cam);
     renderer.readRenderTargetPixels(rt, 0, 0, 300, 170, buf); renderer.setRenderTarget(null);
     const img = cx.createImageData(300, 170); for (let y = 0; y < 170; y++) img.data.set(buf.subarray((169 - y) * 1200, (170 - y) * 1200), y * 1200);
-    cx.putImageData(img, 0, 0); thumbs[d.id] = cv.toDataURL('image/png'); sc.remove(car);
+    cx.putImageData(img, 0, 0); thumbs[d.id] = cv.toDataURL('image/png'); sc.remove(car); disposeCar(car);
     const im = els.cList.querySelector(`img[data-t="${d.id}"]`); if (im) im.src = thumbs[d.id];
   }
   rt.dispose(); renderer.setClearColor(0x000000, 1); renderer.toneMapping = prevTone;

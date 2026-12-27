@@ -35,6 +35,28 @@ const SHAPES = {
 const matCache = {};
 function M(key, make) { return matCache[key] || (matCache[key] = make()); }
 
+// A thumbnail pass builds a car, renders it, and throws it away. Geometries are always made
+// per car, so they can go straight back; materials and textures are only freed when they did
+// not come out of the shared cache above, or the next car would be handed a dead resource.
+export function disposeCar(root) {
+  const keep = new Set(Object.values(matCache));
+  const geos = new Set(), mats = new Set(), texs = new Set();
+  const maps = ['map', 'emissiveMap', 'alphaMap', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'lightMap', 'specularMap', 'envMap'];
+  root.traverse((o) => {
+    if (o.geometry && !keep.has(o.geometry)) geos.add(o.geometry);
+    const m = o.material;
+    for (const mm of (Array.isArray(m) ? m : (m ? [m] : []))) {
+      if (!mm || keep.has(mm)) continue;
+      mats.add(mm);
+      for (const k of maps) { const t = mm[k]; if (t && !keep.has(t)) texs.add(t); }
+    }
+  });
+  geos.forEach((g) => g.dispose());
+  mats.forEach((m) => m.dispose());
+  texs.forEach((t) => t.dispose());
+  return { geos: geos.size, mats: mats.size, texs: texs.size };
+}
+
 export function plateTexture() {
   return M('plate', () => {
     const c = document.createElement('canvas'); c.width = 256; c.height = 128;
