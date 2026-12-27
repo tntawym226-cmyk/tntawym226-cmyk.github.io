@@ -729,7 +729,44 @@
     else if (report && report.away) {
       setTimeout(function () { openWelcome(report); }, 400);
     }
-    setInterval(function () { if (!document.hidden) UI.tick(); }, 1000);
+    /* this game has no render loop: it ticks once a second and repaints the DOM by hand.
+       an fps counter would measure nothing, so debug mode shows the tick cost, how many nodes
+       the page carries, how many DOM mutations a minute and how often the scene markup is
+       rebuilt from scratch. */
+    var FDBG = false;
+    try { FDBG = new URLSearchParams(location.search).get("debug") === "1"; } catch (e) {}
+    var fBox = null, fBig = null, fDet = null, fLast = 0, fAcc = 0, fN = 0, fWorst = 0, fBuildPrev = 0, fMut = 0;
+    if (FDBG) {
+      fBox = document.createElement("div");
+      fBox.id = "fpsBox";
+      fBox.setAttribute("dir", "ltr");
+      fBox.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:99999;background:rgba(0,0,0,.62);color:#fff;padding:6px 10px 7px;border-radius:8px;pointer-events:none;text-align:left;text-shadow:0 1px 3px #000;min-width:130px";
+      fBox.innerHTML = '<div id="fpsBig" style="font:800 26px/1.05 ui-monospace,monospace;color:#fff">-</div>'
+        + '<div id="fpsDet" style="font:600 11px/1.35 ui-monospace,monospace;color:#d8d8d8;white-space:pre"></div>';
+      document.body.appendChild(fBox);
+      fBig = fBox.querySelector("#fpsBig"); fDet = fBox.querySelector("#fpsDet");
+      try {
+        var appEl = document.getElementById("app");
+        if (appEl) new MutationObserver(function (recs) { fMut += recs.length; })
+          .observe(appEl, { childList: true, subtree: true, attributes: true, characterData: true });
+      } catch (e) {}
+      setInterval(function () {
+        if (!fN) { fBig.textContent = "-"; fDet.textContent = "no ticks yet"; return; }
+        var nodes = document.querySelectorAll("*").length;
+        var builds = window.__farmSceneBuilds || 0;
+        fBig.textContent = fLast.toFixed(1) + " ms";
+        fDet.textContent = "tick   avg " + (fAcc / fN).toFixed(1) + "   worst " + fWorst.toFixed(1)
+          + "\n" + nodes + " nodes   " + fMut + " dom writes"
+          + "\n" + (builds - fBuildPrev) + " scene rebuilds";
+        fAcc = 0; fN = 0; fWorst = 0; fBuildPrev = builds; fMut = 0;
+      }, 10000);
+    }
+    setInterval(function () {
+      if (document.hidden) return;
+      var t0 = performance.now();
+      UI.tick();
+      if (FDBG) { fLast = performance.now() - t0; fAcc += fLast; fN++; if (fLast > fWorst) fWorst = fLast; }
+    }, 1000);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
