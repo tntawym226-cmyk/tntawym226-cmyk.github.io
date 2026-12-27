@@ -1729,6 +1729,42 @@ export class World {
     return Math.hypot(x - px, z - pz) < r.half;
   }
 
+  /* Only what the player can actually see should cast a shadow. The city is merged into 900 m
+     chunks and the props into 500 m ones, so this is a per-chunk switch, refreshed four times a
+     second: the chunk the car is in plus its neighbours keep casting, everything else stops.
+     Before this, every one of the 2,600 building and prop meshes was drawn a second time into the
+     shadow map on every frame. */
+  updateShadowCasters(cam) {
+    const t = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    if (this._scT && t - this._scT < 250) return;
+    this._scT = t;
+    let on = 0;
+    // the sun's shadow camera is only 168 m across, so a chunk only has to cast if its sphere
+    // comes within that range of the car. Using the sphere radius keeps a chunk that contains the
+    // car (a 900 m chunk's centre can be 640 m away) and drops everything that cannot reach it.
+    const RANGE = 168;
+    const sweep = (list, pad) => {
+      for (const m of list) {
+        if (!m.geometry) continue;
+        // an InstancedMesh shares one small geometry between every instance, so the geometry's
+        // sphere sits at the origin: the instance-level sphere is the one that says where the
+        // trees actually are.
+        let bs;
+        if (m.isInstancedMesh) { if (!m.boundingSphere) m.computeBoundingSphere(); bs = m.boundingSphere; }
+        else { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); bs = m.geometry.boundingSphere; }
+        if (!bs) continue;
+        const dx = bs.center.x - cam.x, dz = bs.center.z - cam.z;
+        const r = RANGE + (bs.radius || 0) + pad;
+        const want = dx * dx + dz * dz < r * r;
+        if (m.castShadow !== want) m.castShadow = want;
+        if (want) on++;
+      }
+    };
+    sweep(this.chunkMeshes, 0);
+    sweep(this.propMeshes, 20);
+    this.shadowCasters = on;
+  }
+
   spawnPoint() {
     if (this._spawn) return this._spawn;
     let best = null, bestScore = -1e9;
