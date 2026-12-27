@@ -7,6 +7,9 @@
 
   var cv = null, g = null, rd = null, rg = null;
   var W = 0, H = 0, dpr = 1, scale = 10, viewW = 36;
+  /* the quality governor sets these: the pixel-ratio cap and whether the crowd is drawn.
+     Both are re-applied through setQuality(), which just re-runs resize(). */
+  var qCap = 2, qCrowd = true;
   var cam = { x: 0, y: 0 };
   /* The camera used to be a plan view: one metre up and one metre down cost the same pixels,
      so the depth of the picture was H/scale - 21 metres at the phone framing - and the goal
@@ -361,7 +364,7 @@
   function resize() {
     if (!cv) return;
     var r = cv.getBoundingClientRect();
-    dpr = Math.min(2, window.devicePixelRatio || 1);
+    dpr = Math.min(qCap, window.devicePixelRatio || 1);
     W = Math.max(1, r.width); H = Math.max(1, r.height);
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   }
@@ -1527,7 +1530,7 @@
        off-screen. To put seats in this shot the camera has to look down harder or sit
        further back, and both change the angle that was signed off. */
     drawStands3D(g, m, pr);
-    if (m.state !== 'replay') drawCrowd3D(g, m, lastDt || 0.016, pr);
+    if (qCrowd && m.state !== 'replay') drawCrowd3D(g, m, lastDt || 0.016, pr);
     // the men, far ones first so a near man stands in front of a far one
     var list = [];
     var ent = m.ref ? m.players.concat([m.ref]) : m.players;
@@ -2003,6 +2006,16 @@
   FB.Renderer.metrics = function () { return { scale: scale, w: W, h: H, viewW: viewW }; };
   /* what the crowd actually costs the frame: seats inside the camera, and the pixels they
      cover. Used to state the change as a number instead of "it looks better now". */
+  /* the quality governor: cap the pixel ratio and decide whether the stands are drawn.
+     A phone at 3x device pixels was rendering 9x the pixels of a 1x screen for the same
+     picture, and that is the first thing worth giving up on a weak GPU. */
+  FB.Renderer.setQuality = function (cap, crowd) {
+    qCap = cap; qCrowd = !!crowd;
+    resize();
+    return { cap: qCap, crowd: qCrowd, dpr: dpr };
+  };
+  FB.Renderer.quality = function () { return { cap: qCap, crowd: qCrowd, dpr: dpr, w: W, h: H }; };
+
   FB.Renderer.crowdStats = function () {
     if (!pitchTex || !pitchTex.seats) return null;
     var hw = W / (2 * scale) + 2, hh = H / (2 * scale) + 2;
