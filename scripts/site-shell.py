@@ -217,7 +217,7 @@ def _bi(ar, en):
 
 
 
-SHEBIN_URL = "https://tntawym226-cmyk.github.io/shebin-game/"
+SHEBIN_URL = "https://tantawe.pages.dev/games/shebin/"
 
 IC = {
     "home": '<path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10.5V20h11v-9.5"/>',
@@ -2071,7 +2071,9 @@ def build_sitemap(articles):
             ("/software.html", "software.html", "0.8"), ("/articles.html", "articles.html", "0.8"),
             ("/tools.html", "tools.html", "0.9"),
             ]
-    urls.append(("/felfel.html", "felfel.html", "0.7"))
+    # /felfel carries <meta name="robots" content="noindex">, so it stays out of
+    # the sitemap: a sitemap that asks a crawler to index a page that tells it
+    # not to is two signals pulling against each other.
     for page, prio in (("/about.html", "0.5"), ("/privacy.html", "0.4"), ("/search.html", "0.5")):
         if os.path.exists(os.path.join(ROOT, page.strip("/"))):
             urls.append((page, page.strip("/"), prio))
