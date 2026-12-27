@@ -344,10 +344,10 @@
   function init(canvas, radarCanvas) {
     cv = canvas; g = cv.getContext('2d');
     rd = radarCanvas; rg = rd.getContext('2d');
-    /* ?fps=1: count the draw calls the pitch context makes so the readout can show them.
+    /* ?debug=1: count the draw calls the pitch context makes so the readout can show them.
        A counter per call, no timing per call - timing here would cost more than the draw. */
     try {
-      if (new URLSearchParams(location.search).get('fps') === '1') {
+      if (new URLSearchParams(location.search).get('debug') === '1') {
         ['fill', 'stroke', 'fillRect', 'strokeRect', 'drawImage', 'fillText', 'strokeText', 'clearRect'].forEach(function (n) {
           var o = g[n];
           if (typeof o !== 'function') return;
