@@ -284,6 +284,9 @@ async function ensureWorld() {
   }));
   rain.frustumCulled = false; rain.visible = false; scene.add(rain);
   worldReady = true;
+  // the level has to be applied again now that the world (and its shadow map) exists;
+  // without this the saved level only took effect at the first governor change
+  try { qApply(); } catch (e) {}
 }
 
 // Pick a stretch of road near the centre of town that is actually clear to drive:
@@ -1273,6 +1276,11 @@ const Q_PR = [1.0, 1.0, 1.0, 1.0, 1.0, 0.9],
   Q_SMAP = [1, 1, 1, 0, 0, 0],
   Q_SHADOW = [1, 1, 1, 1, 0, 0];
 const Q_TOP = Q_PR.length - 1;   // the pixel-ratio step, the emergency floor
+/* absolute pixel ratios per level, not a fraction of the base: a phone capped at 1.35 was
+   still too heavy, so "med" has to mean 1.0 on a phone, not 1.35 x something. A relative
+   scale made high and med identical and low only 10% lighter, which fixes nothing. */
+const Q_DPR_MOBILE = [1.35, 1.35, 1.0, 1.0, 0.85, 0.75];
+const Q_DPR_DESK = [2, 2, 1.5, 1.5, 1.25, 1];
 /* quality governor: three named levels, and the phone picks its own.
    high = everything on, med = the sacrifices nobody notices mid-race, low = the rest off.
    The decision is made on the MEDIAN frame time of the last 120 frames, not the average:
@@ -1317,7 +1325,8 @@ function qApply() {
   }
   // 5. pixel ratio, last and never below 0.9
   const base = (Q && Q.dpr) || 1;
-  renderer.setPixelRatio(Math.max(0.9, Math.min(base, base * Q_PR[qLevel])));
+  const wantDpr = (isTouch ? Q_DPR_MOBILE : Q_DPR_DESK)[qLevel] || base;
+  renderer.setPixelRatio(Math.max(0.6, Math.min(base, wantDpr)));
   // pedestrians are five instanced meshes now (body, head, hair, legs, arms); the limb meshes
   // carry two instances per person, so their cap is twice the body's
   for (const pm of (world && world.pedMeshes) || []) {
@@ -1740,7 +1749,7 @@ function hornTick(on) { if (on !== hornState) { hornState = on; hornOn(on); } re
 
 /* ---------------------------------------------------------------- boot */
 async function boot() {
-  resize(); buildCarousel(); setShowCar(); refreshGarage(false); dbgStart();
+  resize(); buildCarousel(); setShowCar(); refreshGarage(false); dbgStart(); qApply();
   state = 'loading'; renderer.render(show, showCam);
   loadingStep('بنجهّز المعرض...', 50);
   await new Promise((r) => setTimeout(r, 30));
