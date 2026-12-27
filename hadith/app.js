@@ -51,6 +51,9 @@
     return w;
   }
 
+  // مترادفات: مسار ثالث فقط بعد فشل الحرفي والجذع
+  const SYNONYMS = { 'صيام': 'صوم' };
+
   function keysOf(text) {
     const set = new Set();
     text.split(/[\s،.:؛؟«»"'()\[\]{}]+/).forEach(w => { const k = stemKey(w, false); if (k) set.add(k); });
@@ -162,6 +165,16 @@
       });
       if (!items.length && qKeys.length) {
         items = DATA.filter((d, i) => qKeys.every(k => KEYS[i].has(k)));
+      }
+      if (!items.length && qKeys.length) {
+        const alt = query.split(/\s+/).map(w => {
+          const k = stemKey(w, true);
+          return SYNONYMS[k] || '';
+        }).filter(Boolean);
+        if (alt.length) {
+          items = DATA.filter((d, i) => alt.every(w =>
+            NORM[i].text.includes(w) || NORM[i].title.includes(w) || NORM[i].sharh.includes(w)));
+        }
       }
       hint.hidden = false;
       hint.textContent = items.length ? toAr(items.length) + ' نتيجة' : 'لا نتيجة';
