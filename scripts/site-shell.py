@@ -2205,7 +2205,7 @@ PRODUCTS = [
         "details": [("المنصة", "Platform", "متصفح · موبايل وكمبيوتر", "Browser, phone and desktop"),
                     ("اللغة", "Language", "عربي", "Arabic"),
                     ("التحكم", "Controls", "لمس · كيبورد", "Touch, keyboard")],
-        "app": "https://tntawym226-cmyk.github.io/shebin-game/", "app_ar": "العب دلوقتي", "app_en": "Play now",
+        "app": SHEBIN_URL, "app_ar": "العب دلوقتي", "app_en": "Play now",
         "ext": True,
     },
     {
