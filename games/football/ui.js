@@ -573,6 +573,29 @@
   function showTrophy(key) {
     var def = FB.COMPS.filter(function (x) { return x.id === key; })[0] || { ar: '', en: '' };
     var myId = FB.TEAMS[S.team].id;
+    /* the pitch does the celebrating now: the winners round a podium, the cup in the captain's
+       hands, the ground on its feet. The card was eight seconds of text over a frozen match. */
+    if (match && FB.startCeremony && !match.ceremony) {
+      var ti = match.teams[0].club.id === myId ? 0 : 1;
+      FB.startCeremony(match, ti);
+      var cl = match.teams[ti].club;
+      match.ceremony.team = S.lang === 'en' ? (cl.en || cl.ar) : (cl.ar || cl.en);
+      match.ceremony.comp = S.lang === 'en' ? def.en : def.ar;
+      show('s-match');
+      var sm = $('s-match');
+      if (sm) sm.classList.add('is-ceremony');
+      if (FB.Audio && FB.Audio.crowdSwell) FB.Audio.crowdSwell(0.9);
+      /* the celebration is a scene, not a state you are left standing in: after ten seconds
+         it hands over to the result board */
+      clearTimeout(showTrophy._cer);
+      showTrophy._cer = setTimeout(function () {
+        var sm2 = $('s-match');
+        if (sm2) sm2.classList.remove('is-ceremony');
+        if (match) { match.ceremony = null; match.state = 'ended'; }
+        show('s-result');
+      }, 10000);
+      return;
+    }
     // the celebration owns the screen: pitch, HUD and controls step out of the way
     var scr = $('s-match');
     if (scr) scr.classList.add('is-trophy');
@@ -997,6 +1020,8 @@
     setBadge($('hudAwayKit'), match.teams[1].club, 20);
     $('pause').hidden = true;
     show('s-match');
+    var smc = $('s-match');
+    if (smc) smc.classList.remove('is-ceremony');
     lastTs = 0; acc = 0;
     var tk = $('ticker');
     if (tk) { tk.hidden = true; tk.classList.remove('is-in'); }

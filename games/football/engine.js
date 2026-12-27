@@ -364,6 +364,7 @@
     }
 
     if (m.state === 'ended') return;
+    if (m.state === 'ceremony') { m.ceremony.t += dt; return; }
 
     if (m.state === 'penalty') { penStep(m, dt); return; }
     if (m.state === 'setpiece') { setPieceStep(m, dt); return; }
@@ -607,6 +608,51 @@
     m.onEvent('fulltime', m.result);
   }
   FB.endMatch = endMatch;
+
+  /* ---------------- the trophy ----------------
+     Winning used to be an eight-second card over a frozen pitch. This is the pitch itself:
+     the winners gather round a podium at the centre circle, the captain lifts the cup, the
+     losers are off the field, and the ground does the wave. It runs after the whistle, so it
+     cannot touch the match. */
+  FB.startCeremony = function (m, team) {
+    if (!m || m.ceremony) return;
+    var P = m.pitch, i, p;
+    m.ceremony = { team: team, t: 0, confetti: [] };
+    m.state = 'ceremony';
+    m.paused = false;
+    m.ball.owner = null; m.ball.x = 0; m.ball.y = 0;
+    m.ball.vx = m.ball.vy = m.ball.vz = 0; m.ball.z = 0;
+    var wi = 0;
+    for (i = 0; i < m.players.length; i++) {
+      p = m.players[i];
+      p.vx = 0; p.vy = 0; p.slide = 0; p.dive = 0;
+      if (p.team === team) {
+        var ang = -Math.PI / 2 + (wi - 5) * 0.27;
+        var rad = 8.5 + (wi % 2) * 1.5;
+        p.x = Math.cos(ang) * rad;
+        p.y = Math.sin(ang) * rad + 5.5;
+        p.dir = -Math.PI / 2;
+        p.celeb = { type: (wi === 0 || wi === 2) ? 'arms' : 'jump' };
+        wi++;
+      } else {
+        // off the field and out of shot: this is the winners' minute
+        p.x = -P.w / 2 - 6 - (i % 5);
+        p.y = -P.l / 2 - 4 - (i % 4);
+        p.celeb = null;
+      }
+    }
+    m.captain = null;
+    for (i = 0; i < m.players.length; i++) {
+      if (m.players[i].team === team && !m.players[i].isGK) { m.captain = m.players[i]; break; }
+    }
+    if (m.captain) { m.captain.x = 0; m.captain.y = 2.4; m.captain.dir = -Math.PI / 2; m.captain.celeb = { type: 'arms' }; }
+    for (i = 0; i < 90; i++) {
+      m.ceremony.confetti.push({ x: (Math.random() - 0.5) * 46, y: (Math.random() - 0.5) * 34,
+        v: 1.2 + Math.random() * 2.4, ph: Math.random() * 6.28,
+        c: ['#F2C300', '#E63946', '#2BE3C4', '#FFFFFF', '#1E7FC2'][i % 5] });
+    }
+    if (m.onEvent) m.onEvent('ceremony', { team: team });
+  };
 
   /* item 7: the sending-off in one place. The foul path calls this and so does the test
      harness, so what is proven is the code that actually runs in a match. He leaves the

@@ -215,10 +215,11 @@
     // a goal is its own shot: cut in on the scorer instead of drifting with the ball
     var rep6 = m.state === 'replay';
     var cut = !!(m.state === 'goal' && m.lastScorer);
+    var podiumShot = m.state === 'ceremony';
     var cutK = rep6 ? 1.6 : (cut ? 1.32 : 1);
     if (aspect > 1) {
       // landscape: the setting decides how many metres of pitch you see across
-      var visW = cs.width * (P0w(m) / 74) / cutK;
+      var visW = cs.width * (P0w(m) / 74) / (podiumShot ? 2.1 : cutK);
       var fitW = W / visW;
       var vhT = (visW / aspect) * (atCorner ? 1.4 : 1);
       if (!vhCur) vhCur = vhT;
@@ -230,6 +231,7 @@
     var b = m.ball;
     var tx = b.x + b.vx * 0.14;
     var ty = b.y + b.vy * 0.14 + (m.human ? -cs.lead : 0);
+    if (podiumShot) { tx = 0; ty = 2.0; }
     if (cut) { tx = m.lastScorer.x; ty = m.lastScorer.y; }
     if (atCorner) {
       // at a set piece the ball is at the flag: pull the view towards the box so you can see the runners
@@ -656,7 +658,7 @@
     g.ellipse(b.x + 0.1, b.y + 0.24 + z * 0.10, 0.34 * (1 + z * 0.05), 0.22 * (1 + z * 0.05), 0, 0, TAU);
     g.fill();
 
-    if (m.ctrl) {
+    if (m.ctrl && m.state !== 'ceremony') {
       g.beginPath(); g.ellipse(m.ctrl.x, m.ctrl.y, 1.15, 0.52, 0, 0, TAU);
       g.strokeStyle = 'rgba(230, 57, 70,.98)'; g.lineWidth = 0.14; g.stroke();
       g.beginPath(); g.ellipse(m.ctrl.x, m.ctrl.y, 1.45, 0.68, 0, 0, TAU);
@@ -665,7 +667,7 @@
     var order = m.players.slice().sort(function (a, c) { return a.y - c.y; });
     var ballDrawn = false;
     for (i = 0; i < order.length; i++) { if (!FB.shown(order[i])) continue; drawPlayer(g, order[i], m); }
-    if (m.ctrl) {
+    if (m.ctrl && m.state !== 'ceremony') {
       var cc = m.ctrl;
       g.beginPath(); g.moveTo(cc.x - 0.5, cc.y - 3.55); g.lineTo(cc.x + 0.5, cc.y - 3.55); g.lineTo(cc.x, cc.y - 2.95); g.closePath();
       g.fillStyle = 'rgba(230, 57, 70,.98)'; g.fill();
@@ -680,6 +682,7 @@
     g.font = '600 ' + fs.toFixed(2) + 'px system-ui, -apple-system, Segoe UI, sans-serif';
     var LABEL_MAX = (window.__labelMax || 6), LABEL_R = (window.__labelR || 14), topBand = 62, padX = 6, padY = 6;
     var cands = [];
+    if (m.state === 'ceremony') return;
     for (i = 0; i < m.players.length; i++) {
       p = m.players[i];
       if (!FB.onPitch(p)) continue;   // a sent-off man keeps no name over a body that is not there
@@ -849,6 +852,62 @@
      move is a texture and reads as one. Only the seats inside the camera are touched, so the
      cost is a few hundred rectangles at the edge of the frame and nothing in the middle. */
   var crowdT = 0, crowdScore = -1, crowdWave = 0, crowdSkin = ['#C99B72', '#8C5A38', '#E0B48C', '#5E3A22'];
+  /* ---------------- the trophy ceremony ----------------
+     A podium at the centre circle, the cup in the captain's hands, confetti, and the ground on
+     its feet. Drawn in world space like everything else on the pitch. */
+  function drawCeremony(g, m, dt) {
+    var c = m.ceremony;
+    if (!c) return;
+    c.t = (c.t || 0) + (dt || 0.016);
+    var t = c.t;
+    // the podium: three steps, the middle one raised
+    var podY = 4.6;
+    // three steps, seen from the same high angle as the pitch: each tier sits further back
+    g.fillStyle = '#241B14';
+    g.fillRect(-3.6, podY, 7.2, 1.9);
+    g.fillStyle = '#2E2318';
+    g.fillRect(-2.7, podY - 1.15, 5.4, 1.15);
+    g.fillStyle = '#3A2C1D';
+    g.fillRect(-1.8, podY - 2.2, 3.6, 1.05);
+    g.strokeStyle = 'rgba(242,195,0,.6)'; g.lineWidth = 0.1;
+    g.strokeRect(-3.6, podY, 7.2, 1.9);
+    g.strokeRect(-2.7, podY - 1.15, 5.4, 1.15);
+    g.strokeRect(-1.8, podY - 2.2, 3.6, 1.05);
+    // confetti, falling and turning
+    for (var i = 0; i < c.confetti.length; i++) {
+      var f = c.confetti[i];
+      var yy = f.y + ((t * f.v * 2.4) % 36);
+      if (yy > 14) yy -= 36;
+      g.save();
+      g.translate(f.x, yy);
+      g.rotate(t * 3 + f.ph);
+      g.fillStyle = f.c;
+      g.globalAlpha = 0.85;
+      g.fillRect(-0.18, -0.1, 0.36, 0.2);
+      g.restore();
+    }
+    g.globalAlpha = 1;
+    // the cup, held up by the captain once he has it
+    var cap = m.captain;
+    if (cap) {
+      var lift = Math.min(1, t / 1.6);
+      var cx = cap.x, cy = cap.y - 3.35 - lift * 0.55;
+      g.save();
+      g.translate(cx, cy);
+      g.scale(1.35, 1.35);
+      g.fillStyle = '#F2C300';
+      g.beginPath();
+      g.moveTo(-0.5, -0.35); g.lineTo(0.5, -0.35); g.lineTo(0.34, 0.5);
+      g.lineTo(-0.34, 0.5); g.closePath(); g.fill();
+      g.fillRect(-0.1, 0.5, 0.2, 0.42);
+      g.fillRect(-0.34, 0.9, 0.68, 0.16);
+      g.strokeStyle = '#F2C300'; g.lineWidth = 0.13;
+      g.beginPath(); g.arc(-0.5, -0.02, 0.24, Math.PI * 0.5, Math.PI * 1.5); g.stroke();
+      g.beginPath(); g.arc(0.5, -0.02, 0.24, -Math.PI * 0.5, Math.PI * 0.5); g.stroke();
+      g.restore();
+    }
+  }
+
   function drawCrowd(g, m, dt) {
     if (!pitchTex || !pitchTex.seats) return;
     crowdT += (dt || 0.016);
@@ -1028,20 +1087,36 @@
       g.drawImage(pitchTex.canvas, -pitchTex.wm / 2, -pitchTex.lm / 2, pitchTex.wm, pitchTex.lm);
       drawCrowd(g, m, dt);
       drawFx(g, m);
+      if (m.state === 'ceremony') drawCeremony(g, m, dt);
       drawSetPiece(g, m);
       drawPenalty(g, m);
       drawShootout(g, m);
       drawEntities(g, m);
       g.restore();
-      drawNumbers(m);
+      if (m.state !== 'ceremony') drawNumbers(m);
     }
     if (m.flash > 0) {
       g.fillStyle = 'rgba(230, 57, 70,' + (m.flash * 0.16).toFixed(3) + ')';
       g.fillRect(0, 0, W, H);
     }
-    drawRadar(m);
-    drawReplayChip(m, scale, cam);
-    updateHud(m);
+    if (m.state === 'ceremony' && m.ceremony) {
+      g.save();
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.textAlign = 'center';
+      g.direction = 'rtl';
+      g.fillStyle = 'rgba(6,12,9,.72)';
+      var bw2 = Math.min(W - 40, 420), bh2 = 62, top2 = 14;
+      g.fillRect((W - bw2) / 2, top2, bw2, bh2);
+      g.fillStyle = '#F2C300';
+      g.font = '700 22px "IBM Plex Sans Arabic", system-ui, sans-serif';
+      g.fillText(m.ceremony.team || '', W / 2, top2 + 27);
+      g.fillStyle = '#eef2ee';
+      g.font = '600 15px "IBM Plex Sans Arabic", system-ui, sans-serif';
+      g.fillText(m.ceremony.comp || '', W / 2, top2 + 50);
+      g.direction = 'inherit';
+      g.restore();
+    }
+    if (m.state !== 'ceremony') { drawRadar(m); drawReplayChip(m, scale, cam); updateHud(m); }
   }
 
   /* item 6: the replay gets its own camera. It stands behind the goal that was attacked,

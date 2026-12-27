@@ -1019,3 +1019,14 @@ button.mkt-row:active { transform: scale(.995); }
 .goal-total { display: flex; align-items: center; gap: 10px; padding: 9px 2px 0; font-size: .78rem; color: var(--muted); }
 .goal-total b { font-family: var(--display); font-weight: 400; font-size: .95rem; color: var(--gold); }
 .goal-wallet { margin-inline-start: auto; opacity: .8; }
+
+
+/* ---- the trophy ceremony owns the screen: the match furniture steps out of the way ---- */
+#s-match.is-ceremony .hud,
+#s-match.is-ceremony .rail,
+#s-match.is-ceremony .radar-wrap,
+#s-match.is-ceremony .controls,
+#s-match.is-ceremony .comm,
+#s-match.is-ceremony .ticker,
+#s-match.is-ceremony .setpiece-hint,
+#s-match.is-ceremony .coach { display: none !important; }
