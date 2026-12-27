@@ -1033,7 +1033,14 @@
        notices changing */
     var st = FB.stadiumOf ? FB.stadiumOf(match) : null;
     var groundName = st ? (st.name || (S.lang === 'en' ? st.en : st.ar)) : '';
-    overlay('kickoffMsg', teamName(0) + ' × ' + teamName(1), groundName, 1800);
+    /* On a first run the controls panel opens over the pitch and the match stays paused, so an
+       overlay fired here expires behind it and the player never sees the ground named. The
+       card waits for the whistle instead of running on a timer behind a panel. */
+    (function nameGround(tries) {
+      if (!match) return;
+      if (match.paused && (tries || 0) < 60) { setTimeout(function () { nameGround((tries || 0) + 1); }, 250); return; }
+      overlay('kickoffMsg', teamName(0) + ' × ' + teamName(1), groundName, 2200);
+    })(0);
     preMatchRead();
     if (FB.Audio) FB.Audio.init();
     if (location.search.indexOf('debug') >= 0) FB.match = match;   // playtest hook
