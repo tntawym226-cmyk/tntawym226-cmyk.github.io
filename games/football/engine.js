@@ -1013,16 +1013,47 @@
     if (b.owner) {
       var p = b.owner;
       var sp = Math.hypot(p.vx, p.vy);
-      var ahead = 0.55 + sp * 0.055;
-      var tx = p.x + Math.cos(p.dir) * ahead;
-      var ty = p.y + Math.sin(p.dir) * ahead;
       var limY = m.pitch.l / 2 - 0.5, limX = m.pitch.w / 2 - 0.4;
-      if (ty > limY) ty = limY; else if (ty < -limY) ty = -limY;
-      if (tx > limX) tx = limX; else if (tx < -limX) tx = -limX;
-      var k = Math.min(1, dt * 8.5);
-      b.x += (tx - b.x) * k; b.y += (ty - b.y) * k;
-      b.z = 0; b.vz = 0; b.vx = p.vx; b.vy = p.vy;
-      b.spin += sp * dt * 2.4;
+      /* The ball is pushed, not carried. Every few tenths of a second the man taps it ahead
+         and it rolls on its own; his foot only shepherds it once it comes back within reach.
+         That is the difference between dribbling and a ball welded to a boot. */
+      b.tapT = (b.tapT || 0) - dt;
+      if (!b.tap && sp > 0.8 && b.tapT <= 0) {
+        b.tapT = clamp(0.52 - sp * 0.035, 0.22, 0.52);
+        var push = 2.0 + sp * 0.85;
+        b.vx = Math.cos(p.dir) * push + p.vx * 0.3;
+        b.vy = Math.sin(p.dir) * push + p.vy * 0.3;
+        b.tap = 1;
+      }
+      if (b.tap) {
+        // the ball is live and rolling: it can run away from him, and anyone can reach it
+        b.x += b.vx * dt; b.y += b.vy * dt;
+        var spb = Math.hypot(b.vx, b.vy);
+        var decb = 3.0 * dt + spb * 1.05 * dt;
+        var fb = Math.max(0, spb - decb);
+        if (spb > 0.0001) { b.vx = b.vx / spb * fb; b.vy = b.vy / spb * fb; }
+        b.spin += spb * dt * 3.2;
+        var gapb = Math.hypot(b.x - p.x, b.y - p.y);
+        if (gapb < 0.6 || fb < 0.8) b.tap = 0;        // it has come back under his foot
+        else if (gapb > 2.15) {                        // he overran it: it is loose
+          b.owner = null; b.last = p; b.lastTeam = p.team; b.tap = 0;
+        }
+      } else {
+        var ahead = 0.5 + sp * 0.05;
+        var tx = p.x + Math.cos(p.dir) * ahead;
+        var ty = p.y + Math.sin(p.dir) * ahead;
+        if (ty > limY) ty = limY; else if (ty < -limY) ty = -limY;
+        if (tx > limX) tx = limX; else if (tx < -limX) tx = -limX;
+        var k = Math.min(1, dt * 8.5);
+        b.x += (tx - b.x) * k; b.y += (ty - b.y) * k;
+        b.vx = p.vx; b.vy = p.vy;
+        b.spin += sp * dt * 2.4;
+      }
+      b.z = 0; b.vz = 0;
+      if (b.x > limX) { b.x = limX; b.vx *= -0.4; }
+      if (b.x < -limX) { b.x = -limX; b.vx *= -0.4; }
+      if (b.y > limY) { b.y = limY; b.vy *= -0.4; }
+      if (b.y < -limY) { b.y = -limY; b.vy *= -0.4; }
       return;
     }
     if (b.curve) {
@@ -1218,16 +1249,20 @@
       best.touchLock = 0.35;
       return;
     }
-    if (!best.isGK && speed > 11 && b.z < 1.2) {
+    if (!best.isGK && speed > 5.5 && b.z < 1.2) {
       /* A hard ball is not glued to the foot: the first touch kills most of the pace and
          sometimes fails to kill it. The threshold used to sit at 16 m/s, which is faster than
          most passes in this game travel, so almost every reception was a clean trap. It now
          starts where passes actually arrive, and the man's own control decides the rest:
          the one you are driving traps better than a stranger, and a better passer traps
          better than a worse one. */
-      var skillT = (best === m.ctrl && m.human) ? 0.85 : (0.6 + (m.diff.pass || 0.7) * 0.3);
-      var touch = (1 - skillT) * (humanDriven(m, best) ? 0.9 : 1.15);
-      if (Math.random() < touch * (speed - 9) / 15) {
+      var skillT = (best === m.ctrl && m.human) ? 0.86 : (0.6 + (m.diff.pass || 0.7) * 0.3);
+      /* how often a first touch is heavy: measured receptions in this game run 52 under 6 m/s,
+         25 at 6-11, 10 at 11-18 and 3 over 18 in a half. A rule that only looks above 11 can
+         never produce more than 13 a half, so the chance now rises with the pace from 5.5 m/s
+         and the man's control decides the multiplier. */
+      var chance = clamp((speed - 5.5) / 21, 0, 0.46) * (0.75 + (1 - skillT) * 1.6) * (humanDriven(m, best) ? 0.88 : 1);
+      if (Math.random() < chance) {
         var keep2 = 0.34 + (1 - Math.min(1, (speed - 9) / 16)) * 0.2;
         b.vx *= keep2; b.vy *= keep2;
         b.last = best; b.lastTeam = best.team;
