@@ -1619,10 +1619,11 @@ mapCv.onclick = (ev) => {
 wayNavEl.onclick = openMap;
 
 /* ------------------------------------------------------------ debug readout */
-// ?fps=1 puts a live frame readout on the page: frame time, worst frame, draw calls,
+// ?debug=1 puts a live frame readout on the page: frame time, worst frame, draw calls,
 // triangles, shadow state and pixel ratio. The football game has the same switch, so both
 // games can be measured the same way on the same phone.
-const DBG = new URLSearchParams(location.search).get('fps') === '1';
+/* debug mode only: a player never sees a counter on the screen */
+const DBG = new URLSearchParams(location.search).get('debug') === '1';
 let dbgEl = null, dbgPrev = 0, dbgAcc = 0, dbgN = 0, dbgWorst = 0, dbgLastMs = 0;
 function dbgFrame(now) {
   if (!dbgEl) return;
