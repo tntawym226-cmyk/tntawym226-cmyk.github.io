@@ -2027,7 +2027,7 @@
   function boot() {
     load();
     try {
-      if (new URLSearchParams(location.search).get('fps') === '1') {
+      if (new URLSearchParams(location.search).get('debug') === '1') {
         fpsBox = document.createElement('div');
         fpsBox.id = 'fpsBox';
         fpsBox.setAttribute('dir', 'ltr');
