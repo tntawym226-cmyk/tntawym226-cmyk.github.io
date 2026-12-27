@@ -624,8 +624,12 @@ export class World {
       for (const s of l) {
         const dx = s.x1 - s.x0, dz = s.z1 - s.z0; const len2 = dx * dx + dz * dz || 1;
         let t = ((x - s.x0) * dx + (z - s.z0) * dz) / len2; t = Math.max(0, Math.min(1, t));
-        const px = s.x0 + dx * t, pz = s.z0 + dz * t; const d = Math.hypot(x - px, z - pz) - s.w / 2;
-        if (d < bd) { bd = d; best = s; }
+        const px = s.x0 + dx * t, pz = s.z0 + dz * t;
+        // squared compare first: the clearance is (distance - halfWidth), so a candidate can only
+        // win when dist2 < (best + halfWidth)^2. The sqrt then runs only on the few that win,
+        // not on all ~28 segments in the cell.
+        const qx = x - px, qz = z - pz, q2 = qx * qx + qz * qz, lim = bd + s.w / 2;
+        if (lim > 0 && q2 < lim * lim) { const d = Math.sqrt(q2) - s.w / 2; if (d < bd) { bd = d; best = s; } }
       }
     }
     return best ? { d: bd, seg: best } : { d: 1e9, seg: null };
@@ -1137,7 +1141,12 @@ export class World {
       const gx = Math.floor(x / 60), gz = Math.floor(z / 60);
       for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
         const l = this.bGrid.get((gx + i) * 100003 + (gz + j)); if (!l) continue;
-        for (const bi of l) { const b = this.buildings[bi]; if (Math.hypot(b.x - x, b.z - z) < b.hw + b.hd * 0.0 + rad * 0.6 + Math.max(b.hw, b.hd) * 0.6) return true; }
+        for (const bi of l) {
+          const b = this.buildings[bi];
+          const bx = b.x - x, bz = b.z - z;
+          const lim = b.hw + b.hd * 0.0 + rad * 0.6 + Math.max(b.hw, b.hd) * 0.6;
+          if (bx * bx + bz * bz < lim * lim) return true;
+        }
       }
       return false;
     };
@@ -1145,6 +1154,14 @@ export class World {
     // carriageway - that is what put boxes in the traffic lanes. Sample the rotated rectangle
     // (corners, edge midpoints, centre) and require every one of them to be off the asphalt.
     const footClear = (cx, cz, ang, bw, bd, margin, coarse) => {
+      // One road lookup at the centre decides most of them: the footprint is a rectangle, so
+      // every point of it is inside halfDiagonal of the centre. If the centre is already clear
+      // by halfDiagonal + margin, no corner can reach the asphalt and the 5-9 point walk is
+      // wasted work. Uses the full diagonal, not a radius: a circle test would let corners
+      // through and put boxes on the carriageway.
+      const rc = this.roadAt(cx, cz);
+      const halfDiag = Math.sqrt(bw * bw + bd * bd) / 2;
+      if (!(rc.seg && rc.d < halfDiag + margin)) return true;
       const cs2 = Math.cos(ang), sn2 = Math.sin(ang);
       // far from the player the four corners and the centre are enough: the nine-point grid is
       // for buildings the driver can walk up to. This is 4 fewer roadAt calls on every one of
