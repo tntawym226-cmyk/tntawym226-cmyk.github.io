@@ -303,7 +303,7 @@ export class World {
     this.buildSky();
     this.buildLights();
     this.buildStations();
-    this.buildLandmarks(); mark('end');
+    this.buildLandmarks(); this.buildOpenRunSign(); mark('end');
     this.timings = _tm;
   }
 
@@ -1695,6 +1695,26 @@ export class World {
       const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), sc = new THREE.Vector3(1, 1, 1), ps = new THREE.Vector3();
       grp.forEach(([x, z, ang, gy], i) => { q.setFromAxisAngle(up, ang); ps.set(x, gy, z); m4.compose(ps, q, sc); im.setMatrixAt(i, m4); });
       im.castShadow = true; im.computeBoundingSphere(); this.scene.add(im); this.propMeshes.push(im);
+    }
+  }
+
+  /* A marker at the mouth of the open run: two poles and a gold board, so a player who never
+     opens the map still sees where the clear kilometre starts. */
+  buildOpenRunSign() {
+    const r = this.openRun; if (!r) return;
+    const poleMat = new THREE.MeshStandardMaterial({ color: 0xf1f1ea, roughness: 0.6 });
+    const boardMat = new THREE.MeshStandardMaterial({ color: 0xffd23a, roughness: 0.45, emissive: 0x6b4a00, emissiveIntensity: 0.5 });
+    const dx = r.x1 - r.x0, dz = r.z1 - r.z0, L = Math.hypot(dx, dz) || 1;
+    const sx = -dz / L, sz = dx / L;   // sideways from the run
+    for (const side of [-1, 1]) {
+      const g = new THREE.Group();
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.17, 4.4, 8), poleMat);
+      pole.position.y = 2.2; pole.castShadow = true; g.add(pole);
+      const board = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.0, 0.14), boardMat);
+      board.position.y = 3.6; board.castShadow = true; g.add(board);
+      g.position.set(r.x0 + sx * 6.5 * side, 0, r.z0 + sz * 6.5 * side);
+      g.rotation.y = Math.atan2(dx, dz);
+      this.scene.add(g);
     }
   }
 
