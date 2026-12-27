@@ -1127,7 +1127,11 @@ function drawGauge() {
   if (P.boostT > 0) { c.textAlign = 'center'; c.font = '800 12px sans-serif'; c.fillStyle = '#ffd166'; c.fillText((P.boostName || 'نشاط') + ' ' + Math.ceil(P.boostT) + 'ث', cx, cy - 64); }
   c.font = '600 11px sans-serif'; c.fillStyle = '#a9adb8'; c.textAlign = 'right'; c.fillText('بنزين', 94, 266); c.fillText('نيترو', 94, 280); c.textAlign = 'center';
 }
+let miniByCls = null, miniByClsWorld = null;
 function drawMini() {
+  // the roads do not change between frames, so bucket them by class once: the loop below used to
+  // scan every poly four times (once per pass) and skip 3/4 of them each time.
+  if (miniByClsWorld !== world) { miniByClsWorld = world; miniByCls = [[], [], [], []]; for (const p of world.polys) { if (p.cls >= 0 && p.cls < 4) miniByCls[p.cls].push(p); } }
   const c = mctx, W = 220, cx = 110, cy = 110, R = 110, sc = 0.42; c.clearRect(0, 0, W, W);
   c.save(); c.beginPath(); c.arc(cx, cy, R - 1, 0, 7); c.clip(); c.fillStyle = 'rgba(12,16,24,.92)'; c.fillRect(0, 0, W, W);
   const fx = Math.sin(P.h), fz = Math.cos(P.h), rx = Math.cos(P.h), rz = -Math.sin(P.h); const lim = R / sc + 30;
@@ -1135,8 +1139,8 @@ function drawMini() {
   c.lineCap = 'round'; c.lineJoin = 'round';
   for (const pass of [3, 2, 1, 0]) {
     c.strokeStyle = ['#e8d9a8', '#cfc6a8', '#8b909c', '#5d6270'][pass]; c.lineWidth = [5, 3.6, 2.4, 1.6][pass]; c.beginPath();
-    for (const p of world.polys) {
-      if (p.cls !== pass) continue; const b = p.bb; if (b[0] > P.x + lim || b[2] < P.x - lim || b[1] > P.z + lim || b[3] < P.z - lim) continue;
+    for (const p of miniByCls[pass]) {
+      const b = p.bb; if (b[0] > P.x + lim || b[2] < P.x - lim || b[1] > P.z + lim || b[3] < P.z - lim) continue;
       for (let i = 0; i < p.xz.length; i += 2) { const [sx, sy] = tp(p.xz[i], p.xz[i + 1]); i ? c.lineTo(sx, sy) : c.moveTo(sx, sy); }
     } c.stroke();
   }
