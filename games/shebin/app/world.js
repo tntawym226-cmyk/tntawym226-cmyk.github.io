@@ -158,10 +158,16 @@ function wearTex() {
     const band = (u0, u1, a) => { const g = x.createLinearGradient(w * u0, 0, w * u1, 0); g.addColorStop(0, 'rgba(16,16,18,0)'); g.addColorStop(0.5, `rgba(16,16,18,${a})`); g.addColorStop(1, 'rgba(16,16,18,0)'); x.fillStyle = g; x.fillRect(w * u0, 0, w * (u1 - u0), h); };
     band(0.16, 0.40, 0.17); band(0.60, 0.84, 0.17);
     band(0.44, 0.56, 0.09);
+    // Patch ghosting, soft-edged. u spans the road width and v spans 46 m of its length, so a
+    // 230x130 px rectangle was a 4 x 12 m slab with a hard outline, repeated every 46 m: the
+    // driver read it as a stray light band lying across the carriageway. A radial falloff has
+    // no edge to read, and the repeat stops announcing itself.
     for (let i = 0; i < 10; i++) {
       const px = r() * w, py = r() * h, pw = 60 + r() * 170, ph = 40 + r() * 130;
-      x.fillStyle = `rgba(${28 + r() * 12},${29 + r() * 12},${33 + r() * 12},${0.12 + r() * 0.14})`; x.fillRect(px, py, pw, ph);
-      x.strokeStyle = 'rgba(12,12,14,0.28)'; x.lineWidth = 4; x.strokeRect(px, py, pw, ph);
+      const a = 0.10 + r() * 0.10, cx2 = px + pw / 2, cy2 = py + ph / 2;
+      const g2 = x.createRadialGradient(cx2, cy2, 2, cx2, cy2, Math.max(pw, ph) / 2);
+      g2.addColorStop(0, `rgba(26,27,31,${a})`); g2.addColorStop(0.55, `rgba(28,29,33,${a * 0.5})`); g2.addColorStop(1, 'rgba(28,29,33,0)');
+      x.fillStyle = g2; x.beginPath(); x.ellipse(cx2, cy2, pw / 2, ph / 2, 0, 0, 7); x.fill();
     }
     // small, hard-edged oil drips instead of 26 big soft discs: a soft dark disc on the asphalt
     // reads as a blob shadow with nothing above it casting one
@@ -753,7 +759,10 @@ export class World {
     // wide soft wear laid over the carriageway: tyre polish, oil trails, patch ghosting
     const wear = wearTex();
     const wearMat = new THREE.MeshStandardMaterial({ map: wear, transparent: true, depthWrite: false, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -9, polygonOffsetUnits: -9 });
-    for (let c = 0; c < 4; c++) { const g2 = mk(layers[c], 0, ys[c] + 0.009, 46); const m2 = new THREE.Mesh(g2, wearMat); m2.renderOrder = 1; this.scene.add(m2); }
+    // 140 m of road per texture repeat instead of 46: at 46 the same patch ghosting came back
+    // three times in every stretch of street the driver could see, which is what turned wear
+    // into a visible repeating band.
+    for (let c = 0; c < 4; c++) { const g2 = mk(layers[c], 0, ys[c] + 0.009, 140); const m2 = new THREE.Mesh(g2, wearMat); m2.renderOrder = 1; this.scene.add(m2); }
   }
 
   // lane markings as geometry, so they can STOP at a junction. Painted into the asphalt texture
@@ -770,7 +779,24 @@ export class World {
       buf.pos.push(ax + nx, y, az + nz, bx + nx, y, bz + nz, bx - nx, y, bz - nz, ax - nx, y, az - nz);
       buf.idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
     };
-    let dashes = 0, edges = 0;
+    let dashes = 0, edges = 0, edgeClipped = 0;
+    // Exact test: is this point inside the asphalt of a DIFFERENT way? roadAt() only returns the
+    // nearest way, and at a junction where a narrow street crosses a wide one the wide one still
+    // wins, so the narrow street's edge line survived the nearest-way test.
+    const onOther = (x, z, pi) => {
+      const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL);
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+        const l = this.segs.get((cx + i) * 100003 + (cz + j)); if (!l) continue;
+        for (const sg of l) {
+          if (sg.p === pi) continue;
+          const dx = sg.x1 - sg.x0, dz = sg.z1 - sg.z0, L2 = dx * dx + dz * dz || 1;
+          let t = ((x - sg.x0) * dx + (z - sg.z0) * dz) / L2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+          const px = sg.x0 + dx * t, pz = sg.z0 + dz * t;
+          if (Math.hypot(x - px, z - pz) < sg.w / 2 - 0.05) return true;
+        }
+      }
+      return false;
+    };
     for (const p of this.polys) {
       if (p.cls > 2) continue;
       const a = p.xz, w = ROAD_W[p.cls];
@@ -785,8 +811,25 @@ export class World {
         for (let s = s0; s < s1 - 3.2; s += 9) { quad(yel, x0 + tx * s, z0 + tz * s, x0 + tx * (s + 3.4), z0 + tz * (s + 3.4), 0.15, 0.092); dashes++; }
         if (p.cls <= 1) for (const sd of [1, -1]) {
           const o = w / 2 - 0.42;
-          quad(wht, x0 + nx * o * sd + tx * s0, z0 + nz * o * sd + tz * s0, x0 + nx * o * sd + tx * s1, z0 + nz * o * sd + tz * s1, 0.13, 0.09);
-          edges++;
+          // The edge line is drawn in 6 m pieces and each piece is dropped where it lies on
+          // somebody else's asphalt. Two ways that CROSS without sharing a node (the common
+          // case in this OSM data) are not junctions to isJ(), so their edge lines used to run
+          // straight through each other and paint a white X on the carriageway.
+          // Sample every 6 m and draw one quad per unbroken run, so a segment with no crossing
+          // still costs a single quad - the geometry only multiplies where a junction actually
+          // cuts the line.
+          const total = s1 - s0;
+          const np = Math.max(1, Math.ceil(total / 6));
+          const ax = x0 + nx * o * sd, az = z0 + nz * o * sd;
+          let runStart = -1;
+          for (let k = 0; k <= np; k++) {
+            const u0 = s0 + (total * k) / np, u1 = s0 + (total * (k + 1)) / np;
+            let free = false;
+            if (k < np) free = !onOther(ax + tx * (u0 + u1) / 2, az + tz * (u0 + u1) / 2, p.i);
+            if (free) { if (runStart < 0) runStart = u0; continue; }
+            if (runStart >= 0) { quad(wht, ax + tx * runStart, az + tz * runStart, ax + tx * u0, az + tz * u0, 0.13, 0.09); edges++; runStart = -1; }
+            if (k < np) edgeClipped++;
+          }
         }
       }
     }
@@ -800,7 +843,7 @@ export class World {
     };
     if (dashes) this.laneY = mk2(yel, 0xe8c53c, -11);
     if (edges) this.laneW = mk2(wht, 0xe4e2d6, -11);
-    this.laneStats = { dashes, edges };
+    this.laneStats = { dashes, edges, edgeClipped };
   }
 
   buildBuildings() {
