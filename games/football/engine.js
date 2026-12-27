@@ -1362,7 +1362,12 @@
       if (d < 3 || d > 58) continue;
       var nx = dx / d, ny = dy / d;
       var prog = (dy * p.attackY) / d;
-      var s = prog * 2.6 - d * 0.016 - laneRisk(m, p, q) * 1.4;
+      /* What a pass costs was almost nothing: 20 extra metres was worth 0.32 while being
+         twenty metres further up the pitch was worth 2.6, so the model asked for the long
+         forward ball every time and the long forward ball is the one that gets cut out.
+         Distance now costs what it costs, and the lane is weighed by how many bodies are
+         actually in it (laneRisk counts them, nearer ones heavier). */
+      var s = prog * 2.0 - d * 0.075 - laneRisk(m, p, q) * 2.6;
       if (hasAim) s += (nx * aimx + ny * aimy) * 3.4;
       if (through) s += prog * 1.6 + d * 0.01;
       if (q.isGK) s -= 3;
@@ -1440,6 +1445,10 @@
     kick(m, p, Math.cos(a), Math.sin(a), clamp(Math.hypot(plan.vx, plan.vy), 10, 34), 0);
     m.ball.vx = plan.vx; m.ball.vy = plan.vy; m.ball.vz = plan.vz; m.ball.z = 0.05;
     m.ball.curve = clamp((aimx || 0) * 1.6, -1.6, 1.6);
+    /* a cross is a cross whichever way it was ordered. The AI's own delivery counted itself in
+       carrierMove and this function did not, so every cross the player hit went uncounted: the
+       stats said he never crossed and the game believed it. */
+    m.stats.crosses[p.team]++;
     m.stats.passes[p.team]++;
   }
   FB.doCross = doCross;
@@ -1504,7 +1513,11 @@
     p.vx = Math.cos(p.dir) * 8.6;
     p.vy = Math.sin(p.dir) * 8.6;
     p.stamina = Math.max(0.55, p.stamina - 0.07);
-    m.stats.tackles[p.team]++;
+    /* a tackle is the ball won, not the slide started. possessionStep counts the win, so this
+       only records the attempt: before, a clean slide counted twice and a missed one counted
+       once, which made the rail's tackle number roughly double the truth. */
+    if (!m.stats.tackleTries) m.stats.tackleTries = [0, 0];
+    m.stats.tackleTries[p.team]++;
     p.nTackle = (p.nTackle || 0) + 1;
     puff(m, p.x, p.y, 6);
     if (FB.Audio) FB.Audio.slide();
