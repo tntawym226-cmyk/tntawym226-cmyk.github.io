@@ -36,7 +36,7 @@ import zipfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_desktop_zips as bdz
 
-SITE = "https://tntawym226-cmyk.github.io"
+SITE = "https://tantawe.pages.dev"
 ROOT = bdz.ROOT
 DOWNLOADS = bdz.DOWNLOADS
 SDK = os.environ.get("ANDROID_SDK_ROOT") or "/home/sandbox/sdk"
@@ -59,6 +59,8 @@ PACKAGES = {
     "halwa": ("com.tantawe.halwa", "حلاوة — HALWA", "portrait"),
     "shebin-game": ("com.tantawe.shebingame", "سواقة شبين الكوم", "sensorLandscape"),
     "mahrab": ("com.tantawe.mahrab", "محراب — MAHRAB", "portrait"),
+    "hakayat": ("com.tantawe.hakayat", "حكايات", "unspecified"),
+    "hadith": ("com.tantawe.hadith", "أحاديث", "portrait"),
 }
 
 MANIFEST = """<?xml version="1.0" encoding="utf-8"?>

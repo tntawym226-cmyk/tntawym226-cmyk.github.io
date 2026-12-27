@@ -14,6 +14,34 @@
         "en": "Prayer times · Quran · Adhkar"
       },
       "apk": "downloads/mahrab.apk"
+    },
+    {
+      "id": "hakayat",
+      "dir": "hakayat",
+      "url": "https://tantawe.pages.dev/hakayat/",
+      "title": {
+        "ar": "حكايات",
+        "en": "HAKAYAT"
+      },
+      "subtitle": {
+        "ar": "حكايات أطفال · بلا إنترنت",
+        "en": "Kids stories · offline"
+      },
+      "apk": "downloads/hakayat.apk"
+    },
+    {
+      "id": "hadith",
+      "dir": "hadith",
+      "url": "https://tantawe.pages.dev/hadith/",
+      "title": {
+        "ar": "أحاديث",
+        "en": "HADITH"
+      },
+      "subtitle": {
+        "ar": "الأربعون النووية",
+        "en": "40 Hadith · offline"
+      },
+      "apk": "downloads/hadith.apk"
     }
   ]
 }
