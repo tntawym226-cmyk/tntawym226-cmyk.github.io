@@ -282,10 +282,41 @@ export class World {
      crosses it reads as a bridge. */
   buildWater(list) {
     if (!list || !list.length) return;
-    const W = 9, BANK = 1.7, Y = 0.35, BY = 0.40;
-    this.waterMat = new THREE.MeshStandardMaterial({ color: 0x24505a, roughness: 0.06, metalness: 0.55, envMapIntensity: 1.15, transparent: true, opacity: 0.93, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -20, polygonOffsetUnits: -20 });
-    this.bankMat = new THREE.MeshStandardMaterial({ color: 0x8f8c83, roughness: 0.95, metalness: 0.05, side: THREE.DoubleSide });
-    const wpos = [], widx = [], bpos = [], bidx = [];
+    // Water sits a few centimetres above the ground plane (there is no terrain mesh to dig
+    // into) but below pavement height, so from a car it reads as a channel between kerbs.
+    const W = 6.5, BANK = 1.3, Y = 0.09, BY = 0.32, TOP = 0.32;
+    // Small tileable ripple normal map, generated once: it breaks the sky reflection into
+    // moving glints, which is what makes a flat strip read as water from the driver's seat.
+    const ripple = (() => {
+      const S = 64, d = new Uint8Array(S * S * 4);
+      // smooth value noise, not a sine grid: a periodic pattern reads as paving tiles
+      const hash = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
+      const vnoise = (x, y) => {
+        const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+        const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+        const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+        return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+      };
+      const H = (x, y) => vnoise(x * 0.35, y * 0.35) * 0.6 + vnoise(x * 0.8, y * 0.8) * 0.3 + vnoise(x * 1.7, y * 1.7) * 0.1;
+      for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+        const e = 0.5, dx = (H(x + e, y) - H(x - e, y)) / (2 * e), dy = (H(x, y + e) - H(x, y - e)) / (2 * e);
+        let nx = -dx * 0.4, ny = -dy * 0.4, nz = 1; const L = Math.hypot(nx, ny, nz);
+        const i = (y * S + x) * 4;
+        d[i] = Math.round((nx / L * 0.5 + 0.5) * 255); d[i + 1] = Math.round((ny / L * 0.5 + 0.5) * 255);
+        d[i + 2] = Math.round((nz / L * 0.5 + 0.5) * 255); d[i + 3] = 255;
+      }
+      const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter;
+      t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
+    })();
+    this.waterMat = new THREE.MeshStandardMaterial({
+      color: 0x07222b, roughness: 0.3, metalness: 0.12, envMapIntensity: 0.55,
+      transparent: true, opacity: 0.97, side: THREE.DoubleSide,
+      normalMap: ripple, normalScale: new THREE.Vector2(0.22, 0.22),
+      polygonOffset: true, polygonOffsetFactor: -20, polygonOffsetUnits: -20,
+    });
+    this.bankMat = new THREE.MeshStandardMaterial({ color: 0x8a877c, roughness: 0.95, metalness: 0.04, side: THREE.DoubleSide });
+    const wpos = [], wuv = [], widx = [], bpos = [], bidx = [];
     const strip = (pos, idx, pts, inner, outer, y) => {
       const base = pos.length / 3;
       for (const [x, z, nx, nz] of pts) {
@@ -302,29 +333,51 @@ export class World {
         const i0 = Math.max(0, i - 1), i1 = Math.min(n - 1, i + 1);
         let tx = poly[i1 * 2] - poly[i0 * 2], tz = -(poly[i1 * 2 + 1] - poly[i0 * 2 + 1]);
         const L = Math.hypot(tx, tz) || 1; tx /= L; tz /= L;
-        pts.push([x, z, -tz, tx]);            // point + unit normal
+        pts.push([x, z, -tz, tx]);
       }
-      // water: one ribbon of width W
       const wb = wpos.length / 3;
-      for (const [x, z, nx, nz] of pts) wpos.push(x + nx * W / 2, Y, z + nz * W / 2, x - nx * W / 2, Y, z - nz * W / 2);
+      let run = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const [x, z, nx, nz] = pts[i];
+        if (i) run += Math.hypot(x - pts[i - 1][0], z - pts[i - 1][1]);
+        const v = run / 1.5;
+        wpos.push(x + nx * W / 2, Y, z + nz * W / 2, x - nx * W / 2, Y, z - nz * W / 2);
+        wuv.push(0, v, 3.5, v);
+      }
       for (let i = 0; i < n - 1; i++) { const a = wb + i * 2; widx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
-      // banks: a strip on each side, from the water edge outwards
       strip(bpos, bidx, pts, W / 2, W / 2 + BANK, BY);
       strip(bpos, bidx, pts, -W / 2, -(W / 2 + BANK), BY);
+      // the kerb face: a vertical step from the bank top down to the water line
+      for (const sgn of [1, -1]) {
+        const base = bpos.length / 3;
+        for (const [x, z, nx, nz] of pts) {
+          const ex = x + nx * sgn * W / 2, ez = z + nz * sgn * W / 2;
+          bpos.push(ex, TOP, ez, ex, Y, ez);
+        }
+        for (let i = 0; i < pts.length - 1; i++) { const a2 = base + i * 2; bidx.push(a2, a2 + 1, a2 + 2, a2 + 1, a2 + 3, a2 + 2); }
+      }
     }
     // Flat horizontal ribbons: normals are forced straight up so the surface never goes
     // dark or invisible because of the direction the source polyline happens to run.
-    const mk = (pos, idx, mat) => {
+    const mk = (pos, idx, mat, uv) => {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
+      if (uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uv), 2));
       g.setIndex(idx);
       const nrm = new Float32Array(pos.length);
       for (let i = 1; i < nrm.length; i += 3) nrm[i] = 1;
       g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
       const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.frustumCulled = false; return m;
     };
-    this.scene.add(mk(wpos, widx, this.waterMat));
+    this.scene.add(mk(wpos, widx, this.waterMat, wuv));
     this.scene.add(mk(bpos, bidx, this.bankMat));
+  }
+
+  /* drift the ripple field so the reflections on the water keep moving */
+  tickWater(dt) {
+    const t = this.waterMat && this.waterMat.normalMap;
+    if (!t) return;
+    t.offset.y -= dt * 0.055; t.offset.x += dt * 0.012;
   }
 
   /* distance from a point to the nearest canal centre line */
