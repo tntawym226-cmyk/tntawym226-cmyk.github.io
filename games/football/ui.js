@@ -16,7 +16,7 @@
     format: 11, diff: 'normal', half: 180, sound: true, coins: 0,
     autoSwitch: 'full', switchSens: 0.5
   };
-  var match = null, raf = 0, lastTs = 0, acc = 0, chargePct = -1;
+  var match = null, raf = 0, lastTs = 0, acc = 0, chargePct = -1, qGovT = 0;
   var fpsBox = null, fpsAcc = 0, fpsUpd = 0, fpsRnd = 0, fpsN = 0, fpsLast = 0;
   var league = null;
 
@@ -1236,12 +1236,60 @@
     }
   }
 
+  /* ---------------- quality governor ----------------
+     three named levels the phone picks for itself, decided on the MEDIAN frame time of the
+     last 120 frames so one bad frame (a garbage collection, a texture upload) cannot knock
+     the game down a level. The level is remembered between sessions. */
+  var Q_STEPS = { high: 0, med: 1, low: 2 };
+  var Q_KEY = 'derby_q';
+  var qNames = ['high', 'med', 'low'];
+  var qCapFor = [2, 1.5, 1];
+  /* the stands are never cut: after the colour batching they cost ~89 of the ~1077 canvas
+     ops a frame (~8%), and turning them off leaves the stadium visibly empty - the screenshot
+     at ?q=low read as broken, not as "lower quality". The pixel ratio is the real lever. */
+  var qCrowdFor = [true, true, true];
+  var qLevel = 1, qMs = new Float32Array(120), qMsN = 0, qMsI = 0, qGoodSince = 0, qLastUp = 0;
+  function qNameOf(n) { return qNames[n] || 'med'; }
+  function qPush(ms) { qMs[qMsI] = ms; qMsI = (qMsI + 1) % qMs.length; if (qMsN < qMs.length) qMsN++; }
+  function qMedian() {
+    if (!qMsN) return 0;
+    var a = Array.prototype.slice.call(qMs, 0, qMsN).sort(function (x, y) { return x - y; });
+    return a[a.length >> 1];
+  }
+  function qApply() {
+    try { FB.Renderer.setQuality(qCapFor[qLevel], qCrowdFor[qLevel]); } catch (e) {}
+    try { localStorage.setItem(Q_KEY, String(qLevel)); } catch (e) {}
+  }
+  function qInitial() {
+    var want = null;
+    try { want = new URLSearchParams(location.search).get('q'); } catch (e) {}
+    if (want && Q_STEPS[want] !== undefined) return Q_STEPS[want];
+    try { var s = parseInt(localStorage.getItem(Q_KEY), 10); if (s >= 0 && s <= 2) return s; } catch (e) {}
+    // a phone never starts on high
+    var touch = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
+    return touch ? 1 : 0;
+  }
+  function governor() {
+    if (!qMsN || !match || match.paused || match.done) return;
+    var med = qMedian(), now = performance.now();
+    if (med > 45) { if (qLevel < 2) { qLevel = 2; qGoodSince = 0; qApply(); } return; }
+    if (med > 28) { if (qLevel < 2) { qLevel++; qGoodSince = 0; qApply(); } return; }
+    if (med < 18) {
+      if (!qGoodSince) qGoodSince = now;
+      if (now - qGoodSince > 10000 && now - qLastUp > 15000 && qLevel > 0) {
+        qLevel--; qLastUp = now; qGoodSince = 0; qApply();
+      }
+    } else qGoodSince = 0;
+  }
+
   function loop(ts) {
     raf = requestAnimationFrame(loop);
     preReadTick();
     if (!lastTs) lastTs = ts;
     var dt = Math.min(0.1, (ts - lastTs) / 1000);
     lastTs = ts;
+    qPush(dt * 1000);
+    if (!qGovT || ts - qGovT > 1000) { qGovT = ts; governor(); }
     if (match) {
       var tA = performance.now();
       if (!match.paused && !match.done) {
@@ -2026,6 +2074,7 @@
 
   function boot() {
     load();
+    qLevel = qInitial(); qApply();   // start on the level this phone settled on last time
     try {
       if (new URLSearchParams(location.search).get('debug') === '1') {
         fpsBox = document.createElement('div');
@@ -2045,7 +2094,8 @@
           opsPrev = ops;
           big.textContent = (fpsLast > 0 ? (1000 / fpsLast).toFixed(0) : '-') + ' fps';
           det.textContent = (fpsLast * 1000).toFixed(1) + ' ms   avg ' + avgMs.toFixed(1) + '   ' + fpsN + ' fr'
-            + '\n' + opsFrame + ' calls   ' + (fpsUpd / fpsN).toFixed(1) + '/' + (fpsRnd / fpsN).toFixed(1) + ' ms u/r';
+            + '\n' + opsFrame + ' calls   ' + (fpsUpd / fpsN).toFixed(1) + '/' + (fpsRnd / fpsN).toFixed(1) + ' ms u/r'
+            + '\nq ' + qNameOf(qLevel) + ' (' + qLevel + ')   dpr ' + (window.FB && FB.Renderer && FB.Renderer.quality ? FB.Renderer.quality().dpr : '-');
           fpsAcc = 0; fpsUpd = 0; fpsRnd = 0; fpsN = 0;
         }, 500);
       }
