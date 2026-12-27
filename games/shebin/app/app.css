@@ -60,7 +60,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .wallet.sm span{font-size:15px}
 .wallet.sm em{font-size:10px}
 
-.sheet{position:absolute;left:0;right:0;bottom:0;padding:14px calc(14px + var(--safe-r)) calc(12px + var(--safe-b)) calc(14px + var(--safe-l));background:linear-gradient(180deg,rgba(10,13,22,.55),rgba(7,9,15,.94) 22%);backdrop-filter:blur(12px);border-top:1px solid var(--line);border-radius:22px 22px 0 0;max-height:62%;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.sheet{position:absolute;left:0;right:0;bottom:0;padding:14px calc(14px + var(--safe-r)) calc(12px + var(--safe-b)) calc(14px + var(--safe-l));background:linear-gradient(180deg,rgba(10,13,22,.55),rgba(7,9,15,.94) 22%);backdrop-filter:blur(12px);border-top:1px solid var(--line);border-radius:22px 22px 0 0;max-height:72%;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
 .sheet h2{margin:0;font-size:20px}
 .car-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .car-head p{margin:3px 0 0;color:var(--mut);font-size:13px}
