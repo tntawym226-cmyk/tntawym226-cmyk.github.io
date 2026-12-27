@@ -156,11 +156,11 @@ function wearTex() {
     x.clearRect(0, 0, w, h);
     const r = rng(19);
     const band = (u0, u1, a) => { const g = x.createLinearGradient(w * u0, 0, w * u1, 0); g.addColorStop(0, 'rgba(16,16,18,0)'); g.addColorStop(0.5, `rgba(16,16,18,${a})`); g.addColorStop(1, 'rgba(16,16,18,0)'); x.fillStyle = g; x.fillRect(w * u0, 0, w * (u1 - u0), h); };
-    band(0.16, 0.40, 0.30); band(0.60, 0.84, 0.30);
-    band(0.44, 0.56, 0.16);
+    band(0.16, 0.40, 0.17); band(0.60, 0.84, 0.17);
+    band(0.44, 0.56, 0.09);
     for (let i = 0; i < 10; i++) {
       const px = r() * w, py = r() * h, pw = 60 + r() * 170, ph = 40 + r() * 130;
-      x.fillStyle = `rgba(${28 + r() * 12},${29 + r() * 12},${33 + r() * 12},${0.20 + r() * 0.22})`; x.fillRect(px, py, pw, ph);
+      x.fillStyle = `rgba(${28 + r() * 12},${29 + r() * 12},${33 + r() * 12},${0.12 + r() * 0.14})`; x.fillRect(px, py, pw, ph);
       x.strokeStyle = 'rgba(12,12,14,0.28)'; x.lineWidth = 4; x.strokeRect(px, py, pw, ph);
     }
     // small, hard-edged oil drips instead of 26 big soft discs: a soft dark disc on the asphalt
@@ -170,8 +170,9 @@ function wearTex() {
       x.fillStyle = `rgba(12,11,13,${0.22 + r() * 0.2})`; x.beginPath(); x.ellipse(ox, oy, rad, rad * (0.5 + r() * 0.6), r() * 3, 0, 7); x.fill();
       x.fillStyle = 'rgba(120,112,100,0.10)'; x.beginPath(); x.ellipse(ox, oy, rad + 2, rad * 0.9, 0, 0, 7); x.fill();
     }
-    // dust blown onto the edges
-    for (const u of [0, 1]) { const g = x.createLinearGradient(w * u, 0, w * (u ? 0.82 : 0.18), 0); g.addColorStop(0, 'rgba(198,184,158,0.30)'); g.addColorStop(1, 'rgba(198,184,158,0)'); x.fillStyle = g; x.fillRect(u ? w * 0.82 : 0, 0, w * 0.18, h); }
+    // dust blown onto the edges - kept faint: at 0.30 these read as grey smudges lying on the
+    // road with nothing making them, the same complaint as the old soft shadow blobs
+    for (const u of [0, 1]) { const g = x.createLinearGradient(w * u, 0, w * (u ? 0.88 : 0.12), 0); g.addColorStop(0, 'rgba(198,184,158,0.13)'); g.addColorStop(1, 'rgba(198,184,158,0)'); x.fillStyle = g; x.fillRect(u ? w * 0.88 : 0, 0, w * 0.12, h); }
   }, true);
 }
 
@@ -725,10 +726,13 @@ export class World {
     };
     const walkTex = canvasTex(128, 128, (x, w, h) => {
       x.fillStyle = '#8f887a'; x.fillRect(0, 0, w, h); const rr2 = rng(31);
-      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const v = rr2(); x.fillStyle = `rgba(${132 + v * 52},${126 + v * 50},${112 + v * 46},0.85)`; x.fillRect(i * 32 + 2, j * 32 + 2, 28, 28); }
+      // paving slabs. The per-tile brightness spread used to be +/-50, which at a grazing angle
+      // mips down into big soft grey clouds lying on the pavement - the same "smudge with nothing
+      // making it" the road had. A narrow spread plus a real grout line reads as slabs instead.
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const v = rr2(); x.fillStyle = `rgba(${140 + v * 14},${134 + v * 14},${120 + v * 14},0.92)`; x.fillRect(i * 32 + 2, j * 32 + 2, 28, 28); }
       x.strokeStyle = 'rgba(62,58,50,0.75)'; x.lineWidth = 3;
       for (let i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(i * 32, 0); x.lineTo(i * 32, h); x.moveTo(0, i * 32); x.lineTo(w, i * 32); x.stroke(); }
-      for (let i = 0; i < 800; i++) { x.fillStyle = `rgba(${70 + rr2() * 50},${66 + rr2() * 50},${58 + rr2() * 50},${0.1 + rr2() * 0.26})`; x.fillRect(rr2() * w, rr2() * h, 2, 2); }
+      for (let i = 0; i < 800; i++) { x.fillStyle = `rgba(${70 + rr2() * 50},${66 + rr2() * 50},${58 + rr2() * 50},${0.06 + rr2() * 0.14})`; x.fillRect(rr2() * w, rr2() * h, 2, 2); }
     }, true);
     const walkMat = new THREE.MeshStandardMaterial({ map: walkTex, roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 });
     // raised pavement: a 3.2 m paving-tile ribbon from the kerb outward, clipped wherever it
