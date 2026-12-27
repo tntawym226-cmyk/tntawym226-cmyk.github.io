@@ -123,7 +123,7 @@
       </div>
       <p class="rule" id="ruleBox" hidden><b>قاعدة مهمة:</b> الشرائح تراكمية لحد ٦٥٠ ك.و.س. لو استهلاكك عدّى ٦٥٠، سعر الشريحة الأعلى بيتطبق على <b>الاستهلاك كله</b> مش على الزيادة بس — عشان كده الفاتورة بتقفزة مرة واحدة عند الرقم ده.</p>
       <p class="tool-note"><span data-l="ar">الحساب تقديري: الفاتورة الفعلية بتيجي من شركة التوزيع، وممكن تختلف لو فيه رسوم محلية أو متأخرات أو قراءة تقديرية. الأرقام من تعريفة جهاز تنظيم مرفق الكهرباء وحماية المستهلك.</span><span data-l="en">This is an estimate: the actual bill comes from your distribution company and can differ with local charges, arrears or an estimated reading. Figures come from EgyptERA's published tariff.</span></p>
-      <p class="src" id="tariffLine">المصدر: <a href="https://egyptera.org/ar/TarrifApril2026.aspx" target="_blank" rel="noopener">تعريفة أبريل ٢٠٢٦ — جهاز تنظيم مرفق الكهرباء وحماية المستهلك</a> · آخر تحديث للتعريفة: أبريل ٢٠٢٦ · روجعت الصفحة: ٢٦ ديسمبر ٢٠٢٦ · الشرائح بتتغير بقرار وزاري، راجع فاتورتك الحقيقية قبل ما تعتمد الرقم.</p>
+      <p class="src" id="tariffLine">المصدر: <a href="https://egyera.org/electricity-market/tariff" target="_blank" rel="noopener">جهاز تنظيم مرفق الكهرباء — تعريفة أبريل ٢٠٢٦ وقرارَي ٢٠٢٦</a> · آخر تحديث للتعريفة: أبريل ٢٠٢٦ · روجعت الصفحة: ٢٦ ديسمبر ٢٠٢٦ · الشرائح بتتغير بقرار وزاري، راجع فاتورتك الحقيقية قبل ما تعتمد الرقم.</p>
       <div class="wrap"><div class="ad-slot ad-slot--inarticle" data-ad="inarticle"><span data-l="ar">مساحة إعلان</span><span data-l="en">Ad space</span></div></div>
       <div class="prose art-prose" style="margin-top:34px">
         <p id="tariffProse">التعريفة المنزلية بتتقسم شرائح، وسعر الشريحة ورسوم الخدمة بيتحددوا من التعريفة السارية فوق.</p>
@@ -163,7 +163,7 @@
   }
   var tLine=document.getElementById("tariffLine");
   if(tLine&&T){
-    tLine.innerHTML='التعريفة السارية: <b>'+T.label.ar+'</b> · المصدر: <a href="'+T.source.url+'" target="_blank" rel="noopener">'+T.source.ar+'</a> · آخر تحديث للتعريفة: '+MONTHS[T.month-1]+' '+T.year+' · الشرائح بتتغير بقرار وزاري، راجع فاتورتك الحقيقية قبل ما تعتمد الرقم.';
+    tLine.innerHTML='التعريفة السارية: <b>'+T.label.ar+'</b> · المصدر: <a href="'+T.source.url+'" target="_blank" rel="noopener">'+T.source.ar+'</a> · آخر تحديث للتعريفة: '+MONTHS[T.month-1]+' '+T.year+' · الشرائح بتتغير بقرار وزاري، راجع فاتورتك الحقيقية قبل ما تعتمد الرقم.'+(T.source.note?(' · '+T.source.note.ar):'');
   }
   function N(x){
     var s=(Math.round(x*100)/100).toString();

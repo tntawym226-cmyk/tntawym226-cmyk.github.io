@@ -51,8 +51,11 @@ var R={
         reprice:[[1000,210],[1e9,258]],
         fees:[[50,1],[100,2],[200,6],[350,11],[650,15],[1000,25],[1e9,40]],
         codeRate:274,codeFee:9,
-        source:{ar:"جهاز تنظيم مرفق الكهرباء وحماية المستهلك",en:"EgyptERA (the electricity regulator)",
-                url:"https://egyptera.org/ar/TarrifApril2026.aspx"}}
+        source:{ar:"جهاز تنظيم مرفق الكهرباء — تعريفة أبريل ٢٠٢٦ وقرارَي ٢٠٢٦",
+                en:"EgyptERA — April 2026 tariff plus the 2026 decisions",
+                url:"https://egyera.org/electricity-market/tariff",
+                note:{ar:"الشرائح الست الأولى (٦٨ / ٧٨ / ٩٥ / ١٥٥ / ١٩٥ قرش، وفوق ٦٥٠ بـ٢١٠) من جدول الجهاز المنشور. الشريحة السابعة (أكثر من ١٠٠٠ ك.و.س) بـ٢٥٨ قرش من قرار أبريل ٢٠٢٦، والعدّاد الكودي بـ٢٧٤ قرش من قرار أغسطس ٢٠٢٦ — مطبّقين على الفواتير. جدول الجهاز لسه بأرقام قديمة (٢٢٣)، وحاسبة الجهاز نفسها لسه على تعريفة ٢٠٢٤/٢٠٢٥.",
+                     en:"The first six slabs (68 / 78 / 95 / 155 / 195 piasters, 210 above 650 kWh) come from EgyptERA's published table. The seventh slab (above 1,000 kWh) is 258 piasters under the April 2026 decision and coded meters are 274 under the August 2026 decision, both applied to bills. EgyptERA's table still shows the older 223 figure and its calculator still runs the 2024/2025 tariff."}}
     }
   },
   overtime:{
@@ -151,7 +154,7 @@ function elec(y,m){
   var d=t[pick];
   return {key:pick,year:+pick.split("-")[0],month:+pick.split("-")[1],current:pick===keys[keys.length-1],
           slabs:d.slabs,reprice:d.reprice,fees:d.fees,codeRate:d.codeRate,codeFee:d.codeFee,
-          label:d.label,source:d.source};
+          label:d.label,source:d.source,note:d.source.note};
 }
 window.TANTAWE_RATES={data:R,year:cairoYear,pickYear:pickYear,salary:salary,electricity:elec,overtime:function(){return R.overtime;},gratuity:function(){return R.gratuity;},pension:function(){return R.pension;},oldrent:function(){return R.oldrent;},freelance:function(){return R.freelance;}};
 })();
