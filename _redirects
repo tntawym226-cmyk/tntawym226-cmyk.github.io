@@ -57,13 +57,13 @@
 # the page templates the build reads (about, article). They are source, not
 # pages: nothing links to them and no page needs them at runtime, so the
 # published site answers 404 and they stay in the repo for the build.
-/scripts/about-template.html     /404.html   302
-/scripts/about-template          /404.html   302
-/scripts/article-template.html   /404.html   302
-/scripts/article-template        /404.html   302
-/scripts/en-article-template.html    /404.html   302
-/scripts/en-article-template         /404.html   302
-/scripts/en-articles-template.html   /404.html   302
-/scripts/en-articles-template        /404.html   302
-/scripts/privacy-template.html   /404.html   302
-/scripts/privacy-template        /404.html   302
+/scripts/about-template.html     /removed-template   302
+/scripts/about-template          /removed-template   302
+/scripts/article-template.html   /removed-template   302
+/scripts/article-template        /removed-template   302
+/scripts/en-article-template.html    /removed-template   302
+/scripts/en-article-template         /removed-template   302
+/scripts/en-articles-template.html   /removed-template   302
+/scripts/en-articles-template        /removed-template   302
+/scripts/privacy-template.html   /removed-template   302
+/scripts/privacy-template        /removed-template   302
