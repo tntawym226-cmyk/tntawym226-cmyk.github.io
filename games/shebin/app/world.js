@@ -284,7 +284,7 @@ export class World {
     if (!list || !list.length) return;
     // Water sits a few centimetres above the ground plane (there is no terrain mesh to dig
     // into) but below pavement height, so from a car it reads as a channel between kerbs.
-    const W = 6.5, BANK = 1.3, Y = 0.09, BY = 0.32, TOP = 0.32;
+    const W = 6.5, BANK = 1.3, Y = -1.75, BY = 0.24, TOP = 0.24;
     // Small tileable ripple normal map, generated once: it breaks the sky reflection into
     // moving glints, which is what makes a flat strip read as water from the driver's seat.
     const ripple = (() => {
@@ -369,8 +369,10 @@ export class World {
       g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
       const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.frustumCulled = false; return m;
     };
-    this.scene.add(mk(wpos, widx, this.waterMat, wuv));
-    this.scene.add(mk(bpos, bidx, this.bankMat));
+    const wmesh = mk(wpos, widx, this.waterMat, wuv); wmesh.renderOrder = 2;
+    const bmesh = mk(bpos, bidx, this.bankMat); bmesh.renderOrder = 1;
+    this.scene.add(wmesh);
+    this.scene.add(bmesh);
   }
 
   /* drift the ripple field so the reflections on the water keep moving */
@@ -424,6 +426,9 @@ export class World {
   buildGround() {
     const tex = groundTex(); tex.repeat.set(260, 260);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(26000, 26000), new THREE.MeshStandardMaterial({ map: tex, roughness: 1, metalness: 0, color: 0xffffff, polygonOffset: true, polygonOffsetFactor: 8, polygonOffsetUnits: 8 }));
+    // The canals are dug below street level and there is no terrain mesh to cut a hole in,
+    // so the ground plane must not write depth: it is drawn first, the trench paints over it.
+    m.material.depthWrite = false; m.renderOrder = -10;
     m.rotation.x = -Math.PI / 2; m.receiveShadow = true; this.scene.add(m); this.ground = m;
   }
 
