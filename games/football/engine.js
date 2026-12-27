@@ -32,6 +32,29 @@
     return Math.abs(x[0] - y[0]) + Math.abs(x[1] - y[1]) + Math.abs(x[2] - y[2]);
   }
 
+  /* how far apart two whole kits are: the closest colour of one to any colour of the other.
+     Two kits that share a colour score low however they are arranged, which is the point. */
+  function kitBag(a, b) {
+    function near(c) { return Math.min(colorGap(c, b.c1), colorGap(c, b.c2)); }
+    return Math.min(near(a.c1), near(a.c2));
+  }
+  /* what the eye actually sees at the size a player is drawn: the shirt is the bigger area
+     but the shorts sit right under it, and red-over-white against white-over-red is the same
+     smudge on a phone. So the comparison is a 60/40 blend of shirt and shorts. */
+  function kitBlend(k) {
+    var x = hex2rgb(k.c1), y = hex2rgb(k.c2);
+    return [x[0] * 0.6 + y[0] * 0.4, x[1] * 0.6 + y[1] * 0.4, x[2] * 0.6 + y[2] * 0.4];
+  }
+  function kitGap(a, b) {
+    var x = kitBlend(a), y = kitBlend(b);
+    return Math.abs(x[0] - y[0]) + Math.abs(x[1] - y[1]) + Math.abs(x[2] - y[2]);
+  }
+  /* far enough apart to sort at a glance: the blended kits separate, and the shirts differ too */
+  function kitApart(a, b) { return kitGap(a, b) >= 200 && colorGap(a.c1, b.c1) >= 110; }
+  /* the number on the shirt has to survive the shirt */
+  function kitInk(c1) { return colorGap('#FFFFFF', c1) < 210 ? '#141414' : '#FFFFFF'; }
+  FB.kitBag = kitBag; FB.kitGap = kitGap; FB.kitApart = kitApart;
+
   /* ------------------------------------------------------------------ */
   FB.createMatch = function (o) {
     var fmt = o.format === 7 ? 7 : 11;
@@ -46,13 +69,40 @@
 
     var kitA = { c1: home.c1, c2: home.c2, ink: home.ink, gk: '#1E6E4C' };
     var kitB = { c1: away.c1, c2: away.c2, ink: away.ink, gk: '#3A3F8F' };
-    if (colorGap(kitA.c1, kitB.c1) < 110) {
-      kitB.c1 = away.c2;
-      kitB.ink = (colorGap('#FFFFFF', kitB.c1) < 120) ? '#141414' : '#FFFFFF';
-      if (colorGap(kitA.c1, kitB.c1) < 110) { kitB.c1 = '#2C2C31'; kitB.ink = '#F2FFF8'; }
+    /* A kit is read as a set of colours, not as one shirt. Al Ahly (red shirt, white shorts)
+       against Zamalek (white shirt, red shorts) is the same kit seen in a mirror, and at the
+       size a player is drawn on a phone the two sides read as one team. So the test is the
+       nearest colour of one kit to any colour of the other, and the away side moves to its
+       own change colours before a neutral set is forced on it. */
+    if (!kitApart(kitA, kitB)) {
+      /* the club keeps its own shirt as long as the shirt is the thing that separates; only
+         when the shirt is the problem does it wear its change colours, and a neutral kit is
+         the last resort, so no club ends up in a generic white shirt for nothing */
+      var cands = [
+        { c1: away.c1, c2: away.c3 },
+        { c1: away.c1, c2: '#151A22' },
+        { c1: away.c1, c2: '#F4F1E8' },
+        { c1: away.c2, c2: away.c3 },
+        { c1: away.c3, c2: away.c2 },
+        { c1: '#F4F1E8', c2: '#F4F1E8' },
+        { c1: '#151A22', c2: '#151A22' },
+        { c1: '#F2C300', c2: '#1B2430' },
+        { c1: '#1E7FC2', c2: '#F4F1E8' }
+      ];
+      var bestB = null, bestGap = -1;
+      for (var ci = 0; ci < cands.length; ci++) {
+        var cd = cands[ci];
+        var cand = { c1: cd.c1, c2: cd.c2, ink: kitInk(cd.c1), gk: kitB.gk };
+        if (kitApart(kitA, cand)) { bestB = cand; break; }
+        var gap = kitGap(kitA, cand);
+        if (gap > bestGap) { bestGap = gap; bestB = cand; }
+      }
+      if (bestB) kitB = bestB;
     }
+    kitB.ink = kitInk(kitB.c1);
     if (colorGap(kitA.c1, kitA.gk) < 110) kitA.gk = '#E63946';
     if (colorGap(kitB.c1, kitB.gk) < 110) kitB.gk = '#E63946';
+    if (colorGap(kitA.gk, kitB.gk) < 110) kitB.gk = '#F2C300';
 
     var m = {
       fmt: fmt, pitch: pitch,
