@@ -3,7 +3,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 :root {
-  --ink: #FFEFD6;
+  --ink: #1F1833;
   --ink-2: #1F1833;
   --ink-3: #2A2040;
   --cream: #FFEFD6;
@@ -13,7 +13,7 @@
   --coral-dk: #C9432A;
   --teal: #12C4B4;
   --teal-2: #0E9E92;
-  --muted: #7F7576;
+  --muted: #A09696;
   --line: rgba(255, 239, 214, .12);
   --line-2: rgba(255, 239, 214, .22);
   --gold: #FF6B4A;
@@ -157,7 +157,7 @@ body.is-muted #soundBtn { color: var(--muted); }
 .md-3 { background: var(--gold); box-shadow: 0 0 0 2px rgba(255, 194, 75, .25); }
 
 .map-tip { font-size: 12px; color: var(--muted); line-height: 1.7; margin: 16px 0 0; }
-.map-foot { text-align: center; font-size: 12px; letter-spacing: .2em; color: rgba(255, 239, 214, .28); margin: 18px 0 0; }
+.map-foot { text-align: center; font-size: 12px; letter-spacing: .2em; color: rgba(255, 239, 214, .62); margin: 18px 0 0; }
 
 /* ---------------- شاشة اللعب ---------------- */
 .screen--play { gap: 6px; justify-content: center; }
