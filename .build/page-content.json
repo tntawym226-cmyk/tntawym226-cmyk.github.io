@@ -1,23 +1,23 @@
 {
 "index.html": {
-"h": "bf377c01d2527ec067e4d8feb5530edfb82c60b1",
-"d": "2026-12-26"
+"h": "446f4280ac5d38790e5accfbb00354cb1169e7a1",
+"d": "2026-12-27"
 },
 "games.html": {
-"h": "44ac4a03ba246b6d3cdaad669973f94b36628af8",
-"d": "2026-12-26"
+"h": "3f1efe154137041775706589fd121f97b71c21bb",
+"d": "2026-12-27"
 },
 "software.html": {
 "h": "3af5c83076fa8b4c10fd7068d8e6350c2fb3c8fd",
 "d": "2026-12-26"
 },
 "articles.html": {
-"h": "c2beb530012e90c155e185c408816edd3592c231",
-"d": "2026-12-26"
+"h": "c10c5ab04031795b7cc6f4fcf37a05e91845f0ea",
+"d": "2026-12-27"
 },
 "tools.html": {
-"h": "547a67aae1695610da48febc9a55f3b5ea3028c7",
-"d": "2026-12-26"
+"h": "ca63fb3e51774b92c289ad94b6236c2f5cfe6dcd",
+"d": "2026-12-27"
 },
 "felfel.html": {
 "h": "3d8e2454ec65b4ec20b2a35c4c8c24ff37d1c06e",
@@ -28,12 +28,12 @@
 "d": "2026-12-26"
 },
 "privacy.html": {
-"h": "820593430faca78332b6804bce6b70f1f79d8470",
-"d": "2026-12-26"
+"h": "82353ccaadcaa076d1062813822c3ba81a807496",
+"d": "2026-12-27"
 },
 "search.html": {
-"h": "b0dcbecf2d158f37db5cbb716ae9f8b30f5a8916",
-"d": "2026-12-26"
+"h": "d5acb9c23532539af57d634fd98fd56d7824aa29",
+"d": "2026-12-27"
 },
 "games/kanka/index.html": {
 "h": "9c6b66b9c1a700a3cade3bfdf3d75dcd6cff39d3",
@@ -56,8 +56,8 @@
 "d": "2026-12-26"
 },
 "games/runner/index.html": {
-"h": "35059baaf494ce75e9f1e6fd22655e3f584e8499",
-"d": "2026-12-26"
+"h": "beebd19e3243123ac3d291fd5e6f96f27a1d5d02",
+"d": "2026-12-27"
 },
 "games/survival/index.html": {
 "h": "37f15fedf2742ff607f7cfdeedf3da2cddbc72cf",
@@ -234,5 +234,25 @@
 "tools-electricity.html": {
 "h": "23eddce49efedcd0c54eb4595a7b01307fc56795",
 "d": "2026-12-26"
+},
+"tools-oldrent.html": {
+"h": "83a95ced45ac1511c145c87a12943c07f964a10b",
+"d": "2026-12-27"
+},
+"tools-freelance.html": {
+"h": "6304b380081a6a60a822e5366be8e789eaf04b00",
+"d": "2026-12-27"
+},
+"tools-pension.html": {
+"h": "31447e99f435974483efab82d4590cd43d166813",
+"d": "2026-12-27"
+},
+"tools-gratuity.html": {
+"h": "681d2dff9ea485b62e3068ce06dbb0002898a363",
+"d": "2026-12-27"
+},
+"tools-overtime.html": {
+"h": "b70ac047a2f6e4a4eceab5b589590cac1a1c1cd4",
+"d": "2026-12-27"
 }
 }

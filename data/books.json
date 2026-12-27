@@ -40,6 +40,19 @@
    "cover": "/books/covers/al-bayan-wa-tabyin.svg"
   },
   {
+   "slug": "al-fihrist",
+   "title": "الفهرست",
+   "author": "ابن النديم",
+   "category": "adab",
+   "category_ar": "أدب",
+   "chapters": 33,
+   "chars": 637116,
+   "died": "995",
+   "blurb": "فهرس الكتب العربية الأول: كل مؤلف وكل كتاب ونسخه، من ابن النديم سنة ٣٧٧ هـ.",
+   "url": "/books/al-fihrist/",
+   "cover": "/books/covers/al-fihrist.svg"
+  },
+  {
    "slug": "maqamat-al-hariri",
    "title": "مقامات الحريري",
    "author": "القاسم الحريري",
@@ -103,6 +116,19 @@
    "blurb": "ابن حزم يحلّل الحب: مراحله، وعلاماته، وأخبار العاشقين، في أول كتاب عربي في علم النفس العاطفي.",
    "url": "/books/tawq-al-hamama/",
    "cover": "/books/covers/tawq-al-hamama.svg"
+  },
+  {
+   "slug": "al-amali-al-zajjaji",
+   "title": "الأمالي (الزجاجي)",
+   "author": "الزجاجي",
+   "category": "adab",
+   "category_ar": "أدب",
+   "chapters": 8,
+   "chars": 184451,
+   "died": "949",
+   "blurb": "أمالي الزجاجي في النحو واللغة والأدب: مسائل وشواهد وأخبار، على لسان عالم من كبار النحاة.",
+   "url": "/books/al-amali-al-zajjaji/",
+   "cover": "/books/covers/al-amali-al-zajjaji.svg"
   },
   {
    "slug": "tarikh-al-tabari",
@@ -170,6 +196,32 @@
    "cover": "/books/covers/tarikh-al-khulafa.svg"
   },
   {
+   "slug": "nuzhat-al-mushtaq",
+   "title": "نزهة المشتاق في اختراق الآفاق",
+   "author": "الإدريسي",
+   "category": "rihla",
+   "category_ar": "رحلات",
+   "chapters": 84,
+   "chars": 902516,
+   "died": "1165",
+   "blurb": "كتاب رجار: خريطة العالم سنة ١١٥٤، وصفًا للأقاليم السبعة من المغرب إلى الصين.",
+   "url": "/books/nuzhat-al-mushtaq/",
+   "cover": "/books/covers/nuzhat-al-mushtaq.svg"
+  },
+  {
+   "slug": "talkhis-al-ibriz",
+   "title": "تخليص الإبريز في تلخيص باريز",
+   "author": "رفاعة رافع الطهطاوي",
+   "category": "rihla",
+   "category_ar": "رحلات",
+   "chapters": 53,
+   "chars": 342433,
+   "died": "1873",
+   "blurb": "رفاعة الطهطاوي في باريس ١٨٢٦: أول مصري يكتب عن فرنسا من الداخل، ويقارن ويقترح.",
+   "url": "/books/talkhis-al-ibriz/",
+   "cover": "/books/covers/talkhis-al-ibriz.svg"
+  },
+  {
    "slug": "tuhfat-al-nuzzar",
    "title": "تحفة النظار في غرائب الأمصار وعجائب الأسفار",
    "author": "ابن بطوطة",
@@ -196,6 +248,58 @@
    "cover": "/books/covers/rihlat-ibn-jubayr.svg"
   },
   {
+   "slug": "ahsan-al-taqasim",
+   "title": "أحسن التقاسيم في معرفة الأقاليم",
+   "author": "المقدسي البشاري",
+   "category": "rihla",
+   "category_ar": "رحلات",
+   "chapters": 18,
+   "chars": 205525,
+   "died": "990",
+   "blurb": "جغرافية العالم الإسلامي بعين رحّالة رآها بنفسه: الأقاليم وأهلها وأسواقها ومياهها.",
+   "url": "/books/ahsan-al-taqasim/",
+   "cover": "/books/covers/ahsan-al-taqasim.svg"
+  },
+  {
+   "slug": "risalat-ibn-fadlan",
+   "title": "رسالة ابن فضلان (ت. سامي الدهان)",
+   "author": "أحمد بن فضلان",
+   "category": "rihla",
+   "category_ar": "رحلات",
+   "chapters": 34,
+   "chars": 125672,
+   "died": "960",
+   "blurb": "سفير الخليفة إلى بلاد الصقالبة والروس سنة ٣٠٩هـ: أول وصف عربي للفايكنج والسفن الروسية.",
+   "url": "/books/risalat-ibn-fadlan/",
+   "cover": "/books/covers/risalat-ibn-fadlan.svg"
+  },
+  {
+   "slug": "sharh-tashrih-al-qanun",
+   "title": "شرح تشريح القانون لابن سينا",
+   "author": "ابن النفيس",
+   "category": "ulum",
+   "category_ar": "علوم",
+   "chapters": 138,
+   "chars": 536176,
+   "died": "1288",
+   "blurb": "ابن النفيس يشرح تشريح القانون ويصحّح ابن سينا: أول وصف للدورة الدموية الصغرى.",
+   "url": "/books/sharh-tashrih-al-qanun/",
+   "cover": "/books/covers/sharh-tashrih-al-qanun.svg"
+  },
+  {
+   "slug": "suwar-al-kawakib",
+   "title": "صور الكواكب الثمانية والأربعين",
+   "author": "عبد الرحمن الصوفي",
+   "category": "ulum",
+   "category_ar": "علوم",
+   "chapters": 56,
+   "chars": 408738,
+   "died": "986",
+   "blurb": "أطلس النجوم العربي: ٤٨ صورة كوكبية، نجومها وأقدارها ومواضعها، للصوفي سنة ٣٥٥هـ.",
+   "url": "/books/suwar-al-kawakib/",
+   "cover": "/books/covers/suwar-al-kawakib.svg"
+  },
+  {
    "slug": "uyun-al-anba",
    "title": "عيون الأنباء في طبقات الأطباء",
    "author": "ابن أبي أصيبعة",
@@ -209,6 +313,19 @@
    "cover": "/books/covers/uyun-al-anba.svg"
   },
   {
+   "slug": "miftah-al-hisab",
+   "title": "مفتاح الحساب",
+   "author": "غياث الدين الكاشي",
+   "category": "ulum",
+   "category_ar": "علوم",
+   "chapters": 94,
+   "chars": 323219,
+   "died": "1429",
+   "blurb": "مفتاح الحساب للكاشي: الأعداد والكسور والجذور والمساحات، وكتاب وضعه فلكي سمرقند الذي حسب π إلى ١٦ خانة.",
+   "url": "/books/miftah-al-hisab/",
+   "cover": "/books/covers/miftah-al-hisab.svg"
+  },
+  {
    "slug": "fiqh-al-lugha",
    "title": "فقه اللغة وسر العربية",
    "author": "أبو منصور الثعالبي",
@@ -220,6 +337,45 @@
    "blurb": "الثعالبي يجمع ألفاظ العربية الدقيقة: أسماء كل شيء، وفرق المعاني، ودقائق اللغة في أبواب.",
    "url": "/books/fiqh-al-lugha/",
    "cover": "/books/covers/fiqh-al-lugha.svg"
+  },
+  {
+   "slug": "ajaib-al-makhluqat",
+   "title": "عجائب المخلوقات وغرائب الموجودات",
+   "author": "زكريا القزويني",
+   "category": "ulum",
+   "category_ar": "علوم",
+   "chapters": 32,
+   "chars": 306218,
+   "died": "1283",
+   "blurb": "القزويني يصف السماء والأفلاك والعناصر والمعادن والنبات والحيوان: موسوعة الكون في العصور الوسطى.",
+   "url": "/books/ajaib-al-makhluqat/",
+   "cover": "/books/covers/ajaib-al-makhluqat.svg"
+  },
+  {
+   "slug": "ilm-al-milaha",
+   "title": "علم الملاحة في علم الفلاحة",
+   "author": "عبد الغني النابلسي",
+   "category": "ulum",
+   "category_ar": "علوم",
+   "chapters": 17,
+   "chars": 252828,
+   "died": "1731",
+   "blurb": "دليل فلاحة عملي: الأرض والري والغرس والتطعيم والبذور، بأبواب على ترتيب شغل الفلاح.",
+   "url": "/books/ilm-al-milaha/",
+   "cover": "/books/covers/ilm-al-milaha.svg"
+  },
+  {
+   "slug": "al-manazir",
+   "title": "كتاب المناظر",
+   "author": "ابن الهيثم",
+   "category": "ulum",
+   "category_ar": "علوم",
+   "chapters": 18,
+   "chars": 211348,
+   "died": "1040",
+   "blurb": "أساس علم الضوء: كيف نبصر، وكيف ينعكس الضوء، ولماذا يغلط البصر. سبع مقالات لابن الهيثم.",
+   "url": "/books/al-manazir/",
+   "cover": "/books/covers/al-manazir.svg"
   },
   {
    "slug": "hayy-ibn-yaqzan",
