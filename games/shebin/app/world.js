@@ -379,6 +379,7 @@ export class World {
       }
       for (let i = 0; i < pts.length - 1; i++) { const a = base + i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
     };
+    let skippedPts = 0;
     for (const poly of list) {
       const n = poly.length / 2;
       if (n < 2) continue;
@@ -390,26 +391,52 @@ export class World {
         const L = Math.hypot(tx, tz) || 1; tx /= L; tz /= L;
         pts.push([x, z, -tz, tx]);
       }
-      const wb = wpos.length / 3;
-      let run = 0;
+      // The canal never crosses a road. OSM polylines do cross roads (221 of them on this
+      // extract), and drawing water and asphalt at one level put a water sheet on top of the
+      // traffic lanes. Wherever the ribbon would run over asphalt it stops, so at every
+      // crossing the road wins and the water goes under it.
+      // Only a real crossing counts. A canal that runs beside a street is fine and stays:
+      // testing the ribbon edges instead of the centre line cut the water out of every
+      // street-side canal in the city, which is why the whole canal disappeared.
+      const clear = (x, z) => this.roadAt(x, z).d > 0.3;
+      const runs = [];
+      let cur = [], dropNext = false;
       for (let i = 0; i < pts.length; i++) {
-        const [x, z, nx, nz] = pts[i];
-        if (i) run += Math.hypot(x - pts[i - 1][0], z - pts[i - 1][1]);
-        const v = run / 1.5;
-        wpos.push(x + nx * W / 2, Y, z + nz * W / 2, x - nx * W / 2, Y, z - nz * W / 2);
-        wuv.push(0, v, 3.5, v);
-      }
-      for (let i = 0; i < n - 1; i++) { const a = wb + i * 2; widx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
-      strip(bpos, bidx, pts, W / 2, W / 2 + BANK, BY);
-      strip(bpos, bidx, pts, -W / 2, -(W / 2 + BANK), BY);
-      // the kerb face: a vertical step from the bank top down to the water line
-      for (const sgn of [1, -1]) {
-        const base = bpos.length / 3;
-        for (const [x, z, nx, nz] of pts) {
-          const ex = x + nx * sgn * W / 2, ez = z + nz * sgn * W / 2;
-          bpos.push(ex, TOP, ez, ex, Y, ez);
+        const [x, z] = pts[i];
+        if (!clear(x, z)) {
+          if (cur.length) cur.pop();              // stop the water short of the kerb
+          if (cur.length > 1) runs.push(cur);
+          cur = []; dropNext = true; skippedPts++;
+          continue;
         }
-        for (let i = 0; i < pts.length - 1; i++) { const a2 = base + i * 2; bidx.push(a2, a2 + 1, a2 + 2, a2 + 1, a2 + 3, a2 + 2); }
+        if (dropNext) { dropNext = false; continue; }  // one point of margin past the road
+        cur.push(pts[i]);
+      }
+      if (cur.length > 1) runs.push(cur);
+      this._runLens = (this._runLens || []).concat(runs.map((q) => q.length));
+      for (const rp of runs) {
+        const m = rp.length;
+        const wb = wpos.length / 3;
+        let dist = 0;
+        for (let i = 0; i < m; i++) {
+          const [x, z, nx, nz] = rp[i];
+          if (i) dist += Math.hypot(x - rp[i - 1][0], z - rp[i - 1][1]);
+          const v = dist / 1.5;
+          wpos.push(x + nx * W / 2, Y, z + nz * W / 2, x - nx * W / 2, Y, z - nz * W / 2);
+          wuv.push(0, v, 3.5, v);
+        }
+        for (let i = 0; i < m - 1; i++) { const a = wb + i * 2; widx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+        strip(bpos, bidx, rp, W / 2, W / 2 + BANK, BY);
+        strip(bpos, bidx, rp, -W / 2, -(W / 2 + BANK), BY);
+        // the kerb face: a vertical step from the bank top down to the water line
+        for (const sgn of [1, -1]) {
+          const base = bpos.length / 3;
+          for (const [x, z, nx, nz] of rp) {
+            const ex = x + nx * sgn * W / 2, ez = z + nz * sgn * W / 2;
+            bpos.push(ex, TOP, ez, ex, Y, ez);
+          }
+          for (let i = 0; i < m - 1; i++) { const a2 = base + i * 2; bidx.push(a2, a2 + 1, a2 + 2, a2 + 1, a2 + 3, a2 + 2); }
+        }
       }
     }
     // Flat horizontal ribbons: normals are forced straight up so the surface never goes
@@ -424,6 +451,9 @@ export class World {
       g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
       const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.frustumCulled = false; return m;
     };
+    this.waterTris = widx.length / 3;
+    this.waterPoints = wpos.length / 6;      // canal points actually drawn
+    this.waterSkipped = skippedPts;          // points dropped because a road runs there
     this.scene.add(mk(wpos, widx, this.waterMat, wuv));
     this.scene.add(mk(bpos, bidx, this.bankMat));
   }
@@ -937,7 +967,7 @@ export class World {
     const sph = (rad, x, y, z, ws, hs) => { const g = new THREE.SphereGeometry(rad, ws || 10, hs || 8); g.translate(x, y, z); return g; };
     const HIP_Y = 0.86, SHO_Y = 1.40;
     const geo = mergeGeos([
-      cyl(0.145, 0.135, 0.20, 0, 0.80, 0),   // hips
+      cyl(0.170, 0.145, 0.20, 0, 0.80, 0),   // pelvis, wide enough to sit over the legs
       cyl(0.125, 0.145, 0.26, 0, 0.99, 0),   // waist, narrower than the chest
       cyl(0.165, 0.130, 0.30, 0, 1.20, 0),   // chest
       cyl(0.190, 0.168, 0.09, 0, 1.36, 0),   // the shoulder mass itself
@@ -951,10 +981,12 @@ export class World {
     const headGeo = (() => { const g = new THREE.SphereGeometry(0.105, 12, 10); g.scale(0.90, 1.18, 0.98); g.translate(0, 1.65, 0); return g; })();
     const hairGeo = (() => { const g = new THREE.SphereGeometry(0.107, 12, 8); g.scale(0.94, 0.92, 1.01); g.translate(0, 1.70, -0.004); return g; })();
     // limbs are built with their origin at the joint, so a rotation about local X swings them
+    const bent = (rt, rb, h, x, y, z, tilt) => { const g = new THREE.CylinderGeometry(rt, rb, h, 7); g.rotateX(tilt); g.translate(x, y, z); return g; };
     const legGeo = mergeGeos([
-      cyl(0.082, 0.058, 0.40, 0, -0.20, 0),  // thigh
-      cyl(0.046, 0.038, 0.38, 0, -0.58, 0),  // shin
-      bx(0.11, 0.06, 0.22, 0, -0.79, 0.045), // foot
+      cyl(0.086, 0.060, 0.40, 0, -0.20, 0),           // thigh
+      sph(0.057, 0, -0.40, 0.006, 8, 6),               // knee joint, hides the seam
+      bent(0.058, 0.042, 0.38, 0, -0.588, 0.027, -0.14), // shin, knee bent forward
+      bx(0.105, 0.058, 0.21, 0, -0.80, 0.075),        // foot, under the bent ankle
     ]);
     const armGeo = mergeGeos([
       cyl(0.048, 0.040, 0.30, 0, -0.15, 0),  // upper arm
@@ -1008,7 +1040,7 @@ export class World {
       const sc = skin[Math.floor(r() * skin.length)];
       im.setColorAt(i, pc);
       hm.setColorAt(i, col.clone().setHex(sc));
-      const trouser = [0x2a2f38, 0x1e2228, 0x3a4050, 0x4a4136, 0x2b3a2f, 0x6b6257][Math.floor(r() * 6)];
+      const trouser = [0x4a5262, 0x3a404b, 0x5b637a, 0x6d6352, 0x4e5c52, 0x9a8f7e][Math.floor(r() * 6)];
       legM.setColorAt(i * 2, col.clone().setHex(trouser)); legM.setColorAt(i * 2 + 1, col.clone().setHex(trouser));
       armM.setColorAt(i * 2, pc); armM.setColorAt(i * 2 + 1, pc);
       this.people.push({ x: sp.x, z: sp.z, tx: sp.tx, tz: sp.tz, nx: sp.nx, nz: sp.nz, dir: r() < 0.5 ? 1 : -1, trav: 0, ph: r() * 6.28, spd: 0.85 + r() * 0.6, sc: 0.92 + r() * 0.16, pc });
@@ -1091,7 +1123,7 @@ export class World {
       const lean = 0.06 + s2 * 0.02;
       for (let k = 0; k < 2; k++) {
         const sgn = k ? 1 : -1;
-        const swing = s1 * 0.52 * sgn;
+        const swing = s1 * 0.40 * sgn;
         // leg
         Qs.setFromAxisAngle(XAX, swing).premultiply(Q);
         OFF.set(0.132 * sgn * p.sc, HIP_Y * p.sc, 0).applyQuaternion(Q);
