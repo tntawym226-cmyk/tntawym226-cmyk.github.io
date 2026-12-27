@@ -1851,10 +1851,39 @@
     return o ? Math.hypot(o.x - p.x, o.y - p.y) : 99;
   }
 
+  /* ---------------- how a side plays ----------------
+     Every team used to play the same way: one set of numbers for both sides, so a match
+     between two clubs was the same match with different shirts. A side now has a way of
+     playing, fixed to the club, and it shows up in three places that can be measured: how
+     high the back line stands, how far the nearest man goes to close the ball down, and how
+     wide the shape is. */
+  var STYLES = {
+    press: { line: 6,  stand: 1.20, wide: 1.00, ar: 'بيضغط' },
+    lock:  { line: -6, stand: 1.95, wide: 1.00, ar: 'بيقفل' },
+    wing:  { line: 1,  stand: 1.45, wide: 1.30, ar: 'من الأطراف' }
+  };
+  var STYLE_ORDER = ['press', 'lock', 'wing'];
+  function styleIdFor(club) {
+    /* spread by the club's place in the league, not by a hash of its name: twenty-two clubs
+       hashed gave ten of one style and five of the others, and a style half the league plays
+       is not a style, it is the default. */
+    var id = (club && club.id) || 'x', i, idx = 0;
+    if (FB.TEAMS) for (i = 0; i < FB.TEAMS.length; i++) if (FB.TEAMS[i].id === id) { idx = i; break; }
+    return STYLE_ORDER[idx % STYLE_ORDER.length];
+  }
+  function styleOf(m, team) {
+    if (m && m.styleForced) return STYLES[m.styleForced[team]] || STYLES.press;
+    var tm = m && m.teams && m.teams[team];
+    var id = (m && m.styleIds && m.styleIds[team]) || styleIdFor(tm && tm.club);
+    return STYLES[id] || STYLES.press;
+  }
+  FB.styleOf = styleOf;
+  FB.styleIdFor = styleIdFor;
+
   function shapePoint(m, p, push) {
     var P = m.pitch, b = m.ball, atk = p.attackY;
     var bx = clamp(b.x, -P.w / 2, P.w / 2), by = clamp(b.y, -P.l / 2, P.l / 2);
-    var baseX = p.slot.x * P.w * 0.42;
+    var baseX = p.slot.x * P.w * 0.42 * styleOf(m, p.team).wide;
     var baseY = atk * p.slot.y * P.l * 0.44;
     var tx = baseX * 0.62 + bx * 0.38;
     var ty = baseY * 0.66 + by * 0.34 + atk * (push || 0);
@@ -1870,7 +1899,7 @@
     var chase = m.chaser && m.chaser[p.team] === p.i;
     var press2 = m.chaser2 && m.chaser2[p.team] === p.i && b.owner && b.owner.team !== p.team;
     // team 0 is the human's side: its AI mates play at a steady normal level
-    var dl = p.team === 1 ? m.diff.line : 0;
+    var dl = (p.team === 1 ? m.diff.line : 0) + styleOf(m, p.team).line;
 
     // the player a pass was aimed at goes and meets it
     if (!b.owner && m.passTo === p) {
@@ -1898,10 +1927,12 @@
         // far enough that he is not standing on top of the man with the ball
         var gx = 0 - o.x, gy = (-p.attackY * (P.l / 2)) - o.y;
         var gd = Math.hypot(gx, gy) || 1;
-        var stand = 1.45;
+        var stand = styleOf(m, p.team).stand;
         return { x: o.x + (gx / gd) * stand, y: o.y + (gy / gd) * stand, sprint: true };
       }
-      var s = shapePoint(m, p, 0);
+      /* the back line stands where the side's way of playing puts it: pressing sides hold a
+         high line, a side that locks sits deep. This is the number a spectator sees first. */
+      var s = shapePoint(m, p, styleOf(m, p.team).line * 0.6);
       var mark = nearestOpponent(m, p, s.x, s.y);
       if (mark && Math.hypot(mark.x - s.x, mark.y - s.y) < 10) {
         var ownY = -p.attackY * (P.l / 2);
@@ -1925,7 +1956,8 @@
         };
       }
     }
-    var push = (p.slot.y > 0.2 ? 15 : (p.slot.y < -0.45 ? -1 : 7)) + (p.team === 1 ? m.diff.line * 0.5 : 0);
+    var push = (p.slot.y > 0.2 ? 15 : (p.slot.y < -0.45 ? -1 : 7))
+             + (p.team === 1 ? m.diff.line * 0.35 : 0) + styleOf(m, p.team).line * 0.5;
     var sp = shapePoint(m, p, push);
     sp.x *= 1.06;
     var carrier = b.owner;
