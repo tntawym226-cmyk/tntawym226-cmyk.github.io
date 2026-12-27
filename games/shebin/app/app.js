@@ -295,7 +295,11 @@ function trafficPose(t) {
   const c = polyLen(t.p), a = t.p.xz; let i = 0; while (i < c.length - 2 && c[i + 1] < t.d) i++;
   const f = (t.d - c[i]) / ((c[i + 1] - c[i]) || 1); const x0 = a[i * 2], z0 = a[i * 2 + 1], x1 = a[i * 2 + 2], z1 = a[i * 2 + 3];
   const dx = (x1 - x0) * t.dir, dz = (z1 - z0) * t.dir; const L = Math.hypot(dx, dz) || 1; const w = ROADW(t.p.cls);
-  return { x: lerp(x0, x1, f) + (dz / L) * w * 0.22, z: lerp(z0, z1, f) - (dx / L) * w * 0.22, h: Math.atan2(dx, dz) };
+  // keep right, the way traffic actually runs here. The offset used to be (+dz,-dx), which is
+  // the LEFT of the direction of travel: every AI car sat in the oncoming lane, so the player
+  // met head-on traffic in his own lane. Right of travel is (-dz,+dx).
+  const off = Math.min(w * 0.25, 1.95);          // kerbside lane centre, never straddling the line
+  return { x: lerp(x0, x1, f) - (dz / L) * off, z: lerp(z0, z1, f) + (dx / L) * off, h: Math.atan2(dx, dz) };
 }
 const ROADW = (c) => [14, 10, 8, 5.6][c];
 function updateTraffic(dt) {

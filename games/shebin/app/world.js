@@ -616,9 +616,11 @@ export class World {
         const tx = (x1 - x0) / L, tz = (z1 - z0) / L; const ang = Math.atan2(tz, tx);
         const far = Math.hypot(p.xz[0], p.xz[1]) > 3200;
         for (let s = carry; s < L; s += (far ? 24 : 10) + r() * (far ? 16 : 6)) {
-          if (far && r() < 0.40) continue;
+          if (far && r() < 0.12) continue;
           for (const side of [-1, 1]) {
-            if (r() < 0.05) continue;
+            // no random holes on the street line: a gap in the frontage is what made the town
+            // read as scattered blocks instead of a street
+            if (r() < 0.005) continue;
             let bw = 7 + r() * 8, bd = 9 + r() * 7;
             let off = w / 2 + 3.5 + bd / 2 + r() * 2;
             let cx = x0 + tx * s + (-tz) * off * side, cz = z0 + tz * s + tx * off * side;
@@ -640,7 +642,7 @@ export class World {
             place(cx, cz, ang, bw, bd, floors * 3.2, palette[Math.floor(r() * palette.length)]);
             // back row: fills the middle of the block so streets do not read as a single wall
             const qs2 = (typeof location !== 'undefined' ? location.search : '');
-            if (!qs2.includes('norow') && dwn < 900 && r() < 0.30) {
+            if (!qs2.includes('norow') && dwn < 2200 && r() < 0.78) {
               const boff = off + bd + 1.4 + r() * 3.4;
               const bx = x0 + tx * s + (-tz) * boff * side, bz = z0 + tz * s + tx * boff * side;
               const bw2 = 6 + r() * 7, bd2 = 7 + r() * 6;
