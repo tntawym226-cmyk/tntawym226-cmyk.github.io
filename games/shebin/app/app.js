@@ -1633,7 +1633,7 @@ function dbgStart() {
   if (!DBG) return;
   dbgEl = document.createElement('div');
   dbgEl.id = 'fpsBox'; dbgEl.setAttribute('dir', 'ltr');
-  dbgEl.style.cssText = 'position:fixed;left:8px;top:64px;z-index:99999;background:rgba(0,0,0,.62);color:#fff;padding:6px 10px 7px;border-radius:8px;pointer-events:none;text-align:left;text-shadow:0 1px 3px #000;min-width:104px';
+  dbgEl.style.cssText = 'position:fixed;left:8px;top:132px;z-index:99999;background:rgba(0,0,0,.62);color:#fff;padding:6px 10px 7px;border-radius:8px;pointer-events:none;text-align:left;text-shadow:0 1px 3px #000;min-width:104px';
   dbgEl.innerHTML = '<div id="fpsBig" style="font:800 26px/1.05 ui-monospace,monospace;color:#fff">-</div>'
     + '<div id="fpsDet" style="font:600 11px/1.35 ui-monospace,monospace;color:#d8d8d8;white-space:pre"></div>';
   document.body.appendChild(dbgEl);
