@@ -1,6 +1,6 @@
 /* مزرعة (MAZRAA) service worker — versioned cache so a new deploy lands.
    Bump CACHE_VERSION (and the ?v= in index.html) when you ship changes. */
-var CACHE_VERSION = "mazraa-v20";
+var CACHE_VERSION = "mazraa-v21";
 var ASSETS = [
   "./",
   "./index.html",
@@ -12,7 +12,7 @@ var ASSETS = [
   "./app.js?v=19",
   "./data.js?v=19",
   "./art.js?v=19",
-  "./styles.css?v=19",
+  "./styles.css?v=20",
   "./manifest.webmanifest",
   "./logo.svg",
   "./icon-192.png",

@@ -20,9 +20,9 @@
   --grass-l: #87B24A;
   --wheat: #E0B24A;
   --straw: #E3C98C;
-  --ink: #F7F3E3;
-  --ink-soft: #B7BAA8;
-  --muted: #7A826E;
+  --ink: #3A2417;
+  --ink-soft: #5F5A4E;
+  --muted: #565D4A;
   --line: rgba(58, 36, 23, .14);
   --line-2: rgba(58, 36, 23, .26);
   --bad: #B23A2A;
@@ -298,7 +298,7 @@ body.is-muted #soundBtn { color: var(--muted); }
     linear-gradient(180deg, #8AAB5C, #6E9440);
   border: 1.5px dashed rgba(38, 60, 20, .45);
   box-shadow: inset 0 2px 8px rgba(20, 34, 10, .18);
-  color: rgba(28, 40, 14, .72);
+  color: rgba(15, 26, 6, .92);
 }
 .plot.is-locked .plot-lock { position: absolute; inset: 0; display: grid; place-items: center; gap: 2px; align-content: center; }
 .plot-lock svg { width: 18px; height: 18px; }
@@ -306,7 +306,7 @@ body.is-muted #soundBtn { color: var(--muted); }
   display: inline-flex; align-items: center; gap: 3px;
   font-size: 10.5px; font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: #2C3D14;
+  color: #1B2A0C;
 }
 .plot-price .coin-dot {
   width: 9px; height: 9px; border-radius: 50%;
