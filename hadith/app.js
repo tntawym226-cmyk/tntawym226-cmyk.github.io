@@ -30,6 +30,41 @@
       .replace(/\s+/g, ' ')
       .trim();
   }
+  const SUFFIXES = ['ات','ون','ين','ان','ها','هم','هن','كم','نا','ه','ي'];
+  const PREPS = 'وفبكل';
+
+  function stemKey(word, isQuery) {
+    let w = normalize(word);
+    if (!w) return '';
+    if (isQuery) w = w.replace(/(.)\1{2,}/g, '$1');           // حروف مكررة = خطأ مطبعي
+    if (w.length > 4 && PREPS.indexOf(w[0]) > -1 && w.slice(1, 3) === 'ال') w = w.slice(1);
+    if (w.length > 4 && w.slice(0, 2) === 'ال') w = w.slice(2);
+    let again = true;
+    while (again) {
+      again = false;
+      for (let i = 0; i < SUFFIXES.length; i++) {
+        const s = SUFFIXES[i];
+        if (w.length - s.length >= 2 && w.slice(-s.length) === s) { w = w.slice(0, -s.length); again = true; break; }
+      }
+    }
+    if (w.length >= 3 && 'اوي'.indexOf(w[w.length - 1]) > -1) w = w.slice(0, -1);
+    return w;
+  }
+
+  function keysOf(text) {
+    const set = new Set();
+    text.split(/[\s،.:؛؟«»"'()\[\]{}]+/).forEach(w => { const k = stemKey(w, false); if (k) set.add(k); });
+    return set;
+  }
+
+  const KEYS = DATA.map(d => {
+    const s = new Set();
+    keysOf(d.text).forEach(k => s.add(k));
+    keysOf(d.title).forEach(k => s.add(k));
+    keysOf(d.sharh).forEach(k => s.add(k));
+    return s;
+  });
+
   const NORM = DATA.map(d => ({
     title: normalize(d.title),
     text: normalize(d.text),
@@ -120,17 +155,14 @@
     let items = DATA;
     if (query.trim()) {
       const nq = normalize(query);
-      const qw = nq.split(' ').filter(w => w.length > 2);
-      const pref = (hay) => {
-        const words = hay.split(' ');
-        return qw.every(q => words.some(w => w.startsWith(q)));
-      };
+      const qKeys = [...new Set(query.split(/\s+/).map(w => stemKey(w, true)).filter(k => k.length >= 2))];
       items = DATA.filter((d, i) => {
         const x = NORM[i];
-        if (x.text.includes(nq) || x.title.includes(nq) || x.sharh.includes(nq)) return true;
-        if (!qw.length) return false;
-        return pref(x.text) || pref(x.title) || pref(x.sharh);
+        return x.text.includes(nq) || x.title.includes(nq) || x.sharh.includes(nq);
       });
+      if (!items.length && qKeys.length) {
+        items = DATA.filter((d, i) => qKeys.every(k => KEYS[i].has(k)));
+      }
       hint.hidden = false;
       hint.textContent = items.length ? toAr(items.length) + ' نتيجة' : 'لا نتيجة';
     } else {
