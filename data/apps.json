@@ -56,6 +56,46 @@
         "en": "Arabic letters, numbers & multiplication · offline"
       },
       "apk": "downloads/genena.apk"
+    },
+    {
+      "id": "ratel",
+      "dir": "ratel",
+      "url": "https://tantawe.pages.dev/ratel/",
+      "title": {
+        "ar": "رَتِّل",
+        "en": "RATEL"
+      },
+      "subtitle": {
+        "ar": "قرآن للأطفال · بالصوت",
+        "en": "Quran for children · with audio"
+      },
+      "apk": "downloads/ratel.apk"
+    },
+    {
+      "id": "bulbul",
+      "dir": "bulbul",
+      "url": "https://tantawe.pages.dev/bulbul/",
+      "title": {
+        "ar": "بلبل",
+        "en": "BULBUL"
+      },
+      "subtitle": {
+        "ar": "إنجليزي بالصوت والصورة",
+        "en": "English with sound and pictures"
+      }
+    },
+    {
+      "id": "sofra",
+      "dir": "sofra",
+      "url": "https://tantawe.pages.dev/sofra/",
+      "title": {
+        "ar": "سُفرة",
+        "en": "SOFRA"
+      },
+      "subtitle": {
+        "ar": "وصفات البيت المصري",
+        "en": "Egyptian home recipes"
+      }
     }
   ]
 }

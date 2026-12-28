@@ -2238,7 +2238,7 @@ def _save_store(store):
 
 def build_sitemap(articles):
     urls = [("/", "index.html", "1.0"), ("/games.html", "games.html", "0.9"),
-            ("/software.html", "software.html", "0.8"), ("/ratel/", "ratel/index.html", "0.7"),
+            ("/software.html", "software.html", "0.8"),
             ("/downloads/ratel.apk", "downloads/ratel.apk", "0.5"),
             ("/articles.html", "articles.html", "0.8"),
             ("/tools.html", "tools.html", "0.9"),

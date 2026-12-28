@@ -14,7 +14,9 @@ questions:
   1. Is the file well formed? It ends with </urlset>, every <url> carries a
      <loc>, and no URL is listed twice.
   2. Does it carry every book chapter the catalog says the tree has, when
-     build-books.py says chapters belong in the index?
+     build-books.py says chapters belong in the index? Chapters are counted
+     from sitemap.xml and sitemap-books.xml together: the books build writes
+     the second file, and robots.txt announces both.
   3. Are the site's own front pages still there? A pass that overwrote the
      sitemap instead of extending it loses those first.
 
@@ -30,6 +32,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITEMAP = os.path.join(ROOT, "sitemap.xml")
+BOOKS_SITEMAP = os.path.join(ROOT, "sitemap-books.xml")
 if len(sys.argv) > 1:          # check a copy: the live file, or another tree
     SITEMAP = os.path.abspath(sys.argv[1])
 
@@ -77,7 +80,15 @@ def main():
     if dupes:
         bad.append("%d URL(s) listed more than once, first is %s" % (len(dupes), dupes[0]))
 
+    # The chapters live in their own file since the split: sitemap.xml stays
+    # near 60 URLs and build-books.py writes sitemap-books.xml, which robots.txt
+    # announces next to the main one. A chapter counts as listed when either
+    # file carries it, so this check follows the split instead of failing on it.
     listed = [u for u in locs if re.search(r"/books/[^/]+/[^/]+/?$", u)]
+    if os.path.exists(BOOKS_SITEMAP):
+        for u in re.findall(r"<loc>([^<]+)</loc>", read(BOOKS_SITEMAP), re.S):
+            if re.search(r"/books/[^/]+/[^/]+/?$", u) and u not in listed:
+                listed.append(u)
     expected = chapters_in_catalog()
     indexed = chapters_indexed()
     if indexed is True and expected is not None:
