@@ -421,8 +421,12 @@ def nav_for(page, counts=None, titles=None):
     software_sub = ('<div class="nav-sub">'
                     '<a href="/room/">%s</a>'
                     '<a href="/ratel/">%s</a>'
+                    '<a href="/bulbul/">%s</a>'
+                    '<a href="/sofra/">%s</a>'
                     '</div>' % (_bi("صمّم أوضتك", "Design your room"),
-                               _bi("رَتِّل — قرآن للأطفال", "Ratel — Quran for children")))
+                               _bi("رَتِّل — قرآن للأطفال", "Ratel — Quran for children"),
+                               _bi("بلبل", "Bulbul"),
+                               _bi("سُفرة", "Sofra")))
     games_sub = games_menu()
     return ('<nav class="nav" id="site-nav" aria-label="أقسام الموقع / Sections">'
             '<p class="nav-sec">%s</p>' % _bi("الأقسام", "Sections")
