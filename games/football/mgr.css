@@ -95,10 +95,9 @@
   color: var(--ink-soft); font-size: .84rem; direction: ltr;
 }
 .mg-forms button.is-on { background: var(--gold-wash); border-color: var(--gold-dim); color: var(--gold); }
-.mg-slide { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
-.mg-slide span { flex: none; width: 92px; font-size: .78rem; color: var(--ink-soft); }
-.mg-slide input { flex: 1; accent-color: var(--gold); }
-.mg-slide b { min-width: 26px; text-align: center; font-family: var(--display); color: var(--gold-hi); font-size: .84rem; }
+.mg-slide { display: grid; grid-template-columns: 1fr; gap: 2px; padding: 7px 0 9px; }
+.mg-slide span { font-size: .78rem; color: var(--ink-soft); }
+.mg-slide input { width: 100%; min-width: 0; accent-color: var(--gold); }
 
 /* ---------- transfers ---------- */
 .mg-trow {

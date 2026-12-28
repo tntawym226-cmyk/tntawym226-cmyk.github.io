@@ -37,6 +37,9 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
   function num(v) { return FB.dig ? FB.dig(v) : String(v); }
   function money(v) { return num(r2(v).toFixed(1)) + ' ' + t('mgrMillion'); }
+  /* one percent sign, one place: an LTR isolate keeps the sign left of the digits the same
+     way in every run of Arabic, instead of drifting to the other side of the number. */
+  function pct(v) { return '\u2066%' + num(v) + '\u2069'; }
 
   /* ---------------- squads ----------------
      The ratings use the same numbers the arcade's transfer market uses, so a
@@ -810,7 +813,7 @@
           '<b class="mg-pos">' + num(pos) + ' / ' + num(rowsN.length) + '</b></div>' +
         '<p class="mg-board-goal">' + t(target.key) + '</p>' +
         '<div class="mg-conf"><i style="width:' + st.confidence + '%"></i></div>' +
-        '<p class="mg-note">' + t('mgrConfidence') + ' · ' + num(st.confidence) + '%</p>' +
+        '<p class="mg-note">' + t('mgrConfidence') + ' · ' + pct(st.confidence) + '</p>' +
       '</div>';
 
     var nextCard;
@@ -843,7 +846,7 @@
       '<div class="mg-grid">' +
         '<button type="button" class="mg-tile" data-mg="table"><b>' + t('mgrTable') + '</b><i>' + num(pos) + '</i></button>' +
         '<button type="button" class="mg-tile" data-mg="squad"><b>' + t('mgrSquad') + '</b><i>' + num((st.squads[st.clubId] || []).length) + '</i></button>' +
-        '<button type="button" class="mg-tile" data-mg="tactics"><b>' + t('mgrTactics') + '</b><i>' + st.tactics.formation + '</i></button>' +
+        '<button type="button" class="mg-tile" data-mg="tactics"><b>' + t('mgrTactics') + '</b><i>' + num(st.tactics.formation) + '</i></button>' +
         '<button type="button" class="mg-tile' + (w ? ' is-hot' : '') + '" data-mg="market"><b>' + t('mgrMarket') + '</b><i>' +
           (w ? t('mgrOpen') : t('mgrShut')) + '</i></button>' +
       '</div>';
@@ -933,7 +936,7 @@
     var bench = sq.filter(function (p) { return xi.indexOf(p.pid) < 0; });
     box.innerHTML =
       '<header class="brandbar"><div class="mg-brand"><span class="mg-brand-txt"><b>' + t('mgrSquad') + '</b>' +
-        '<i>' + st.tactics.formation + ' · ' + num(sq.length) + ' ' + t('mgrPlayers') + '</i></span></div>' +
+        '<i>' + num(st.tactics.formation) + ' · ' + num(sq.length) + ' ' + t('mgrPlayers') + '</i></span></div>' +
         '<button type="button" class="lang-btn" data-mg="home" aria-label="close">✕</button></header>' +
       '<p class="mg-note">' + (ui.pick ? t('mgrPickSwap') : t('mgrPickHint')) + '</p>' +
       '<p class="mg-sec">' + t('mgrXI') + '</p>' + starters.map(row).join('') +
@@ -948,9 +951,11 @@
     var forms = Object.keys(FB.FORMATIONS[11] || {});
     var s = style();
     function slider(key, label, min, max, step) {
+      /* no number next to the name: a lone Arabic zero is a dot and reads as a stray mark,
+         so the thumb position and the line under the sliders carry the value instead. */
       return '<label class="mg-slide"><span>' + t(label) + '</span>' +
         '<input type="range" min="' + min + '" max="' + max + '" step="' + step + '" value="' + s[key] + '" data-mg-style="' + key + '">' +
-        '<b dir="ltr">' + s[key] + '</b></label>';
+        '</label>';
     }
     box.innerHTML =
       '<header class="brandbar"><div class="mg-brand"><span class="mg-brand-txt"><b>' + t('mgrTactics') + '</b>' +
@@ -958,7 +963,7 @@
         '<button type="button" class="lang-btn" data-mg="home" aria-label="close">✕</button></header>' +
       '<p class="mg-sec">' + t('mgrFormation') + '</p>' +
       '<div class="mg-forms">' + forms.map(function (f) {
-        return '<button type="button" class="' + (f === st.tactics.formation ? 'is-on' : '') + '" data-mg-form="' + f + '">' + f + '</button>';
+        return '<button type="button" class="' + (f === st.tactics.formation ? 'is-on' : '') + '" data-mg-form="' + f + '">' + num(f) + '</button>';
       }).join('') + '</div>' +
       '<p class="mg-sec">' + t('mgrStyle') + '</p>' +
       slider('line', 'mgrStyleLine', -2, 2, 1) +
@@ -1053,11 +1058,11 @@
     var hc = clubById(nm.home), ac = clubById(nm.away);
     function side(c, id) {
       return '<div class="mg-pv-team">' + badge(id, 44) + '<b>' + esc(clubName(id)) + '</b>' +
-        '<i>' + (c && c.form ? c.form : '') + '</i></div>';
+        '<i>' + (c && c.form ? num(c.form) : '') + '</i></div>';
     }
     return '<div class="mg-preview" id="mgPreview">' +
       side(hc, nm.home) +
-      '<div class="mg-pv-mid"><span class="mg-pv-vs">×</span>' +
+      '<div class="mg-pv-mid">' +
         '<p>' + t('mgrKickSoon') + '</p></div>' +
       side(ac, nm.away) +
       '</div>';
@@ -1078,7 +1083,7 @@
       stBox.innerHTML =
         statRow('statShots', s.shots) + statRow('statOnTarget', s.onTarget) +
         statRow('statCorners', s.corners) + statRow('statFouls', s.fouls) +
-        '<div class="mg-stat"><b>' + num(pp) + '%</b><span>' + t('statPossession') + '</span><b>' + num(100 - pp) + '%</b></div>';
+        '<div class="mg-stat"><b>' + pct(pp) + '</b><span>' + t('statPossession') + '</span><b>' + pct(100 - pp) + '</b></div>';
     }
   }
   function statRow(key, pair) {
@@ -1267,7 +1272,7 @@
       '<header class="brandbar"><div class="mg-brand"><span class="mg-brand-txt"><b>' + t('mgrSeasonReview') + '</b>' +
         '<i>' + t('mgrSeason') + ' ' + num(st.season) + '</i></span></div></header>' +
       '<div class="mg-card mg-board">' +
-        '<div class="mg-card-top"><span class="mg-k">' + esc(clubName(st.clubId)) + '</span><b class="mg-pos">' + num(end.pos) + ' / 10</b></div>' +
+        '<div class="mg-card-top"><span class="mg-k">' + esc(clubName(st.clubId)) + '</span><b class="mg-pos">' + num(end.pos) + ' / ' + num(10) + '</b></div>' +
         '<p class="mg-board-goal">' + t('mgrLeaguePos') + ': ' + num(end.pos) + ' · ' + t('mgrCup') + ': ' + cupLabel(end.cupIdx) + '</p>' +
         '<p class="mg-note">' + t('mgrBoard') + ': ' + t(st.board.target.key) + '</p>' +
         (moved ? '<p class="mg-note is-hot">' + moved + '</p>' : '') +
@@ -1401,8 +1406,6 @@
     if (el && el.getAttribute && el.getAttribute('data-mg-style')) {
       var k = el.getAttribute('data-mg-style');
       st.tactics.style[k] = +el.value;
-      var b = el.parentNode && el.parentNode.querySelector('b');
-      if (b) b.textContent = el.value;
       save();
     }
   }
@@ -1450,7 +1453,7 @@
     mgrXI: 'التشكيلة الأساسية', mgrBench: 'البدلاء',
     mgrFormation: 'الطريقة', mgrStyle: 'أسلوب اللعب',
     mgrStyleLine: 'الخط الخلفي', mgrStylePress: 'الضغط', mgrStyleTempo: 'الإيقاع', mgrStyleRisk: 'المخاطرة',
-    mgrStyleNote: 'الخط: -٢ متأخر · +٢ متقدم. الضغط: ٠ بيفضل ورا · ٢ بيضغط عالي.',
+    mgrStyleNote: 'الخط: \u2066-٢\u2069 متأخر · \u2066+٢\u2069 متقدم. الضغط: \u2066٠\u2069 بيفضل ورا · \u2066٢\u2069 بيضغط عالي.',
     mgrAutoXI: 'اختار أفضل تشكيلة لوحدك',
     mgrBuy: 'اشتري', mgrSell: 'بيع', mgrBuyTab: 'معروضين', mgrSellTab: 'عروض ليك',
     mgrNoTargets: 'مفيش عروض جديدة في الشباك ده', mgrNoOffers: 'مفيش حد طلب حد من لاعبينك',
