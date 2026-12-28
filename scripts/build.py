@@ -854,7 +854,9 @@ def article_list_cards(articles, today, en_ids=()):
         te = a["title"].get("en") or ta
         sa = a["summary"].get("ar") or ""
         se = a["summary"].get("en") or sa
-        la, le = label(mins(a, "ar")), label(mins(a, "en"))
+        # label() answers in both languages at once: [0] is Arabic, [1] English.
+        # Taking the whole tuple put "('قراءة دقيقتين', '2 min read')" on every card.
+        la, le = label(mins(a, "ar"))[0], label(mins(a, "en"))[1]
         en_chip = ('<span class="art-en-chip" title="English version" lang="en" hreflang="en">EN</span>'
                    if a["id"] in en_ids else "")
         # the first shelf is painted immediately so it can be the LCP element;
@@ -2188,6 +2190,16 @@ def main():
                "إيه البيانات اللي بتتجمع على TANTAWE، وإيه اللي بيتخزن في متصفحك، "
                "وإيه اللي مش بنعمله.",
                "/privacy.html", page_cards["index.html"], "website", priv_ld, "TANTAWE — الخصوصية")
+
+    disc_ld = {"@context": "https://schema.org", "@type": "WebPage",
+               "name": "الإفصاح عن العمولة — TANTAWE", "url": SITE + "/disclosure",
+               "inLanguage": "ar", "dateModified": TODAY,
+               "isPartOf": {"@type": "WebSite", "url": SITE + "/"}}
+    patch_head("disclosure.html", "الإفصاح عن العمولة — TANTAWE",
+               "إيه معنى لينك عمولة في صفحة على TANTAWE، وإمتى بناخد عمولة، وإيه اللي مش بيتأثر "
+               "بالإفصاح: الترتيب والحكم والعيوب.",
+               "/disclosure.html", page_cards["index.html"], "website", disc_ld,
+               "TANTAWE — الإفصاح")
 
     search_ld = {"@context": "https://schema.org", "@type": "WebPage",
                  "name": "بحث — TANTAWE", "url": SITE + "/search", "inLanguage": "ar",
