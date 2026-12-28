@@ -1078,7 +1078,7 @@
 
   function versionStr() {
     var sep = digitMode() === 'latin' ? '.' : '\u066B';
-    return num(1) + sep + num(0) + sep + num(8);
+    return num(1) + sep + num(0) + sep + num(9);
   }
   function applySettings() {
     var st = Store.d.set || { font: 1, night: 0 };
