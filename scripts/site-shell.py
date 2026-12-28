@@ -420,7 +420,9 @@ def nav_for(page, counts=None, titles=None):
     total_articles = sum(counts.values()) if counts else 0
     software_sub = ('<div class="nav-sub">'
                     '<a href="/room/">%s</a>'
-                    '</div>' % _bi("صمّم أوضتك", "Design your room"))
+                    '<a href="/ratel/">%s</a>'
+                    '</div>' % (_bi("صمّم أوضتك", "Design your room"),
+                               _bi("رَتِّل — قرآن للأطفال", "Ratel — Quran for children")))
     games_sub = games_menu()
     return ('<nav class="nav" id="site-nav" aria-label="أقسام الموقع / Sections">'
             '<p class="nav-sec">%s</p>' % _bi("الأقسام", "Sections")
@@ -2232,7 +2234,9 @@ def _save_store(store):
 
 def build_sitemap(articles):
     urls = [("/", "index.html", "1.0"), ("/games.html", "games.html", "0.9"),
-            ("/software.html", "software.html", "0.8"), ("/articles.html", "articles.html", "0.8"),
+            ("/software.html", "software.html", "0.8"), ("/ratel/", "ratel/index.html", "0.7"),
+            ("/downloads/ratel.apk", "downloads/ratel.apk", "0.5"),
+            ("/articles.html", "articles.html", "0.8"),
             ("/tools.html", "tools.html", "0.9"),
             ("/compare.html", "compare.html", "0.8"),
             ]

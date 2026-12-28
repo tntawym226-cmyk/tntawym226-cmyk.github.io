@@ -29,6 +29,32 @@
           "Cost"
         ]
       }
+    },
+    {
+      "id": "ratel-quran",
+      "url": "https://tantawe.pages.dev/ratel/",
+      "kind": {
+        "ar": "قرآن للأطفال",
+        "en": "Quran for children"
+      },
+      "title": {
+        "ar": "رَتِّل",
+        "en": "Ratel"
+      },
+      "summary": {
+        "ar": "تطبيق قرآن للأطفال. افتحه من المتصفح، أو نزّل نسخة أندرويد.",
+        "en": "A Quran app for children. Open it in the browser or download the Android app."
+      },
+      "tags": {
+        "ar": [
+          "قرآن",
+          "أطفال"
+        ],
+        "en": [
+          "Quran",
+          "Children"
+        ]
+      }
     }
   ]
 }
