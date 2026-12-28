@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FDF6E7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="سُفرة">
+<meta name="description" content="سُفرة: وصفات أكل بيتي مصري مظبوطة، مقادير بالكوب والجرام، وخطوات واضحة، وشغال أوفلاين.">
+<title>سُفرة، وصفات البيت المصري</title>
+<link rel="apple-touch-icon" href="images/icon-192.png">
+<link rel="icon" href="images/icon-96.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/styles.css">
+<script>
+try{
+  if(localStorage.getItem('dark')==='1'){document.documentElement.classList.add('pre-dark');document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('dark');});}
+  var f=localStorage.getItem('font');if(f){var m={small:0.94,normal:1,large:1.13};document.documentElement.style.setProperty('--txt',m[f]||1);}
+}catch(e){}
+</script>
+</head>
+<body>
+
+<!-- ===== الشاشة الرئيسية ===== -->
+<section id="home" class="view on">
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-mark" src="images/icon-96.png" alt="">
+      <div class="brand-text">
+        <h1>سُفرة</h1>
+        <p>وصفات البيت المصري</p>
+      </div>
+      <button class="gear-btn" id="gear" aria-label="الإعدادات">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+    <div class="search-wrap">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      <input id="search" type="search" inputmode="search" placeholder="دوّر على وصفة أو مكوّن…" autocomplete="off">
+    </div>
+  </header>
+
+  <div class="cover-wrap">
+    <img class="cover" src="images/cover.webp" alt="سفرة مصرية">
+    <span class="cover-label">سفرة البيت المصري</span>
+  </div>
+
+  <nav class="cats" id="cats"></nav>
+
+  <main class="grid" id="grid"></main>
+  <p class="foot-note" id="foot-note"></p>
+</section>
+
+<!-- ===== شاشة الوصفة ===== -->
+<section id="detail" class="view">
+  <button class="back-btn" id="back" aria-label="رجوع">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="M12 5l7 7-7 7"/></svg>
+  </button>
+
+  <div class="hero">
+    <img id="d-img" alt="">
+    <div class="hero-ph" id="d-ph">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13.6h18"/><path d="M4.7 13.6a7.3 7.3 0 0 0 14.6 0"/><path d="M8.2 9.6c0-1.5 1.5-1.9 1.5-3.3"/><path d="M12 9.6c0-1.5 1.5-1.9 1.5-3.3"/><path d="M15.8 9.6c0-1.5 1.5-1.9 1.5-3.3"/></svg>
+    </div>
+  </div>
+
+  <div class="recipe-head">
+    <h2 id="d-name"></h2>
+    <p class="desc" id="d-desc"></p>
+  </div>
+
+  <div class="meta-row">
+    <div class="meta-pill"><span class="k">تحضير</span><span class="v" id="d-prep"></span></div>
+    <div class="meta-pill"><span class="k">طهي</span><span class="v" id="d-cook"></span></div>
+    <div class="meta-pill"><span class="k">الصعوبة</span><span class="v" id="d-diff"></span></div>
+    <div class="meta-pill"><span class="k">الوقت الكلي</span><span class="v" id="d-total"></span></div>
+  </div>
+
+  <div class="meta-note hide" id="d-rest"></div>
+
+  <div class="detail-actions">
+    <button class="act-btn" id="kitchen-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h16"/><path d="M5.5 9.5v8a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5v-8"/><path d="M4 9.5 6.2 4.4A1.6 1.6 0 0 1 7.7 3.5h8.6a1.6 1.6 0 0 1 1.5 1L20 9.5"/></svg>
+      وضع المطبخ
+    </button>
+    <button class="act-btn" id="d-share">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11"/><path d="M8.2 7.3 12 3.5l3.8 3.8"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
+      مشاركة
+    </button>
+    <button class="act-btn" id="d-fav" aria-label="مفضلة">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3s-7.6-4.6-7.6-9.4A4.4 4.4 0 0 1 12 7.8a4.4 4.4 0 0 1 7.6 3.1c0 4.8-7.6 9.4-7.6 9.4z"/></svg>
+      <span id="d-fav-lbl">مفضلة</span>
+    </button>
+  </div>
+
+  <div class="servings-block">
+    <div class="label">
+      <h4>المقادير تكفي كام فرد؟</h4>
+      <span>بتتغيّر لوحدها</span>
+    </div>
+    <div class="seg" id="seg"></div>
+  </div>
+
+  <div class="section">
+    <h3 class="section-title"><span class="bar"></span>المكونات</h3>
+    <div class="ing-list" id="d-ing"></div>
+  </div>
+
+  <div class="section">
+    <h3 class="section-title"><span class="bar"></span>الخطوات</h3>
+    <ol class="steps" id="d-steps"></ol>
+  </div>
+
+  <div class="tip" id="d-tip-box">
+    <div class="h">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v1.5M12 19v1.5M4.9 4.9l1 1M18.1 18.1l1 1M3 12h1.5M19.5 12H21M4.9 19.1l1-1M18.1 5.9l1-1"/><circle cx="12" cy="12" r="3.6"/></svg>
+      نصيحة بتفرق
+    </div>
+    <p id="d-tip"></p>
+  </div>
+
+  <div class="mine-actions" id="d-mine">
+    <button class="edit-btn" id="d-edit">تعديل الوصفة</button>
+    <button class="del-btn" id="d-del">حذف</button>
+  </div>
+
+  <div class="spacer"></div>
+</section>
+
+<!-- ===== شاشة إضافة وصفة ===== -->
+<section id="editor" class="view">
+  <button class="back-btn" id="ed-back" aria-label="رجوع">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="M12 5l7 7-7 7"/></svg>
+  </button>
+  <div class="ed-head">
+    <h2 id="ed-title">وصفة جديدة</h2>
+    <p>اكتبها مرة واحدة، وتفضل معاك في التطبيق على طول.</p>
+  </div>
+
+  <form id="ed-form" class="ed-form" novalidate>
+    <label class="fld">اسم الوصفة
+      <input id="f-name" type="text" placeholder="مثال: كبدة بالليمون" required>
+    </label>
+
+    <div class="row2">
+      <label class="fld">التصنيف
+        <select id="f-cat"></select>
+      </label>
+      <label class="fld">الصعوبة
+        <select id="f-diff">
+          <option>سهل</option><option>متوسط</option><option>محتاج صبر</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="row3">
+      <label class="fld">لكام فرد
+        <select id="f-base"><option>1</option><option>2</option><option selected>4</option><option>6</option></select>
+      </label>
+      <label class="fld">تحضير (دقيقة)
+        <input id="f-prep" type="number" inputmode="numeric" min="0" max="600" value="10">
+      </label>
+      <label class="fld">طهي (دقيقة)
+        <input id="f-cook" type="number" inputmode="numeric" min="0" max="600" value="20">
+      </label>
+    </div>
+
+    <label class="fld">المقادير، سطر لكل مكوّن
+      <span class="hint">الاسم | الكمية | الوحدة — مثال: أرز | 2 | كوب</span>
+      <textarea id="f-ing" rows="6" placeholder="أرز | 2 | كوب
+ملح | | حسب الطعم
+لحمة مفرومة | 500 | جم"></textarea>
+    </label>
+
+    <label class="fld">الخطوات، سطر لكل خطوة
+      <textarea id="f-steps" rows="6" placeholder="اغسل الأرز وانقعه ربع ساعة.
+شوّح البصل في الزيت."></textarea>
+    </label>
+
+    <label class="fld">نصيحة بتفرق (اختياري)
+      <input id="f-tip" type="text" placeholder="اللي بيفرق في الوصفة دي إيه؟">
+    </label>
+
+    <label class="fld file-fld">صورة الوصفة (اختياري)
+      <input id="f-img" type="file" accept="image/*">
+      <span class="hint">لو صورت الأكلة على تليفونك، اختارها من الصور.</span>
+    </label>
+    <div id="f-preview" class="preview"></div>
+
+    <p class="form-err" id="f-err"></p>
+
+    <button class="primary" type="submit">حفظ الوصفة</button>
+    <button class="danger" id="ed-delete" type="button" style="display:none">حذف الوصفة</button>
+  </form>
+  <div class="spacer"></div>
+</section>
+
+<!-- ===== الإعدادات ===== -->
+<section id="settings" class="view">
+  <button class="back-btn" id="set-back" aria-label="رجوع">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="M12 5l7 7-7 7"/></svg>
+  </button>
+  <div class="set-head">
+    <h2>الإعدادات</h2>
+    <p>ظبّط التطبيق على مزاجك.</p>
+  </div>
+
+  <div class="set-group">
+    <div class="set-row">
+      <div>
+        <div class="lbl">حجم الخط</div>
+        <div class="sub">في الوصفات والقوايم</div>
+      </div>
+      <div class="set-seg" id="set-font">
+        <button data-font="small">صغير</button>
+        <button data-font="normal">عادي</button>
+        <button data-font="large">كبير</button>
+      </div>
+    </div>
+
+    <div class="set-row">
+      <div>
+        <div class="lbl">الوضع الليلي</div>
+        <div class="sub">أريح للعين بالليل</div>
+      </div>
+      <button class="switch" id="set-dark" role="switch" aria-checked="false" aria-label="الوضع الليلي"></button>
+    </div>
+  </div>
+
+  <div class="set-group">
+    <button class="set-link" id="set-tour">شوف التعريف تاني <span class="arrow">›</span></button>
+    <button class="set-link" id="set-clear-fav">مسح المفضلة <span class="arrow">›</span></button>
+  </div>
+
+  <p class="set-foot" id="set-about"></p>
+</section>
+
+<!-- ===== شاشة التعريف ===== -->
+<div class="onb" id="onb">
+  <div class="onb-art"><img id="onb-img" src="images/cover.webp" alt=""></div>
+  <div class="onb-body">
+    <h2 id="onb-title"></h2>
+    <p id="onb-text"></p>
+  </div>
+  <div class="onb-dots" id="onb-dots"></div>
+  <div class="onb-actions">
+    <button class="primary" id="onb-next">التالي</button>
+    <button class="onb-skip" id="onb-skip">تخطي</button>
+  </div>
+</div>
+
+<!-- ===== ورقة المشاركة ===== -->
+<div class="sheet-wrap" id="share-wrap">
+  <div class="sheet">
+    <div class="grab"></div>
+    <h3>مشاركة الوصفة</h3>
+    <button class="sheet-btn" id="share-img">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></svg>
+      صورة الوصفة (تنفع واتساب وانستجرام)
+    </button>
+    <button class="sheet-btn" id="share-text">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2.5"/><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3H6a2.5 2.5 0 0 0-2.5 2.5V15A2.5 2.5 0 0 0 6 17.5h2"/></svg>
+      نسخ الوصفة كنص
+    </button>
+    <button class="sheet-cancel" id="share-cancel">إلغاء</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ===== شاشة الخطأ ===== -->
+<div class="crash" id="crash">
+  <div class="in">
+    <h2>حصلت مشكلة صغيرة</h2>
+    <p>التطبيق اتلخبط في حاجة. دوس «جرّب تاني» وهيرجع زي ما كان، ووصفاتك ومفضلتك مش هتتمسح.</p>
+    <button id="crash-retry">جرّب تاني</button>
+  </div>
+</div>
+
+<div class="kitchen-bar" id="kitchen-bar">
+  <span class="kb-title">وضع المطبخ</span>
+  <div class="kb-actions">
+    <div class="switch-row">
+      <span>الشاشة مولّعة</span>
+      <button class="switch" id="wake-switch" role="switch" aria-checked="false" aria-label="الشاشة تفضل مولّعة"></button>
+    </div>
+    <button class="kb-exit" id="kitchen-exit">خروج</button>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/data-extra.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
