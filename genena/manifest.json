@@ -1,0 +1,63 @@
+{
+  "name": "جنينة — حروفي وأرقامي",
+  "short_name": "جنينة",
+  "description": "حروف عربية وأرقام وجدول ضرب للأطفال من ٤ لـ ٨ سنين — بالصوت، وبلا إنترنت.",
+  "lang": "ar",
+  "dir": "rtl",
+  "id": "/genena/",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#F6EDDC",
+  "theme_color": "#F6EDDC",
+  "categories": [
+    "education",
+    "kids"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshots/wide-1280x800.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "جنينة على الكمبيوتر"
+    },
+    {
+      "src": "screenshots/narrow-390x844.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "البيت على الموبايل"
+    },
+    {
+      "src": "screenshots/narrow-letter-390x844.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "شاشة الحرف"
+    }
+  ]
+}

@@ -61,6 +61,7 @@ PACKAGES = {
     "mahrab": ("com.tantawe.mahrab", "محراب — MAHRAB", "portrait"),
     "hakayat": ("com.tantawe.hakayat", "حكايات", "unspecified"),
     "hadith": ("com.tantawe.hadith", "أحاديث", "portrait"),
+    "genena": ("com.tantawe.genena", "جنينة — GENENA", "portrait"),
 }
 
 MANIFEST = """<?xml version="1.0" encoding="utf-8"?>

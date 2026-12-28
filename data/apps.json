@@ -42,6 +42,20 @@
         "en": "40 Hadith · offline"
       },
       "apk": "downloads/hadith.apk"
+    },
+    {
+      "id": "genena",
+      "dir": "genena",
+      "url": "https://tantawe.pages.dev/genena/",
+      "title": {
+        "ar": "جنينة",
+        "en": "GENENA"
+      },
+      "subtitle": {
+        "ar": "حروفي وأرقامي · بلا إنترنت",
+        "en": "Arabic letters, numbers & multiplication · offline"
+      },
+      "apk": "downloads/genena.apk"
     }
   ]
 }

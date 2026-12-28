@@ -560,6 +560,7 @@ CF_BEACON_SKIP = {
     "broiler/index.html",       # برنامج العنبر: البيانات على الجهاز ومفيش سيرفر
     "hakayat/index.html",       # «تُقرأ بلا إنترنت» — التطبيق بيوعد إنه مش بيجمع حاجة
     "hadith/index.html",        # «لا يجمع شيئًا عنك» — نفس الوعد
+    "genena/index.html",
 }
 
 
