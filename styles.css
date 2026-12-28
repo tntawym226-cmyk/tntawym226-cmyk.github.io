@@ -2661,3 +2661,8 @@ html[data-sec="home"] .head::before{ background:linear-gradient(90deg,var(--c-ho
 .ss-chip:hover { border-color: var(--accent-line); background: var(--accent-wash); color: var(--accent-ink); }
 @media (min-width: 640px) { .ss-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1000px) { .ss-grid { grid-template-columns: repeat(4, 1fr); } }
+
+/* the APK download line under the apps section of /tools: a footnote to the
+   cards above it, not another row, and it must clear the next section's head */
+.apk-line{margin:14px 2px 30px;padding-top:12px;border-top:1px solid rgba(0,0,0,.09);font-size:13px;line-height:2}
+.apk-line a{font-weight:700;text-decoration:underline;text-underline-offset:3px}
