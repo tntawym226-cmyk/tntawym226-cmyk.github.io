@@ -67,3 +67,6 @@
 /scripts/en-articles-template        /removed-template   302
 /scripts/privacy-template.html   /removed-template   302
 /scripts/privacy-template        /removed-template   302
+
+# APK exceeds Cloudflare Pages' 25 MiB per-file limit, serve it from GitHub Releases
+/downloads/ratel.apk  https://github.com/tntawym226-cmyk/tntawym226-cmyk.github.io/releases/download/ratel-v1/ratel.apk  302
