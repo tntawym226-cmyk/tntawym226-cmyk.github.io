@@ -237,6 +237,19 @@ def _apps_from_json():
 
 TOOLS.extend(_apps_from_json())
 
+
+def _app_apks():
+    """slug -> apk path, for the download line under the apps section."""
+    try:
+        with open(os.path.join(ROOT, "data", "apps.json"), encoding="utf-8") as fh:
+            data = json.load(fh)
+    except Exception:
+        return {}
+    return {a["id"]: a["apk"] for a in data.get("apps", []) if a.get("id") and a.get("apk")}
+
+
+APP_APKS = _app_apks()
+
 def tool_href(t):
     """Where a tool lives: /<slug>.html by default, or its own path when it is
     a standalone page that this script does not generate."""
@@ -1014,10 +1027,22 @@ def build_tools_index():
             '<span data-l="en">%s</span></span></span><span class="row-go" aria-hidden="true">←</span></a>'
             % (tool_href(t), tool_hue(t), icon_svg(t["slug"]), t["ar"], t["en"], t["d_ar"], t["d_en"])
             for i, t in enumerate(rows))
+        apk_line = ""
+        if cid == "apps":
+            # every app that ships an APK, on one line: a phone user who lands
+            # here should not have to open each app to find the download.
+            links = [t for t in rows if APP_APKS.get(t["slug"])]
+            if links:
+                apk_line = ('      <p class="src apk-line">'
+                            '<span data-l="ar">تحميل نسخة أندرويد (APK):</span>'
+                            '<span data-l="en">Android APK:</span> '
+                            + " · ".join('<a href="/%s" download>%s</a>'
+                                         % (APP_APKS[t["slug"]], t["ar"]) for t in links)
+                            + '</p>\n')
         blocks.append(
             '      <div class="sec-head" id="%s">\n'
             '        %s\n'
-            '      </div>\n      <div class="rows">%s</div>\n' % (cid, sec_bar('<span data-l="ar">%s</span><span data-l="en">%s</span>' % (ar, en), ar, i, i + 1, variant=BAR_KINDS[i % 4]), items))
+            '      </div>\n      <div class="rows">%s</div>\n%s' % (cid, sec_bar('<span data-l="ar">%s</span><span data-l="en">%s</span>' % (ar, en), ar, i, i + 1, variant=BAR_KINDS[i % 4]), items, apk_line))
     body = "".join(blocks)
     s = read("tools.html")
     pat = r'(<section class="section">\s*<div class="wrap">).*?(      <div class="prose")'

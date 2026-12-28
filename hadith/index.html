@@ -63,7 +63,7 @@
         <p>الأربعون النووية للإمام يحيى بن شرف النووي (ت ٦٧٦هـ).</p>
         <p>النص منقول حرفيًا من نسخته المتشكّلة، ومقابَل على مصدرين. والشرح صياغة مبسّطة مستفادة من شرح النووي على صحيح مسلم، ومن جامع العلوم والحكم لابن رجب، والمصدر مكتوب تحت كل شرح.</p>
         <p>التطبيق يعمل بلا إنترنت، ولا يجمع شيئًا عنك، ولا يحتاج حسابًا.</p>
-        <p><a class="apk" href="/downloads/hadith.apk" download>نزّل نسخة أندرويد (APK)</a></p>
+        <p id="apkLine" hidden><a class="apk" href="/downloads/hadith.apk" download>نزّل نسخة أندرويد (APK)</a></p>
       </div>
     </section>
 
@@ -172,6 +172,10 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script>/* Android browsers only: an iPhone cannot install an APK, and inside
+   the app the download has already happened. */
+(function(){var a=document.getElementById("apkLine");if(!a)return;
+if(/Android/i.test(navigator.userAgent)&&!/;\s*wv\)/i.test(navigator.userAgent))a.hidden=false;})();</script>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>

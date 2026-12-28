@@ -1003,6 +1003,8 @@
       '<div class="setrow"><div><b>الأرقام</b><span>طريقة كتابة الأرقام في التطبيق</span></div>' +
       '<div class="seg"><button data-digits="ar" class="' + (digitMode() === 'ar' ? 'on' : '') + '">عربية</button>' +
       '<button data-digits="latin" class="' + (digitMode() === 'latin' ? 'on' : '') + '">لاتينية</button></div></div>' +
+      '<div class="setrow" id="apkRow" hidden><div><b>نسخة أندرويد</b><span>ملف APK للتثبيت</span></div>' +
+      '<a class="ghostbtn small" href="/downloads/genena.apk" download>تحميل</a></div>' +
       '<div class="setrow"><div><b>شارك التطبيق</b><span>ابعت اللينك لحد</span></div>' +
       '<button class="ghostbtn small" data-share="1">شارك</button></div>' +
       '<div class="setrow"><div><b>التقدم</b><span>' + Store.d.tests + ' اختبار · ' + Math.round(Store.d.secs / 60) + ' دقيقة</span></div>' +
@@ -1010,6 +1012,12 @@
       '</div>' +
       '<div class="tiny">جنينة نسخة <span class="eqx">' + versionStr() + '</span> · كل حاجة على جهازك، مفيش نت ومفيش حساب.<br>الصوت: CLArTTS (CC BY 4.0)</div>';
     view.innerHTML = h;
+    // the APK row is for a phone browser only: an iPhone cannot install it, and
+    // inside the app itself the download has already happened.
+    var apkRow = view.querySelector('#apkRow');
+    if (apkRow && /Android/i.test(navigator.userAgent) && !/;\s*wv\)/i.test(navigator.userAgent)) {
+      apkRow.hidden = false;
+    }
     view.querySelectorAll('[data-font]').forEach(function (b) {
       b.addEventListener('click', function () { Store.d.set.font = parseInt(b.getAttribute('data-font'), 10); Store.save(); applySettings(); viewSettings(); });
     });
