@@ -19,7 +19,7 @@
 
   /* ---------------- تخزين التقدم ---------------- */
   var Store = {
-    d: { items: {}, secs: 0, days: {}, tests: 0, fav: {}, set: { font: 1, night: 0 }, onboarded: 0 },
+    d: { items: {}, secs: 0, days: {}, tests: 0, fav: {}, set: { font: 1, night: 0, digits: 'ar' }, onboarded: 0 },
     load: function () {
       try {
         var raw = localStorage.getItem(LS);
@@ -252,7 +252,7 @@
         if (!found.length) { res.innerHTML = '<div class="empty small"><p>مفيش حاجة بالاسم ده. جرّب حرف أو كلمة تانية.</p></div>'; return; }
         var rh = '<div class="rlist">';
         found.forEach(function (f) {
-          rh += '<button class="rrow" data-go="' + f.go + '"><span class="rmain"><b>' + esc(f.label) + '</b><span>' + esc(f.sub) + '</span></span><span class="go"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></span></button>';
+          rh += '<button class="rrow" data-go="' + f.go + '"><span class="rmain"><b>' + f.label + '</b><span>' + esc(f.sub) + '</span></span><span class="go"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></span></button>';
         });
         rh += '</div>';
         res.innerHTML = rh;
@@ -386,7 +386,7 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.direction = 'ltr';
-      ctx.strokeText(String(n), W / 2, H / 2 + 6);
+      ctx.strokeText(num(n), W / 2, H / 2 + 6);
       ctx.restore();
     }
     guide();
@@ -441,7 +441,7 @@
     for (var b = 1; b <= 12; b++) {
       var bx = boxOf(keyM(t, b));
       h += '<button class="trow ' + (bx >= 3 ? 'master' : bx >= 1 ? 'seen' : '') + '" data-mul="' + t + ',' + b + '">' +
-        '<b>' + t + ' × ' + b + '</b><span>= ' + (t * b) + '</span></button>';
+        '<b><span class="eqx">' + t + ' × ' + b + '</span></b><span><span class="eqx">= ' + (t * b) + '</span></span></button>';
     }
     h += '</div>';
     view.innerHTML = h;
@@ -464,16 +464,18 @@
   }
 
   function mulGrid(a, b) {
+    var cols = Math.max(a, b), rows = Math.min(a, b);
+    var size = Math.max(11, Math.min(19, Math.floor(272 / cols)));
     var h = '<div class="groups" style="gap:8px">';
-    h += '<div style="display:grid;grid-template-columns:repeat(' + b + ',15px);gap:4px;padding:8px;border-radius:14px;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(184,134,59,.24)">';
-    for (var i = 0; i < a * b; i++) h += oranges(1);
+    h += '<div style="display:grid;grid-template-columns:repeat(' + cols + ',' + size + 'px);gap:4px;padding:8px;border-radius:14px;background:var(--surf);box-shadow:inset 0 0 0 1px rgba(184,134,59,.24)">';
+    for (var i = 0; i < a * b; i++) h += oranges(1, size);
     h += '</div></div>';
     return h;
   }
 
   function showMul(a, b, box) {
     var p = a * b;
-    box.innerHTML = '<div class="eq">' + a + ' × ' + b + ' = ' + p + '<small>' + arNum(a) + ' صف فيهم ' + arNum(b) + ' = ' + arNum(p) + '</small></div>' +
+    box.innerHTML = '<div class="eq"><span class="eqx">' + a + ' × ' + b + ' = ' + p + '</span><small>' + arNum(a) + ' صف فيهم ' + arNum(b) + ' = ' + arNum(p) + '</small></div>' +
       mulGrid(a, b) +
       '<div class="pager"><button class="prim" data-say="' + a + ' في ' + b + ' يساوي ' + p + '" data-seq="' + [AUD + 'n' + a + '.mp3', AUD + 'p-times.mp3', AUD + 'n' + b + '.mp3', AUD + 'p-equals.mp3', AUD + 'n' + p + '.mp3'].join('|') + '">' + SPK + 'اسمعها</button></div>';
     playSeq([AUD + 'n' + a + '.mp3', AUD + 'p-times.mp3', AUD + 'n' + b + '.mp3', AUD + 'p-equals.mp3', AUD + 'n' + p + '.mp3']);
@@ -626,7 +628,7 @@
         '</div>';
     }
     if (q.mul) {
-      body += '<div class="qbig">' + q.mul[0] + ' × ' + q.mul[1] + '</div>' + mulGrid(q.mul[0], q.mul[1]);
+      body += '<div class="qbig"><span class="eqx">' + q.mul[0] + ' × ' + q.mul[1] + '</span></div>' + mulGrid(q.mul[0], q.mul[1]);
     }
     var listen = (q.listen || q.audio || q.seq) ?
       '<button class="listen" data-play="' + (q.audio || '') + '" data-say="' + esc(q.say || '') + '"' +
@@ -863,7 +865,7 @@
     });
     allMulIds().forEach(function (id) {
       var it = Store.d.items[id];
-      if (it && it.w > 0) weakM.push({ id: id, score: it.w * 2 - it.r, label: id.slice(1).replace('x', '×') });
+      if (it && it.w > 0) weakM.push({ id: id, score: it.w * 2 - it.r, label: '<span class="eqx">' + id.slice(1).replace('x', ' × ') + '</span>' });
     });
     function top3(a) { return a.filter(function (x) { return x.score > 0; }).sort(function (x, y) { return y.score - x.score; }).slice(0, 8); }
     var mins = Math.round(Store.d.secs / 60);
@@ -874,7 +876,7 @@
         '<p>جرّب ' + arNum(m.p) + ' من ' + arNum(m.total) + '. لسه محتاج مراجعة: ' + arNum(m.total - m.m) + '.</p>';
       if (weak.length) {
         h += '<div class="weaklist">';
-        weak.forEach(function (w) { h += '<b>' + esc(w.label) + '</b>'; });
+        weak.forEach(function (w) { h += '<b>' + w.label + '</b>'; });
         h += '</div>';
       }
       h += '</div>';
@@ -929,7 +931,7 @@
     }
     for (var x = 1; x <= 12; x++) for (var y = 1; y <= 12; y++) {
       a.push({
-        id: keyM(x, y), label: x + ' × ' + y + ' = ' + (x * y), sub: 'جدول الضرب',
+        id: keyM(x, y), label: '<span class="eqx">' + x + ' × ' + y + ' = ' + (x * y) + '</span>', sub: 'جدول الضرب',
         go: '/tables/learn', k: norm(x + 'x' + y + ' ' + x + 'في' + y + ' ' + (x * y) + ' ضرب جدول')
       });
     }
@@ -960,7 +962,7 @@
     if (id.charAt(0) === 'L') { var d = L[parseInt(id.slice(1), 10)]; return d ? { label: d.ch + ' — ' + d.show, go: '/letters/learn/' + id.slice(1), sub: 'حرف' } : null; }
     if (id.charAt(0) === 'N') { var n = parseInt(id.slice(1), 10); return { label: n + ' — ' + plain(NUM[n].name), go: '/numbers/learn/' + n, sub: 'رقم' }; }
     var m = id.slice(1).split('x');
-    return { label: m[0] + ' × ' + m[1] + ' = ' + (parseInt(m[0], 10) * parseInt(m[1], 10)), go: '/tables/learn', sub: 'جدول الضرب' };
+    return { label: '<span class="eqx">' + m[0] + ' × ' + m[1] + ' = ' + (parseInt(m[0], 10) * parseInt(m[1], 10)) + '</span>', go: '/tables/learn', sub: 'جدول الضرب' };
   }
 
   function viewFavorites() {
@@ -976,7 +978,7 @@
     keys.forEach(function (id) {
       var f = favLabel(id);
       if (!f) return;
-      h += '<div class="rrow"><button class="rmain" data-go="' + f.go + '"><b>' + esc(f.label) + '</b><span>' + esc(f.sub) + '</span></button>' +
+      h += '<div class="rrow"><button class="rmain" data-go="' + f.go + '"><b>' + f.label + '</b><span>' + esc(f.sub) + '</span></button>' +
         '<button class="rstar" data-fav="' + id + '" aria-label="شيل من المفضلة">★</button></div>';
     });
     h += '</div>';
@@ -998,15 +1000,25 @@
       '<button class="toggle ' + (night ? 'on' : '') + '" data-night="1"><i></i></button></div>' +
       '<div class="setrow"><div><b>الصوت</b><span>نطق الحروف والكلمات</span></div>' +
       '<button class="toggle ' + (Sound.on ? 'on' : '') + '" data-sound="1"><i></i></button></div>' +
+      '<div class="setrow"><div><b>الأرقام</b><span>طريقة كتابة الأرقام في التطبيق</span></div>' +
+      '<div class="seg"><button data-digits="ar" class="' + (digitMode() === 'ar' ? 'on' : '') + '">عربية</button>' +
+      '<button data-digits="latin" class="' + (digitMode() === 'latin' ? 'on' : '') + '">لاتينية</button></div></div>' +
       '<div class="setrow"><div><b>شارك التطبيق</b><span>ابعت اللينك لحد</span></div>' +
       '<button class="ghostbtn small" data-share="1">شارك</button></div>' +
       '<div class="setrow"><div><b>التقدم</b><span>' + Store.d.tests + ' اختبار · ' + Math.round(Store.d.secs / 60) + ' دقيقة</span></div>' +
       '<button class="ghostbtn small danger" data-reset="1">امسح</button></div>' +
       '</div>' +
-      '<div class="tiny">جنينة نسخة ١.٠ · كل حاجة على جهازك، مفيش نت ومفيش حساب.</div>';
+      '<div class="tiny">جنينة نسخة <span class="eqx">' + versionStr() + '</span> · كل حاجة على جهازك، مفيش نت ومفيش حساب.<br>الصوت: CLArTTS (CC BY 4.0)</div>';
     view.innerHTML = h;
     view.querySelectorAll('[data-font]').forEach(function (b) {
       b.addEventListener('click', function () { Store.d.set.font = parseInt(b.getAttribute('data-font'), 10); Store.save(); applySettings(); viewSettings(); });
+    });
+    view.querySelectorAll('[data-digits]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        Store.d.set.digits = b.getAttribute('data-digits');
+        digitsChanged();
+        viewSettings();
+      });
     });
     var nb = view.querySelector('[data-night]');
     if (nb) nb.addEventListener('click', function () { Store.d.set.night = Store.d.set.night ? 0 : 1; Store.save(); applySettings(); viewSettings(); });
@@ -1025,6 +1037,49 @@
     });
   }
 
+
+  /* ---------------- الأرقام: عربية / لاتينية ---------------- */
+  var AR_D = '٠١٢٣٤٥٦٧٨٩';
+  function digitMode() { return (Store.d.set && Store.d.set.digits === 'latin') ? 'latin' : 'ar'; }
+  function num(n) {
+    var t = String(n);
+    return digitMode() === 'latin' ? t : t.replace(/[0-9]/g, function (c) { return AR_D.charAt(+c); });
+  }
+  function convertDigits(t) {
+    var toLatin = digitMode() === 'latin';
+    return t.replace(/[0-9\u0660-\u0669]/g, function (c) {
+      var i = '0123456789'.indexOf(c);
+      if (i < 0) i = AR_D.indexOf(c);
+      return toLatin ? String(i) : AR_D.charAt(i);
+    });
+  }
+  function digitize(root) {
+    if (!root || !window.NodeFilter) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var n, guard = 0;
+    while ((n = walker.nextNode()) && guard++ < 4000) {
+      var t = n.nodeValue;
+      if (!t || !/[0-9\u0660-\u0669]/.test(t)) continue;
+      var out = convertDigits(t);
+      if (out !== t) n.nodeValue = out;
+    }
+  }
+  var dObs = null;
+  function watchDigits() {
+    if (dObs || !window.MutationObserver) return;
+    dObs = new MutationObserver(function () { digitize(view); });
+    dObs.observe(view, { childList: true, subtree: true, characterData: true });
+  }
+  function digitsChanged() {
+    Store.save();
+    digitize(document.body);
+    watchDigits();
+  }
+
+  function versionStr() {
+    var sep = digitMode() === 'latin' ? '.' : '\u066B';
+    return num(1) + sep + num(0) + sep + num(8);
+  }
   function applySettings() {
     var st = Store.d.set || { font: 1, night: 0 };
     document.body.classList.toggle('night', !!st.night);
@@ -1110,7 +1165,7 @@
 
   /* ---------------- التوجيه ---------------- */
   function route() {
-    try { routeInner(); } catch (e) { showError(e && e.message); }
+    try { routeInner(); digitize(view); digitize(document.querySelector('.top')); watchDigits(); } catch (e) { showError(e && e.message); }
   }
 
   function routeInner() {
@@ -1180,6 +1235,8 @@
     window.addEventListener('pagehide', flush);
 
     route();
+    digitize(document.body);
+    watchDigits();
     onboarding();
     setTimeout(function () {
       var sp = document.getElementById('splash');

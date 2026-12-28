@@ -52,9 +52,9 @@ GN.ui = {
   title: 'جنينة',
   sub: 'حروفي وأرقامي',
   sections: {
-    letters: { name: 'الحروف', sub: '٢٨ حرف', img: 'slate' },
+    letters: { name: 'الحروف', sub: '٢٨ حرف', img: 'book' },
     numbers: { name: 'الأرقام', sub: 'من ٠ لـ ١٠', img: 'abacus' },
-    tables:  { name: 'جدول الضرب', sub: 'من ١×١ لـ ١٢×١٢', img: 'crate' }
+    tables:  { name: 'جدول الضرب', sub: 'من ١×١ لـ ١٢×١٢', img: 'tables' }
   },
   modes: {
     learn: { name: 'اتعلم', sub: 'بيشرح وبيسمّع' },
