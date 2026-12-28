@@ -19,8 +19,8 @@
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "screenshots": [
-    { "src": "screenshots/wide-1280x800.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "المكتبة على الكمبيوتر" },
-    { "src": "screenshots/wide-reader-1280x800.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "قراءة صفحتين جنب بعض" },
-    { "src": "screenshots/narrow-390x844.png", "sizes": "390x844", "type": "image/png", "form_factor": "narrow", "label": "المكتبة على الموبايل" }
+    { "src": "screenshots/wide-1280x800.jpg", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "المكتبة على الكمبيوتر" },
+    { "src": "screenshots/wide-reader-1280x800.jpg", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "قراءة صفحتين جنب بعض" },
+    { "src": "screenshots/narrow-390x844.jpg", "sizes": "390x844", "type": "image/png", "form_factor": "narrow", "label": "المكتبة على الموبايل" }
   ]
 }

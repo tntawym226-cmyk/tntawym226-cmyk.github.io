@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-fs="2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -40,11 +40,26 @@
     <p class="sub">حكاياتٌ للأطفالِ بالعربية</p>
   </header>
 
+  <div class="tools">
+    <div class="searchwrap">
+      <svg class="sicon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+      <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="دوّر على حكاية أو كلمة" aria-label="بحث">
+      <button id="qClear" class="qclear" type="button" aria-label="امسح البحث" hidden>×</button>
+    </div>
+    <button id="btnFavFilter" class="chip" type="button" aria-pressed="false" aria-label="المفضلة">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9.2A4 4 0 0 1 12 8a4 4 0 0 1 7 2.8C19 15.6 12 20 12 20z"/></svg>
+      <span>المفضلة</span>
+    </button>
+    <button id="btnSettings" class="chip" type="button" aria-label="الإعدادات">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
+    </button>
+  </div>
+
   <main id="shelf" class="shelf" aria-label="الحكايات"></main>
+  <p id="emptyMsg" class="empty" hidden></p>
 
   <footer class="ftr">
     <span id="ftrNote">تُقرأ بلا إنترنت</span>
-    <a class="apk" id="apkLink" href="/downloads/hakayat.apk" download hidden>نزّل نسخة أندرويد (APK)</a>
     <button id="btnInstall" class="install" type="button" hidden>ثبّت التطبيق</button>
     <div id="iosHint" class="ioshint" hidden>ثبّت التطبيق: اضغط مشاركة ← إضافة إلى الشاشة الرئيسية</div>
   </footer>
@@ -56,6 +71,12 @@
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
     </button>
     <div class="rtitle"><span id="rTitle"></span></div>
+    <button id="btnFav" class="icon-btn r-ico" type="button" aria-label="أضف للمفضلة" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9.2A4 4 0 0 1 12 8a4 4 0 0 1 7 2.8C19 15.6 12 20 12 20z"/></svg>
+    </button>
+    <button id="btnShare" class="icon-btn r-ico" type="button" aria-label="شارك">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 8l4-4 4 4M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg>
+    </button>
     <div class="rnum"><span id="rNum"></span></div>
   </div>
 
@@ -72,10 +93,57 @@
   <div class="rail"><div class="rail-fill" id="railFill"></div></div>
 </div>
 
-<script>/* the APK row is for an Android browser only: an iPhone cannot install it,
-   and inside the app itself the download has already happened. */
-(function(){var a=document.getElementById("apkLink");if(!a)return;
-if(/Android/i.test(navigator.userAgent)&&!/;\s*wv\)/i.test(navigator.userAgent))a.hidden=false;})();</script>
+<div id="sheetWrap" class="sheetwrap" hidden>
+  <div class="backdrop" id="sheetBack"></div>
+  <section class="sheet" role="dialog" aria-modal="true" aria-label="الإعدادات">
+    <div class="grip" aria-hidden="true"></div>
+    <h2>الإعدادات</h2>
+
+    <div class="row">
+      <span class="rlabel">حجم الخط</span>
+      <div class="seg" id="fsSeg" role="group" aria-label="حجم الخط">
+        <button type="button" data-fs="1">صغير</button>
+        <button type="button" data-fs="2">متوسط</button>
+        <button type="button" data-fs="3">كبير</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <span class="rlabel">الوضع الليلي</span>
+      <button id="nightBtn" class="switch" type="button" role="switch" aria-checked="false" aria-label="الوضع الليلي"><span></span></button>
+    </div>
+
+    <div class="row">
+      <span class="rlabel">المفضلة</span>
+      <span class="rval" id="favCount">٠ حكاية</span>
+    </div>
+
+    <p class="about" id="aboutLine"></p>
+    <button id="btnCloseSheet" class="btn wide" type="button">تم</button>
+  </section>
+</div>
+
+<div id="intro" class="intro" hidden>
+  <div class="introcard">
+    <svg class="arch" viewBox="0 0 120 74" aria-hidden="true">
+      <path d="M60 7 C60 7 89 24 89 48 L89 68 L31 68 L31 48 C31 24 60 7 60 7 Z" fill="none" stroke="#B8863B" stroke-width="1.5"/>
+      <circle cx="60" cy="44" r="2" fill="#B8863B"/>
+      <path d="M31 58 L89 58" stroke="#B8863B" stroke-width="1" opacity=".5"/>
+    </svg>
+    <h2>أهلًا بيك في حكايات</h2>
+    <p class="ilead">حكايات عربية مصوّرة، تُقرأ بلا إنترنت في أي وقت.</p>
+    <ul class="ilist">
+      <li><b>اسحب</b> الصفحة بصباعك لِلْقلب — أو دوس على جنب الشاشة.</li>
+      <li><b>دوّر</b> على أي حكاية أو أي كلمة جوه الحكايات.</li>
+      <li><b>القلب</b> بيحفظ حكايتك المفضّلة على جهازك.</li>
+      <li>التطبيق بيشتغل <b>بلا نت</b> خالص بعد أول فتحة.</li>
+    </ul>
+    <button id="btnStart" class="btn wide" type="button">يلا نقرأ</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
 <script src="js/data.js"></script>
 <script src="js/app.js"></script>
 </body>
