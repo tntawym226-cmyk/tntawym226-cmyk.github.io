@@ -31,7 +31,7 @@
           '<span class="cs">' + st.sub + '</span></span>' +
         '</span>' +
         '<span class="cmeta' + (p > 0 ? ' done' : '') + '">' +
-          (p > 0 ? 'كمّلت صفحة ' + AR(p) : AR(st.pages.length) + ' صفحة') +
+          (p >= st.pages.length ? 'خلصتها ✓' : p > 0 ? 'كمّلت صفحة ' + AR(p) : AR(st.pages.length) + ' صفحة') +
         '</span>';
       b.addEventListener('click', () => open(st.id, p > 0 ? p - 1 : 0));
       shelf.appendChild(b);
@@ -248,9 +248,7 @@
     if (e.key === 'Escape') close();
   });
 
-  renderShelf();
-
-    if (btnNext) btnNext.addEventListener('click', e => { e.stopPropagation(); next(); });
+  if (btnNext) btnNext.addEventListener('click', e => { e.stopPropagation(); next(); });
   if (btnPrev) btnPrev.addEventListener('click', e => { e.stopPropagation(); prev(); });
 
   renderShelf();
