@@ -7,7 +7,46 @@
   var clamp = FB.clamp = function (v, a, b) { return v < a ? a : (v > b ? b : v); };
   var dist = FB.dist = function (a, b) { return Math.hypot(a.x - b.x, a.y - b.y); };
   var dxy = FB.dxy = function (ax, ay, bx, by) { return Math.hypot(ax - bx, ay - by); };
-  var rand = FB.rand = function (a, b) { return a + Math.random() * (b - a); };
+  /* One match is stepped at a time, so the engine can carry a single source of
+     randomness and a seeded match repeats exactly. A match created without a seed
+     resets it to Math.random, so the arcade is bit-for-bit what it was. */
+  var RNG = Math.random;
+  var rand = FB.rand = function (a, b) { return a + RNG() * (b - a); };
+
+  /* What a man is good at, when the caller brings squads of its own (coach mode):
+     pace, control, pass, shoot, tackle, gk, fit, each 0..1. With no squads passed
+     nothing below reads these, and the arcade plays exactly as it did. */
+  function qOf(p, key) {
+    if (!p || !p.att || p.att[key] == null) return 0.5;
+    return p.att[key];
+  }
+  /* The five numbers the coach mode's balance hangs on. They are one object so the
+     harness can measure a change instead of guessing at it, and they are only read
+     when a match is tuned. */
+  var TUNE = FB.TUNE = {
+    pace: 0.5,        /* how much of a man's pace reaches his legs */
+    shotErr: 1.2,      /* how much a finisher's shooting pulls the shot on target */
+    keeper: 1.4,       /* how far a good keeper's dive and reach carry */
+    tackle: 2.4,       /* how much a tackle beats a man's control */
+    duel: 1.8,         /* how much the difference in a duel tilts it (equals cancel) */
+    homeEdge: 0.96,    /* the away side's legs, the same idea as the arcade's 0.95 */
+    blockMen: 7,       /* men behind the ball that count as a block */
+    blockTempo: 0.85,  /* how much quicker the ball moves against a block */
+    blockCross: 1.5,   /* and how much more often it goes in early */
+    blockThrough: 2.4, /* and how much more often he tries the ball in behind */
+    aqBase: 0.79,      /* the attack quality a side has to have to get the plain rate */
+    aqExp: 1.4,        /* how hard the chance rate follows it */
+    aqPush: 18,        /* how many metres a good attack pushes further up than a plain one */
+    filter: 1,         /* 0 turns the shot-selection rule off, for measuring */
+    shotRate: 0.9,       /* shots taken per chance (the selection below does the filtering) */
+    longRate: 1,       /* the same for the shot from range */
+    errBase: 1.65,    /* how wide a shot spreads, all other things equal */
+    crossRate: 0.45,   /* how often a side whips a cross in, against the arcade's 1 */
+    claim: 1.3,        /* how far a keeper comes for a ball hanging in his box */
+    headRate: 0.45,    /* how often a header inside nineteen metres is aimed at goal */
+    headErr: 1.6,      /* and how wide it goes when it is */
+    save: 0.95         /* how often a keeper who reaches the ball stops it */
+  };
   function norm(x, y) { var d = Math.hypot(x, y) || 1; return { x: x / d, y: y / d, d: d }; }
 
   FB.PITCH = {
@@ -57,11 +96,13 @@
 
   /* ------------------------------------------------------------------ */
   FB.createMatch = function (o) {
+    RNG = o.seed != null ? FB.seeded(o.seed) : Math.random;
     var fmt = o.format === 7 ? 7 : 11;
     var pitch = FB.PITCH[fmt];
     var home = o.homeClub || FB.TEAMS[o.home], away = o.awayClub || FB.TEAMS[o.away];
     // a club outside the league table (an African side) still gets a full squad
     function squadFor(club, n) {
+      if (o.squadOf) { var given = o.squadOf(club, n); if (given && given.length) return given; }
       var ci = FB.TEAMS.indexOf(club);
       if (ci >= 0) return FB.squad(ci, n);
       return FB.squadClub ? FB.squadClub(club, n) : FB.squad(-1, n);
@@ -118,6 +159,9 @@
       ctrl: null, poss: -1, done: false, paused: false, result: null,
       restart: null, celebrate: 0, lastGoalTeam: -1,
       human: !!o.human, knockout: !!o.knockout, setPiece: null, scorers: [], elapsed: 0, charge: 0,
+      /* tuned is the switch the whole quality patch hangs on: false for the arcade */
+      tuned: !!(o.squadOf || o.teamParams),
+      tp: o.teamParams ? o.teamParams : null,
       stats: {
         shots: [0, 0], onTarget: [0, 0], tackles: [0, 0], saves: [0, 0], headers: [0, 0], tricks: [0, 0],
         corners: [0, 0], fouls: [0, 0],
@@ -170,6 +214,8 @@
         var slot = slots[k];
         var isGK = slot.r === 'GK';
         var quick = (slot.r === 'ST' || slot.r === 'RW' || slot.r === 'LW' || slot.r === 'RM' || slot.r === 'LM');
+        var rec = picked[k] || {};
+        var qa = rec.att || null;
         m.players.push({
           i: m.players.length, team: s, idx: k, role: slot.r, slot: slot,
           x: 0, y: 0, vx: 0, vy: 0, dir: 0, want: { x: 0, y: 0 },
@@ -181,9 +227,13 @@
           c2: isGK ? '#101010' : m.teams[s].kit.c2,
           ink: isGK ? '#FFFFFF' : m.teams[s].kit.ink,
           attackY: m.teams[s].attackY,
-          think: Math.random() * 0.2, slide: 0, dive: 0, diveX: 0, touchLock: 0, blockT: 0,
+          think: RNG() * 0.2, slide: 0, dive: 0, diveX: 0, touchLock: 0, blockT: 0,
           celebrate: 0, run: 0,
-          speed: ((isGK ? 4.7 : 5.5) + (quick ? 0.35 : 0) + (slot.r === 'CB' ? -0.15 : 0)) * (s === 1 ? (DIFF[o.difficulty] || DIFF.normal).speed : 1),
+          /* a quicker man really is quicker; with no squads passed the multiplier is 1 */
+          speed: ((isGK ? 4.7 : 5.5) + (quick ? 0.35 : 0) + (slot.r === 'CB' ? -0.15 : 0)) *
+                 (s === 1 ? (o.squadOf ? TUNE.homeEdge : (DIFF[o.difficulty] || DIFF.normal).speed) : 1) *
+                 (qa ? (0.88 + TUNE.pace * (qa.pace == null ? 0.5 : qa.pace)) : 1),
+          att: qa, ovr: rec.ovr || 0,
           accel: isGK ? 12 : 24, controlR: isGK ? 1.85 : 1.05,
           mark: null
         });
@@ -221,6 +271,23 @@
     }
     /* item 19: three changes per side, and the panel counts them down */
     m.subsLeft = [3, 3];
+    /* How good a side's attack is in absolute terms, not against the other side.
+       A good attack creates chances even against a good defence; a poor one does
+       not, however poor the defence is. This is the number the chance rate is
+       scaled by, so two strong sides still make a game of it. */
+    if (m.tuned) {
+      m.aq = [0.5, 0.5];
+      for (var aqT = 0; aqT < 2; aqT++) {
+        var sum = 0, cnt = 0;
+        for (var aqI = 0; aqI < m.players.length; aqI++) {
+          var aqP = m.players[aqI];
+          if (aqP.team !== aqT || aqP.isGK) continue;
+          sum += (qOf(aqP, 'pass') + qOf(aqP, 'control') + qOf(aqP, 'shoot')) / 3;
+          cnt++;
+        }
+        m.aq[aqT] = cnt ? sum / cnt : 0.5;
+      }
+    }
     return m;
   };
 
@@ -682,8 +749,8 @@
     }
     if (m.captain) { m.captain.x = 0; m.captain.y = 2.4; m.captain.dir = -Math.PI / 2; m.captain.celeb = { type: 'arms' }; }
     for (i = 0; i < 90; i++) {
-      m.ceremony.confetti.push({ x: (Math.random() - 0.5) * 46, y: (Math.random() - 0.5) * 34,
-        v: 1.2 + Math.random() * 2.4, ph: Math.random() * 6.28,
+      m.ceremony.confetti.push({ x: (RNG() - 0.5) * 46, y: (RNG() - 0.5) * 34,
+        v: 1.2 + RNG() * 2.4, ph: RNG() * 6.28,
         c: ['#F2C300', '#E63946', '#2BE3C4', '#FFFFFF', '#1E7FC2'][i % 5] });
     }
     if (m.onEvent) m.onEvent('ceremony', { team: team });
@@ -715,7 +782,7 @@
   }
   function puff(m, x, y, n, color) {
     for (var i = 0; i < n; i++) {
-      var a = Math.random() * Math.PI * 2, s = rand(0.6, 2.6);
+      var a = RNG() * Math.PI * 2, s = rand(0.6, 2.6);
       m.fx.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rand(0.25, 0.6), max: 0.6, c: color || 'rgba(226,239,206,' });
     }
   }
@@ -1312,12 +1379,14 @@
         p = m.players[i];
         if (p.team === o.team || p.touchLock > 0 || p.off || p.tricked > 0) continue;
         var d = Math.hypot(p.x - b.x, p.y - b.y);
-        var reach = p.isGK ? 1.7 : (p.slide > 0 ? 1.65 : (humanDriven(m, p) ? 2.0 : 1.15));
+        var reach = p.isGK
+          ? (m.tuned ? (1.7 + (p.dive > 0 ? 1.25 : 0)) * (0.85 + 0.3 * qOf(p, 'gk')) : 1.7)
+          : (p.slide > 0 ? 1.65 : (humanDriven(m, p) ? 2.0 : 1.15));
         if (d > reach) continue;
         if (p.slide > 0 && p.slide < 0.34) {
           // a slide that reaches the ball from the front wins it cleanly: timing, not luck
           var fr = Math.cos(p.dir) * (b.x - p.x) + Math.sin(p.dir) * (b.y - p.y);
-          if (fr > 0.15 && Math.random() < 0.9) {
+          if (fr > 0.15 && RNG() < 0.9) {
             b.owner = null; b.last = p; b.lastTeam = p.team;
             b.vx = Math.cos(p.dir) * 7; b.vy = Math.sin(p.dir) * 7; b.vz = 0;
             o.touchLock = 0.4; p.touchLock = 0; m.poss = p.team;
@@ -1336,6 +1405,13 @@
         // handicapped just because its challengers are never the controlled man
         var driven = humanDriven(m, p);
         var rate = p.isGK ? 2.4 : (p.slide > 0 ? 2.6 : (facing > 0 ? (driven ? 2.7 : 0.75) : (driven ? 1.3 : 0.22)));
+        /* the duel is where quality is felt, and it is felt as a difference: two good
+           sides cancel out and the game opens up the way it always did, while a good
+           tackler against a poor carrier tilts the other way */
+        if (m.tuned) {
+          if (p.isGK) rate *= (0.6 + 0.8 * qOf(p, 'gk'));
+          else rate *= clamp(1 + TUNE.duel * (qOf(p, 'tackle') - qOf(o, 'control')), 0.3, 2.4);
+        }
         /* A defender arriving at speed used to run straight past the man on the ball, so the
            feint was a margin on top of a move that already worked on its own. A man who
            arrives at speed now challenges, and if he does not win it he checks his run
@@ -1347,7 +1423,7 @@
           clV = (p.vx * clx + p.vy * cly) / clD;
           if (clV > 2.2 && clD < 1.5) rate += 2.6;
         }
-        if (Math.random() < rate * dt) {
+        if (RNG() < rate * dt) {
           if (p.slide > 0) { b.owner = null; b.vx = Math.cos(p.dir) * 6; b.vy = Math.sin(p.dir) * 6; b.last = p; b.lastTeam = p.team; puff(m, b.x, b.y, 4); }
           else { takeBall(m, p); wonIt(m, p); }
           return;
@@ -1377,7 +1453,7 @@
     if (best.isGK && speed > 7 && b.vy * (-best.attackY) > 2 &&
         shot && shot.team !== best.team && shot.atGoal) {
       var skill = m.diff.gk;
-      if (Math.random() < 0.50 + skill * 0.48) {
+      if (RNG() < 0.50 + skill * 0.48) {
         m.stats.saves[best.team]++;
         if (best.player) best.player.nSave = (best.player.nSave || 0) + 1;
         m.onEvent('save', { team: best.team, player: best });
@@ -1387,14 +1463,14 @@
         b.shotInfo = null;
         if (speed < 15) { takeBall(m, best); return; }
         best.touchLock = 0.5;
-        var away = best.x === 0 ? (Math.random() < 0.5 ? -1 : 1) : Math.sign(b.x || 1);
-        if (Math.random() < 0.42) {
+        var away = best.x === 0 ? (RNG() < 0.5 ? -1 : 1) : Math.sign(b.x || 1);
+        if (RNG() < 0.42) {
           // fingertips: the ball is tipped over the bar and behind for a corner
           b.vx = away * speed * 0.16;
           b.vy = -best.attackY * speed * 1.1;
           b.vz = 7; b.z = 1.2;
         } else {
-          b.vx = away * speed * 0.35; b.vy = (Math.random() < 0.5 ? 1 : -1) * speed * 0.25;
+          b.vx = away * speed * 0.35; b.vy = (RNG() < 0.5 ? 1 : -1) * speed * 0.25;
           b.vz = 2.5; b.z = 0.2;
         }
         b.last = best; b.lastTeam = best.team;
@@ -1407,10 +1483,10 @@
     }
     // a defender throws himself in front of a shot: the block can skid behind for a corner
     if (!best.isGK && shot && shot.team !== best.team && speed > 13) {
-      if (Math.random() < 0.45) {
+      if (RNG() < 0.45) {
         // he got his body in the way: the ball ricochets back off him
         var backY = -best.attackY * Math.max(8, speed * 0.55);
-        b.vx = (Math.random() - 0.5) * 4;
+        b.vx = (RNG() - 0.5) * 4;
         b.vy = backY;
         b.vz = 3.2; b.z = 1.1;
         b.last = best; b.lastTeam = best.team;
@@ -1440,7 +1516,7 @@
          never produce more than 13 a half, so the chance now rises with the pace from 5.5 m/s
          and the man's control decides the multiplier. */
       var chance = clamp((speed - 5.5) / 21, 0, 0.46) * (0.75 + (1 - skillT) * 1.6) * (humanDriven(m, best) ? 0.88 : 1);
-      if (Math.random() < chance) {
+      if (RNG() < chance) {
         var keep2 = 0.34 + (1 - Math.min(1, (speed - 9) / 16)) * 0.2;
         b.vx *= keep2; b.vy *= keep2;
         b.last = best; b.lastTeam = best.team;
@@ -1466,8 +1542,8 @@
     var goalY = p.attackY * (P.l / 2);
     var dGoal = Math.hypot(p.x, goalY - p.y);
     var a, spd, loft;
-    if (dGoal < 19 && Math.random() < 0.78) {
-      var err = (p === m.ctrl ? 0.13 : 0.2);
+    if (dGoal < 19 && RNG() < (m.tuned ? TUNE.headRate : 0.78)) {
+      var err = (p === m.ctrl ? 0.13 : 0.2) * (m.tuned ? TUNE.headErr * (1.6 - 0.9 * qOf(p, 'shoot')) : 1);
       var gx = rand(-1, 1) * P.goalW * 0.42;
       a = Math.atan2(goalY - b.y, gx - b.x) + rand(-1, 1) * err;
       spd = 12 + rand(0, 6) + Math.min(6, speed * 0.15);
@@ -1630,7 +1706,7 @@
     var tx = q.x + q.vx * flight * leadK;
     var ty = q.y + q.vy * flight * leadK + (through ? p.attackY * 9 : 0) + (lift ? p.attackY * 7 : 0);
     var d = Math.hypot(tx - p.x, ty - p.y);
-    var err = (1 - m.diff.pass) * rand(-0.11, 0.11);
+    var err = (1 - m.diff.pass * (m.tuned ? (0.6 + 0.8 * qOf(p, 'pass')) : 1)) * rand(-0.11, 0.11);
     var a = Math.atan2(ty - p.y, tx - p.x) + err;
     var speed = clamp(d * (through ? 1.95 : 1.75) + 7, 10, through ? 32 : 28);
     kick(m, p, Math.cos(a), Math.sin(a), lift ? speed * 1.06 : speed, lift ? 6.8 : (through ? 1.4 : 0));
@@ -1698,11 +1774,19 @@
     var goalY = p.attackY * (P.l / 2);
     var gk = null;
     for (var i = 0; i < m.players.length; i++) if (m.players[i].isGK && m.players[i].team !== p.team) gk = m.players[i];
-    var away = gk ? -Math.sign(gk.x || (Math.random() - 0.5)) : 1;
+    var away = gk ? -Math.sign(gk.x || (RNG() - 0.5)) : 1;
     var gx = clamp(away * P.goalW * 0.28 + (aimx || 0) * P.goalW * 0.30, -P.goalW * 0.44, P.goalW * 0.44);
     var d = Math.hypot(gx - p.x, goalY - p.y);
     var isHuman = (p === m.ctrl);
     var errM = isHuman ? (1.6 + d * 0.045) : (3.6 + d * 0.27);
+    /* a finisher puts it nearer the corner than a defender does */
+    if (m.tuned && !isHuman) {
+      /* a shot from six metres is a chance and a shot from twenty-five is a punt: the
+         wide spread belongs to the long one, so a game with few clear chances is not
+         punished twice for the shots it has to take from distance */
+      var far = clamp((d - 8) / 18, 0, 1);
+      errM *= (1 + (TUNE.errBase - 1) * far) * Math.max(0.85, 1.7 - TUNE.shotErr * qOf(p, 'shoot'));
+    }
     // aim bends the shot: the ball starts off-line and swerves onto the target
     var bend = isHuman ? clamp(aimx || 0, -1, 1) * 1.5 * (0.35 + power * 0.65) : rand(-0.6, 0.6);
     // the ball leaves along the line you are shown; the swerve only shapes it
@@ -1739,7 +1823,7 @@
       var rx = d.x - bb.x, ry = d.y - bb.y;
       var along = rx * ux + ry * uy;
       var lat = Math.abs(-rx * uy + ry * ux);
-      if (along > 0.4 && along < 9 && lat < 2.4 && Math.random() < 0.6) d.blockT = 0.45;
+      if (along > 0.4 && along < 9 && lat < 2.4 && RNG() < 0.6) d.blockT = 0.45;
     }
     m.shake = Math.min(1, m.shake + 0.25);
     if (FB.Audio) { FB.Audio.kick(1); if (atGoal && FB.Audio.crowdSwell) FB.Audio.crowdSwell(0.55); }
@@ -1769,7 +1853,7 @@
     var P = m.pitch, b = m.ball;
     var ownY = -k.attackY * (P.l / 2);
     var toBall = Math.hypot(b.x - k.x, b.y - k.y);
-    var goalX = clamp(b.x * 0.5, -P.goalW * 0.46, P.goalW * 0.46);
+    var goalX = clamp(b.x * (m.tuned ? 0.78 : 0.5), -P.goalW * 0.46, P.goalW * 0.46);
     var advance = 0;
     var threat = Math.hypot(b.x, b.y - ownY);
     if (b.owner && b.owner.team !== k.team) {
@@ -1786,11 +1870,11 @@
     if (!b.owner && b.z > 1.1 && b.vy * (-k.attackY) > 1) {
       var tl = (b.vz + Math.sqrt(Math.max(0, b.vz * b.vz + 2 * 19 * b.z))) / 19;
       var lx = b.x + b.vx * tl, ly = b.y + b.vy * tl;
-      if (tl < 2.4 && Math.abs(lx) < P.sixW / 2 + 2.5 && Math.abs(ly - ownY) < P.sixD + 3) {
-        if (!b._kc) b._kc = Math.random() < clamp(0.35 + m.diff.gk * 0.5, 0.35, 0.85) ? 1 : -1;
+      if (tl < 2.4 && Math.abs(lx) < P.sixW / 2 + 2.5 && Math.abs(ly - ownY) < (P.sixD + 3) * (m.tuned ? TUNE.claim : 1)) {
+        if (!b._kc) b._kc = RNG() < clamp((0.35 + m.diff.gk * 0.5) * (m.tuned ? (0.7 + 0.6 * qOf(k, 'gk')) : 1), 0.2, 0.94) ? 1 : -1;
         if (b._kc === 1) {
           moveTo(m, k, lx, ly, dt, true);
-          if (Math.hypot(k.x - b.x, k.y - b.y) < 1.6 && b.z < 2.4) {
+          if (Math.hypot(k.x - b.x, k.y - b.y) < (m.tuned ? 1.6 * TUNE.claim : 1.6) && b.z < 2.4) {
             takeBall(m, k);
             k.hold = 0;
             if (FB.Audio && FB.Audio.catchBall) FB.Audio.catchBall();
@@ -1808,7 +1892,7 @@
         if (t > 0 && t < 1.5) {
           var crossX = b.x + b.vx * t;
           if (Math.abs(crossX) < P.goalW / 2 + 2) {
-            if (k.dive <= 0 && Math.random() < 0.9) {
+            if (k.dive <= 0 && RNG() < 0.9) {
               k.dive = 0.62; k.diveX = clamp(crossX, -P.goalW * 0.6, P.goalW * 0.6);
               if (FB.Audio) FB.Audio.dive();
             }
@@ -1816,8 +1900,29 @@
         }
       }
     }
+    /* A keeper who gets to the ball saves it. Without this the dive is only a picture:
+       the ball goes past him and the goal is credited as a fumble. One roll per shot,
+       and the better the keeper the more of them he gets. Tuned matches only. */
+    if (m.tuned && !b.owner) {
+      var gline = -k.attackY * (P.l / 2);
+      var atHim = Math.hypot(k.x - b.x, k.y - b.y);
+      var coming = (b.vy * (-k.attackY)) > 1.5 && Math.abs(b.y - gline) < 8 && Math.abs(b.x) < P.goalW * 0.95;
+      if (coming && atHim < 2.0) {
+        if (!k.saveRoll) {
+          k.saveRoll = 1;
+          if (RNG() < TUNE.save * (0.25 + 0.6 * qOf(k, 'gk'))) {
+            takeBall(m, k);
+            k.hold = 0;
+            m.stats.saves[k.team] = (m.stats.saves[k.team] || 0) + 1;
+            if (FB.Audio && FB.Audio.catchBall) FB.Audio.catchBall();
+            if (m.onEvent) m.onEvent('save', { team: k.team, player: k });
+            return;
+          }
+        }
+      } else if (atHim > 3.5) k.saveRoll = 0;
+    }
     if (k.dive > 0) {
-      var spd = 8 + m.diff.gk * 5.5;
+      var spd = (8 + m.diff.gk * 5.5) * (m.tuned ? (0.5 + TUNE.keeper * qOf(k, 'gk')) : 1);
       var dx = k.diveX - k.x;
       moveTo(m, k, k.x + Math.sign(dx) * 5, k.y, dt, true);
       k.vx = Math.sign(dx) * Math.min(spd, Math.abs(dx) * 6);
@@ -1877,10 +1982,25 @@
     return STYLE_ORDER[idx % STYLE_ORDER.length];
   }
   function styleOf(m, team) {
-    if (m && m.styleForced) return STYLES[m.styleForced[team]] || STYLES.press;
-    var tm = m && m.teams && m.teams[team];
-    var id = (m && m.styleIds && m.styleIds[team]) || styleIdFor(tm && tm.club);
-    return STYLES[id] || STYLES.press;
+    var base = null;
+    if (m && m.styleForced) base = STYLES[m.styleForced[team]] || STYLES.press;
+    else {
+      var tm = m && m.teams && m.teams[team];
+      var id = (m && m.styleIds && m.styleIds[team]) || styleIdFor(tm && tm.club);
+      base = STYLES[id] || STYLES.press;
+    }
+    /* a manager sets his own line, his own pressing distance and his own width;
+       anything he does not set keeps the club's way of playing */
+    if (m && m.tp && m.tp[team]) {
+      var tp = m.tp[team];
+      return {
+        line: tp.line == null ? base.line : tp.line,
+        stand: tp.stand == null ? base.stand : tp.stand,
+        wide: tp.wide == null ? base.wide : tp.wide,
+        ar: base.ar
+      };
+    }
+    return base;
   }
   FB.styleOf = styleOf;
   FB.styleIdFor = styleIdFor;
@@ -1963,6 +2083,9 @@
     }
     var push = (p.slot.y > 0.2 ? 15 : (p.slot.y < -0.45 ? -1 : 7))
              + (p.team === 1 ? m.diff.line * 0.35 : 0) + styleOf(m, p.team).line * 0.5;
+    /* a good attack pushes men into the last third even against a good defence; a poor
+       one does not, and stays behind the ball */
+    if (m.tuned && m.aq) push += (m.aq[p.team] - TUNE.aqBase) * TUNE.aqPush;
     var sp = shapePoint(m, p, push);
     sp.x *= 1.06;
     var carrier = b.owner;
@@ -1981,7 +2104,12 @@
     var bb = m.ball;
     if (bb.owner && bb.owner.team !== p.team && p.slideCd <= 0 && p.slide <= 0 && scale > 0.8) {
       var dd = Math.hypot(bb.owner.x - p.x, bb.owner.y - p.y);
-      if (dd < 1.7 && Math.random() < m.diff.tackle * dt * 0.75) {
+      /* the tackle is a duel: the difference between the defender's tackling and
+         the carrier's control, so equals cancel and the game stays open */
+      var duel = m.tuned
+        ? clamp(1 + TUNE.duel * (qOf(p, 'tackle') - qOf(bb.owner, 'control')), 0.3, 2.4)
+        : 1;
+      if (dd < 1.7 && RNG() < m.diff.tackle * dt * 0.75 * duel) {
         p.dir = Math.atan2(bb.owner.y - p.y, bb.owner.x - p.x);
         startSlide(m, p);
         p.slideCd = 3.4;
@@ -1989,6 +2117,37 @@
     }
     var t = teamTarget(m, p);
     moveTo(m, p, t.x, t.y, dt, !!t.sprint && scale > 0.8);
+  }
+
+  /* Is this a shot worth taking? The arcade lets a man shoot from anywhere inside
+     range, which is why a match carries twenty-five shots and six goals. A manager's
+     match only takes the chances that are chances: inside the box, or central and
+     close, and never from the byline. Everything else is a pass or a dribble, so the
+     shots that do happen mean something. Only read when the match is tuned. */
+  function shotLook(m, p, dGoal) {
+    var P = m.pitch;
+    var toLine = Math.abs(p.attackY * (P.l / 2) - p.y);
+    var inBox = toLine < P.boxD && Math.abs(p.x) < P.boxW / 2;
+    var angle = Math.abs(p.x) / Math.max(1.5, toLine);
+    if (angle > 1.15) return 0;
+    if (inBox) return angle < 0.75 ? 1.3 : 1.0;
+    if (dGoal < 26 && angle < 1.0) return 0.85;
+    return 0;
+  }
+
+  /* How many men the other side has behind the ball, in their own third. A side that
+     sits deep is the case the manager's match was short of chances in: two strong
+     defences cancelled each other and the game had fifteen shots instead of twenty.
+     The answer is not to make defending worse, it is to make the attack try the
+     things that beat a block: the ball in behind, the early cross, quicker feet. */
+  function deepBlock(m, team) {
+    var P = m.pitch, n = 0;
+    for (var i = 0; i < m.players.length; i++) {
+      var q = m.players[i];
+      if (q.team === team || q.isGK || q.off) continue;
+      if (q.y * q.attackY < 0) n++;
+    }
+    return n;
   }
 
   function carrierMove(m, p, dt) {
@@ -2021,18 +2180,27 @@
     // the wait, so the shot count stays close from match to match instead of 3 one night, 30 the next
     var shotWait = m.shotClock ? m.shotClock[p.team] : 99;
     var shotUrge = clamp((shotWait - 6) / 10, 0.06, 1);
+    /* the block in front of him: more men behind the ball means he tries the ball
+       through and the early cross, and he does it a beat sooner */
+    var block = m.tuned ? deepBlock(m, p.team) : 0;
+    var vsBlock = block >= TUNE.blockMen ? 1 : 0;
+    /* the chance rate follows how good this side's attack is, in absolute terms */
+    var aqf = 1;
+    if (m.tuned && m.aq) aqf = clamp(Math.pow(m.aq[p.team] / TUNE.aqBase, TUNE.aqExp), 0.55, 1.12);
 
     if (p.think <= 0) {
-      p.think = m.diff.think * rand(0.75, 1.3);
+      p.think = m.diff.think * rand(0.75, 1.3) * (vsBlock ? TUNE.blockTempo : 1);
       // he only pulls the trigger from range when he has a look at it, not every time he crosses the line
-      if (dGoal < shootRange && p.shootCd <= 0 && press > 1.15 && Math.random() < 0.85 * shotUrge) {
+      var tempo = m.tp && m.tp[p.team] && m.tp[p.team].tempo != null ? m.tp[p.team].tempo : 1;
+      var look = m.tuned && TUNE.filter ? shotLook(m, p, dGoal) : 1;
+      if (dGoal < shootRange && p.shootCd <= 0 && press > 1.15 && look > 0 && RNG() < 0.85 * shotUrge * (m.tuned ? TUNE.shotRate * look * aqf : 1) * (0.75 + 0.25 * tempo)) {
         p.shootCd = 1.2;
         doShoot(m, p, rand(0.5, 1), rand(-0.35, 0.35));
         return;
       }
       var farRange = shootRange + (m.fmt === 11 ? 6 : 4);
-      if (dGoal < farRange && p.shootCd <= 0 &&
-          Math.random() < m.diff.shoot * 0.75 * (1 - (dGoal - shootRange) / (farRange - shootRange)) * shotUrge) {
+      if (dGoal < farRange && p.shootCd <= 0 && look > 0 &&
+          RNG() < m.diff.shoot * 0.75 * (m.tuned ? TUNE.longRate * look * aqf : 1) * (1 - (dGoal - shootRange) / (farRange - shootRange)) * shotUrge) {
         p.shootCd = 2.0;
         doShoot(m, p, rand(0.45, 1), rand(-0.35, 0.35));
         return;
@@ -2040,7 +2208,7 @@
       // from wide and deep, whip a cross into the box instead of running into trouble
       var wide = Math.abs(p.x) > P.w * 0.26;
       var deepAtt = (p.y * p.attackY) > (P.l * 0.5 - 26);
-      if (wide && deepAtt && Math.random() < m.diff.pass * 0.75) {
+      if (wide && deepAtt && RNG() < m.diff.pass * 0.75 * (m.tuned ? TUNE.crossRate * (vsBlock ? TUNE.blockCross : 1) : 1)) {
         var ct = null, ctScore = -1e9, ci;
         for (ci = 0; ci < m.players.length; ci++) {
           var cq = m.players[ci];
@@ -2060,22 +2228,23 @@
           return;
         }
       }
-      if (p.team === 1 && Math.random() < m.diff.slip * (press < 3 ? 1.5 : 0.5)) {
+      if (p.team === 1 && RNG() < m.diff.slip * (press < 3 ? 1.5 : 0.5)) {
         // loose touch: the carrier loses control of it for a moment
         kick(m, p, rand(-1, 1), rand(-1, 1), 5, 0);
         return;
       }
       var res = bestTarget(m, p, 0, 0, false);
       var needPass = press < 2.0 || res.score > 1.2;
-      if (res.target && needPass && Math.random() < m.diff.pass) {
+      if (res.target && needPass && RNG() < m.diff.pass) {
         doPass(m, p, 0, 0, false);
         return;
       }
-      if (res.target && res.score > 0.6 && Math.random() < 0.18) { doPass(m, p, 0, 0, true); return; }
+      var risk = m.tp && m.tp[p.team] && m.tp[p.team].risk != null ? m.tp[p.team].risk : 1;
+      if (res.target && res.score > (vsBlock ? 0.1 : 0.6) && RNG() < 0.18 * (0.6 + 0.4 * risk) * (vsBlock ? TUNE.blockThrough : 1)) { doPass(m, p, 0, 0, true); return; }
       // own third means well behind halfway in his own attack direction: a third of the
       // 56 m half, about 18 m back from the line, which is where a clearance belongs
       var deep = (p.y * p.attackY) < -18;
-      if (press < 1.2 && deep && Math.random() < 0.5) {
+      if (press < 1.2 && deep && RNG() < 0.5) {
         // deep in our own third and closed down: clear it
         kick(m, p, rand(-0.25, 0.25), p.attackY, 24, 6);
         return;
@@ -2171,7 +2340,7 @@
     // out of play
     if (Math.abs(b.x) > P.w / 2 + 0.1) {
       var team = b.lastTeam === 0 ? 1 : 0;
-      if (b.lastTeam < 0) team = Math.random() < 0.5 ? 0 : 1;
+      if (b.lastTeam < 0) team = RNG() < 0.5 ? 0 : 1;
       var sx = Math.sign(b.x) * (P.w / 2 - 0.35);
       var sy = clamp(b.y, -P.l / 2 + 2, P.l / 2 - 2);
       restartAt(m, 'throwIn', team, sx, sy);
@@ -2209,14 +2378,14 @@
         if (q.team === p.team) continue;
         if (Math.hypot(q.x - p.x, q.y - p.y) > 1.15) continue;
         if (Math.hypot(b.x - p.x, b.y - p.y) < 1.25) continue;
-        if (Math.random() < 0.62) {
+        if (RNG() < 0.62) {
           p.slide = 0;
           m.shake = Math.min(1, m.shake + 0.25);
           m.stats.fouls[p.team]++;
           m.onEvent('foul', { team: q.team, player: q });
           // cards are rare: most fouls are nothing, a few are yellow, and a red is either a
           // second yellow or the last man taking a man who was through on goal
-          var roll = Math.random();
+          var roll = RNG();
           var dgy = -p.attackY * (P.l / 2);
           var lastMan = Math.abs(q.y - dgy) < 24 && m.players.every(function (z) {
             return z.team !== p.team || z.isGK || z === p || Math.abs(z.y - dgy) >= Math.abs(q.y - dgy);
@@ -2267,7 +2436,7 @@
         continue;
       }
       q.x = clamp(-P.w * 0.40 + (n % 9) * (P.w * 0.80 / 8), -P.w / 2 + 3, P.w / 2 - 3);
-      q.y = lineY - sgn * (Math.floor(n / 9) * 3.2 + Math.random() * 1.6);
+      q.y = lineY - sgn * (Math.floor(n / 9) * 3.2 + RNG() * 1.6);
       q.dir = goalY > 0 ? Math.PI / 2 : -Math.PI / 2;
       n++;
     }
@@ -2298,7 +2467,7 @@
       if (pen.t > 0.4 && ((pen.charge > 0.08 && !FB.input.shootHeld) || pen.t > 9)) firePenalty(m, pen);
     } else {
       if (pen.aiAim == null && pen.t > 0.5) {
-        pen.aiAim = (Math.random() < 0.5 ? -1 : 1) * rand(0.3, 0.95);
+        pen.aiAim = (RNG() < 0.5 ? -1 : 1) * rand(0.3, 0.95) * (m.tuned ? (1.35 - 0.6 * qOf(pen.taker, 'shoot')) : 1);
         pen.charge = rand(0.5, 1);
       }
       if (pen.t > 1.6) firePenalty(m, pen);
@@ -2331,7 +2500,7 @@
     m.stats.shots[pen.team]++;
     if (k) {
       var guess = 0.30 + m.diff.gk * 0.42;
-      var side = Math.random() < guess ? (gx >= 0 ? 1 : -1) : (gx >= 0 ? -1 : 1);
+      var side = RNG() < guess ? (gx >= 0 ? 1 : -1) : (gx >= 0 ? -1 : 1);
       k.dive = 0.72;
       k.diveX = clamp(side * Math.abs(gx) * rand(0.65, 1.2), -P.goalW * 0.64, P.goalW * 0.64);
       k.touchLock = 0;
@@ -2714,7 +2883,7 @@
         best.x = m.ball.x; best.y = m.ball.y - (best.attackY || 0) * 0.55;
       } else {
         best.x = m.ball.x + inward * 0.9;
-        best.y = m.ball.y + (type === 'goalKick' ? best.attackY * 1.4 : (Math.random() < 0.5 ? -0.4 : 0.4));
+        best.y = m.ball.y + (type === 'goalKick' ? best.attackY * 1.4 : (RNG() < 0.5 ? -0.4 : 0.4));
       }
       best.vx = best.vy = 0;
       best.touchLock = 0;
@@ -2890,7 +3059,7 @@
     m.lastScorer = scorer || null;
     // he celebrates his own goal: a knee slide, arms wide, or a jump
     if (scorer) {
-      var celType = ['slide', 'arms', 'jump'][Math.floor(Math.random() * 3)];
+      var celType = ['slide', 'arms', 'jump'][Math.floor(RNG() * 3)];
       scorer.celeb = { type: celType, t: 2.6 };
     }
     /* item 6: keep what just happened, and play it back after the celebration */

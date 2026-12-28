@@ -64,7 +64,7 @@
   // ---------- state ----------
   var pos = C.create();
   var game = {
-    level: 3,
+    level: 2,
     mode: 'ai',          // 'ai' | 'friend'
     playerColor: C.WHITE,
     flipped: false,
@@ -679,12 +679,12 @@
 
   // ---------- new game ----------
   var LEVEL_NOTES = {
-    1: 'أضعف مستوى — بيغلط كتير، كويس للتعلم',
-    2: 'بياخد القطع السايبة — أول مستوى بيحاسبك',
-    3: 'بيحسب أعمق — مستوى متوازن',
+    1: 'أضعف مستوى — بيشوف حركة واحدة قدام ويسيب قطع كتير',
+    2: 'بياخد القطع السايبة، بس بيفوّت خطط — أول مستوى بيتغلب',
+    3: 'بيحسب أعمق وباغلط أقل — متوازن',
     4: 'صعب تغلبه — بيحسب كويس'
   };
-  var pendingLevel = 3, pendingSide = C.WHITE, pendingMode = 'ai';
+  var pendingLevel = 2, pendingSide = C.WHITE, pendingMode = 'ai';
 
   function renderLevels() {
     var html = '';
@@ -945,7 +945,7 @@
         }
       } catch (e) {}
     }
-    game.level = 3;
+    game.level = 2;
     game.mode = 'ai';
     game.playerColor = C.WHITE;
     game.flipped = false;

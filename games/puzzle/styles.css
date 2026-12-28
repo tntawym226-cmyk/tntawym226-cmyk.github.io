@@ -166,6 +166,13 @@ a { color: inherit; text-decoration: none; }
   background: rgba(242, 233, 216, .03);
 }
 .btn-ghost:active { transform: scale(.98); background: rgba(242, 233, 216, .08); }
+/* التلميح لما يلاقي المرحلة مقفولة: بينوّر زرار «من الأول» عشان يبقى فيه مخرج */
+.btn-ghost.is-nudge { animation: nudge 1.8s var(--ease); border-color: var(--gold); color: var(--gold); }
+@keyframes nudge {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(216, 154, 78, 0); }
+  20%, 60% { box-shadow: 0 0 0 3px rgba(216, 154, 78, .35); }
+  40%, 80% { box-shadow: 0 0 0 1px rgba(216, 154, 78, .2); }
+}
 
 /* ---------------- overlay ---------------- */
 .overlay {

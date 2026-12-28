@@ -414,9 +414,117 @@
     return { status: this.status, reason: this.reason, t: this.t, moves: this.moves, x: this.body.x, y: this.body.y };
   };
 
+  /* ---------- تلميح من الحالة الحالية ----------
+     التلميح القديم كان بياخد الحركة رقم (عدد الحركات) من الحل المرجعي. أول ما
+     اللاعب يعمل حركة مش في الحل، الرقم بيبقى غلط: بيشاور على حركة اتعملت خلاص
+     أو على حركة مش موجودة، واللاعب يقف قدام مرحلة مقفولة من غير ما يعرف.
+     ده بحث حقيقي من الوضع اللي اللاعب واقف فيه: بيجرّب الحركات المتاحة على
+     محرك الفيزياء نفسه ويرجّع أول حركة بتوصل لحل. لو مفيش حل من هنا، بيرجّع
+     null والواجهة بتقول للاعب يبدأ من الأول. */
+
+  function availableActions(w) {
+    var out = [], i;
+    for (i = 0; i < w.ropes.length; i++) if (!w.ropes[i].cut) out.push({ a: "cut", i: i });
+    for (i = 0; i < w.bubbles.length; i++) if (w.bubbles[i].alive) out.push({ a: "pop", i: i });
+    for (i = 0; i < w.magnets.length; i++) out.push({ a: "mag", i: i });
+    return out;
+  }
+
+  function applyAction(w, act) {
+    if (act.a === "cut") return w.cutRope(act.i);
+    if (act.a === "pop") return w.popBubble(act.i);
+    return w.toggleMagnet(act.i);
+  }
+
+  function nearScore(w) {
+    var g = basketPos(w.level, w.t);
+    if (!g) return -1e9;
+    var dx = w.body.x - g.x, dy = w.body.y - g.y;
+    /* المسافة للسبت، والارتفاع بيفرق أكتر من العرض: البلحة اللي فوق السبت
+       أقرب لحل من اللي على نفس المستوى بعيد عنه. */
+    return -Math.hypot(dx, dy * 1.15);
+  }
+
+  /* الخطة المرجعية: نفس الحل المسجّل للمرحلة، بس متزحزح على الوقت الحالي.
+     ده أرخص وأدق طريق لما اللاعب ماشي صح أو قريب من الصح. */
+  function refPlan(start) {
+    var sol = (start.level && start.level.sol) || [];
+    if (!sol.length) return null;
+    var T = start.t, best = null;
+    for (var k = 0; k < sol.length; k++) {
+      /* لو اللاعب عمل k حركات، حالته المفروض تقابل الزمن اللي الحركة k-1
+         اتعملت فيه. بنجرّب الزحزحة دي وكمان الخط الزمني الأصلي (لو اللاعب
+         لسه ما عملش حاجة، الحل المرجعي نفسه لسه شغال من وقته المطلق). */
+      var anchor = k === 0 ? 0 : sol[k - 1].t;
+      var shifts = [Math.max(0, T - anchor), 0];
+      for (var sh = 0; sh < shifts.length; sh++) {
+        var shift = shifts[sh], script = [];
+        for (var j = k; j < sol.length; j++) {
+          var tt = sol[j].t + shift;
+          if (tt < T) tt = T;
+          script.push({ t: tt, a: sol[j].a, i: sol[j].i });
+        }
+        var w = start.clone();
+        if (w.run(script, 16).status === "win") {
+          var at = Math.max(0, script[0].t - T);
+          if (!best || at < best.at) best = { act: { a: sol[k].a, i: sol[k].i }, at: at };
+          break;
+        }
+      }
+    }
+    return best;
+  }
+
+  function planHint(start, opts) {
+    opts = opts || {};
+    var direct = refPlan(start);
+    if (direct) return direct;
+    var STEP = opts.step || 0.2;
+    var HORIZON = opts.horizon || 9;
+    var WIDTH = opts.width || 16;
+    var BUDGET = opts.budget || 220;
+    var t0 = Date.now();
+    var beam = [{ w: start.clone(), first: null, at: 0, sc: nearScore(start) }];
+    for (var t = 0; t < HORIZON; t += STEP) {
+      var next = [];
+      for (var n = 0; n < beam.length; n++) {
+        var node = beam[n];
+        node.w.step(STEP);
+        if (node.w.status === "win") return { act: node.first, at: node.at };
+        if (node.w.status !== "play") continue;
+        next.push({ w: node.w, first: node.first, at: node.at, sc: nearScore(node.w) });
+        var acts = availableActions(node.w);
+        for (var q = 0; q < acts.length; q++) {
+          var c = node.w.clone();
+          if (!applyAction(c, acts[q])) continue;
+          if (c.status === "win") return { act: node.first || acts[q], at: node.first ? node.at : t + STEP };
+          if (c.status !== "play") continue;
+          next.push({ w: c, first: node.first || acts[q], at: node.first ? node.at : t + STEP, sc: nearScore(c) });
+        }
+      }
+      if (!next.length) return null;
+      next.sort(function (p, q) { return q.sc - p.sc; });
+      /* نصيب من الشعاع لل states اللي مش الأقرب للسبت: في مراحل المغناطيس
+         الطريق الصح بيبعد البلحة الأول، ولو قصّينا على المسافة بس بنرميه. */
+      var keep = Math.max(2, Math.round(WIDTH * 0.7));
+      if (next.length > keep) {
+        var extra = [];
+        for (var e = keep; e < next.length; e++) extra.push(next[e]);
+        for (var s2 = extra.length - 1; s2 > 0; s2--) {
+          var j2 = Math.floor(Math.random() * (s2 + 1)), tmp = extra[s2]; extra[s2] = extra[j2]; extra[j2] = tmp;
+        }
+        beam = next.slice(0, keep).concat(extra.slice(0, WIDTH - keep));
+      } else beam = next.slice(0, WIDTH);
+      if (Date.now() - t0 > BUDGET) break;
+    }
+    return null;
+  }
+
   return {
     World: World,
     basketPos: basketPos,
+    planHint: planHint,
+    availableActions: availableActions,
     W: W, H: H, DT: DT, G: G, R: R,
     segsCross: segsCross,
     closest: closest

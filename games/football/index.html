@@ -38,6 +38,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "دِيربي", "url": "https://tantawe.pages.dev/games/football/", "description": "لعبة كورة بالفرق المصرية: ماتش 11 ضد 11 أو 7 ضد 7، على الموبايل والكمبيوتر.", "inLanguage": ["ar", "en"], "applicationCategory": "Game", "gamePlatform": "Web browser", "operatingSystem": "Any browser", "isAccessibleForFree": true, "image": "https://tantawe.pages.dev/og/game-football.jpg?v=ceabdbfb", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EGP"}}</script>
 <link rel="stylesheet" href="../../fonts.css">
 <link rel="stylesheet" href="game.css?v=96">
+<link rel="stylesheet" href="mgr.css?v=1">
 <link rel="stylesheet" href="../share.css?v=3">
 </head>
 <body>
@@ -74,6 +75,11 @@
       <div class="modes" role="tablist">
         <button type="button" class="mode is-on" data-mode="quick" data-i18n="modeQuick" role="tab"></button>
         <button type="button" class="mode" data-mode="league" data-i18n="modeLeague" role="tab"></button>
+      </div>
+
+      <div class="block" id="coachBlock">
+        <div class="block-head"><h2><span id="mgEntryTitle">وضع المدرب</span></h2><span class="block-note"><span id="mgEntrySub">اختار نادي واديره موسم كامل</span></span></div>
+        <button type="button" class="btn-solid" data-mg="open" style="width:100%"><span>ادخل وضع المدرب</span><i class="arrow" aria-hidden="true">←</i></button>
       </div>
 
       <div class="block">
@@ -433,15 +439,26 @@
     </div>
   </section>
 
+  <!-- ============ COACH MODE ============ -->
+  <section class="screen" id="s-mgr"><div class="scroll" id="mgHome"></div></section>
+  <section class="screen" id="s-mgr-new"><div class="scroll" id="mgNew"></div></section>
+  <section class="screen" id="s-mgr-table"><div class="scroll" id="mgTable"></div></section>
+  <section class="screen" id="s-mgr-squad"><div class="scroll" id="mgSquad"></div></section>
+  <section class="screen" id="s-mgr-tactics"><div class="scroll" id="mgTactics"></div></section>
+  <section class="screen" id="s-mgr-market"><div class="scroll" id="mgMarket"></div></section>
+  <section class="screen screen-match" id="s-mgr-match"><div id="mgMatch" style="display:flex;flex-direction:column;height:100%"></div></section>
+  <section class="screen" id="s-mgr-end"><div class="scroll" id="mgEnd"></div></section>
+
 </div>
 
 <script src="data.js?v=74"></script>
 <script src="audio.js?v=23"></script>
-<script src="engine.js?v=108"></script>
+<script src="engine.js?v=109"></script>
 <script src="render.js?v=95"></script>
 <script src="coach.js?v=8"></script>
 <script src="market.js?v=4"></script>
 <script src="ui.js?v=121"></script>
+<script src="mgr.js?v=1"></script>
 <script src="/account-config.js?v=c783a273"></script>
 <script src="/account.js?v=885d9eef" defer></script>
 <script src="../share.js?v=13" defer></script><!-- Cloudflare Web Analytics --><script>window.addEventListener('load',function(){var s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "f78a8e7176c4497d8364e80ecf978dc9"}');document.head.appendChild(s);});</script><!-- End Cloudflare Web Analytics -->

@@ -48,9 +48,11 @@
     return h;
   }
   function starsFor(moves, par) {
-    if (moves <= par) return 3;
-    if (moves <= par + 2) return 2;
-    return 1;
+    var st = moves <= par ? 3 : moves <= par + 2 ? 2 : 1;
+    /* التلميح بيساعد، بس النجمة التالتة للحل من دماغك. المحاولة الجاية من
+       غير تلميح بترجّعها. */
+    if (hintUsed && st > 2) st = 2;
+    return st;
   }
 
   /* ---------------- صوت ---------------- */
@@ -110,6 +112,7 @@
   /* ---------------- حالة اللعب ---------------- */
   var world = null, cur = 0, raf = 0, lastT = 0;
   var trail = [], bits = [], hintUntil = 0, endedAt = 0, tipUntil = 0;
+  var hint = null, hintUsed = false;
   var attempt = [], ghost = null;
   var COL = {
     date: "#D89A4E", dateHi: "#F8D6A2", dateDark: "#9C6122",
@@ -126,6 +129,7 @@
     cur = Math.max(0, Math.min(LV.length - 1, i));
     world = new S.World(level());
     trail = []; bits = []; hintUntil = 0; endedAt = 0; attempt = [];
+    hint = null; hintUsed = false;
     if (ghost && ghost.n !== cur) ghost = null;
     store.last = cur + 1; save();
     el.say.classList.remove("on");
@@ -198,6 +202,14 @@
       if (ts > endedAt) { endedAt = 0; finish(world.status); }
     }
     if (tipUntil && ts > tipUntil) { tipUntil = 0; el.say.classList.remove("on"); }
+    /* الخطة بتقدم مع الوقت: بنعيد حسابها لو اللاعب لمس حاجة أو عدّى وقت
+       كفاية إن التوقيت اللي فيها بقى قديم. */
+    if (hint && world && world.status === "play" && ts < hintUntil &&
+        (world.moves !== hint.moves || ts - hint.madeAt > 1300)) {
+      var fresh = S.planHint(world, { budget: 120 });
+      if (fresh && fresh.act) hint = { act: fresh.act, at: ts + fresh.at * 1000, moves: world.moves, madeAt: ts };
+      else { hint = null; hintUntil = 0; }
+    }
     stepBits(dt);
     draw(ts);
   }
@@ -778,31 +790,39 @@
     ctx.globalAlpha = 1;
   }
 
-  function drawHint(ts) {
-    if (!world || ts > hintUntil) return;
-    var lv = level(), i = world.moves, m = lv.sol[i];
-    if (!m) return;
-    var tx = 0, ty = 0, rad = 46;
-    if (m.a === "cut") {
-      var r = world.ropes[m.i];
-      if (!r || r.cut) return;
-      tx = (r.a[0] + world.body.x) / 2;
-      ty = (r.a[1] + world.body.y) / 2;
-      rad = 40;
-    } else if (m.a === "pop") {
-      var p = bubblePos(m.i);
-      tx = p.x; ty = p.y; rad = 44;
-    } else {
-      var mg = lv.magnets[m.i];
-      tx = mg.x; ty = mg.y; rad = 44;
+  function hintTarget(act) {
+    if (!world || !act) return null;
+    if (act.a === "cut") {
+      var r = world.ropes[act.i];
+      if (!r || r.cut) return null;
+      return { x: (r.a[0] + world.body.x) / 2, y: (r.a[1] + world.body.y) / 2, rad: 40 };
     }
-    var pulse = 0.5 + 0.5 * Math.sin(ts / 170);
-    ctx.strokeStyle = "rgba(216, 154, 78," + (0.5 + pulse * 0.5) + ")";
-    ctx.lineWidth = 3.4;
-    ctx.beginPath(); ctx.arc(tx, ty, rad + pulse * 8, 0, 6.283); ctx.stroke();
-    ctx.strokeStyle = "rgba(237, 210, 175,.9)";
+    if (act.a === "pop") {
+      var b = world.bubbles[act.i];
+      if (!b || !b.alive) return null;
+      var p = bubblePos(act.i);
+      return { x: p.x, y: p.y, rad: 44 };
+    }
+    var mg = level().magnets && level().magnets[act.i];
+    if (!mg) return null;
+    return { x: mg.x, y: mg.y, rad: 44 };
+  }
+
+  /* التلميح بيتحسب من الوضع الحالي (S.planHint)، مش من رقم الحركة في الحل
+     المرجعي: لو اللاعب لمس حاجة تانية، الحل المرجعي مش هيفيده. */
+  function drawHint(ts) {
+    if (!world || !hint || ts > hintUntil || world.status !== "play") return;
+    var target = hintTarget(hint.act);
+    if (!target) return;
+    var now = performance.now();
+    var armed = now >= hint.at - 320;
+    var pulse = armed ? 0.5 + 0.5 * Math.sin(ts / 170) : 0.12;
+    ctx.strokeStyle = "rgba(216, 154, 78," + (0.25 + pulse * 0.75) + ")";
+    ctx.lineWidth = armed ? 3.4 : 2;
+    ctx.beginPath(); ctx.arc(target.x, target.y, target.rad + pulse * 8, 0, 6.283); ctx.stroke();
+    ctx.strokeStyle = "rgba(237, 210, 175," + (0.35 + pulse * 0.55) + ")";
     ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(tx, ty, rad - 10 + pulse * 4, 0, 6.283); ctx.stroke();
+    ctx.beginPath(); ctx.arc(target.x, target.y, target.rad - 10 + pulse * 4, 0, 6.283); ctx.stroke();
   }
 
   /* ---------------- اللمس ---------------- */
@@ -899,6 +919,7 @@
         '<h2 class="ov-title" id="ovTitle">' + (isBest && prevBest ? "أقل حركات من قبل" : "وصلت السبت") + "</h2>" +
         '<p class="ov-sub">' + lv.n + "</p>" +
         '<div class="ov-stars">' + starsRow(st) + "</div>" +
+        (hintUsed ? '<p class="ov-sub">بالتلميح — جرّبها من غير تلميح وخد التلاتة</p>' : "") +
         (streak >= 2
           ? '<div class="ov-badge' + (streak === top && streak >= 3 ? " is-top" : "") + '">' +
             (streak === top && streak >= 3 ? "أطول سلسلة ليك · " : "") + num(streak) + " مراحل ورا بعض من غير ما تضيع</div>"
@@ -920,7 +941,7 @@
       if (nx) nx.onclick = function () { closeCard(); startLevel(cur + 1); };
       document.getElementById("ovAgain").onclick = function () { closeCard(); startLevel(cur); };
       document.getElementById("ovLevels").onclick = function () { openLevels(); };
-      if (isLast) toast("خلّصت الأربعين مرحلة كلها");
+      if (isLast) toast("خلّصت " + num(LV.length) + " مرحلة كلها");
     } else {
       store.streak = 0; save();
       var bk = (S.basketPos ? S.basketPos(lv, world ? world.t : 0) : lv.basket) || lv.basket;
@@ -1025,7 +1046,7 @@
       html += '<div class="hp-row"><span class="hp-ic">' + helpIcon(rows[i][0]) + "</span>" +
               '<span class="hp-tx"><b>' + rows[i][1] + "</b><br>" + rows[i][2] + "</span></div>";
     }
-    html += '<p class="ov-sub" style="margin-top:6px">النجوم: ٣ لو خلّصتها في عدد الحركات المستهدف أو أقل، ٢ لو زوّدت حركتين، وغير كده نجمة. زرار «تلميح» بيوريك الحركة الجاية بس، مش الحل.</p>';
+    html += '<p class="ov-sub" style="margin-top:6px">النجوم: ٣ لو خلّصتها في عدد الحركات المستهدف أو أقل، ٢ لو زوّدت حركتين، وغير كده نجمة. لو استخدمت تلميح، المحاولة دي بتقف عند نجمتين. زرار «تلميح» بيحسب من الوضع اللي إنت فيه، ويوريك الحركة الجاية والوقت اللي تعملها فيه. لو المرحلة اتقفلت من لمسة غلط، هيقولك ابدأ من الأول.</p>';
     html += '<div class="ov-actions"><button class="btn-solid" id="ovClose" type="button">تمام</button></div>';
     showCard(html);
     document.getElementById("ovClose").onclick = closeCard;
@@ -1047,13 +1068,24 @@
   el.helpBtn.onclick = openHelp;
   el.levelsBtn.onclick = openLevels;
   el.restartBtn.onclick = function () { startLevel(cur); };
-  el.hintBtn.onclick = function () {
+  function askHint() {
     if (!world || world.status !== "play") return;
-    var m = level().sol[world.moves];
-    hintUntil = performance.now() + 3000;
-    if (!m) toast("مفيش تلميح أكتر في المرحلة دي");
-    else toast(m.a === "cut" ? "اقطع الحبل اللي عليه الدايرة" : m.a === "pop" ? "دوس على الفقاعة اللي عليها الدايرة" : "دوس على المغناطيس اللي عليه الدايرة");
-  };
+    var plan = S.planHint(world, { budget: 260 });
+    if (!plan || !plan.act) {
+      hint = null; hintUntil = 0;
+      toast("المرحلة دي مقفولة من اللمسة اللي فاتت — دوس «من الأول»");
+      el.restartBtn.classList.add("is-nudge");
+      setTimeout(function () { el.restartBtn.classList.remove("is-nudge"); }, 1800);
+      return;
+    }
+    hintUsed = true;
+    var now = performance.now();
+    hint = { act: plan.act, at: now + plan.at * 1000, moves: world.moves, madeAt: now };
+    hintUntil = now + 4600;
+    var what = plan.act.a === "cut" ? "الحبل" : plan.act.a === "pop" ? "الفقاعة" : "المغناطيس";
+    toast(plan.at > 0.6 ? "استنى… الدايرة على " + what + " هتنوّر، وبعد كده دوس" : "دوس على " + what + " اللي عليه الدايرة");
+  }
+  el.hintBtn.onclick = askHint;
   el.soundBtn.onclick = function () {
     store.muted = !store.muted;
     save();

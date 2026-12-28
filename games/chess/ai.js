@@ -522,12 +522,40 @@
      (٣٠ ماتش للحاجات الخفيفة، ١٠ للأتقل)، والحكم بالمادة والتقييم لو النقلات خلصت.
      النتيجة: الإعداد القديم «سهل» (عمق ٢) طلع أضعف من «مبتدئ» (عمق ١)، فاتقدّم للأول.
      المستوى القديم «قوي» اتشال لأنه ما اتقاسش. */
+  /* ترتيب ١ و٢ زي ما القياس القديم سابه (٣٠ ماتش): عمق ٢ مع ضوضاء قليلة طلع
+     أضعف من عمق ١ مع ضوضاء أكتر، فالعمق ٢ فضل على «مبتدئ».
+     اللي اتغير: كان فيه فجوة بين ٢ و٣ - بوت بياخد القطع السايبة بيكسب ١ و٢
+     ويخسر قدام ٣ صفر من ٤، يعني مفيش درجة في النص. اتضافت درجة ٣ بتغلط
+     أقل من ٢ وبتحسب أعمق منها، و«خبير» بقى ٤. */
   var LEVELS = [
-    { id: 1, name: 'مبتدئ', depth: 2, time: 180,  noise: 80,  blunder: 0.08 },
+    { id: 1, name: 'مبتدئ', depth: 2, time: 180,  noise: 80,  blunder: 0.10 },
     { id: 2, name: 'سهل',   depth: 1, time: 60,   noise: 130, blunder: 0.22 },
-    { id: 3, name: 'متوسط', depth: 3, time: 900,  noise: 0,   blunder: 0 },
+    { id: 3, name: 'متوسط', depth: 3, time: 700,  noise: 60,  blunder: 0.06 },
     { id: 4, name: 'خبير',  depth: 8, time: 1100, noise: 0,   blunder: 0 }
   ];
+
+  /* غلطة بني آدم، مش حركة عشوائية: بنختار من الحركات اللي بتخسر بين ٨٠ و٤٥٠
+     سنت (بتسيب قطعة أو بتفوت خطة)، وبنسيب الحركات الكارثية (تسريب وزير)
+     بره الاختيار. المستويات الضعيفة بتفوت فرص، مش بتهدي قطع. */
+  function wobble(p, legal) {
+    var best = -INF, scored = [], i;
+    var us = p.turn;
+    for (i = 0; i < legal.length; i++) {
+      C.makeMove(p, legal[i]);
+      /* evaluate بترجع من ناحية الأبيض دايمًا، فبنقلبها لناحية اللي بيلعب */
+      var sc = (us === WHITE ? 1 : -1) * evaluate(p);
+      C.unmakeMove(p);
+      scored.push({ m: legal[i], sc: sc });
+      if (sc > best) best = sc;
+    }
+    var band = [];
+    for (i = 0; i < scored.length; i++) {
+      var loss = best - scored[i].sc;
+      if (loss >= 80 && loss <= 450) band.push(scored[i].m);
+    }
+    if (!band.length) return 0;
+    return band[Math.floor(Math.random() * band.length)];
+  }
 
   function bookMove(p) {
     var B = root.CHESS_BOOK;
@@ -551,10 +579,8 @@
     if (bm) return { move: bm, info: { depth: 0, nodes: 0, score: 0, book: true } };
 
     if (cfg.blunder > 0 && Math.random() < cfg.blunder) {
-      // beginner wobble: a legal move that is not obviously awful is fine, but
-      // keep it from hanging the queen for free every single time.
-      var pick = legal[Math.floor(Math.random() * legal.length)];
-      return { move: pick, info: { depth: 0, nodes: 0, score: 0, blunder: true } };
+      var pick = wobble(p, legal);
+      if (pick) return { move: pick, info: { depth: 0, nodes: 0, score: 0, blunder: true } };
     }
 
     var res = think(p, { depth: cfg.depth, time: cfg.time, noise: cfg.noise, reps: repKeys, onDepth: onDepth });
