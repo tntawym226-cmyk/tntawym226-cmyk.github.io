@@ -379,7 +379,7 @@ body.is-muted #soundBtn { color: var(--muted); }
   font-size: calc(var(--ck) * 0.42);
   font-weight: 700;
   line-height: 1;
-  color: #10102A;
+  color: #D9D2E6;
   font-variant-numeric: tabular-nums;
 }
 
@@ -502,7 +502,8 @@ body.is-muted #soundBtn { color: var(--muted); }
 .bg-dice-tag { font-size: 11px; color: var(--saffron); font-weight: 700; }
 .bg-msg { flex: 1 1 auto; margin: 0; font-size: 12px; color: var(--ink-soft); line-height: 1.45; }
 
-.bg-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+.bg-actions { display: flex; flex-wrap: wrap; gap: 8px; flex: 0 0 auto; }
+.bg-actions > * { min-width: 0; }
 .bg-actions .btn { flex: 1 1 0; height: 44px; font-size: 13px; }
 .bg-actions .btn-roll { flex: 1.5 1 0; background: var(--mint); color: #0B231C; }
 .bg-actions .btn-roll:disabled { background: rgba(95, 211, 180, .16); color: var(--mint); opacity: .6; }

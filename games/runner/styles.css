@@ -3,7 +3,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 :root {
-  --ink: #FFEFD6;
+  --ink: #1F1833;
   --ink-2: #1F1833;
   --ink-3: #2A2040;
   --cream: #FFEFD6;

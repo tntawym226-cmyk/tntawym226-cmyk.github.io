@@ -1,8 +1,9 @@
 /* عدّاء (RUNNER) — كاش بإصدار، عشان أي تحديث يوصل. غيّر CACHE_VERSION مع أي نشر. */
-var CACHE_VERSION = "runner-v14";
+var CACHE_VERSION = "runner-v15";
 var ASSETS = [
   "./", "./index.html", "./brand.js", "./sim.js", "./levels.js", "./game.js", "./styles.css",
-  "./manifest.webmanifest", "./logo.svg", "./icon-192.png", "./icon-512.png", "../../fonts.css"
+  "./manifest.webmanifest", "./logo.svg", "./icon-192.png", "./icon-512.png", "../../fonts.css",
+  "../share.css", "../share.js", "/account-config.js", "/account.js", "/assets/updater.js"
 ];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE_VERSION).then(function (c) {
