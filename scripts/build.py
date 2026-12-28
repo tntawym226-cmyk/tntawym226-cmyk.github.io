@@ -1229,10 +1229,75 @@ def art_neighbours(pool, a):
     return out
 
 
+# --------------------------------------------------------------------------- #
+# "Read next" is a topical link, not the newest link in the section
+# --------------------------------------------------------------------------- #
+# Until 28 Dec the two related links were simply the first two pieces in the
+# same category, which are the newest two: one article collected 59 in-links
+# while the median piece had 2, and an electricity article pointed at the
+# newest news story instead of the electricity calculator. The plan below picks
+# from the eight most similar pieces (shared words in title and summary, same
+# category first) and, inside that shortlist, prefers the piece with the fewest
+# in-links so the graph spreads. The pager's previous/next links are counted as
+# in-links first, so the plan works with them instead of against them.
+_REL_PLAN = {}
+_REL_STOP = set("""في من على عن الى إلى مع هذا هذه ذلك التي الذي التى وكان كان كانت قد لم لن ما لا ان أن إن او أو ثم بين كل بعد قبل حتى عند لكن هو هي هم انا أنا نحن انت أنت كما منذ حول ضد دون عبر ضمن خلال هناك حيث اكثر أكثر اقل أقل العام السنة شهر يوم""".split())
+
+
+def _rel_tokens(a, lang):
+    """Words from the headline, the standfirst and the body, so two pieces on
+    the same subject meet even when their titles share nothing."""
+    body = a.get("body") or {}
+    parts = [art_title(a, lang) or "", art_summary(a, lang) or ""]
+    b = body.get(lang) or []
+    parts.extend(b[:4] if isinstance(b, list) else [])
+    txt = " ".join(parts)
+    return {t for t in re.findall(r"[\w\u0600-\u06FF]{4,}", txt) if t not in _REL_STOP}
+
+
+def related_plan(pool, lang):
+    """id -> the two pieces this article should link to under the text."""
+    key = (id(pool), lang)
+    hit = _REL_PLAN.get(key)
+    if hit is not None:
+        return hit
+    n = len(pool)
+    order = {x["id"]: i for i, x in enumerate(pool)}
+    toks = {x["id"]: _rel_tokens(x, lang) for x in pool}
+    count = {x["id"]: 0 for x in pool}
+    for x in pool:
+        i = order[x["id"]]
+        for j in (i - 1, i + 1):
+            if 0 <= j < n:
+                count[pool[j]["id"]] += 1
+    plan = {}
+    for x in pool:
+        tx = toks[x["id"]]
+        scored = []
+        for y in pool:
+            if y["id"] == x["id"]:
+                continue
+            ty = toks[y["id"]]
+            inter = len(tx & ty)
+            sim = inter / ((len(tx) * len(ty)) ** 0.5) if tx and ty else 0.0
+            bonus = 0.05 if y.get("category") == x.get("category") else 0.0
+            scored.append((round(sim + bonus, 6), -count[y["id"]], -order[y["id"]], y["id"]))
+        scored.sort(reverse=True)
+        short = [t[3] for t in scored[:10]]
+        sims = {t[3]: t[0] for t in scored}
+        short.sort(key=lambda i: (count[i], -sims[i]))
+        pick = short[:2]
+        plan[x["id"]] = pick
+        for p2 in pick:
+            count[p2] += 1
+    _REL_PLAN[key] = plan
+    return plan
+
+
 def art_related(a, pool, lang, skip=()):
     skip = set(skip) | {a["id"]}
-    same = [x for x in pool if x.get("category") == a.get("category") and x["id"] not in skip]
-    rel = same[:2]
+    by_id = {x["id"]: x for x in pool}
+    rel = [by_id[i] for i in related_plan(pool, lang).get(a["id"], []) if i in by_id and i not in skip]
     if len(rel) < 2:
         seen = {x["id"] for x in rel} | skip
         rel += [x for x in pool if x["id"] not in seen][:2 - len(rel)]
