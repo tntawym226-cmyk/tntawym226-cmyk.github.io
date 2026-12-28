@@ -816,13 +816,25 @@
     if (!target) return;
     var now = performance.now();
     var armed = now >= hint.at - 320;
-    var pulse = armed ? 0.5 + 0.5 * Math.sin(ts / 170) : 0.12;
-    ctx.strokeStyle = "rgba(216, 154, 78," + (0.25 + pulse * 0.75) + ")";
-    ctx.lineWidth = armed ? 3.4 : 2;
-    ctx.beginPath(); ctx.arc(target.x, target.y, target.rad + pulse * 8, 0, 6.283); ctx.stroke();
-    ctx.strokeStyle = "rgba(237, 210, 175," + (0.35 + pulse * 0.55) + ")";
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(target.x, target.y, target.rad - 10 + pulse * 4, 0, 6.283); ctx.stroke();
+    var pulse = armed ? 0.5 + 0.5 * Math.sin(ts / 150) : 0.18;
+    var rad = target.rad + 10 + pulse * 9;
+    /* الدايرة لازم تبان على أي خلفية: هالة غامقة تحت، وقوس فاتح فوقها، وتوهّج
+       خفيف. قبل كده كانت ذهبي على كحلي بخط ٣px — بتختفي في نور الشمس وعلى
+       شاشة الموبايل. */
+    ctx.save();
+    ctx.strokeStyle = "rgba(4, 7, 18, .85)";
+    ctx.lineWidth = 11;
+    ctx.beginPath(); ctx.arc(target.x, target.y, rad, 0, 6.283); ctx.stroke();
+    ctx.shadowColor = "rgba(255, 226, 170, " + (armed ? 0.95 : 0.45) + ")";
+    ctx.shadowBlur = armed ? 18 : 8;
+    ctx.strokeStyle = "rgba(255, 244, 222, " + (0.82 + pulse * 0.18) + ")";
+    ctx.lineWidth = 4.5;
+    ctx.beginPath(); ctx.arc(target.x, target.y, rad, 0, 6.283); ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "rgba(248, 214, 162, " + (0.55 + pulse * 0.45) + ")";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(target.x, target.y, rad - 13 + pulse * 3, 0, 6.283); ctx.stroke();
+    ctx.restore();
   }
 
   /* ---------------- اللمس ---------------- */

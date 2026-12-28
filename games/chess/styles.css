@@ -200,26 +200,31 @@ body.is-muted #soundBtn { color: var(--muted); }
 
 .sq .pc { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .28)); }
 
-/* coordinate labels */
+/* coordinate labels — في ركن المربع، بهالة بتخليها تتقري فوق أي خلفية:
+   قطعة كريمي أو مربع غامق. الحروف كانت في نص المربع فكانت بتغطى بالقطع. */
 .coords {
   position: absolute;
-  direction: ltr;
   inset: 0;
+  direction: ltr;
   pointer-events: none;
-  font-size: 10px;
-  color: rgba(11, 16, 23, .42);
-  font-weight: 600;
-  opacity: .9;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  color: rgba(12, 16, 24, .88);
+  text-shadow: 0 0 2px rgba(255, 252, 242, .95), 0 0 3px rgba(255, 252, 242, .7);
 }
 .coords .cf, .coords .cr {
   position: absolute;
   display: grid;
-  place-items: center;
   width: 12.5%; height: 12.5%;
+  font-size: 13px;
 }
-.coords .cf { bottom: 0; }
-.coords .cr { right: 0; }
-.coords .cf.on-dark, .coords .cr.on-dark { color: rgba(237, 229, 212, .65); }
+.coords .cf { bottom: 0; align-items: end; justify-items: start; padding: 0 0 2px 3px; }
+.coords .cr { right: 0; align-items: start; justify-items: end; padding: 2px 3px 0 0; }
+.coords .cf.on-dark, .coords .cr.on-dark {
+  color: rgba(252, 248, 238, .95);
+  text-shadow: 0 0 2px rgba(6, 10, 18, .95), 0 0 3px rgba(6, 10, 18, .8);
+}
 
 .board-loading {
   position: absolute;
@@ -617,16 +622,21 @@ body.is-muted #soundBtn { color: var(--muted); }
 }
 .eval.is-good i { background: linear-gradient(90deg, rgba(53, 224, 176, .55), rgba(53, 224, 176, .8)); }
 .eval.is-bad i { background: linear-gradient(90deg, rgba(255, 77, 109, .35), rgba(255, 122, 92, .55)); }
+/* الكلمة على شريحة بخلفية ثابتة في طرف الشريط: الشريط بيتحرك، والكلمة لازم
+   ما تقفش على الحد اللي بيتحرك (كانت نصها على الأخضر ونصها على الغامق). */
 .eval b {
   position: absolute;
-  inset: 0;
+  top: 3px; bottom: 3px; right: 4px;
   display: flex;
   align-items: center;
-  justify-content: center;
+  padding: 0 9px;
+  border-radius: 99px;
+  background: rgba(10, 15, 28, .92);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .10);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--ink);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
+  white-space: nowrap;
 }
 
 /* ---------------- ضد الكمبيوتر / مع صديق ---------------- */

@@ -190,7 +190,8 @@
   }
 
   function renderCoords(order) {
-    var old = boardEl.querySelector('.coords');
+    var host = boardEl;
+    var old = host.querySelector('.coords');
     if (old) old.remove();
     var wrap = document.createElement('div');
     wrap.className = 'coords';
@@ -203,7 +204,7 @@
         FILE_AR[C.fileOf(s)] + '</span>';
     }
     for (var r = 0; r < 8; r++) {
-      var sq = order[r * 8];               // left column
+      var sq = order[r * 8 + 7];           // العمود اللي الرقم بيتحط عليه (يمين)
       var dark2 = ((C.fileOf(sq) + C.rankOf(sq)) & 1) === 0;
       html += '<span class="cr' + (dark2 ? ' on-dark' : '') + '" style="top:' + (r * 12.5) + '%">' +
         ar(C.rankOf(sq) + 1) + '</span>';
@@ -310,7 +311,9 @@
     evalFill.style.width = pct.toFixed(1) + "%";
     var cls = mine > 0.6 ? "is-good" : mine < -0.6 ? "is-bad" : "";
     if (evalBar.className !== "eval " + cls) evalBar.className = "eval " + cls;
-    var t = Math.abs(mine) < 0.3 ? "ميزان متعادل" : (mine > 0 ? "متقدّم +" : "متأخر −") + Math.abs(mine).toFixed(1);
+    /* كلمة بدل رقم: الشريط بيقول الحجم، والكلمة بتقول المعنى. الرقم كان بيسأل
+       «ليه ٠٫٩؟» ومحتاج عزل اتجاه كل مرة. */
+    var t = Math.abs(mine) < 0.6 ? "متكافئ" : (mine > 0 ? "متقدّم شوية" : "متأخر شوية");
     if (evalTxt.textContent !== t) evalTxt.textContent = t;
   }
 
@@ -459,7 +462,12 @@
     sfx.end();
   }
 
-  function fmtEval(v) { return (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1); }
+  /* أرقام عربية، والإشارة قبل الرقم في اتجاه واحد: من غير العزل، «+٠٫٥» في
+     سطر عربي بتتقلب «٠٫٥+» والعلامة تبان في الآخر. */
+  function arDigits(str) {
+    return String(str).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }).replace(".", "٫");
+  }
+  function fmtEval(v) { return "\u2066" + (v >= 0 ? "+" : "−") + arDigits(Math.abs(v).toFixed(1)) + "\u2069"; }
   /* أكبر خسارة في الميزان بين حركتين بتاعتك: هي النقطة اللي اللعبة اتكسرت فيها */
   function biggestSwing() {
     var ev = game.evals || [], worst = null;
