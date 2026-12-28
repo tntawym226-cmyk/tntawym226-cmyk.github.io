@@ -1,5 +1,5 @@
 /* جنينة — service worker: كل حاجة متخزنة، التطبيق بيفتح بلا إنترنت */
-var V = 'genena-v6';
+var V = 'genena-v7';
 var ASSETS = [
   './', 'index.html', 'manifest.json', 'css/style.css', 'js/data.js', 'js/app.js',
   'fonts/NotoNaskhArabic-Regular.ttf', 'fonts/NotoNaskhArabic-Bold.ttf',

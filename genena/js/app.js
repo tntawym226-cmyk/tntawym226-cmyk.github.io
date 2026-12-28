@@ -151,9 +151,9 @@
   function letterName(i) { return L[i].name; }
 
   function setTop(title, showBack) {
-    if (title === null) { top.hidden = true; return; }
+    if (title === null) { top.hidden = true; topTitle.textContent = ''; return; }
     top.hidden = false;
-    topTitle.textContent = title;
+    topTitle.textContent = title || '';
     document.getElementById('back').style.visibility = showBack === false ? 'hidden' : 'visible';
   }
 
@@ -204,7 +204,7 @@
 
   /* ---------------- الصفحة الرئيسية ---------------- */
   function viewHome() {
-    setTop('', false);
+    setTop('جنينة', false);
     var lm = mastery(allLetterIds()), nm = mastery(allNumberIds()), tm = mastery(allMulIds());
     var secs = [
       { id: 'letters', m: lm },
@@ -263,7 +263,7 @@
   /* ---------------- القسم ---------------- */
   function viewSection(sec) {
     var meta = GN.ui.sections[sec];
-    setTop(null);
+    setTop('', true);
     var ids = sec === 'letters' ? allLetterIds() : sec === 'numbers' ? allNumberIds() : allMulIds();
     var m = mastery(ids);
     var h = '<div class="sechead">' +
@@ -1007,10 +1007,10 @@
       '<a class="ghostbtn small" href="/downloads/genena.apk" download>تحميل</a></div>' +
       '<div class="setrow"><div><b>شارك التطبيق</b><span>ابعت اللينك لحد</span></div>' +
       '<button class="ghostbtn small" data-share="1">شارك</button></div>' +
-      '<div class="setrow"><div><b>التقدم</b><span>' + Store.d.tests + ' اختبار · ' + Math.round(Store.d.secs / 60) + ' دقيقة</span></div>' +
+      '<div class="setrow"><div><b>التقدم</b><span>' + Store.d.tests + ' اختبار — ' + Math.round(Store.d.secs / 60) + ' دقيقة</span></div>' +
       '<button class="ghostbtn small danger" data-reset="1">امسح</button></div>' +
       '</div>' +
-      '<div class="tiny">جنينة نسخة <span class="eqx">' + versionStr() + '</span> · كل حاجة على جهازك، مفيش نت ومفيش حساب.<br>الصوت: CLArTTS (CC BY 4.0)</div>';
+      '<div class="tiny">جنينة نسخة <span class="eqx" style="font-size:15px;font-weight:700;letter-spacing:.06em;color:#7A5A2E">' + versionStr() + '</span><br>كل حاجة على جهازك، مفيش نت ومفيش حساب.<br>الصوت: CLArTTS (CC BY 4.0)</div>';
     view.innerHTML = h;
     // the APK row is for a phone browser only: an iPhone cannot install it, and
     // inside the app itself the download has already happened.
@@ -1086,7 +1086,7 @@
 
   function versionStr() {
     var sep = digitMode() === 'latin' ? '.' : '\u066B';
-    return num(1) + sep + num(0) + sep + num(9);
+    return num(1) + sep + num(0) + sep + num(1) + num(0);
   }
   function applySettings() {
     var st = Store.d.set || { font: 1, night: 0 };
