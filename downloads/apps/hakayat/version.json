@@ -2,13 +2,13 @@
   "app": "hakayat",
   "name": "حكايات",
   "package": "com.tantawe.hakayat",
-  "versionCode": 3,
-  "versionName": "1.0.1",
+  "versionCode": 4,
+  "versionName": "1.0.2",
   "size": 17722403,
-  "sha256": "200eec079f5be09f38c21d95ef38aac22d1047ddc5199e8ef75b33d83c6a8f8d",
+  "sha256": "78810b0416aaa039de8f0c648a238ec3a46b30297aaf33411d9e478991490408",
   "url": "/downloads/hakayat.apk",
   "stories": 10,
   "pages": 120,
   "images": 129,
-  "built": "2026-12-29T00:30:00+02:00"
+  "built": "2026-12-29T00:39:00+02:00"
 }
