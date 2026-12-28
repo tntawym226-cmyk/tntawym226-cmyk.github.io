@@ -36,7 +36,7 @@
   function clubName(id) { var c = clubById(id); return c ? (lang() === 'en' ? (c.en || c.ar) : (c.ar || c.en)) : id; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
   function num(v) { return FB.dig ? FB.dig(v) : String(v); }
-  function money(v) { return r2(v).toFixed(1) + ' ' + t('mgrMillion'); }
+  function money(v) { return num(r2(v).toFixed(1)) + ' ' + t('mgrMillion'); }
 
   /* ---------------- squads ----------------
      The ratings use the same numbers the arcade's transfer market uses, so a
@@ -125,7 +125,9 @@
     if (!p) return '';
     var n = lang() === 'en' ? (p.en || p.ar) : (p.ar || p.en);
     if (n) return n;
-    return t('mgrNumber') + ' ' + num(p.no);
+    /* the squad source names eleven men; the rest are real shirts with no name we can
+       stand behind, so they are called what they are - a player, with his number */
+    return t('mgrPlayerFallback') + ' ' + num(p.no);
   }
   function posLabel(pos) { return t('mgrPos' + pos); }
 
@@ -242,7 +244,12 @@
   function pickXI(squad, formation) {
     var slots = (FB.FORMATIONS[11] || {})[formation] || [];
     var ROLE = { GK: 'GK', CB: 'DF', RB: 'DF', LB: 'DF', DM: 'MF', CM: 'MF', RM: 'MF', LM: 'MF', AM: 'MF', RW: 'FW', LW: 'FW', ST: 'FW', CF: 'FW' };
-    var pool = (squad || []).slice().sort(function (a, b) { return b.ovr - a.ovr; });
+    /* a man with a name starts ahead of a man without one: the eleven on the pitch are
+       the club's own players, and an unnamed shirt in the line-up reads as a hole */
+    var pool = (squad || []).slice().sort(function (a, b) {
+      var an = (a.ar || a.en) ? 1 : 0, bn = (b.ar || b.en) ? 1 : 0;
+      return (bn - an) || (b.ovr - a.ovr);
+    });
     var used = {}, xi = [];
     slots.forEach(function (sl) {
       var want = ROLE[sl.r], best = null;
@@ -270,7 +277,10 @@
     });
     /* a man sold or retired leaves a hole: fill it from the squad, best first */
     if (out.length < 11) {
-      var rest = sq.filter(function (p) { return out.indexOf(p) < 0; }).sort(function (a, b) { return b.ovr - a.ovr; });
+      var rest = sq.filter(function (p) { return out.indexOf(p) < 0; }).sort(function (a, b) {
+        var an = (a.ar || a.en) ? 1 : 0, bn = (b.ar || b.en) ? 1 : 0;
+        return (bn - an) || (b.ovr - a.ovr);
+      });
       for (var i = 0; out.length < 11 && i < rest.length; i++) out.push(rest[i]);
     }
     return out.slice(0, 11);
@@ -1028,15 +1038,36 @@
   function paintFeed() {
     var box = $('mgFeed');
     if (!box || !live) return;
+    var pv = $('mgPreview');
+    if (pv) pv.hidden = live.feed.length >= 2;
     box.innerHTML = live.feed.map(function (f) {
       return '<div class="mg-ev ' + f.kind + '"><i>' + num(f.min) + "'" + '</i><span>' + f.text + '</span></div>';
     }).join('');
     box.scrollTop = box.scrollHeight;
   }
+  /* before the whistle the screen was a black rectangle with one line on it. The two
+     sides, their shapes and the ground fill it, so a match that has just started reads
+     as a match that is about to, not as a game that hung. */
+  function previewHTML() {
+    var nm = live.nm;
+    var hc = clubById(nm.home), ac = clubById(nm.away);
+    function side(c, id) {
+      return '<div class="mg-pv-team">' + badge(id, 44) + '<b>' + esc(clubName(id)) + '</b>' +
+        '<i>' + (c && c.form ? c.form : '') + '</i></div>';
+    }
+    return '<div class="mg-preview" id="mgPreview">' +
+      side(hc, nm.home) +
+      '<div class="mg-pv-mid"><span class="mg-pv-vs">×</span>' +
+        '<p>' + t('mgrKickSoon') + '</p></div>' +
+      side(ac, nm.away) +
+      '</div>';
+  }
   function paintScore() {
     if (!live || !live.m) return;
     var m = live.m;
     var hg = $('mgHomeGoals'), ag = $('mgAwayGoals'), cl = $('mgClock');
+    /* the scoreboard and the clock keep western digits: in this face an Arabic-Indic
+       zero is a dot, so 0-0 reads as two bullets. Every other number is Arabic-Indic. */
     if (hg) hg.textContent = String(m.score[0]);
     if (ag) ag.textContent = String(m.score[1]);
     if (cl) cl.textContent = String(minuteOf(m)) + "'";
@@ -1072,6 +1103,7 @@
         '<button type="button" class="mg-spd" data-mg-spd="4">×4</button>' +
         '<button type="button" class="mg-skip" data-mg="skip">' + t('mgrSkip') + '</button>' +
       '</div>' +
+      previewHTML() +
       '<div class="mg-feed" id="mgFeed"></div>' +
       '<div class="mg-stats" id="mgLiveStats"></div>' +
       '<div class="mg-fulltime" id="mgFull" hidden></div>';
@@ -1195,7 +1227,7 @@
     if (res.pens) line = (res.pens.won ? t('pensWin') : t('pensLoss')) + ' ' + num(res.pens.me) + '-' + num(res.pens.opp);
     var scorers = (res.scorers || []).map(function (g) {
       return '<div class="mg-scorer"><b>' + num(g.minute) + "'" + '</b><span>' +
-        esc(g.name || (t('mgrNumber') + ' ' + num(g.num || 0))) + '</span><i>' + esc(clubName(g.team === 0 ? nm.home : nm.away)) + '</i></div>';
+        esc(g.name || (t('mgrPlayerFallback') + ' ' + num(g.num || 0))) + '</span><i>' + esc(clubName(g.team === 0 ? nm.home : nm.away)) + '</i></div>';
     }).join('');
     box.hidden = false;
     box.innerHTML = '<div class="mg-full-in">' +
@@ -1401,7 +1433,7 @@
 
   /* ---------------- words ---------------- */
   MSTR.ar = {
-    mgrMillion: 'مليون', mgrNumber: 'رقم', mgrYears: 'سنة',
+    mgrMillion: 'مليون', mgrNumber: 'رقم', mgrPlayerFallback: 'لاعب', mgrKickSoon: 'الماتش بيبدأ بعد لحظات…', mgrYears: 'سنة',
     mgrPosGK: 'حارس', mgrPosDF: 'دفاع', mgrPosMF: 'وسط', mgrPosFW: 'هجوم',
     mgrDiv1: 'القسم الأول', mgrDiv2: 'القسم الثاني',
     mgrSeason: 'موسم', mgrQuit: 'خروج', mgrBoard: 'هدف الإدارة', mgrConfidence: 'ثقة الإدارة',
@@ -1446,7 +1478,7 @@
     mgrZones: 'الأول والوصيف لبطولة أفريقيا · آخر اتنين بينزلوا'
   };
   MSTR.en = {
-    mgrMillion: 'M', mgrNumber: 'No.', mgrYears: 'yrs',
+    mgrMillion: 'M', mgrNumber: 'No.', mgrPlayerFallback: 'Player', mgrKickSoon: 'Kick-off is moments away…', mgrYears: 'yrs',
     mgrPosGK: 'GK', mgrPosDF: 'DEF', mgrPosMF: 'MID', mgrPosFW: 'ATT',
     mgrDiv1: 'Premier division', mgrDiv2: 'Second division',
     mgrSeason: 'Season', mgrQuit: 'Exit', mgrBoard: 'Board target', mgrConfidence: 'Board confidence',

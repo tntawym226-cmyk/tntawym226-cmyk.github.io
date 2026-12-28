@@ -191,3 +191,20 @@
 .mg-scorer i { font-style: normal; color: var(--muted); margin-inline-start: auto; font-size: .68rem; }
 
 .mg-kit { display: block; width: 26px; height: 26px; border-radius: 50%; }
+
+/* ---------- the moment before the whistle ---------- */
+.mg-preview {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 12px 14px; padding: 16px 14px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+}
+.mg-pv-team { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; min-width: 0; }
+.mg-pv-team svg { width: 44px; height: 44px; }
+.mg-pv-team b { font-family: var(--display); font-size: .8rem; text-align: center; line-height: 1.3; }
+.mg-pv-team i { font-style: normal; font-size: .68rem; color: var(--muted); direction: ltr; }
+.mg-pv-mid { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 40%; }
+.mg-pv-vs { font-family: var(--display); color: var(--muted); }
+.mg-pv-mid p { font-size: .68rem; color: var(--gold-hi); text-align: center; line-height: 1.4; }
+.mg-z0 { font-size: 1.35em; line-height: 0; }
+.mg-digits b { font-family: var(--body); }
+.mg-full-score { font-family: var(--body); }
