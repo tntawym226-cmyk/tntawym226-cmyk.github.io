@@ -802,15 +802,13 @@ def article_list_cards(articles, today, en_ids=()):
     """The /articles list, written into the HTML at build time so every article
     has a crawlable <a href> before any script runs. The markup is the same one
     app.js renders, so the page looks identical whether or not JS runs."""
-    def mins(a):
-        body = a.get("body") or {}
-        ps = list(body.get("ar") or []) + list(body.get("en") or [])
-        w = 0
-        for para in ps:
-            t = str(para).strip()
-            if t:
-                w += len(t.split())
-        return max(1, int(w / 180.0 + 0.5))
+    def mins(a, lang):
+        # The card must show the number the article page shows, so it reads the
+        # same blocks the page reads: this article's own language, its paragraphs
+        # only, through the same reading_minutes(). Summing both languages here
+        # used to make every card read about double its page.
+        blocks = art_blocks(a, lang)
+        return reading_minutes([b[1] for b in blocks if b[0] == "p"])
 
     def label(m):
         if m <= 1:
@@ -830,7 +828,7 @@ def article_list_cards(articles, today, en_ids=()):
         te = a["title"].get("en") or ta
         sa = a["summary"].get("ar") or ""
         se = a["summary"].get("en") or sa
-        la, le = label(mins(a))
+        la, le = label(mins(a, "ar")), label(mins(a, "en"))
         en_chip = ('<span class="art-en-chip" title="English version" lang="en" hreflang="en">EN</span>'
                    if a["id"] in en_ids else "")
         # the first shelf is painted immediately so it can be the LCP element;

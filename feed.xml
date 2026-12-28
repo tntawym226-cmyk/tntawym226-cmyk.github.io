@@ -6,7 +6,39 @@
     <atom:link href="https://tantawe.pages.dev/feed.xml" rel="self" type="application/rss+xml"/>
     <description>أخبار ورياضة وعالمي — مقالات قصيرة ومباشرة.</description>
     <language>ar</language>
-    <lastBuildDate>Sun, 27 Dec 2026 09:00:00 +0200</lastBuildDate>
+    <lastBuildDate>Mon, 28 Dec 2026 09:00:00 +0200</lastBuildDate>
+    <item>
+      <title>سعر الدهب في مصر: العيار والمصنعية والفرق بين الشراء والبيع</title>
+      <link>https://tantawe.pages.dev/article-gold-price-egypt</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/article-gold-price-egypt</guid>
+      <pubDate>Mon, 28 Dec 2026 09:00:00 +0200</pubDate>
+      <category>أدوات</category>
+      <description>سعر الجرام مش هو اللي بتدفعه ولا اللي بتقبضه. العيار والمصنعية والخصم عند البيع بالأرقام، وإزاي تحوّل بين العيارات، وإيه اللي بيفرق في فاتورة الدهب.</description>
+    </item>
+    <item>
+      <title>سعر الدولار: الفرق بين الشراء والبيع وإزاي تحوّل صح</title>
+      <link>https://tantawe.pages.dev/article-dollar-rate-egypt</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/article-dollar-rate-egypt</guid>
+      <pubDate>Mon, 28 Dec 2026 09:00:00 +0200</pubDate>
+      <category>أدوات</category>
+      <description>سعر الدولار رقمين مش رقم. الفرق بين الشراء والبيع، والتحويل في الاتجاهين بالمعادلة، وإزاي السبريد بياكل من المبلغ عند التحويل المتكرر.</description>
+    </item>
+    <item>
+      <title>مكافأة نهاية الخدمة: كام شهر حسب سبب إنهاء العقد</title>
+      <link>https://tantawe.pages.dev/article-end-of-service-gratuity</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/article-end-of-service-gratuity</guid>
+      <pubDate>Mon, 28 Dec 2026 09:00:00 +0200</pubDate>
+      <category>أدوات</category>
+      <description>نفس الأجر ونفس السنين بيدّوا مبالغ مختلفة حسب سبب الإنهاء: عقد محدد المدة، أو سبب اقتصادي، أو بلوغ السن. المعادلات التلاتة بالأرقام على 8 سنين.</description>
+    </item>
+    <item>
+      <title>إزاي تقرا رقم التضخم: السنوي والشهري والسلة</title>
+      <link>https://tantawe.pages.dev/article-how-inflation-is-measured</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/article-how-inflation-is-measured</guid>
+      <pubDate>Mon, 28 Dec 2026 09:00:00 +0200</pubDate>
+      <category>أخبار</category>
+      <description>رقم التضخم نسبة بين رقمين مش رقم لوحده. الفرق بين السنوي والشهري، وإزاي 1٪ شهري بتطلع 12.68٪ سنوي، وليه السلة الرسمية مش سلة كل واحد.</description>
+    </item>
     <item>
       <title>إزاي جدول الدوري المصري بيتحسب: النقاط والتساوي وخصم النقاط بالأرقام</title>
       <link>https://tantawe.pages.dev/article-egypt-league-points-explainer</link>
@@ -149,7 +181,7 @@
       <guid isPermaLink="true">https://tantawe.pages.dev/article-invoice-quote-fields</guid>
       <pubDate>Wed, 23 Dec 2026 09:00:00 +0200</pubDate>
       <category>أدوات</category>
-      <description>من نوع المستند لصلاحية العرض للشروط والأحكام: إزاي تطلع عرض سعر واضح للعميل من أداة الفاتورة على الموقع، بالأرقام.</description>
+      <description>الحقول اللي بتمنع الخلاف قبل ما الشغل يبدأ: الوصف، والصلاحية، والمقدم، وترتيب الخصم والضريبة. بمثال حسابي كامل على 18,800 جنيه.</description>
     </item>
     <item>
       <title>تكلفة المشوار بالبنزين: احسبها بالكيلومتر مش بالتفويلة</title>
@@ -181,7 +213,7 @@
       <guid isPermaLink="true">https://tantawe.pages.dev/article-cv-ats-ready</guid>
       <pubDate>Tue, 22 Dec 2026 09:00:00 +0200</pubDate>
       <category>أدوات</category>
-      <description>الفرق بين سيرة مزخرفة وواحدة بتتقرا، والأقسام اللي لازم تملأها، وإزاي تنزّل Word أو PDF من أداة السيرة على الموقع.</description>
+      <description>إزاي أنظمة التقديم بتقرا السيرة، والأقسام اللي لازم تكون موجودة، والأخطاء اللي بتخليها متتقراش، واختبار سريع يقولك الملف نص ولا صورة.</description>
     </item>
     <item>
       <title>العيادة: من الكشف للإيصال، إزاي تسجل الزيارة والمدفوع والباقي</title>
@@ -189,7 +221,7 @@
       <guid isPermaLink="true">https://tantawe.pages.dev/article-clinic-visit-payment</guid>
       <pubDate>Tue, 22 Dec 2026 09:00:00 +0200</pubDate>
       <category>أدوات</category>
-      <description>زيارة، كشف، مدفوع، باقي، إيصال: إزاي تسجلهم بالترتيب في برنامج العيادة، وإزاي ترجع دفعة اتسجلت بالغلط.</description>
+      <description>من تسجيل الزيارة للإيصال: الكشف والمدفوع والباقي، والدفع على مرتين، وإلغاء الدفعة الغلط، ومطابقة الدرج مع السجل في آخر اليوم.</description>
     </item>
     <item>
       <title>الدهب ينزل أول مرة بعد ٣ أسابيع: عيار ٢١ يقفل عند ٥٨٠٠ جنيه</title>
@@ -214,38 +246,6 @@
       <pubDate>Mon, 21 Dec 2026 09:00:00 +0200</pubDate>
       <category>أدوات</category>
       <description>الخطوات الخمس لتقفيل الوردية، ومعادلة النقدية المتوقعة بمثال كامل، وجدول بأسباب الفروق، وليه حساب الكارت بيتطابق مع كشف الماكينة مش مع الدرج.</description>
-    </item>
-    <item>
-      <title>تسعير منتج في مصر: من التكلفة لسعر البيع بالأرقام</title>
-      <link>https://tantawe.pages.dev/article-pricing-product-egypt</link>
-      <guid isPermaLink="true">https://tantawe.pages.dev/article-pricing-product-egypt</guid>
-      <pubDate>Mon, 21 Dec 2026 09:00:00 +0200</pubDate>
-      <category>أدوات</category>
-      <description>إزاي تحسب تكلفة القطعة الحقيقية بعد الشحن والتالف، وتحط هامش، وتحسب الضريبة والخصم، بثلاث حاسبات على الموقع.</description>
-    </item>
-    <item>
-      <title>جاكبو بهدفين يقود ليفربول لفوز ٢-١ على توتنهام في أنفيلد</title>
-      <link>https://tantawe.pages.dev/article-liverpool-tottenham-gakpo</link>
-      <guid isPermaLink="true">https://tantawe.pages.dev/article-liverpool-tottenham-gakpo</guid>
-      <pubDate>Sun, 20 Dec 2026 09:00:00 +0200</pubDate>
-      <category>رياضة</category>
-      <description>جاكبو سجل الافتتاح وشارك في هدف الفوز مع باركولا، وليفربول كسب توتنهام ٢-١ في البريميرليج. الهولندي كان قريب من الرحيل لسيتي أو توتنهام الصيف اللي فات.</description>
-    </item>
-    <item>
-      <title>كاكاسي يحتفظ بلقب WBA بعد فوز بالإجماع على نيك بول في بلفاست</title>
-      <link>https://tantawe.pages.dev/article-cacace-ball-wba-title</link>
-      <guid isPermaLink="true">https://tantawe.pages.dev/article-cacace-ball-wba-title</guid>
-      <pubDate>Sun, 20 Dec 2026 09:00:00 +0200</pubDate>
-      <category>رياضة</category>
-      <description>أنطوني كاكاسي كسب نيك بول بالإجماع في O2 في بلفاست ورفع سجله لـ٢٦ فوز وخسارة واحدة. التلات بطاقات: ١١٦-١١٤ و١١٦-١١٢ و١١٥-١١٣.</description>
-    </item>
-    <item>
-      <title>كومار يقلب دي ديكر في بطولة العالم للدارتس وستة آسيويين للدور التاني</title>
-      <link>https://tantawe.pages.dev/article-darts-kumar-asia-record</link>
-      <guid isPermaLink="true">https://tantawe.pages.dev/article-darts-kumar-asia-record</guid>
-      <pubDate>Sun, 20 Dec 2026 09:00:00 +0200</pubDate>
-      <category>رياضة</category>
-      <description>الهندي نيتين كومار كسب البلجيكي مايك دي ديكر ٣-٢ في أليكسندرا بالاس، ووصل عدد اللاعبين الآسيويين في الدور التاني لستة لأول مرة.</description>
     </item>
   </channel>
 </rss>
