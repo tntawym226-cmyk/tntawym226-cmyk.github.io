@@ -486,19 +486,26 @@ def _book_lastmod(url, store, today):
 
 
 def patch_sitemap(urls):
-    try: s = read("sitemap.xml")
-    except FileNotFoundError: return 0
-    s = re.sub(r"\n?<!-- books:start -->.*?<!-- books:end -->", "", s, flags=re.S)
+    """The book shelf writes its own sitemap, sitemap-books.xml.
+
+    Main's order of 28 Dec: the main sitemap stays small (the pages worth
+    crawling) and the ~3,000 chapter URLs move to their own file, listed in
+    robots.txt as a second Sitemap line. Nothing is blocked or de-indexed -
+    a sitemap is a hint, and a new site that hands a crawler 3,000 weak URLs
+    in one file is sending a weak signal instead of a strong one.
+    """
+    import urllib.parse
     today = datetime.date.today().isoformat()
     store = _book_content_store()
-    block = ["\n<!-- books:start -->"]
+    block = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u, pri in urls:
+        loc = urllib.parse.quote(u, safe=":/?&=#%+,;@!$'()*~[]")
         block.append("  <url><loc>%s</loc><lastmod>%s</lastmod><changefreq>monthly</changefreq><priority>%.1f</priority></url>"
-                     % (u, _book_lastmod(u, store, today), pri))
+                     % (loc, _book_lastmod(u, store, today), pri))
     _save_book_content_store(store)
-    block.append("<!-- books:end -->")
-    s = s.replace("</urlset>", "\n".join(block) + "\n</urlset>")
-    write("sitemap.xml", s)
+    block.append("</urlset>")
+    write("sitemap-books.xml", "\n".join(block) + "\n")
     return len(urls)
 
 def patch_search(entries, only=None):

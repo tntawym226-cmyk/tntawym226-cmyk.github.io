@@ -2051,7 +2051,8 @@ def main():
         sm.append("  <url>" + body + "<priority>" + prio + "</priority></url>")
     sm.append("</urlset>")
     write("sitemap.xml", "\n".join(sm) + "\n")
-    write("robots.txt", "User-agent: *\nAllow: /\nDisallow: /tantawe-erp/\n\nSitemap: " + SITE + "/sitemap.xml\n")
+    write("robots.txt", "User-agent: *\nAllow: /\nDisallow: /tantawe-erp/\n\nSitemap: " + SITE + "/sitemap.xml\n"
+          "Sitemap: " + SITE + "/sitemap-books.xml\n")
 
     # app.js: which articles have a static page
     ids = {a["id"]: page_name(a["id"]) for a in articles}

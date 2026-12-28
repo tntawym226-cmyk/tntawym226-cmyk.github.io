@@ -2201,9 +2201,15 @@ def build_sitemap(articles):
     # /felfel carries <meta name="robots" content="noindex">, so it stays out of
     # the sitemap: a sitemap that asks a crawler to index a page that tells it
     # not to is two signals pulling against each other.
-    for page, prio in (("/about.html", "0.5"), ("/privacy.html", "0.4"), ("/search.html", "0.5")):
+    # privacy and search are utility pages: they stay live and indexable, they
+    # just do not need a line in a sitemap main wants kept near 60 URLs.
+    for page, prio in (("/about.html", "0.5"),):
         if os.path.exists(os.path.join(ROOT, page.strip("/"))):
             urls.append((page, page.strip("/"), prio))
+    # Only the games that have their own full page here; the rest of the
+    # catalog is one more line each and /games already links every one of them.
+    _KEEP_GAMES = {"/games/candy/", "/games/football/", "/games/koshk/",
+                   "/games/mahafza/", "/games/factory/", "/games/tuktuk/"}
     for g in (games_catalog() or []):
         path = game_path(g)
         if g.get("ext"):
@@ -2211,11 +2217,8 @@ def build_sitemap(articles):
             # on its own host, so this one stays out. The game has its own page
             # here (/game-shebin), and that is what the sitemap carries.
             pass
-        else:
+        elif path in _KEEP_GAMES:
             urls.append((path, path.strip("/") + "/index.html", "0.7"))
-    # served from this domain but not from this repo: real URLs, unknown dates,
-    # so they go in without a lastmod rather than with an invented one
-    urls.append(("/room/", "room/index.html", "0.8"))
     # the four apps are open to visitors now: no noindex on their pages
     for app in ("/pos/", "/center/", "/clinic/", "/broiler/"):
         urls.append((app, app.strip("/") + "/index.html", "0.7"))
@@ -2232,7 +2235,17 @@ def build_sitemap(articles):
         if lm:
             body += "<lastmod>" + lm + "</lastmod>"
         out.append("  <url>" + body + "<priority>" + prio + "</priority></url>")
+    # Main's order of 28 Dec: this file stays small. A new site with no
+    # external link that lists thousands of weak URLs is a weak signal; the
+    # tools are the strongest pages, so they all stay, and the articles are
+    # limited to the newest few plus the deep pieces. Nothing is blocked: the
+    # rest stay indexable through /articles and every internal link.
+    DEEP_ARTICLES = {"salary-net-egypt", "pricing-product-egypt", "egypt-league-points-explainer"}
+    _newest = sorted(articles, key=lambda a: a.get("date") or "", reverse=True)[:12]
+    _keep = {a["id"] for a in _newest} | DEEP_ARTICLES
     for a in articles:
+        if a["id"] not in _keep:
+            continue
         lm = a.get("date")
         body = "<loc>" + SITE + clean_url("/" + page_name(a["id"])) + "</loc>"
         if lm:
@@ -2248,6 +2261,8 @@ def build_sitemap(articles):
         by_page = {page_name(a["id"]): a.get("date") for a in articles}
         for name in sorted(os.listdir(endir)):
             if not name.endswith(".html") or name == "articles.html":
+                continue
+            if name[:-5] not in _keep:
                 continue
             lm = by_page.get(name)
             body = "<loc>" + SITE + "/en/" + name[:-5] + "</loc>"
