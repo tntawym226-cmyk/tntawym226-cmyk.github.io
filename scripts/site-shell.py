@@ -1033,7 +1033,9 @@ def build_tools_index():
             # here should not have to open each app to find the download.
             links = [t for t in rows if APP_APKS.get(t["slug"])]
             if links:
-                apk_line = ('      <p class="src apk-line">'
+                apk_line = ('      <p class="src apk-line" style="margin:14px 2px 30px;'
+                            'padding-top:12px;border-top:1px solid rgba(0,0,0,.09);'
+                            'font-size:13px;line-height:2">'
                             '<span data-l="ar">تحميل نسخة أندرويد (APK):</span>'
                             '<span data-l="en">Android APK:</span> '
                             + " · ".join('<a href="/%s" download>%s</a>'
