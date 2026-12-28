@@ -292,6 +292,9 @@ IC = {
               '<path d="M20 5.4a2 2 0 0 0-2-2h-5.4v16.4H18a2 2 0 0 0 2-2z"/>'),
     "privacy": ('<path d="M12 3.4 19 6v6.1c0 4.2-3 6.9-7 8.7-4-1.8-7-4.5-7-8.7V6z"/>'
                 '<path d="M9.4 12.1l1.9 1.9 3.4-3.6"/>'),
+    "compare": ('<path d="M12 4v16"/><path d="M6.5 8.5h11"/>'
+                '<path d="M4.2 8.5 7 14.5h-5.6z"/><path d="M19.8 8.5 22.6 14.5H17z"/>'),
+    "disclosure": ('<path d="M6 3.5h12v17H6z"/><path d="M9.4 8.2h5.2M9.4 12h5.2M9.4 15.8h3"/>'),
 }
 
 
@@ -310,6 +313,7 @@ SECTION = {
     "mahrab": ("/mahrab/", "محراب", "Mihrab"),
     "about": ("/about.html", "عن الموقع", "About"),
     "search": ("/search.html", "بحث", "Search"),
+    "compare": ("/compare.html", "مقارنات", "Comparisons"),
     "privacy": ("/privacy.html", "الخصوصية", "Privacy"),
 }
 
@@ -320,6 +324,8 @@ def section_for(page):
         return "home"
     if page == "books.html" or page.startswith("books/"):
         return "books"
+    if page == "compare.html" or page.startswith("article-compare-"):
+        return "compare"
     if page == "articles.html" or page.startswith("article-"):
         return "articles"
     if page == "tools.html" or page.startswith("tools-"):
@@ -428,6 +434,7 @@ def nav_for(page, counts=None, titles=None):
             + item("/mahrab/", "mahrab", "محراب", "Mihrab", "mahrab")
             + item("/articles.html", "articles", "المقالات", "Articles", "articles", total_articles or None)
             + '<div class="nav-sub">' + art_links + '</div>'
+            + item("/compare.html", "compare", "مقارنات", "Comparisons", "compare")
             + '<p class="nav-sec nav-sec--discover">%s</p>' % _bi("اكتشف", "Discover")
             + item("/books/", "books", "الكتب", "Books", "books")
             + item("/search.html", "search", "بحث", "Search", "search")
@@ -498,7 +505,9 @@ def footer_html(articles=None):
              ("/software.html", "البرامج", "Software"),
              ("/room/", "صمّم أوضتك", "Design your room"),
              ("/invoice/", "الفاتورة", "Invoice"), ("/cv/", "السيرة الذاتية", "CV"),
+             ("/compare.html", "مقارنات", "Comparisons"),
              ("/search.html", "بحث", "Search"), ("/about.html", "عن الموقع", "About"),
+             ("/disclosure.html", "الإفصاح", "Disclosure"),
              ("/privacy.html", "الخصوصية", "Privacy")]
     return ('<footer class="foot"><div class="wrap foot-inner">'
             '<span class="foot-name">' + mark_svg(20) + '<b>TANTAWE</b> · <span data-year>2026</span></span>'
@@ -2225,6 +2234,7 @@ def build_sitemap(articles):
     urls = [("/", "index.html", "1.0"), ("/games.html", "games.html", "0.9"),
             ("/software.html", "software.html", "0.8"), ("/articles.html", "articles.html", "0.8"),
             ("/tools.html", "tools.html", "0.9"),
+            ("/compare.html", "compare.html", "0.8"),
             ]
     # /felfel carries <meta name="robots" content="noindex">, so it stays out of
     # the sitemap: a sitemap that asks a crawler to index a page that tells it

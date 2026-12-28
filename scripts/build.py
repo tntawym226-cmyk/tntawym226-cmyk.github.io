@@ -53,7 +53,33 @@ CATS = {
     "sport": {"ar": "رياضة", "en": "Sport"},
     "world": {"ar": "عالمي", "en": "World"},
     "tools": {"ar": "أدوات", "en": "Tools"},
+    "compare": {"ar": "مقارنات", "en": "Comparisons"},
 }
+
+AFFILIATES = {
+    "AMAZON_EG": "",     # Amazon.eg Associates tracking link
+    "NOON": "",          # noon via ArabClicks
+    "HOSTINGER": "",     # Hostinger affiliate link
+    "NAMECHEAP": "",     # Namecheap via Impact
+    "SEMRUSH": "",       # Semrush affiliate link
+    "AHREFS": "",        # Ahrefs affiliate link
+    "COURSERA": "",      # Coursera via Impact
+    "UDEMY": "",         # Udemy via Impact
+    "PAYONEER": "",      # Payoneer referral link
+}
+
+AFF_TOKEN = re.compile(r"\[\[aff:([A-Z0-9_]+)\|([^\]]+)\]\]")
+
+
+def aff_anchor(key, label):
+    """The merchant link the copy asks for, marked as what it is. An empty key
+    is a link nobody has registered yet: it renders as the merchant's name in
+    bold, so the sentence still reads and no anchor goes nowhere."""
+    href = AFFILIATES.get(key) or ""
+    if not href:
+        return '<b class="aff-off">' + e(label) + '</b>'
+    return ('<a class="aff" href="' + e(href) + '" rel="sponsored nofollow noopener"'
+            ' target="_blank">' + e(label) + '</a>')
 # --------------------------------------------------------------------------- #
 # the one program a story points at
 # --------------------------------------------------------------------------- #
@@ -878,6 +904,47 @@ def patch_article_list(articles, en_ids=()):
     write("articles.html", page)
 
 
+def build_compare_page(articles, en_ids=()):
+    """The section front: every comparison on one page, written as real links at
+    build time so a crawler sees them before any script runs. It is a plain page
+    of cards, and the shell puts the rail, the header and the footer round it."""
+    today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2))).date().isoformat()
+    items = [a for a in articles if a.get("category") == "compare" and a.get("date") and a["date"] <= today]
+    items = sorted(items, key=lambda a: a["date"], reverse=True)
+    cards = article_list_cards(items, today, en_ids)
+    ld = {"@context": "https://schema.org", "@type": "CollectionPage",
+          "name": "مقارنات — TANTAWE", "url": SITE + "/compare", "inLanguage": "ar",
+          "isPartOf": {"@type": "WebSite", "url": SITE + "/"},
+          "mainEntity": {"@type": "ItemList", "itemListElement": [
+              {"@type": "ListItem", "position": i + 1, "item": {
+                  "@type": "Article", "headline": art_title(a, "ar"),
+                  "url": SITE + clean_url("/" + page_name(a["id"])),
+                  "datePublished": a["date"]}} for i, a in enumerate(items)]}}
+    head = head_block("مقارنات — TANTAWE",
+                      "مقارنات بين برامج وخدمات وأجهزة بالسعر المنشور وتاريخه: العيوب الأول، ومين مايشتريش، "
+                      "وكل صفحة بتقول لو فيها لينك عمولة.",
+                      "/compare.html", SITE + "/og/site.jpg", "website", ld, "مقارنات — TANTAWE")
+    page = ('<!DOCTYPE html>\n<html lang="ar" dir="rtl" data-title-ar="مقارنات — TANTAWE"'
+            ' data-title-en="Comparisons — TANTAWE" data-sec="compare">\n<head>\n'
+            '<meta charset="utf-8">\n'
+            '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+            + head +
+            '<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n'
+            '<link rel="stylesheet" href="/fonts.css">\n<link rel="stylesheet" href="/styles.css">\n'
+            '</head>\n<body>\n<main id="main">\n  <div class="wrap">\n'
+            '    <header class="page-head">\n'
+            '      <p class="sec-label sec-bar sec-bar--tools"><span class="sec-t">مقارنات</span></p>\n'
+            '      <h1 class="page-title">مقارنات: إيه اللي ينفع لمين، وبكام</h1>\n'
+            '      <p class="page-dek">كل صفحة هنا بتقارن بين اختيارين أو تلاتة على الأرقام المنشورة وتاريخها، '
+            'وبتكتب العيوب قبل المزايا، وبتقول مين مايشتريش. الصفحات اللي فيها لينك عمولة بتقول ده فوق أول لينك.</p>\n'
+            '    </header>\n'
+            '    <div class="art-list">' + cards + '</div>\n'
+            '    <p class="back-line"><a class="art-back" href="/disclosure">إزاي الموقع بيكسب من اللينكات ←</a></p>\n'
+            '  </div>\n</main>\n</body>\n</html>\n')
+    write("compare.html", page)
+    print("compare page: %d comparisons" % len(items))
+
+
 def tools_count():
     """How many tools the site lists, read from the same list the tools index and
     the rail are built from, so the hero number cannot drift from them."""
@@ -1130,13 +1197,14 @@ def linkify(escaped_text):
     it is talking about."""
     saved = []
 
-    def keep(m):
-        saved.append(m.group(0))
+    def keep(html):
+        saved.append(html)
         return "\x00%d\x00" % (len(saved) - 1)
 
-    t = BARE_URL.sub(keep, escaped_text)
+    t = BARE_URL.sub(lambda m: keep(m.group(0)), escaped_text)
     t = INNER_PATH.sub(lambda m: ('<a href="' + m.group(1) + '">' + m.group(1) + "</a>")
                        if _page_exists(m.group(1)) else m.group(1), t)
+    t = AFF_TOKEN.sub(lambda m: keep(aff_anchor(m.group(1), m.group(2))), t)
     return re.sub("\x00(\d+)\x00", lambda m: saved[int(m.group(1))], t)
 
 
@@ -1330,9 +1398,15 @@ def article_main(a, lang, articles, en_ids, other_url, url):
     date_txt = date_ar(a["date"]) if ar else date_en(a["date"])
     mins_txt = ar_read(mins) if ar else ("1 min read" if mins <= 1 else "%d min read" % mins)
 
-    pool = articles if ar else [x for x in articles if x["id"] in en_ids]
-    back_href = "/articles" if ar else "/en/articles"
-    back_txt = "كل المقالات" if ar else "All articles"
+    compare = a.get("category") == "compare"
+    pool = ([x for x in articles if x.get("category") == "compare"] if compare
+            else (articles if ar else [x for x in articles if x["id"] in en_ids]))
+    if compare:
+        back_href = "/compare"
+        back_txt = "كل المقارنات" if ar else "All comparisons"
+    else:
+        back_href = "/articles" if ar else "/en/articles"
+        back_txt = "كل المقالات" if ar else "All articles"
 
     more = ARTICLE_TOOL_LINK.get(a["id"])
     if more:
@@ -1399,6 +1473,43 @@ def _seo_patch(src, block):
                   src, count=1, flags=re.S)
 
 
+def item_list_ld(a):
+    """The products a comparison page weighs, as an ItemList."""
+    return {
+        "@type": "ItemList",
+        "name": art_title(a, "ar"),
+        "url": SITE + clean_url("/" + page_name(a["id"])),
+        "numberOfItems": len(a["products"]),
+        "itemListElement": [
+            {"@type": "ListItem", "position": i + 1,
+             "item": {"@type": "Product", "name": p["name"],
+                      "brand": {"@type": "Brand", "name": p.get("brand") or p["name"]},
+                      "url": p.get("url") or "",
+                      "description": p.get("what") or ""}}
+            for i, p in enumerate(a["products"])]}
+
+
+def review_ld(a):
+    """One Review per product, with the verdict the page actually gives it."""
+    url = SITE + clean_url("/" + page_name(a["id"]))
+    out = []
+    for p in a["products"]:
+        if not p.get("rating"):
+            continue
+        out.append({
+            "@type": "Review",
+            "itemReviewed": {"@type": "Product", "name": p["name"],
+                             "brand": {"@type": "Brand", "name": p.get("brand") or p["name"]},
+                             "url": p.get("url") or ""},
+            "reviewRating": {"@type": "Rating", "ratingValue": p["rating"],
+                             "bestRating": 5, "worstRating": 1},
+            "author": {"@type": "Organization", "name": "TANTAWE"},
+            "publisher": {"@type": "Organization", "name": "TANTAWE", "url": SITE + "/"},
+            "url": url,
+            "reviewBody": p.get("verdict") or ""})
+    return out
+
+
 def article_page(template, a, cards, articles, en_ids):
     """The Arabic page: same address it has always had, so no link and no ranking
     moves."""
@@ -1434,7 +1545,13 @@ def article_page(template, a, cards, articles, en_ids):
         {"@type": "ListItem", "position": 1, "name": "TANTAWE", "item": SITE + "/"},
         {"@type": "ListItem", "position": 2, "name": "المقالات", "item": SITE + "/articles"},
         {"@type": "ListItem", "position": 3, "name": t_ar, "item": url}]}
-    ld = {"@context": "https://schema.org", "@graph": [ld, breadcrumb]}
+    if a.get("category") == "compare":
+        breadcrumb["itemListElement"][1] = {"@type": "ListItem", "position": 2,
+                                            "name": "مقارنات", "item": SITE + "/compare"}
+        graph = [ld, breadcrumb, item_list_ld(a)] + review_ld(a)
+    else:
+        graph = [ld, breadcrumb]
+    ld = {"@context": "https://schema.org", "@graph": graph}
 
     src = template
     src = re.sub(r'<html lang="ar" dir="rtl"[^>]*>',
@@ -1601,7 +1718,7 @@ def build_static_pages():
     """About and privacy are written from their templates on every build so the
     contact block follows CONTACT_EMAIL instead of being edited by hand in two
     places. /contact exists only when there is an address to put on it."""
-    for name in ("about", "privacy"):
+    for name in ("about", "privacy", "disclosure"):
         src = read("scripts/%s-template.html" % name)
         if not CONTACT_EMAIL:
             src = CONTACT_OFF.sub("", src)
@@ -2017,6 +2134,7 @@ def main():
                                    "sport": cats.get("sport", 0), "world": cats.get("world", 0),
                                    "tools": cats.get("tools", 0)})
     patch_article_list(articles, en_ids)
+    build_compare_page(articles, en_ids)
 
     patch_head("404.html", "مش لاقي الصفحة — TANTAWE",
                "الصفحة المطلوبة مش موجودة على موقع TANTAWE. دي روابط لأحسن حتت تبدأ منها.",
@@ -2097,6 +2215,7 @@ def main():
     urls = [("/", _lm("index.html"), "1.0"), ("/games.html", _lm("games.html"), "0.9"),
             ("/software.html", _lm("software.html"), "0.8"),
             ("/articles.html", _lm("articles.html"), "0.8"),
+            ("/compare.html", _lm("compare.html"), "0.8"),
             ("/tools.html", _lm("tools.html"), "0.9")]
     # same host, separate repos/deployments: the games
     for extra in ("/games/candy/", "/games/football/", "/games/koshk/", "/games/mahafza/", "/games/factory/", "/games/tuktuk/"):

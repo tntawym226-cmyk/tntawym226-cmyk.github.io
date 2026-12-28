@@ -1,6 +1,6 @@
 {
 "index.html": {
-"h": "7a595d2506e8e06247a52b8e8b851a9220c9094d",
+"h": "6f22e11fa896773c7f7a56ea7df43771fae62df7",
 "d": "2026-12-28"
 },
 "games.html": {
@@ -12,7 +12,7 @@
 "d": "2026-12-26"
 },
 "articles.html": {
-"h": "e366a648781597bdb12135189243677d06b44c15",
+"h": "e8ad8c69d4c3231d405cb1f633dad1fcf84f5d11",
 "d": "2026-12-28"
 },
 "tools.html": {
@@ -254,5 +254,9 @@
 "tools-overtime.html": {
 "h": "b70ac047a2f6e4a4eceab5b589590cac1a1c1cd4",
 "d": "2026-12-27"
+},
+"compare.html": {
+"h": "c46dc49f515a1b1f2660af2f36481c86a804c3f9",
+"d": "2026-12-28"
 }
 }

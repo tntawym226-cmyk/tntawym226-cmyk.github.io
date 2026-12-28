@@ -23,7 +23,7 @@ END = "<!-- band:end -->"
 MONTHS_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
              "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
 AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
-CATS = {"news": ("أخبار", "News"), "sport": ("رياضة", "Sport"),
+CATS = {"news": ("أخبار", "News"), "sport": ("رياضة", "Sport"), "compare": ("مقارنات", "Comparisons"),
         "world": ("عالم", "World"), "tools": ("أدوات", "Tools"),
         "books": ("كتب", "Books")}
 
