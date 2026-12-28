@@ -663,7 +663,8 @@
       "palette": {
         "bg": "#171227",
         "bg2": "#2C1F4A",
-        "ink": "#FFEFD6",
+        "ink": "#1F1833",
+        "muted": "#7F7576",
         "accent": "#FF6B4A",
         "accent2": "#12C4B4",
         "accent3": "#FFD9A8"

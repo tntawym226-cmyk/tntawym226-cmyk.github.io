@@ -61,7 +61,10 @@ def palette_for(p):
         "bg": bg,
         "ink": ink,
         "ink_soft": mix(ink, bg, 0.28),
-        "muted": mix(ink, bg, 0.55),
+        # A palette can pin muted itself, for a game whose ink is dark (the runner
+        # title and HUD sit on a cream panel): mixing a dark ink with a dark bg
+        # would make every secondary line vanish.
+        "muted": p.get("muted") or mix(ink, bg, 0.55),
         "bg2": p.get("bg2", mix(bg, ink, 0.08)),
     }
 
