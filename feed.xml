@@ -6,7 +6,15 @@
     <atom:link href="https://tantawe.pages.dev/feed.xml" rel="self" type="application/rss+xml"/>
     <description>أخبار ورياضة وعالمي — مقالات قصيرة ومباشرة.</description>
     <language>ar</language>
-    <lastBuildDate>Mon, 28 Dec 2026 09:00:00 +0200</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 09:00:00 +0200</lastBuildDate>
+    <item>
+      <title>المعاش في مصر: أجر التسوية × السنين ÷ 45، وبعدها السقف والأرضية</title>
+      <link>https://tantawe.pages.dev/article-pension-egypt</link>
+      <guid isPermaLink="true">https://tantawe.pages.dev/article-pension-egypt</guid>
+      <pubDate>Tue, 29 Dec 2026 09:00:00 +0200</pubDate>
+      <category>أدوات</category>
+      <description>المعاش = أجر التسوية × سنين الاشتراك ÷ 45، وبعدها سقف 80٪ وأرضية 1,755 جنيه. بالأرقام على ست حالات، وليه زيادة الأجر فوق سقف الاشتراك مش بتزيد المعاش.</description>
+    </item>
     <item>
       <title>سعر الدهب في مصر: العيار والمصنعية والفرق بين الشراء والبيع</title>
       <link>https://tantawe.pages.dev/article-gold-price-egypt</link>
@@ -238,14 +246,6 @@
       <pubDate>Tue, 22 Dec 2026 09:00:00 +0200</pubDate>
       <category>أخبار</category>
       <description>الأهلي ومصر وCIB على ٥٣٫٨٧ شراء و٥٣٫٩٧ بيع، والبنك المركزي ٥٣٫٨٦ و٥٤٫٠٠، وسعر الدولار بيفضل تحت سقف ٥٤ جنيه.</description>
-    </item>
-    <item>
-      <title>استئناف مانشستر سيتي خلص: القرار متوقع آخر يناير</title>
-      <link>https://tantawe.pages.dev/article-man-city-appeal-january</link>
-      <guid isPermaLink="true">https://tantawe.pages.dev/article-man-city-appeal-january</guid>
-      <pubDate>Tue, 22 Dec 2026 09:00:00 +0200</pubDate>
-      <category>رياضة</category>
-      <description>لجنة مستقلة كانت لقت سيتي مذنب في كل التهم ما عدا واحدة من ١١٥، والنادي بينكر. جلسة الاستئناف استمرت ستة أيام، ولجنة الاستئناف عندها ٣٠ يوم.</description>
     </item>
   </channel>
 </rss>
