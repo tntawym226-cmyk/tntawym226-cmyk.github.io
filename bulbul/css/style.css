@@ -39,7 +39,7 @@ html[data-theme="night"] .tile .ti.mark{color:#E7C68C}
 html[data-theme="night"] .hero .cap b{color:#FFF6DE}
 @font-face{font-family:'Naskh';src:url('../fonts/NotoNaskhArabic-Regular.ttf') format('truetype');font-weight:400;font-display:swap}
 @font-face{font-family:'Naskh';src:url('../fonts/NotoNaskhArabic-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
-@font-face{font-family:'Baloo';src:url('../fonts/Baloo2.woff2') format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:'Baloo';src:url('../fonts/Baloo2-800.woff2') format('woff2');font-weight:400 900;font-display:swap}
 
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
