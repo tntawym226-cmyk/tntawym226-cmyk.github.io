@@ -779,9 +779,24 @@ export class World {
     for (const p of this.polys) { const a = p.xz; for (let i = 0; i < a.length / 2; i++) { const k = nk(a[i * 2], a[i * 2 + 1]); nodeUse.set(k, (nodeUse.get(k) || 0) + 1); } }
     const isJ = (x, z) => (nodeUse.get(nk(x, z)) || 0) > 1;
     const yel = { pos: [], idx: [] }, wht = { pos: [], idx: [] };
-    const quad = (buf, ax, az, bx, bz, wd, y) => {
+    /* Painted lines used to be one mesh for the whole town with frustumCulled=false: ~71,000
+       dashes, 142,298 triangles, every frame, including the ones a kilometre behind the car.
+       They are bucketed into 700 m tiles instead, so the camera only pays for the tiles it can
+       see. A quad is never split: it goes whole into the tile its midpoint falls in, so a tile
+       edge cannot cut a dash in half. */
+    const CHUNK = 700;
+    const buckets = new Map();
+    const bucketFor = (x, z) => {
+      const k = Math.floor(x / CHUNK) * 100003 + Math.floor(z / CHUNK);
+      let b = buckets.get(k);
+      if (!b) buckets.set(k, b = { yel: { pos: [], idx: [] }, wht: { pos: [], idx: [] } });
+      return b;
+    };
+    const quad = (which, ax, az, bx, bz, wd, y) => {
       const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz) || 1;
-      const nx = (-dz / L) * wd / 2, nz = (dx / L) * wd / 2, b = buf.pos.length / 3;
+      const nx = (-dz / L) * wd / 2, nz = (dx / L) * wd / 2;
+      const buf = bucketFor((ax + bx) / 2, (az + bz) / 2)[which === yel ? 'yel' : 'wht'];
+      const b = buf.pos.length / 3;
       buf.pos.push(ax + nx, y, az + nz, bx + nx, y, bz + nz, bx - nx, y, bz - nz, ax - nx, y, az - nz);
       buf.idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
     };
@@ -847,9 +862,12 @@ export class World {
       const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: col, roughness: 0.62, metalness: 0.02, polygonOffset: true, polygonOffsetFactor: f, polygonOffsetUnits: f }));
       m.receiveShadow = true; this.scene.add(m); return m;
     };
-    if (dashes) this.laneY = mk2(yel, 0xe8c53c, -11);
-    if (edges) this.laneW = mk2(wht, 0xe4e2d6, -11);
-    this.laneStats = { dashes, edges, edgeClipped };
+    this.laneMeshes = [];
+    for (const b of buckets.values()) {
+      if (b.yel.pos.length) this.laneMeshes.push(mk2(b.yel, 0xe8c53c, -11));
+      if (b.wht.pos.length) this.laneMeshes.push(mk2(b.wht, 0xe4e2d6, -11));
+    }
+    this.laneStats = { dashes, edges, edgeClipped, chunks: this.laneMeshes.length };
   }
 
   buildBuildings() {
