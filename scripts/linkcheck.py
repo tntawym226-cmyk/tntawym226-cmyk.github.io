@@ -78,6 +78,12 @@ def sitemap_pages():
 
 def hrefs(html, base):
     out = []
+    # Script and style bodies are not markup the visitor can click: the salary
+    # tool builds its source links with '<a href="' + url + '"' inside a
+    # <script>, and reading that as a link reported two dead ends that no
+    # browser ever offers. Strip those blocks first, and keep <noscript>:
+    # whatever it holds is markup the page really renders.
+    html = re.sub(r'<(script|style)\b[^>]*>.*?</\1\s*>', '', html, flags=re.I | re.S)
     for m in re.finditer(r'<a\b[^>]*?href="([^"]+)"', html, re.I):
         out.append(urllib.parse.urljoin(base, m.group(1)))
     for m in re.finditer(r'<link\b[^>]*?href="([^"]+)"', html, re.I):
