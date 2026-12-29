@@ -2010,6 +2010,39 @@ def build_lock():
             time.sleep(2)
 
 
+SOURCE_DIRS = ("data", "scripts", "fonts")
+
+
+def source_fingerprint():
+    """A hash of what the generator reads, not of what it writes.
+
+    The build writes into the same pages it reads, so a commit that only
+    carries build output must not look like a source change. Hashing the
+    inputs answers the only question the gate needs: did anything the
+    generator depends on change since the build that stamped this tree?
+    """
+    h = hashlib.sha256()
+    for d in SOURCE_DIRS:
+        base = os.path.join(ROOT, d)
+        if not os.path.isdir(base):
+            continue
+        for root, dirs, files in os.walk(base):
+            dirs.sort()
+            for name in sorted(files):
+                path = os.path.join(root, name)
+                rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
+                h.update(rel.encode("utf-8"))
+                h.update(b"\0")
+                try:
+                    with open(path, "rb") as f:
+                        for chunk in iter(lambda: f.read(1 << 20), b""):
+                            h.update(chunk)
+                except OSError:
+                    h.update(b"<unreadable>")
+                h.update(b"\n")
+    return h.hexdigest()
+
+
 def _build_note(state, pages=0):
     """Say on disk whether a build is running, and when one finishes.
 
@@ -2025,6 +2058,7 @@ def _build_note(state, pages=0):
     os.makedirs(os.path.dirname(note), exist_ok=True)
     with open(note, "w", encoding="utf-8") as f:
         json.dump({"state": state, "commit": head, "pages": pages,
+                   "inputs": source_fingerprint(),
                    "at": datetime.datetime.now().isoformat(timespec="seconds")},
                   f, ensure_ascii=False)
         f.write("\n")
