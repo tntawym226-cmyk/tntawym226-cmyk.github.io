@@ -62,6 +62,7 @@ PACKAGES = {
     "hakayat": ("com.tantawe.hakayat", "حكايات", "unspecified"),
     "hadith": ("com.tantawe.hadith", "أحاديث", "portrait"),
     "genena": ("com.tantawe.genena", "جنينة — GENENA", "portrait"),
+    "asfour": ("com.tantawe.asfour", "عصفور", "portrait"),
 }
 
 MANIFEST = """<?xml version="1.0" encoding="utf-8"?>
@@ -621,7 +622,7 @@ def build(game, ks, alias, storepass, keypass, keep=False, version_code=None):
         code = badging(out_apk).get("versionCode", 0) + 1
     if version_code:
         code = max(code, int(version_code))
-    version_name = "1.0.%d" % code
+    version_name = "1.0.0" if code == 1 else "1.0.%d" % code
 
     work = tempfile.mkdtemp(prefix="apk-" + ident + "-")
     try:
