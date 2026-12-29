@@ -1,6 +1,7 @@
 /* سُفرة — offline app cache, adapted from the Hakayat service worker. */
 var CACHE = "sofra-v1";
-var ASSETS = [
+var ASSETS = ["./cover.jpg",
+
   "./",
   "./index.html",
   "./manifest.json",

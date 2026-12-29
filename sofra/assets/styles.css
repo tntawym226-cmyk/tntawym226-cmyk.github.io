@@ -470,3 +470,6 @@ body.kitchen #detail, body.kitchen #editor, body.kitchen #settings { padding-bot
 .set-row .switch.on { background: var(--gold); }
 body.dark .set-row .switch { background: rgba(244,233,214,0.22); }
 body.dark .set-row .switch::after { background: #F4E9D6; }
+
+/* app cover, same rule as mahrab */
+.about-cover{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line, rgba(184,134,59,.30));margin:0 0 14px}

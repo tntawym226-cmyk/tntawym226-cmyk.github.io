@@ -616,3 +616,6 @@ body {
 .qk-font-l .qk-basmala {
   font-size: 26px;
 }
+
+/* app cover, same rule as mahrab */
+.about-cover{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line, rgba(184,134,59,.30));margin:0 0 14px}

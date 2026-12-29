@@ -352,3 +352,6 @@ html.night .ilead,html.night .ilist li{color:#DCCBA8}
 html.night .ilist b{color:#F7ECD6}
 html.night .toast{background:#2E2111;color:#F2E5CC}
 html.night .imgfail::after{color:#9C8058}
+
+/* app cover, same rule as mahrab */
+.about-cover{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line, rgba(184,134,59,.30));margin:0 0 14px}

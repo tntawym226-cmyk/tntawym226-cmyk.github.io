@@ -992,6 +992,7 @@
     setTop('إعدادات');
     var f = Store.d.set.font, night = Store.d.set.night;
     var h = '<div class="setwrap">' +
+      '<img class="about-cover" src="cover.jpg" alt="جنينة" width="800" height="420">' +
       '<div class="setrow"><div><b>حجم الخط</b><span>كبير للطفل الصغير</span></div>' +
       '<div class="seg"><button data-font="0" class="' + (f === 0 ? 'on' : '') + '">صغير</button>' +
       '<button data-font="1" class="' + (f === 1 ? 'on' : '') + '">عادي</button>' +

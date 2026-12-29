@@ -972,6 +972,13 @@
     var frag = document.createDocumentFragment();
     frag.appendChild(header('إعدادات', '#/home'));
 
+    var cover = el('img', 'about-cover');
+    cover.src = 'cover.jpg';
+    cover.alt = 'عصفور';
+    cover.width = 800;
+    cover.height = 420;
+    frag.appendChild(cover);
+
     var r1 = el('div', 'setrow');
     r1.innerHTML = '<span class="sl"><b>وضع الليل</b><span>خلفية غامقة مريحة للعين</span></span>';
     var sw = el('button', 'sw' + (SET.theme === 'night' ? ' on' : ''), '<i></i>');

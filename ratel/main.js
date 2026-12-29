@@ -17756,6 +17756,7 @@ Error generating stack: ` + a.message + `
         /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", { className: "qk-h1", children: "\u0639\u0646 \u0627\u0644\u062A\u0637\u0628\u064A\u0642" }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "qk-about", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", { className: "about-cover", src: "cover.jpg", alt: "رَتِّل", width: 800, height: 420 }),
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { className: "qk-h2", children: "\u0627\u0644\u0646\u0635" }),
             /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
               "\u0627\u0644\u0642\u0631\u0622\u0646 \u0627\u0644\u0643\u0631\u064A\u0645 \u0628\u0631\u0633\u0645 \u0639\u062B\u0645\u0627\u0646\u064A\u060C \u0645\u0623\u062E\u0648\u0630 \u0643\u0645\u0627 \u0647\u0648 \u0645\u0646 ",
