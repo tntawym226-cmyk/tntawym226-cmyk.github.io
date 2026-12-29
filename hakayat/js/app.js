@@ -15,7 +15,7 @@
     get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
     set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
   };
-  const K_PROG = 'hk.pos.v1', K_FAV = 'hk.fav.v1', K_SET = 'hk.set.v1', K_INTRO = 'hk.intro.v1';
+  const K_PROG = 'hk.pos.v1', K_FAV = 'hk.fav.v1', K_SET = 'hk.set.v1', K_INTRO = 'hk.intro.v1', K_LAST = 'hk.last.v1';
 
   let prog = LS.get(K_PROG, {}) || {};
   let favs = LS.get(K_FAV, []) || [];
@@ -179,12 +179,27 @@
   });
   endEl.querySelector('#endFavBtn').addEventListener('click', () => { if (cur) toggleFav(cur.id); });
 
+  const warmed = new Set();
+  function warm(st, i){
+    if (!st || i < 0 || i >= st.pages.length) return;
+    const src = st.pages[i].img;
+    if (warmed.has(src)) return;
+    warmed.add(src);
+    const im = new Image();
+    im.decoding = 'async';
+    im.src = src;
+    if (im.decode) im.decode().catch(() => {});
+  }
   function fill(el, st, i){
     const p = st.pages[i];
-    el.innerHTML = '<img src="' + p.img + '" alt="">' +
-      '<div class="ptext">' + p.text + '</div>' +
-      '<div class="folio">' + AR(i + 1) + '</div>' +
-      '<div class="shade"></div>';
+    let img = el.querySelector('img');
+    if (!img){
+      el.innerHTML = '<img alt=""><div class="ptext"></div><div class="folio"></div><div class="shade"></div>';
+      img = el.querySelector('img');
+    }
+    if (img.getAttribute('src') !== p.img) img.setAttribute('src', p.img);
+    el.querySelector('.ptext').textContent = p.text;
+    el.querySelector('.folio').textContent = AR(i + 1);
     el.dataset.i = i;
     el.style.transform = '';
     el.style.zIndex = 1;
@@ -196,8 +211,10 @@
     railFill.style.width = ((idx + 1) / cur.pages.length * 100) + '%';
     prog[cur.id] = idx + 1;
     LS.set(K_PROG, prog);
+    LS.set(K_LAST, { id: cur.id, p: idx + 1 });
     if (btnNext) btnNext.classList.toggle('dim', idx >= cur.pages.length - 1);
     if (btnPrev) btnPrev.classList.toggle('dim', idx <= 0);
+    warm(cur, idx + 1); warm(cur, idx - 1);
     if (!endEl.hidden){
       const b = endEl.querySelector('#endFavBtn');
       if (b) b.textContent = favs.indexOf(cur.id) >= 0 ? 'شيلها من المفضلة' : 'أضف للمفضلة';
@@ -280,7 +297,7 @@
       el.classList.remove('anim');
       if (sh) sh.classList.remove('animshade');
       done && done();
-    }, 340);
+    }, 280);
   }
   function commitForward(){
     const bs = shadeOf(base); if (bs) bs.style.opacity = .6;
@@ -544,10 +561,21 @@
 
   /* service worker */
   if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
+    const hadSW = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadSW || reloaded) return;
+      reloaded = true;
+      location.reload();
+    });
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
 
   /* ---------- deep link ---------- */
+  if (q.get('swupd') && !q.get('s')){
+    const last = LS.get(K_LAST, null);
+    if (last && last.id && STORIES.some(st => st.id === last.id)) open(last.id, (last.p || 1) - 1);
+  }
   if (q.get('s')){
     const st = STORIES.find(s => s.id === q.get('s'));
     if (st) open(st.id, (parseInt(q.get('p'), 10) || 1) - 1);

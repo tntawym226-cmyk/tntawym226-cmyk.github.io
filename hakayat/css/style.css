@@ -1,5 +1,5 @@
-@font-face{font-family:'Naskh';src:url('../fonts/NotoNaskhArabic-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:'Naskh';src:url('../fonts/NotoNaskhArabic-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Naskh';src:url('../fonts/NotoNaskhArabic-Regular.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'Naskh';src:url('../fonts/NotoNaskhArabic-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
 
 :root{
   --paper:#F6EDDC; --paper2:#EFE2C9; --ink:#2A1C10; --gold:#B8863B; --gold2:#D8B26A;
@@ -64,7 +64,7 @@ body{
   position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;
   background:var(--paper);border-radius:14px;
   box-shadow:0 22px 40px -26px rgba(58,36,16,.85), inset 0 0 0 1px rgba(184,134,59,.22);
-  transform-origin:right center;backface-visibility:hidden;will-change:transform;
+  transform-origin:right center;backface-visibility:hidden;will-change:auto;
 }
 .page[hidden]{display:none}
 .page img{width:100%;flex:1 1 0;min-height:0;object-fit:cover;object-position:50% 42%;display:block;background:var(--paper2)}
@@ -72,11 +72,11 @@ body{
 
 .shade{position:absolute;inset:0;pointer-events:none;opacity:0;border-radius:14px;
   background:linear-gradient(to left, rgba(0,0,0,.42), rgba(0,0,0,.05) 55%, rgba(0,0,0,0))}
-.turn{box-shadow:-26px 14px 48px -20px rgba(40,24,8,.55)}
+.turn{box-shadow:none;will-change:transform;transform:translateZ(0)}
 .turn::after{content:'';position:absolute;top:0;bottom:0;left:0;width:16px;pointer-events:none;
   background:linear-gradient(to right, rgba(255,252,240,.75), rgba(255,252,240,0))}
-.anim{transition:transform .32s cubic-bezier(.22,.61,.36,1)}
-.animshade{transition:opacity .32s ease}
+.anim{transition:transform .25s cubic-bezier(.16,.84,.3,1);will-change:transform}
+.animshade{transition:opacity .25s ease-out}
 
 .rail{flex:0 0 auto;height:3px;margin:10px 22px calc(14px + var(--sb));background:rgba(184,134,59,.18);border-radius:3px;overflow:hidden}
 .rail-fill{height:100%;width:0;background:linear-gradient(to left,#B8863B,#D8B26A);border-radius:3px;transition:width .3s ease}
