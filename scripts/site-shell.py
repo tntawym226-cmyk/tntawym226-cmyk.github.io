@@ -1992,6 +1992,7 @@ if(el){
  }
  el.innerHTML='<span data-l="ar">'+a+' · <a href="'+src+'" target="_blank" rel="noopener noreferrer">المصدر</a></span>'+
               '<span data-l="en">'+en+' · <a href="'+src+'" target="_blank" rel="noopener noreferrer">source</a></span>';
+}
 
 function renderFunds(g){
 var fl=document.getElementById('funds-line');
@@ -2003,7 +2004,6 @@ if(fl&&S.emergency){
  fa+=' ولو أجرك الأساسي أقل من إجمالي راتبك، الخصم الحقيقي أقل من كده — الحاسبة بتاخد رقم واحد ومابتسألش عن الأساسي، فالحساب على الإجمالي تقدير مش حقيقة.';
  fe+=' If your basic wage is lower than your gross, the real figure is lower: the calculator takes one number and does not ask for the basic wage, so this is an estimate.';
  fl.innerHTML='<span data-l="ar">'+fa+'</span><span data-l="en">'+fe+'</span>';
-}
 }
 renderFunds(parseFloat(document.getElementById('gross').value)||0);
 }
