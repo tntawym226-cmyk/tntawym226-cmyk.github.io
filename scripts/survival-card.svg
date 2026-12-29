@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">صمود — آخر واحد واقف</title>
+  <desc id="desc">٣٥ موجة، ٦ أنواع وحوش، ٤ أسلحة، وترقية كل موجة.</desc>
+  <style>
+    @font-face { font-family: Cairo; src: url("../tools/prayer/cairo-arabic.woff2") format("woff2"); font-weight: 700; }
+    @font-face { font-family: Alexandria; src: url("../tools/prayer/alexandria-latin.woff2") format("woff2"); font-weight: 400; }
+    .ar { font-family: Cairo, sans-serif; font-weight: 700; }
+    .latin { font-family: Alexandria, sans-serif; font-weight: 400; }
+  </style>
+  <defs>
+    <radialGradient id="back" cx="34%" cy="49%" r="78%">
+      <stop offset="0" stop-color="#101d2e"/>
+      <stop offset=".62" stop-color="#08111e"/>
+      <stop offset="1" stop-color="#050a13"/>
+    </radialGradient>
+    <linearGradient id="word" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#d5fff1"/>
+      <stop offset="1" stop-color="#35e0b0"/>
+    </linearGradient>
+    <linearGradient id="blade" x1=".1" y1="1" x2=".9" y2="0">
+      <stop stop-color="#9c8750"/>
+      <stop offset=".55" stop-color="#ded4b4"/>
+      <stop offset="1" stop-color="#8792ad"/>
+    </linearGradient>
+    <radialGradient id="core" cx="35%" cy="28%" r="80%">
+      <stop stop-color="#9da6b9"/>
+      <stop offset="1" stop-color="#354257"/>
+    </radialGradient>
+    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="10" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="stars" width="91" height="83" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="13" r="1" fill="#b7d7e6" opacity=".19"/>
+      <circle cx="64" cy="37" r=".8" fill="#a8cbb6" opacity=".15"/>
+      <circle cx="36" cy="70" r=".7" fill="#c3cddd" opacity=".13"/>
+    </pattern>
+    <g id="crawler">
+      <path d="M16 0 5 25 28 20Z" fill="#ff4d6d" stroke="#09111c" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="17" cy="14" r="3" fill="#09111c"/>
+    </g>
+    <g id="spitter">
+      <path d="M0 -17 15 -9 15 9 0 17 -15 9 -15 -9Z" fill="#ffc24b" stroke="#09111c" stroke-width="3"/>
+      <circle cy="0" r="5" fill="#101722"/>
+      <circle cy="0" r="2" fill="#ffc24b"/>
+    </g>
+    <g id="leaper">
+      <path d="M0 -19 14 0 0 19 -14 0Z" fill="#ff8a3d" stroke="#09111c" stroke-width="3"/>
+      <path d="M-5 0h10" stroke="#101722" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <g id="brute">
+      <path d="M-17 -14 -5 -20 16 -12 19 8 7 19 -14 15 -20 1Z" fill="#8492b4" stroke="#09111c" stroke-width="3" stroke-linejoin="round"/>
+      <path d="m-8 -3 5 5 9 -7" fill="none" stroke="#1a2738" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g id="diver">
+      <path d="M-22 -15 0 -7 22 -15 12 7 0 15 -12 7Z" fill="#b36bff" stroke="#09111c" stroke-width="3" stroke-linejoin="round"/>
+      <circle cy="4" r="7" fill="#8b52d2"/>
+    </g>
+    <g id="king">
+      <path d="M-25 8 -29 -13 -12 -2 0 -19 12 -2 29 -13 25 8 18 19 -18 19Z" fill="#ff2d55" stroke="#09111c" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M-13 8h26" stroke="#761c38" stroke-width="4"/>
+      <circle cy="-1" r="4" fill="#ffe5ab"/>
+    </g>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#back)"/>
+  <rect width="1200" height="630" fill="url(#stars)"/>
+
+  <!-- Corner marks and the arena echo the original card. -->
+  <g fill="none" stroke="#c8ff4d" stroke-width="3" opacity=".57">
+    <path d="M69 116V70h47"/><path d="M1131 116V70h-47"/>
+    <path d="M69 514v46h47"/><path d="M1131 514v46h-47"/>
+  </g>
+  <circle cx="347" cy="309" r="220" fill="none" stroke="#65773a" stroke-width="2" opacity=".38"/>
+  <circle cx="347" cy="309" r="211" fill="none" stroke="#4d5b2e" stroke-width="1.5" opacity=".55"/>
+  <circle cx="347" cy="309" r="100" fill="none" stroke="#41616a" stroke-width="2" stroke-dasharray="11 12" opacity=".7"/>
+  <circle cx="347" cy="309" r="150" fill="none" stroke="#1d3441" stroke-width="1" opacity=".52"/>
+
+  <!-- The central boss and weapon line. -->
+  <path d="M366 297 568 95" stroke="#19222d" stroke-width="24" stroke-linecap="round" opacity=".9"/>
+  <path d="M366 297 568 95" stroke="url(#blade)" stroke-width="13" stroke-linecap="round"/>
+  <path d="M366 297 568 95" stroke="#e0d9c5" stroke-width="2" stroke-linecap="round" opacity=".65"/>
+  <g transform="translate(573 91) rotate(22)">
+    <rect x="-29" y="-29" width="58" height="58" rx="15" fill="#718098" stroke="#d2d5d1" stroke-width="4"/>
+    <rect x="-21" y="-21" width="42" height="42" rx="10" fill="#8290aa"/>
+    <path d="M-5 -7 6 5 0 14" fill="none" stroke="#101725" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <circle cx="347" cy="309" r="43" fill="#ff2d55" opacity=".12"/>
+  <circle cx="347" cy="309" r="34" fill="none" stroke="#ff5d70" stroke-width="3" opacity=".7"/>
+  <use href="#king" transform="translate(347 309) scale(1.24)" filter="url(#glow)"/>
+
+  <!-- Six enemy silhouettes, one for each type in the game. -->
+  <use href="#crawler" transform="translate(155 121) rotate(-15) scale(1.2)"/>
+  <use href="#crawler" transform="translate(222 190) rotate(19) scale(1.05)"/>
+  <use href="#crawler" transform="translate(84 237) rotate(-25) scale(.9)"/>
+  <use href="#crawler" transform="translate(109 386) rotate(170) scale(.95)"/>
+  <use href="#crawler" transform="translate(190 470) rotate(160) scale(1.08)"/>
+  <use href="#crawler" transform="translate(295 535) rotate(135) scale(.9)"/>
+  <use href="#spitter" transform="translate(203 301) scale(1.15)"/>
+  <use href="#leaper" transform="translate(395 252) scale(.85)"/>
+  <use href="#brute" transform="translate(394 378) scale(1.2)"/>
+  <use href="#diver" transform="translate(618 488) scale(1.15)"/>
+  <use href="#brute" transform="translate(470 345) scale(.9)"/>
+
+  <!-- Arabic title and facts. Keep the number strings in Arabic-Indic form. -->
+  <text class="ar" x="1090" y="345" text-anchor="start" direction="rtl" font-size="104" fill="url(#word)" letter-spacing="-2">صمود</text>
+  <text class="ar" x="1090" y="424" text-anchor="start" direction="rtl" font-size="43" fill="#c8ff4d">آخر واحد واقف</text>
+  <path d="M813 443H1090" stroke="#c8ff4d" stroke-width="2" opacity=".65"/>
+
+  <text class="ar" x="1090" y="505" text-anchor="start" direction="rtl" unicode-bidi="plaintext" font-size="30" fill="#d6dce7">٣٥ موجة · ٦ أنواع وحوش</text>
+  <text class="ar" x="1090" y="551" text-anchor="start" direction="rtl" unicode-bidi="plaintext" font-size="30" fill="#d6dce7">٤ أسلحة · ترقية كل موجة</text>
+
+  <text class="latin" x="64" y="601" font-size="21" fill="#8996aa" letter-spacing="2.4">TANTAWE</text>
+</svg>
