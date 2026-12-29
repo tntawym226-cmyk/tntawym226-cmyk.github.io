@@ -491,3 +491,255 @@ ART["ajaib-al-makhluqat"] = A(
 ART["al-amali-al-zajjaji"] = A(
     layout="plate", pal=('#3A2C1C', '#0B0803', '#FBF3DE'),
     art="""<defs><linearGradient id="alamalialzajjaji-bg" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#3A2C1C"/><stop offset=".55" stop-color="#221A0F"/><stop offset="1" stop-color="#0B0803"/></linearGradient></defs><rect width="200" height="300" fill="url(#alamalialzajjaji-bg)"/><rect x="7" y="7" width="186" height="286" fill="none" stroke="#C7A96A" stroke-width="1.1" opacity="0.36"/><rect x="11.5" y="11.5" width="177" height="277" fill="none" stroke="#C7A96A" stroke-width=".7" opacity="0.198"/><g transform="translate(0 -12)"><circle cx="100" cy="118" r="62" fill="none" stroke="#C7A96A" stroke-width="1.4" opacity=".55"/><circle cx="100" cy="118" r="55" fill="none" stroke="#C7A96A" stroke-width=".8" opacity=".3"/><circle cx="162.0" cy="118.0" r="1.3" fill="#C7A96A" opacity=".45"/><circle cx="159.9" cy="134.0" r="1.3" fill="#C7A96A" opacity=".45"/><circle cx="153.7" cy="149.0" r="1.3" fill="#C7A96A" opacity=".45"/><circle cx="143.8" cy="161.8" r="1.3" fill="#C7A96A" opacity=".45"/><circle cx="131.0" cy="171.7" r="1.3" fill="#C7A96A" opacity=".45"/><circle cx="116.0" cy="177.9" r="1.3" fill="#C7A96A" opacity=".45"/><circle cx="100.0" cy="180.0" r="1.3" fill="#C7A96A" opacity=".45"/><circle cx="84.0" cy="177.9" r="1.3" fill="#C7A96A" opacity=".45"/><circle cx="69.0" cy="171.7" r="1.3" fill="#C7A96A" opacity=".45"/><circle cx="56.2" cy="161.8" r="1.3" fill="#C7A96A" opacity=".45"/><circle cx="46.3" cy="149.0" r="1.3" fill="#C7A96A" opacity=".45"/><circle cx="40.1" cy="134.0" r="1.3" fill="#C7A96A" opacity=".45"/><circle cx="38.0" cy="118.0" r="1.3" fill="#C7A96A" opacity=".45"/><circle cx="40.1" cy="102.0" r="1.3" fill="#C7A96A" opacity=".45"/><circle cx="46.3" cy="87.0" r="1.3" fill="#C7A96A" opacity=".45"/><circle cx="56.2" cy="74.2" r="1.3" fill="#C7A96A" opacity=".45"/><circle cx="69.0" cy="64.3" r="1.3" fill="#C7A96A" opacity=".45"/><circle cx="84.0" cy="58.1" r="1.3" fill="#C7A96A" opacity=".45"/><circle cx="100.0" cy="56.0" r="1.3" fill="#C7A96A" opacity=".45"/><circle cx="116.0" cy="58.1" r="1.3" fill="#C7A96A" opacity=".45"/><circle cx="131.0" cy="64.3" r="1.3" fill="#C7A96A" opacity=".45"/><circle cx="143.8" cy="74.2" r="1.3" fill="#C7A96A" opacity=".45"/><circle cx="153.7" cy="87.0" r="1.3" fill="#C7A96A" opacity=".45"/><circle cx="159.9" cy="102.0" r="1.3" fill="#C7A96A" opacity=".45"/><circle cx="100" cy="86" r="8" fill="#C7A96A" opacity=".9"/><path d="M92 94c-8 3-12 10-12 20h40c0-10-4-17-12-20z" fill="#C7A96A" opacity=".9"/><path d="M100 78c-4 0-6 3-6 6h12c0-3-2-6-6-6z" fill="#EFE5CB"/><path d="M86 128h28l-4 5H90z" fill="#EFE5CB" opacity=".85"/><path d="M100 133v10M92 143h16" stroke="#C7A96A" stroke-width="1.6" opacity=".8"/><circle cx="85.1" cy="157.5" r="5.2" fill="#C7A96A" opacity=".85"/><path d="M85.1 163.5c-6 2-9 7-9 13h18c0-6-3-11-9-13z" fill="#C7A96A" opacity=".7"/><circle cx="60.6" cy="137.8" r="5.2" fill="#C7A96A" opacity=".85"/><path d="M60.6 143.8c-6 2-9 7-9 13h18c0-6-3-11-9-13z" fill="#C7A96A" opacity=".7"/><circle cx="54.5" cy="106.9" r="5.2" fill="#C7A96A" opacity=".85"/><path d="M54.5 112.9c-6 2-9 7-9 13h18c0-6-3-11-9-13z" fill="#C7A96A" opacity=".7"/><circle cx="69.7" cy="79.4" r="5.2" fill="#C7A96A" opacity=".85"/><path d="M69.7 85.4c-6 2-9 7-9 13h18c0-6-3-11-9-13z" fill="#C7A96A" opacity=".7"/><circle cx="99.1" cy="68.0" r="5.2" fill="#C7A96A" opacity=".85"/><path d="M99.1 74.0c-6 2-9 7-9 13h18c0-6-3-11-9-13z" fill="#C7A96A" opacity=".7"/><circle cx="128.9" cy="78.2" r="5.2" fill="#C7A96A" opacity=".85"/><path d="M128.9 84.2c-6 2-9 7-9 13h18c0-6-3-11-9-13z" fill="#C7A96A" opacity=".7"/><circle cx="145.1" cy="105.1" r="5.2" fill="#C7A96A" opacity=".85"/><path d="M145.1 111.1c-6 2-9 7-9 13h18c0-6-3-11-9-13z" fill="#C7A96A" opacity=".7"/><circle cx="140.3" cy="136.2" r="5.2" fill="#C7A96A" opacity=".85"/><path d="M140.3 142.2c-6 2-9 7-9 13h18c0-6-3-11-9-13z" fill="#C7A96A" opacity=".7"/><circle cx="116.6" cy="156.9" r="5.2" fill="#C7A96A" opacity=".85"/><path d="M116.6 162.9c-6 2-9 7-9 13h18c0-6-3-11-9-13z" fill="#C7A96A" opacity=".7"/></g>""")
+
+# ===== the 2026-12 pass, batch 1 =====
+# The ten covers that failed the "do I know the book without the title" test.
+# Each entry below replaces the one drawn earlier for the same slug: these are
+# assigned after it, so the later drawing wins.
+# ---------- shared shapes -------------------------------------------------
+
+def camel(cx, by, s, color, op=1):
+    """A standing camel, facing right: body, hump, neck, head, four legs."""
+    def q(x, y):
+        return "%.1f %.1f" % (cx + x * s, by + y * s)
+    out = ['<g fill="%s" opacity="%s">' % (color, op)]
+    out.append('<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f"/>'
+               % (cx, by - 32 * s, 20 * s, 11 * s))
+    out.append('<path d="M%s Q%s %s Z"/>' % (q(-12, -38), q(-1, -57), q(9, -37)))
+    out.append('</g>')
+    out.append('<path d="M%s Q%s %s" fill="none" stroke="%s" stroke-width="%.1f" stroke-linecap="round" opacity="%s"/>'
+               % (q(16, -34), q(26, -42), q(29, -56), color, 8 * s, op))
+    out.append('<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" fill="%s" opacity="%s" transform="rotate(-18 %.1f %.1f)"/>'
+               % (cx + 33 * s, by - 58 * s, 7 * s, 4.4 * s, color, op,
+                  cx + 33 * s, by - 58 * s))
+    out.append('<path d="M%s l%.1f 0" stroke="%s" stroke-width="%.1f" stroke-linecap="round" opacity="%s"/>'
+               % (q(26, -61), 4 * s, color, 2 * s, op))
+    out.append('<g stroke="%s" stroke-width="%.1f" stroke-linecap="round" opacity="%s">' % (color, 4.4 * s, op))
+    for lx in (-13, -7, 9, 16):
+        out.append('<path d="M%s L%s"/>' % (q(lx, -24), q(lx, -1)))
+    out.append('</g>')
+    out.append('<path d="M%s q%.1f %.1f %.1f %.1f" fill="none" stroke="%s" stroke-width="%.1f" stroke-linecap="round" opacity="%s"/>'
+               % (q(-19, -38), -4 * s, 8 * s, -2 * s, 16 * s, color, 2.2 * s, op))
+    return "".join(out)
+
+
+def chain_link(cx, cy, r, color, rot=0, w=6, op=1):
+    return ('<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" fill="none" stroke="%s" '
+            'stroke-width="%s" opacity="%s" transform="rotate(%s %.1f %.1f)"/>'
+            % (cx, cy, r, r * .64, color, w, op, rot, cx, cy))
+
+
+def bead(cx, cy, r, color, op=1):
+    return ('<g opacity="%s"><circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s"/>'
+            '<circle cx="%.1f" cy="%.1f" r="%.1f" fill="#FFF6DC" opacity=".55"/></g>'
+            % (op, cx, cy, r, color, cx - r * .32, cy - r * .34, r * .3))
+
+
+
+# ---- تاريخ اليعقوبي: ساعة رملية، الزمن يمشي ------------------------------
+ART["tarikh-al-yaqubi"] = A(
+    layout="plate", pal=("#343C6B", "#0B0E22", "#F1E3C4"),
+    art="""
+    <g fill="none" stroke="#E7D7AE" stroke-opacity=".5" stroke-width="2.4">
+      <path d="M64 44 L100 92 L64 152"/>
+      <path d="M136 44 L100 92 L136 152"/>
+      <path d="M64 44 L136 44 M64 152 L136 152"/>
+    </g>
+    <path d="M100 92 L72 72 Q100 64 128 72 Z" fill="#F2DFB0" opacity=".92"/>
+    <path d="M100 92 L78 150 Q100 156 122 150 Z" fill="#F2DFB0" opacity=".32"/>
+    <path d="M100 92 L82 152 Q100 138 118 152 Z" fill="#F2DFB0" opacity=".95"/>
+    <path d="M100 92 L100 122" stroke="#F2DFB0" stroke-width="2.6" opacity=".9"/>
+    <g fill="#E8C87A">
+      <rect x="56" y="34" width="88" height="10" rx="4"/>
+      <rect x="56" y="150" width="88" height="10" rx="4"/>
+    </g>
+    <g stroke="#E8C87A" stroke-width="1.6" opacity=".4" fill="none">
+      <path d="M72 172h56M80 180h40"/>
+    </g>""")
+
+# ---- رحلة ابن جبير: قافلة على الكثبان ------------------------------------
+ART["rihlat-ibn-jubayr"] = A(
+    layout="plate", pal=("#C57A3C", "#4A2610", "#F9EAC8"),
+    art="""
+    <circle cx="146" cy="58" r="26" fill="#F8E4B4" opacity=".92"/>
+    <path d="M0 150 Q40 122 78 146 Q118 172 160 144 Q182 132 200 140 L200 300 L0 300 Z" fill="#7A3F1C" opacity=".55"/>
+    <path d="M0 168 Q46 146 92 168 Q140 192 200 166 L200 300 L0 300 Z" fill="#3A1C0B" opacity=".75"/>
+    """ + camel(92, 176, 1.0, "#3A1C0B") + camel(163, 168, .74, "#3A1C0B", .92) + """
+    <path d="M0 196 Q60 182 112 196 Q160 208 200 198" fill="none" stroke="#F6DFAE" stroke-width="1.6" opacity=".35"/>""")
+
+# ---- تهافت الفلاسفة: العمود المكسور ---------------------------------------
+ART["tahafut-al-falasifa"] = A(
+    layout="plate", pal=("#3D3730", "#12100C", "#E9DEC7"),
+    art="""
+    <g fill="#E4D6B8">
+      <path d="M52 148 L148 148 L156 160 L44 160 Z"/>
+      <path d="M44 160 L156 160 L156 170 L44 170 Z" opacity=".8"/>
+      <path d="M78 148 L78 62 L88 54 L112 54 L122 62 L122 148 Z"/>
+    </g>
+    <g stroke="#3D3730" stroke-width="2.2" opacity=".45">
+      <path d="M90 66 L90 146 M100 60 L100 146 M110 66 L110 146"/>
+    </g>
+    <path d="M78 62 L86 52 L92 60 L98 50 L104 58 L112 50 L116 60 L122 62 L122 68 L78 68 Z" fill="#E4D6B8"/>
+    <g transform="rotate(-13 100 30)" fill="#EFE3C6">
+      <path d="M60 22 L140 22 L146 32 L54 32 Z"/>
+      <path d="M54 32 L146 32 L146 42 L54 42 Z" opacity=".86"/>
+    </g>
+    <g fill="#E4D6B8" opacity=".7">
+      <path d="M126 150 l10 -8 8 8 z"/>
+      <path d="M138 158 l7 -6 6 6 z"/>
+      <path d="M64 152 l9 -7 7 7 z"/>
+    </g>""")
+
+# ---- الكامل في اللغة: الدواة والقلم --------------------------------------
+ART["al-kamil-fi-al-lugha"] = A(
+    layout="paper", pal=("#EDE1C4", "#BFAF8A", "#1F1A10"),
+    art="""
+    <path d="M70 150 Q68 142 80 140 L120 140 Q132 142 130 150 L126 184 Q124 196 100 196 Q76 196 74 184 Z" fill="#241A10"/>
+    <path d="M78 152 Q76 178 86 188" fill="none" stroke="#EDE1C4" stroke-width="2.4" opacity=".3"/>
+    <ellipse cx="100" cy="140" rx="32" ry="7" fill="#3A2A18"/>
+    <ellipse cx="100" cy="139" rx="23" ry="4.4" fill="#12100A"/>
+    <path d="M88.6 155.3 L158.8 86.9 L157.2 85.1 L79.4 144.7 Z" fill="#241A10"/>
+    <path d="M152.4 91.6 L157.2 85.1" stroke="#EDE1C4" stroke-width="1.2" opacity=".9"/>
+    <path d="M155.4 92.4 L150.6 87.2" stroke="#EDE1C4" stroke-width="1" opacity=".55"/>
+    <circle cx="168" cy="96" r="3.2" fill="#241A10" opacity=".7"/>
+    <circle cx="174" cy="108" r="1.7" fill="#241A10" opacity=".45"/>""")
+
+# ---- رسالة الغفران: درج صاعد إلى نجمة ------------------------------------
+ART["risalat-al-ghufran"] = A(
+    layout="plate", pal=("#4E3163", "#1A0F27", "#F3E4C7"),
+    art="""
+    <g fill="#F0DFB4" opacity=".55">
+      <circle cx="42" cy="42" r="1.8"/><circle cx="66" cy="28" r="1.3"/>
+      <circle cx="120" cy="34" r="1.5"/><circle cx="150" cy="70" r="1.2"/>
+      <circle cx="34" cy="92" r="1.4"/><circle cx="168" cy="40" r="1.7"/>
+    </g>
+    <g fill="#F1DFB2">
+      <path d="M22 168 L46 168 L46 156 L70 156 L70 144 L94 144 L94 132 L118 132 L118 120 L142 120 L142 108 L166 108 L166 96 L178 96 L178 178 L22 178 Z"/>
+    </g>
+    <path d="M22 178 L178 178 L178 186 L22 186 Z" fill="#E8C87A" opacity=".55"/>
+    <g transform="translate(158 62)">
+      <path d="M0 -22 L6 -6 L22 0 L6 6 L0 22 L-6 6 L-22 0 L-6 -6 Z" fill="#FBF0CF"/>
+      <path d="M0 -22 L6 -6 L22 0 L6 6 L0 22 L-6 6 L-22 0 L-6 -6 Z" fill="none" stroke="#F1DFB2" stroke-width="1.4" opacity=".5" transform="rotate(45)"/>
+    </g>""")
+
+# ---- صحيح البخاري: مصحف على رحل ------------------------------------------
+ART["sahih-al-bukhari"] = A(
+    layout="plate", pal=("#3E3A22", "#0F0D06", "#F0E1BD"),
+    art="""
+    <g stroke="#7A5A28" stroke-width="8" stroke-linecap="round">
+      <path d="M60 200 L140 152"/>
+      <path d="M140 200 L60 152"/>
+    </g>
+    <g stroke="#4A3416" stroke-width="2.2" opacity=".8">
+      <path d="M60 200 L72 192 M140 200 L128 192"/>
+    </g>
+    <g>
+      <path d="M52 92 L136 92 L136 158 L52 158 Z" fill="#F3E7C6"/>
+      <g stroke="#C7A96A" stroke-width="1" opacity=".8">
+        <path d="M56 96 L56 154 M60 96 L60 154 M64 96 L64 154 M68 96 L68 154"/>
+      </g>
+      <path d="M70 88 L136 88 L136 160 L70 160 Z" fill="#E9D9B2"/>
+      <path d="M128 88 L136 88 L136 160 L128 160 Z" fill="#B08A3E"/>
+      <g stroke="#7A5A28" stroke-width="1.4" opacity=".8">
+        <path d="M128 108 L136 108 M128 140 L136 140"/>
+      </g>
+      <path d="M78 98 L122 98 L122 150 L78 150 Z" fill="none" stroke="#B08A3E" stroke-width="1.3" opacity=".75"/>
+      <path d="M100 104 L108 118 L100 132 L92 118 Z" fill="#B08A3E" opacity=".8"/>
+      <g fill="#B08A3E" opacity=".55">
+        <circle cx="82" cy="102" r="1.8"/><circle cx="118" cy="102" r="1.8"/>
+        <circle cx="82" cy="146" r="1.8"/><circle cx="118" cy="146" r="1.8"/>
+      </g>
+      <g fill="#7A5A28">
+        <rect x="66" y="100" width="8" height="15" rx="2"/>
+        <rect x="66" y="134" width="8" height="15" rx="2"/>
+      </g>
+      <path d="M116 160 L116 180 L110 174 L104 180 L104 160 Z" fill="#B08A3E" opacity=".9"/>
+    </g>""")
+
+# ---- سنن الترمذي: سلسلة السند -------------------------------------------
+ART["sunan-al-tirmidhi"] = A(
+    layout="plate", pal=("#43222B", "#140609", "#F4E5C3"),
+    art="""
+    <circle cx="100" cy="34" r="9" fill="none" stroke="#E9CE92" stroke-width="5"/>
+    """ + chain_link(100, 54, 17, "#E9CE92", 0, 5.4) \
+        + chain_link(100, 80, 17, "#E9CE92", 90, 5.4) \
+        + chain_link(100, 106, 17, "#E9CE92", 0, 5.4) \
+        + chain_link(100, 132, 17, "#E9CE92", 90, 5.4) + """
+    <g fill="#E9CE92">
+      <circle cx="100" cy="158" r="13"/>
+      <circle cx="100" cy="158" r="6" fill="#43222B"/>
+    </g>
+    <g stroke="#E9CE92" stroke-width="1.5" opacity=".4" fill="none">
+      <path d="M72 180 L128 180"/>
+    </g>""")
+
+# ---- حي بن يقظان: وحده على التل ------------------------------------------
+ART["hayy-ibn-yaqzan"] = A(
+    layout="plate", pal=("#243A56", "#0A1526", "#EFE0BB"),
+    art="""
+    <g fill="#F2E6C4" opacity=".85">
+      <circle cx="38" cy="44" r="1.8"/><circle cx="62" cy="26" r="1.2"/>
+      <circle cx="150" cy="36" r="1.6"/><circle cx="170" cy="58" r="1.1"/>
+      <circle cx="124" cy="24" r="1.3"/><circle cx="26" cy="74" r="1.2"/>
+    </g>
+    <g>
+      <circle cx="150" cy="56" r="22" fill="#F5E9C6"/>
+      <circle cx="140" cy="49" r="20" fill="#243A56"/>
+    </g>
+    <path d="M0 206 Q54 148 100 146 Q148 144 200 204 L200 300 L0 300 Z" fill="#0E1B2C" opacity=".9"/>
+    <path d="M0 218 Q54 168 100 166 Q150 164 200 214 L200 300 L0 300 Z" fill="#050C16"/>
+    <g fill="#F0E3BE">
+      <circle cx="100" cy="120" r="9"/>
+      <path d="M91 132 L109 132 L113 160 L105 160 L100 149 L95 160 L87 160 Z"/>
+      <path d="M94 130 L106 130 L106 134 L94 134 Z"/>
+    </g>""")
+
+# ---- العقد الفريد: العقد ------------------------------------------------
+ART["al-iqd-al-farid"] = A(
+    layout="plate", pal=("#1B2440", "#060912", "#F6E4C0"),
+    art="""
+    <path d="M28 62 Q100 176 172 62" fill="none" stroke="#C9A24E" stroke-width="1.6" opacity=".45"/>
+    """ + "".join(bead(*p) for p in [
+        (31, 63, 6.6, "#F0D89C"), (44, 80, 7.4, "#F0D89C"), (58, 96, 7.8, "#E8C87A"),
+        (73, 110, 8.2, "#F0D89C"), (87, 122, 8.4, "#E8C87A"),
+        (113, 122, 8.4, "#E8C87A"), (127, 110, 8.2, "#F0D89C"),
+        (142, 96, 7.8, "#E8C87A"), (156, 80, 7.4, "#F0D89C"), (169, 63, 6.6, "#F0D89C")]) + """
+    <g>
+      <path d="M100 138 L114 156 L100 178 L86 156 Z" fill="#F0D89C"/>
+      <path d="M100 138 L114 156 L100 178 L86 156 Z" fill="none" stroke="#B08A3E" stroke-width="1.4"/>
+      <circle cx="100" cy="156" r="4" fill="#1B2440" opacity=".55"/>
+    </g>
+    <g fill="#F6E4C0" opacity=".5">
+      <circle cx="46" cy="34" r="1.5"/><circle cx="152" cy="30" r="1.3"/><circle cx="176" cy="96" r="1.2"/>
+    </g>""")
+
+# ---- البيان والتبيين: سرلوح مذهّب ---------------------------------------
+ART["al-bayan-wa-tabyin"] = A(
+    layout="paper", pal=("#F7E9C6", "#D8B77E", "#221507"),
+    art="""
+    <rect x="20" y="46" width="160" height="88" fill="#2B4A7A" opacity=".12"/>
+    <rect x="20" y="46" width="160" height="88" fill="none" stroke="#2B4A7A" stroke-width="3"/>
+    <rect x="26" y="52" width="148" height="76" fill="none" stroke="#B08A3E" stroke-width="1.6"/>
+    <g stroke="#B08A3E" stroke-width="1.4" opacity=".9" fill="none">
+      <path d="M32 122 L32 112 M40 122 L40 112 M48 122 L48 112 M56 122 L56 112
+               M64 122 L64 112 M136 122 L136 112 M144 122 L144 112 M152 122 L152 112
+               M160 122 L160 112 M168 122 L168 112"/>
+    </g>
+    <g fill="#2B4A7A">
+      <path d="M100 62 L113 76 L100 90 L87 76 Z"/>
+      <path d="M100 92 L112 104 L100 116 L88 104 Z" opacity=".8"/>
+    </g>
+    <g fill="none" stroke="#B08A3E" stroke-width="2">
+      <path d="M84 74 Q70 62 54 74 Q44 82 54 94 Q70 106 84 94"/>
+      <path d="M116 74 Q130 62 146 74 Q156 82 146 94 Q130 106 116 94"/>
+      <path d="M54 74 Q44 74 38 66 M146 74 Q156 74 162 66"/>
+      <path d="M84 88 Q70 96 56 90 M116 88 Q130 96 144 90"/>
+    </g>
+    <g fill="#B08A3E">
+      <circle cx="38" cy="64" r="3.2"/><circle cx="162" cy="64" r="3.2"/>
+      <circle cx="54" cy="95" r="2.2"/><circle cx="146" cy="95" r="2.2"/>
+      <circle cx="56" cy="89" r="1.8"/><circle cx="144" cy="89" r="1.8"/>
+    </g>
+    <g fill="none" stroke="#2B4A7A" stroke-width="1.2" opacity=".55">
+      <path d="M20 138 L180 138"/>
+    </g>""")
