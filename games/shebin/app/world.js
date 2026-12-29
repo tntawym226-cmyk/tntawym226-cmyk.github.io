@@ -1408,7 +1408,7 @@ export class World {
       const trouser = [0x4a5262, 0x3a404b, 0x5b637a, 0x6d6352, 0x4e5c52, 0x9a8f7e][Math.floor(r() * 6)];
       legM.setColorAt(i * 2, col.clone().setHex(trouser)); legM.setColorAt(i * 2 + 1, col.clone().setHex(trouser));
       armM.setColorAt(i * 2, pc); armM.setColorAt(i * 2 + 1, pc);
-      this.people.push({ x: sp.x, z: sp.z, tx: sp.tx, tz: sp.tz, nx: sp.nx, nz: sp.nz, dir: r() < 0.5 ? 1 : -1, trav: 0, ph: r() * 6.28, spd: 0.85 + r() * 0.6, sc: 0.92 + r() * 0.16, pc });
+      this.people.push({ x: sp.x, z: sp.z, tx: sp.tx, tz: sp.tz, nx: sp.nx, nz: sp.nz, dir: r() < 0.5 ? 1 : -1, trav: 0, ph: r() * 6.28, spd: 0.85 + r() * 0.6, sc: 0.92 + r() * 0.16, pc, cross: 0, wait: 0, gait: 1, push: 0, crossRun: 0 });
     }
     this.peopleMesh = im; this.headMesh = hm; this.legMesh = legM; this.armMesh = armM; this.hairMesh = hairM;
     this.peopleSpots = spots;
@@ -1425,14 +1425,15 @@ export class World {
     this.tmpM = new THREE.Matrix4(); this.tmpQ = new THREE.Quaternion(); this.tmpV3 = new THREE.Vector3(); this.tmpS = new THREE.Vector3(); this.tmpUp = new THREE.Vector3(0, 1, 0);
     this.peopleT = 0;
   }
-  placePerson(p, camPos) {
+  placePerson(p, camPos, maxD) {
     const spots = this.peopleSpots;
+    const far = maxD || 125;
     if (!camPos) { const sp = spots[(Math.random() * spots.length) | 0]; if (sp) { p.x = sp.x; p.z = sp.z; p.tx = sp.tx; p.tz = sp.tz; p.nx = sp.nx; p.nz = sp.nz; } p.trav = 0; p.chk = 0; return; }
     const cand = this._cand; cand.length = 0;
     const cx = Math.floor(camPos.x / 128), cz = Math.floor(camPos.z / 128);
     for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) {
       const l = this.spotGrid.get((cx + i) * 100003 + (cz + j)); if (!l) continue;
-      for (const s of l) { const d = Math.hypot(s.x - camPos.x, s.z - camPos.z); if (d > 20 && d < 125) cand.push(s); }
+      for (const s of l) { const d = Math.hypot(s.x - camPos.x, s.z - camPos.z); if (d > 15 && d < far) cand.push(s); }
     }
     if (!cand.length) { p.trav = 0; p.chk = 0; return; }
     for (let t = 0; t < 8; t++) {
@@ -1448,7 +1449,7 @@ export class World {
   }
 
 
-  tickPeople(dt, camPos) {
+  tickPeople(dt, camPos, carPos) {
     if (!this.people || !this.peopleMesh) return;
     if (!this._pedTmp) {
       this._pedTmp = { Qs: new THREE.Quaternion(), Qs2: new THREE.Quaternion(), V2: new THREE.Vector3(), OFF: new THREE.Vector3() };
@@ -1460,26 +1461,79 @@ export class World {
     const HIP_Y = 0.84, SHO_Y = 1.3825;
     const shown = this.peopleMesh.count || this.people.length;
     let budget = 10;   // cap the reshuffles per frame so a fast drive never spikes
+    let nearCount = 0, crossing = 0;
+    if (this._crossingNow === undefined) this._crossingNow = 0;
+    this._crossTime = (this._crossTime || 0) + dt;
+    if (this._crossingNow && this._crossTime > 20) { this._crossingNow = 0; this._crossTime = 0; }   // stuck crosser safety valve
     // every pedestrian keeps walking even when the quality level only draws some of them,
     // so nobody is left frozen in the road when the count comes back up
     for (let i = 0; i < this.people.length; i++) {
       const p = this.people[i];
-      const step = p.spd * p.dir * dt;
-      p.x += p.tx * step; p.z += p.tz * step; p.trav += Math.abs(step);
-      p.ph += Math.abs(step) * 3.6;
-      p.chk = (p.chk || 0) + Math.abs(step);
-      if (p.trav > 38) { if (budget > 0) { budget--; this.placePerson(p, camPos); } }
-      else if (p.chk > 0.8) { p.chk = 0; if (this.roadAt(p.x, p.z).d < 0.8 && budget > 0) { budget--; this.placePerson(p, camPos); } }
-      else if (camPos) { const dx = p.x - camPos.x, dz = p.z - camPos.z; if (dx * dx + dz * dz > 125 * 125 && budget > 0) { budget--; this.placePerson(p, camPos); } }
+      const cdx = camPos ? p.x - camPos.x : 0, cdz = camPos ? p.z - camPos.z : 0;
+      if (cdx * cdx + cdz * cdz < 3600) nearCount++;
+      if (p.cross > 0) crossing++;
+      const adx = carPos ? p.x - carPos.x : 1e9, adz = carPos ? p.z - carPos.z : 1e9;
+      const carD2 = adx * adx + adz * adz;
+
+      /* ---- behaviour: walk, wait at the kerb, step across, give way to the car ---- */
+      if (p.wait > 0) {
+        // standing at the kerb before stepping off: legs still, no drift
+        p.wait -= dt; p.gait = 0;
+        if (p.wait <= 0) { p.cross = 1; p.crossRun = 0; p.gait = 1; }
+      } else if (p.cross > 0) {
+        const step = 1.35 * dt;
+        // a car coming down the road freezes the walk mid-stride: the cheapest way to read as
+        // "he saw me" without any physics
+        if (carD2 < 30) { p.gait = 0; }
+        else {
+          p.gait = 1;
+          p.x -= p.nx * step; p.z -= p.nz * step;
+          p.crossRun += step; p.trav += step; p.ph += step * 3.6;
+        }
+        // crossed far enough that the far pavement is under him: carry on that side
+        if (p.crossRun > 6 && this.roadAt(p.x, p.z).d > 0.9) { p.cross = 0; p.nx = -p.nx; p.nz = -p.nz; p.dir = -p.dir; this._crossingNow = 0; }
+        else if (p.crossRun > 26) { p.cross = 0; this._crossingNow = 0; }   // never walk off into nothing
+      } else {
+        const step = p.spd * p.dir * dt * (p.gait === 0 ? 0 : 1);
+        p.x += p.tx * step; p.z += p.tz * step; p.trav += Math.abs(step);
+        p.ph += Math.abs(step) * 3.6;
+        p.chk = (p.chk || 0) + Math.abs(step);
+        // one crossing at a time, and only somewhere the player can see it
+        if (!this._crossingNow && carPos && carD2 > 400 && carD2 < 2500 && Math.random() < dt * 0.6) {
+          p.wait = 0.7 + Math.random() * 1.6; p.gait = 0; p._willCross = 1; this._crossingNow = 1;
+        }
+        // turn back at the end of a stretch instead of teleporting: a walker who reverses
+        // reads as a person, a walker who vanishes and reappears 30 m away reads as a bug
+        if (p.trav > 60) { p.trav = 0; p.dir = -p.dir; }
+        else if (p.chk > 0.8) {
+          p.chk = 0;
+          // a bend in the road leaves the walker in the gutter. Step him back onto the
+          // pavement instead of teleporting him: same cost, no pop.
+          if (this.roadAt(p.x, p.z).d < 0.8) {
+            let fixed = false;
+            for (let k = 1; k <= 6 && !fixed; k++) {
+              const sx = p.x + p.nx * 0.6 * k, sz = p.z + p.nz * 0.6 * k;
+              if (this.roadAt(sx, sz).d > 1.2) { p.x = sx; p.z = sz; fixed = true; }
+            }
+            // still nowhere to stand: walk back the way he came rather than pop out of sight
+            if (!fixed) { p.dir = -p.dir; p.trav = 0; }
+          }
+        }
+        else if (camPos && cdx * cdx + cdz * cdz > 125 * 125 && budget > 0) { budget--; this.placePerson(p, camPos); }
+      }
+      // step aside when the car is on top of him: a lateral shove that eases back out
+      const wantPush = carD2 < 36 ? 0.9 : 0;
+      p.push = (p.push || 0) + Math.max(-2 * dt, Math.min(2 * dt, wantPush - (p.push || 0)));
       if (i >= shown) continue;
       // a walk with weight: the body rises on the passing leg, the shoulders roll, and the
       // arms swing against the legs instead of with them
-      const s1 = Math.sin(p.ph), s2 = Math.sin(p.ph * 2);
+      const gait = p.gait === 0 ? 0 : 1;
+      const s1 = Math.sin(p.ph) * gait, s2 = Math.sin(p.ph * 2) * gait;
       const bob = Math.abs(s1) * 0.045;
-      const sway = Math.sin(p.ph * 0.5) * 0.045;
-      const yaw = Math.atan2(p.tx * p.dir, p.tz * p.dir);
+      const sway = Math.sin(p.ph * 0.5) * 0.045 * gait;
+      const yaw = p.cross > 0 ? Math.atan2(-p.nx, -p.nz) : Math.atan2(p.tx * p.dir, p.tz * p.dir);
       Q.setFromAxisAngle(up, yaw);
-      V.set(p.x + p.nx * sway, PAVE_Y + bob, p.z + p.nz * sway); S.set(p.sc, p.sc, p.sc);
+      V.set(p.x + p.nx * (sway + (p.push || 0)), PAVE_Y + bob, p.z + p.nz * (sway + (p.push || 0))); S.set(p.sc, p.sc, p.sc);
       M.compose(V, Q, S);
       this.peopleMesh.setMatrixAt(i, M);
       this.headMesh.setMatrixAt(i, M);
@@ -1502,6 +1556,19 @@ export class World {
         V2.copy(V).add(OFF);
         M.compose(V2, Qs2, S);
         this.armMesh.setMatrixAt(i * 2 + k, M);
+      }
+    }
+    /* the street has to have people in it where the player is. Scattered over a 36 km town,
+       260 walkers left the pavement around the car empty - which reads as a dead street even
+       though everyone is walking. Pull distant walkers into a 15-45 m band, off in the
+       distance where the move cannot be seen. */
+    let topUp = 3;
+    if (camPos && nearCount < 12) {
+      for (let i = 0; i < this.people.length && topUp > 0; i++) {
+        const p = this.people[i];
+        if (p.cross > 0 || p.wait > 0) continue;
+        const dx = p.x - camPos.x, dz = p.z - camPos.z;
+        if (dx * dx + dz * dz > 90 * 90) { topUp--; this.placePerson(p, camPos, 45); }
       }
     }
     for (const m of this.pedMeshes) m.instanceMatrix.needsUpdate = true;
