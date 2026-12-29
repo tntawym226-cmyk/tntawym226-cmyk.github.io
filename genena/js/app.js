@@ -151,7 +151,7 @@
   function letterName(i) { return L[i].name; }
 
   function setTop(title, showBack) {
-    if (title === null) { top.hidden = true; topTitle.textContent = ''; return; }
+    if (title === null) { top.hidden = true; return; }
     top.hidden = false;
     topTitle.textContent = title || '';
     document.getElementById('back').style.visibility = showBack === false ? 'hidden' : 'visible';
@@ -204,7 +204,7 @@
 
   /* ---------------- الصفحة الرئيسية ---------------- */
   function viewHome() {
-    setTop('جنينة', false);
+    setTop('', false);
     var lm = mastery(allLetterIds()), nm = mastery(allNumberIds()), tm = mastery(allMulIds());
     var secs = [
       { id: 'letters', m: lm },
@@ -441,12 +441,12 @@
     for (var b = 1; b <= 12; b++) {
       var bx = boxOf(keyM(t, b));
       h += '<button class="trow ' + (bx >= 3 ? 'master' : bx >= 1 ? 'seen' : '') + '" data-mul="' + t + ',' + b + '">' +
-        '<b><span class="eqx">' + t + ' × ' + b + '</span></b><span><span class="eqx">= ' + (t * b) + '</span></span></button>';
+        '<b><span class="eqx">' + t + ' × ' + b + ' = ' + (t * b) + '</span></b></button>';
     }
     h += '</div>';
     view.innerHTML = h;
     var det = document.getElementById('mdetail');
-    det.innerHTML = '<div class="eq" style="font-size:18px;color:#8A7156;font-weight:400">اختار الجدول فوق، وبعدين دوس على أي سطر تشوفه بالصور</div>';
+    det.innerHTML = '<div class="eq" style="font-size:18px;color:#6B5433;font-weight:400">اختار الجدول فوق، وبعدين دوس على أي سطر تشوفه بالصور</div>';
     view.querySelectorAll('[data-tbl]').forEach(function (el) {
       el.addEventListener('click', function () {
         Tables.cur = parseInt(el.getAttribute('data-tbl'), 10);
@@ -1003,21 +1003,13 @@
       '<div class="setrow"><div><b>الأرقام</b><span>طريقة كتابة الأرقام في التطبيق</span></div>' +
       '<div class="seg"><button data-digits="ar" class="' + (digitMode() === 'ar' ? 'on' : '') + '">عربية</button>' +
       '<button data-digits="latin" class="' + (digitMode() === 'latin' ? 'on' : '') + '">لاتينية</button></div></div>' +
-      '<div class="setrow" id="apkRow" hidden><div><b>نسخة أندرويد</b><span>ملف APK للتثبيت</span></div>' +
-      '<a class="ghostbtn small" href="/downloads/genena.apk" download>تحميل</a></div>' +
       '<div class="setrow"><div><b>شارك التطبيق</b><span>ابعت اللينك لحد</span></div>' +
       '<button class="ghostbtn small" data-share="1">شارك</button></div>' +
-      '<div class="setrow"><div><b>التقدم</b><span>' + Store.d.tests + ' اختبار — ' + Math.round(Store.d.secs / 60) + ' دقيقة</span></div>' +
+      '<div class="setrow"><div><b>التقدم</b><span>' + Store.d.tests + ' اختبار · ' + Math.round(Store.d.secs / 60) + ' دقيقة</span></div>' +
       '<button class="ghostbtn small danger" data-reset="1">امسح</button></div>' +
       '</div>' +
-      '<div class="tiny">جنينة نسخة <span class="eqx" style="font-size:15px;font-weight:700;letter-spacing:.06em;color:#7A5A2E">' + versionStr() + '</span><br>كل حاجة على جهازك، مفيش نت ومفيش حساب.<br>الصوت: CLArTTS (CC BY 4.0)</div>';
+      '<div class="tiny">جنينة نسخة <span class="eqx">' + versionStr() + '</span> · كل حاجة على جهازك، مفيش نت ومفيش حساب.<br>الصوت: CLArTTS <span dir="ltr">(CC BY 4.0)</span></div>';
     view.innerHTML = h;
-    // the APK row is for a phone browser only: an iPhone cannot install it, and
-    // inside the app itself the download has already happened.
-    var apkRow = view.querySelector('#apkRow');
-    if (apkRow && /Android/i.test(navigator.userAgent) && !/;\s*wv\)/i.test(navigator.userAgent)) {
-      apkRow.hidden = false;
-    }
     view.querySelectorAll('[data-font]').forEach(function (b) {
       b.addEventListener('click', function () { Store.d.set.font = parseInt(b.getAttribute('data-font'), 10); Store.save(); applySettings(); viewSettings(); });
     });
@@ -1085,8 +1077,7 @@
   }
 
   function versionStr() {
-    var sep = digitMode() === 'latin' ? '.' : '\u066B';
-    return num(1) + sep + num(0) + sep + num(1) + num(0);
+    return '1.0.9';
   }
   function applySettings() {
     var st = Store.d.set || { font: 1, night: 0 };
