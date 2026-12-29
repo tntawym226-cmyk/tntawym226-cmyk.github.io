@@ -36,8 +36,8 @@ window.MAZRAA = (function () {
     name: { ar: "غِيط", en: "MAZRAA" },
     sub: { ar: "أرض وحصاد", en: "Field & harvest" },
     desc: {
-      ar: "مزرعة — ازرع واسقي واحصد: محاصيل بأوقات وأسعار مختلفة، مواسم بتتغير، آفات وعطش لو سبتهم، و٢٠ مرحلة بأهداف بتتغير.",
-      en: "MAZRAA — plant, water, harvest: crops with their own times and prices, changing seasons, pests and drought if you look away, and 20 levels with goals that keep changing."
+      ar: "مزرعة — ازرع واسقي واحصد: محاصيل بأوقات وأسعار مختلفة، مواسم بتتغير، آفات وعطش لو سبتهم، و١٦ مرحلة بأهداف بتتغير.",
+      en: "MAZRAA — plant, water, harvest: crops with their own times and prices, changing seasons, pests and drought if you look away, and 16 levels with goals that keep changing."
     },
     colors: {
       clay: clay, clayLight: clayLight, clayDark: clayDark, soil: soil,

@@ -15,14 +15,14 @@
 <meta property="og:title" content="محطة — ارسم · وصّل · عدّي">
 <meta property="og:description" content="ارسم الخط بإيدك، القطر بيمشي لوحده، والركاب بينزلوا في المحطة اللي عليها شكلهم.">
 <meta property="og:url" content="https://tantawe.pages.dev/games/mahatta/">
-<meta property="og:image" content="https://tantawe.pages.dev/og/mahatta.jpg?v=64416e46">
+<meta property="og:image" content="https://tantawe.pages.dev/og/mahatta.jpg?v=eb1ce7fb">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="محطة — ارسم · وصّل · عدّي">
 <meta name="twitter:description" content="ارسم خطوط المترو بإيدك، وصّل الركاب، وخلّي المحطة ماشية.">
-<meta name="twitter:image" content="https://tantawe.pages.dev/og/mahatta.jpg?v=64416e46">
+<meta name="twitter:image" content="https://tantawe.pages.dev/og/mahatta.jpg?v=eb1ce7fb">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -31,7 +31,7 @@
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "محطة MAHATTA", "alternateName": "MAHATTA", "url": "https://tantawe.pages.dev/games/mahatta/", "description": "ارسم خطوط المترو بإيدك، وصّل الركاب لمحطاتهم، وخلّي المحطة ماشية. ٥٠ وردية في خمسة خطوط.", "inLanguage": ["ar", "en"], "genre": ["خطوط", "توصيل", "ذكاء"], "applicationCategory": "Game", "gamePlatform": "Web browser", "operatingSystem": "Any browser", "isAccessibleForFree": true, "image": "https://tantawe.pages.dev/og/mahatta.jpg", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EGP"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "محطة MAHATTA", "alternateName": "MAHATTA", "url": "https://tantawe.pages.dev/games/mahatta/", "description": "ارسم خطوط المترو بإيدك، وصّل الركاب لمحطاتهم، وخلّي المحطة ماشية. ٥٠ وردية في خمسة خطوط.", "inLanguage": ["ar", "en"], "genre": ["خطوط", "توصيل", "ذكاء"], "applicationCategory": "Game", "gamePlatform": "Web browser", "operatingSystem": "Any browser", "isAccessibleForFree": true, "image": "https://tantawe.pages.dev/og/mahatta.jpg?v=eb1ce7fb", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EGP"}}</script>
 <link rel="stylesheet" href="../../fonts.css">
 <link rel="stylesheet" href="styles.css?v=1">
 <link rel="stylesheet" href="../share.css?v=3">
@@ -71,7 +71,7 @@
     <p class="tag">ارسم الخط، وصّل الركاب، خلّي المحطة ماشية.</p>
 
     <div class="stats">
-      <div><b>٤٠</b><span>وردية</span></div>
+      <div><b id="startShiftCount">٠</b><span>وردية</span></div>
       <div><b>٥</b><span>خطوط</span></div>
       <div><b>٦</b><span>أنواع محطات</span></div>
     </div>
@@ -98,7 +98,7 @@
   <!-- ===================== play ===================== -->
   <main class="screen screen--play" id="playScreen" hidden>
     <div class="hud">
-      <div class="chip"><span>وردية</span><b id="hudShift">١ / ٤٠</b></div>
+      <div class="chip"><span>وردية</span><b id="hudShift">٠ / ٠</b></div>
       <div class="chip"><span>ركاب</span><b id="hudPax">٠ / ١١</b></div>
       <div class="chip"><span>وقت</span><b id="hudTime">١:١٥</b></div>
       <button class="bar-btn hud-pause" id="pauseBtn" type="button" aria-label="وقف">
@@ -164,6 +164,6 @@
 </div>
 <script src="brand.js?v=1"></script>
 <script src="shifts.js?v=1"></script>
-<script src="game.js?v=1"></script><script src="../share.js?v=13" defer></script><!-- Cloudflare Web Analytics --><script>window.addEventListener('load',function(){var s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "f78a8e7176c4497d8364e80ecf978dc9"}');document.head.appendChild(s);});</script><!-- End Cloudflare Web Analytics -->
+<script src="game.js?v=2"></script><script src="../share.js?v=13" defer></script><!-- Cloudflare Web Analytics --><script>window.addEventListener('load',function(){var s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "f78a8e7176c4497d8364e80ecf978dc9"}');document.head.appendChild(s);});</script><!-- End Cloudflare Web Analytics -->
 <script src="/assets/updater.js" defer></script></body>
 </html>

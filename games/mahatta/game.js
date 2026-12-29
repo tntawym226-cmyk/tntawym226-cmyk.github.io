@@ -98,7 +98,7 @@ var LINES = [
 ];
 var UNLOCK = [0, 0, 0, 12, 30];      /* stars needed to open each line */
 var PER_LINE = 10;                   /* shifts per line */
-var TOTAL_SHIFTS = LINES.length * PER_LINE;
+var TOTAL_SHIFTS = (window.MAHATTA_SHIFTS || []).length;
 var MAX_STATIONS_PER_LINE = 9;
 var CAP = 6;                         /* train capacity */
 var CROWD = 8;                       /* waiting passengers that count as crowding */
@@ -563,6 +563,7 @@ function nextShift(line) {
   return shiftOfLine(line) + PER_LINE - 1;
 }
 function renderStart() {
+  $('startShiftCount').textContent = ar(TOTAL_SHIFTS);
   var open = unlockedLines();
   if (UI.sel >= open) UI.sel = open - 1;
   var box = $('lineChips');

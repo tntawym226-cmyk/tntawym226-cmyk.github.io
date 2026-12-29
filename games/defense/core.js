@@ -6,8 +6,7 @@ window.DEF = (function () {
   var COLS = 8, ROWS = 11;
 
   /* ---------------- the roads: one per map ---------------- */
-  /* كل خريطة ليها طريقها واقتصادها وبرجها الجديد. الموجات ٩ لكل خريطة،
-     والبوس في آخرها. */
+  /* كل خريطة ليها طريقها واقتصادها وبرجها الجديد. الموجات محفوظة حسب الخريطة، وإجماليها بيتحسب من البيانات. */
   var MAPS = [
     {
       key: "nile", name: "حصن النيل", nameEn: "Nile fort", sub: "الطريق الأول", subEn: "The first road",
@@ -36,7 +35,6 @@ window.DEF = (function () {
     }
   ];
   var CUR_MAP = 0;
-  var WAVES_PER_MAP = 14;
 
   var WAY = MAPS[0].way, SEG = [], TOTAL = 0;
 
@@ -187,55 +185,63 @@ window.DEF = (function () {
   /* ---------------- waves ---------------- */
   /* hp is a multiplier on the enemy's base hp; bonus is gold for clearing.
      Every wave is beatable with the right mix and none of them dies on its own. */
-  var WAVES = [
-    /* ---------- الخريطة ١ · حصن النيل (١-٩) ---------- */
-    { hp: 1.00, bonus: 26, groups: [{ t: "scorpion", n: 6, gap: 1.0 }] },
-    { hp: 1.00, bonus: 26, groups: [{ t: "scorpion", n: 9, gap: 0.8 }] },
-    { hp: 1.00, bonus: 28, groups: [{ t: "scorpion", n: 6, gap: 0.8 }, { t: "jackal", n: 2, gap: 1.4, at: 3 }] },
-    { hp: 1.00, bonus: 30, groups: [{ t: "jackal", n: 8, gap: 0.8 }] },
-    { hp: 1.00, bonus: 32, groups: [{ t: "jackal", n: 5, gap: 0.9 }, { t: "mummy", n: 2, gap: 2.4, at: 2 }] },
-    { hp: 1.05, bonus: 34, groups: [{ t: "scorpion", n: 16, gap: 0.35 }, { t: "jackal", n: 4, gap: 1.2, at: 2 }] },
-    { hp: 1.05, bonus: 36, groups: [{ t: "mummy", n: 4, gap: 2.0 }, { t: "jackal", n: 7, gap: 0.8, at: 1 }] },
-    { hp: 1.15, bonus: 38, groups: [{ t: "jackal", n: 8, gap: 0.7 }, { t: "golem", n: 1, gap: 1, at: 4 }] },
-    { hp: 1.05, bonus: 44, groups: [{ t: "scorpion", n: 14, gap: 0.40 }, { t: "mummy", n: 1, gap: 2.4, at: 3 }] },
-    { hp: 1.10, bonus: 46, groups: [{ t: "jackal", n: 10, gap: 0.60 }, { t: "golem", n: 1, gap: 3.2, at: 5 }] },
-    { hp: 1.12, bonus: 48, groups: [{ t: "mummy", n: 3, gap: 1.9 }, { t: "scorpion", n: 16, gap: 0.32, at: 2 }] },
-    { hp: 1.18, bonus: 50, groups: [{ t: "golem", n: 1, gap: 3.0 }, { t: "jackal", n: 9, gap: 0.60, at: 1 }] },
-    { hp: 1.25, bonus: 56, groups: [{ t: "jackal", n: 12, gap: 0.45 }, { t: "mummy", n: 3, gap: 2.0, at: 2 }] },
-    { hp: 0.70, bonus: 70, boss: true, groups: [{ t: "serpent", n: 1, gap: 1, at: 2 }, { t: "jackal", n: 6, gap: 0.8 }, { t: "mummy", n: 2, gap: 2, at: 5 }] },
-    /* ---------- الخريطة ٢ · طريق الصحرا (١٠-١٨) ---------- */
-    { hp: 1.15, bonus: 40, groups: [{ t: "jackal", n: 7, gap: 0.85 }, { t: "mummy", n: 1, gap: 2.2, at: 3 }] },
-    { hp: 1.20, bonus: 42, groups: [{ t: "mummy", n: 3, gap: 1.8 }, { t: "scorpion", n: 12, gap: 0.35, at: 1 }] },
-    { hp: 1.25, bonus: 44, groups: [{ t: "golem", n: 1, gap: 3.0 }, { t: "jackal", n: 10, gap: 0.6, at: 2 }] },
-    { hp: 1.30, bonus: 46, groups: [{ t: "scorpion", n: 30, gap: 0.22 }, { t: "mummy", n: 3, gap: 2.0, at: 3 }] },
-    { hp: 1.35, bonus: 48, groups: [{ t: "golem", n: 3, gap: 2.6 }, { t: "mummy", n: 4, gap: 2.0, at: 2 }] },
-    { hp: 1.40, bonus: 50, groups: [{ t: "jackal", n: 16, gap: 0.45 }, { t: "golem", n: 2, gap: 3.0, at: 4 }] },
-    { hp: 1.45, bonus: 52, groups: [{ t: "mummy", n: 8, gap: 1.3 }, { t: "scorpion", n: 24, gap: 0.25, at: 1 }] },
-    { hp: 1.55, bonus: 54, groups: [{ t: "golem", n: 5, gap: 2.0 }, { t: "jackal", n: 12, gap: 0.5, at: 1 }] },
-    { hp: 1.60, bonus: 56, groups: [{ t: "scorpion", n: 36, gap: 0.18 }, { t: "golem", n: 1, gap: 3.0, at: 3 }] },
-    { hp: 1.65, bonus: 58, groups: [{ t: "mummy", n: 7, gap: 1.3 }, { t: "jackal", n: 14, gap: 0.45, at: 1 }] },
-    { hp: 1.70, bonus: 60, groups: [{ t: "golem", n: 4, gap: 2.2 }, { t: "scorpion", n: 30, gap: 0.22, at: 2 }] },
-    { hp: 1.80, bonus: 62, groups: [{ t: "jackal", n: 22, gap: 0.30 }, { t: "mummy", n: 6, gap: 1.5, at: 2 }] },
-    { hp: 1.95, bonus: 66, groups: [{ t: "golem", n: 3, gap: 2.4 }, { t: "mummy", n: 8, gap: 1.2, at: 1 }, { t: "jackal", n: 16, gap: 0.4, at: 4 }] },
-    { hp: 1.00, bonus: 90, boss: true, groups: [{ t: "serpent2", n: 1, gap: 1, at: 2 }, { t: "mummy", n: 4, gap: 1.8 }, { t: "jackal", n: 8, gap: 0.7, at: 1 }] },
-    /* ---------- الخريطة ٣ · المعبد الأخير (١٩-٢٧) ---------- */
-    { hp: 1.70, bonus: 56, groups: [{ t: "jackal", n: 9, gap: 0.7 }, { t: "golem", n: 1, gap: 2.6, at: 3 }] },
-    { hp: 1.80, bonus: 58, groups: [{ t: "mummy", n: 4, gap: 1.7 }, { t: "scorpion", n: 16, gap: 0.3, at: 1 }] },
-    { hp: 1.90, bonus: 60, groups: [{ t: "golem", n: 2, gap: 2.6 }, { t: "mummy", n: 3, gap: 1.9, at: 2 }] },
-    { hp: 2.00, bonus: 62, groups: [{ t: "jackal", n: 20, gap: 0.35 }, { t: "golem", n: 3, gap: 2.6, at: 3 }] },
-    { hp: 2.00, bonus: 64, groups: [{ t: "mummy", n: 7, gap: 1.4 }, { t: "golem", n: 3, gap: 2.6, at: 2 }] },
-    { hp: 2.20, bonus: 66, groups: [{ t: "scorpion", n: 30, gap: 0.2 }, { t: "jackal", n: 12, gap: 0.55, at: 1 }] },
-    { hp: 2.35, bonus: 68, groups: [{ t: "golem", n: 4, gap: 2.2 }, { t: "mummy", n: 5, gap: 1.8, at: 2 }] },
-    { hp: 2.50, bonus: 70, groups: [{ t: "jackal", n: 22, gap: 0.3 }, { t: "golem", n: 4, gap: 2.4, at: 2 }, { t: "mummy", n: 4, gap: 2.0, at: 4 }] },
-    { hp: 2.20, bonus: 70, groups: [{ t: "jackal", n: 24, gap: 0.30 }, { t: "golem", n: 2, gap: 2.8, at: 2 }] },
-    { hp: 2.30, bonus: 72, groups: [{ t: "mummy", n: 9, gap: 1.2 }, { t: "scorpion", n: 30, gap: 0.22, at: 1 }] },
-    { hp: 2.40, bonus: 74, groups: [{ t: "golem", n: 5, gap: 2.0 }, { t: "jackal", n: 18, gap: 0.35, at: 2 }] },
-    { hp: 2.55, bonus: 78, groups: [{ t: "mummy", n: 12, gap: 1.0 }, { t: "golem", n: 3, gap: 2.4, at: 3 }] },
-    { hp: 2.75, bonus: 84, groups: [{ t: "jackal", n: 28, gap: 0.25 }, { t: "golem", n: 4, gap: 2.2, at: 2 }, { t: "mummy", n: 8, gap: 1.2, at: 5 }] },
-    { hp: 1.00, bonus: 120, boss: true, groups: [{ t: "serpent3", n: 1, gap: 1, at: 3 }, { t: "golem", n: 4, gap: 2.4 }, { t: "mummy", n: 6, gap: 1.6, at: 2 }] }
+  var WAVES_BY_MAP = [
+    [
+      /* ---------- الخريطة ١ · حصن النيل (١-١٤) ---------- */
+      { hp: 1.00, bonus: 26, groups: [{ t: "scorpion", n: 6, gap: 1.0 }] },
+      { hp: 1.00, bonus: 26, groups: [{ t: "scorpion", n: 9, gap: 0.8 }] },
+      { hp: 1.00, bonus: 28, groups: [{ t: "scorpion", n: 6, gap: 0.8 }, { t: "jackal", n: 2, gap: 1.4, at: 3 }] },
+      { hp: 1.00, bonus: 30, groups: [{ t: "jackal", n: 8, gap: 0.8 }] },
+      { hp: 1.00, bonus: 32, groups: [{ t: "jackal", n: 5, gap: 0.9 }, { t: "mummy", n: 2, gap: 2.4, at: 2 }] },
+      { hp: 1.05, bonus: 34, groups: [{ t: "scorpion", n: 16, gap: 0.35 }, { t: "jackal", n: 4, gap: 1.2, at: 2 }] },
+      { hp: 1.05, bonus: 36, groups: [{ t: "mummy", n: 4, gap: 2.0 }, { t: "jackal", n: 7, gap: 0.8, at: 1 }] },
+      { hp: 1.15, bonus: 38, groups: [{ t: "jackal", n: 8, gap: 0.7 }, { t: "golem", n: 1, gap: 1, at: 4 }] },
+      { hp: 1.05, bonus: 44, groups: [{ t: "scorpion", n: 14, gap: 0.40 }, { t: "mummy", n: 1, gap: 2.4, at: 3 }] },
+      { hp: 1.10, bonus: 46, groups: [{ t: "jackal", n: 10, gap: 0.60 }, { t: "golem", n: 1, gap: 3.2, at: 5 }] },
+      { hp: 1.12, bonus: 48, groups: [{ t: "mummy", n: 3, gap: 1.9 }, { t: "scorpion", n: 16, gap: 0.32, at: 2 }] },
+      { hp: 1.18, bonus: 50, groups: [{ t: "golem", n: 1, gap: 3.0 }, { t: "jackal", n: 9, gap: 0.60, at: 1 }] },
+      { hp: 1.25, bonus: 56, groups: [{ t: "jackal", n: 12, gap: 0.45 }, { t: "mummy", n: 3, gap: 2.0, at: 2 }] },
+      { hp: 0.70, bonus: 70, boss: true, groups: [{ t: "serpent", n: 1, gap: 1, at: 2 }, { t: "jackal", n: 6, gap: 0.8 }, { t: "mummy", n: 2, gap: 2, at: 5 }] },
+    ],
+    [
+      /* ---------- الخريطة ٢ · طريق الصحرا (١٥-٢٨) ---------- */
+      { hp: 1.15, bonus: 40, groups: [{ t: "jackal", n: 7, gap: 0.85 }, { t: "mummy", n: 1, gap: 2.2, at: 3 }] },
+      { hp: 1.20, bonus: 42, groups: [{ t: "mummy", n: 3, gap: 1.8 }, { t: "scorpion", n: 12, gap: 0.35, at: 1 }] },
+      { hp: 1.25, bonus: 44, groups: [{ t: "golem", n: 1, gap: 3.0 }, { t: "jackal", n: 10, gap: 0.6, at: 2 }] },
+      { hp: 1.30, bonus: 46, groups: [{ t: "scorpion", n: 30, gap: 0.22 }, { t: "mummy", n: 3, gap: 2.0, at: 3 }] },
+      { hp: 1.35, bonus: 48, groups: [{ t: "golem", n: 3, gap: 2.6 }, { t: "mummy", n: 4, gap: 2.0, at: 2 }] },
+      { hp: 1.40, bonus: 50, groups: [{ t: "jackal", n: 16, gap: 0.45 }, { t: "golem", n: 2, gap: 3.0, at: 4 }] },
+      { hp: 1.45, bonus: 52, groups: [{ t: "mummy", n: 8, gap: 1.3 }, { t: "scorpion", n: 24, gap: 0.25, at: 1 }] },
+      { hp: 1.55, bonus: 54, groups: [{ t: "golem", n: 5, gap: 2.0 }, { t: "jackal", n: 12, gap: 0.5, at: 1 }] },
+      { hp: 1.60, bonus: 56, groups: [{ t: "scorpion", n: 36, gap: 0.18 }, { t: "golem", n: 1, gap: 3.0, at: 3 }] },
+      { hp: 1.65, bonus: 58, groups: [{ t: "mummy", n: 7, gap: 1.3 }, { t: "jackal", n: 14, gap: 0.45, at: 1 }] },
+      { hp: 1.70, bonus: 60, groups: [{ t: "golem", n: 4, gap: 2.2 }, { t: "scorpion", n: 30, gap: 0.22, at: 2 }] },
+      { hp: 1.80, bonus: 62, groups: [{ t: "jackal", n: 22, gap: 0.30 }, { t: "mummy", n: 6, gap: 1.5, at: 2 }] },
+      { hp: 1.95, bonus: 66, groups: [{ t: "golem", n: 3, gap: 2.4 }, { t: "mummy", n: 8, gap: 1.2, at: 1 }, { t: "jackal", n: 16, gap: 0.4, at: 4 }] },
+      { hp: 1.00, bonus: 90, boss: true, groups: [{ t: "serpent2", n: 1, gap: 1, at: 2 }, { t: "mummy", n: 4, gap: 1.8 }, { t: "jackal", n: 8, gap: 0.7, at: 1 }] },
+    ],
+    [
+      /* ---------- الخريطة ٣ · المعبد الأخير (٢٩-٤٢) ---------- */
+      { hp: 1.70, bonus: 56, groups: [{ t: "jackal", n: 9, gap: 0.7 }, { t: "golem", n: 1, gap: 2.6, at: 3 }] },
+      { hp: 1.80, bonus: 58, groups: [{ t: "mummy", n: 4, gap: 1.7 }, { t: "scorpion", n: 16, gap: 0.3, at: 1 }] },
+      { hp: 1.90, bonus: 60, groups: [{ t: "golem", n: 2, gap: 2.6 }, { t: "mummy", n: 3, gap: 1.9, at: 2 }] },
+      { hp: 2.00, bonus: 62, groups: [{ t: "jackal", n: 20, gap: 0.35 }, { t: "golem", n: 3, gap: 2.6, at: 3 }] },
+      { hp: 2.00, bonus: 64, groups: [{ t: "mummy", n: 7, gap: 1.4 }, { t: "golem", n: 3, gap: 2.6, at: 2 }] },
+      { hp: 2.20, bonus: 66, groups: [{ t: "scorpion", n: 30, gap: 0.2 }, { t: "jackal", n: 12, gap: 0.55, at: 1 }] },
+      { hp: 2.35, bonus: 68, groups: [{ t: "golem", n: 4, gap: 2.2 }, { t: "mummy", n: 5, gap: 1.8, at: 2 }] },
+      { hp: 2.50, bonus: 70, groups: [{ t: "jackal", n: 22, gap: 0.3 }, { t: "golem", n: 4, gap: 2.4, at: 2 }, { t: "mummy", n: 4, gap: 2.0, at: 4 }] },
+      { hp: 2.20, bonus: 70, groups: [{ t: "jackal", n: 24, gap: 0.30 }, { t: "golem", n: 2, gap: 2.8, at: 2 }] },
+      { hp: 2.30, bonus: 72, groups: [{ t: "mummy", n: 9, gap: 1.2 }, { t: "scorpion", n: 30, gap: 0.22, at: 1 }] },
+      { hp: 2.40, bonus: 74, groups: [{ t: "golem", n: 5, gap: 2.0 }, { t: "jackal", n: 18, gap: 0.35, at: 2 }] },
+      { hp: 2.55, bonus: 78, groups: [{ t: "mummy", n: 12, gap: 1.0 }, { t: "golem", n: 3, gap: 2.4, at: 3 }] },
+      { hp: 2.75, bonus: 84, groups: [{ t: "jackal", n: 28, gap: 0.25 }, { t: "golem", n: 4, gap: 2.2, at: 2 }, { t: "mummy", n: 8, gap: 1.2, at: 5 }] },
+      { hp: 1.00, bonus: 120, boss: true, groups: [{ t: "serpent3", n: 1, gap: 1, at: 3 }, { t: "golem", n: 4, gap: 2.4 }, { t: "mummy", n: 6, gap: 1.6, at: 2 }] }
+    ]
   ];
+  var WAVES = [];
+  WAVES_BY_MAP.forEach(function (mapWaves) { WAVES = WAVES.concat(mapWaves); });
 
-  function waveDef(i) { return WAVES[CUR_MAP * WAVES_PER_MAP + (i | 0)] || null; }
+  function waveDef(i) { return (WAVES_BY_MAP[CUR_MAP] || [])[i | 0] || null; }
 
   /* ---------------- world ---------------- */
   function makeWorld() {
@@ -264,7 +270,10 @@ window.DEF = (function () {
     };
   }
 
-  function totalWaves() { return WAVES_PER_MAP; }
+  function totalWaves(mapIndex) {
+    var i = mapIndex == null ? CUR_MAP : (mapIndex | 0);
+    return (WAVES_BY_MAP[i] || []).length;
+  }
 
   function queueFor(waveIndex) {
     var w = waveDef(waveIndex);
@@ -288,7 +297,7 @@ window.DEF = (function () {
 
   function startWave(world) {
     if (world.running || world.over) return false;
-    if (world.wave >= WAVES_PER_MAP) return false;
+    if (world.wave >= totalWaves()) return false;
     world.queue = queueFor(world.wave);
     world.waveTime = 0;
     world.running = true;
@@ -451,7 +460,7 @@ window.DEF = (function () {
       world.stats.goldEarned += w.bonus;
       world.wave++;
       world.fx.push({ k: "clear", wave: world.wave - 1, bonus: w.bonus });
-      if (world.wave >= WAVES_PER_MAP) { world.over = true; world.won = true; world.fx.push({ k: "win" }); }
+      if (world.wave >= totalWaves()) { world.over = true; world.won = true; world.fx.push({ k: "win" }); }
     }
   }
 
@@ -514,7 +523,7 @@ window.DEF = (function () {
   function restore(data) {
     var w = makeWorld();
     if (!data || data.v !== 1) return w;
-    w.wave = Math.max(0, Math.min(WAVES_PER_MAP, data.wave | 0));
+    w.wave = Math.max(0, Math.min(totalWaves(), data.wave | 0));
     w.lives = Math.max(1, Math.min(MAPS[CUR_MAP].lives, data.lives | 0));
     w.gold = Math.max(0, data.gold | 0);
     w.stats.kills = data.kills | 0;
@@ -529,7 +538,7 @@ window.DEF = (function () {
     COLS: COLS, ROWS: ROWS,
     MAPS: MAPS, mapCount: mapCount, setMap: setMap, mapIndex: mapIndex, mapDef: mapDef,
     way: function () { return WAY; }, seg: function () { return SEG; }, total: function () { return TOTAL; },
-    waveDef: waveDef, wavesPerMap: WAVES_PER_MAP,
+    waveDef: waveDef, get wavesPerMap() { return totalWaves(); },
     WAY: WAY, SEG: SEG, TOTAL: TOTAL,
     posAt: posAt, pos: pos, isPathCell: isPathCell, inGrid: inGrid, cellKey: cellKey,
     ENEMY: ENEMY, TOWER: TOWER, TOWER_ORDER: TOWER_ORDER, towerStats: towerStats, dps: dps,

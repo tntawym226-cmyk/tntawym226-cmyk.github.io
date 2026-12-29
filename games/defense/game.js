@@ -13,7 +13,7 @@
   function saveKey() { return SAVE_KEY + ":" + mapKey(); }
   function bestKey() { return BEST_KEY + ":" + mapKey(); }
   function mapCleared(i) {
-    try { return (parseInt(localStorage.getItem(BEST_KEY + ":" + DEF.MAPS[i].key) || "0", 10) || 0) >= DEF.wavesPerMap; } catch (e) { return false; }
+    try { return (parseInt(localStorage.getItem(BEST_KEY + ":" + DEF.MAPS[i].key) || "0", 10) || 0) >= DEF.totalWaves(i); } catch (e) { return false; }
   }
   function mapUnlocked(i) { return i === 0 || mapCleared(i - 1); }
   var STEP = 1 / 60;
@@ -51,7 +51,6 @@
     resumed: "رجعت من الموجة",
     over: "الأرواح خلصت",
     overSub: "الموجة اللي وقفتك",
-    won: "خلصت الـ٢٢ موجة",
     wonSub: "المعبد في أمان. جرّب تاني بمزيج تاني من الأبراج.",
     again: "من الأول", close: "تمام", help: "طريقة اللعب",
     reached: "وصلت للموجة", kills: "قتلت", unspent: "ذهب مش مصروف",
@@ -1069,9 +1068,11 @@
     setText($("hudLives"), num(fmt(W.lives)));
     var wv = $("hudWave");
     var wvTxt = num(W.wave);
-    if (wv.__n !== wvTxt) {
-      wv.__n = wvTxt;
-      wv.innerHTML = wvTxt + "<i>/" + num(DEF.totalWaves()) + "</i>";
+    var wvTotal = num(DEF.totalWaves());
+    var wvKey = wvTxt + "/" + wvTotal;
+    if (wv.__n !== wvKey) {
+      wv.__n = wvKey;
+      wv.innerHTML = wvTxt + "<i>/" + wvTotal + "</i>";
     }
     $("livesCell").classList.toggle("is-low", W.lives <= 5);
 
@@ -1112,7 +1113,7 @@
     /* action row */
     var wb = $("waveBtn");
     if (W.over) {
-      wb.textContent = W.won ? TXT.won : TXT.over;
+      wb.textContent = W.won ? wonText() : TXT.over;
       wb.classList.add("is-busy");
     } else if (W.running) {
       var left = W.queue.length + W.enemies.length;
@@ -1267,10 +1268,12 @@
     });
   }
 
+  function wonText() { return "خلصت الـ" + num(DEF.totalWaves()) + " موجة"; }
+
   function showWin() {
     openOverlay(function () {
       $("ovIcon").innerHTML = '<svg viewBox="0 0 48 48" fill="none" stroke="#EED6B5" stroke-width="2.2" stroke-linejoin="round"><path d="M24 5 30 17l13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2z" fill="rgba(238, 214, 181,.14)"/></svg>';
-      $("ovTitle").textContent = TXT.won;
+      $("ovTitle").textContent = wonText();
       $("ovSub").textContent = TXT.wonSub;
       $("ovStats").innerHTML = statBox(num(W.lives), TXT.lives) + statBox(num(W.stats.kills), TXT.kills) + statBox(num(bestWave()), "أحسن موجة");
       $("ovLeaks").innerHTML = leakRows();

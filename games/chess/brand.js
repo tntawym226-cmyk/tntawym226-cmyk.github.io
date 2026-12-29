@@ -22,8 +22,8 @@ window.BRAND = (function () {
     name: { ar: "تاج", en: "TAJ" },
     sub: { ar: "لعبة الملوك", en: "The royal game" },
     desc: {
-      ar: "شطرنج كامل القواعد ضد الكمبيوتر: تبييت، أخذ بالتجاوز، ترقية، كش مات، وتعادل. خمس مستويات من المبتدئ للقوي.",
-      en: "Full-rules chess against the computer: castling, en passant, promotion, checkmate and draws. Five levels from beginner to strong."
+      ar: "شطرنج كامل القواعد ضد الكمبيوتر: تبييت، أخذ بالتجاوز، ترقية، كش مات، وتعادل. أربع مستويات من المبتدئ للقوي.",
+      en: "Full-rules chess against the computer: castling, en passant, promotion, checkmate and draws. Four levels from beginner to strong."
     },
     colors: { bg: bg, ink: ink, accent: accent, accentLight: accentLight, accentDark: accentDark, jade: jade },
     logo: logo
