@@ -138,6 +138,7 @@ body.has-tabs{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .rbody .txt{font-family:"Quran","Scheherazade New",serif;font-size:var(--qfs,26px);line-height:2.15;text-align:justify;direction:rtl;word-spacing:.06em}
 .rbody .ay{color:var(--accent-2);font-size:.72em;font-weight:700;padding:0 .12em}
 .rfoot{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--glass)}
+.rfoot[hidden]{display:none}
 @font-face{font-family:"Quran";src:url("quran-font.ttf") format("truetype");font-display:swap}
 
 /* ============ v4: dark mode, per-section identity, adhkar, stories ============ */

@@ -23,7 +23,11 @@
   background: linear-gradient(to top, rgba(6,4,2,.92) 0%, rgba(6,4,2,.86) 30%, rgba(6,4,2,.42) 46%, rgba(6,4,2,0) 62%);
 }
 .bk-cover--top { justify-content: flex-start; }
-.bk-cover--top::after { background: linear-gradient(to bottom, rgba(6,4,2,.90) 0%, rgba(6,4,2,.84) 30%, rgba(6,4,2,.40) 46%, rgba(6,4,2,0) 62%); }
+/* the type sits at the top on this layout, so the scrim holds where the type is
+   and the drawing starts clear of it */
+.bk-cover--top::after { background: linear-gradient(to bottom, rgba(6,4,2,.96) 0%, rgba(6,4,2,.94) 20%, rgba(6,4,2,.90) 33%, rgba(6,4,2,.72) 40%, rgba(6,4,2,.30) 49%, rgba(6,4,2,0) 60%, rgba(6,4,2,0) 90%, rgba(6,4,2,.50) 100%); }
+.bk-cover--top .bk-cov-t { margin-block-start: 6px; }
+.bk-cover--top .bk-cov-f { margin-block-start: auto; }
 .bk-cover--bottom, .bk-cover--band { justify-content: flex-end; }
 .bk-cover--band::after { background: linear-gradient(to top, rgba(6,4,2,.96) 0%, rgba(6,4,2,.92) 42%, rgba(6,4,2,.62) 58%, rgba(6,4,2,0) 72%); }
 .bk-cover--full { justify-content: center; align-items: center; text-align: center; }

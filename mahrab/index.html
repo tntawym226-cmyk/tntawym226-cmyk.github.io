@@ -1523,11 +1523,6 @@ if(rcAudio){
   if(stale&&navigator.onLine!==false)setTimeout(function(){recFetch(false);},2200);
 })();
 
-/* warm the cache with the story parts after the page is idle, so offline covers every tab */
-function warmOffline(){
-  ["stories-1.json","stories-2.json"].forEach(function(u){ fetch(u,{cache:"force-cache"}).catch(function(){}); });
-}
-if("requestIdleCallback" in window)requestIdleCallback(warmOffline,{timeout:6000}); else setTimeout(warmOffline,4000);
 
 /* offline worker */
 if("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost" || location.hostname==="127.0.0.1")){
@@ -2071,9 +2066,25 @@ if(adFind)adFind.addEventListener("input",function(){ if(adData)renderAdList(adF
 
 /* ---------- قصص ---------- */
 var stIdx=null,stParts={},stLoading={},stCur=null,stList=[];
+function loadStoryPart(part){
+  if(stParts[part])return Promise.resolve(stParts[part]);
+  if(!stLoading[part]){
+    stLoading[part]=fetch("stories-"+part+".json",{cache:"force-cache"}).then(function(r){
+      if(!r.ok)throw new Error("Story part unavailable");
+      return r.json();
+    }).then(function(d){
+      stParts[part]=d.secs; stLoading[part]=null; return stParts[part];
+    }).catch(function(err){stLoading[part]=null;throw err;});
+  }
+  return stLoading[part];
+}
+function warmOffline(){
+  loadStoryPart(1).catch(function(){});
+  loadStoryPart(2).catch(function(){});
+}
 function loadStories(){
-  if(stIdx)return;
-  fetch("stories-index.json").then(function(r){return r.json();}).then(function(d){stIdx=d;stList=d.secs;renderStList("");}).catch(function(){$("stList").innerHTML='<div class="ql">محتاج نت أول مرة عشان ينزّل القصص.</div>';});
+  if(stIdx){warmOffline();return;}
+  fetch("stories-index.json").then(function(r){return r.json();}).then(function(d){stIdx=d;stList=d.secs;renderStList("");warmOffline();}).catch(function(){$("stList").innerHTML='<div class="ql">محتاج نت أول مرة عشان ينزّل القصص.</div>';});
 }
 function renderStList(q){
   var host=$("stList"); if(!stIdx)return;
@@ -2093,16 +2104,18 @@ function openStory(i){
   stCur=i;
   var part=s.p;
   if(!stParts[part]){
-    if(stLoading[part])return;
-    stLoading[part]=true;
-    panTitle.textContent="بيتحمّل…"; panMeta.textContent=""; panBody.innerHTML=""; pan.hidden=false;
+    panTitle.textContent="بيتحمّل…"; panMeta.textContent=""; panBody.innerHTML=""; pan.hidden=false; panFoot.hidden=true;
     document.documentElement.style.overflow="hidden";
-    fetch("stories-"+part+".json").then(function(r){return r.json();}).then(function(d){
-      stParts[part]=d.secs; stLoading[part]=false; showStory(i);
-    }).catch(function(){stLoading[part]=false;panBody.innerHTML='<div class="ql">محتاج نت أول مرة عشان ينزّل الجزء ده.</div>';});
+    loadStoryPart(part).then(function(){if(stCur===i)showStory(i);}).catch(function(){
+      if(stCur===i)showStoryOfflineMessage();
+    });
     return;
   }
   showStory(i);
+}
+function showStoryOfflineMessage(){
+  panTitle.textContent="تعذّر تحميل القصة"; panMeta.textContent="";
+  panBody.innerHTML='<div class="ql">القصص دي مش محفوظة على الجهاز. اتصل بالإنترنت واضغط لتنزيلها.<br><button class="btn solid" type="button" data-story-retry style="margin-top:12px">نزّل القصص دلوقتي</button></div>';
 }
 function showStory(i){
   var s=stList[i], sec=stParts[s.p][s.k];
@@ -2117,6 +2130,12 @@ function showStory(i){
   $("panPrev").onclick=function(){ if(i>0)openStory(i-1); };
   $("panNext").onclick=function(){ if(i<stList.length-1)openStory(i+1); };
 }
+panBody.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-story-retry]"):null; if(!b)return;
+  var i=stCur, s=stList[i]; if(!s)return;
+  b.disabled=true; b.textContent="بيتحمّل…";
+  loadStoryPart(s.p).then(function(){if(stCur===i)showStory(i);}).catch(function(){if(stCur===i)showStoryOfflineMessage();});
+});
 $("stList").addEventListener("click",function(e){
   var r=e.target.closest?e.target.closest(".strow"):null; if(!r)return;
   openStory(parseInt(r.getAttribute("data-i"),10));
