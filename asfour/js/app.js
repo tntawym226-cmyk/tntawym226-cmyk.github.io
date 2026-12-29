@@ -1,10 +1,10 @@
 /* عصفور — offline English for kids. Vanilla JS, no build step. */
 (function () {
   'use strict';
-  var D = window.BULBUL;
+  var D = window.ASFOUR;
   var app = document.getElementById('app');
   var tabbar = document.getElementById('tabbar');
-  var KEY = 'bulbul.v1';
+  var KEY = 'asfour.v1';
 
   /* ---------------- storage ---------------- */
   var P = {};
@@ -17,8 +17,8 @@
 
   /* ---------------- settings ---------------- */
   var SET = { theme: 'day', fs: 'm', snd: true, onb: false };
-  try { var rawSet = localStorage.getItem('bulbul.set'); if (rawSet) { var o = JSON.parse(rawSet); for (var k in o) { if (o.hasOwnProperty(k)) { SET[k] = o[k]; } } } } catch (e) {}
-  function saveSet() { try { localStorage.setItem('bulbul.set', JSON.stringify(SET)); } catch (e) {} applySet(); }
+  try { var rawSet = localStorage.getItem('asfour.set'); if (rawSet) { var o = JSON.parse(rawSet); for (var k in o) { if (o.hasOwnProperty(k)) { SET[k] = o[k]; } } } } catch (e) {}
+  function saveSet() { try { localStorage.setItem('asfour.set', JSON.stringify(SET)); } catch (e) {} applySet(); }
   function applySet() {
     try {
       document.documentElement.setAttribute('data-theme', SET.theme === 'night' ? 'night' : 'day');
