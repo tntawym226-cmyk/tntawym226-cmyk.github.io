@@ -60,6 +60,7 @@
 
   <footer class="ftr">
     <span id="ftrNote">تُقرأ بلا إنترنت</span>
+    <a class="apk" id="apkLink" href="/downloads/hakayat.apk" download hidden>نزّل نسخة أندرويد (APK)</a>
     <button id="btnInstall" class="install" type="button" hidden>ثبّت التطبيق</button>
     <div id="iosHint" class="ioshint" hidden>ثبّت التطبيق: اضغط مشاركة ← إضافة إلى الشاشة الرئيسية</div>
   </footer>
@@ -146,5 +147,6 @@
 
 <script src="js/data.js"></script>
 <script src="js/app.js"></script>
+<script>(function(){var a=document.getElementById("apkLink");if(!a)return;if(/Android/i.test(navigator.userAgent)&&!/;\s*wv\)/i.test(navigator.userAgent))a.hidden=false;})();</script>
 </body>
 </html>
