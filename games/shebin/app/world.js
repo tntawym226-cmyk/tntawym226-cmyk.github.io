@@ -1326,8 +1326,8 @@ export class World {
     // swing are what make it read as a walking person instead of a post.
     const bx = (w, h, d, x, y, z) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); return g; };
     // rounded parts where the box silhouette was the giveaway: head, shoulders and limbs
-    const cyl = (rt, rb, h, x, y, z, seg) => { const g = new THREE.CylinderGeometry(rt, rb, h, seg || 7); g.translate(x, y, z); return g; };
-    const sph = (rad, x, y, z, ws, hs) => { const g = new THREE.SphereGeometry(rad, ws || 10, hs || 8); g.translate(x, y, z); return g; };
+    const cyl = (rt, rb, h, x, y, z, seg) => { const g = new THREE.CylinderGeometry(rt, rb, h, seg || 5); g.translate(x, y, z); return g; };
+    const sph = (rad, x, y, z, ws, hs) => { const g = new THREE.SphereGeometry(rad, ws || 8, hs || 6); g.translate(x, y, z); return g; };
     // One proportion table, taken off the total height, so nothing drifts: head 13%,
     // neck 3%, trapezius 4%, hip-to-shoulder 31%, legs 48%, shoulders 23% of height wide,
     // hips 16%, arm 44%. Measured on the old model the head was 18% and the legs 40%,
@@ -1343,20 +1343,23 @@ export class World {
       cyl(0.070, 0.200, 0.07, 0, SHO_Y + 0.035, 0),  // trapezius: shoulders up to the neck
       cyl(0.047, 0.055, 0.06, 0, SHO_Y + 0.10, 0),   // neck, 3% of height
     ]);
-    const headGeo = (() => { const g = new THREE.SphereGeometry(0.100, 12, 10); g.scale(0.90, 1.14, 0.98); g.translate(0, SHO_Y + 0.244, 0); return g; })();
-    const hairGeo = (() => { const g = new THREE.SphereGeometry(0.102, 12, 8); g.scale(0.94, 0.90, 1.01); g.translate(0, SHO_Y + 0.283, -0.004); return g; })();
+    /* 1,120 triangles per pedestrian was 40% of the whole frame for figures that are a few
+       pixels tall at 30 m. The head is 8x6 and the hair 8x4: at any distance the player sees
+       them from, the silhouette is identical. */
+    const headGeo = (() => { const g = new THREE.SphereGeometry(0.100, 8, 6); g.scale(0.90, 1.14, 0.98); g.translate(0, SHO_Y + 0.244, 0); return g; })();
+    const hairGeo = (() => { const g = new THREE.SphereGeometry(0.102, 8, 4); g.scale(0.94, 0.90, 1.01); g.translate(0, SHO_Y + 0.283, -0.004); return g; })();
     // limbs are built with their origin at the joint, so a rotation about local X swings them
-    const bent = (rt, rb, h, x, y, z, tilt) => { const g = new THREE.CylinderGeometry(rt, rb, h, 7); g.rotateX(tilt); g.translate(x, y, z); return g; };
+    const bent = (rt, rb, h, x, y, z, tilt) => { const g = new THREE.CylinderGeometry(rt, rb, h, 5); g.rotateX(tilt); g.translate(x, y, z); return g; };
     const legGeo = mergeGeos([
       cyl(0.076, 0.056, 0.42, 0, -0.21, 0),            // thigh
-      sph(0.054, 0, -0.42, 0.006, 8, 6),               // knee joint, hides the seam
+      sph(0.054, 0, -0.42, 0.006, 6, 4),               // knee joint, hides the seam
       bent(0.054, 0.040, 0.38, 0, -0.605, 0.026, -0.12), // shin, knee bent forward
       bx(0.100, 0.056, 0.20, 0, -0.815, 0.070),        // foot, under the bent ankle
     ]);
     const armGeo = mergeGeos([
       cyl(0.048, 0.040, 0.35, 0, -0.175, 0), // upper arm
       cyl(0.038, 0.032, 0.31, 0, -0.505, 0), // forearm
-      sph(0.043, 0, -0.68, 0, 8, 6),         // hand: 0.77 m total, 44% of height
+      sph(0.043, 0, -0.68, 0, 6, 4),         // hand: 0.77 m total, 44% of height
     ]);
     const spots = [];
     for (const p of this.polys) {
