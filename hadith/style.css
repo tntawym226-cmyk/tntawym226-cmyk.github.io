@@ -286,3 +286,6 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px}
   .app{padding-bottom:110px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* app cover, same rule as mahrab */
+.about-cover{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line, rgba(184,134,59,.30));margin:0 0 14px}

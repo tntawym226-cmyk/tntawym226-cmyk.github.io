@@ -10,7 +10,14 @@ part page-new and part page-old, and nothing stops an agent from running
 So a build writes .build/last-build-ok twice: "running" when it takes the lock,
 "ok" in its last line. A killed build leaves the note saying "running", and this
 check is what stops that tree from being published.
+
+A finished build stamps the hash of what it read (data/, scripts/, fonts/).
+That is the question worth asking: a commit that only carries build output
+leaves the inputs alone and must not fail the gate, while a source edit made
+after the build must. Older notes carry only a commit; for those the commit
+comparison stays, so the check never gets weaker than it was.
 """
+import hashlib
 import json
 import os
 import subprocess
@@ -18,6 +25,31 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NOTE = os.path.join(ROOT, ".build", "last-build-ok")
+SOURCE_DIRS = ("data", "scripts", "fonts")
+
+
+def source_fingerprint():
+    """Same walk and same order as scripts/build.py writes into the note."""
+    h = hashlib.sha256()
+    for d in SOURCE_DIRS:
+        base = os.path.join(ROOT, d)
+        if not os.path.isdir(base):
+            continue
+        for root, dirs, files in os.walk(base):
+            dirs.sort()
+            for name in sorted(files):
+                path = os.path.join(root, name)
+                rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
+                h.update(rel.encode("utf-8"))
+                h.update(b"\0")
+                try:
+                    with open(path, "rb") as f:
+                        for chunk in iter(lambda: f.read(1 << 20), b""):
+                            h.update(chunk)
+                except OSError:
+                    h.update(b"<unreadable>")
+                h.update(b"\n")
+    return h.hexdigest()
 
 
 def main():
@@ -39,6 +71,15 @@ def main():
         print("build note: the last build did not finish (state=%r)" % state)
         print("build note: FAILED - a build was killed part way; run a full build before publishing")
         return 1
+    if note.get("inputs"):
+        now = source_fingerprint()
+        if now != note["inputs"]:
+            print("build note: the build read %s, the source is now %s"
+                  % (note["inputs"][:8], now[:8]))
+            print("build note: FAILED - a source file changed since the last finished build")
+            return 1
+        print("build note: ok - the last build finished on this source")
+        return 0
     if head and note.get("commit") and note["commit"] != head:
         print("build note: built at %s, the tree is at %s"
               % (note["commit"][:8], head[:8]))

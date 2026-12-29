@@ -2005,8 +2005,8 @@ if(fl&&S.emergency){
  fe+=' If your basic wage is lower than your gross, the real figure is lower: the calculator takes one number and does not ask for the basic wage, so this is an estimate.';
  fl.innerHTML='<span data-l="ar">'+fa+'</span><span data-l="en">'+fe+'</span>';
 }
-renderFunds(parseFloat(document.getElementById('gross').value)||0);
 }
+renderFunds(parseFloat(document.getElementById('gross').value)||0);
 })();
 """,
 }

@@ -17,6 +17,12 @@ python3 scripts/page_guard.py --check
 echo "== head_guard: every page carries the shared head block =="
 python3 scripts/head_guard.py --check
 
+echo "== js_check: every .js file in the repo parses =="
+python3 scripts/js_check.py
+
+echo "== salary_check: the salary calculator prints a number, not a dash =="
+python3 scripts/salary_check.py
+
 echo "== overtime_check: the sunset the overtime calculator pays on is still right =="
 python3 scripts/overtime_check.py
 

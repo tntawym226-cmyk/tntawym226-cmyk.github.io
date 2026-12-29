@@ -1,6 +1,7 @@
 /* جنينة — service worker: كل حاجة متخزنة، التطبيق بيفتح بلا إنترنت */
 var V = 'genena-v8';
-var ASSETS = [
+var ASSETS = ["cover.jpg",
+
   './', 'index.html', 'manifest.json', 'css/style.css', 'js/data.js', 'js/app.js',
   'fonts/NotoNaskhArabic-Regular.woff2', 'fonts/NotoNaskhArabic-Bold.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/icon-180.png',

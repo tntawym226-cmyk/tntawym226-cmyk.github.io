@@ -338,3 +338,6 @@ html[data-theme="night"] .hero .cap b{color:#FFF8E8;text-shadow:0 1px 4px rgba(0
 #onb .ob-art.phfb{width:190px;height:190px;border-radius:50%;font-size:26px}
 .tile .ti.mark{display:grid;place-items:center;font-family:'Baloo',sans-serif;font-weight:800;font-size:17px;
   color:#8A5F22;background:linear-gradient(180deg,var(--c1),var(--c3));border:1px solid var(--line2);letter-spacing:.5px}
+
+/* app cover, same rule as mahrab */
+.about-cover{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line, rgba(184,134,59,.30));margin:0 0 14px}
