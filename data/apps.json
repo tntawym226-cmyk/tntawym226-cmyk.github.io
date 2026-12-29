@@ -82,7 +82,8 @@
       "subtitle": {
         "ar": "إنجليزي بالصوت والصورة",
         "en": "English with sound and pictures"
-      }
+      },
+      "apk": "downloads/bulbul.apk"
     },
     {
       "id": "sofra",
@@ -95,7 +96,8 @@
       "subtitle": {
         "ar": "وصفات البيت المصري",
         "en": "Egyptian home recipes"
-      }
+      },
+      "apk": "downloads/sofra.apk"
     }
   ]
 }
