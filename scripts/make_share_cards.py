@@ -33,6 +33,10 @@ ICONS = {
     "plus": '<path d="M12 5.5v13M5.5 12h13"/>',
     "chart": '<path d="M4 19.5h16"/><path d="M7.5 19.5v-6M12 19.5V8M16.5 19.5v-9"/>',
     "plan": '<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 9.4h17M9.4 3.5v17"/>',
+    "book": '<path d="M4 5.4A2 2 0 0 1 6 3.4h5.4v16.4H6a2 2 0 0 1-2-2z"/>'
+            '<path d="M20 5.4a2 2 0 0 0-2-2h-5.4v16.4H18a2 2 0 0 0 2-2z"/>',
+    "plate": '<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4.4"/>'
+             '<path d="M12 3.4v2M12 18.6v2"/>',
     "letters": '<rect x="2" y="8.6" width="5.4" height="5.4" rx="1.4" fill="currentColor" stroke="none"/>'
                '<rect x="9.3" y="8.6" width="5.4" height="5.4" rx="1.4"/>'
                '<rect x="16.6" y="8.6" width="5.4" height="5.4" rx="1.4"/>'
@@ -50,6 +54,12 @@ CARDS = {
     "clinic": ("نبض", "إدارة عيادة", "plus"),
     "broiler": ("عنبر", "إدارة دورة تسمين", "chart"),
     "word": ("كلمة اليوم", "لعبة كلمة عربية كل يوم", "letters"),
+    "hakayat": ("حكايات", "قصص أطفال بلا إنترنت", "book"),
+    "hadith": ("أحاديث", "الأربعون النووية", "book"),
+    "ratel": ("رَتِّل", "قرآن للأطفال بالصوت", "book"),
+    "genena": ("جنينة", "حروفي وأرقامي", "letters"),
+    "bulbul": ("بلبل", "إنجليزي بالصوت والصورة", "letters"),
+    "sofra": ("سُفرة", "وصفات البيت المصري", "plate"),
 }
 
 
