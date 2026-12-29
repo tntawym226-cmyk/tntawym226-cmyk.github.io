@@ -1,4 +1,4 @@
-/* بلبل — offline English for kids. Vanilla JS, no build step. */
+/* عصفور — offline English for kids. Vanilla JS, no build step. */
 (function () {
   'use strict';
   var D = window.BULBUL;
@@ -33,7 +33,7 @@
   }
   function share(text) {
     try {
-      if (navigator.share) { navigator.share({ title: 'بلبل', text: text }).catch(function () {}); return; }
+      if (navigator.share) { navigator.share({ title: 'عصفور', text: text }).catch(function () {}); return; }
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(function () { toast('اتنسخ — الصقه في أي مكان'); }).catch(function () { toast(text); });
         return;
@@ -145,12 +145,12 @@
       '<path d="M60 7 C60 7 89 24 89 48 L89 68 L31 68 L31 48 C31 24 60 7 60 7 Z" fill="none" stroke="#B8863B" stroke-width="1.5"/>' +
       '<circle cx="60" cy="44" r="2" fill="#B8863B"/>' +
       '<path d="M31 58 L89 58" stroke="#B8863B" stroke-width="1" opacity=".5"/></svg>' +
-      '<h1>بلبل</h1><p class="sub">إنجليزي بالصوت والصورة</p>';
+      '<h1>عصفور</h1><p class="sub">إنجليزي بالصوت والصورة</p>';
     frag.appendChild(hd);
 
     var hero = el('a', 'hero');
     hero.href = '#/letters';
-    hero.innerHTML = '<img class="hero-img" src="img/cover.webp" alt="بلبل" data-ar="بلبل"><div class="cap"><b>ابدأ من الحروف</b><span class="en">A · B · C</span></div>';
+    hero.innerHTML = '<img class="hero-img" src="img/cover.webp" alt="عصفور" data-ar="عصفور"><div class="cap"><b>ابدأ من الحروف</b><span class="en">A · B · C</span></div>';
     frag.appendChild(hero);
 
     var tiles = [
@@ -316,7 +316,7 @@
     var sh = el('button', 'iconbtn', '↗');
     sh.type = 'button';
     sh.setAttribute('aria-label', 'شارك');
-    sh.addEventListener('click', function () { share(it.en + ' — ' + it.ar + '\nمن تطبيق بلبل: إنجليزي بالصوت والصورة'); });
+    sh.addEventListener('click', function () { share(it.en + ' — ' + it.ar + '\nمن تطبيق عصفور: إنجليزي بالصوت والصورة'); });
     bt.appendChild(sp); bt.appendChild(st); bt.appendChild(sh);
     card.appendChild(bt);
     frag.appendChild(card);
@@ -409,7 +409,7 @@
     var sh = el('button', 'iconbtn', '↗');
     sh.type = 'button';
     sh.setAttribute('aria-label', 'شارك');
-    sh.addEventListener('click', function () { share(s.en + ' — ' + s.ar + '\nمن تطبيق بلبل'); });
+    sh.addEventListener('click', function () { share(s.en + ' — ' + s.ar + '\nمن تطبيق عصفور'); });
     bt.appendChild(sp); bt.appendChild(sh);
     card.appendChild(bt);
     frag.appendChild(card);
@@ -1041,7 +1041,7 @@
     var old = document.getElementById('onb');
     if (old) { old.remove(); }
     var steps = [
-      { img: 'img/cover.webp', t: 'بلبل', p: 'إنجليزي للأطفال بالصوت والصورة. حروف وكلمات وأرقام وجمل — بلا إنترنت.' },
+      { img: 'img/cover.webp', t: 'عصفور', p: 'إنجليزي للأطفال بالصوت والصورة. حروف وكلمات وأرقام وجمل — بلا إنترنت.' },
       { img: 'img/cat.webp', t: 'كل كلمة بصورة وصوت', p: 'دوس على الصورة تسمع الكلمة. الحرف الكبير تسمع اسمه، والصغير تسمع صوته.' },
       { img: 'img/three.webp', t: 'أصوات مصرية', p: 'قسم «الأصوات» بيعلّم الفرق بين P و B و V و TH — الأصوات اللي بتخلي الطفل يقول «بيرد» بدل bird.' }
     ];

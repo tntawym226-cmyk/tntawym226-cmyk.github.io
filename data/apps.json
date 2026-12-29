@@ -72,18 +72,18 @@
       "apk": "downloads/ratel.apk"
     },
     {
-      "id": "bulbul",
-      "dir": "bulbul",
-      "url": "https://tantawe.pages.dev/bulbul/",
+      "id": "asfour",
+      "dir": "asfour",
+      "url": "https://tantawe.pages.dev/asfour/",
       "title": {
-        "ar": "بلبل",
-        "en": "BULBUL"
+        "ar": "عصفور",
+        "en": "ASFOUR"
       },
       "subtitle": {
         "ar": "إنجليزي بالصوت والصورة",
         "en": "English with sound and pictures"
       },
-      "apk": "downloads/bulbul.apk"
+      "apk": "downloads/asfour.apk"
     },
     {
       "id": "sofra",
