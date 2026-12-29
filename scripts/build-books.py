@@ -184,7 +184,9 @@ def cover(b, cls=""):
         light, dark, ink = art["pal"]; body = art["art"]; layout = art["layout"]
     else:
         light, dark, ink, body, layout = "#8A5433", "#6B3F24", "#FFFFFF", "", "bottom"
-    ink = "#FBF3DE"          # the scrim under the type is always dark
+    # A cover printed on paper carries dark ink over a light scrim; every other
+    # one carries cream ink over a dark scrim, whatever its own palette says.
+    ink = art["pal"][2] if (art and layout == "paper") else "#FBF3DE"
     return ('<span class="bk-cover bk-cover--%s %s" style="--cv-a:%s;--cv-b:%s;--cv-ink:%s">'
             '<svg class="bk-art" viewBox="0 0 200 300" preserveAspectRatio="%s slice" aria-hidden="true">%s</svg>'
             '<span class="bk-cov-chip">%s</span>'
@@ -211,8 +213,29 @@ def cover_svg(b):
     else on the site that wants a book without knowing this CSS."""
     art = ART.get(b["slug"])
     light, dark, _ink = art["pal"] if art else ("#8A5433", "#6B3F24", "#ffffff")
-    ink = "#FBF3DE"
+    fresh = bool(art) and art["layout"] in ("plate", "paper")
+    paper = bool(art) and art["layout"] == "paper"
+    ink = art["pal"][2] if paper else "#FBF3DE"
+    scrim = "#E2CEA8" if paper else "#060402"
+    s_op = (".98", ".55", "0") if paper else (".80", ".30", "0")
     body = art["art"] if art else ""
+    # A cover drawn in this pass puts its chip on the right, where the shelf puts
+    # it, on a backdrop solid enough to read over anything. Older covers keep the
+    # chip they shipped with: their files are not ours to restyle.
+    if fresh:
+        chip = ('<g transform="translate(288 34)"><rect width="86" height="26" rx="13" fill="%s" '
+                'fill-opacity="%s" stroke="%s" stroke-opacity=".55"/>'
+                '<text x="43" y="18" font-size="14" font-weight="800" fill="%s" text-anchor="middle" '
+                'direction="rtl" font-family="Cairo, system-ui, sans-serif">%s</text></g>'
+                % ("#EFE0BE" if paper else "#0B0805", "1" if paper else ".62",
+                   "#EFE0BE" if paper else "#0B0805", "#2B1B10" if paper else "#FFFFFF",
+                   e(SUBCATS.get(b["cat"], ""))))
+    else:
+        chip = ('<g transform="translate(26 34)"><rect width="86" height="26" rx="13" fill="#fff" '
+                'fill-opacity=".18" stroke="#fff" stroke-opacity=".34"/>'
+                '<text x="43" y="18" font-size="14" font-weight="800" fill="#fff" text-anchor="middle" '
+                'direction="rtl" font-family="Cairo, system-ui, sans-serif">%s</text></g>'
+                % e(SUBCATS.get(b["cat"], "")))
     lines = wrap_lines(b["ws"], 13, 4)
     fs = 40 if len(lines) <= 2 else (34 if len(lines) == 3 else 29)
     top = 452 - (len(lines) - 1) * fs * 0.62
@@ -222,19 +245,19 @@ def cover_svg(b):
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="%s">'
             '<defs><linearGradient id="g" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="%s"/>'
             '<stop offset=".72" stop-color="%s"/><stop offset="1" stop-color="#120A04"/></linearGradient>'
-            '<linearGradient id="s" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#060402" stop-opacity=".80"/>'
-            '<stop offset=".42" stop-color="#060402" stop-opacity=".30"/><stop offset=".68" stop-color="#060402" stop-opacity="0"/></linearGradient></defs>'
+            '<linearGradient id="s" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="%s" stop-opacity="%s"/>'
+            '<stop offset=".42" stop-color="%s" stop-opacity="%s"/><stop offset=".68" stop-color="%s" stop-opacity="%s"/></linearGradient></defs>'
             '<rect width="400" height="600" fill="url(#g)"/>'
             '<g transform="scale(2)">%s</g>'
             '<rect width="400" height="600" fill="url(#s)"/>'
             '<rect x="0" y="0" width="16" height="600" fill="#000" opacity=".26"/>'
-            '<g transform="translate(26 34)"><rect width="86" height="26" rx="13" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-opacity=".34"/>'
-            '<text x="43" y="18" font-size="14" font-weight="800" fill="#fff" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">%s</text></g>'
+            '%s'
             '%s'
             '<text x="200" y="524" font-size="20" font-weight="700" fill="%s" fill-opacity=".9" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">%s</text>'
             '<text x="200" y="562" font-size="13" font-weight="700" letter-spacing="2" fill="%s" fill-opacity=".6" text-anchor="middle" font-family="Inter, system-ui, sans-serif">TANTAWE</text>'
-            '</svg>' % (e(b["ws"] + " — " + b["author"]), light, dark, body,
-                        e(SUBCATS.get(b["cat"], "")), title, ink, e(b["author"]), ink))
+            '</svg>' % (e(b["ws"] + " — " + b["author"]), light, dark,
+                        scrim, s_op[0], scrim, s_op[1], scrim, s_op[2],
+                        body, chip, title, ink, e(b["author"]), ink))
 
 def slugify(t):
     t = re.sub(r"[^\w\u0600-\u06FF]+", "-", t).strip("-")

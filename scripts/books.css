@@ -156,3 +156,17 @@
   font-size: var(--fs-2xs); color: var(--muted); line-height: 1.9;
 }
 .bk-src a { color: var(--accent-ink); font-weight: 700; }
+
+/* ---------- two more cover layouts ---------- */
+/* A full plate: the drawing runs under the type, and the scrim does the work. */
+.bk-cover--plate { justify-content: flex-end; }
+.bk-cover--plate .bk-art { height: 100%; }
+.bk-cover--plate::after { background: linear-gradient(to top, rgba(6,4,2,.95) 0%, rgba(6,4,2,.90) 32%, rgba(6,4,2,.52) 50%, rgba(6,4,2,0) 66%); }
+/* A cover printed on paper: dark ink over a light scrim, so the sheet stays a sheet. */
+.bk-cover--paper {
+  background: linear-gradient(168deg, var(--cv-a) 0%, var(--cv-b) 76%, var(--cv-b) 100%);
+  color: var(--cv-ink, #2B1B10);
+}
+.bk-cover--paper::after { background: linear-gradient(to top, rgba(226,206,168,.98) 0%, rgba(226,206,168,.94) 34%, rgba(226,206,168,.52) 52%, rgba(226,206,168,0) 68%); }
+.bk-cover--paper .bk-cov-chip { background: rgba(43,27,16,.08); border-color: rgba(43,27,16,.30); color: #2B1B10; }
+.bk-cover--paper .bk-cov-t { text-shadow: 0 1px 10px rgba(246,235,207,.85); }
