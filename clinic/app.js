@@ -46,6 +46,11 @@
   }
 
   function load() {
+    /* وضع الديمو (?demo=1): العيادة النموذجية بتيجي من demo.js في الذاكرة،
+       ومابنتقراش من الجهاز — عشان العرض مايشوفش بيانات حد حقيقي */
+    if (window.NABD_DEMO && window.NABD_DEMO_STATE) {
+      try { return normalise(JSON.parse(JSON.stringify(window.NABD_DEMO_STATE))); } catch (e) { }
+    }
     try {
       var raw = localStorage.getItem(KEY);
       if (!raw) return C.blankState();
@@ -56,6 +61,8 @@
   }
 
   function save() {
+    /* الديمو للقراءة بس: مفيش كتابة على الجهاز ولا على أي مكان */
+    if (window.NABD_DEMO) return true;
     try {
       localStorage.setItem(KEY, JSON.stringify(App.S));
       return true;
@@ -676,7 +683,10 @@
       repMonth: C.mNow()
     };
 
-    if (!App.S.settings.codeHash) {
+    if (window.NABD_DEMO) {
+      /* الديمو عيادة جاهزة: مفيش شاشة إعداد ولا كود دخول */
+      render();
+    } else if (!App.S.settings.codeHash) {
       setTimeout(function () { showGate('setup'); }, 120);
     } else if (isUnlocked()) {
       render();

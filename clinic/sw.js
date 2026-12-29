@@ -11,7 +11,7 @@
       because handing one of those to the browser kills the page.
    Scope is /clinic/, so nothing else on the site is touched.
    ============================================================ */
-var VERSION = 'nabd-v6';
+var VERSION = 'nabd-v7';
 var SHELL = [
   '/clinic/',
   '/clinic/index.html',
@@ -23,6 +23,7 @@ var SHELL = [
   '/clinic/views.js',
   '/clinic/views-admin.js',
   '/clinic/modals.js',
+  '/clinic/demo.js',
   '/clinic/app.js',
   '/fonts.css',
   '/fonts/plex-arabic-400.woff2',
