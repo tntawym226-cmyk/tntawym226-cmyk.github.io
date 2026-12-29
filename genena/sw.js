@@ -1,8 +1,8 @@
 /* جنينة — service worker: كل حاجة متخزنة، التطبيق بيفتح بلا إنترنت */
-var V = 'genena-v7';
+var V = 'genena-v8';
 var ASSETS = [
   './', 'index.html', 'manifest.json', 'css/style.css', 'js/data.js', 'js/app.js',
-  'fonts/NotoNaskhArabic-Regular.ttf', 'fonts/NotoNaskhArabic-Bold.ttf',
+  'fonts/NotoNaskhArabic-Regular.woff2', 'fonts/NotoNaskhArabic-Bold.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/icon-180.png',
   'img/abacus.webp',
   'img/airplane.webp',

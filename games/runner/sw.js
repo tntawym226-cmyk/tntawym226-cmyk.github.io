@@ -1,9 +1,15 @@
 /* عدّاء (RUNNER) — كاش بإصدار، عشان أي تحديث يوصل. غيّر CACHE_VERSION مع أي نشر. */
-var CACHE_VERSION = "runner-v15";
+var CACHE_VERSION = "runner-v16";
 var ASSETS = [
-  "./", "./index.html", "./brand.js", "./sim.js", "./levels.js", "./game.js", "./styles.css",
+  "./", "./index.html",
+  "./brand.js?v=2", "./sim.js?v=1", "./levels.js?v=42a", "./game.js?v=42a", "./styles.css?v=runner16",
   "./manifest.webmanifest", "./logo.svg", "./icon-192.png", "./icon-512.png", "../../fonts.css",
-  "../share.css", "../share.js", "/account-config.js", "/account.js", "/assets/updater.js"
+  "../share.css?v=3", "../share.js?v=13",
+  "/account-config.js?v=c783a273", "/account.js?v=885d9eef", "/assets/updater.js",
+  "/fonts/plex-arabic-400.woff2?v=05118a2e", "/fonts/plex-latin-400.woff2?v=8cc8214f",
+  "/fonts/plex-arabic-600.woff2?v=2d124472", "/fonts/plex-latin-600.woff2?v=aae8efc5",
+  "/fonts/plex-arabic-700.woff2?v=fabdb56a", "/fonts/plex-latin-700.woff2?v=075f3e44",
+  "/fonts/cairo-arabic.woff2?v=3358a198", "/fonts/cairo-latin.woff2?v=9046ca93"
 ];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE_VERSION).then(function (c) {
@@ -34,7 +40,7 @@ self.addEventListener("fetch", function (e) {
     }));
     return;
   }
-  e.respondWith(caches.match(req).then(function (hit) {
+  e.respondWith(caches.match(req, { ignoreSearch: true }).then(function (hit) {
     if (hit) return hit;
     return fetch(req).then(function (res) {
       if (res && res.ok && res.type === "basic") {

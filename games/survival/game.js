@@ -1132,6 +1132,7 @@
     world = S.makeWorld();
     ui.started = true;
     ui.picking = false;
+    ui.paused = false;
     shake = 0; hurtVig = 0;
     S.startWave(world);
     ovClose();
@@ -1139,6 +1140,32 @@
     audio.wave();
     lastKills = 0; lastHp = world.player.hp; lastBolts = 0; lastRings = 0; prevPhase = "fight";
     lastBoss = false; shownWave = -1; banner.t = 0;
+    syncPauseButton();
+  }
+
+  function syncPauseButton() {
+    var btn = $("pauseBtn");
+    if (!btn) return;
+    var fighting = !!(world && world.phase === "fight" && ui.started);
+    if (!fighting) ui.paused = false;
+    btn.hidden = !fighting;
+    btn.classList.toggle("is-paused", fighting && ui.paused);
+    var label = ui.paused ? "استئناف اللعبة" : "إيقاف اللعبة مؤقتًا";
+    btn.setAttribute("aria-label", label);
+    btn.title = label;
+  }
+
+  function setPaused(paused) {
+    if (!world || world.phase !== "fight" || isOvOpen()) return;
+    ui.paused = !!paused;
+    if (ui.paused) {
+      joy.on = false; joy.mx = 0; joy.my = 0;
+      ui.dragging = false;
+      dashWanted = false;
+      keys = {};
+      acc = 0;
+    }
+    syncPauseButton();
   }
 
   /* ---------------- input ---------------- */
@@ -1161,7 +1188,7 @@
   }
   function bindInput() {
     canvas.addEventListener("pointerdown", function (ev) {
-      if (!world || world.phase !== "fight" || isOvOpen()) return;
+      if (!world || world.phase !== "fight" || ui.paused || isOvOpen()) return;
       ev.preventDefault();
       ui.dragging = true;
       try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
@@ -1185,6 +1212,7 @@
 
     var db = $("dashBtn");
     db.addEventListener("pointerdown", function (ev) {
+      if (ui.paused) return;
       ev.preventDefault();
       dashWanted = true;
       if (world && world.phase === "fight" && world.player.dashCd <= 0) audio.dash();
@@ -1203,6 +1231,7 @@
       showHelp();
     });
     $("soundBtn").addEventListener("click", function () { audio.toggle(); });
+    $("pauseBtn").addEventListener("click", function () { setPaused(!ui.paused); });
 
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) { joy.on = false; joy.mx = 0; joy.my = 0; }
@@ -1226,7 +1255,7 @@
     var dt = Math.min(0.1, (ts - lastTs) / 1000);
     lastTs = ts;
 
-    if (world && world.phase === "fight" && !isOvOpen()) {
+    if (world && world.phase === "fight" && !ui.paused && !isOvOpen()) {
       var inp = { mx: joy.mx, my: joy.my, dash: dashWanted };
       var kd = keyboardDir();
       if (kd.mx || kd.my) { inp.mx = kd.mx; inp.my = kd.my; }
@@ -1263,7 +1292,7 @@
       banner.wave = world.wave;
       banner.t = 1.9;
     }
-    if (banner.t > 0) banner.t = Math.max(0, banner.t - dt);
+    if (banner.t > 0 && !ui.paused) banner.t = Math.max(0, banner.t - dt);
 
     /* phase changes are handled even when a frame skips the step block */
     if (world && world.phase !== prevPhase) {
@@ -1279,8 +1308,11 @@
       }
     }
 
-    if (shake > 0) shake = Math.max(0, shake - dt * 3.2);
-    if (hurtVig > 0) hurtVig = Math.max(0, hurtVig - dt * 1.6);
+    if (!ui.paused) {
+      if (shake > 0) shake = Math.max(0, shake - dt * 3.2);
+      if (hurtVig > 0) hurtVig = Math.max(0, hurtVig - dt * 1.6);
+    }
+    syncPauseButton();
     draw();
   }
 

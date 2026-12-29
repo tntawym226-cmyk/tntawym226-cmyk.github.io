@@ -1,5 +1,5 @@
-@font-face{font-family:'Naskh';src:url('../fonts/NotoNaskhArabic-Regular.ttf') format('truetype');font-weight:400;font-display:swap}
-@font-face{font-family:'Naskh';src:url('../fonts/NotoNaskhArabic-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+@font-face{font-family:'Naskh';src:url('../fonts/NotoNaskhArabic-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Naskh';src:url('../fonts/NotoNaskhArabic-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
 
 :root{
   --paper:#F6EDDC; --paper2:#EFE2C9; --ink:#2A1C10; --gold:#B8863B; --gold2:#D8B26A;

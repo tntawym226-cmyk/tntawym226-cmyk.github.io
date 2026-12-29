@@ -1,7 +1,7 @@
 /* صمود (SUMUD) service worker — network first, cache as the offline fallback.
    A new deploy always lands; the cache only answers when the network is gone. */
-var CACHE_VERSION = "survival-v10";
-var ASSETS = ["./", "./index.html", "./brand.js", "./core.js", "./game.js", "./styles.css", "./manifest.webmanifest", "./logo.svg", "./icon-192.png", "./icon-512.png"];
+var CACHE_VERSION = "survival-v11";
+var ASSETS = ["./", "./index.html", "./brand.js?v=1", "./core.js?v=3", "./game.js?v=5", "./styles.css?v=07e62583", "./manifest.webmanifest", "./logo.svg", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE_VERSION).then(function (c) {
