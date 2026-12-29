@@ -445,8 +445,8 @@ ART["sunan-al-tirmidhi"] = A(
 
 # ===== covers drawn for this shelf: the 2026-12 pass =====
 ART["al-fihrist"] = A(
-    layout="paper", pal=('#F2E2BE', '#CDB283', '#2B1B10'),
-    art="""<defs><pattern id="alfihristgr" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.2" r=".55" fill="#8B6B3A" opacity="0.34"/><circle cx="4.6" cy="4.2" r=".4" fill="#8B6B3A" opacity="0.238"/></pattern><linearGradient id="alfihrist-bg" x1="0" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#F2E2BE"/><stop offset=".55" stop-color="#E2CDA2"/><stop offset="1" stop-color="#CDB283"/></linearGradient></defs><rect width="200" height="300" fill="url(#alfihrist-bg)"/><rect width="200" height="300" fill="url(#alfihrist-gr)"/><rect x="6.5" y="6.5" width="187" height="287" fill="none" stroke="#7E3324" stroke-width="2.6"/><rect x="12" y="12" width="176" height="276" fill="none" stroke="#B08A3E" stroke-width=".9" opacity=".9"/><g stroke="#7E3324" stroke-width="1.0" fill="none" opacity="0.95"><circle cx="12.0" cy="12.0" r="2.2"/><circle cx="16.3" cy="12.0" r="1.9"/><circle cx="12.0" cy="16.3" r="1.9"/><circle cx="7.7" cy="12.0" r="1.9"/><circle cx="12.0" cy="7.7" r="1.9"/></g><g stroke="#7E3324" stroke-width="1.0" fill="none" opacity="0.95"><circle cx="188.0" cy="12.0" r="2.2"/><circle cx="192.3" cy="12.0" r="1.9"/><circle cx="188.0" cy="16.3" r="1.9"/><circle cx="183.7" cy="12.0" r="1.9"/><circle cx="188.0" cy="7.7" r="1.9"/></g><g stroke="#7E3324" stroke-width="1.0" fill="none" opacity="0.95"><circle cx="12.0" cy="288.0" r="2.2"/><circle cx="16.3" cy="288.0" r="1.9"/><circle cx="12.0" cy="292.3" r="1.9"/><circle cx="7.7" cy="288.0" r="1.9"/><circle cx="12.0" cy="283.7" r="1.9"/></g><g stroke="#7E3324" stroke-width="1.0" fill="none" opacity="0.95"><circle cx="188.0" cy="288.0" r="2.2"/><circle cx="192.3" cy="288.0" r="1.9"/><circle cx="188.0" cy="292.3" r="1.9"/><circle cx="183.7" cy="288.0" r="1.9"/><circle cx="188.0" cy="283.7" r="1.9"/></g><path d="M42 188V110c0-31 23-54 58-70 35 16 58 39 58 70v78Z" fill="#A8875C" stroke="#7E3324" stroke-width="2.2"/><path d="M49 183V112c0-28 21-49 51-64 30 15 51 36 51 64v71Z" fill="#8E6E45" opacity=".45"/><path d="M49 183V112c0-28 21-49 51-64 30 15 51 36 51 64v71Z" fill="none" stroke="#B08A3E" stroke-width=".8" opacity=".7"/><path d="M100 44v14" stroke="#7E3324" stroke-width="1.3" opacity=".85"/><path d="M91 72c0-5 4-8 9-8s9 3 9 8z" fill="#B08A3E"/><circle cx="100" cy="79" r="4.6" fill="#B08A3E"/><path d="M97 88h6l-1.5 6h-3z" fill="#4A1C12"/><path d="M48 128H152" stroke="#B08A3E" stroke-width="3.4" stroke-linecap="round"/><path d="M48 186H152" stroke="#B08A3E" stroke-width="3.4" stroke-linecap="round"/><rect x="53.0" y="86" width="8" height="42" fill="#7E3324"/><rect x="53.0" y="94" width="8" height="1.8" fill="#B08A3E" opacity=".8"/><rect x="53.0" y="119" width="8" height="1.4" fill="#B08A3E" opacity=".6"/><rect x="62.5" y="90" width="10" height="38" fill="#4E5A32"/><rect x="62.5" y="98" width="10" height="1.8" fill="#B08A3E" opacity=".8"/><rect x="62.5" y="119" width="10" height="1.4" fill="#B08A3E" opacity=".6"/><rect x="74.0" y="82" width="7" height="46" fill="#6B3A22"/><rect x="74.0" y="90" width="7" height="1.8" fill="#B08A3E" opacity=".8"/><rect x="74.0" y="119" width="7" height="1.4" fill="#B08A3E" opacity=".6"/><rect x="82.5" y="86" width="11" height="42" fill="#2E3A52"/><rect x="82.5" y="94" width="11" height="1.8" fill="#B08A3E" opacity=".8"/><rect x="82.5" y="119" width="11" height="1.4" fill="#B08A3E" opacity=".6"/><rect x="95.0" y="90" width="8" height="38" fill="#7E3324"/><rect x="95.0" y="98" width="8" height="1.8" fill="#B08A3E" opacity=".8"/><rect x="95.0" y="119" width="8" height="1.4" fill="#B08A3E" opacity=".6"/><rect x="104.5" y="82" width="9" height="46" fill="#3F5540"/><rect x="104.5" y="90" width="9" height="1.8" fill="#B08A3E" opacity=".8"/><rect x="104.5" y="119" width="9" height="1.4" fill="#B08A3E" opacity=".6"/><rect x="115.0" y="86" width="7" height="42" fill="#5E2418"/><rect x="115.0" y="94" width="7" height="1.8" fill="#B08A3E" opacity=".8"/><rect x="115.0" y="119" width="7" height="1.4" fill="#B08A3E" opacity=".6"/><rect x="123.5" y="90" width="10" height="38" fill="#7A6A2E"/><rect x="123.5" y="98" width="10" height="1.8" fill="#B08A3E" opacity=".8"/><rect x="123.5" y="119" width="10" height="1.4" fill="#B08A3E" opacity=".6"/><rect x="135.0" y="82" width="8" height="46" fill="#7E3324"/><rect x="135.0" y="90" width="8" height="1.8" fill="#B08A3E" opacity=".8"/><rect x="135.0" y="119" width="8" height="1.4" fill="#B08A3E" opacity=".6"/><rect x="53.0" y="140" width="10" height="46" fill="#3F5540"/><rect x="53.0" y="148" width="10" height="1.8" fill="#B08A3E" opacity=".8"/><rect x="53.0" y="177" width="10" height="1.4" fill="#B08A3E" opacity=".6"/><rect x="64.5" y="144" width="8" height="42" fill="#5E2418"/><rect x="64.5" y="152" width="8" height="1.8" fill="#B08A3E" opacity=".8"/><rect x="64.5" y="177" width="8" height="1.4" fill="#B08A3E" opacity=".6"/><rect x="74.0" y="148" width="9" height="38" fill="#7A6A2E"/><rect x="74.0" y="156" width="9" height="1.8" fill="#B08A3E" opacity=".8"/><rect x="74.0" y="177" width="9" height="1.4" fill="#B08A3E" opacity=".6"/><rect x="84.5" y="140" width="7" height="46" fill="#7E3324"/><rect x="84.5" y="148" width="7" height="1.8" fill="#B08A3E" opacity=".8"/><rect x="84.5" y="177" width="7" height="1.4" fill="#B08A3E" opacity=".6"/><rect x="93.0" y="144" width="11" height="42" fill="#4E5A32"/><rect x="93.0" y="152" width="11" height="1.8" fill="#B08A3E" opacity=".8"/><rect x="93.0" y="177" width="11" height="1.4" fill="#B08A3E" opacity=".6"/><rect x="105.5" y="148" width="8" height="38" fill="#6B3A22"/><rect x="105.5" y="156" width="8" height="1.8" fill="#B08A3E" opacity=".8"/><rect x="105.5" y="177" width="8" height="1.4" fill="#B08A3E" opacity=".6"/><rect x="115.0" y="140" width="10" height="46" fill="#2E3A52"/><rect x="115.0" y="148" width="10" height="1.8" fill="#B08A3E" opacity=".8"/><rect x="115.0" y="177" width="10" height="1.4" fill="#B08A3E" opacity=".6"/><rect x="126.5" y="144" width="7" height="42" fill="#7E3324"/><rect x="126.5" y="152" width="7" height="1.8" fill="#B08A3E" opacity=".8"/><rect x="126.5" y="177" width="7" height="1.4" fill="#B08A3E" opacity=".6"/><rect x="135.0" y="148" width="9" height="38" fill="#3F5540"/><rect x="135.0" y="156" width="9" height="1.8" fill="#B08A3E" opacity=".8"/><rect x="135.0" y="177" width="9" height="1.4" fill="#B08A3E" opacity=".6"/><rect x="145.5" y="140" width="8" height="46" fill="#5E2418"/><rect x="145.5" y="148" width="8" height="1.8" fill="#B08A3E" opacity=".8"/><rect x="145.5" y="177" width="8" height="1.4" fill="#B08A3E" opacity=".6"/><path d="M34 194h132" stroke="#7E3324" stroke-width="1" opacity=".5"/><path d="M100 190l4.5 4.5-4.5 4.5-4.5-4.5z" fill="#7E3324"/>""")
+    layout="plate", pal=("#2A4460","#0A1220","#F3E4C0"),
+    art="""<defs><pattern id="alfihristgr" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.2" r=".55" fill="#E8C87A" opacity="0.34"/><circle cx="4.6" cy="4.2" r=".4" fill="#E8C87A" opacity="0.238"/></pattern><linearGradient id="alfihrist-bg" x1="0" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#2A4460"/><stop offset=".55" stop-color="#1A2A3C"/><stop offset="1" stop-color="#0A1220"/></linearGradient></defs><rect width="200" height="300" fill="url(#alfihrist-bg)"/><rect width="200" height="300" fill="url(#alfihrist-gr)"/><rect x="6.5" y="6.5" width="187" height="287" fill="none" stroke="#E8C87A" stroke-width="2.6"/><rect x="12" y="12" width="176" height="276" fill="none" stroke="#E8C87A" stroke-width=".9" opacity=".9"/><g stroke="#E8C87A" stroke-width="1.0" fill="none" opacity="0.95"><circle cx="12.0" cy="12.0" r="2.2"/><circle cx="16.3" cy="12.0" r="1.9"/><circle cx="12.0" cy="16.3" r="1.9"/><circle cx="7.7" cy="12.0" r="1.9"/><circle cx="12.0" cy="7.7" r="1.9"/></g><g stroke="#E8C87A" stroke-width="1.0" fill="none" opacity="0.95"><circle cx="188.0" cy="12.0" r="2.2"/><circle cx="192.3" cy="12.0" r="1.9"/><circle cx="188.0" cy="16.3" r="1.9"/><circle cx="183.7" cy="12.0" r="1.9"/><circle cx="188.0" cy="7.7" r="1.9"/></g><g stroke="#E8C87A" stroke-width="1.0" fill="none" opacity="0.95"><circle cx="12.0" cy="288.0" r="2.2"/><circle cx="16.3" cy="288.0" r="1.9"/><circle cx="12.0" cy="292.3" r="1.9"/><circle cx="7.7" cy="288.0" r="1.9"/><circle cx="12.0" cy="283.7" r="1.9"/></g><g stroke="#E8C87A" stroke-width="1.0" fill="none" opacity="0.95"><circle cx="188.0" cy="288.0" r="2.2"/><circle cx="192.3" cy="288.0" r="1.9"/><circle cx="188.0" cy="292.3" r="1.9"/><circle cx="183.7" cy="288.0" r="1.9"/><circle cx="188.0" cy="283.7" r="1.9"/></g><path d="M42 188V110c0-31 23-54 58-70 35 16 58 39 58 70v78Z" fill="#101A26" stroke="#E8C87A" stroke-width="2.2"/><path d="M49 183V112c0-28 21-49 51-64 30 15 51 36 51 64v71Z" fill="#0C141E" opacity=".45"/><path d="M49 183V112c0-28 21-49 51-64 30 15 51 36 51 64v71Z" fill="none" stroke="#E8C87A" stroke-width=".8" opacity=".7"/><path d="M100 44v14" stroke="#E8C87A" stroke-width="1.3" opacity=".85"/><path d="M91 72c0-5 4-8 9-8s9 3 9 8z" fill="#E8C87A"/><circle cx="100" cy="79" r="4.6" fill="#E8C87A"/><path d="M97 88h6l-1.5 6h-3z" fill="#E8C87A"/><path d="M48 128H152" stroke="#E8C87A" stroke-width="3.4" stroke-linecap="round"/><path d="M48 186H152" stroke="#E8C87A" stroke-width="3.4" stroke-linecap="round"/><rect x="53.0" y="86" width="8" height="42" fill="#E8C87A"/><rect x="53.0" y="94" width="8" height="1.8" fill="#E8C87A" opacity=".8"/><rect x="53.0" y="119" width="8" height="1.4" fill="#E8C87A" opacity=".6"/><rect x="62.5" y="90" width="10" height="38" fill="#8A9A52"/><rect x="62.5" y="98" width="10" height="1.8" fill="#E8C87A" opacity=".8"/><rect x="62.5" y="119" width="10" height="1.4" fill="#E8C87A" opacity=".6"/><rect x="74.0" y="82" width="7" height="46" fill="#B0703A"/><rect x="74.0" y="90" width="7" height="1.8" fill="#E8C87A" opacity=".8"/><rect x="74.0" y="119" width="7" height="1.4" fill="#E8C87A" opacity=".6"/><rect x="82.5" y="86" width="11" height="42" fill="#5A74A8"/><rect x="82.5" y="94" width="11" height="1.8" fill="#E8C87A" opacity=".8"/><rect x="82.5" y="119" width="11" height="1.4" fill="#E8C87A" opacity=".6"/><rect x="95.0" y="90" width="8" height="38" fill="#E8C87A"/><rect x="95.0" y="98" width="8" height="1.8" fill="#E8C87A" opacity=".8"/><rect x="95.0" y="119" width="8" height="1.4" fill="#E8C87A" opacity=".6"/><rect x="104.5" y="82" width="9" height="46" fill="#6E8A5E"/><rect x="104.5" y="90" width="9" height="1.8" fill="#E8C87A" opacity=".8"/><rect x="104.5" y="119" width="9" height="1.4" fill="#E8C87A" opacity=".6"/><rect x="115.0" y="86" width="7" height="42" fill="#A6482A"/><rect x="115.0" y="94" width="7" height="1.8" fill="#E8C87A" opacity=".8"/><rect x="115.0" y="119" width="7" height="1.4" fill="#E8C87A" opacity=".6"/><rect x="123.5" y="90" width="10" height="38" fill="#C0A24A"/><rect x="123.5" y="98" width="10" height="1.8" fill="#E8C87A" opacity=".8"/><rect x="123.5" y="119" width="10" height="1.4" fill="#E8C87A" opacity=".6"/><rect x="135.0" y="82" width="8" height="46" fill="#E8C87A"/><rect x="135.0" y="90" width="8" height="1.8" fill="#E8C87A" opacity=".8"/><rect x="135.0" y="119" width="8" height="1.4" fill="#E8C87A" opacity=".6"/><rect x="53.0" y="140" width="10" height="46" fill="#6E8A5E"/><rect x="53.0" y="148" width="10" height="1.8" fill="#E8C87A" opacity=".8"/><rect x="53.0" y="177" width="10" height="1.4" fill="#E8C87A" opacity=".6"/><rect x="64.5" y="144" width="8" height="42" fill="#A6482A"/><rect x="64.5" y="152" width="8" height="1.8" fill="#E8C87A" opacity=".8"/><rect x="64.5" y="177" width="8" height="1.4" fill="#E8C87A" opacity=".6"/><rect x="74.0" y="148" width="9" height="38" fill="#C0A24A"/><rect x="74.0" y="156" width="9" height="1.8" fill="#E8C87A" opacity=".8"/><rect x="74.0" y="177" width="9" height="1.4" fill="#E8C87A" opacity=".6"/><rect x="84.5" y="140" width="7" height="46" fill="#E8C87A"/><rect x="84.5" y="148" width="7" height="1.8" fill="#E8C87A" opacity=".8"/><rect x="84.5" y="177" width="7" height="1.4" fill="#E8C87A" opacity=".6"/><rect x="93.0" y="144" width="11" height="42" fill="#8A9A52"/><rect x="93.0" y="152" width="11" height="1.8" fill="#E8C87A" opacity=".8"/><rect x="93.0" y="177" width="11" height="1.4" fill="#E8C87A" opacity=".6"/><rect x="105.5" y="148" width="8" height="38" fill="#B0703A"/><rect x="105.5" y="156" width="8" height="1.8" fill="#E8C87A" opacity=".8"/><rect x="105.5" y="177" width="8" height="1.4" fill="#E8C87A" opacity=".6"/><rect x="115.0" y="140" width="10" height="46" fill="#5A74A8"/><rect x="115.0" y="148" width="10" height="1.8" fill="#E8C87A" opacity=".8"/><rect x="115.0" y="177" width="10" height="1.4" fill="#E8C87A" opacity=".6"/><rect x="126.5" y="144" width="7" height="42" fill="#E8C87A"/><rect x="126.5" y="152" width="7" height="1.8" fill="#E8C87A" opacity=".8"/><rect x="126.5" y="177" width="7" height="1.4" fill="#E8C87A" opacity=".6"/><rect x="135.0" y="148" width="9" height="38" fill="#6E8A5E"/><rect x="135.0" y="156" width="9" height="1.8" fill="#E8C87A" opacity=".8"/><rect x="135.0" y="177" width="9" height="1.4" fill="#E8C87A" opacity=".6"/><rect x="145.5" y="140" width="8" height="46" fill="#A6482A"/><rect x="145.5" y="148" width="8" height="1.8" fill="#E8C87A" opacity=".8"/><rect x="145.5" y="177" width="8" height="1.4" fill="#E8C87A" opacity=".6"/><path d="M34 194h132" stroke="#E8C87A" stroke-width="1" opacity=".5"/><path d="M100 190l4.5 4.5-4.5 4.5-4.5-4.5z" fill="#E8C87A"/>""")
 
 ART["al-manazir"] = A(
     layout="plate", pal=('#20304C', '#04060C', '#FBF3DE'),
@@ -481,8 +481,8 @@ ART["sharh-tashrih-al-qanun"] = A(
     art="""<defs><linearGradient id="sharhtashrihalqanun-bg" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#17514B"/><stop offset=".55" stop-color="#0A2A27"/><stop offset="1" stop-color="#04110F"/></linearGradient></defs><rect width="200" height="300" fill="url(#sharhtashrihalqanun-bg)"/><rect x="7" y="7" width="186" height="286" fill="none" stroke="#C9A25E" stroke-width="1.1" opacity="0.36"/><rect x="11.5" y="11.5" width="177" height="277" fill="none" stroke="#C9A25E" stroke-width=".7" opacity="0.198"/><circle cx="100" cy="52" r="17" fill="none" stroke="#C9A25E" stroke-width="1.8"/><path d="M92 68h16v8c14 4 24 14 26 28v40H66V104c2-14 12-24 26-28z" fill="none" stroke="#C9A25E" stroke-width="1.8"/><g fill="none" stroke="#C9A25E" stroke-width="1" opacity=".45"><path d="M74 96q26-10 52 0"/><path d="M74 107q26-10 52 0"/><path d="M74 118q26-10 52 0"/><path d="M74 129q26-10 52 0"/></g><path d="M100 108c-8-8-20-4-20 8 0 12 12 20 20 28 8-8 20-16 20-28 0-12-12-16-20-8z" fill="#B4553C" fill-opacity=".22" stroke="#B4553C" stroke-width="1.8"/><path d="M78 112c-10 4-12 18-6 30 4 8 10 12 16 12" fill="none" stroke="#C9A25E" stroke-width="1.4" opacity=".7"/><path d="M122 112c10 4 12 18 6 30-4 8-10 12-16 12" fill="none" stroke="#C9A25E" stroke-width="1.4" opacity=".7"/><g fill="none" stroke="#F2E7CB" stroke-width="1.2" opacity=".8"><path d="M100 108c0-12-8-18-8-26M100 108c0-12 8-18 8-26M94 124c-8 2-12 8-14 14M106 124c8 2 12 8 14 14"/></g><circle cx="100" cy="52" r="5" fill="none" stroke="#F2E7CB" stroke-width="1.2" opacity=".7"/><path d="M60 176h80" stroke="#C9A25E" stroke-width="1" opacity=".4"/>""")
 
 ART["miftah-al-hisab"] = A(
-    layout="paper", pal=('#F3E6C8', '#CFB98F', '#2B1B10'),
-    art="""<defs><pattern id="miftahalhisabgr" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.2" r=".55" fill="#8B6B3A" opacity="0.34"/><circle cx="4.6" cy="4.2" r=".4" fill="#8B6B3A" opacity="0.238"/></pattern><linearGradient id="miftahalhisab-bg" x1="0" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#F3E6C8"/><stop offset=".55" stop-color="#E4D0A8"/><stop offset="1" stop-color="#CFB98F"/></linearGradient></defs><rect width="200" height="300" fill="url(#miftahalhisab-bg)"/><rect width="200" height="300" fill="url(#miftahalhisab-gr)"/><rect x="6.5" y="6.5" width="187" height="287" fill="none" stroke="#7E3324" stroke-width="2.4"/><rect x="12" y="12" width="176" height="276" fill="none" stroke="#A9803A" stroke-width=".9" opacity=".9"/><g fill="none" stroke="#7E3324" stroke-width=".7" opacity=".45"><circle cx="100" cy="104" r="54"/><circle cx="100" cy="104" r="38"/><path d="M46 104h108M100 50v108"/><path d="M62 66l76 76M138 66l-76 76"/><path d="M46 50h108v108H46z"/></g><g stroke="#7E3324" fill="none"><circle cx="100" cy="66" r="15" stroke-width="3.4"/><circle cx="100" cy="66" r="7" stroke-width="2.2"/><path d="M100 81v62" stroke-width="3.4"/><path d="M100 118h16v7h-16M100 130h12v7h-12" stroke-width="2.6"/></g><g fill="#A9803A"><circle cx="100" cy="66" r="3"/></g><path d="M34 194h132" stroke="#7E3324" stroke-width="1" opacity=".5"/><path d="M100 190l4.5 4.5-4.5 4.5-4.5-4.5z" fill="#7E3324"/>""")
+    layout="plate", pal=("#1E4A3E","#06120E","#F3E4C0"),
+    art="""<defs><pattern id="miftahalhisabgr" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.2" r=".55" fill="#E8C87A" opacity="0.34"/><circle cx="4.6" cy="4.2" r=".4" fill="#E8C87A" opacity="0.238"/></pattern><linearGradient id="miftahalhisab-bg" x1="0" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#1E4A3E"/><stop offset=".55" stop-color="#123026"/><stop offset="1" stop-color="#06120E"/></linearGradient></defs><rect width="200" height="300" fill="url(#miftahalhisab-bg)"/><rect width="200" height="300" fill="url(#miftahalhisab-gr)"/><rect x="6.5" y="6.5" width="187" height="287" fill="none" stroke="#E8C87A" stroke-width="2.4"/><rect x="12" y="12" width="176" height="276" fill="none" stroke="#E8C87A" stroke-width=".9" opacity=".9"/><g fill="none" stroke="#E8C87A" stroke-width=".7" opacity=".45"><circle cx="100" cy="104" r="54"/><circle cx="100" cy="104" r="38"/><path d="M46 104h108M100 50v108"/><path d="M62 66l76 76M138 66l-76 76"/><path d="M46 50h108v108H46z"/></g><g stroke="#E8C87A" fill="none"><circle cx="100" cy="66" r="15" stroke-width="3.4"/><circle cx="100" cy="66" r="7" stroke-width="2.2"/><path d="M100 81v62" stroke-width="3.4"/><path d="M100 118h16v7h-16M100 130h12v7h-12" stroke-width="2.6"/></g><g fill="#E8C87A"><circle cx="100" cy="66" r="3"/></g><path d="M34 194h132" stroke="#E8C87A" stroke-width="1" opacity=".5"/><path d="M100 190l4.5 4.5-4.5 4.5-4.5-4.5z" fill="#E8C87A"/>""")
 
 ART["ajaib-al-makhluqat"] = A(
     layout="plate", pal=('#6B5326', '#171005', '#FBF3DE'),
@@ -572,37 +572,37 @@ ART["tahafut-al-falasifa"] = A(
     layout="plate", pal=("#3D3730", "#12100C", "#E9DEC7"),
     art="""
     <g fill="#E4D6B8">
-      <path d="M52 148 L148 148 L156 160 L44 160 Z"/>
-      <path d="M44 160 L156 160 L156 170 L44 170 Z" opacity=".8"/>
-      <path d="M78 148 L78 62 L88 54 L112 54 L122 62 L122 148 Z"/>
+      <path d="M50 166 L150 166 L158 178 L42 178 Z"/>
+      <path d="M42 178 L158 178 L158 188 L42 188 Z" opacity=".75"/>
+      <path d="M76 166 L76 52 L86 44 L114 44 L124 52 L124 166 Z"/>
     </g>
-    <g stroke="#3D3730" stroke-width="2.2" opacity=".45">
-      <path d="M90 66 L90 146 M100 60 L100 146 M110 66 L110 146"/>
+    <g stroke="#3D3730" stroke-width="2.4" opacity=".4">
+      <path d="M88 56 L88 164 M100 50 L100 164 M112 56 L112 164"/>
     </g>
-    <path d="M78 62 L86 52 L92 60 L98 50 L104 58 L112 50 L116 60 L122 62 L122 68 L78 68 Z" fill="#E4D6B8"/>
-    <g transform="rotate(-13 100 30)" fill="#EFE3C6">
-      <path d="M60 22 L140 22 L146 32 L54 32 Z"/>
-      <path d="M54 32 L146 32 L146 42 L54 42 Z" opacity=".86"/>
+    <path d="M76 88 L88 80 L96 90 L108 78 L116 88 L124 82" fill="none" stroke="#2A2620" stroke-width="2.6" opacity=".85"/>
+    <g transform="rotate(-5 100 40)">
+      <path d="M62 26 L138 26 L144 34 L56 34 Z" fill="#EFE3C6"/>
+      <path d="M56 34 L144 34 L144 46 L56 46 Z" fill="#E4D6B8"/>
+      <path d="M64 26 L64 46 M136 26 L136 46" stroke="#3D3730" stroke-width="1.4" opacity=".3"/>
+      <path d="M120 46 L128 40 L132 46 Z" fill="#3D3730" opacity=".45"/>
     </g>
-    <g fill="#E4D6B8" opacity=".7">
-      <path d="M126 150 l10 -8 8 8 z"/>
-      <path d="M138 158 l7 -6 6 6 z"/>
-      <path d="M64 152 l9 -7 7 7 z"/>
+    <g fill="#E4D6B8" opacity=".65">
+      <path d="M132 168 l8 -6 6 6 z"/>
+      <path d="M62 170 l7 -5 6 5 z"/>
     </g>""")
-
 # ---- الكامل في اللغة: الدواة والقلم --------------------------------------
 ART["al-kamil-fi-al-lugha"] = A(
-    layout="paper", pal=("#EDE1C4", "#BFAF8A", "#1F1A10"),
+    layout="plate", pal=("#9A7333","#120B05","#F3E4C0"),
     art="""
-    <path d="M70 150 Q68 142 80 140 L120 140 Q132 142 130 150 L126 184 Q124 196 100 196 Q76 196 74 184 Z" fill="#241A10"/>
-    <path d="M78 152 Q76 178 86 188" fill="none" stroke="#EDE1C4" stroke-width="2.4" opacity=".3"/>
-    <ellipse cx="100" cy="140" rx="32" ry="7" fill="#3A2A18"/>
-    <ellipse cx="100" cy="139" rx="23" ry="4.4" fill="#12100A"/>
-    <path d="M88.6 155.3 L158.8 86.9 L157.2 85.1 L79.4 144.7 Z" fill="#241A10"/>
-    <path d="M152.4 91.6 L157.2 85.1" stroke="#EDE1C4" stroke-width="1.2" opacity=".9"/>
-    <path d="M155.4 92.4 L150.6 87.2" stroke="#EDE1C4" stroke-width="1" opacity=".55"/>
-    <circle cx="168" cy="96" r="3.2" fill="#241A10" opacity=".7"/>
-    <circle cx="174" cy="108" r="1.7" fill="#241A10" opacity=".45"/>""")
+    <path d="M70 150 Q68 142 80 140 L120 140 Q132 142 130 150 L126 184 Q124 196 100 196 Q76 196 74 184 Z" fill="#7A3F1E"/>
+    <path d="M78 152 Q76 178 86 188" fill="none" stroke="#E8C87A" stroke-width="2.4" opacity=".35"/>
+    <ellipse cx="100" cy="140" rx="32" ry="7" fill="#E8C87A"/>
+    <ellipse cx="100" cy="139" rx="23" ry="4.4" fill="#241A0C"/>
+    <path d="M88.6 155.3 L158.8 86.9 L157.2 85.1 L79.4 144.7 Z" fill="#F0DFB4"/>
+    <path d="M152.4 91.6 L157.2 85.1" stroke="#5A3E1C" stroke-width="1.2" opacity=".9"/>
+    <path d="M155.4 92.4 L150.6 87.2" stroke="#5A3E1C" stroke-width="1" opacity=".55"/>
+    <circle cx="168" cy="96" r="3.2" fill="#F0DFB4" opacity=".7"/>
+    <circle cx="174" cy="108" r="1.7" fill="#F0DFB4" opacity=".45"/>""")
 
 # ---- رسالة الغفران: درج صاعد إلى نجمة ------------------------------------
 ART["risalat-al-ghufran"] = A(
@@ -715,31 +715,347 @@ ART["al-iqd-al-farid"] = A(
 
 # ---- البيان والتبيين: سرلوح مذهّب ---------------------------------------
 ART["al-bayan-wa-tabyin"] = A(
-    layout="paper", pal=("#F7E9C6", "#D8B77E", "#221507"),
+    layout="plate", pal=("#233A5C", "#070C14", "#F3E4C0"),
     art="""
-    <rect x="20" y="46" width="160" height="88" fill="#2B4A7A" opacity=".12"/>
-    <rect x="20" y="46" width="160" height="88" fill="none" stroke="#2B4A7A" stroke-width="3"/>
-    <rect x="26" y="52" width="148" height="76" fill="none" stroke="#B08A3E" stroke-width="1.6"/>
-    <g stroke="#B08A3E" stroke-width="1.4" opacity=".9" fill="none">
-      <path d="M32 122 L32 112 M40 122 L40 112 M48 122 L48 112 M56 122 L56 112
-               M64 122 L64 112 M136 122 L136 112 M144 122 L144 112 M152 122 L152 112
-               M160 122 L160 112 M168 122 L168 112"/>
+    <rect x="12" y="62" width="176" height="104" fill="#0A1220" opacity=".45"/>
+    <rect x="12" y="62" width="176" height="104" fill="none" stroke="#E8C87A" stroke-width="3.2"/>
+    <rect x="19" y="69" width="162" height="90" fill="none" stroke="#E8C87A" stroke-width="1.6" opacity=".75"/>
+    <g stroke="#E8C87A" stroke-width="1.6" opacity=".8" fill="none">
+      <path d="M26 152 L26 138 M36 152 L36 138 M46 152 L46 138 M56 152 L56 138 M66 152 L66 138
+               M134 152 L134 138 M144 152 L144 138 M154 152 L154 138 M164 152 L164 138 M174 152 L174 138"/>
     </g>
-    <g fill="#2B4A7A">
-      <path d="M100 62 L113 76 L100 90 L87 76 Z"/>
-      <path d="M100 92 L112 104 L100 116 L88 104 Z" opacity=".8"/>
+    <g fill="#F3E4C0">
+      <path d="M100 74 L118 92 L100 110 L82 92 Z"/>
+      <path d="M100 110 L116 124 L100 138 L84 124 Z" opacity=".85"/>
     </g>
-    <g fill="none" stroke="#B08A3E" stroke-width="2">
-      <path d="M84 74 Q70 62 54 74 Q44 82 54 94 Q70 106 84 94"/>
-      <path d="M116 74 Q130 62 146 74 Q156 82 146 94 Q130 106 116 94"/>
-      <path d="M54 74 Q44 74 38 66 M146 74 Q156 74 162 66"/>
-      <path d="M84 88 Q70 96 56 90 M116 88 Q130 96 144 90"/>
+    <g fill="none" stroke="#E8C87A" stroke-width="2.4">
+      <path d="M80 90 Q62 74 42 90 Q28 100 42 116 Q62 132 80 116"/>
+      <path d="M120 90 Q138 74 158 90 Q172 100 158 116 Q138 132 120 116"/>
+      <path d="M42 90 Q28 90 20 80 M158 90 Q172 90 180 80"/>
+      <path d="M80 108 Q62 118 44 110 M120 108 Q138 118 156 110"/>
+    </g>
+    <g fill="#E8C87A">
+      <circle cx="20" cy="78" r="3.6"/><circle cx="180" cy="78" r="3.6"/>
+      <circle cx="42" cy="117" r="2.6"/><circle cx="158" cy="117" r="2.6"/>
+      <circle cx="44" cy="109" r="2"/><circle cx="156" cy="109" r="2"/>
+      <circle cx="100" cy="92" r="2.4" opacity=".7"/>
+    </g>
+    <g fill="none" stroke="#E8C87A" stroke-width="1.3" opacity=".45">
+      <path d="M12 176 L188 176"/>
+    </g>""")
+
+# ===== the 2026-12 pass, batch 2 =====
+# ===== the 2026-12 pass, batch 2 =====
+
+ART["tawq-al-hamama"] = A(
+    layout="plate", pal=("#8C3F4E", "#2A0D14", "#F7E6C8"),
+    art="""
+    <circle cx="150" cy="52" r="22" fill="#F3DDB6" opacity=".22"/>
+    <g fill="#F4E3C0">
+      <path d="M56 142 Q60 114 96 110 Q126 106 134 126 Q140 146 110 150 Q76 154 56 142 Z"/>
+      <path d="M118 122 Q124 100 138 96 L148 108 Q140 120 130 128 Z"/>
+      <circle cx="141" cy="94" r="12"/>
+      <path d="M152 90 l16 5 -16 6 z"/>
+      <path d="M56 142 L24 130 L30 152 L54 152 Z"/>
+      <path d="M80 132 Q98 116 118 128 Q100 142 80 140 Z" fill="#8C3F4E" opacity=".4"/>
+      <path d="M96 152 l0 20 M116 152 l0 20" stroke="#F4E3C0" stroke-width="4"/>
+    </g>
+    <ellipse cx="160" cy="92" rx="10" ry="10" fill="none" stroke="#E8C87A" stroke-width="4.6"/>
+    <g fill="#F4E3C0" opacity=".45">
+      <circle cx="42" cy="58" r="1.6"/><circle cx="70" cy="40" r="1.3"/><circle cx="172" cy="128" r="1.4"/>
+    </g>""")
+
+# ---- مقدمة ابن خلدون: دورة الدول --------------------------------------
+ART["muqaddimat-ibn-khaldun"] = A(
+    layout="plate", pal=("#A9793F", "#3A2410", "#F8EBCB"),
+    art="""
+    <path d="M150 62 A54 54 0 1 0 156 104" fill="none" stroke="#F4E2BC" stroke-width="5" opacity=".9"/>
+    <path d="M150 44 l16 12 -18 10 z" fill="#F4E2BC"/>
+    <g fill="#F2E0B8">
+      <path d="M74 148 L74 122 Q74 104 90 104 Q106 104 106 122 L106 148 Z"/>
+      <path d="M112 148 L112 118 Q112 100 128 100 Q144 100 144 118 L144 148 Z"/>
+      <rect x="86" y="86" width="8" height="18"/>
+      <path d="M90 78 l5 9 l-10 0 z"/>
+      <rect x="120" y="84" width="8" height="16"/>
+      <path d="M124 76 l5 9 l-10 0 z"/>
+    </g>
+    <path d="M60 148 L152 148 L152 156 L60 156 Z" fill="#F2E0B8"/>
+    <g fill="#F4E2BC" opacity=".6">
+      <circle cx="42" cy="60" r="1.8"/><circle cx="170" cy="46" r="1.4"/><circle cx="34" cy="112" r="1.5"/>
+    </g>""")
+
+# ---- تاريخ الطبري: صفوف من المجلدات ------------------------------------
+ART["tarikh-al-tabari"] = A(
+    layout="plate", pal=("#1F4436", "#08170F", "#F1E2BE"),
+    art="""
+    <g>
+      <path d="M26 66 Q66 61 100 66 Q140 71 174 66 L174 96 Q140 101 100 96 Q66 91 26 96 Z" fill="#EFDDB2"/>
+      <path d="M26 96 Q66 92 100 96 Q140 100 174 96 L174 126 Q140 130 100 126 Q66 122 26 126 Z" fill="#D6B883"/>
+      <path d="M26 126 Q66 122 100 126 Q140 130 174 126 L174 156 Q140 160 100 156 Q66 152 26 156 Z" fill="#B08A52"/>
+      <path d="M26 156 Q66 153 100 156 Q140 159 174 156 L174 184 L26 184 Z" fill="#7E5F36"/>
+      <g fill="none" stroke="#08170F" stroke-width="1.5" opacity=".55">
+        <path d="M26 66 Q66 61 100 66 Q140 71 174 66"/>
+        <path d="M26 96 Q66 92 100 96 Q140 100 174 96"/>
+        <path d="M26 126 Q66 122 100 126 Q140 130 174 126"/>
+        <path d="M26 156 Q66 153 100 156 Q140 159 174 156"/>
+      </g>
+      <g stroke="#E8C87A" stroke-width="1.4" opacity=".65">
+        <path d="M182 66 L182 184 M182 96 L176 96 M182 126 L176 126 M182 156 L176 156 M182 66 L176 66"/>
+      </g>
+      <g fill="#08170F" opacity=".34">
+        <path d="M96 102 q-8 9 0 14 q9 5 16 0 q6 -6 0 -14 z"/>
+        <path d="M92 104 q-3 -5 3 -6 q5 0 4 6" fill="none" stroke="#08170F" stroke-width="1.6"/>
+        <circle cx="152" cy="136" r="3.2"/><circle cx="144" cy="140" r="2"/>
+        <circle cx="70" cy="170" r="2.6"/><circle cx="120" cy="166" r="1.8"/>
+      </g>
+      <path d="M26 184 L174 184 L174 190 L26 190 Z" fill="#08170F" opacity=".55"/>
+    </g>
+    <g fill="#E8C87A" opacity=".5">
+      <circle cx="32" cy="48" r="1.6"/><circle cx="166" cy="46" r="1.4"/>
+    </g>""")
+
+# ---- معجم البلدان: الكرة الأرضية ---------------------------------------
+ART["mujam-al-buldan"] = A(
+    layout="plate", pal=("#2E4A5C", "#0A1418", "#EEE1BD"),
+    art="""
+    <circle cx="100" cy="100" r="58" fill="#F2E4BE" opacity=".14"/>
+    <circle cx="100" cy="100" r="58" fill="none" stroke="#F2E4BE" stroke-width="2.6" opacity=".9"/>
+    <g fill="none" stroke="#F2E4BE" stroke-width="1.8" opacity=".75">
+      <ellipse cx="100" cy="100" rx="22" ry="58"/>
+      <ellipse cx="100" cy="100" rx="42" ry="58"/>
+      <path d="M42 100 h116"/>
+      <path d="M50 74 Q100 88 150 74"/>
+      <path d="M50 126 Q100 112 150 126"/>
+      <path d="M100 42 v116"/>
+    </g>
+    <g>
+      <circle cx="132" cy="76" r="6" fill="#E8C87A"/>
+      <path d="M132 70 l0 -12" stroke="#E8C87A" stroke-width="2"/>
+      <circle cx="132" cy="56" r="3" fill="#E8C87A"/>
+    </g>
+    <g fill="#E8C87A" opacity=".9">
+      <circle cx="74" cy="120" r="3.4"/><circle cx="96" cy="94" r="2.6"/><circle cx="118" cy="128" r="2.4"/>
+    </g>""")
+
+# ---- تاريخ الخلفاء: المنبر --------------------------------------------
+ART["tarikh-al-khulafa"] = A(
+    layout="plate", pal=("#3B2E5A", "#0F0A1C", "#F2E3C2"),
+    art="""
+    <g fill="#EEDCB4">
+      <path d="M64 160 L64 118 L78 118 L78 104 L92 104 L92 90 L108 90 L108 104 L122 104 L122 118 L136 118 L136 160 Z"/>
+      <path d="M56 160 L144 160 L144 172 L56 172 Z"/>
+      <path d="M92 62 Q100 46 108 62 L108 78 L92 78 Z"/>
+      <path d="M84 78 L116 78 L116 86 L84 86 Z"/>
+    </g>
+    <g stroke="#3B2E5A" stroke-width="2" opacity=".45">
+      <path d="M78 118 L78 158 M92 104 L92 158 M108 104 L108 158 M122 118 L122 158"/>
+    </g>
+    <g fill="#B08A3E" opacity=".9">
+      <circle cx="100" cy="70" r="2.4"/>
+      <path d="M84 86 L116 86 L116 89 L84 89 Z"/>
+    </g>
+    <g fill="#E8C87A" opacity=".35">
+      <circle cx="46" cy="60" r="1.6"/><circle cx="160" cy="72" r="1.4"/><circle cx="152" cy="46" r="1.3"/>
+    </g>""")
+
+# ---- المنقذ من الضلال: الدرب بين الصخر ---------------------------------
+ART["al-munqidh-min-al-dalal"] = A(
+    layout="plate", pal=("#2B3A4A", "#080D12", "#EFE2BE"),
+    art="""
+    <rect x="0" y="46" width="200" height="34" fill="#F6E9C4" opacity=".5"/>
+    <g fill="#05090D">
+      <path d="M0 40 L34 36 L46 60 L38 92 L50 128 L34 170 L0 184 Z"/>
+      <path d="M200 34 L170 30 L156 58 L166 94 L152 128 L170 172 L200 186 Z"/>
+    </g>
+    <path d="M92 46 Q84 72 100 88 Q116 104 100 122 Q84 140 100 158 Q112 172 106 186 L124 186 Q132 168 118 152 Q102 134 118 116 Q134 98 118 82 Q104 68 110 46 Z" fill="#F3E6C0" opacity=".9"/>
+    <g stroke="#F3E6C0" stroke-width="1.3" opacity=".28" fill="none">
+      <path d="M14 52 L34 58 M164 56 L186 50"/>
+    </g>""")
+
+# ---- رياض الصالحين: بستان --------------------------------------------
+ART["riyad-al-salihin"] = A(
+    layout="plate", pal=("#2F4A32", "#0A160C", "#F2E6C0"),
+    art="""
+    <g fill="#EBDCB2">
+      <path d="M62 170 L62 96 Q100 52 138 96 L138 170 Z" fill="none" stroke="#EBDCB2" stroke-width="3" opacity=".5"/>
+    </g>
+    <g fill="#0A160C" opacity=".85">
+      <path d="M100 128 L100 74 Q88 88 90 112 Q92 126 100 128 Z"/>
+      <path d="M100 128 L100 74 Q112 88 110 112 Q108 126 100 128 Z"/>
+    </g>
+    <g fill="#D8C08A">
+      <path d="M46 170 L46 118 Q54 96 62 118 L62 170 Z"/>
+      <path d="M138 170 L138 118 Q146 96 154 118 L154 170 Z"/>
+      <path d="M100 170 L100 132 Q106 116 112 132 L112 170 Z" opacity=".9"/>
+    </g>
+    <g fill="#F2E6C0" opacity=".9">
+      <ellipse cx="100" cy="166" rx="34" ry="7"/>
+      <path d="M78 176 Q100 168 122 176 Q100 188 78 176 Z" opacity=".55"/>
+    </g>
+    <g fill="#E8C87A" opacity=".55">
+      <circle cx="86" cy="150" r="2"/><circle cx="114" cy="150" r="2"/><circle cx="100" cy="142" r="1.6"/>
+    </g>""")
+
+# ---- صحيح مسلم: كتاب عليه خاتم ---------------------------------------
+ART["sahih-muslim"] = A(
+    layout="plate", pal=("#1D4A45", "#061716", "#F1E3C0"),
+    art="""
+    <g>
+      <path d="M30 128 Q64 112 98 126 L98 176 Q64 162 30 176 Z" fill="#F2E6C4"/>
+      <path d="M102 126 Q136 112 170 128 L170 176 Q136 162 102 176 Z" fill="#E6D6AE"/>
+      <path d="M98 126 L102 126 L102 176 L98 176 Z" fill="#B08A3E"/>
+      <g stroke="#B08A3E" stroke-width="1" opacity=".55" fill="none">
+        <path d="M38 138 Q64 128 92 138 M38 148 Q64 138 92 148 M38 158 Q64 148 92 158"/>
+        <path d="M108 138 Q136 128 162 138 M108 148 Q136 138 162 148 M108 158 Q136 148 162 158"/>
+      </g>
+    </g>
+    <g>
+      <circle cx="140" cy="96" r="17" fill="#C9A24E"/>
+      <circle cx="140" cy="96" r="12" fill="none" stroke="#1D4A45" stroke-width="1.6" opacity=".5"/>
+      <path d="M140 96 l6 -6 M140 96 l-6 6" stroke="#1D4A45" stroke-width="1.6" opacity=".5"/>
+      <path d="M132 112 L128 128 L140 122 L150 130 L148 112 Z" fill="#C9A24E" opacity=".8"/>
+    </g>""")
+
+ART["uyun-al-anba"] = A(
+    layout="plate", pal=("#8A6A34", "#2A1D08", "#F7EAC8"),
+    art="""
+    <path d="M30 108 Q100 44 170 108 Q100 172 30 108 Z" fill="#F4E6C2" opacity=".16"/>
+    <path d="M30 108 Q100 44 170 108" fill="none" stroke="#F4E6C2" stroke-width="4"/>
+    <path d="M30 108 Q100 172 170 108" fill="none" stroke="#F4E6C2" stroke-width="3" opacity=".8"/>
+    <circle cx="100" cy="108" r="26" fill="#F4E6C2" opacity=".2"/>
+    <circle cx="100" cy="108" r="17" fill="#F4E6C2"/>
+    <circle cx="100" cy="108" r="8" fill="#2A1D08"/>
+    <circle cx="94" cy="102" r="3" fill="#F4E6C2" opacity=".8"/>
+    <g stroke="#F4E6C2" stroke-width="2.4" opacity=".7" stroke-linecap="round">
+      <path d="M56 62 L48 48 M100 46 L100 30 M144 62 L152 48"/>
+      <path d="M74 52 L70 38 M126 52 L130 38"/>
+    </g>
+    <circle cx="100" cy="34" r="7" fill="#E8C87A" opacity=".85"/>""")
+
+# ---- تحفة النظار: باب مدينة -------------------------------------------
+ART["tuhfat-al-nuzzar"] = A(
+    layout="plate", pal=("#9A5330", "#2E1308", "#F8EAC9"),
+    art="""
+    <g fill="#F2E0B8" opacity=".35">
+      <path d="M52 128 Q52 104 70 104 Q88 104 88 128 Z"/>
+      <path d="M112 124 Q112 100 130 100 Q148 100 148 124 Z"/>
+      <rect x="94" y="96" width="12" height="34"/>
+      <path d="M100 84 l6 12 l-12 0 z"/>
+    </g>
+    <path d="M56 168 L56 128 Q56 84 100 84 Q144 84 144 128 L144 168 Z" fill="none" stroke="#F6E6C0" stroke-width="4"/>
+    <path d="M76 168 L76 136 Q76 112 100 112 Q124 112 124 136 L124 168 Z" fill="#2E1308" opacity=".85"/>
+    <g fill="#F6E6C0">
+      <path d="M30 168 L170 168 L170 178 L30 178 Z"/>
+      <path d="M24 168 L24 160 L176 160 L176 168 Z" opacity=".8"/>
+    </g>
+    <g fill="#2E1308" opacity=".55">
+      <path d="M52 128 L52 158 M70 120 L70 158 M88 128 L88 158 M112 128 L112 158 M130 120 L130 158 M148 128 L148 158"/>
+    </g>
+    <g fill="#F6E6C0" opacity=".5">
+      <circle cx="40" cy="70" r="1.6"/><circle cx="164" cy="64" r="1.4"/>
+    </g>""")
+
+# ---- مقامات الحريري: الراوي والسارد -----------------------------------
+ART["maqamat-al-hariri"] = A(
+    layout="plate", pal=("#5A3A2E", "#1A0E08", "#F6E8C6"),
+    art="""
+    <g fill="#F2E2BC">
+      <circle cx="56" cy="96" r="15"/>
+      <path d="M34 160 Q34 128 56 124 Q78 128 78 160 Z"/>
+      <circle cx="144" cy="96" r="15"/>
+      <path d="M122 160 Q122 128 144 124 Q166 128 166 160 Z"/>
+    </g>
+    <g fill="#F2E2BC" opacity=".5">
+      <path d="M84 84 Q100 74 116 84 Q100 94 84 84 Z"/>
+      <path d="M86 98 Q100 90 114 98 Q100 106 86 98 Z" opacity=".7"/>
+    </g>
+    <g stroke="#E8C87A" stroke-width="2.2" fill="none" opacity=".85">
+      <path d="M82 74 Q100 62 118 74"/>
+    </g>
+    <path d="M28 160 L172 160 L172 168 L28 168 Z" fill="#E8C87A" opacity=".4"/>""")
+
+# ---- فقه اللغة: الشجرة ------------------------------------------------
+ART["fiqh-al-lugha"] = A(
+    layout="plate", pal=("#4A5222", "#12160A", "#F2E6BE"),
+    art="""
+    <g stroke="#EEDFB4" stroke-width="6" stroke-linecap="round" fill="none">
+      <path d="M100 176 L100 116"/>
+      <path d="M100 138 L74 112 M100 138 L126 112"/>
+      <path d="M100 124 L84 96 M100 124 L118 96"/>
+    </g>
+    <g fill="#EEDFB4">
+      <ellipse cx="100" cy="76" rx="26" ry="20"/>
+      <ellipse cx="70" cy="96" rx="20" ry="15"/>
+      <ellipse cx="130" cy="96" rx="20" ry="15"/>
+      <ellipse cx="86" cy="62" rx="15" ry="11" opacity=".85"/>
+      <ellipse cx="116" cy="62" rx="15" ry="11" opacity=".85"/>
+    </g>
+    <g stroke="#12160A" stroke-width="2" opacity=".35" fill="none">
+      <path d="M100 176 L100 186 M100 186 Q84 192 76 186 M100 186 Q116 192 124 186"/>
+    </g>
+    <g fill="#E8C87A" opacity=".75">
+      <circle cx="88" cy="82" r="2.6"/><circle cx="112" cy="88" r="2.2"/><circle cx="100" cy="66" r="2.4"/>
+      <circle cx="72" cy="100" r="2"/><circle cx="128" cy="100" r="2"/>
+    </g>""")
+
+# ---- زاد المعاد: رحل وزاد --------------------------------------------
+ART["zad-al-maad"] = A(
+    layout="plate", pal=("#6A4A1E", "#1C1206", "#F8EAC6"),
+    art="""
+    <rect x="0" y="40" width="200" height="78" fill="#F6E7C0" opacity=".10"/>
+    <path d="M0 118 L200 118" stroke="#E8C87A" stroke-width="1.4" opacity=".55"/>
+    <path d="M34 186 L104 120 L114 120 L86 186 Z" fill="#F2E2BA" opacity=".92"/>
+    <path d="M104 120 L114 120" stroke="#F2E2BA" stroke-width="3"/>
+    <g stroke="#1C1206" stroke-width="1.6" opacity=".55">
+      <path d="M46 172 L70 172 M58 158 L78 158 M68 146 L86 146 M78 134 L92 134"/>
+    </g>
+    <circle cx="109" cy="112" r="5" fill="#E8C87A"/>
+    <g stroke="#E8C87A" stroke-width="1.8" opacity=".8" fill="none">
+      <path d="M109 100 L109 92 M117 104 L122 98 M101 104 L96 98"/>
+    </g>
+    <g fill="#EEDCB2" opacity=".4">
+      <circle cx="48" cy="70" r="1.8"/><circle cx="154" cy="64" r="1.5"/><circle cx="176" cy="94" r="1.2"/>
+    </g>""")
+
+# ---- كليلة ودمنة: الأسد والثور ---------------------------------------
+ART["kalila-wa-dimna"] = A(
+    layout="plate", pal=("#25404A", "#08181D", "#EAD9B5"),
+    art="""
+    <circle cx="156" cy="52" r="20" fill="#EAD9B5" opacity=".8"/>
+    <circle cx="147" cy="47" r="18" fill="#08181D"/>
+    <g fill="#EAD9B5">
+      <ellipse cx="62" cy="132" rx="30" ry="18"/>
+      <circle cx="36" cy="120" r="17"/>
+      <circle cx="36" cy="120" r="11" fill="#08181D" opacity=".35"/>
+      <circle cx="27" cy="112" r="5"/>
+      <path d="M88 124 q12 -8 22 -2 q-10 8 -22 2 z"/>
+      <path d="M40 148 v18 M58 148 v18 M74 148 v18 M84 146 v20" stroke="#EAD9B5" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <g fill="#D9C69C">
+      <ellipse cx="142" cy="140" rx="26" ry="15"/>
+      <path d="M120 128 q-4 -14 6 -18 q8 -3 8 8 z"/>
+      <path d="M118 122 q-10 -6 -6 -14 M132 118 q10 -6 6 -14" stroke="#D9C69C" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M126 154 v14 M144 154 v14 M158 154 v14 M168 152 v16" stroke="#D9C69C" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <path d="M0 176 Q50 166 100 174 Q150 182 200 172" fill="none" stroke="#EAD9B5" stroke-width="1.4" opacity=".3"/>""")
+
+# ---- البخلاء: الكيس المربوط ------------------------------------------
+ART["al-bukhala"] = A(
+    layout="plate", pal=("#7A5220", "#22150A", "#F8EBC8"),
+    art="""
+    <path d="M84 74 L116 74 L112 92 L88 92 Z" fill="#EFDDB2"/>
+    <path d="M88 92 Q60 108 58 140 Q56 172 100 174 Q144 172 142 140 Q140 108 112 92 Z" fill="#F2E2B8"/>
+    <path d="M88 92 Q100 104 112 92" fill="none" stroke="#7A5220" stroke-width="2.4" opacity=".5"/>
+    <g stroke="#B08A3E" stroke-width="4" fill="none" stroke-linecap="round">
+      <path d="M84 78 Q100 70 116 78"/>
+      <path d="M100 74 Q92 60 84 54 M100 74 Q108 60 116 54"/>
     </g>
     <g fill="#B08A3E">
-      <circle cx="38" cy="64" r="3.2"/><circle cx="162" cy="64" r="3.2"/>
-      <circle cx="54" cy="95" r="2.2"/><circle cx="146" cy="95" r="2.2"/>
-      <circle cx="56" cy="89" r="1.8"/><circle cx="144" cy="89" r="1.8"/>
+      <circle cx="84" cy="54" r="3.4"/><circle cx="116" cy="54" r="3.4"/>
     </g>
-    <g fill="none" stroke="#2B4A7A" stroke-width="1.2" opacity=".55">
-      <path d="M20 138 L180 138"/>
-    </g>""")
+    <g>
+      <circle cx="152" cy="140" r="11" fill="#E8C87A"/>
+      <circle cx="152" cy="140" r="7" fill="none" stroke="#7A5220" stroke-width="1.4" opacity=".55"/>
+    </g>
+    <path d="M60 132 Q100 122 140 132" fill="none" stroke="#7A5220" stroke-width="1.6" opacity=".35"/>""")
+

@@ -1,13 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="صحيح البخاري — الإمام البخاري"><defs><linearGradient id="g" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#204A3A"/><stop offset=".72" stop-color="#0A2018"/><stop offset="1" stop-color="#120A04"/></linearGradient><linearGradient id="s" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#060402" stop-opacity=".80"/><stop offset=".42" stop-color="#060402" stop-opacity=".30"/><stop offset=".68" stop-color="#060402" stop-opacity="0"/></linearGradient></defs><rect width="400" height="600" fill="url(#g)"/><g transform="scale(2)">
-    <path d="M32 196c22-12 46-12 68 0 22-12 46-12 68 0v34c-22-12-46-12-68 0-22-12-46-12-68 0z" fill="#F0E3B8"/>
-    <path d="M100 196v34" stroke="#0A2018" stroke-width="2"/>
-    <g fill="#F0E3B8">
-      <circle cx="56" cy="86" r="6"/><circle cx="80" cy="70" r="6"/><circle cx="104" cy="62" r="6"/>
-      <circle cx="128" cy="70" r="6"/><circle cx="152" cy="86" r="6"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="صحيح البخاري — الإمام البخاري"><defs><linearGradient id="g" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#3E3A22"/><stop offset=".72" stop-color="#0F0D06"/><stop offset="1" stop-color="#120A04"/></linearGradient><linearGradient id="s" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#060402" stop-opacity=".80"/><stop offset=".42" stop-color="#060402" stop-opacity=".30"/><stop offset=".68" stop-color="#060402" stop-opacity="0"/></linearGradient></defs><rect width="400" height="600" fill="url(#g)"/><g transform="scale(2)">
+    <g stroke="#7A5A28" stroke-width="8" stroke-linecap="round">
+      <path d="M60 200 L140 152"/>
+      <path d="M140 200 L60 152"/>
     </g>
-    <g fill="none" stroke="#F0E3B8" stroke-width="2" opacity=".7">
-      <path d="M56 86c16-14 32-18 48-24 16 6 32 10 48 24"/>
+    <g stroke="#4A3416" stroke-width="2.2" opacity=".8">
+      <path d="M60 200 L72 192 M140 200 L128 192"/>
     </g>
-    <g fill="none" stroke="#F0E3B8" stroke-width="2" opacity=".4">
-      <path d="M20 244h160M20 258h160"/>
-    </g></g><rect width="400" height="600" fill="url(#s)"/><rect x="0" y="0" width="16" height="600" fill="#000" opacity=".26"/><g transform="translate(26 34)"><rect width="86" height="26" rx="13" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-opacity=".34"/><text x="43" y="18" font-size="14" font-weight="800" fill="#fff" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">دين</text></g><text x="200" y="452" font-size="40" font-weight="800" fill="#FBF3DE" text-anchor="middle" direction="rtl" font-family="Alexandria, Cairo, system-ui, sans-serif">صحيح البخاري</text><text x="200" y="524" font-size="20" font-weight="700" fill="#FBF3DE" fill-opacity=".9" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">الإمام البخاري</text><text x="200" y="562" font-size="13" font-weight="700" letter-spacing="2" fill="#FBF3DE" fill-opacity=".6" text-anchor="middle" font-family="Inter, system-ui, sans-serif">TANTAWE</text></svg>
+    <g>
+      <path d="M52 92 L136 92 L136 158 L52 158 Z" fill="#F3E7C6"/>
+      <g stroke="#C7A96A" stroke-width="1" opacity=".8">
+        <path d="M56 96 L56 154 M60 96 L60 154 M64 96 L64 154 M68 96 L68 154"/>
+      </g>
+      <path d="M70 88 L136 88 L136 160 L70 160 Z" fill="#E9D9B2"/>
+      <path d="M128 88 L136 88 L136 160 L128 160 Z" fill="#B08A3E"/>
+      <g stroke="#7A5A28" stroke-width="1.4" opacity=".8">
+        <path d="M128 108 L136 108 M128 140 L136 140"/>
+      </g>
+      <path d="M78 98 L122 98 L122 150 L78 150 Z" fill="none" stroke="#B08A3E" stroke-width="1.3" opacity=".75"/>
+      <path d="M100 104 L108 118 L100 132 L92 118 Z" fill="#B08A3E" opacity=".8"/>
+      <g fill="#B08A3E" opacity=".55">
+        <circle cx="82" cy="102" r="1.8"/><circle cx="118" cy="102" r="1.8"/>
+        <circle cx="82" cy="146" r="1.8"/><circle cx="118" cy="146" r="1.8"/>
+      </g>
+      <g fill="#7A5A28">
+        <rect x="66" y="100" width="8" height="15" rx="2"/>
+        <rect x="66" y="134" width="8" height="15" rx="2"/>
+      </g>
+      <path d="M116 160 L116 180 L110 174 L104 180 L104 160 Z" fill="#B08A3E" opacity=".9"/>
+    </g></g><rect width="400" height="600" fill="url(#s)"/><rect x="0" y="0" width="16" height="600" fill="#000" opacity=".26"/><g transform="translate(288 34)"><rect width="86" height="26" rx="13" fill="#0B0805" fill-opacity=".62" stroke="#0B0805" stroke-opacity=".55"/><text x="43" y="18" font-size="14" font-weight="800" fill="#FFFFFF" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">دين</text></g><text x="200" y="452" font-size="40" font-weight="800" fill="#FBF3DE" text-anchor="middle" direction="rtl" font-family="Alexandria, Cairo, system-ui, sans-serif">صحيح البخاري</text><text x="200" y="524" font-size="20" font-weight="700" fill="#FBF3DE" fill-opacity=".9" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">الإمام البخاري</text><text x="200" y="562" font-size="13" font-weight="700" letter-spacing="2" fill="#FBF3DE" fill-opacity=".6" text-anchor="middle" font-family="Inter, system-ui, sans-serif">TANTAWE</text></svg>

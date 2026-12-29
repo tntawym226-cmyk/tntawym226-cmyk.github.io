@@ -1,11 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="رياض الصالحين — النووي"><defs><linearGradient id="g" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#1B4A34"/><stop offset=".72" stop-color="#071E14"/><stop offset="1" stop-color="#120A04"/></linearGradient><linearGradient id="s" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#060402" stop-opacity=".80"/><stop offset=".42" stop-color="#060402" stop-opacity=".30"/><stop offset=".68" stop-color="#060402" stop-opacity="0"/></linearGradient></defs><rect width="400" height="600" fill="url(#g)"/><g transform="scale(2)">
-    <path d="M40 240V126a60 60 0 0 1 120 0v114z" fill="none" stroke="#EFE6BF" stroke-width="3"/>
-    <path d="M58 240V130a42 42 0 0 1 84 0v110z" fill="none" stroke="#EFE6BF" stroke-width="2" opacity=".7"/>
-    <g fill="#EFE6BF">
-      <path d="M92 92h16l-4 22H96z"/>
-      <path d="M88 114h24l-4 16H92z"/>
-      <circle cx="100" cy="140" r="5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="رياض الصالحين — النووي"><defs><linearGradient id="g" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#2F4A32"/><stop offset=".72" stop-color="#0A160C"/><stop offset="1" stop-color="#120A04"/></linearGradient><linearGradient id="s" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#060402" stop-opacity=".80"/><stop offset=".42" stop-color="#060402" stop-opacity=".30"/><stop offset=".68" stop-color="#060402" stop-opacity="0"/></linearGradient></defs><rect width="400" height="600" fill="url(#g)"/><g transform="scale(2)">
+    <g fill="#EBDCB2">
+      <path d="M62 170 L62 96 Q100 52 138 96 L138 170 Z" fill="none" stroke="#EBDCB2" stroke-width="3" opacity=".5"/>
     </g>
-    <g fill="none" stroke="#EFE6BF" stroke-width="2" opacity=".45">
-      <path d="M0 264h200M0 278h200"/>
-    </g></g><rect width="400" height="600" fill="url(#s)"/><rect x="0" y="0" width="16" height="600" fill="#000" opacity=".26"/><g transform="translate(26 34)"><rect width="86" height="26" rx="13" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-opacity=".34"/><text x="43" y="18" font-size="14" font-weight="800" fill="#fff" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">دين</text></g><text x="200" y="452" font-size="40" font-weight="800" fill="#FBF3DE" text-anchor="middle" direction="rtl" font-family="Alexandria, Cairo, system-ui, sans-serif">رياض الصالحين</text><text x="200" y="524" font-size="20" font-weight="700" fill="#FBF3DE" fill-opacity=".9" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">النووي</text><text x="200" y="562" font-size="13" font-weight="700" letter-spacing="2" fill="#FBF3DE" fill-opacity=".6" text-anchor="middle" font-family="Inter, system-ui, sans-serif">TANTAWE</text></svg>
+    <g fill="#0A160C" opacity=".85">
+      <path d="M100 128 L100 74 Q88 88 90 112 Q92 126 100 128 Z"/>
+      <path d="M100 128 L100 74 Q112 88 110 112 Q108 126 100 128 Z"/>
+    </g>
+    <g fill="#D8C08A">
+      <path d="M46 170 L46 118 Q54 96 62 118 L62 170 Z"/>
+      <path d="M138 170 L138 118 Q146 96 154 118 L154 170 Z"/>
+      <path d="M100 170 L100 132 Q106 116 112 132 L112 170 Z" opacity=".9"/>
+    </g>
+    <g fill="#F2E6C0" opacity=".9">
+      <ellipse cx="100" cy="166" rx="34" ry="7"/>
+      <path d="M78 176 Q100 168 122 176 Q100 188 78 176 Z" opacity=".55"/>
+    </g>
+    <g fill="#E8C87A" opacity=".55">
+      <circle cx="86" cy="150" r="2"/><circle cx="114" cy="150" r="2"/><circle cx="100" cy="142" r="1.6"/>
+    </g></g><rect width="400" height="600" fill="url(#s)"/><rect x="0" y="0" width="16" height="600" fill="#000" opacity=".26"/><g transform="translate(288 34)"><rect width="86" height="26" rx="13" fill="#0B0805" fill-opacity=".62" stroke="#0B0805" stroke-opacity=".55"/><text x="43" y="18" font-size="14" font-weight="800" fill="#FFFFFF" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">دين</text></g><text x="200" y="452" font-size="40" font-weight="800" fill="#FBF3DE" text-anchor="middle" direction="rtl" font-family="Alexandria, Cairo, system-ui, sans-serif">رياض الصالحين</text><text x="200" y="524" font-size="20" font-weight="700" fill="#FBF3DE" fill-opacity=".9" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">النووي</text><text x="200" y="562" font-size="13" font-weight="700" letter-spacing="2" fill="#FBF3DE" fill-opacity=".6" text-anchor="middle" font-family="Inter, system-ui, sans-serif">TANTAWE</text></svg>

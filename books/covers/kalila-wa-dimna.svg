@@ -1,16 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="كليلة ودمنة — عبد الله بن المقفع"><defs><linearGradient id="g" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#1E3A44"/><stop offset=".72" stop-color="#0E2229"/><stop offset="1" stop-color="#120A04"/></linearGradient><linearGradient id="s" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#060402" stop-opacity=".80"/><stop offset=".42" stop-color="#060402" stop-opacity=".30"/><stop offset=".68" stop-color="#060402" stop-opacity="0"/></linearGradient></defs><rect width="400" height="600" fill="url(#g)"/><g transform="scale(2)">
-    <circle cx="150" cy="66" r="26" fill="#E8D9B5" opacity=".9"/>
-    <circle cx="141" cy="60" r="24" fill="#0E2229"/>
-    <path d="M0 214c26-10 42-6 58 4 14 9 26 9 40 1 16-9 34-9 52 2 18 11 32 10 50-2v81H0z" fill="#0B1B20" opacity=".55"/>
-    <g fill="#E8D9B5">
-      <ellipse cx="70" cy="176" rx="34" ry="21"/>
-      <path d="M98 168l22-12v10l-20 10z"/>
-      <path d="M42 176c-8-14-4-28 8-32 4-1 7 4 3 6-6 4-8 12-5 20z"/>
-      <path d="M52 196v18M74 196v18M92 196v18" stroke="#E8D9B5" stroke-width="5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="كليلة ودمنة — عبد الله بن المقفع"><defs><linearGradient id="g" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#25404A"/><stop offset=".72" stop-color="#08181D"/><stop offset="1" stop-color="#120A04"/></linearGradient><linearGradient id="s" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#060402" stop-opacity=".80"/><stop offset=".42" stop-color="#060402" stop-opacity=".30"/><stop offset=".68" stop-color="#060402" stop-opacity="0"/></linearGradient></defs><rect width="400" height="600" fill="url(#g)"/><g transform="scale(2)">
+    <circle cx="156" cy="52" r="20" fill="#EAD9B5" opacity=".8"/>
+    <circle cx="147" cy="47" r="18" fill="#08181D"/>
+    <g fill="#EAD9B5">
+      <ellipse cx="62" cy="132" rx="30" ry="18"/>
+      <circle cx="36" cy="120" r="17"/>
+      <circle cx="36" cy="120" r="11" fill="#08181D" opacity=".35"/>
+      <circle cx="27" cy="112" r="5"/>
+      <path d="M88 124 q12 -8 22 -2 q-10 8 -22 2 z"/>
+      <path d="M40 148 v18 M58 148 v18 M74 148 v18 M84 146 v20" stroke="#EAD9B5" stroke-width="5" stroke-linecap="round"/>
     </g>
-    <g fill="#E8D9B5" opacity=".95">
-      <path d="M120 196c-2-24 10-38 26-40 14-2 24 8 24 22 0 14-10 22-24 24z"/>
-      <circle cx="168" cy="166" r="15"/>
-      <path d="M176 152l8-12 5 14z"/>
-      <path d="M128 196v18M148 196v18M166 196v18" stroke="#E8D9B5" stroke-width="5"/>
-    </g></g><rect width="400" height="600" fill="url(#s)"/><rect x="0" y="0" width="16" height="600" fill="#000" opacity=".26"/><g transform="translate(26 34)"><rect width="86" height="26" rx="13" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-opacity=".34"/><text x="43" y="18" font-size="14" font-weight="800" fill="#fff" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">أدب</text></g><text x="200" y="452" font-size="40" font-weight="800" fill="#FBF3DE" text-anchor="middle" direction="rtl" font-family="Alexandria, Cairo, system-ui, sans-serif">كليلة ودمنة</text><text x="200" y="524" font-size="20" font-weight="700" fill="#FBF3DE" fill-opacity=".9" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">عبد الله بن المقفع</text><text x="200" y="562" font-size="13" font-weight="700" letter-spacing="2" fill="#FBF3DE" fill-opacity=".6" text-anchor="middle" font-family="Inter, system-ui, sans-serif">TANTAWE</text></svg>
+    <g fill="#D9C69C">
+      <ellipse cx="142" cy="140" rx="26" ry="15"/>
+      <path d="M120 128 q-4 -14 6 -18 q8 -3 8 8 z"/>
+      <path d="M118 122 q-10 -6 -6 -14 M132 118 q10 -6 6 -14" stroke="#D9C69C" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M126 154 v14 M144 154 v14 M158 154 v14 M168 152 v16" stroke="#D9C69C" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <path d="M0 176 Q50 166 100 174 Q150 182 200 172" fill="none" stroke="#EAD9B5" stroke-width="1.4" opacity=".3"/></g><rect width="400" height="600" fill="url(#s)"/><rect x="0" y="0" width="16" height="600" fill="#000" opacity=".26"/><g transform="translate(288 34)"><rect width="86" height="26" rx="13" fill="#0B0805" fill-opacity=".62" stroke="#0B0805" stroke-opacity=".55"/><text x="43" y="18" font-size="14" font-weight="800" fill="#FFFFFF" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">أدب</text></g><text x="200" y="452" font-size="40" font-weight="800" fill="#FBF3DE" text-anchor="middle" direction="rtl" font-family="Alexandria, Cairo, system-ui, sans-serif">كليلة ودمنة</text><text x="200" y="524" font-size="20" font-weight="700" fill="#FBF3DE" fill-opacity=".9" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">عبد الله بن المقفع</text><text x="200" y="562" font-size="13" font-weight="700" letter-spacing="2" fill="#FBF3DE" fill-opacity=".6" text-anchor="middle" font-family="Inter, system-ui, sans-serif">TANTAWE</text></svg>

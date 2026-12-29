@@ -1,12 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="تاريخ الطبري — الطبري"><defs><linearGradient id="g" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#1F4436"/><stop offset=".72" stop-color="#0B2119"/><stop offset="1" stop-color="#120A04"/></linearGradient><linearGradient id="s" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#060402" stop-opacity=".80"/><stop offset=".42" stop-color="#060402" stop-opacity=".30"/><stop offset=".68" stop-color="#060402" stop-opacity="0"/></linearGradient></defs><rect width="400" height="600" fill="url(#g)"/><g transform="scale(2)">
-    <g fill="#EBDCB4">
-      <path d="M16 236v-70h26v70zM54 236v-96h20v96zM92 236v-64h24v64zM134 236v-88h20v88zM166 236v-56h18v56z"/>
-      <path d="M16 166l13-16 13 16zM54 140l10-14 10 14zM92 172l12-14 12 14zM134 148l10-14 10 14zM166 180l9-12 9 12z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="تاريخ الطبري — الطبري"><defs><linearGradient id="g" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#1F4436"/><stop offset=".72" stop-color="#08170F"/><stop offset="1" stop-color="#120A04"/></linearGradient><linearGradient id="s" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#060402" stop-opacity=".80"/><stop offset=".42" stop-color="#060402" stop-opacity=".30"/><stop offset=".68" stop-color="#060402" stop-opacity="0"/></linearGradient></defs><rect width="400" height="600" fill="url(#g)"/><g transform="scale(2)">
+    <g>
+      <path d="M26 66 Q66 61 100 66 Q140 71 174 66 L174 96 Q140 101 100 96 Q66 91 26 96 Z" fill="#EFDDB2"/>
+      <path d="M26 96 Q66 92 100 96 Q140 100 174 96 L174 126 Q140 130 100 126 Q66 122 26 126 Z" fill="#D6B883"/>
+      <path d="M26 126 Q66 122 100 126 Q140 130 174 126 L174 156 Q140 160 100 156 Q66 152 26 156 Z" fill="#B08A52"/>
+      <path d="M26 156 Q66 153 100 156 Q140 159 174 156 L174 184 L26 184 Z" fill="#7E5F36"/>
+      <g fill="none" stroke="#08170F" stroke-width="1.5" opacity=".55">
+        <path d="M26 66 Q66 61 100 66 Q140 71 174 66"/>
+        <path d="M26 96 Q66 92 100 96 Q140 100 174 96"/>
+        <path d="M26 126 Q66 122 100 126 Q140 130 174 126"/>
+        <path d="M26 156 Q66 153 100 156 Q140 159 174 156"/>
+      </g>
+      <g stroke="#E8C87A" stroke-width="1.4" opacity=".65">
+        <path d="M182 66 L182 184 M182 96 L176 96 M182 126 L176 126 M182 156 L176 156 M182 66 L176 66"/>
+      </g>
+      <g fill="#08170F" opacity=".34">
+        <path d="M96 102 q-8 9 0 14 q9 5 16 0 q6 -6 0 -14 z"/>
+        <path d="M92 104 q-3 -5 3 -6 q5 0 4 6" fill="none" stroke="#08170F" stroke-width="1.6"/>
+        <circle cx="152" cy="136" r="3.2"/><circle cx="144" cy="140" r="2"/>
+        <circle cx="70" cy="170" r="2.6"/><circle cx="120" cy="166" r="1.8"/>
+      </g>
+      <path d="M26 184 L174 184 L174 190 L26 190 Z" fill="#08170F" opacity=".55"/>
     </g>
-    <g fill="#0B2119" opacity=".55">
-      <path d="M24 236v-40a6 6 0 0 1 12 0v40zM60 236v-52a7 7 0 0 1 14 0v52zM100 236v-34a6 6 0 0 1 12 0v34zM140 236v-48a7 7 0 0 1 14 0v48z"/>
-    </g>
-    <path d="M0 236h200v8H0z" fill="#EBDCB4" opacity=".8"/>
-    <g fill="none" stroke="#EBDCB4" stroke-width="2" opacity=".4">
-      <path d="M10 258h180M10 272h180"/>
-    </g></g><rect width="400" height="600" fill="url(#s)"/><rect x="0" y="0" width="16" height="600" fill="#000" opacity=".26"/><g transform="translate(26 34)"><rect width="86" height="26" rx="13" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-opacity=".34"/><text x="43" y="18" font-size="14" font-weight="800" fill="#fff" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">تاريخ</text></g><text x="200" y="452" font-size="40" font-weight="800" fill="#FBF3DE" text-anchor="middle" direction="rtl" font-family="Alexandria, Cairo, system-ui, sans-serif">تاريخ الطبري</text><text x="200" y="524" font-size="20" font-weight="700" fill="#FBF3DE" fill-opacity=".9" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">الطبري</text><text x="200" y="562" font-size="13" font-weight="700" letter-spacing="2" fill="#FBF3DE" fill-opacity=".6" text-anchor="middle" font-family="Inter, system-ui, sans-serif">TANTAWE</text></svg>
+    <g fill="#E8C87A" opacity=".5">
+      <circle cx="32" cy="48" r="1.6"/><circle cx="166" cy="46" r="1.4"/>
+    </g></g><rect width="400" height="600" fill="url(#s)"/><rect x="0" y="0" width="16" height="600" fill="#000" opacity=".26"/><g transform="translate(288 34)"><rect width="86" height="26" rx="13" fill="#0B0805" fill-opacity=".62" stroke="#0B0805" stroke-opacity=".55"/><text x="43" y="18" font-size="14" font-weight="800" fill="#FFFFFF" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">تاريخ</text></g><text x="200" y="452" font-size="40" font-weight="800" fill="#FBF3DE" text-anchor="middle" direction="rtl" font-family="Alexandria, Cairo, system-ui, sans-serif">تاريخ الطبري</text><text x="200" y="524" font-size="20" font-weight="700" fill="#FBF3DE" fill-opacity=".9" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">الطبري</text><text x="200" y="562" font-size="13" font-weight="700" letter-spacing="2" fill="#FBF3DE" fill-opacity=".6" text-anchor="middle" font-family="Inter, system-ui, sans-serif">TANTAWE</text></svg>

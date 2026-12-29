@@ -1,15 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="رسالة الغفران — أبو العلاء المعري"><defs><linearGradient id="g" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#132A52"/><stop offset=".72" stop-color="#050D1C"/><stop offset="1" stop-color="#120A04"/></linearGradient><linearGradient id="s" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#060402" stop-opacity=".80"/><stop offset=".42" stop-color="#060402" stop-opacity=".30"/><stop offset=".68" stop-color="#060402" stop-opacity="0"/></linearGradient></defs><rect width="400" height="600" fill="url(#g)"/><g transform="scale(2)">
-    <g fill="#E9D9AE">
-      <circle cx="34" cy="46" r="3"/><circle cx="72" cy="30" r="2.4"/><circle cx="150" cy="40" r="3"/>
-      <circle cx="176" cy="70" r="2.2"/><circle cx="110" cy="22" r="2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="رسالة الغفران — أبو العلاء المعري"><defs><linearGradient id="g" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#4E3163"/><stop offset=".72" stop-color="#1A0F27"/><stop offset="1" stop-color="#120A04"/></linearGradient><linearGradient id="s" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#060402" stop-opacity=".80"/><stop offset=".42" stop-color="#060402" stop-opacity=".30"/><stop offset=".68" stop-color="#060402" stop-opacity="0"/></linearGradient></defs><rect width="400" height="600" fill="url(#g)"/><g transform="scale(2)">
+    <g fill="#F0DFB4" opacity=".55">
+      <circle cx="42" cy="42" r="1.8"/><circle cx="66" cy="28" r="1.3"/>
+      <circle cx="120" cy="34" r="1.5"/><circle cx="150" cy="70" r="1.2"/>
+      <circle cx="34" cy="92" r="1.4"/><circle cx="168" cy="40" r="1.7"/>
     </g>
-    <g stroke="#E9D9AE" stroke-width="3" fill="none">
-      <path d="M60 250V96M88 250V96"/>
-      <path d="M60 116h28M60 146h28M60 176h28M60 206h28"/>
+    <g fill="#F1DFB2">
+      <path d="M22 168 L46 168 L46 156 L70 156 L70 144 L94 144 L94 132 L118 132 L118 120 L142 120 L142 108 L166 108 L166 96 L178 96 L178 178 L22 178 Z"/>
     </g>
-    <g fill="#C4582A" opacity=".9">
-      <path d="M118 250c-8-16 0-28 12-28s20 12 12 28z"/>
-      <path d="M148 250c-6-12 0-22 10-22s16 10 10 22z"/>
-      <path d="M174 250c-5-10 0-18 8-18s13 8 8 18z"/>
-    </g>
-    <path d="M0 250h200v50H0z" fill="#050D1C" opacity=".8"/></g><rect width="400" height="600" fill="url(#s)"/><rect x="0" y="0" width="16" height="600" fill="#000" opacity=".26"/><g transform="translate(26 34)"><rect width="86" height="26" rx="13" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-opacity=".34"/><text x="43" y="18" font-size="14" font-weight="800" fill="#fff" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">أدب</text></g><text x="200" y="452" font-size="40" font-weight="800" fill="#FBF3DE" text-anchor="middle" direction="rtl" font-family="Alexandria, Cairo, system-ui, sans-serif">رسالة الغفران</text><text x="200" y="524" font-size="20" font-weight="700" fill="#FBF3DE" fill-opacity=".9" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">أبو العلاء المعري</text><text x="200" y="562" font-size="13" font-weight="700" letter-spacing="2" fill="#FBF3DE" fill-opacity=".6" text-anchor="middle" font-family="Inter, system-ui, sans-serif">TANTAWE</text></svg>
+    <path d="M22 178 L178 178 L178 186 L22 186 Z" fill="#E8C87A" opacity=".55"/>
+    <g transform="translate(158 62)">
+      <path d="M0 -22 L6 -6 L22 0 L6 6 L0 22 L-6 6 L-22 0 L-6 -6 Z" fill="#FBF0CF"/>
+      <path d="M0 -22 L6 -6 L22 0 L6 6 L0 22 L-6 6 L-22 0 L-6 -6 Z" fill="none" stroke="#F1DFB2" stroke-width="1.4" opacity=".5" transform="rotate(45)"/>
+    </g></g><rect width="400" height="600" fill="url(#s)"/><rect x="0" y="0" width="16" height="600" fill="#000" opacity=".26"/><g transform="translate(288 34)"><rect width="86" height="26" rx="13" fill="#0B0805" fill-opacity=".62" stroke="#0B0805" stroke-opacity=".55"/><text x="43" y="18" font-size="14" font-weight="800" fill="#FFFFFF" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">أدب</text></g><text x="200" y="452" font-size="40" font-weight="800" fill="#FBF3DE" text-anchor="middle" direction="rtl" font-family="Alexandria, Cairo, system-ui, sans-serif">رسالة الغفران</text><text x="200" y="524" font-size="20" font-weight="700" fill="#FBF3DE" fill-opacity=".9" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">أبو العلاء المعري</text><text x="200" y="562" font-size="13" font-weight="700" letter-spacing="2" fill="#FBF3DE" fill-opacity=".6" text-anchor="middle" font-family="Inter, system-ui, sans-serif">TANTAWE</text></svg>

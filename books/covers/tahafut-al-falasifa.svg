@@ -1,11 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="تهافت الفلاسفة — أبو حامد الغزالي"><defs><linearGradient id="g" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#3A3630"/><stop offset=".72" stop-color="#141210"/><stop offset="1" stop-color="#120A04"/></linearGradient><linearGradient id="s" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#060402" stop-opacity=".80"/><stop offset=".42" stop-color="#060402" stop-opacity=".30"/><stop offset=".68" stop-color="#060402" stop-opacity="0"/></linearGradient></defs><rect width="400" height="600" fill="url(#g)"/><g transform="scale(2)">
-    <g stroke="#E9D6A8" stroke-width="3" fill="none">
-      <path d="M100 52v96M46 78h108"/>
-      <path d="M46 78l-16 34h32zM154 78l-16 34h32z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="تهافت الفلاسفة — أبو حامد الغزالي"><defs><linearGradient id="g" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#3D3730"/><stop offset=".72" stop-color="#12100C"/><stop offset="1" stop-color="#120A04"/></linearGradient><linearGradient id="s" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#060402" stop-opacity=".80"/><stop offset=".42" stop-color="#060402" stop-opacity=".30"/><stop offset=".68" stop-color="#060402" stop-opacity="0"/></linearGradient></defs><rect width="400" height="600" fill="url(#g)"/><g transform="scale(2)">
+    <g fill="#E4D6B8">
+      <path d="M50 166 L150 166 L158 178 L42 178 Z"/>
+      <path d="M42 178 L158 178 L158 188 L42 188 Z" opacity=".75"/>
+      <path d="M76 166 L76 52 L86 44 L114 44 L124 52 L124 166 Z"/>
     </g>
-    <g fill="#E9D6A8" opacity=".9">
-      <circle cx="46" cy="118" r="9"/><circle cx="154" cy="118" r="9"/>
+    <g stroke="#3D3730" stroke-width="2.4" opacity=".4">
+      <path d="M88 56 L88 164 M100 50 L100 164 M112 56 L112 164"/>
     </g>
-    <path d="M76 200h48l-6 30H82z" fill="#E9D6A8"/>
-    <path d="M100 178v22" stroke="#E9D6A8" stroke-width="3"/>
-    <path d="M140 30l22 14-22 6z" fill="#E9D6A8" opacity=".7"/></g><rect width="400" height="600" fill="url(#s)"/><rect x="0" y="0" width="16" height="600" fill="#000" opacity=".26"/><g transform="translate(26 34)"><rect width="86" height="26" rx="13" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-opacity=".34"/><text x="43" y="18" font-size="14" font-weight="800" fill="#fff" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">علوم</text></g><text x="200" y="427" font-size="40" font-weight="800" fill="#FBF3DE" text-anchor="middle" direction="rtl" font-family="Alexandria, Cairo, system-ui, sans-serif">تهافت</text><text x="200" y="477" font-size="40" font-weight="800" fill="#FBF3DE" text-anchor="middle" direction="rtl" font-family="Alexandria, Cairo, system-ui, sans-serif">الفلاسفة</text><text x="200" y="524" font-size="20" font-weight="700" fill="#FBF3DE" fill-opacity=".9" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">أبو حامد الغزالي</text><text x="200" y="562" font-size="13" font-weight="700" letter-spacing="2" fill="#FBF3DE" fill-opacity=".6" text-anchor="middle" font-family="Inter, system-ui, sans-serif">TANTAWE</text></svg>
+    <path d="M76 88 L88 80 L96 90 L108 78 L116 88 L124 82" fill="none" stroke="#2A2620" stroke-width="2.6" opacity=".85"/>
+    <g transform="rotate(-5 100 40)">
+      <path d="M62 26 L138 26 L144 34 L56 34 Z" fill="#EFE3C6"/>
+      <path d="M56 34 L144 34 L144 46 L56 46 Z" fill="#E4D6B8"/>
+      <path d="M64 26 L64 46 M136 26 L136 46" stroke="#3D3730" stroke-width="1.4" opacity=".3"/>
+      <path d="M120 46 L128 40 L132 46 Z" fill="#3D3730" opacity=".45"/>
+    </g>
+    <g fill="#E4D6B8" opacity=".65">
+      <path d="M132 168 l8 -6 6 6 z"/>
+      <path d="M62 170 l7 -5 6 5 z"/>
+    </g></g><rect width="400" height="600" fill="url(#s)"/><rect x="0" y="0" width="16" height="600" fill="#000" opacity=".26"/><g transform="translate(288 34)"><rect width="86" height="26" rx="13" fill="#0B0805" fill-opacity=".62" stroke="#0B0805" stroke-opacity=".55"/><text x="43" y="18" font-size="14" font-weight="800" fill="#FFFFFF" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">علوم</text></g><text x="200" y="427" font-size="40" font-weight="800" fill="#FBF3DE" text-anchor="middle" direction="rtl" font-family="Alexandria, Cairo, system-ui, sans-serif">تهافت</text><text x="200" y="477" font-size="40" font-weight="800" fill="#FBF3DE" text-anchor="middle" direction="rtl" font-family="Alexandria, Cairo, system-ui, sans-serif">الفلاسفة</text><text x="200" y="524" font-size="20" font-weight="700" fill="#FBF3DE" fill-opacity=".9" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">أبو حامد الغزالي</text><text x="200" y="562" font-size="13" font-weight="700" letter-spacing="2" fill="#FBF3DE" fill-opacity=".6" text-anchor="middle" font-family="Inter, system-ui, sans-serif">TANTAWE</text></svg>

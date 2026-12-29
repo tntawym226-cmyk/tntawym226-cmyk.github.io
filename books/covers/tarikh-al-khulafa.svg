@@ -1,12 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="تاريخ الخلفاء — السيوطي"><defs><linearGradient id="g" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#3B2A5E"/><stop offset=".72" stop-color="#170F2B"/><stop offset="1" stop-color="#120A04"/></linearGradient><linearGradient id="s" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#060402" stop-opacity=".80"/><stop offset=".42" stop-color="#060402" stop-opacity=".30"/><stop offset=".68" stop-color="#060402" stop-opacity="0"/></linearGradient></defs><rect width="400" height="600" fill="url(#g)"/><g transform="scale(2)">
-    <path d="M56 214v-58h88v58z" fill="#EFDFB4" opacity=".9"/>
-    <path d="M56 156l14-24h60l14 24z" fill="#EFDFB4"/>
-    <path d="M100 96l6 18h-12z" fill="#EFDFB4"/>
-    <g fill="#170F2B" opacity=".5">
-      <path d="M76 214v-34a8 8 0 0 1 16 0v34zM108 214v-34a8 8 0 0 1 16 0v34z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="تاريخ الخلفاء — السيوطي"><defs><linearGradient id="g" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#3B2E5A"/><stop offset=".72" stop-color="#0F0A1C"/><stop offset="1" stop-color="#120A04"/></linearGradient><linearGradient id="s" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#060402" stop-opacity=".80"/><stop offset=".42" stop-color="#060402" stop-opacity=".30"/><stop offset=".68" stop-color="#060402" stop-opacity="0"/></linearGradient></defs><rect width="400" height="600" fill="url(#g)"/><g transform="scale(2)">
+    <g fill="#EEDCB4">
+      <path d="M64 160 L64 118 L78 118 L78 104 L92 104 L92 90 L108 90 L108 104 L122 104 L122 118 L136 118 L136 160 Z"/>
+      <path d="M56 160 L144 160 L144 172 L56 172 Z"/>
+      <path d="M92 62 Q100 46 108 62 L108 78 L92 78 Z"/>
+      <path d="M84 78 L116 78 L116 86 L84 86 Z"/>
     </g>
-    <g fill="none" stroke="#EFDFB4" stroke-width="2.4" opacity=".8">
-      <path d="M40 236h120M32 248h136"/>
+    <g stroke="#3B2E5A" stroke-width="2" opacity=".45">
+      <path d="M78 118 L78 158 M92 104 L92 158 M108 104 L108 158 M122 118 L122 158"/>
     </g>
-    <path d="M156 96v96" stroke="#EFDFB4" stroke-width="2.4"/>
-    <path d="M156 96c16 4 22 12 22 24-10-6-16-6-22-2z" fill="#EFDFB4" opacity=".85"/></g><rect width="400" height="600" fill="url(#s)"/><rect x="0" y="0" width="16" height="600" fill="#000" opacity=".26"/><g transform="translate(26 34)"><rect width="86" height="26" rx="13" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-opacity=".34"/><text x="43" y="18" font-size="14" font-weight="800" fill="#fff" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">تاريخ</text></g><text x="200" y="452" font-size="40" font-weight="800" fill="#FBF3DE" text-anchor="middle" direction="rtl" font-family="Alexandria, Cairo, system-ui, sans-serif">تاريخ الخلفاء</text><text x="200" y="524" font-size="20" font-weight="700" fill="#FBF3DE" fill-opacity=".9" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">السيوطي</text><text x="200" y="562" font-size="13" font-weight="700" letter-spacing="2" fill="#FBF3DE" fill-opacity=".6" text-anchor="middle" font-family="Inter, system-ui, sans-serif">TANTAWE</text></svg>
+    <g fill="#B08A3E" opacity=".9">
+      <circle cx="100" cy="70" r="2.4"/>
+      <path d="M84 86 L116 86 L116 89 L84 89 Z"/>
+    </g>
+    <g fill="#E8C87A" opacity=".35">
+      <circle cx="46" cy="60" r="1.6"/><circle cx="160" cy="72" r="1.4"/><circle cx="152" cy="46" r="1.3"/>
+    </g></g><rect width="400" height="600" fill="url(#s)"/><rect x="0" y="0" width="16" height="600" fill="#000" opacity=".26"/><g transform="translate(288 34)"><rect width="86" height="26" rx="13" fill="#0B0805" fill-opacity=".62" stroke="#0B0805" stroke-opacity=".55"/><text x="43" y="18" font-size="14" font-weight="800" fill="#FFFFFF" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">تاريخ</text></g><text x="200" y="452" font-size="40" font-weight="800" fill="#FBF3DE" text-anchor="middle" direction="rtl" font-family="Alexandria, Cairo, system-ui, sans-serif">تاريخ الخلفاء</text><text x="200" y="524" font-size="20" font-weight="700" fill="#FBF3DE" fill-opacity=".9" text-anchor="middle" direction="rtl" font-family="Cairo, system-ui, sans-serif">السيوطي</text><text x="200" y="562" font-size="13" font-weight="700" letter-spacing="2" fill="#FBF3DE" fill-opacity=".6" text-anchor="middle" font-family="Inter, system-ui, sans-serif">TANTAWE</text></svg>
