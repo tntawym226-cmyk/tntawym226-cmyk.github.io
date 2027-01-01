@@ -89,7 +89,7 @@ function box(w, h, d, mat, x, y, z) {
   m.position.set(x, y, z); m.castShadow = true; return m;
 }
 
-export function buildCar(def, colorHex, lod) {
+function buildCarInner(def, colorHex, lod) {
   if (def.body === 'moto') return buildMoto(def, colorHex, lod);
   if (def.body === 'tuktuk') return buildTuk(def, colorHex, lod);
   if (def.body === 'tricycle') return buildTri(def, colorHex, lod);
@@ -606,5 +606,72 @@ function buildTri(def, colorHex, lod) {
   interior.add(bar);
   interior.add(box(0.4, 0.1, 0.3, m.paint, 0, 0.9, half - 0.5));
   root.userData = { paint: m.paint, tail: m.tail, head: m.head, rev: m.rev, wheels: [wf, wr1, wr2], body, interior, steerWheel: bar, eye: new THREE.Vector3(0, 1.14, 0.24), wheelR: R, len: def.len, wid: W, roofY: 1.0, front: half, back: -half };
+  return root;
+}
+
+
+/* ---------------------------------------------------------------- traffic LOD bake */
+/* A traffic car is ~38 separate meshes and they all move as one rigid body. Baking the shell
+   into one geometry per material turns 38 draw calls into a handful. Two things are never
+   touched: the wheels (they spin) and any material with a map (the merge drops UVs). The
+   bake happens at the root of a traffic car (LOD only): those never animate their body. */
+function mergePositions(list) {
+  const pos = [], idx = [];
+  let off = 0;
+  for (const g of list) {
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) pos.push(p.getX(i), p.getY(i), p.getZ(i));
+    if (g.index) for (let i = 0; i < g.index.count; i++) idx.push(g.index.getX(i) + off);
+    else for (let i = 0; i < p.count; i++) idx.push(i + off);
+    off += p.count;
+  }
+  const m = new THREE.BufferGeometry();
+  m.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  m.setIndex(idx);
+  m.computeVertexNormals();
+  return m;
+}
+
+function bakeBody(group, keep) {
+  if (!group) return 0;
+  group.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(group.matrixWorld).invert();
+  const rel = new THREE.Matrix4();
+  const byMat = new Map(), drop = [];
+  group.traverse((o) => {
+    if (!o.isMesh || keep.has(o)) return;
+    if (Array.isArray(o.material) || !o.material || o.material.map) return;
+    const geo = o.geometry.clone();
+    rel.multiplyMatrices(inv, o.matrixWorld);
+    geo.applyMatrix4(rel);
+    let l = byMat.get(o.material);
+    if (!l) byMat.set(o.material, l = []);
+    l.push(geo);
+    drop.push(o);
+  });
+  if (!drop.length) return 0;
+  for (const o of drop) if (o.parent) o.parent.remove(o);
+  for (const [mat, geos] of byMat) {
+    const m = new THREE.Mesh(mergePositions(geos), mat);
+    m.castShadow = true; m.receiveShadow = true;
+    group.add(m);
+  }
+  return drop.length;
+}
+
+export function buildCar(def, colorHex, lod) {
+  const root = buildCarInner(def, colorHex, lod);
+  if (lod && root && root.userData && root.userData.body) {
+    try {
+      const keep = new Set();
+      const mark = (o) => { if (o && o.traverse) o.traverse((c) => keep.add(c)); };
+      for (const w of (root.userData.wheels || [])) mark(w.piv || w);
+      if (root.userData.steerWheel) mark(root.userData.steerWheel);
+      if (root.userData.interior) mark(root.userData.interior);
+      // baked at the root: a traffic car is one rigid body, and nothing outside the wheels,
+      // the steering wheel or the interior ever moves on its own
+      bakeBody(root, keep);
+    } catch (e) { /* a car that cannot be baked still drives */ }
+  }
   return root;
 }
