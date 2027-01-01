@@ -616,11 +616,15 @@ function buildTri(def, colorHex, lod) {
    touched: the wheels (they spin) and any material with a map (the merge drops UVs). The
    bake happens at the root of a traffic car (LOD only): those never animate their body. */
 function mergePositions(list) {
-  const pos = [], idx = [];
-  let off = 0;
+  const pos = [], idx = [], nor = [];
+  let off = 0, allNormals = true;
   for (const g of list) {
-    const p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) pos.push(p.getX(i), p.getY(i), p.getZ(i));
+    const p = g.attributes.position, n = g.attributes.normal;
+    if (!n) allNormals = false;
+    for (let i = 0; i < p.count; i++) {
+      pos.push(p.getX(i), p.getY(i), p.getZ(i));
+      if (n) nor.push(n.getX(i), n.getY(i), n.getZ(i));
+    }
     if (g.index) for (let i = 0; i < g.index.count; i++) idx.push(g.index.getX(i) + off);
     else for (let i = 0; i < p.count; i++) idx.push(i + off);
     off += p.count;
@@ -628,7 +632,10 @@ function mergePositions(list) {
   const m = new THREE.BufferGeometry();
   m.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   m.setIndex(idx);
-  m.computeVertexNormals();
+  // keep the source normals: recomputing them smooths the hard edges the car was modelled
+  // with and shifts the shading. Only fall back when a part shipped without normals.
+  if (allNormals && nor.length === pos.length) m.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  else m.computeVertexNormals();
   return m;
 }
 
@@ -661,16 +668,21 @@ function bakeBody(group, keep) {
 
 export function buildCar(def, colorHex, lod) {
   const root = buildCarInner(def, colorHex, lod);
-  if (lod && root && root.userData && root.userData.body) {
+  if (root && root.userData && root.userData.body) {
     try {
       const keep = new Set();
       const mark = (o) => { if (o && o.traverse) o.traverse((c) => keep.add(c)); };
       for (const w of (root.userData.wheels || [])) mark(w.piv || w);
       if (root.userData.steerWheel) mark(root.userData.steerWheel);
       if (root.userData.interior) mark(root.userData.interior);
-      // baked at the root: a traffic car is one rigid body, and nothing outside the wheels,
-      // the steering wheel or the interior ever moves on its own
-      bakeBody(root, keep);
+      if (lod) {
+        // a traffic car is one rigid body: bake the whole root
+        bakeBody(root, keep);
+      } else {
+        // the player's car keeps its body group as the unit: the cockpit camera hides it with
+        // body.visible = false, and the crash dents are added to it, so the bake stays inside
+        bakeBody(root.userData.body, keep);
+      }
     } catch (e) { /* a car that cannot be baked still drives */ }
   }
   return root;
