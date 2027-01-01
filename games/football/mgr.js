@@ -39,7 +39,9 @@
   function money(v) { return num(r2(v).toFixed(1)) + ' ' + t('mgrMillion'); }
   /* one percent sign, one place: an LTR isolate keeps the sign left of the digits the same
      way in every run of Arabic, instead of drifting to the other side of the number. */
-  function pct(v) { return '\u2066%' + num(v) + '\u2069'; }
+  /* the number first, then the sign: an Arabic paragraph reads the isolate left to right,
+     so "%58" printed the percent before the figure it belongs to */
+  function pct(v) { return '\u2066' + num(v) + '%\u2069'; }
 
   /* ---------------- squads ----------------
      The ratings use the same numbers the arcade's transfer market uses, so a
@@ -1447,13 +1449,13 @@
     mgrOpen: 'مفتوح', mgrShut: 'مقفول', mgrBudget: 'الميزانية', mgrWages: 'الأجور/جولة', mgrPlayed: 'جولات',
     mgrNews: 'آخر الأخبار', mgrSigned: 'تعاقد', mgrSold: 'بيع',
     mgrWindowOpen: 'شباك الانتقالات مفتوح', mgrWindowShut: 'الشباك مقفول',
-    mgrWindowShutLong: 'الشباك مقفول. بيفتح بعد الجولة ٣ وبعد الجولة ١٠.',
+    mgrWindowShutLong: 'الشباك مقفول. بيفتح بعد الجولة 3 وبعد الجولة 10.',
     mgrPlayers: 'لاعب', mgrPickSwap: 'دوس على اللاعب اللي عايز تنزّله من التشكيلة',
     mgrPickHint: 'دوس على أي لاعب في التشكيلة وبدّله بواحد من البدلاء',
     mgrXI: 'التشكيلة الأساسية', mgrBench: 'البدلاء',
     mgrFormation: 'الطريقة', mgrStyle: 'أسلوب اللعب',
     mgrStyleLine: 'الخط الخلفي', mgrStylePress: 'الضغط', mgrStyleTempo: 'الإيقاع', mgrStyleRisk: 'المخاطرة',
-    mgrStyleNote: 'الخط: \u2066-٢\u2069 متأخر · \u2066+٢\u2069 متقدم. الضغط: \u2066٠\u2069 بيفضل ورا · \u2066٢\u2069 بيضغط عالي.',
+    mgrStyleNote: 'الخط: \u2066-2\u2069 متأخر · \u2066+2\u2069 متقدم. الضغط: \u20660\u2069 بيفضل ورا · \u20662\u2069 بيضغط عالي.',
     mgrAutoXI: 'اختار أفضل تشكيلة لوحدك',
     mgrBuy: 'اشتري', mgrSell: 'بيع', mgrBuyTab: 'معروضين', mgrSellTab: 'عروض ليك',
     mgrNoTargets: 'مفيش عروض جديدة في الشباك ده', mgrNoOffers: 'مفيش حد طلب حد من لاعبينك',
@@ -1476,7 +1478,7 @@
     mgrBoardTitle: 'الفوز بالدوري', mgrBoardTop3: 'المركز التالت أو أحسن',
     mgrBoardTop6: 'النص الأول من الجدول', mgrBoardSurvive: 'ما تنزلش',
     mgrBoardPromote: 'الصعود للقسم الأول', mgrBoardSafe: 'متوسط الجدول',
-    mgrCupRound1: 'دور الـ٣٢', mgrCupRound16: 'دور الـ١٦', mgrCupQuarter: 'ربع النهائي',
+    mgrCupRound1: 'دور الـ32', mgrCupRound16: 'دور الـ16', mgrCupQuarter: 'ربع النهائي',
     mgrCupSemi: 'نص النهائي', mgrCupFinal: 'النهائي', mgrCupOut: 'برّه الكأس',
     mgrZones: 'الأول والوصيف لبطولة أفريقيا · آخر اتنين بينزلوا'
   };

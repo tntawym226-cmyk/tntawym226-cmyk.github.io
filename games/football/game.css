@@ -265,11 +265,12 @@ html[dir="ltr"] .select { padding-right: 32px; background-position: right 12px c
 .hud-mid b { font-family: var(--display); font-size: 1.05rem; letter-spacing: .04em; }
 .hud-mid span { font-size: .8rem; font-weight: 600; letter-spacing: .04em; color: var(--gold); font-variant-numeric: tabular-nums; }
 .icon-btn {
-  pointer-events: auto; width: 32px; height: 32px; border-radius: 9px;
+  /* 44px is the smallest thing a thumb hits on purpose; the bar has the room */
+  pointer-events: auto; width: 44px; height: 44px; border-radius: 11px;
   display: grid; place-items: center; color: var(--ink-soft);
   border: 1px solid var(--line); background: rgba(255, 255, 255, .04);
 }
-.icon-btn svg { width: 15px; height: 15px; }
+.icon-btn svg { width: 18px; height: 18px; }
 
 .radar-wrap {
   position: absolute; top: calc(52px + var(--safe-t)); inset-inline-end: 12px;
@@ -642,6 +643,7 @@ html[lang="ar"] .apk-dl-en, html[lang="en"] .apk-dl-ar { display: none; }
 }
 .rotate.is-on { display: flex; }
 .rotate-inner { max-width: 320px; text-align: center; }
+.rotate-quit { margin-top: 10px; font-size: .78rem; padding: 8px 14px; opacity: .8; }
 .rotate-phone {
   width: 74px; height: 126px; margin: 0 auto 18px; border-radius: 14px;
   border: 2px solid rgba(230, 57, 70,.8); position: relative;

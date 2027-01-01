@@ -425,11 +425,10 @@
   }
   FB.seeded = seeded;
 
-  /* the same Arabic-Indic digits the clock uses, for numbers drawn in the page rather than the canvas */
-  FB.dig = function (v) {
-    if (FB.lang !== 'ar') return String(v);
-    return String(v).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
-  };
+  /* every number the game prints is western, in both languages: the Arabic-Indic zero
+     in the display face is a dot, and mixing the two systems on one screen is what
+     made a result card read "0 : 1" next to a clock in Arabic-Indic digits */
+  FB.dig = function (v) { return String(v); };
 
   FB.squad = function (teamIndex, count) {
     var club = FB.TEAMS[teamIndex] || {};
@@ -635,6 +634,7 @@
       slot_sprint: 'فوق التسديد', slot_tackle: 'فوق التمرير', slot_switch: 'تحت شمال',
       rotateTitle: 'لف الموبايل بالعرض',
       rotateSub: 'اللعبة مصممة على الشاشة العريضة عشان تشوف الملعب كله.',
+      rotateGo: 'كمّل بالعرض',
       rotateQuit: 'خروج من الماتش',
       fsOff: 'خروج من ملء الشاشة',
       autoSwitch: 'التبديل التلقائي',
@@ -814,6 +814,7 @@
       htContinue: 'يلا الشوط التاني',
       statPasses: 'تمريرات',
       scorers: 'الأهداف',
+      playerFallback: 'لاعب',
       noGoals: 'مفيش أهداف',
       compsTitle: 'البطولات',
       compPlay: 'العب',
@@ -943,6 +944,7 @@
       slot_sprint: 'above shoot', slot_tackle: 'above pass', slot_switch: 'bottom left',
       rotateTitle: 'Turn your phone sideways',
       rotateSub: 'The game is built for a wide screen so you can see the whole pitch.',
+      rotateGo: 'Keep going in landscape',
       rotateQuit: 'Leave the match',
       fsOff: 'Exit full screen',
       autoSwitch: 'Auto switch',
@@ -1123,6 +1125,7 @@
       htContinue: 'Start the second half',
       statPasses: 'Passes',
       scorers: 'Goals',
+      playerFallback: 'Player',
       noGoals: 'No goals',
       compsTitle: 'Competitions',
       compPlay: 'Play',

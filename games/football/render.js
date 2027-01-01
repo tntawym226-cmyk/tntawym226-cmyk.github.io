@@ -465,11 +465,10 @@
     var played = ((m.half - 1) * 45) + (m.clock / m.halfLen) * 45;
     return Math.min(m.half === 1 ? 45 : 90, Math.max(1, Math.floor(played) + 1));
   }
-  var AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
-  function localDigits(s) {
-    if (FB.lang !== 'ar') return String(s);
-    return String(s).replace(/[0-9]/g, function (d) { return AR_DIGITS[+d]; });
-  }
+  /* every number on the match screens is western, in both languages. The Arabic-Indic
+     zero in the display face is a dot, so a stats table read "· · ٣ ·" and the half-time
+     scoreline read "· - ١": a number nobody can read is a bug, not a style. */
+  function localDigits(s) { return String(s); }
   function clockText(m) {
     // the clock is part of the Arabic screen: Arabic digits and an Arabic half label
     var ar = FB.lang === 'ar';

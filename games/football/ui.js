@@ -1186,8 +1186,10 @@
         // the card is the only thing on screen at the break
         var co = $('coach'); if (co) co.hidden = true;
         var tkc = $('ticker'); if (tkc) { tkc.hidden = true; tkc.classList.remove('is-in'); }
+        /* the scoreline is western digits, like the HUD and the result card: in the
+           display face the Arabic-Indic zero is a dot, and "· - ١" is not a score */
         $('htScore').innerHTML = '<span>' + teamName(0) + '</span><b dir="ltr">' +
-          ld(data.score[0]) + ' - ' + ld(data.score[1]) + '</b><span>' + teamName(1) + '</span>';
+          data.score[0] + ' - ' + data.score[1] + '</b><span>' + teamName(1) + '</span>';
         $('htStats').innerHTML = statsHTML(match.stats);
         var htTitle = $('htCard') && $('htCard').querySelector('.htcard-title');
         if (htTitle) {
@@ -1415,7 +1417,9 @@
     var status = FB.t('fullTime');
     if (res.pens) status = FB.t('pensTally') + ' ' + ld(res.pens.me) + '-' + ld(res.pens.opp);
     else if (res.et) status = FB.t('afterEt');
-    if ($('resStatus')) $('resStatus').textContent = status;
+    /* the eyebrow over the card already reads "full time", so the line under the score
+       only speaks when it has something the eyebrow does not: penalties or extra time */
+    if ($('resStatus')) $('resStatus').textContent = (res.pens || res.et) ? status : '';
     if ($('resComp')) $('resComp').textContent = (match && match.compLabel) || '';
     /* item 15: a knockout tie decided on penalties says so, and says by how much */
     if (res.pens) {
@@ -1433,7 +1437,7 @@
       return '<div class="scorer-group t' + t + '"><h5>' + teamName(t) + '</h5>' +
         list.map(function (g) {
           return '<div class="scorer"><b dir="ltr">' + ld(g.minute) + "'</b><span>" +
-            (g.name || '') + (g.og ? ' (' + FB.t('ownGoal') + ')' : '') + '</span></div>';
+            (g.name || (FB.t('playerFallback') + ' ' + ld(g.num || 0))) + (g.og ? ' (' + FB.t('ownGoal') + ')' : '') + '</span></div>';
         }).join('') + '</div>';
     }).join('');
     /* a card that shows 2-0 must never say there were no goals, whatever the log holds */
@@ -1445,7 +1449,7 @@
        as one of the eleven, and the header says how many men finished the match */
     function lineupHTML(team) {
       var list = (res.lineups && res.lineups[team] || []);
-      function nm(pl) { var n = pl.name && pl.name[FB.lang] ? pl.name[FB.lang] : (pl.name && pl.name.ar) || ''; return n || '\u2014'; }
+      function nm(pl) { return plLabel(pl); }
       var on = list.filter(function (pl) { return !pl.off; }).map(function (pl) {
         return '<li><b dir="ltr">' + ld(pl.num) + '</b><span>' + nm(pl) + '</span>' +
           '<i class="rate" dir="ltr">' + ld(ratingOf(pl).toFixed(1)) + '</i></li>';
@@ -1481,7 +1485,14 @@
       return a._t - b._t;   // a tie goes to the home side
     });
     var motm = rated[0];
-    function nm2(pl) { return pl.name && pl.name[FB.lang] ? pl.name[FB.lang] : (pl.name && pl.name.ar) || ''; }
+    /* the squad source names eleven men; the rest are real shirts with no name we can
+       stand behind, and a nameless shirt can still be man of the match - so he is called
+       what he is, a player, with his number, never an invented name */
+    function plLabel(pl, num) {
+      var n = pl && pl.name && pl.name[FB.lang] ? pl.name[FB.lang] : (pl && pl.name && pl.name.ar) || '';
+      return n || (FB.t('playerFallback') + ' ' + ld(num === undefined ? pl.num : num));
+    }
+    function nm2(pl) { return plLabel(pl); }
     if (motm && $('resMotm')) {
       /* only counters the match actually records go on this row: shots, passes and
          tackles are not tracked per player yet, so showing them as zero told the
@@ -1737,6 +1748,14 @@
     $('btnCloseTable').addEventListener('click', function () {
       show(S.mode === 'league' && !match ? 's-menu' : 's-menu');
     });
+    /* the gate asks for the turn and offers the turn: leaving the match is a small
+       second choice, not the only button on the screen */
+    var rg = $('rotateGo');
+    if (rg) rg.addEventListener('click', function () {
+      try { if (screen.orientation && screen.orientation.lock) { var lp = screen.orientation.lock('landscape'); if (lp && lp.catch) lp.catch(function () {}); } } catch (e) {}
+      try { if (document.documentElement.requestFullscreen) { var fp = document.documentElement.requestFullscreen(); if (fp && fp.catch) fp.catch(function () {}); } } catch (e) {}
+      setTimeout(updateGate, 400);
+    });
     var rq = $('rotateQuit');
     if (rq) rq.addEventListener('click', function () { $('btnQuit').click(); });
     var fsb = $('btnFs');
@@ -1756,7 +1775,7 @@
     function hasName(p) { return !!(p && p.name && (p.name.ar || p.name.en)); }
     function plabel(p) {
       if (hasName(p)) return pname(p);
-      return p && p.num ? FB.t('subNoNum') + ' ' + FB.dig(p.num) : '\u2014';
+      return p && p.num ? FB.t('subNoNum') + ' ' + ld(p.num) : '\u2014';
     }
     function roleWord(r) {
       if (!r) return '';
@@ -1767,7 +1786,7 @@
     }
     function ptitle(p) {
       if (!p) return '\u2014';
-      if (hasName(p)) return (p.num ? FB.dig(p.num) + ' \u00b7 ' : '') + pname(p);
+      if (hasName(p)) return (p.num ? ld(p.num) + ' \u00b7 ' : '') + pname(p);
       return plabel(p) + (p.role ? ' \u00b7 ' + roleWord(p.role) : '');
     }
     /* the man who comes off for him: same role if there is one, else the tiredest */
@@ -1809,7 +1828,7 @@
       if (left > 0) {
         var head = document.createElement('div');
         head.className = 'subs-row subs-head';
-        head.innerHTML = '<span>' + FB.t('subsLeftLbl') + ' <b>' + FB.dig(left) + '</b></span>';
+        head.innerHTML = '<span>' + FB.t('subsLeftLbl') + ' <b>' + ld(left) + '</b></span>';
         box.appendChild(head);
       }
       /* the confirmation stays in the panel: this is who came off for whom */
@@ -1840,7 +1859,7 @@
             r2.className = 'subs-row';
             var pc2 = Math.round((out.stamina || 1) * 100);
             r2.innerHTML = '<span><b>' + ptitle(out) + '</b>' +
-              '<small>' + roleWord(out.role) + ' \u00b7 ' + FB.dig(pc2) + '%</small></span>';
+              '<small>' + roleWord(out.role) + ' \u00b7 ' + ld(pc2) + '%</small></span>';
             var g3 = document.createElement('i');
             g3.className = 'subs-go'; g3.setAttribute('aria-hidden', 'true'); g3.textContent = '\u2039';
             r2.appendChild(g3);
@@ -1900,7 +1919,7 @@
             row.className = 'subs-row';
             var pc = Math.round((b.stamina || 1) * 100);
             row.innerHTML = '<span><b>' + ptitle(b) + '</b>' +
-              '<small>' + (hasName(b) ? roleWord(b.role) + ' \u00b7 ' : '') + FB.t('subsFresh') + ' ' + FB.dig(pc) + '%</small></span>';
+              '<small>' + (hasName(b) ? roleWord(b.role) + ' \u00b7 ' : '') + FB.t('subsFresh') + ' ' + ld(pc) + '%</small></span>';
             var gt = document.createElement('i');
             gt.className = 'subs-go'; gt.setAttribute('aria-hidden', 'true'); gt.textContent = '\u2039';
             row.appendChild(gt);
@@ -1947,7 +1966,7 @@
           if (!nm) nm = '\u2014';
           var isCap = caps[club.id] && caps[club.id] === pl.no;
           if (isCap) el.className += ' is-cap';
-          el.innerHTML = '<span><b>' + (pl.no ? FB.dig(pl.no) + ' \u00b7 ' : '') + nm +
+          el.innerHTML = '<span><b>' + (pl.no ? ld(pl.no) + ' \u00b7 ' : '') + nm +
             (isCap ? ' <i class="cap-band" title="' + FB.t('capMark') + '">C</i>' : '') + '</b>' +
             (pos ? ' <small>' + pos + '</small>' : '') + '</span>';
           /* a man with no sourced name cannot be captain, and once picked the row
