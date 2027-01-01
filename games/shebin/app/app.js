@@ -2,6 +2,22 @@ import * as THREE from './three.module.min.js';
 import { CARS, COLORS, buildCar, setCarColor, disposeCar } from './cars.js';
 import { World } from './world.js';
 
+/* Test mode is deterministic. Traffic and the loose props are placed with Math.random(), so two
+   runs of the same build put the cars in different places - which makes "before" and "after" draw
+   call counts incomparable. With ?test or ?debug=1 in the URL, Math.random becomes a fixed-seed
+   generator: same town, same cars, same numbers every run. A player never sees this. */
+(function seedTestMode() {
+  try {
+    if (!/[?&](test|debug)(=|&|$)/.test(location.search)) return;
+    let s = 0x9e3779b9;
+    Math.random = function () {
+      s = (s + 0x6d2b79f5) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  } catch (e) {}
+})();
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
