@@ -637,6 +637,7 @@ async function startGame() {
   hlL.intensity = hlR.intensity = ph === 'night' ? 520 : ph === 'evening' ? 120 : 0;
   car.userData.head.emissiveIntensity = ph === 'night' ? 2.2 : 0.4;
   $('menu').classList.add('hidden'); $('hud').classList.remove('hidden'); if (isTouch) $('touch').classList.remove('hidden');
+  qLevel = qStartLevel(); qGraceT = performance.now(); qSlowRun = 0; qMsN = 0; qMsI = 0;
   clearTimeout(slowWarn); $('loading').classList.remove('busy'); $('loading').classList.add('off'); state = 'drive'; document.body.classList.add('driving'); qApply(); resize(); setPhoto(false); guardPush();
   $('tiltBtn').textContent = 'إمالة الموبايل: ' + (opt.tilt === '1' ? 'شغالة' : 'مقفولة'); setTilt(opt.tilt === '1');
   toast(opt.mode === 'race' ? 'سباق النقاط: روح لكل علامة دهبية بالترتيب' : 'جولة حرة في شبين الكوم', 2600);
@@ -1328,6 +1329,19 @@ function qInitial() {
   // a phone never starts on high: the first frames of a heavy scene are exactly where it dies
   return isTouch ? Q_LEVELS.med : Q_LEVELS.high;
 }
+/* the first 25 seconds of a drive are the ones that decide whether anyone keeps playing, so
+   every drive starts on high and the governor has to earn its way down. A device that is really
+   drowning still drops at once: three frames over 60 ms in a row. */
+const Q_GRACE_MS = 25000, Q_BAD_FRAME = 60, Q_BAD_RUN = 3;
+let qGraceT = 0, qSlowRun = 0;
+function qStartLevel() {
+  let want = null;
+  try { want = new URLSearchParams(location.search).get('q'); } catch (e) {}
+  if (want && Q_LEVELS[want] !== undefined) return Q_LEVELS[want];   // ?q= still wins
+  // a saved level from an earlier session must not hand a player the worst-looking version
+  // from the first second: the grace window below lets the governor earn that level again
+  return Q_LEVELS.high;
+}
 let qLevel = qInitial(), qFps = 0, qFrames = 0, qT = 0, qLast = performance.now(), qRing = 1e9;
 const qMs = new Float32Array(120); let qMsN = 0, qMsI = 0, qGoodSince = 0, qLastUp = 0;
 function qPush(ms) { qMs[qMsI] = ms; qMsI = (qMsI + 1) % qMs.length; if (qMsN < qMs.length) qMsN++; }
@@ -1374,6 +1388,7 @@ function qApply() {
 function governor() {
   if (state !== 'drive' || !qMsN) return;
   const med = qMedian(), now = performance.now();
+  if (now - qGraceT < Q_GRACE_MS) return;   // hold the starting quality for the first 25 s
   // under 22 fps there is nothing to lose by jumping straight to the floor
   if (med > 45) { if (qLevel < Q_TOP) { qLevel = Q_TOP; qGoodSince = 0; qApply(); } return; }
   if (med > 28) { if (qLevel < Q_TOP) { qLevel++; qGoodSince = 0; qApply(); } return; }
@@ -1727,6 +1742,11 @@ function frame(now) {
   frames++; fpsT += dt; if (fpsT > 0.5) { fps = frames / fpsT; frames = 0; fpsT = 0; }
   // real frames per second (wall clock, not the dt-capped simulation rate)
   qFrames++; const rdt = Math.min(1, (now - qLast) / 1000); qLast = now; qT += rdt; qPush(rdt * 1000);
+  // a frame that bad is not a measurement to average, it is a device asking for help: drop on
+  // the third one in a row, even inside the grace window
+  if (state === 'drive' && rdt * 1000 > Q_BAD_FRAME) {
+    if (++qSlowRun >= Q_BAD_RUN && qLevel < Q_TOP) { qLevel++; qGoodSince = 0; qSlowRun = 0; qApply(); }
+  } else qSlowRun = 0;
   if (qT >= 1) { qFps = qFrames / qT; qFrames = 0; qT = 0; governor(); }
   if (state === 'menu') {
     if (!showDrag) showRot += dt * 0.35; if (showCar) { showCar.rotation.y = showRot; const d = showCam.userData.dist || 12; showCam.position.set(Math.sin(0.62) * d, d * 0.30 + 0.5, Math.cos(0.62) * d); showCam.lookAt(0, 0.78, 0); showCar.userData.wheels.forEach((w) => (w.spin.rotation.x += dt * 2)); }
