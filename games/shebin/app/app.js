@@ -601,6 +601,21 @@ if (new URLSearchParams(location.search).has('test') || /_test\.html$/.test(loca
 
 function toast(t, ms = 2200) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), ms); }
 
+/* ---------------------------------------------------------------- warm-up */
+/* The crash effects and the wide top view each paid a 400-900 ms stall the first time they were
+   used, because that is when their particle systems, geometry uploads and shaders are built. Pay
+   it here, behind the loading screen, instead of in the middle of a drive. */
+function warmUp() {
+  try {
+    initParts();
+    const pts = [PARTS.sparks, PARTS.deb, PARTS.smoke].map((p) => p && p.pts).filter(Boolean);
+    const was = pts.map((p) => p.visible);
+    pts.forEach((p) => { p.visible = true; });
+    renderer.compile(scene, camera);
+    pts.forEach((p, i) => { p.visible = was[i]; });
+  } catch (e) { /* a warm-up that fails must never stop the game */ }
+}
+
 /* ---------------------------------------------------------- start / stop */
 function phaseNow() { if (opt.time !== 'auto') return opt.time; const h = new Date().getHours(); return h >= 7 && h < 17 ? 'day' : h >= 17 && h < 19 ? 'evening' : 'night'; }
 async function startGame() {
@@ -618,6 +633,7 @@ async function startGame() {
   // build takes the thread: otherwise the class is set and never drawn.
   await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 120)));
   buildRoadGraph(); } catch (e) { roadGraph = null; } finally { $('loading').classList.remove('busy'); } }
+  warmUp();
   hlL.intensity = hlR.intensity = ph === 'night' ? 520 : ph === 'evening' ? 120 : 0;
   car.userData.head.emissiveIntensity = ph === 'night' ? 2.2 : 0.4;
   $('menu').classList.add('hidden'); $('hud').classList.remove('hidden'); if (isTouch) $('touch').classList.remove('hidden');
@@ -1722,7 +1738,7 @@ function frame(now) {
   if (race && race.t0 === 0 && race.go) race.t0 = performance.now();
   let rem = dt; while (rem > 0) { const s = Math.min(rem, 1 / 90); stepCar(s); rem -= s; }
   updateTraffic(dt); updateRivals(dt); updateExhaust(dt); updateCarVisual(dt);
-  if (car && car.userData.police) { const bl = Math.sin(timeNow * 9) > 0 ? 1 : 0; car.userData.police[0].emissiveIntensity = bl ? 2.4 : 0.25; car.userData.police[1].emissiveIntensity = bl ? 0.25 : 2.4; } updateCamera(dt); world.follow(camera.position, dt, car.position); world.tickPeople(dt, camera.position, car.position); world.tickSea(dt, camera.position); world.tickWater(dt, Math.hypot(P.vx, P.vz)); qCullChunks(camera.position); world.updateShadowCasters(camera.position); updateParts(dt); updateSmoke(dt);
+  if (car && car.userData.police) { const bl = Math.sin(timeNow * 9) > 0 ? 1 : 0; car.userData.police[0].emissiveIntensity = bl ? 2.4 : 0.25; car.userData.police[1].emissiveIntensity = bl ? 0.25 : 2.4; } updateCamera(dt); world.follow(camera.position, dt, car.position); world.tickPeople(dt, camera.position, car.position); world.tickSea(dt, camera.position); world.tickWater(dt, Math.hypot(P.vx, P.vz)); if ((++cullTick & 1) === 0) qCullChunks(camera.position); world.updateShadowCasters(camera.position); updateParts(dt); updateSmoke(dt);
   if (race) race.meshes.forEach((m, i) => { if (i % 2 === 1) m.rotation.z += dt * 2; });
   if (hornTick(inp.horn)) { }
   if (rain.visible) { const u = rain.material.uniforms; u.t.value = timeNow; u.c.value.copy(camera.position); u.w.value.set(-P.vx, 0, -P.vz); }
@@ -1731,7 +1747,7 @@ function frame(now) {
   saveT += dt; if (saveT > 6) { saveT = 0; persist(); }
   renderer.render(scene, camera);
 }
-let nearT = 0;
+let nearT = 0, cullTick = 0;
 const fuelNavEl = document.getElementById('fuelNav'), fnDistEl = document.getElementById('fnDist'), fnArEl = document.querySelector('#fuelNav .fn-ar'), towBtnEl = document.getElementById('towBtn');
 let fuelWarnLvl = 0, towArmed = false, towAt = 0;
 function nearestStation() { let best = null, bd = 1e9; if (world && world.stations) for (const st of world.stations) { const d = Math.hypot(P.x - st.x, P.z - st.z); if (d < bd) { bd = d; best = st; } } return { s: best, d: bd }; }
