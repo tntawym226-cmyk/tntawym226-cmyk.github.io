@@ -979,6 +979,12 @@
     cover.height = 420;
     frag.appendChild(cover);
 
+    var apk = el('a', 'setrow');
+    apk.href = '/downloads/asfour.apk';
+    apk.setAttribute('download', '');
+    apk.innerHTML = '<span class="sl"><b>نزّل نسخة أندرويد (APK)</b><span>ملف تثبيت للأندرويد</span></span><span class="apkchev">›</span>';
+    frag.appendChild(apk);
+
     var r1 = el('div', 'setrow');
     r1.innerHTML = '<span class="sl"><b>وضع الليل</b><span>خلفية غامقة مريحة للعين</span></span>';
     var sw = el('button', 'sw' + (SET.theme === 'night' ? ' on' : ''), '<i></i>');
