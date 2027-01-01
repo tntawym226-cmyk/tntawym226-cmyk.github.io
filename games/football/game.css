@@ -12,6 +12,11 @@
   --ink: #F2FFF8;
   --ink-soft: #B0C1BA;
   --muted: #70867E;
+  /* two names the sheets already used without ever defining them: every rule that read
+     var(--text) or var(--ink-dim) was being dropped whole, so its text fell back to
+     whatever colour it inherited. --ink-dim is lightened past 4.5:1 on --bg (6.2:1). */
+  --text: var(--ink);
+  --ink-dim: #8CA39A;
   --line: rgba(242, 255, 248, .10);
   --line-2: rgba(242, 255, 248, .18);
   --gold: #E63946;
