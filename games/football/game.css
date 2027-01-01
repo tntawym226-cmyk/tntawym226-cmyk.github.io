@@ -11,7 +11,10 @@
   --card-2: #16171A;
   --ink: #F2FFF8;
   --ink-soft: #B0C1BA;
-  --muted: #70867E;
+  /* --muted was #70867E: 4.28:1 on --bg, under 4.5:1 for the small labels it paints
+     (option titles, mode buttons, close ✕). Lightened along the same hue/saturation only:
+     4.76:1 on --bg, 5.37:1 on card, 5.13:1 on card-2. */
+  --muted: #788E86;
   /* two names the sheets already used without ever defining them: every rule that read
      var(--text) or var(--ink-dim) was being dropped whole, so its text fell back to
      whatever colour it inherited. --ink-dim is lightened past 4.5:1 on --bg (6.2:1). */
