@@ -1909,6 +1909,9 @@ export class World {
     const canopyMat = new THREE.MeshStandardMaterial({ color: 0xe33b2e, roughness: 0.5 });
     const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.6 });
     const lightMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.4 });
+    const stationGroups = [];
+    const signMat = new THREE.MeshStandardMaterial({ color: 0xe33b2e, emissive: 0x7e1a12, emissiveIntensity: 0.6, roughness: 0.45 });
+    const stripMat = new THREE.MeshStandardMaterial({ color: 0x2f9e57, emissive: 0x1d6b3a, emissiveIntensity: 0.35 });
     const makeStation = (sx, sz, ang) => {
       const g = new THREE.Group(); g.position.set(sx, 0, sz); g.rotation.y = ang;
       const roof = new THREE.Mesh(new THREE.BoxGeometry(14, 0.5, 9), canopyMat); roof.position.y = 5.2; roof.castShadow = true; g.add(roof);
@@ -1917,12 +1920,12 @@ export class World {
       for (const px of [-3, 3]) { const pump = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.5, 0.5), canopyMat); pump.position.set(px, 0.75, 0); pump.castShadow = true; g.add(pump); const top = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.35, 0.45), whiteMat); top.position.set(px, 1.45, 0); g.add(top); }
       // tall pylon sign so the station is findable from a block away
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.34, 9.4, 10), whiteMat); pole.position.set(6.4, 4.7, -5.6); pole.castShadow = true; g.add(pole);
-      const signMat = new THREE.MeshStandardMaterial({ color: 0xe33b2e, emissive: 0x7e1a12, emissiveIntensity: 0.6, roughness: 0.45 });
+      // shared, not per station: a new material per station is a new draw call after merging
       const board = new THREE.Mesh(new THREE.BoxGeometry(0.3, 2.8, 3.6), signMat); board.position.set(6.4, 9.9, -5.6); g.add(board);
       const glyph = new THREE.Mesh(new THREE.BoxGeometry(0.36, 1.5, 0.9), whiteMat); glyph.position.set(6.4, 9.9, -5.6); g.add(glyph);
-      const strip = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.22, 8.6), new THREE.MeshStandardMaterial({ color: 0x2f9e57, emissive: 0x1d6b3a, emissiveIntensity: 0.35 }));
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.22, 8.6), stripMat);
       strip.position.y = 0.12; g.add(strip);
-      this.scene.add(g); this.stations.push({ x: sx, z: sz });
+      stationGroups.push(g); this.stations.push({ x: sx, z: sz });
     };
     for (const [x, z, p] of chosen) {
       // pull up beside the road, never over the asphalt: search a small patch around the
@@ -1985,6 +1988,27 @@ export class World {
       }
       if (!spot) { samples.splice(farI, 1); continue; }
       makeStation(spot[0], spot[1], -Math.atan2(tz, tx));
+    }
+    /* thirteen little meshes per station is thirteen draw calls per station for something that
+       never moves. Bake them into one geometry per material: five calls for the whole town
+       instead of ninety-odd. Nothing here animates, so nothing is lost. */
+    const byMat = new Map();
+    for (const g of stationGroups) {
+      g.updateMatrixWorld(true);
+      g.traverse((o) => {
+        if (!o.isMesh || !o.geometry) return;
+        const geo = o.geometry.clone();
+        geo.applyMatrix4(o.matrixWorld);
+        let l = byMat.get(o.material);
+        if (!l) byMat.set(o.material, l = []);
+        l.push(geo);
+      });
+    }
+    this.stationMeshes = [];
+    for (const [mat, geos] of byMat) {
+      const m = new THREE.Mesh(mergeGeos(geos), mat);
+      m.castShadow = true; m.receiveShadow = true;
+      this.scene.add(m); this.stationMeshes.push(m);
     }
   }
 
