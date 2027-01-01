@@ -1008,6 +1008,7 @@
       '<button class="ghostbtn small" data-share="1">شارك</button></div>' +
       '<div class="setrow"><div><b>التقدم</b><span>' + Store.d.tests + ' اختبار · ' + Math.round(Store.d.secs / 60) + ' دقيقة</span></div>' +
       '<button class="ghostbtn small danger" data-reset="1">امسح</button></div>' +
+      '<a class="setrow" href="/downloads/genena.apk" download><div><b>نزّل نسخة أندرويد (APK)</b><span>ملف تثبيت للأندرويد</span></div><span class="apkchev">›</span></a>' +
       '</div>' +
       '<div class="tiny">جنينة نسخة <span class="eqx">' + versionStr() + '</span> · كل حاجة على جهازك، مفيش نت ومفيش حساب.<br>الصوت: CLArTTS <span dir="ltr">(CC BY 4.0)</span></div>';
     view.innerHTML = h;
