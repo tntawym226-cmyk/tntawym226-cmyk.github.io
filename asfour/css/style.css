@@ -341,3 +341,7 @@ html[data-theme="night"] .hero .cap b{color:#FFF8E8;text-shadow:0 1px 4px rgba(0
 
 /* app cover, same rule as mahrab */
 .about-cover{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line, rgba(184,134,59,.30));margin:0 0 14px}
+
+/* APK row, same words and chevron as mahrab */
+a.setrow{text-decoration:none;color:inherit}
+.apkchev{font-size:22px;line-height:1;color:var(--gold);font-weight:700}
